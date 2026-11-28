@@ -463,11 +463,13 @@ public class GaleSceneRenderer extends EntityRenderer<GaleScene> {
         }
         Vector3f f = ElementFx.v(e.aim());
         float appear = Math.min(1, age / 1.5f);
-        ElementFx.lumpy(BossMesh.light(buffer, WARP), poseStack.last(), new Vector3f(), .17f * appear, 6, 10, .1f, 2, age * .3f, seed, 1,
+        ElementFx.lumpy(BossMesh.light(buffer, WARP), poseStack.last(), new Vector3f(), .22f * appear, 6, 10, .1f, 2, age * .3f, seed, 1,
                 BossMesh.glow(LILAC, .9f), FULL);
-        ElementFx.bloom(poseStack, buffer, view, new Vector3f(), .16f, VIOLET, .9f * appear);
-        line(buffer, poseStack, view, new Vector3f[]{new Vector3f(f).mul(-2.4f * appear), new Vector3f(f).mul(-1.2f * appear), new Vector3f()}, .05f,
-                .9f * appear);
+        ElementFx.lumpy(BossMesh.see(buffer, BLADE), poseStack.last(), new Vector3f(), .13f * appear, 5, 8, .05f, 2, age * .3f, seed + 1, 1,
+                BossMesh.argb(VIOLET, .9f), FULL);
+        ElementFx.bloom(poseStack, buffer, view, new Vector3f(), .24f, VIOLET, appear);
+        line(buffer, poseStack, view, new Vector3f[]{new Vector3f(f).mul(-2.6f * appear), new Vector3f(f).mul(-1.3f * appear), new Vector3f()}, .07f,
+                appear);
     }
 
     /** Where the pellets leave the hand: two little arcs of wind turning, flaring at each shot. */

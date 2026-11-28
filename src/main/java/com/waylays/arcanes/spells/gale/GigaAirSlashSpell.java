@@ -43,7 +43,9 @@ public class GigaAirSlashSpell extends ElementSpell {
         if (level instanceof ServerLevel server) {
             Vec3 look = entity.getLookAngle();
             Vec3 aim = new Vec3(look.x, Math.max(-.25, Math.min(.25, look.y)), look.z);
-            GaleScene.spawn(server, entity, this, GaleScene.Kind.GIGA, entity.position().add(0, 1.1, 0).add(aim.normalize().scale(1.5)), aim, 0,
+            // Slanted, so that it stands up in the air and is seen whole, not as a thin band from behind
+            float tilt = (entity.getRandom().nextBoolean() ? 1 : -1) * .5f;
+            GaleScene.spawn(server, entity, this, GaleScene.Kind.GIGA, entity.position().add(0, 1.1, 0).add(aim.normalize().scale(1.5)), aim, tilt,
                     GaleScene.GIGA_TIME + 16, getPower(spellLevel, entity));
         }
         super.onCast(level, spellLevel, entity, castSource, playerMagicData);
