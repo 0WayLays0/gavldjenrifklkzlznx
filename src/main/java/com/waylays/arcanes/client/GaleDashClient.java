@@ -29,6 +29,17 @@ public final class GaleDashClient {
         stopping = false;
     }
 
+    /** A launch (Ring Ascent): the speed is set once, and the game's own physics carry the player on from there. */
+    public static void launch(com.waylays.arcanes.network.LaunchPacket launch) {
+        Player player = Minecraft.getInstance().player;
+        if (player != null) {
+            left = 0;
+            stopping = false;
+            player.setDeltaMovement(launch.x(), launch.y(), launch.z());
+            player.fallDistance = 0;
+        }
+    }
+
     @SubscribeEvent
     public static void beforeMoving(PlayerTickEvent.Pre event) {
         Player player = event.getEntity();

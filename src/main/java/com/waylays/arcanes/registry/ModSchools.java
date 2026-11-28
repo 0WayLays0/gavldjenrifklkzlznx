@@ -572,6 +572,26 @@ public final class ModSchools {
             GALE_MAGIC
     ));
 
+    /**
+     * The Rings: eight rings of dark bronze worn on the forearms, a crimson-gold light running in them, thrown, linked
+     * into a chain, spun into a shield, stacked on the fist, spun under the feet, grown huge into a maelstrom. A fighting
+     * art's magic; nothing summoned.
+     */
+    public static final ResourceLocation RINGS_RESOURCE = ArcanesOublies.id("rings");
+    public static final TagKey<Item> RINGS_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("rings_focus"));
+    public static final ResourceKey<DamageType> RINGS_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("rings_magic"));
+    public static final int RINGS_COLOR = 0xF0A040;
+
+    public static final DeferredHolder<SchoolType, SchoolType> RINGS = SCHOOLS.register(RINGS_RESOURCE.getPath(), () -> new SchoolType(
+            RINGS_RESOURCE,
+            RINGS_FOCUS,
+            Component.translatable("school." + ArcanesOublies.MODID + ".rings").withStyle(Style.EMPTY.withColor(RINGS_COLOR)),
+            ModAttributes.RINGS_SPELL_POWER,
+            ModAttributes.RINGS_MAGIC_RESIST,
+            sound(SoundEvents.CHAIN_HIT),
+            RINGS_MAGIC
+    ));
+
     private ModSchools() {}
 
     /** A school's default cast sound, as the holder Iron's asks for. */

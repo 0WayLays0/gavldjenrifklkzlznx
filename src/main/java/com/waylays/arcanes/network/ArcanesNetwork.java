@@ -20,6 +20,7 @@ public final class ArcanesNetwork {
         registrar.playToClient(PlayAnimationPacket.TYPE, PlayAnimationPacket.STREAM_CODEC, PlayAnimationPacket::handle);
         registrar.playToClient(GoldCoatPacket.TYPE, GoldCoatPacket.STREAM_CODEC, GoldCoatPacket::handle);
         registrar.playToClient(GaleDashPacket.TYPE, GaleDashPacket.STREAM_CODEC, GaleDashPacket::handle);
+        registrar.playToClient(LaunchPacket.TYPE, LaunchPacket.STREAM_CODEC, LaunchPacket::handle);
         registrar.playToServer(AltarRitualPacket.TYPE, AltarRitualPacket.STREAM_CODEC, AltarRitualPacket::handle);
         MusicPackets.register(registrar);
         com.waylays.arcanes.editor.SpellEditorNet.register(registrar);

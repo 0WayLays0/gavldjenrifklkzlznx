@@ -80,6 +80,8 @@ public final class ModAttributes {
     public static final DeferredHolder<Attribute, Attribute> ACID_MAGIC_RESIST = resistanceAttribute("acid");
     public static final DeferredHolder<Attribute, Attribute> GALE_SPELL_POWER = powerAttribute("gale");
     public static final DeferredHolder<Attribute, Attribute> GALE_MAGIC_RESIST = resistanceAttribute("gale");
+    public static final DeferredHolder<Attribute, Attribute> RINGS_SPELL_POWER = powerAttribute("rings");
+    public static final DeferredHolder<Attribute, Attribute> RINGS_MAGIC_RESIST = resistanceAttribute("rings");
 
     private ModAttributes() {}
 

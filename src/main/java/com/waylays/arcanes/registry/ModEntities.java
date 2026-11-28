@@ -741,6 +741,11 @@ public final class ModEntities {
             EntityType.Builder.<com.waylays.arcanes.entity.gale.GaleScene>of(com.waylays.arcanes.entity.gale.GaleScene::new, MobCategory.MISC)
                     .sized(1f, 1f).clientTrackingRange(16).updateInterval(1).fireImmune());
 
+    // The Rings
+    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.rings.RingScene>> RING_SCENE = register("ring_scene",
+            EntityType.Builder.<com.waylays.arcanes.entity.rings.RingScene>of(com.waylays.arcanes.entity.rings.RingScene::new, MobCategory.MISC)
+                    .sized(1f, 1f).clientTrackingRange(16).updateInterval(1).fireImmune());
+
     // Lotus Magic
     public static final DeferredHolder<EntityType<?>, EntityType<LotusScene>> LOTUS_SCENE = register("lotus_scene",
             EntityType.Builder.<LotusScene>of(LotusScene::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(12).updateInterval(1).fireImmune());

@@ -339,6 +339,7 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.PLANT_SCENE.get(), com.waylays.arcanes.client.render.PlantSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.ACID_SCENE.get(), com.waylays.arcanes.client.render.AcidSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.GALE_SCENE.get(), com.waylays.arcanes.client.render.GaleSceneRenderer::new);
+        event.registerEntityRenderer(ModEntities.RING_SCENE.get(), com.waylays.arcanes.client.render.RingSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.AMETHYST_BRIDGE.get(), com.waylays.arcanes.client.render.AmethystBridgeRenderer::new);
 
         event.registerEntityRenderer(ModEntities.MANA_RAT.get(),
@@ -383,6 +384,8 @@ public final class ClientSetup {
                 renderer.addLayer(new GoldCoatLayer(renderer));
                 // The Elbow Blade's spur of bone
                 renderer.addLayer(new com.waylays.arcanes.client.render.ElbowSpurLayer(renderer));
+                // The Rings' eight rings worn on the forearms while their spells are at work
+                renderer.addLayer(new com.waylays.arcanes.client.render.RingBracersLayer(renderer));
             }
         }
     }
@@ -453,6 +456,7 @@ public final class ClientSetup {
             CuriosRendererRegistry.register(ModItems.HERBARIUM_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.CORROSIVE_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.VIOLET_GALE_CODEX.get(), SpellBookCurioRenderer::new);
+            CuriosRendererRegistry.register(ModItems.EIGHT_RINGS_CODEX.get(), SpellBookCurioRenderer::new);
         });
     }
 }

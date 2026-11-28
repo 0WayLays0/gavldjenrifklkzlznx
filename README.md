@@ -679,6 +679,24 @@ focus : plume, membrane de phantom, bâton de breeze, charge de vent. Aucune inv
 | **Multi Air Slash** (multi-tranche, rare, 1.12.0) | Un éventail de 5 à 8 lames d'air lancées d'un coup, chacune inclinée à sa façon, qui se croisent et tranchent tout ce qu'elles traversent. |
 | **Giga Air Slash** (giga-tranche, épique, 1.12.0) | Une seule lame d'air **géante** (11 blocs de large), lente, qui traverse tout, murs compris, sur ≈ 25 blocs ; elle tranche et repousse tous ceux qu'elle touche et laisse un sillon de lumière au sol. |
 
+### Magie des Anneaux (Rings)
+
+Sept sorts d'arts martiaux autour de **huit anneaux** de bronze sombre incrustés d'or, portés en bracelets sur les
+avant-bras (on les voit apparaître sur les bras du lanceur quand il utilise ces sorts, puis disparaître), où court une
+**lumière cramoisi-or**. Inspiré du combat aux anneaux des films d'arts martiaux, avec un design original (pas de
+« Dix Anneaux », ni personnage, ni couleurs reprises). Livre : **Codex of the Eight Rings** ; focus : chaîne, pépite de
+fer, pépite d'or. Aucune invocation.
+
+| Sort | Effet |
+|---|---|
+| **Ring Throw** (lancer d'anneau, commun) | Un anneau part en tournoyant (16 blocs), frappe tout ce qu'il traverse, puis **revient dans la main** en frappant encore au retour. |
+| **Ring Volley** (salve d'anneaux, peu commun) | Les 8 anneaux partent l'un après l'autre, des deux avant-bras, là où l'on regarde ; chacun **s'incurve vers l'ennemi le plus proche** de sa route, frappe et revient. |
+| **Ring Lash** (fouet d'anneaux, peu commun) | Les anneaux s'enchaînent en une **chaîne de lumière** fouettée en arc devant soi (7,5 blocs) : ceux qu'elle attrape sont frappés et **tirés vers le lanceur**. |
+| **Ring Bulwark** (rempart d'anneaux, rare) | Les anneaux tournent autour du lanceur sur trois orbites croisées (comme un gyroscope) pendant 6 à 9 s : les **projectiles** qui approchent sont abattus, les coups reçus sont réduits (Résistance II), et ceux qui s'approchent sont repoussés. |
+| **Ring Strike** (frappe des anneaux, rare) | Les anneaux s'empilent sur le poing ; le coup envoie des **ondes de choc en cône** (9 blocs) qui frappent et projettent tout ce qu'elles touchent. |
+| **Ring Ascent** (envol des anneaux, peu commun) | Les anneaux tournent sous les pieds comme un réacteur et **projettent le lanceur en l'air et vers l'avant** (pas de dégâts de chute) ; à l'atterrissage, une onde de choc (4,5 blocs). Comme le dash, c'est le jeu du joueur qui le lance (hauteur toujours la même). |
+| **Ring Maelstrom** (maelström d'anneaux, légendaire) | Les anneaux deviennent **géants** et tournent en colonne au-dessus de l'endroit visé (6 blocs de rayon, 8 à 11 s) : ils aspirent tout ce qui est autour vers le centre et le broient, puis **s'écrasent ensemble au sol** dans une grande onde de choc. |
+
 **`/marchesurleau`** (staff) : l'eau porte le joueur comme un sol (comme la lave pour un arpenteur) ; accroupi, il y entre
 normalement. Seul : bascule pour soi ; `/marchesurleau <joueurs> [oui|non]` pour d'autres.
 

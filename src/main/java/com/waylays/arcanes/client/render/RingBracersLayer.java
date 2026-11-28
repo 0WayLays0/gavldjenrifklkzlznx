@@ -1,0 +1,49 @@
+package com.waylays.arcanes.client.render;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.waylays.arcanes.entity.rings.RingBracers;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import org.joml.Vector3f;
+
+/**
+ * The eight rings worn on the forearms, four on each, while a spell of the Rings is at work and for a while after:
+ * dark bronze, gold-inlaid, a crimson-gold light running in them, turning slowly, each its own way.
+ */
+public class RingBracersLayer<T extends LivingEntity, M extends HumanoidModel<T>> extends RenderLayer<T, M> {
+    public RingBracersLayer(RenderLayerParent<T, M> parent) {
+        super(parent);
+    }
+
+    @Override
+    public void render(PoseStack poseStack, MultiBufferSource buffer, int packedLight, T entity, float limbSwing, float limbSwingAmount,
+                       float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
+        if (entity.isInvisible()) {
+            return;
+        }
+        float shown = RingBracers.shown(entity.getId(), entity.level().getGameTime());
+        if (shown <= .01f) {
+            return;
+        }
+        float u = 1 / 16f;
+        for (int arm = 0; arm < 2; arm++) {
+            ModelPart part = arm == 0 ? getParentModel().rightArm : getParentModel().leftArm;
+            float side = arm == 0 ? -1 : 1;
+            poseStack.pushPose();
+            part.translateAndRotate(poseStack);
+            // The arm's own space: sixteenths of a block, Y down along the arm from the shoulder
+            for (int k = 0; k < 4; k++) {
+                Vector3f at = new Vector3f(side * .8f * u, (5.4f + k * 1.25f) * u, 0);
+                float spin = ageInTicks * .04f * (k % 2 == 0 ? 1 : -1) + k;
+                float glow = shown * (.55f + .3f * Mth.sin(ageInTicks * .15f + k));
+                RingMesh.ring(poseStack, buffer, at, new Vector3f(0, 1, 0), 2.7f * u * (.8f + .2f * shown), spin, glow, packedLight);
+            }
+            poseStack.popPose();
+        }
+    }
+}

@@ -79,6 +79,8 @@ PALETTES = {
     "acid": ["dce8c0", "e8f2d0", "f4fae6", "bccc9a", "ccdcac", "d8ff4a", "8cf02a", "3c9a14", "a0b0a8", "60aa82", "28543e"],
     # Pale lavender paper, the writing in deep violet, silver rod ends
     "gale": ["e8e0f4", "f0eafa", "faf6ff", "cbbfe0", "dad0ec", "c9a8ff", "8a64d8", "3c2470", "f4f0fa", "c8c0dc", "7a6c9a"],
+    # Ivory paper, the writing in crimson, gold rod ends
+    "rings": ["f2e6d2", "f8eedc", "fffaf0", "d6c4a6", "e6d6ba", "ff6a4a", "c8321e", "6e1610", "ffd27a", "e0a040", "8a5a14"],
 }
 
 

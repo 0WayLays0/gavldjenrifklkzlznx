@@ -730,6 +730,14 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> AIR_PELLETS = register(new com.waylays.arcanes.spells.gale.AirPelletsSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> MULTI_AIR_SLASH = register(new com.waylays.arcanes.spells.gale.MultiAirSlashSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> GIGA_AIR_SLASH = register(new com.waylays.arcanes.spells.gale.GigaAirSlashSpell());
+    // The Rings
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> RING_THROW = register(new com.waylays.arcanes.spells.rings.RingThrowSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> RING_VOLLEY = register(new com.waylays.arcanes.spells.rings.RingVolleySpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> RING_LASH = register(new com.waylays.arcanes.spells.rings.RingLashSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> RING_BULWARK = register(new com.waylays.arcanes.spells.rings.RingBulwarkSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> RING_STRIKE = register(new com.waylays.arcanes.spells.rings.RingStrikeSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> RING_ASCENT = register(new com.waylays.arcanes.spells.rings.RingAscentSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> RING_MAELSTROM = register(new com.waylays.arcanes.spells.rings.RingMaelstromSpell());
 
     // Lava Magic
     public static final DeferredHolder<AbstractSpell, AbstractSpell> MAGMA_SPIT = register(new com.waylays.arcanes.spells.lava.MagmaSpitSpell());
