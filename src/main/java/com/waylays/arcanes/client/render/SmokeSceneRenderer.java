@@ -107,7 +107,7 @@ public class SmokeSceneRenderer extends EntityRenderer<SmokeScene> {
         VertexConsumer c = sheet(buffer);
         if (e.burst()) {
             float t = Math.min(.999f, e.sinceBurst(pt) / SmokeScene.SHOT_AFTER);
-            burst(c, poseStack, view, new Vector3f(), SmokeScene.SHOT_BURST_R * .8f, .9f, 14, t, seed);
+            burst(c, poseStack, view, new Vector3f(), SmokeScene.SHOT_BURST_R * .8f, 1.4f, 16, t, seed);
             for (int k = 0; k < 4; k++) {
                 float a = k * Mth.HALF_PI + .4f;
                 sprite(c, poseStack, view, new Vector3f(Mth.cos(a) * 1.2f * t, .3f + t, Mth.sin(a) * 1.2f * t), .5f * (1 - t), a, FLECKS);
@@ -142,8 +142,8 @@ public class SmokeSceneRenderer extends EntityRenderer<SmokeScene> {
         float t = Math.min(.999f, e.sinceBurst(pt) / SmokeScene.STEP_AFTER);
         Vector3f to = ElementFx.v(e.end());
         VertexConsumer c = sheet(buffer);
-        burst(c, poseStack, view, new Vector3f(0, .3f, 0), 1.5f, 1.1f, 12, t, seed);
-        burst(c, poseStack, view, new Vector3f(to).add(0, .3f, 0), 1.5f, 1.1f, 12, Math.max(0, t - .05f), seed + 99);
+        burst(c, poseStack, view, new Vector3f(0, .3f, 0), 1.5f, 1.6f, 12, t, seed);
+        burst(c, poseStack, view, new Vector3f(to).add(0, .3f, 0), 1.5f, 1.6f, 12, Math.max(0, t - .05f), seed + 99);
         for (Vector3f at : new Vector3f[]{new Vector3f(), to}) {
             sprite(c, poseStack, view, new Vector3f(at).add(0, .5f, 0), 1.2f * (1 - t), 0, FLAME);
             ElementFx.bloom(poseStack, buffer, view, new Vector3f(at).add(0, .8f, 0), 1.3f, VIOLET, 1 - t);
@@ -177,7 +177,7 @@ public class SmokeSceneRenderer extends EntityRenderer<SmokeScene> {
                 float lag = row * .12f;
                 float tt = Mth.clamp((t - lag) / (1 - lag), 0, .999f);
                 Vector3f p = new Vector3f(Mth.cos(a) * rr, .45f + row * .7f + .3f * BossMesh.hash(seed + k * 7), Mth.sin(a) * rr);
-                wisp(c, poseStack, view, p, 1.3f - row * .3f, a + k, k + row, tt);
+                wisp(c, poseStack, view, p, 2.1f - row * .5f, a + k, k + row, tt);
             }
         }
         // The swirl it leaves on the ground
@@ -186,7 +186,7 @@ public class SmokeSceneRenderer extends EntityRenderer<SmokeScene> {
             float a = i * Mth.TWO_PI / (ring.length - 1) + age * .05f;
             ring[i] = new Vector3f(Mth.cos(a) * r * .9f, .15f, Mth.sin(a) * r * .9f);
         }
-        ribbon(buffer, poseStack, view, ring, .45f * (1 - t));
+        ribbon(buffer, poseStack, view, ring, .8f * (1 - t));
         // At its heart, a cyan flame and pink flecks thrown up
         sprite(c, poseStack, view, new Vector3f(0, 1, 0), 2.2f * (1 - t * .7f), 0, FLAME);
         for (int k = 0; k < 6; k++) {
