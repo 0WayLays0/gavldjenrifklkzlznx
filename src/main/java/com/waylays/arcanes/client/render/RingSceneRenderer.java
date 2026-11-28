@@ -181,11 +181,14 @@ public class RingSceneRenderer extends EntityRenderer<RingScene> {
             float radius = .3f + d * Mth.sin(RingScene.STRIKE_CONE) * .9f;
             float alpha = (1 - t) * (k == 0 ? 1 : .8f);
             Vector3f at = new Vector3f(f).mul(d);
-            RingMesh.torus(BossMesh.light(buffer, RingMesh.WAVE), poseStack.last(), at, f, radius, .08f + .1f * (1 - t), 32, 6, 4, age * .1f,
+            RingMesh.torus(BossMesh.light(buffer, RingMesh.WAVE), poseStack.last(), at, f, radius, .16f + .18f * (1 - t), 32, 6, 4, age * .1f,
+                    BossMesh.glow(0xFFFFFF, alpha), ElementFx.FULL);
+            RingMesh.torus(BossMesh.light(buffer, RingMesh.ENERGY), poseStack.last(), at, f, radius, .07f, 32, 6, 4, -age * .2f,
                     BossMesh.glow(0xFFFFFF, alpha), ElementFx.FULL);
             Vector3f[] p = RingMesh.plane(f);
-            BossMesh.annulus(BossMesh.light(buffer, RingMesh.WAVE), poseStack.last(), at, p[0], p[1], radius * .6f, radius, 32, 4, age * .2f, 0,
-                    BossMesh.glow(EMBER, 0), BossMesh.glow(EMBER, .45f * alpha), ElementFx.FULL, true);
+            BossMesh.annulus(BossMesh.light(buffer, RingMesh.WAVE), poseStack.last(), at, p[0], p[1], radius * .45f, radius, 32, 4, age * .2f, 0,
+                    BossMesh.glow(EMBER, 0), BossMesh.glow(EMBER, .7f * alpha), ElementFx.FULL, true);
+            ElementFx.bloom(poseStack, buffer, view, at, radius * .5f, CRIMSON, .35f * alpha);
         }
     }
 
