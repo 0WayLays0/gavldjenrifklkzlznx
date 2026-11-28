@@ -738,6 +738,12 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> RING_STRIKE = register(new com.waylays.arcanes.spells.rings.RingStrikeSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> RING_ASCENT = register(new com.waylays.arcanes.spells.rings.RingAscentSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> RING_MAELSTROM = register(new com.waylays.arcanes.spells.rings.RingMaelstromSpell());
+    // Dispersement
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> WISP_SHOT = register(new com.waylays.arcanes.spells.smoke.WispShotSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> SMOKE_STEP = register(new com.waylays.arcanes.spells.smoke.SmokeStepSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> SMOKE_NOVA = register(new com.waylays.arcanes.spells.smoke.SmokeNovaSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> SMOKE_CYCLONE = register(new com.waylays.arcanes.spells.smoke.SmokeCycloneSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> DISPERSAL_FORM = register(new com.waylays.arcanes.spells.smoke.DispersalFormSpell());
 
     // Lava Magic
     public static final DeferredHolder<AbstractSpell, AbstractSpell> MAGMA_SPIT = register(new com.waylays.arcanes.spells.lava.MagmaSpitSpell());

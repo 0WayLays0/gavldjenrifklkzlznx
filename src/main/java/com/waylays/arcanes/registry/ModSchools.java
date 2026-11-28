@@ -592,6 +592,26 @@ public final class ModSchools {
             RINGS_MAGIC
     ));
 
+    /**
+     * Dispersement: smoke drawn as in a painting, solid and jagged, night-blue, royal blue and cyan, flecked with pink,
+     * that forms, tears and disperses: a shot of smoke, a step through it, a ring bursting out, a cyclone, and the
+     * caster become smoke. Nothing summoned.
+     */
+    public static final ResourceLocation DISPERSEMENT_RESOURCE = ArcanesOublies.id("dispersement");
+    public static final TagKey<Item> DISPERSEMENT_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("dispersement_focus"));
+    public static final ResourceKey<DamageType> DISPERSEMENT_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("dispersement_magic"));
+    public static final int DISPERSEMENT_COLOR = 0x5A82FF;
+
+    public static final DeferredHolder<SchoolType, SchoolType> DISPERSEMENT = SCHOOLS.register(DISPERSEMENT_RESOURCE.getPath(), () -> new SchoolType(
+            DISPERSEMENT_RESOURCE,
+            DISPERSEMENT_FOCUS,
+            Component.translatable("school." + ArcanesOublies.MODID + ".dispersement").withStyle(Style.EMPTY.withColor(DISPERSEMENT_COLOR)),
+            ModAttributes.DISPERSEMENT_SPELL_POWER,
+            ModAttributes.DISPERSEMENT_MAGIC_RESIST,
+            sound(SoundEvents.FIRE_EXTINGUISH),
+            DISPERSEMENT_MAGIC
+    ));
+
     private ModSchools() {}
 
     /** A school's default cast sound, as the holder Iron's asks for. */

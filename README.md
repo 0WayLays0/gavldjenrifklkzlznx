@@ -697,6 +697,21 @@ fer, pépite d'or. Aucune invocation.
 | **Ring Ascent** (envol des anneaux, peu commun) | Les anneaux tournent sous les pieds comme un réacteur et **projettent le lanceur en l'air et vers l'avant** (pas de dégâts de chute) ; à l'atterrissage, une onde de choc (4,5 blocs). Comme le dash, c'est le jeu du joueur qui le lance (hauteur toujours la même). |
 | **Ring Maelstrom** (maelström d'anneaux, légendaire) | Les anneaux deviennent **géants** et tournent en colonne au-dessus de l'endroit visé (6 blocs de rayon, 8 à 11 s) : ils aspirent tout ce qui est autour vers le centre et le broient, puis **s'écrasent ensemble au sol** dans une grande onde de choc. |
 
+### Dispersement (fumée)
+
+Cinq sorts de **fumée dessinée comme une peinture** : formes **pleines et dentelées** (jamais un voile transparent, qui
+cachait les sorts), contour bleu nuit, corps bleu roi, bleu vif et **cyan** au cœur, touches de **rose**, halo violet.
+Chaque volute **se forme, se déchire puis se disperse** en quatre étapes. Couleurs d'après la référence donnée ; formes
+originales. Livre : **Codex of Dispersement** ; focus : charbon de bois, charbon, feu de camp des âmes. Aucune invocation.
+
+| Sort | Effet |
+|---|---|
+| **Wisp Shot** (tir de volute, commun) | Un nœud de fumée autour d'une flamme cyan part tout droit et éclate sur la première créature : dégâts, et tout ce qui est autour (2,6 blocs) est **aveuglé** (les créatures perdent leur cible). |
+| **Smoke Step** (pas de fumée, peu commun) | Le lanceur éclate en fumée et **réapparaît plus loin** (10 blocs + 1 par niveau, s'arrête avant un mur), invisible un instant ; ceux qui sont à côté du départ ou de l'arrivée sont aveuglés et blessés. |
+| **Smoke Nova** (nova de fumée, peu commun) | Un anneau de fumée jaillit autour du lanceur au ras du sol (6 blocs) : dégâts, projection et aveuglement ; une flamme cyan au centre. |
+| **Smoke Cyclone** (cyclone de fumée, rare) | Un tourbillon de rubans et de volutes au-dessus de l'endroit visé (4,5 blocs, 7 à 10 s) aspire et soulève ceux qui sont autour, les aveugle et les broie. |
+| **Dispersal Form** (forme dispersée, légendaire) | Le lanceur **devient fumée** (8 à 12,5 s) : son corps est remplacé par une silhouette de volutes aux yeux cyan, qui laisse des traînées ; difficile à voir et à blesser (Résistance III, invisibilité), plus rapide ; ceux qui le touchent sont aveuglés et blessés. |
+
 **`/marchesurleau`** (staff) : l'eau porte le joueur comme un sol (comme la lave pour un arpenteur) ; accroupi, il y entre
 normalement. Seul : bascule pour soi ; `/marchesurleau <joueurs> [oui|non]` pour d'autres.
 

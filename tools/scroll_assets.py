@@ -81,6 +81,8 @@ PALETTES = {
     "gale": ["e8e0f4", "f0eafa", "faf6ff", "cbbfe0", "dad0ec", "c9a8ff", "8a64d8", "3c2470", "f4f0fa", "c8c0dc", "7a6c9a"],
     # Ivory paper, the writing in crimson, gold rod ends
     "rings": ["f2e6d2", "f8eedc", "fffaf0", "d6c4a6", "e6d6ba", "ff6a4a", "c8321e", "6e1610", "ffd27a", "e0a040", "8a5a14"],
+    # Night-blue paper, the writing in cyan, silver rod ends
+    "dispersement": ["1e1c5c", "28266e", "343482", "161444", "1a184e", "58e8ff", "466eff", "2a30b4", "dce2f5", "a8b0cc", "6e76a0"],
 }
 
 

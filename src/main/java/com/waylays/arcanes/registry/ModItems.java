@@ -109,6 +109,8 @@ public final class ModItems {
             () -> spellbook(10, ModAttributes.GALE_SPELL_POWER));
     public static final DeferredHolder<Item, Item> EIGHT_RINGS_CODEX = ITEMS.register("eight_rings_codex",
             () -> spellbook(10, ModAttributes.RINGS_SPELL_POWER));
+    public static final DeferredHolder<Item, Item> DISPERSEMENT_CODEX = ITEMS.register("dispersement_codex",
+            () -> spellbook(10, ModAttributes.DISPERSEMENT_SPELL_POWER));
 
     /** The Bone Blade grown out of the caster's elbow by Elbow Blade: a weapon for a while (see BoneBladeItem). */
     public static final DeferredHolder<Item, Item> BONE_BLADE = ITEMS.register("bone_blade", com.waylays.arcanes.item.BoneBladeItem::new);
