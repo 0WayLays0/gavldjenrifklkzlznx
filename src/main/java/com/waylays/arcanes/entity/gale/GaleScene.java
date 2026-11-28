@@ -45,11 +45,15 @@ import java.util.Set;
  * under the weight, slowed, unable to jump.</li>
  * <li>{@link Kind#STORM}, Cor Leonis: for a while blades of air cut endlessly all round the caster, who runs faster, a
  * storm of blades in human form.</li>
+ * <li>{@link Kind#VOLLEY}, Air Pellets: little balls of crushed air shot one after another where the caster looks, each
+ * a {@link Kind#PELLET} that strikes the first one it meets.</li>
+ * <li>{@link Kind#GIGA}, Giga Air Slash: one huge blade of air, slow and wide, cutting through all in its way, walls
+ * included. (Multi Air Slash throws a fan of {@link Kind#SLASH}es.)</li>
  * </ul>
  * None of them summons anything.
  */
 public class GaleScene extends SpellEffectEntity {
-    public enum Kind { SLASH, SPHERE, SWEEP, DASH, GRAVITY, STORM }
+    public enum Kind { SLASH, SPHERE, SWEEP, DASH, GRAVITY, STORM, PELLET, VOLLEY, GIGA }
 
     /** Air Slash: its speed (blocks a tick), how long it flies, how wide it cuts. */
     public static final float SLASH_SPEED = 1.3f, SLASH_WIDTH = 3.2f;
@@ -61,14 +65,20 @@ public class GaleScene extends SpellEffectEntity {
     public static final float SWEEP_REACH = 11, SWEEP_WIDTH = 6;
     public static final int SWEEP_TIME = 14;
     /** Cutting Dash: how far, in how long, how near the way one is cut. */
-    public static final float DASH_REACH = 9, DASH_SIDE = 1.8f;
-    public static final int DASH_TIME = 7, DASH_AFTER = 20;
+    public static final float DASH_REACH = 14, DASH_SIDE = 2.6f;
+    public static final int DASH_TIME = 8, DASH_AFTER = 24;
     /** Crushing Gravity: its radius and how long it lasts. */
-    public static final float GRAVITY_R = 4.5f;
+    public static final float GRAVITY_R = 8f;
     public static final int GRAVITY_TIME = 120;
     /** Cor Leonis: how long, how far the blades reach, how often they cut. */
     public static final float STORM_R = 4.5f;
     public static final int STORM_TIME = 200, STORM_EVERY = 5;
+    /** Air Pellets: a pellet's speed and how long it flies; how many are shot, one every so many ticks. */
+    public static final float PELLET_SPEED = 2.2f;
+    public static final int PELLET_TIME = 14, VOLLEY_SHOTS = 14, VOLLEY_EVERY = 2;
+    /** Giga Air Slash: its speed, how wide it cuts, how long it flies. */
+    public static final float GIGA_SPEED = .9f, GIGA_WIDTH = 11f;
+    public static final int GIGA_TIME = 28;
 
     private static final EntityDataAccessor<Integer> DATA_KIND = SynchedEntityData.defineId(GaleScene.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_LIFE = SynchedEntityData.defineId(GaleScene.class, EntityDataSerializers.INT);
@@ -227,6 +237,9 @@ public class GaleScene extends SpellEffectEntity {
             case DASH -> dash();
             case GRAVITY -> gravity();
             case STORM -> storm();
+            case PELLET -> pellet();
+            case VOLLEY -> volley();
+            case GIGA -> giga();
         }
     }
 
@@ -330,14 +343,26 @@ public class GaleScene extends SpellEffectEntity {
         if (!(caster instanceof LivingEntity dasher)) {
             return;
         }
+        Vec3 d = aim();
+        // A player's own game moves them (it alone does, and a speed set by the server came late and was eaten up by
+        // the ground's friction, so the dash fell short, by more or less): it is told the way, the speed and how long.
+        // A creature is moved here, at the same speed every tick
+        boolean player = dasher instanceof net.minecraft.server.level.ServerPlayer;
+        int last = DASH_TIME + (player ? 3 : 0);
         if (tickCount == 1) {
             sound(SoundEvents.BREEZE_JUMP, 1.4f, 1.2f);
             sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, 1.4f);
+            sound(SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), .9f, 1.5f);
+            if (dasher instanceof net.minecraft.server.level.ServerPlayer sp) {
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, new com.waylays.arcanes.network.GaleDashPacket((float) d.x, (float) d.y,
+                        (float) d.z, DASH_REACH / DASH_TIME, DASH_TIME));
+            }
         }
-        if (tickCount <= DASH_TIME) {
-            Vec3 d = aim();
-            dasher.setDeltaMovement(d.x * DASH_REACH / DASH_TIME, Math.max(-.1, d.y * DASH_REACH / DASH_TIME * .4), d.z * DASH_REACH / DASH_TIME);
-            dasher.hurtMarked = true;
+        if (tickCount <= last) {
+            if (!player && tickCount <= DASH_TIME) {
+                dasher.setDeltaMovement(d.scale(DASH_REACH / DASH_TIME));
+                dasher.hurtMarked = true;
+            }
             dasher.fallDistance = 0;
             for (LivingEntity e : enemies(DASH_SIDE + 1, dasher.position())) {
                 if (e != dasher && e.position().distanceTo(dasher.position()) < DASH_SIDE + e.getBbWidth() && hit.add(e.getId())) {
@@ -349,8 +374,11 @@ public class GaleScene extends SpellEffectEntity {
             Vec3 rel = dasher.position().subtract(from);
             this.entityData.set(DATA_END, new Vector3f((float) rel.x, (float) rel.y, (float) rel.z));
             setBurst();
-            dasher.setDeltaMovement(dasher.getDeltaMovement().scale(.3));
-            dasher.hurtMarked = true;
+            sound(SoundEvents.WIND_CHARGE_BURST.value(), .8f, 1.3f);
+            if (!player) {
+                dasher.setDeltaMovement(dasher.getDeltaMovement().scale(.3));
+                dasher.hurtMarked = true;
+            }
         }
     }
 
@@ -368,15 +396,10 @@ public class GaleScene extends SpellEffectEntity {
                 continue;
             }
             e.addEffect(new MobEffectInstance(ModEffects.CRUSHING_GRAVITY, Math.min(left, 30) + 10, 0, false, true, true));
-            // Pressed down: falls fast, cannot rise
-            if (e.getDeltaMovement().y > 0) {
-                e.setDeltaMovement(e.getDeltaMovement().multiply(1, 0, 1));
-            }
-            e.setDeltaMovement(e.getDeltaMovement().add(0, -.08, 0));
+            // Pinned where they stand, pressed down, unharmed: no step aside, no rising
+            Vec3 v = e.getDeltaMovement();
+            e.setDeltaMovement(0, Math.min(0, v.y) - .08, 0);
             e.hurtMarked = true;
-            if (tickCount % 20 == 1) {
-                hurtEvery(e, power * .25f, 20);
-            }
         }
         if (tickCount % 4 == 0) {
             SpellUtil.particles(level(), ParticleTypes.REVERSE_PORTAL, getX(), getY() + 2.5, getZ(), 8, GRAVITY_R * .6, .5, GRAVITY_R * .6, .05);
@@ -416,5 +439,106 @@ public class GaleScene extends SpellEffectEntity {
     @Override
     public boolean isOnFire() {
         return false;
+    }
+
+    // ---------------------------------------------------------------- Air Pellets
+
+    /** A little ball of crushed air: it strikes the first one it meets, and pops. */
+    private void pellet() {
+        if (burst()) {
+            return;
+        }
+        if (tickCount >= PELLET_TIME) {
+            setBurst();
+            this.entityData.set(DATA_LIFE, tickCount + 4);
+            return;
+        }
+        Vec3 here = position(), next = here.add(aim().scale(PELLET_SPEED));
+        LivingEntity struck = null;
+        double nearest = Double.MAX_VALUE;
+        for (LivingEntity e : enemies(PELLET_SPEED + 2, here)) {
+            java.util.Optional<Vec3> on = e.getBoundingBox().inflate(.25).clip(here, next);
+            if (on.isPresent() && on.get().distanceToSqr(here) < nearest) {
+                nearest = on.get().distanceToSqr(here);
+                struck = e;
+            }
+        }
+        if (struck != null) {
+            setPos(here.add(aim().scale(Math.sqrt(nearest))));
+            hurt(struck, power);
+            struck.push(aim().x * .25, .05, aim().z * .25);
+            struck.hurtMarked = true;
+            SpellUtil.particles(level(), ParticleTypes.CRIT, getX(), getY(), getZ(), 3, .1, .1, .1, .15);
+            sound(SoundEvents.WIND_CHARGE_BURST.value(), .35f, 1.9f);
+            setBurst();
+            this.entityData.set(DATA_LIFE, tickCount + 6);
+            return;
+        }
+        if (blocked(next)) {
+            setBurst();
+            this.entityData.set(DATA_LIFE, tickCount + 6);
+            sound(SoundEvents.WIND_CHARGE_BURST.value(), .25f, 2f);
+            return;
+        }
+        setPos(next);
+    }
+
+    /** Shoots the pellets, one every {@link #VOLLEY_EVERY} ticks, where the caster looks as they shoot. */
+    private void volley() {
+        Entity caster = getOwner();
+        if (!(caster instanceof LivingEntity shooter) || !shooter.isAlive()) {
+            discard();
+            return;
+        }
+        Vec3 look = shooter.getLookAngle();
+        Vec3 muzzle = shooter.getEyePosition().add(0, -.3, 0).add(look.scale(.9));
+        setPos(muzzle);
+        this.entityData.set(DATA_AIM, new Vector3f((float) look.x, (float) look.y, (float) look.z));
+        int shot = (tickCount - 1) / VOLLEY_EVERY;
+        if ((tickCount - 1) % VOLLEY_EVERY == 0 && shot < VOLLEY_SHOTS) {
+            // A little spread, each its own way
+            Vec3 side = new Vec3(-look.z, 0, look.x).normalize();
+            Vec3 jitter = side.scale((random.nextFloat() - .5) * .06).add(0, (random.nextFloat() - .5) * .05, 0);
+            GaleScene p = spawn(level(), shooter, spell, Kind.PELLET, muzzle.add(side.scale((shot % 2 == 0 ? 1 : -1) * .18)), look.add(jitter), 0,
+                    PELLET_TIME + 8, power);
+            level().playSound(null, muzzle.x, muzzle.y, muzzle.z, SoundEvents.BREEZE_SHOOT, SoundSource.PLAYERS, .5f, 1.6f + random.nextFloat() * .4f);
+        }
+        if (shot >= VOLLEY_SHOTS) {
+            discard();
+        }
+    }
+
+    // ---------------------------------------------------------------- Giga Air Slash
+
+    /** One huge blade of air, slow and wide: it cuts through all in its way, walls included, and throws them back. */
+    private void giga() {
+        if (tickCount == 1) {
+            sound(SoundEvents.PLAYER_ATTACK_SWEEP, 2f, .4f);
+            sound(SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 2f, .5f);
+            sound(SoundEvents.WARDEN_SONIC_BOOM, .5f, 1.6f);
+            SpellUtil.cameraShake(level(), position(), 14, 16);
+        }
+        if (burst()) {
+            return;
+        }
+        if (tickCount >= GIGA_TIME) {
+            setBurst();
+            this.entityData.set(DATA_LIFE, tickCount + 14);
+            sound(SoundEvents.WIND_CHARGE_BURST.value(), 1.6f, .6f);
+            return;
+        }
+        setPos(position().add(aim().scale(GIGA_SPEED)));
+        for (LivingEntity e : enemies(GIGA_WIDTH * .55, position())) {
+            if (Math.abs(e.getY() + e.getBbHeight() * .5 - getY()) > 3.5 || !hit.add(e.getId())) {
+                continue;
+            }
+            hurt(e, power);
+            e.push(aim().x * .9, .35, aim().z * .9);
+            e.hurtMarked = true;
+            cutParticles(e);
+        }
+        if (tickCount % 3 == 0) {
+            sound(SoundEvents.BREEZE_WHIRL, .8f, .6f);
+        }
     }
 }

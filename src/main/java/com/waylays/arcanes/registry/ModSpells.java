@@ -727,6 +727,9 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> CUTTING_DASH = register(new com.waylays.arcanes.spells.gale.CuttingDashSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> CRUSHING_GRAVITY = register(new com.waylays.arcanes.spells.gale.CrushingGravitySpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> COR_LEONIS = register(new com.waylays.arcanes.spells.gale.CorLeonisSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> AIR_PELLETS = register(new com.waylays.arcanes.spells.gale.AirPelletsSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> MULTI_AIR_SLASH = register(new com.waylays.arcanes.spells.gale.MultiAirSlashSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> GIGA_AIR_SLASH = register(new com.waylays.arcanes.spells.gale.GigaAirSlashSpell());
 
     // Lava Magic
     public static final DeferredHolder<AbstractSpell, AbstractSpell> MAGMA_SPIT = register(new com.waylays.arcanes.spells.lava.MagmaSpitSpell());

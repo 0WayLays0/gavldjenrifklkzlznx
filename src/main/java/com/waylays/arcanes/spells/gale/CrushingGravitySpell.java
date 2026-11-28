@@ -34,9 +34,8 @@ public class CrushingGravitySpell extends ElementSpell {
 
     @Override
     public List<MutableComponent> getUniqueInfo(int spellLevel, LivingEntity caster) {
-        float power = getPower(spellLevel, caster);
-        return List.of(Component.translatable("ui.irons_spellbooks.damage", Utils.stringTruncation(power * .25f, 1)),
-                Component.translatable("ui.arcanes_oublies.gale.crushing_gravity", Utils.stringTruncation(GaleScene.GRAVITY_R, 1),
+        // It does no harm: it pins them down
+        return List.of(Component.translatable("ui.arcanes_oublies.gale.crushing_gravity", Utils.stringTruncation(GaleScene.GRAVITY_R, 1),
                         Utils.timeFromTicks(GaleScene.GRAVITY_TIME + spellLevel * 10, 1)));
     }
 

@@ -55,6 +55,9 @@ public class GaleSceneRenderer extends EntityRenderer<GaleScene> {
             case DASH -> dash(e, poseStack, buffer, view, age, partialTicks, seed);
             case GRAVITY -> gravity(e, poseStack, buffer, view, age, partialTicks, seed);
             case STORM -> storm(e, poseStack, buffer, view, age, seed);
+            case PELLET -> pellet(e, poseStack, buffer, view, age, partialTicks, seed);
+            case VOLLEY -> volley(e, poseStack, buffer, view, age);
+            case GIGA -> giga(e, poseStack, buffer, view, age, partialTicks, seed);
         }
         buffer.flush(out);
         poseStack.popPose();
@@ -279,31 +282,43 @@ public class GaleSceneRenderer extends EntityRenderer<GaleScene> {
             up.negate();
         }
         Vector3f lift = new Vector3f(0, 1, 0);
-        // The trail: a ribbon of bent air at waist height, from where the dash began to where it is
+        // The trail: a wide ribbon of bent air at waist height, from where the dash began to where it is, and a glowing
+        // core along it
         VertexConsumer bent = BossMesh.see(buffer, WARP);
-        int n = 10;
+        VertexConsumer glow = BossMesh.light(buffer, WARP);
+        int n = 14;
         for (int i = 0; i < n; i++) {
             float t0 = (float) i / n, t1 = (float) (i + 1) / n;
             Vector3f a0 = new Vector3f(to).mul(t0).add(lift), a1 = new Vector3f(to).mul(t1).add(lift);
-            float w0 = .7f * t0 + .2f, w1 = .7f * t1 + .2f;
-            BossMesh.quad2(bent, poseStack.last(), new Vector3f(a0).add(new Vector3f(up).mul(w0)), new Vector3f(a1).add(new Vector3f(up).mul(w1)),
-                    new Vector3f(a1).sub(new Vector3f(up).mul(w1)), new Vector3f(a0).sub(new Vector3f(up).mul(w0)), t0 * 3 - age * .2f, 0, t1 * 3 - age * .2f, 0,
-                    t1 * 3 - age * .2f, 1, t0 * 3 - age * .2f, 1, BossMesh.argb(LILAC, fade * t0), BossMesh.argb(LILAC, fade * t1), FULL);
+            float w0 = 1.3f * t0 + .3f, w1 = 1.3f * t1 + .3f;
+            Vector3f p0 = new Vector3f(a0).add(new Vector3f(up).mul(w0)), p1 = new Vector3f(a1).add(new Vector3f(up).mul(w1));
+            Vector3f q1 = new Vector3f(a1).sub(new Vector3f(up).mul(w1)), q0 = new Vector3f(a0).sub(new Vector3f(up).mul(w0));
+            float u0 = t0 * 4 - age * .25f, u1 = t1 * 4 - age * .25f;
+            BossMesh.quad2(bent, poseStack.last(), p0, p1, q1, q0, u0, 0, u1, 0, u1, 1, u0, 1, BossMesh.argb(LILAC, .85f * fade * t0),
+                    BossMesh.argb(LILAC, .85f * fade * t1), FULL);
+            BossMesh.quad2(glow, poseStack.last(), p0, p1, q1, q0, u0, 0, u1, 0, u1, 1, u0, 1, BossMesh.glow(VIOLET, .5f * fade * t0),
+                    BossMesh.glow(VIOLET, .5f * fade * t1), FULL);
         }
-        // Speed lines along it, and blades crossing it where it cut
-        for (int k = 0; k < 7; k++) {
+        // Speed lines along it, and blades crossing it all the way where it cut
+        for (int k = 0; k < 12; k++) {
             float h = BossMesh.hash(seed + k);
-            Vector3f off = new Vector3f(side).mul((h - .5f) * 1.4f).add(new Vector3f(up).mul((BossMesh.hash(seed + k * 5) - .5f) * 1.2f)).add(lift);
-            line(buffer, poseStack, view, new Vector3f[]{new Vector3f(off), new Vector3f(to).mul(.5f).add(off), new Vector3f(to).add(off)}, .025f,
-                    .7f * fade);
+            Vector3f off = new Vector3f(side).mul((h - .5f) * 2.6f).add(new Vector3f(up).mul((BossMesh.hash(seed + k * 5) - .5f) * 2.2f)).add(lift);
+            line(buffer, poseStack, view, new Vector3f[]{new Vector3f(off), new Vector3f(to).mul(.5f).add(off), new Vector3f(to).add(off)}, .035f,
+                    .8f * fade);
         }
         float len = to.length();
-        for (int k = 0; k < 3; k++) {
-            Vector3f at = new Vector3f(to).mul((k + 1) / 4f).add(lift);
-            float tilt = (k % 2 == 0 ? 1 : -1) * .8f;
-            crescent(buffer, poseStack, view, at, side, tilt, .9f, 2.4f, .25f, age, fade * Math.min(1, len / 3));
+        int blades = Math.max(2, Math.round(len / 2.4f));
+        for (int k = 0; k < blades; k++) {
+            Vector3f at = new Vector3f(to).mul((k + .7f) / (blades + .4f)).add(lift);
+            float tilt = (k % 2 == 0 ? 1 : -1) * (.6f + .3f * BossMesh.hash(seed + k * 7));
+            crescent(buffer, poseStack, view, at, side, tilt, 1.7f, 2.4f, .45f, age, fade * Math.min(1, len / 3));
         }
-        ElementFx.groundRing(poseStack, buffer, .05f, .4f + (1 - fade) * 1.5f, .7f + (1 - fade) * 1.6f, LILAC, .7f * fade);
+        line(buffer, poseStack, view, new Vector3f[]{new Vector3f(lift), new Vector3f(to).mul(.5f).add(lift), new Vector3f(to).add(lift)}, .12f, fade);
+        ElementFx.groundRing(poseStack, buffer, .05f, .6f + (1 - fade) * 2.5f, 1.1f + (1 - fade) * 2.6f, LILAC, .8f * fade);
+        poseStack.pushPose();
+        poseStack.translate(to.x, to.y, to.z);
+        ElementFx.groundRing(poseStack, buffer, .05f, .5f + (1 - fade) * 3f, 1f + (1 - fade) * 3.2f, VIOLET, .8f * fade);
+        poseStack.popPose();
     }
 
     // ---------------------------------------------------------------- Crushing Gravity
@@ -434,5 +449,91 @@ public class GaleSceneRenderer extends EntityRenderer<GaleScene> {
     @Override
     public ResourceLocation getTextureLocation(GaleScene e) {
         return WARP;
+    }
+
+    // ---------------------------------------------------------------- Air Pellets
+
+    /** A little ball of crushed air: a bright heart in a shell of bent air, a white streak behind; a pop where it strikes. */
+    private void pellet(GaleScene e, PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age, float pt, int seed) {
+        if (e.burst()) {
+            float t = Math.min(1, e.sinceBurst(pt) / 6f);
+            ElementFx.bloom(poseStack, buffer, view, new Vector3f(), .35f * (1 + t), VIOLET, 1 - t);
+            ElementFx.burst(poseStack, buffer, view, BossMesh.MOTE, new Vector3f(), .9f, .3f, .08f, 7, t, LILAC, 1, seed, true, FULL);
+            return;
+        }
+        Vector3f f = ElementFx.v(e.aim());
+        float appear = Math.min(1, age / 1.5f);
+        ElementFx.lumpy(BossMesh.light(buffer, WARP), poseStack.last(), new Vector3f(), .17f * appear, 6, 10, .1f, 2, age * .3f, seed, 1,
+                BossMesh.glow(LILAC, .9f), FULL);
+        ElementFx.bloom(poseStack, buffer, view, new Vector3f(), .16f, VIOLET, .9f * appear);
+        line(buffer, poseStack, view, new Vector3f[]{new Vector3f(f).mul(-2.4f * appear), new Vector3f(f).mul(-1.2f * appear), new Vector3f()}, .05f,
+                .9f * appear);
+    }
+
+    /** Where the pellets leave the hand: two little arcs of wind turning, flaring at each shot. */
+    private void volley(GaleScene e, PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age) {
+        Vector3f f = ElementFx.v(e.aim());
+        if (f.lengthSquared() < .01f) {
+            return;
+        }
+        f.normalize();
+        Vector3f u = square(f), w = new Vector3f(u).cross(f).normalize();
+        float flash = 1 - ((Math.max(0, age - 1)) % GaleScene.VOLLEY_EVERY) / GaleScene.VOLLEY_EVERY;
+        for (int k = 0; k < 2; k++) {
+            line(buffer, poseStack, view, WindMesh.arc(new Vector3f(), u, w, .26f, age * .6f + k * Mth.PI, 2.2f, 10), .025f, .8f);
+        }
+        ElementFx.bloom(poseStack, buffer, view, new Vector3f(), .16f + .08f * flash, VIOLET, .45f + .45f * flash);
+    }
+
+    // ---------------------------------------------------------------- Giga Air Slash
+
+    /**
+     * One huge blade of air, slow and wide: its white edge in front, bent air trailing far behind it, its after-images,
+     * wind streaming back off it, and the ground scored with light along its way.
+     */
+    private void giga(GaleScene e, PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age, float pt, int seed) {
+        Vector3f f = ElementFx.v(e.aim());
+        float appear = Math.min(1, age / 3f);
+        float since = e.burst() ? e.sinceBurst(pt) : 0;
+        float fade = e.burst() ? Math.max(0, 1 - since / 14f) : 1;
+        float grow = 1 + since * .05f;
+        float r = GaleScene.GIGA_WIDTH * .55f * grow;
+        float alpha = appear * fade;
+        if (alpha <= .01f) {
+            return;
+        }
+        crescent(buffer, poseStack, view, new Vector3f(), f, e.tilt(), r, 2.2f, 2.6f, age, alpha);
+        crescent(buffer, poseStack, view, new Vector3f(f).mul(.6f), f, e.tilt(), r * .96f, 2.1f, 1.2f, age + 3, alpha * .8f);
+        for (int k = 1; k <= 3; k++) {
+            Vector3f at = new Vector3f(f).mul(-k * GaleScene.GIGA_SPEED * 1.8f);
+            crescent(buffer, poseStack, view, at, f, e.tilt(), r * (1 - k * .05f), 2.2f - k * .15f, 1.6f, age - k, alpha * (.5f - k * .12f));
+        }
+        Vector3f side = square(f);
+        for (int k = 0; k < 16; k++) {
+            float h = BossMesh.hash(seed + k);
+            Vector3f a = new Vector3f(side).mul((h - .5f) * r * 1.8f).add(0, (BossMesh.hash(seed + k * 3) - .5f) * 1.6f, 0).add(new Vector3f(f).mul(-.8f));
+            Vector3f b = new Vector3f(a).add(new Vector3f(f).mul(-3f - h * 3f));
+            line(buffer, poseStack, view, new Vector3f[]{b, new Vector3f(a).lerp(b, .5f), a}, .05f, .7f * alpha);
+        }
+        ElementFx.bloom(poseStack, buffer, view, new Vector3f(), r * .4f, VIOLET, .35f * alpha);
+        ElementFx.motes(poseStack, buffer, view, BossMesh.MOTE, new Vector3f(0, -1, 0), r * .8f, 2.5f, .14f, 20, age * 4, LILAC, .8f * alpha, seed + 5);
+        // The ground scored with light along its way, under it and back to where it was thrown
+        float run = Math.min(age, GaleScene.GIGA_TIME) * GaleScene.GIGA_SPEED;
+        Vector3f flat = new Vector3f(f.x, 0, f.z);
+        if (flat.lengthSquared() > .01f && run > .5f) {
+            flat.normalize();
+            Vector3f across = new Vector3f(-flat.z, 0, flat.x);
+            VertexConsumer scar = BossMesh.light(buffer, WARP);
+            float floor = -1.05f;
+            int n = 12;
+            for (int i = 0; i < n; i++) {
+                float t0 = (float) i / n, t1 = (float) (i + 1) / n;
+                Vector3f a0 = new Vector3f(flat).mul(-run * (1 - t0)).add(0, floor, 0), a1 = new Vector3f(flat).mul(-run * (1 - t1)).add(0, floor, 0);
+                float w0 = .3f + .9f * t0, w1 = .3f + .9f * t1;
+                ElementFx.flat(scar, poseStack.last(), new Vector3f(a0).add(new Vector3f(across).mul(w0)), new Vector3f(a1).add(new Vector3f(across).mul(w1)),
+                        new Vector3f(a1).sub(new Vector3f(across).mul(w1)), new Vector3f(a0).sub(new Vector3f(across).mul(w0)), t0 * 3, 0, t1 * 3, 0, t1 * 3, 1,
+                        t0 * 3, 1, BossMesh.glow(VIOLET, .6f * alpha * t0), BossMesh.glow(VIOLET, .6f * alpha * t1), FULL);
+            }
+        }
     }
 }

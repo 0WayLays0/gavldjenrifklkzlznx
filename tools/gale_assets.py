@@ -155,8 +155,42 @@ def cor_leonis_icon():
     return _icon(draw)
 
 
+def air_pellets_icon():
+    def draw(d, img, S):
+        # Little balls of crushed air flying in a stream, each with its streak
+        for k, (x, y, r) in enumerate(((.74, .3, .08), (.52, .46, .07), (.3, .62, .06), (.66, .62, .05), (.44, .74, .05))):
+            g.glow_spot(img, x * S, y * S, r * 2.2 * S, VIOLET, .7)
+            d.line(((x - .2) * S, (y + .12) * S, (x - r) * S, (y + r * .6) * S), fill=ck.a(LILAC), width=1)
+            d.ellipse(((x - r) * S, (y - r) * S, (x + r) * S, (y + r) * S), fill=ck.a(WHITE), outline=ck.a(LILAC))
+    return _icon(draw)
+
+
+def multi_air_slash_icon():
+    def draw(d, img, S):
+        g.glow_spot(img, .5 * S, .5 * S, .4 * S, VIOLET, .6)
+        # A fan of blades, crossing
+        for k, (cx, cy, a0, a1, c) in enumerate(((.7, .34, 150, 250, LILAC), (.62, .6, 170, 270, WHITE), (.74, .82, 190, 280, LILAC),
+                                                (.4, .74, 250, 340, WHITE))):
+            _arc(d, S, cx, cy, .36, a0, a1, c, max(1, S // 14))
+    return _icon(draw)
+
+
+def giga_air_slash_icon():
+    def draw(d, img, S):
+        g.glow_spot(img, .5 * S, .55 * S, .46 * S, VIOLET, .9)
+        # One huge blade filling the icon, its after-images behind
+        _arc(d, S, .5, 1.15, .9, 215, 325, DEEP, max(1, S // 6))
+        _arc(d, S, .5, 1.08, .86, 210, 330, LILAC, max(1, S // 8))
+        _arc(d, S, .5, 1.04, .84, 214, 326, WHITE, max(1, S // 18))
+        for k in range(4):
+            x = .18 + k * .21
+            d.line((x * S, .78 * S, (x - .06) * S, .92 * S), fill=ck.a(LILAC), width=1)
+    return _icon(draw)
+
+
 ICONS = (("air_slash", air_slash_icon), ("air_sphere", air_sphere_icon), ("sweeping_gale", sweeping_gale_icon),
-         ("cutting_dash", cutting_dash_icon), ("crushing_gravity", crushing_gravity_icon), ("cor_leonis", cor_leonis_icon))
+         ("cutting_dash", cutting_dash_icon), ("crushing_gravity", crushing_gravity_icon), ("cor_leonis", cor_leonis_icon),
+         ("air_pellets", air_pellets_icon), ("multi_air_slash", multi_air_slash_icon), ("giga_air_slash", giga_air_slash_icon))
 
 
 def _cover(d, img, W, H):

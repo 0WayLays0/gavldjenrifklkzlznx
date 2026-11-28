@@ -24,8 +24,8 @@ import java.util.Set;
 import java.util.WeakHashMap;
 
 /**
- * Crushing Gravity (the Gale): the air weighs down on whoever is under it. They are slowed to a crawl, cannot jump and
- * fall fast; a player is bowed under the weight, crouched, until it lifts, and a creature is crushed down (drawn by
+ * Crushing Gravity (the Gale): the air weighs down on whoever is under it. They are pinned where they stand (no speed
+ * left to them), cannot jump and fall fast, unharmed; a player is bowed under the weight, crouched, until it lifts, and a creature is crushed down (drawn by
  * {@code GravityBowClient}).
  * <p>
  * The game tells only a player of their own effects: this one is also sent to everyone who can see its bearer, so
@@ -38,7 +38,7 @@ public class CrushingGravityEffect extends MobEffect {
 
     public CrushingGravityEffect() {
         super(MobEffectCategory.HARMFUL, 0xB48CFF);
-        addAttributeModifier(Attributes.MOVEMENT_SPEED, ArcanesOublies.id("effect.crushing_gravity.speed"), -.6, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        addAttributeModifier(Attributes.MOVEMENT_SPEED, ArcanesOublies.id("effect.crushing_gravity.speed"), -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         addAttributeModifier(Attributes.JUMP_STRENGTH, ArcanesOublies.id("effect.crushing_gravity.jump"), -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         addAttributeModifier(Attributes.GRAVITY, ArcanesOublies.id("effect.crushing_gravity.gravity"), 1.5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
     }

@@ -16,6 +16,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.item.ItemStack;
@@ -26,9 +27,10 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
- * Server-side checks run by CI for the Gale: the school is there with its six spells, its codex and its focus; the
- * blade of air cuts the husk it flies through; the weight of the air bows the husk under it; Cor Leonis cuts the husk
- * beside its bearer. Each test runs in a batch of its own.
+ * Server-side checks run by CI for the Gale: the school is there with its nine spells, its codex and its focus; the
+ * blade of air cuts the husk it flies through; the weight of the air bows the husk under it, and pins it down without
+ * harming it; Cor Leonis cuts the husk beside its bearer; a pellet of air strikes the husk in its way; the giga blade
+ * cuts a husk well to the side of its way. Each test runs in a batch of its own.
  */
 @GameTestHolder(ArcanesOublies.MODID)
 @PrefixGameTestTemplate(false)
@@ -53,7 +55,7 @@ public final class GaleGameTests {
                 count++;
             }
         }
-        helper.assertTrue(count == 6, "expected 6 Gale spells, found " + count);
+        helper.assertTrue(count == 9, "expected 9 Gale spells, found " + count);
         helper.assertTrue(new ItemStack(ModItems.VIOLET_GALE_CODEX.get()).getItem() instanceof SpellBook, "the Codex of the Violet Gale is not a spellbook");
         helper.assertTrue(new ItemStack(Items.FEATHER).is(ModSchools.GALE_FOCUS), "the gale focus tag");
         helper.succeed();
@@ -95,6 +97,46 @@ public final class GaleGameTests {
             helper.assertTrue(!hurt(bearer), "the storm of blades cut its own bearer");
             husk.discard();
             bearer.discard();
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "gale_pinned", timeoutTicks = 80)
+    public static void crushingGravityPinsWithoutHarm(GameTestHelper helper) {
+        GameTestSetup.clearLeftovers(helper);
+        Husk husk = helper.spawnWithNoFreeWill(EntityType.HUSK, new Vec3(4.5, 2, 4.5));
+        GaleScene.spawn(helper.getLevel(), null, null, GaleScene.Kind.GRAVITY, helper.absoluteVec(new Vec3(4.5, 2, 4.5)), new Vec3(0, 0, 1), 0, 60, 4);
+        helper.runAfterDelay(30, () -> {
+            helper.assertTrue(husk.getHealth() >= husk.getMaxHealth(), "the weight of the air harmed the husk (it should only pin it down)");
+            helper.assertTrue(husk.getAttributeValue(Attributes.MOVEMENT_SPEED) < 1.0E-3, "the husk under the weight of the air can still move");
+            husk.discard();
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "gale_pellet", timeoutTicks = 60)
+    public static void airPelletStrikesWhatIsInItsWay(GameTestHelper helper) {
+        GameTestSetup.clearLeftovers(helper);
+        Husk husk = helper.spawnWithNoFreeWill(EntityType.HUSK, new Vec3(6.5, 2, 4.5));
+        GaleScene.spawn(helper.getLevel(), null, null, GaleScene.Kind.PELLET, helper.absoluteVec(new Vec3(1.5, 3, 4.5)), new Vec3(1, 0, 0), 0,
+                GaleScene.PELLET_TIME + 8, 2);
+        helper.runAfterDelay(8, () -> {
+            helper.assertTrue(hurt(husk), "the pellet of air did not strike the husk in its way");
+            husk.discard();
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "gale_giga", timeoutTicks = 60)
+    public static void gigaAirSlashCutsWide(GameTestHelper helper) {
+        GameTestSetup.clearLeftovers(helper);
+        // Five blocks to the side of its way: a common blade would pass it by
+        Husk husk = helper.spawnWithNoFreeWill(EntityType.HUSK, new Vec3(6.5, 2, 6.5));
+        GaleScene.spawn(helper.getLevel(), null, null, GaleScene.Kind.GIGA, helper.absoluteVec(new Vec3(1.5, 3, 1.5)), new Vec3(0, 0, 1), 0,
+                GaleScene.GIGA_TIME + 16, 4);
+        helper.runAfterDelay(14, () -> {
+            helper.assertTrue(hurt(husk), "the giga blade of air did not cut the husk five blocks to the side of its way");
+            husk.discard();
             helper.succeed();
         });
     }

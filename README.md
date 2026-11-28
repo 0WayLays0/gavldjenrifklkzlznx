@@ -663,7 +663,7 @@ du mod, et les parties solides d'un sort sont dessinées avant le reste.
 
 ### Magie de la Bourrasque (Gale)
 
-Six sorts d'air si dense qu'il **déforme la lumière** : des lignes qui ondulent, claires sur sombres, à travers lesquelles le
+Neuf sorts d'air si dense qu'il **déforme la lumière** : des lignes qui ondulent, claires sur sombres, à travers lesquelles le
 monde semble trembler, d'un **violet léger**, et un fil blanc là où l'air tranche. Livre : **Codex of the Violet Gale** ;
 focus : plume, membrane de phantom, bâton de breeze, charge de vent. Aucune invocation.
 
@@ -672,9 +672,12 @@ focus : plume, membrane de phantom, bâton de breeze, charge de vent. Aucune inv
 | **Air Slash** (tranche d'air, commun) | Une lame d'air part tout droit (≈ 21 blocs), inclinée au hasard, avec ses images rémanentes, et tranche tout ce qu'elle traverse. |
 | **Air Sphere** (sphère d'air, peu commun) | Une boule d'air comprimé (coques d'air déformé tournant autour d'un cœur lumineux) éclate sur la première créature ou le premier mur : dégâts et projection sur 4 blocs. |
 | **Sweeping Gale** (coup de pied au sol, commun) | Une vague de vent basse court au ras du sol sur 11 blocs, visant les jambes : dégâts, la cible est soulevée et ralentie. |
-| **Cutting Dash** (dash tranchant, peu commun) | Le lanceur file 9 blocs devant lui dans un sillage d'air déformé et tranche tous ceux qu'il frôle. |
-| **Crushing Gravity** (soumis à la gravité, rare) | L'air pèse sur la zone visée (4,5 blocs, ~6 s) : les ennemis dessous sont **courbés, forcés accroupis** sous le poids (les joueurs aussi, et tout le monde les voit baissés ; les créatures sont écrasées, les humanoïdes penchés), très ralentis, incapables de sauter, plaqués au sol. Effet tout en lumière (1.11.4) : sol fissuré de lumière, ondes de pression qui se referment, lentille lumineuse au-dessus d'où tombent des anneaux, un anneau qui presse chaque victime ; plus d'ombre ni de zones sombres. |
+| **Cutting Dash** (dash tranchant, peu commun) | Le lanceur file **14 blocs** devant lui (1.12.0 : distance fixe, c'est le jeu du joueur qui le déplace ; avant, la vitesse venait du serveur et le sol la mangeait, le dash tombait court) dans un large sillage d'air déformé traversé de lames, et tranche tous ceux qu'il frôle (2,6 blocs). |
+| **Crushing Gravity** (soumis à la gravité, rare) | L'air pèse sur une **grande zone** visée (8 blocs de rayon, ~6 s) : les ennemis dessous sont **cloués sur place**, sans **aucun dégât** (1.12.0) : courbés, forcés accroupis sous le poids (les joueurs aussi, et tout le monde les voit baissés ; les créatures sont écrasées, les humanoïdes penchés), incapables de bouger ou de sauter. Effet tout en lumière : sol fissuré de lumière, ondes de pression qui se referment, lentille lumineuse au-dessus d'où tombent des anneaux, un anneau qui presse chaque victime. |
 | **Cor Leonis** (légendaire) | Mode « typhon humain » : pendant 10 à 16 s, des lames d'air tranchent sans fin autour du lanceur dans toutes les directions (4,5 blocs), dans un mur d'air tourbillonnant ; il court plus vite. *Cor Leonis* est le nom latin ancien de l'étoile Régulus. |
+| **Air Pellets** (rafale de billes, peu commun, 1.12.0) | 14 petites billes d'air comprimé tirées à la suite, très vite, là où l'on regarde pendant qu'on tire (on peut viser en tirant) ; chacune frappe la première créature sur son chemin et éclate. |
+| **Multi Air Slash** (multi-tranche, rare, 1.12.0) | Un éventail de 5 à 8 lames d'air lancées d'un coup, chacune inclinée à sa façon, qui se croisent et tranchent tout ce qu'elles traversent. |
+| **Giga Air Slash** (giga-tranche, épique, 1.12.0) | Une seule lame d'air **géante** (11 blocs de large), lente, qui traverse tout, murs compris, sur ≈ 25 blocs ; elle tranche et repousse tous ceux qu'elle touche et laisse un sillon de lumière au sol. |
 
 **`/marchesurleau`** (staff) : l'eau porte le joueur comme un sol (comme la lave pour un arpenteur) ; accroupi, il y entre
 normalement. Seul : bascule pour soi ; `/marchesurleau <joueurs> [oui|non]` pour d'autres.
