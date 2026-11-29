@@ -751,6 +751,12 @@ public final class ModEntities {
             EntityType.Builder.<com.waylays.arcanes.entity.smoke.SmokeScene>of(com.waylays.arcanes.entity.smoke.SmokeScene::new, MobCategory.MISC)
                     .sized(1f, 1f).clientTrackingRange(16).updateInterval(1).fireImmune());
 
+    // Aberration
+    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.aberration.AberrationScene>> ABERRATION_SCENE = register(
+            "aberration_scene", EntityType.Builder.<com.waylays.arcanes.entity.aberration.AberrationScene>of(
+                    com.waylays.arcanes.entity.aberration.AberrationScene::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(16).updateInterval(1)
+                    .fireImmune());
+
     // Lotus Magic
     public static final DeferredHolder<EntityType<?>, EntityType<LotusScene>> LOTUS_SCENE = register("lotus_scene",
             EntityType.Builder.<LotusScene>of(LotusScene::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(12).updateInterval(1).fireImmune());

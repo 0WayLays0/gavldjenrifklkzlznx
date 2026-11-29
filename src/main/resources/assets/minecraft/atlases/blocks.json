@@ -39,7 +39,8 @@
         "arcanes_acid": "arcanes_oublies:item/scroll_palettes/acid",
         "arcanes_gale": "arcanes_oublies:item/scroll_palettes/gale",
         "arcanes_rings": "arcanes_oublies:item/scroll_palettes/rings",
-        "arcanes_dispersement": "arcanes_oublies:item/scroll_palettes/dispersement"
+        "arcanes_dispersement": "arcanes_oublies:item/scroll_palettes/dispersement",
+        "arcanes_aberration": "arcanes_oublies:item/scroll_palettes/aberration"
       }
     }
   ]

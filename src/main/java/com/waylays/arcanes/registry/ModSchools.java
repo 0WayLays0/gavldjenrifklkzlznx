@@ -612,6 +612,25 @@ public final class ModSchools {
             DISPERSEMENT_MAGIC
     ));
 
+    /**
+     * Aberration: the real cracking open. Light split into its colours, the picture breaking into pixels, the void
+     * beyond, a black sun with shards breaking out of it, eyes that look back. Nothing summoned.
+     */
+    public static final ResourceLocation ABERRATION_RESOURCE = ArcanesOublies.id("aberration");
+    public static final TagKey<Item> ABERRATION_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("aberration_focus"));
+    public static final ResourceKey<DamageType> ABERRATION_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("aberration_magic"));
+    public static final int ABERRATION_COLOR = 0xE27CFF;
+
+    public static final DeferredHolder<SchoolType, SchoolType> ABERRATION = SCHOOLS.register(ABERRATION_RESOURCE.getPath(), () -> new SchoolType(
+            ABERRATION_RESOURCE,
+            ABERRATION_FOCUS,
+            Component.translatable("school." + ArcanesOublies.MODID + ".aberration").withStyle(Style.EMPTY.withColor(ABERRATION_COLOR)),
+            ModAttributes.ABERRATION_SPELL_POWER,
+            ModAttributes.ABERRATION_MAGIC_RESIST,
+            sound(SoundEvents.AMETHYST_BLOCK_CHIME),
+            ABERRATION_MAGIC
+    ));
+
     private ModSchools() {}
 
     /** A school's default cast sound, as the holder Iron's asks for. */

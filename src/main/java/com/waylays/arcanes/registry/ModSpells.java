@@ -744,6 +744,15 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> SMOKE_NOVA = register(new com.waylays.arcanes.spells.smoke.SmokeNovaSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> SMOKE_CYCLONE = register(new com.waylays.arcanes.spells.smoke.SmokeCycloneSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> DISPERSAL_FORM = register(new com.waylays.arcanes.spells.smoke.DispersalFormSpell());
+    // Aberration
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> PIXEL_SHARDS = register(new com.waylays.arcanes.spells.aberration.PixelShardsSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> LIGHT_CORRIDOR = register(new com.waylays.arcanes.spells.aberration.LightCorridorSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> REALITY_MELT = register(new com.waylays.arcanes.spells.aberration.RealityMeltSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> RIFT = register(new com.waylays.arcanes.spells.aberration.RiftSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> EYES_BEYOND = register(new com.waylays.arcanes.spells.aberration.EyesBeyondSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> COLORLESS_WORLD = register(new com.waylays.arcanes.spells.aberration.ColorlessWorldSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> PIXEL_CASCADE = register(new com.waylays.arcanes.spells.aberration.PixelCascadeSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> TRANSCENDENCE = register(new com.waylays.arcanes.spells.aberration.TranscendenceSpell());
 
     // Lava Magic
     public static final DeferredHolder<AbstractSpell, AbstractSpell> MAGMA_SPIT = register(new com.waylays.arcanes.spells.lava.MagmaSpitSpell());

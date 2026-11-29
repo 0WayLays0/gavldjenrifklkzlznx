@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:tinted_glass",
+    "minecraft:glass_pane",
+    "minecraft:ender_eye"
+  ]
+}

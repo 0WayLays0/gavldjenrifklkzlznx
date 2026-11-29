@@ -712,6 +712,27 @@ originales. Livre : **Codex of Dispersement** ; focus : charbon de bois, charbon
 | **Smoke Cyclone** (cyclone de fumée, rare) | Un tourbillon de rubans et de volutes au-dessus de l'endroit visé (4,5 blocs, 7 à 10 s) aspire et soulève ceux qui sont autour, les aveugle et les broie. |
 | **Dispersal Form** (forme dispersée, légendaire) | Le lanceur **devient fumée** (8 à 12,5 s) : son corps est remplacé par une silhouette de volutes aux yeux cyan, qui laisse des traînées ; difficile à voir et à blesser (Résistance III, invisibilité), plus rapide ; ceux qui le touchent sont aveuglés et blessés. |
 
+### Aberration (le réel qui se fissure)
+
+Huit sorts où **le réel se fissure** : la lumière se sépare en ses couleurs (chaque trait de lumière tracé trois fois,
+rouge, vert et bleu un peu décalés, blanc là où ils se rejoignent), l'image se brise en **pixels** qui tremblent et
+glissent, et derrière il y a le **vide**, noir et plein, un **soleil noir** dont jaillissent des éclats de verre noir
+aux bords frangés de cyan, magenta et jaune. Plus des **effets d'écran** (shader) pour ceux qui sont pris dedans :
+aberration chromatique et tranches d'image qui glissent près d'une Déchirure, monde **en noir et blanc** dans le Monde
+sans couleur, **rayonnement blanc** pendant la Transcendance. Ambiance d'après les références données ; formes et
+dessins originaux. Livre : **Codex of Aberration** ; focus : verre teinté, vitre, œil de l'Ender. Aucune invocation.
+
+| Sort | Effet |
+|---|---|
+| **Pixel Shards** (éclats, commun) | Sept éclats de verre noir aux bords frangés de couleur, lancés en éventail comme des ailes, avec une traînée de pixels ; chacun frappe la première créature et vole en éclats. |
+| **Light Corridor** (couloir de lumière, peu commun) | Le lanceur fonce (16 blocs) dans un tunnel de traînées de lumière de toutes les couleurs, vers une porte de lumière blanche, et frappe tout le long. C'est le jeu du joueur qui le déplace : distance toujours la même. |
+| **Reality Melt** (fonte du réel, peu commun) | Le sol visé fond en une flaque irisée (reflets de toutes les couleurs, fils noirs) qui s'étend (5,5 blocs) : ceux qui y sont s'enfoncent, presque immobiles, et brûlent ; son bord se brise en pixels. |
+| **Rift** (déchirure, rare) | Une faille verticale s'ouvre où l'on vise : un **cœur noir** d'où jaillissent des éclats noirs frangés de couleur, sur une grande lueur blanche, des pixels et des fils de lumière aspirés. Elle attire tout ce qui est à 8 blocs ; ceux qu'elle avale sont blessés, **recrachés ailleurs** et étourdis. Près d'elle, l'écran se dédouble en couleurs et glitche. |
+| **Eyes Beyond** (regards de l'au-delà, rare) | Six **yeux** (dessinés comme en BD) s'ouvrent dans l'air autour de l'ennemi visé, clignent, le fixent : il **brille à travers les murs**, ne peut plus être invisible, et leurs regards le frappent régulièrement. |
+| **Colorless World** (monde sans couleur, rare) | La couleur quitte le monde autour du lanceur (7 blocs) derrière un mur de **statique noir et blanc** qui scintille, traversé de fils de couleur ; ceux qui sont dedans voient en noir et blanc. Les ennemis « buggent » (projetés un peu à côté, perdent leur cible), ralentis et affaiblis. |
+| **Pixel Cascade** (cascade de pixels, légendaire) | Un immense nuage de pixels prismatiques s'ouvre comme des **ailes** au-dessus de la zone (8 blocs) et se déverse en **colonnes** qui frappent là où elles tombent ; puis un **rayon de lumière blanche** fait éclater un **soleil noir** et une vague de couleurs parcourt le sol. |
+| **Transcendence** (transcendance, légendaire) | Une **colonne de lumière arc-en-ciel** descend du ciel sur le lanceur, qui s'élève, **rayonnant**, intouchable (Résistance V, régénération) ; des spectres de couleur filent au-dessus et en dessous de lui ; la colonne brûle et repousse ceux qui approchent. |
+
 **`/marchesurleau`** (staff) : l'eau porte le joueur comme un sol (comme la lave pour un arpenteur) ; accroupi, il y entre
 normalement. Seul : bascule pour soi ; `/marchesurleau <joueurs> [oui|non]` pour d'autres.
 
