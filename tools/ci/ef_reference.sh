@@ -104,4 +104,28 @@ javap -c -p -classpath new.jar yesman.epicfight.registry.entries.EpicFightSkills
 javap -c -p -classpath new.jar yesman.epicfight.registry.entries.EpicFightSkills 2>/dev/null | grep -E "createSimpleWeaponInnateBuilder" -A26 | head -40
 echo "--- 21.17 skill_parameters files and an item capability json"
 (cd new && ls data/epicfight/skill_parameters | head -5; find data -path "*capabilities*" -name "*.json" | head -5; f=$(find data -path "*capabilities/weapons*" -name "*.json" | head -1); [ -n "$f" ] && head -c 800 "$f")
+echo "=== 21.17 ROUND 2"
+cd "$W"
+for c in yesman.epicfight.api.event.EpicFightEventHooks 'yesman.epicfight.api.event.EpicFightEventHooks$Registry' yesman.epicfight.api.event.EventHook \
+         yesman.epicfight.api.event.Event yesman.epicfight.world.capabilities.item.WeaponCapability yesman.epicfight.world.capabilities.item.CapabilityItem \
+         yesman.epicfight.particle.HitParticleType yesman.epicfight.particle.EpicFightParticles yesman.epicfight.gameasset.EpicFightSounds \
+         yesman.epicfight.registry.entries.EpicFightParticles yesman.epicfight.registry.entries.EpicFightSounds \
+         'yesman.epicfight.api.animation.property.AnimationProperty$AttackPhaseProperty' 'yesman.epicfight.api.animation.property.AnimationProperty$ActionAnimationProperty' \
+         'yesman.epicfight.api.animation.property.AnimationProperty$AttackAnimationProperty' yesman.epicfight.gameasset.Armatures 'yesman.epicfight.gameasset.Armatures$ArmatureAccessor' \
+         yesman.epicfight.api.animation.types.StaticAnimation yesman.epicfight.api.animation.types.MovementAnimation yesman.epicfight.world.damagesource.ExtraDamageInstance \
+         yesman.epicfight.world.damagesource.EpicFightDamageTypeTags yesman.epicfight.registry.entries.EpicFightItemCapabilityPresets yesman.epicfight.registry.deferred.ItemPresetRegister \
+         'yesman.epicfight.skill.Skill$Resource' 'yesman.epicfight.skill.Skill$ActivateType' yesman.epicfight.skill.SkillCategories; do
+  echo "--- javap $c"; javap -public -classpath new.jar "$c" 2>&1 | grep -v "^Compiled" | head -70
+done
+echo "--- Animations fields for holding, walking, running"
+javap -public -classpath new.jar yesman.epicfight.gameasset.Animations 2>/dev/null | grep -oE "[A-Z_0-9]+;" | tr -d ';' | grep -E "HOLD|WALK|RUN|IDLE|DUAL|LONGSWORD|SNEAK|KNEEL|SWIM|FLOAT|JUMP|FALL" | tr '\n' ' '
+echo
+echo "--- how 21.17 registers its own presets (EpicFightItemCapabilityPresets, calls)"
+javap -c -p -classpath new.jar yesman.epicfight.registry.entries.EpicFightItemCapabilityPresets 2>/dev/null | grep -E "invoke|getstatic|putstatic|ldc " | head -60
+echo "--- how the 21.17 mod listens to its own hook events (any registerEvent call site)"
+for f in $(cd new && grep -rl "registerEvent" --include=*.class yesman/epicfight/main yesman/epicfight/world/capabilities 2>/dev/null | head -4); do
+  c=$(echo "$f" | sed 's/\.class$//; s|/|.|g'); echo "## $c"; javap -c -p -classpath new.jar "$c" 2>/dev/null | grep -B3 "registerEvent" | grep -E "getstatic|invoke" | head -12
+done
+echo "--- item skin and trail data files in 21.17"
+(cd new && f=$(ls assets/epicfight/item_skins | head -1); cat "assets/epicfight/item_skins/$f"; echo; ls assets/epicfight/animmodels/animations/biped/combat/data | head -3; cat assets/epicfight/animmodels/animations/biped/combat/data/tachi_auto3.json 2>/dev/null | head -c 400)
 echo "=== DONE"
