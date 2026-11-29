@@ -109,6 +109,9 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.ALTAR_OF_RITES.get());
                 output.accept(ModItems.ALEMBIC.get());
                 output.accept(ModItems.MEDICAL_TABLE.get());
+                output.accept(ModItems.SOLDIERS_LONGSWORD.get());
+                output.accept(ModItems.GLITCH_BLADE.get());
+                output.accept(ModItems.RING_CHAKRAM.get());
                 com.waylays.arcanes.piege.Pieges.TRAP_ITEMS.values().forEach(trap -> output.accept(trap.get()));
                 for (Section section : SECTIONS) {
                     section.books().forEach(book -> output.accept(book.get()));

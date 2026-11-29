@@ -1,0 +1,9 @@
+{
+  "type": "arcanes_oublies:ring_chakram",
+  "attributes": {
+    "common": {
+      "impact": 0.6,
+      "max_strikes": 2
+    }
+  }
+}

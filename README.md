@@ -1103,6 +1103,36 @@ changée passe aussi par `/voir` et par le téléphone. Avec une version plus an
 Les voix durent jusqu'au redémarrage du serveur. Permissions : `horreurPermission` et `voixPermission` (2 par défaut)
 dans `serverconfig/arcanes_oublies-roleplay-server.toml`.
 
+## Trois armes avec leur propre moveset Epic Fight
+
+Trois armes (onglet créatif d'Arcanes Oubliés, et à l'établi). Sans Epic Fight ce sont des armes ordinaires. Avec
+**Epic Fight**, chacune a son moveset à elle : de **nouvelles animations** (combo, attaque en courant, attaque en l'air,
+garde au repos), sa **compétence innée** (touche de compétence d'arme d'Epic Fight, chargée en frappant) et sa traînée
+de coup.
+
+- **Soldier's Longsword** (épée longue à deux mains, fer) : une arme banale qui se bat à l'ancienne. Taille de l'épaule
+  au genou, taille remontante, coupe de travers à hauteur de tête, fente en estoc depuis la garde haute ; en courant un
+  saut et une coupe droite vers le bas. **Murder-Stroke** : les mains glissent sur la lame, l'épée est retournée et la
+  garde s'abat comme un marteau (fait tomber, traverse l'armure).
+- **Glitch Blade** (épée à une main, éclat de verre noir aux couleurs décalées, texture animée) : ses coups sautent des
+  images, bégaient et se rembobinent ; un coup disparaît et réapparaît un bloc et demi plus loin en estoc ; en courant
+  elle traverse trois blocs d'un coup. Tout ce qui se trouve sur le trajet d'un saut est touché. **Desync** : trois
+  sauts à travers ceux d'en face, une coupe à chaque fois.
+- **Ring Chakram** (anneau-lame en bronze, un dans chaque main de préférence) : revers, coup droit, ciseaux, toupie,
+  lancer d'un anneau de lumière (celui de l'école des Anneaux) ; une glissade en toupie et un salto en l'air. Avec un
+  seul anneau, un combo plus court. Sans Epic Fight, **clic droit** : lance un anneau de lumière qui cherche un ennemi
+  et revient (40 ticks de recharge). **Orbit** : trois tours sur soi, anneaux tendus, puis deux anneaux de lumière
+  lancés.
+
+Recettes : épée longue (2 lingots de fer, bâton, cuir), Glitch Blade (éclats d'améthyste, éclats d'écho, obsidienne,
+débris de netherite), Ring Chakram (lingot de cuivre, 2 lingots d'or, cuir).
+
+Écrit pour **Epic Fight 21.17** (la version avec laquelle le mod est construit et testé) et compatible avec la 21.12,
+dont l'enregistrement des types d'arme et des compétences diffère. Si une autre version d'Epic Fight refuse les
+movesets, le jeu continue sans eux (un avertissement dans les journaux) et les armes restent des armes ordinaires.
+Les animations sont générées par `tools/moveset_animations.py` (sur le squelette d'Epic Fight, `tools/ef_rig.py`) ;
+`tools/ef_preview.py` les redessine en planches pour les vérifier.
+
 ## Custom NPCs avec Epic Fight
 
 Si **Epic Fight** et **Custom NPCs** (NeoForge 1.21.1) sont installés avec Arcanes Oubliés, les PNJ humains de

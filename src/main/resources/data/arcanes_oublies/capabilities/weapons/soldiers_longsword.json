@@ -1,0 +1,10 @@
+{
+  "type": "arcanes_oublies:soldiers_longsword",
+  "attributes": {
+    "common": {
+      "impact": 1.8,
+      "max_strikes": 2,
+      "armor_negation": 10
+    }
+  }
+}

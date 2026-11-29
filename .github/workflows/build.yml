@@ -103,7 +103,7 @@ jobs:
           restore-keys: |
             gradle121-${{ runner.os }}-
 
-      - name: A dedicated server with Epic Fight and Custom NPCs
+      - name: A dedicated server with Epic Fight and Custom NPCs (and the weapons' movesets)
         timeout-minutes: 20
         run: |
           set -o pipefail
@@ -112,12 +112,13 @@ jobs:
           printf 'online-mode=false\nspawn-protection=0\nlevel-type=minecraft\\:flat\n' > run/server.properties
           timeout 900 ./gradlew runServer -Parcanes.epicnpc=true -Parcanes.epicnpccheck=true --console=plain 2>&1 | tee epicnpc.log || true
           grep -q "\[EpicNpcCheck\] PASS" epicnpc.log || { echo "::error::The Epic Fight x Custom NPCs check did not pass"; exit 1; }
+          grep -q "\[EfMovesetCheck\] PASS" epicnpc.log || { echo "::error::The weapons' Epic Fight movesets did not load"; exit 1; }
 
       - name: Report
         if: always()
         run: |
           if [ -f epicnpc.log ]; then
-            grep -E "EpicNpcCheck|could not|error:|What went wrong|Could not (find|resolve)|Exception|Caused by|ERROR|Mob Patch|mob capability|Can.t deserialize" epicnpc.log | head -n 300 || true
+            grep -E "EpicNpcCheck|EfMovesetCheck|movesets|could not|error:|What went wrong|Could not (find|resolve)|Exception|Caused by|ERROR|Mob Patch|mob capability|Can.t deserialize" epicnpc.log | head -n 300 || true
           fi
 
   client-smoke:
