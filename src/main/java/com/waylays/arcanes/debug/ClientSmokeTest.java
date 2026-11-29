@@ -416,6 +416,19 @@ public final class ClientSmokeTest {
         if (moveTurn[0].endsWith("_guard") && since >= 3) {
             // Held down each tick, as a player blocking holds it: Epic Fight's guard plays the weapon's own guard
             com.waylays.arcanes.compat.epicfight.EfShowcaseClient.guard(true);
+            if (since == 8) {
+                java.util.UUID id = mc.player.getUUID();
+                String turn = moveTurn[0] + " " + moveTurn[1];
+                server.execute(() -> {
+                    ServerPlayer player = server.getPlayerList().getPlayer(id);
+                    if (player != null) {
+                        log("{}: {}", turn, com.waylays.arcanes.compat.epicfight.EfShowcase.guardOnServer(player));
+                    }
+                });
+            }
+            if (since == 20) {
+                log("{} {}: {}", moveTurn[0], moveTurn[1], com.waylays.arcanes.compat.epicfight.EfShowcaseClient.guardState());
+            }
         }
         int[] shots = com.waylays.arcanes.compat.epicfight.EfShowcase.living(moveTurn[0]) ? LIVING_SHOTS : MOVE_SHOTS;
         for (int k = 0; k < shots.length; k++) {

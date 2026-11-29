@@ -1,7 +1,9 @@
 package com.waylays.arcanes.compat.epicfight;
 
+import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.entity.rings.RingScene;
 import com.waylays.arcanes.registry.ModItems;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.InteractionHand;
@@ -9,8 +11,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import yesman.epicfight.api.animation.AnimationManager.AnimationAccessor;
 import yesman.epicfight.api.animation.types.StaticAnimation;
+import yesman.epicfight.skill.SkillContainer;
+import yesman.epicfight.skill.SkillSlots;
 import yesman.epicfight.world.capabilities.EpicFightCapabilities;
 import yesman.epicfight.world.capabilities.entitypatch.player.PlayerPatch;
+import yesman.epicfight.world.capabilities.entitypatch.player.ServerPlayerPatch;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -66,6 +71,26 @@ public final class EfShowcase {
         return List.copyOf(all().keySet());
     }
 
+    /**
+     * Starts Epic Fight's guard from the server, as its answer to a player holding the guard key does (it tells the
+     * client too): with the key held on the client (EfShowcaseClient), a guard that the key alone did not start.
+     * Returns what happened, for the test's log.
+     */
+    public static String guardOnServer(ServerPlayer player) {
+        if (!(EpicFightCapabilities.getEntityPatch(player, PlayerPatch.class) instanceof ServerPlayerPatch patch)) {
+            return "no Epic Fight patch on the server";
+        }
+        SkillContainer guard = patch.getSkill(SkillSlots.GUARD);
+        if (guard == null || guard.getSkill() == null) {
+            return "no guard skill on the server";
+        }
+        if (guard.isActivated()) {
+            return "already guarding";
+        }
+        return "the server's hold request " + (guard.requestHold(patch, new CompoundTag()) ? "started" : "refused")
+                + " the guard, active " + guard.isActivated();
+    }
+
     /** Whether Epic Fight plays this one by itself: a hold (standing still) or a guard (blocking). */
     public static boolean living(String name) {
         return name.endsWith("_hold") || name.endsWith("_guard");
@@ -96,6 +121,10 @@ public final class EfShowcase {
             // Epic Fight's own guard skill in the player's guard slot (its command sends it to the client as well)
             player.server.getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(4)
                     .withSuppressedOutput(), "epicfight skill add @s epicfight:guard");
+            SkillContainer guard = patch.getSkill(SkillSlots.GUARD);
+            ArcanesOublies.LOGGER.info("[SmokeTest] {}: the server's guard slot holds {}, active {}", name,
+                    guard == null || guard.getSkill() == null ? "nothing" : guard.getSkill().getRegistryName(),
+                    guard != null && guard.isActivated());
         }
         if (!living(name)) {
             patch.playAnimationSynchronized(move, 0.0F);
