@@ -1,0 +1,36 @@
+name: Epic Fight reference
+
+# Prints what the Epic Fight movesets are written against (tools/ci/ef_reference.sh): run when that script changes.
+on:
+  push:
+    paths:
+      - 'tools/ci/ef_reference.sh'
+      - '.github/workflows/ef-reference.yml'
+
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Cache Gradle
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle121-${{ runner.os }}-${{ hashFiles('build.gradle', 'settings.gradle', 'gradle.properties', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle121-${{ runner.os }}-
+      - name: Fetch the dependencies
+        run: |
+          chmod +x gradlew
+          ./gradlew dependencies --configuration compileClasspath --console=plain > /dev/null 2>&1 || true
+      - name: Epic Fight reference
+        run: bash tools/ci/ef_reference.sh

@@ -5,6 +5,8 @@ on:
     paths-ignore:
       - 'era-phones/**'
       - '.github/workflows/era-phones.yml'
+      - 'tools/ci/**'
+      - '.github/workflows/ef-reference.yml'
   workflow_dispatch:
 
 concurrency:
