@@ -3,6 +3,7 @@ package com.waylays.arcanes.compat.epicfight;
 import net.minecraft.client.Minecraft;
 import yesman.epicfight.client.input.EpicFightKeyMappings;
 import yesman.epicfight.client.world.capabilites.entitypatch.player.LocalPlayerPatch;
+import yesman.epicfight.registry.entries.EpicFightSkills;
 import yesman.epicfight.skill.Skill;
 import yesman.epicfight.skill.SkillContainer;
 import yesman.epicfight.skill.SkillSlots;
@@ -19,6 +20,19 @@ public final class EfShowcaseClient {
     /** Epic Fight's guard key held down ({@code true}) or let go. */
     public static void guard(boolean down) {
         EpicFightKeyMappings.GUARD.setDown(down);
+    }
+
+    /**
+     * Epic Fight's own guard skill in the player's guard slot on the client, if it has none (the server's slot is
+     * filled by EfShowcase): a new player has none, Epic Fight giving its skills through its books.
+     */
+    public static void giveGuardSkill() {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayerPatch patch = mc.player == null ? null : EpicFightCapabilities.getEntityPatch(mc.player, LocalPlayerPatch.class);
+        SkillContainer guard = patch == null ? null : patch.getSkill(SkillSlots.GUARD);
+        if (guard != null && guard.getSkill() == null) {
+            guard.setSkill(EpicFightSkills.GUARD.get());
+        }
     }
 
     /** What stands between the guard key and a guard, for the test's log: the key, the mode, the skill, the motions. */

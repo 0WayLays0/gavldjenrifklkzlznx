@@ -413,6 +413,9 @@ public final class ClientSmokeTest {
             return;
         }
         int since = ticks - moveTick;
+        if (moveTurn[0].endsWith("_guard") && since == 2) {
+            com.waylays.arcanes.compat.epicfight.EfShowcaseClient.giveGuardSkill();
+        }
         if (moveTurn[0].endsWith("_guard") && since >= 3) {
             // Held down each tick, as a player blocking holds it: Epic Fight's guard plays the weapon's own guard
             com.waylays.arcanes.compat.epicfight.EfShowcaseClient.guard(true);

@@ -11,6 +11,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import yesman.epicfight.api.animation.AnimationManager.AnimationAccessor;
 import yesman.epicfight.api.animation.types.StaticAnimation;
+import yesman.epicfight.registry.entries.EpicFightSkills;
 import yesman.epicfight.skill.SkillContainer;
 import yesman.epicfight.skill.SkillSlots;
 import yesman.epicfight.world.capabilities.EpicFightCapabilities;
@@ -118,10 +119,12 @@ public final class EfShowcase {
         }
         patch.toEpicFightMode(true);
         if (name.endsWith("_guard")) {
-            // Epic Fight's own guard skill in the player's guard slot (its command sends it to the client as well)
-            player.server.getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(4)
-                    .withSuppressedOutput(), "epicfight skill add @s epicfight:guard");
+            // Epic Fight's own guard skill in the player's guard slot, if it has none (a new player has none: Epic Fight
+            // gives its skills through its books); the client's own slot is filled by EfShowcaseClient
             SkillContainer guard = patch.getSkill(SkillSlots.GUARD);
+            if (guard != null && guard.getSkill() == null) {
+                guard.setSkill(EpicFightSkills.GUARD.get());
+            }
             ArcanesOublies.LOGGER.info("[SmokeTest] {}: the server's guard slot holds {}, active {}", name,
                     guard == null || guard.getSkill() == null ? "nothing" : guard.getSkill().getRegistryName(),
                     guard != null && guard.isActivated());
