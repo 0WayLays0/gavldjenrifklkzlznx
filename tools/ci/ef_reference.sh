@@ -78,4 +78,30 @@ echo "=== ANIMATION FILE PATHS DIFFER?"
 diff <(cd old && find assets/epicfight/animmodels -type f | sort) <(cd new && find assets/epicfight/animmodels -type f | sort) | head -40
 echo "=== ARMATURE SAME?"
 cmp old/assets/epicfight/animmodels/entity/biped.json new/assets/epicfight/animmodels/entity/biped.json && echo "biped.json identical"
+echo "=== 21.17 DETAILS (the compile version): where the moved APIs are"
+cd "$W"
+echo "--- classes named like a preset, registry or event under yesman/epicfight/api and registry"
+(cd new && find yesman/epicfight/api yesman/epicfight/registry yesman/epicfight/world/capabilities/item -name "*.class" ! -name '*$[0-9]*' | grep -iE "preset|registr|event|ex_cap|moveset|builder" | sed 's/\.class$//' | sort | head -150)
+for c in yesman.epicfight.registry.EpicFightRegistries yesman.epicfight.world.capabilities.item.WeaponCapabilityPresets \
+         'yesman.epicfight.world.capabilities.item.CapabilityItem$Builder' 'yesman.epicfight.world.capabilities.item.WeaponCapability$Builder' \
+         yesman.epicfight.skill.SkillBuilder 'yesman.epicfight.skill.weaponinnate.SimpleWeaponInnateSkill$Builder' \
+         'yesman.epicfight.skill.weaponinnate.WeaponInnateSkill$Builder' yesman.epicfight.registry.entries.EpicFightSkills \
+         'yesman.epicfight.api.animation.property.AnimationEvent$InTimeEvent' 'yesman.epicfight.api.animation.property.AnimationEvent$E0' \
+         'yesman.epicfight.world.capabilities.item.CapabilityItem$Styles' 'yesman.epicfight.world.capabilities.item.CapabilityItem$WeaponCategories' \
+         yesman.epicfight.api.animation.LivingMotions yesman.epicfight.model.armature.HumanoidArmature yesman.epicfight.api.collider.MultiOBBCollider \
+         yesman.epicfight.api.utils.math.ValueModifier yesman.epicfight.world.damagesource.StunType; do
+  echo "--- javap $c"; javap -public -classpath new.jar "$c" 2>&1 | grep -v "^Compiled" | head -80
+done
+for c in $(cd new && find yesman/epicfight -name "*.class" | grep -iE "PresetRegistr|WeaponCapabilityPreset.*Event|RegisterWeapon|SkillRegistr" | sed 's/\.class$//; s|/|.|g' | head -8); do
+  echo "--- javap $c"; javap -public -classpath new.jar "$c" 2>&1 | grep -v "^Compiled" | head -40
+done
+echo "--- how 21.17 registers its own weapon presets (calls in WeaponCapabilityPresets)"
+javap -c -p -classpath new.jar yesman.epicfight.world.capabilities.item.WeaponCapabilityPresets 2>/dev/null | grep -E "invoke|putstatic|ldc " | head -80
+echo "--- who calls registerPreset"
+for f in $(cd new && grep -rl "registerPreset" --include=*.class yesman | head -10); do echo "$f"; done
+echo "--- how 21.17 builds sweeping_edge (EpicFightSkills)"
+javap -c -p -classpath new.jar yesman.epicfight.registry.entries.EpicFightSkills 2>/dev/null | grep -E "invoke|getstatic|ldc " | grep -n -m1 -B2 -A30 "SWEEPING_EDGE\b" | head -40
+javap -c -p -classpath new.jar yesman.epicfight.registry.entries.EpicFightSkills 2>/dev/null | grep -E "createSimpleWeaponInnateBuilder" -A26 | head -40
+echo "--- 21.17 skill_parameters files and an item capability json"
+(cd new && ls data/epicfight/skill_parameters | head -5; find data -path "*capabilities*" -name "*.json" | head -5; f=$(find data -path "*capabilities/weapons*" -name "*.json" | head -1); [ -n "$f" ] && head -c 800 "$f")
 echo "=== DONE"
