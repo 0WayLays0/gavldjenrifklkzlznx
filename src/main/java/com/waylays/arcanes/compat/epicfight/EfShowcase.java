@@ -1,7 +1,9 @@
 package com.waylays.arcanes.compat.epicfight;
 
+import com.waylays.arcanes.entity.rings.RingScene;
 import com.waylays.arcanes.registry.ModItems;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -16,7 +18,9 @@ import java.util.Map;
 
 /**
  * Plays the movesets' animations on a player, each with its weapon in hand: the CI's client test photographs them
- * (debug/ClientSmokeTest with {@code -Darcanes.movesets=true}, the game run with Epic Fight).
+ * (debug/ClientSmokeTest with {@code -Darcanes.movesets=true}, the game run with Epic Fight). The holds and the guards
+ * are not played here but left to Epic Fight, as in a game: a weapon in hand standing still shows its hold, and the
+ * client test holds the guard key down (EfShowcaseClient) for the guard.
  */
 public final class EfShowcase {
     private EfShowcase() {}
@@ -62,12 +66,22 @@ public final class EfShowcase {
         return List.copyOf(all().keySet());
     }
 
-    /** Gives the player the move's weapon (a ring in each hand for the chakrams' pair moves) and plays it; null if it played. */
+    /** Whether Epic Fight plays this one by itself: a hold (standing still) or a guard (blocking). */
+    public static boolean living(String name) {
+        return name.endsWith("_hold") || name.endsWith("_guard");
+    }
+
+    /**
+     * Gives the player the move's weapon (a ring in each hand for the chakrams' pair moves) and plays it, unless Epic
+     * Fight plays it by itself ({@link #living}); null if all went well. The rings of light thrown by an earlier move
+     * are cleared away first, so that they hang about no picture.
+     */
     public static String play(ServerPlayer player, String name) {
         AnimationAccessor<? extends StaticAnimation> move = all().get(name);
         if (move == null) {
             return "no animation " + name;
         }
+        player.level().getEntitiesOfClass(RingScene.class, player.getBoundingBox().inflate(24)).forEach(Entity::discard);
         Item weapon = name.startsWith("longsword") ? ModItems.SOLDIERS_LONGSWORD.get()
                 : name.startsWith("glitch") ? ModItems.GLITCH_BLADE.get() : ModItems.RING_CHAKRAM.get();
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(weapon));
@@ -78,7 +92,14 @@ public final class EfShowcase {
             return "the player has no Epic Fight patch";
         }
         patch.toEpicFightMode(true);
-        patch.playAnimationSynchronized(move, 0.0F);
+        if (name.endsWith("_guard")) {
+            // Epic Fight's own guard skill in the player's guard slot (its command sends it to the client as well)
+            player.server.getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(4)
+                    .withSuppressedOutput(), "epicfight skill add @s epicfight:guard");
+        }
+        if (!living(name)) {
+            patch.playAnimationSynchronized(move, 0.0F);
+        }
         return null;
     }
 }

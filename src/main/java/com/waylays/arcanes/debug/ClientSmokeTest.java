@@ -63,6 +63,7 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.HashSet;
@@ -119,18 +120,25 @@ public final class ClientSmokeTest {
 
     /**
      * With {@code -Darcanes.movesets=true} (the game run with Epic Fight): instead of the spells, every animation of the
-     * three weapons' movesets is played on the player, its weapon in hand, and photographed four times, from in front
-     * and from behind.
+     * three weapons' movesets is shown on the player, its weapon in hand, twice: once photographed from in front, once
+     * from behind (the game's own camera). The attacks are played; the holds and the guards are left to Epic Fight, the
+     * weapon in hand standing still, the guard key held down (compat/epicfight/EfShowcase).
      */
     private static final boolean MOVESETS = Boolean.getBoolean("arcanes.movesets");
-    private static final int TICKS_PER_MOVE = 50;
-    /** When each animation is photographed (ticks after it starts: the wind-up, the blow, its end) and from where. */
-    private static final int[] MOVE_SHOTS = {3, 5, 7, 12};
-    private static final CameraType[] MOVE_VIEWS = {CameraType.THIRD_PERSON_FRONT, CameraType.THIRD_PERSON_BACK,
-            CameraType.THIRD_PERSON_FRONT, CameraType.THIRD_PERSON_BACK};
+    /** Ticks to set the player on the photographs' floor, its first weapon in hand, before the first move. */
+    private static final int MOVE_WARMUP = 40;
+    /** An attack's turn, and when it is photographed (ticks after it is asked for: the wind-up, the blow, after). */
+    private static final int MOVE_TICKS = 36;
+    private static final int[] MOVE_SHOTS = {4, 6, 8, 12};
+    /** A hold's or a guard's turn, photographed once Epic Fight has blended into it. */
+    private static final int LIVING_TICKS = 44;
+    private static final int[] LIVING_SHOTS = {24, 34};
+    /** {name, "front" or "back"} for each turn. */
+    private static List<String[]> movePlan;
     private static int moveIndex;
     private static int moveTick;
-    private static String moveShot;
+    private static int moveEnd;
+    private static String[] moveTurn;
 
     private static volatile Stage stage = Stage.WAIT_TITLE;
     private static int ticks;
@@ -357,7 +365,7 @@ public final class ClientSmokeTest {
         }
     }
 
-    /** The movesets' animations, one every {@link #TICKS_PER_MOVE} ticks, each photographed (see {@link #MOVESETS}). */
+    /** The movesets' animations, one turn each from in front and from behind, photographed (see {@link #MOVESETS}). */
     private static void movesets(Minecraft mc) {
         IntegratedServer server = mc.getSingleplayerServer();
         if (server == null || mc.player == null) {
@@ -373,45 +381,70 @@ public final class ClientSmokeTest {
             return;
         }
         List<String> names = com.waylays.arcanes.compat.epicfight.EfShowcase.names();
-        if (ticks % TICKS_PER_MOVE == 1) {
-            if (moveIndex >= names.size()) {
-                log("played and photographed {} moveset animations", names.size());
+        if (movePlan == null) {
+            movePlan = new ArrayList<>();
+            for (String name : names) {
+                movePlan.add(new String[] {name, "front"});
+                movePlan.add(new String[] {name, "back"});
+            }
+            // First on the floor, the first weapon in hand and Epic Fight's mode on, left to settle
+            moveTurn = null;
+            moveEnd = ticks + MOVE_WARMUP;
+            showOnServer(mc, server, names.get(0).replaceAll("_.*", "") + "_hold");
+            return;
+        }
+        if (ticks >= moveEnd) {
+            com.waylays.arcanes.compat.epicfight.EfShowcaseClient.guard(false);
+            if (moveIndex >= movePlan.size()) {
+                log("showed and photographed {} moveset animations, each from in front and from behind", names.size());
                 finish(mc);
                 return;
             }
-            String name = names.get(moveIndex++);
-            moveShot = name;
+            moveTurn = movePlan.get(moveIndex++);
             moveTick = ticks;
+            boolean living = com.waylays.arcanes.compat.epicfight.EfShowcase.living(moveTurn[0]);
+            moveEnd = ticks + (living ? LIVING_TICKS : MOVE_TICKS);
+            // The camera is moved at once: frames are few under the CI's software drawing, the first picture is ticks off
+            mc.options.setCameraType("back".equals(moveTurn[1]) ? CameraType.THIRD_PERSON_BACK : CameraType.THIRD_PERSON_FRONT);
             aim(mc, 180, 8);
-            java.util.UUID id = mc.player.getUUID();
-            server.execute(() -> {
-                ServerPlayer player = server.getPlayerList().getPlayer(id);
-                if (player == null) {
-                    return;
-                }
-                toPhotoFloor(player.serverLevel(), player);
-                try {
-                    String problem = com.waylays.arcanes.compat.epicfight.EfShowcase.play(player, name);
-                    if (problem != null) {
-                        failures.incrementAndGet();
-                        ArcanesOublies.LOGGER.error("[SmokeTest] FAIL {}: {}", name, problem);
-                    }
-                } catch (Throwable t) {
-                    failures.incrementAndGet();
-                    ArcanesOublies.LOGGER.error("[SmokeTest] FAIL playing {}", name, t);
-                }
-            });
+            showOnServer(mc, server, moveTurn[0]);
+        }
+        if (moveTurn == null) {
+            return;
         }
         int since = ticks - moveTick;
-        for (int k = 0; k < MOVE_SHOTS.length; k++) {
-            if (since == MOVE_SHOTS[k] - 1) {
-                // The camera is moved a tick ahead, so that the frame photographed is drawn from there
-                mc.options.setCameraType(MOVE_VIEWS[k]);
-            }
-            if (since == MOVE_SHOTS[k] && moveShot != null) {
-                screenshot(mc, moveShot + "_" + (k + 1) + (MOVE_VIEWS[k] == CameraType.THIRD_PERSON_BACK ? "_back" : "_front"));
+        if (moveTurn[0].endsWith("_guard") && since >= 3) {
+            // Held down each tick, as a player blocking holds it: Epic Fight's guard plays the weapon's own guard
+            com.waylays.arcanes.compat.epicfight.EfShowcaseClient.guard(true);
+        }
+        int[] shots = com.waylays.arcanes.compat.epicfight.EfShowcase.living(moveTurn[0]) ? LIVING_SHOTS : MOVE_SHOTS;
+        for (int k = 0; k < shots.length; k++) {
+            if (since == shots[k]) {
+                screenshot(mc, moveTurn[0] + "_" + moveTurn[1] + "_" + (k + 1), true);
             }
         }
+    }
+
+    /** On the server: the player back on the photographs' floor, the move's weapon in hand, the move played. */
+    private static void showOnServer(Minecraft mc, IntegratedServer server, String name) {
+        java.util.UUID id = mc.player.getUUID();
+        server.execute(() -> {
+            ServerPlayer player = server.getPlayerList().getPlayer(id);
+            if (player == null) {
+                return;
+            }
+            toPhotoFloor(player.serverLevel(), player);
+            try {
+                String problem = com.waylays.arcanes.compat.epicfight.EfShowcase.play(player, name);
+                if (problem != null) {
+                    failures.incrementAndGet();
+                    ArcanesOublies.LOGGER.error("[SmokeTest] FAIL {}: {}", name, problem);
+                }
+            } catch (Throwable t) {
+                failures.incrementAndGet();
+                ArcanesOublies.LOGGER.error("[SmokeTest] FAIL playing {}", name, t);
+            }
+        });
     }
 
     private static void aim(Minecraft mc, float yaw, float pitch) {
@@ -1118,10 +1151,20 @@ public final class ClientSmokeTest {
 
     /** The last frame drawn, halved and logged as base64 JPEG lines (a picture never fails the run). */
     private static void screenshot(Minecraft mc, String name) {
+        screenshot(mc, name, false);
+    }
+
+    /**
+     * The last frame drawn logged as base64 JPEG lines: halved, or with {@code player} only the middle of it, where the
+     * player stands seen from the third-person camera, at full size.
+     */
+    private static void screenshot(Minecraft mc, String name, boolean player) {
         try (NativeImage shot = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
-            int f = Math.max(1, shot.getWidth() / SHOT_WIDTH);
-            int w = shot.getWidth() / f;
-            int h = shot.getHeight() / f;
+            int f = player ? 1 : Math.max(1, shot.getWidth() / SHOT_WIDTH);
+            int x0 = player ? shot.getWidth() * 5 / 16 : 0;
+            int y0 = player ? shot.getHeight() * 11 / 36 : 0;
+            int w = player ? shot.getWidth() * 3 / 8 : shot.getWidth() / f;
+            int h = player ? Math.min(shot.getHeight() - y0, shot.getHeight() * 2 / 3) : shot.getHeight() / f;
             BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
             for (int y = 0; y < h; y++) {
                 for (int x = 0; x < w; x++) {
@@ -1129,7 +1172,7 @@ public final class ClientSmokeTest {
                     for (int dy = 0; dy < f; dy++) {
                         for (int dx = 0; dx < f; dx++) {
                             // ABGR
-                            int p = shot.getPixelRGBA(x * f + dx, y * f + dy);
+                            int p = shot.getPixelRGBA(x0 + x * f + dx, y0 + y * f + dy);
                             r += p & 0xFF;
                             g += p >> 8 & 0xFF;
                             b += p >> 16 & 0xFF;
