@@ -102,6 +102,18 @@ def axis_angle(axis, deg):
     return np.eye(3) + s * k + (1 - c) * (k @ k)
 
 
+def turn_onto(a, b):
+    """The smallest rotation taking direction {@code a} onto direction {@code b}."""
+    a, b = unit(a), unit(b)
+    c = float(a @ b)
+    if c > 0.99999:
+        return np.eye(3)
+    if c < -0.99999:
+        perp = unit(np.cross(a, [0, 0, 1.0])) if abs(a[2]) < .9 else unit(np.cross(a, [1.0, 0, 0]))
+        return axis_angle(perp, 180)
+    return axis_angle(np.cross(a, b), math.degrees(math.acos(c)))
+
+
 def frame_yz(y, z_hint):
     """A rotation whose y axis is {@code y} and whose z axis is as near {@code z_hint} as it can be."""
     y = unit(y)
@@ -337,59 +349,65 @@ def solve(pose):
             # Hanging at rest, a little out from the body
             out = 1 if side == "R" else -1
             hand = w["Arm_" + side][:3, 3] + chest @ np.array([0.05 * out, -0.5, -0.06])
-        # The collarbone swings the shoulder towards a hand that reaches far (up to 28 degrees)
+        # The collarbone swings the shoulder towards a hand that reaches far (up to 40 degrees, as in Epic Fight's own
+        # attacks): an arm stretched out takes its shoulder with it
         neck = w["Shoulder_" + side][:3, 3]
         shoulder = w["Arm_" + side][:3, 3]
         far = float(np.linalg.norm(hand - shoulder))
-        if far > 0.46:
+        if far > 0.4:
             axis = np.cross(shoulder - neck, hand - neck)
             if np.linalg.norm(axis) > 1e-6:
-                turn = min(28.0, (far - 0.46) * 160.0)
+                turn = min(40.0, (far - 0.4) * 150.0)
                 clav_w = axis_angle(axis, turn) @ w["Shoulder_" + side][:3, :3]
                 loc["Shoulder_" + side] = (chest.T @ clav_w, BIND_T["Shoulder_" + side])
                 w = world(loc)
                 shoulder = w["Arm_" + side][:3, 3]
-        prefer = a["edge"]
-        hint = a["elbow"]
-        best, best_score = None, -1e9
+        blade, edge, hint = a["blade"], a["edge"], a["elbow"]
+        # The elbow is set where the fist, holding the weapon the natural way (its blade out of the thumb side, square to
+        # the forearm, the edge leading along the forearm), needs the least turn of the wrist: the forearm is a plain
+        # hinge, as in Epic Fight's own animations, and the weapon never spins about its own length in the hand.
+        best, best_cost = None, 1e9
         dn, dist = _reach(shoulder, hand, UPPER_ARM, FOREARM)
         perp = unit(np.cross(dn, [0.0, 0.0, 1.0]) if abs(dn[2]) < .95 else np.cross(dn, [1.0, 0.0, 0.0]))
         other = np.cross(dn, perp)
-        for k in range(72):
-            ang = 2 * math.pi * k / 72
+        for k in range(96):
+            ang = 2 * math.pi * k / 96
             pole = math.cos(ang) * perp + math.sin(ang) * other
             elbow, end = two_bone(shoulder, hand, UPPER_ARM, FOREARM, pole)
-            fore = unit(end - elbow)
-            score = 1.2 * float(unit(elbow - shoulder) @ hint)
-            if prefer is not None:
-                score += 2.0 * float(fore @ prefer)
-            # An elbow inside the chest is not one
+            upper_dir, fore_dir = unit(elbow - shoulder), unit(end - elbow)
+            if angle_between(upper_dir, fore_dir) > 3:
+                z = fore_dir - (fore_dir @ upper_dir) * upper_dir
+            else:
+                z = pole - (pole @ upper_dir) * upper_dir
+            arm_w = frame_yz(upper_dir, unit(z))
+            fore_w = frame_xy(arm_w[:, 0], fore_dir)
+            natural = fore_w @ BIND_R["Tool_" + side]
+            cost = 1.0 * (1 - float(unit(elbow - shoulder) @ hint))
+            if blade is not None:
+                cost += 2.5 * math.radians(angle_between(-natural[:, 2], blade))
+            if edge is not None:
+                cost += 0.6 * (1 - float(fore_dir @ edge))
+            # An elbow inside the chest is not one; nor one raised above the shoulder for a hand held low
             inside = chest.T @ (elbow - chest_m[:3, 3])
             if abs(inside[0]) < 0.2 and -0.15 < inside[2] < 0.15 and inside[1] > -0.45:
-                score -= 3.0
-            if score > best_score:
-                best, best_score = (elbow, end), score
-        elbow, end = best
+                cost += 3.0
+            if elbow[2] > shoulder[2] + 0.06 and hand[2] < shoulder[2]:
+                cost += 1.5
+            if cost < best_cost:
+                best, best_cost = (elbow, end, arm_w, fore_w, natural), cost
+        elbow, end, arm_w, fore_w, natural = best
         misses[side] = float(np.linalg.norm(end - hand))
-        upper_dir, fore_dir = unit(elbow - shoulder), unit(end - elbow)
-        bend = angle_between(upper_dir, fore_dir)
-        if bend > 2:
-            z = fore_dir - (fore_dir @ upper_dir) * upper_dir
-        else:
-            z = hint
-        arm_w = frame_yz(upper_dir, unit(z))
-        fore_w = frame_xy(arm_w[:, 0], fore_dir)
+        bend = angle_between(arm_w[:, 1], fore_w[:, 1])
         shoulder_w = w["Shoulder_" + side][:3, :3]
         loc["Arm_" + side] = (shoulder_w.T @ arm_w, BIND_T["Arm_" + side])
         loc["Hand_" + side] = (arm_w.T @ fore_w, BIND_T["Hand_" + side])
         loc["Elbow_" + side] = (BIND_R["Elbow_" + side],
                                 BIND_T["Elbow_" + side] + np.array([0, 0.15 * min(1.0, bend / 85), 0]))
-        if a["blade"] is not None:
-            b = a["blade"]
-            e = a["edge"] if a["edge"] is not None else fore_dir
-            tool_w = frame_yz(-(e - (e @ b) * b), -b)
+        if blade is not None:
+            # From the natural grip, the wrist only tilts the blade to where it is asked to point
+            tool_w = turn_onto(-natural[:, 2], blade) @ natural
         else:
-            tool_w = fore_w @ BIND_R["Tool_" + side]
+            tool_w = natural
         tool_t = BIND_T["Tool_" + side].copy()
         slide = p["slide_" + s]
         if slide:
@@ -503,10 +521,28 @@ def to_json(frames):
 
 
 def load_json(path):
-    """joint -> [(time, 4 x 4)] from an Epic Fight animation file (to draw it back)."""
+    """joint -> [(time, 4 x 4)] from an Epic Fight animation file (to draw it back). A file whose first track is
+    "Coord" (the root motion, as some of Epic Fight's own are) has its root given from that track: it is folded into
+    the root here, so that every file draws in the same space."""
     data = json.load(open(path, encoding="utf-8"))
-    return {e["name"]: [(t, np.array(m, float).reshape(4, 4)) for t, m in zip(e["time"], e["transform"])]
-            for e in data["animation"]}
+    tracks = {e["name"]: [(t, np.array(m, float).reshape(4, 4)) for t, m in zip(e["time"], e["transform"])]
+              for e in data["animation"]}
+    coord = tracks.pop("Coord", None)
+    if coord and "Root" in tracks:
+        def at(keys, t):
+            if t <= keys[0][0] or len(keys) == 1:
+                return keys[0][1]
+            if t >= keys[-1][0]:
+                return keys[-1][1]
+            i = max(k for k in range(len(keys)) if keys[k][0] <= t)
+            (t0, m0), (t1, m1) = keys[i], keys[i + 1]
+            u = (t - t0) / (t1 - t0)
+            m = np.eye(4)
+            m[:3, :3] = q2m(slerp(m2q(m0[:3, :3]), m2q(m1[:3, :3]), u))
+            m[:3, 3] = m0[:3, 3] * (1 - u) + m1[:3, 3] * u
+            return m
+        tracks["Root"] = [(t, at(coord, t) @ m) for t, m in tracks["Root"]]
+    return tracks
 
 
 def sample_json(tracks, t):

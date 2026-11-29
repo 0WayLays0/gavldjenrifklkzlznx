@@ -7,7 +7,9 @@ import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
+import yesman.epicfight.api.animation.AnimationManager.AnimationAccessor;
 import yesman.epicfight.api.animation.LivingMotions;
+import yesman.epicfight.api.animation.types.StaticAnimation;
 import yesman.epicfight.gameasset.Animations;
 import yesman.epicfight.registry.entries.EpicFightParticles;
 import yesman.epicfight.registry.entries.EpicFightSounds;
@@ -16,6 +18,7 @@ import yesman.epicfight.world.capabilities.item.CapabilityItem;
 import yesman.epicfight.world.capabilities.item.WeaponCapability;
 
 import java.lang.reflect.Method;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -74,10 +77,23 @@ public final class EfWeapons {
         types.put(CHAKRAM_TYPE, item -> chakram());
     }
 
+    /** The living motions a weapon's hold plays over (on the whole body when standing still, else on the arms). */
+    private static final List<LivingMotions> HELD = List.of(LivingMotions.IDLE, LivingMotions.WALK, LivingMotions.CHASE,
+            LivingMotions.SNEAK, LivingMotions.KNEEL, LivingMotions.JUMP);
+
+    /** The weapon held its own way (standing, walking, jumping, sneaking) and its own guard while blocking. */
+    private static WeaponCapability.Builder stances(WeaponCapability.Builder builder, CapabilityItem.Styles style,
+                                                    AnimationAccessor<StaticAnimation> hold, AnimationAccessor<StaticAnimation> guard) {
+        for (LivingMotions motion : HELD) {
+            builder.livingMotionModifier(style, motion, hold);
+        }
+        return builder.livingMotionModifier(style, LivingMotions.BLOCK, guard);
+    }
+
     /** The Soldier's Longsword: always in both hands. */
     static WeaponCapability.Builder longsword() {
         CapabilityItem.Styles two = CapabilityItem.Styles.TWO_HAND;
-        return WeaponCapability.builder()
+        WeaponCapability.Builder builder = WeaponCapability.builder()
                 .category(CapabilityItem.WeaponCategories.LONGSWORD)
                 .styleProvider(patch -> two)
                 .collider(EfAnimations.LONGSWORD)
@@ -87,18 +103,16 @@ public final class EfWeapons {
                 .canBePlacedOffhand(false)
                 .newStyleCombo(two, EfAnimations.LONGSWORD_AUTO1, EfAnimations.LONGSWORD_AUTO2, EfAnimations.LONGSWORD_AUTO3,
                         EfAnimations.LONGSWORD_AUTO4, EfAnimations.LONGSWORD_DASH, EfAnimations.LONGSWORD_AIR)
-                .innateSkill(two, stack -> EfSkills.MURDER_STROKE.get())
-                .livingMotionModifier(two, LivingMotions.IDLE, EfAnimations.LONGSWORD_IDLE)
-                .livingMotionModifier(two, LivingMotions.WALK, Animations.BIPED_WALK_LONGSWORD)
-                .livingMotionModifier(two, LivingMotions.CHASE, Animations.BIPED_WALK_LONGSWORD)
-                .livingMotionModifier(two, LivingMotions.RUN, Animations.BIPED_RUN_LONGSWORD)
-                .livingMotionModifier(two, LivingMotions.BLOCK, Animations.LONGSWORD_GUARD);
+                .innateSkill(two, stack -> EfSkills.MURDER_STROKE.get());
+        // Running: Epic Fight's own run with a longsword, the blade carried
+        return stances(builder, two, EfAnimations.LONGSWORD_HOLD, EfAnimations.LONGSWORD_GUARD)
+                .livingMotionModifier(two, LivingMotions.RUN, Animations.BIPED_RUN_LONGSWORD);
     }
 
     /** The Glitch Blade: in one hand. */
     static WeaponCapability.Builder glitchBlade() {
         CapabilityItem.Styles one = CapabilityItem.Styles.ONE_HAND;
-        return WeaponCapability.builder()
+        WeaponCapability.Builder builder = WeaponCapability.builder()
                 .category(CapabilityItem.WeaponCategories.SWORD)
                 .styleProvider(patch -> one)
                 .collider(EfAnimations.GLITCH)
@@ -108,15 +122,19 @@ public final class EfWeapons {
                 .canBePlacedOffhand(false)
                 .newStyleCombo(one, EfAnimations.GLITCH_AUTO1, EfAnimations.GLITCH_AUTO2, EfAnimations.GLITCH_AUTO3, EfAnimations.GLITCH_AUTO4,
                         EfAnimations.GLITCH_DASH, EfAnimations.GLITCH_AIR)
-                .innateSkill(one, stack -> EfSkills.DESYNC.get())
-                .livingMotionModifier(one, LivingMotions.IDLE, EfAnimations.GLITCH_IDLE);
+                .innateSkill(one, stack -> EfSkills.DESYNC.get());
+        // Running: Epic Fight's own run, the blade swinging in the hand
+        return stances(builder, one, EfAnimations.GLITCH_HOLD, EfAnimations.GLITCH_GUARD);
     }
 
-    /** The Ring Chakrams: one in each hand (both styles' moves), or a single ring (a shorter combo). */
+    /**
+     * The Ring Chakrams: one in each hand (both styles' moves), or a single ring (a shorter combo). Of Epic Fight's
+     * categories they are swords: its guard takes no daggers, and the rings block (as one sword, or as two).
+     */
     static WeaponCapability.Builder chakram() {
         CapabilityItem.Styles one = CapabilityItem.Styles.ONE_HAND, two = CapabilityItem.Styles.TWO_HAND;
-        return WeaponCapability.builder()
-                .category(CapabilityItem.WeaponCategories.DAGGER)
+        WeaponCapability.Builder builder = WeaponCapability.builder()
+                .category(CapabilityItem.WeaponCategories.SWORD)
                 .styleProvider(patch -> dual(patch) ? two : one)
                 .weaponCombinationPredicator(EfWeapons::dual)
                 .collider(EfAnimations.RING)
@@ -129,11 +147,11 @@ public final class EfWeapons {
                 .newStyleCombo(two, EfAnimations.CHAKRAM_AUTO1, EfAnimations.CHAKRAM_AUTO2, EfAnimations.CHAKRAM_AUTO3, EfAnimations.CHAKRAM_AUTO4,
                         EfAnimations.CHAKRAM_AUTO5, EfAnimations.CHAKRAM_DASH, EfAnimations.CHAKRAM_AIR)
                 .innateSkill(one, stack -> EfSkills.ORBIT.get())
-                .innateSkill(two, stack -> EfSkills.ORBIT.get())
-                .livingMotionModifier(one, LivingMotions.IDLE, EfAnimations.CHAKRAM_IDLE)
-                .livingMotionModifier(two, LivingMotions.IDLE, EfAnimations.CHAKRAM_IDLE)
-                .livingMotionModifier(two, LivingMotions.RUN, Animations.BIPED_RUN_DUAL)
-                .livingMotionModifier(two, LivingMotions.BLOCK, Animations.SWORD_DUAL_GUARD);
+                .innateSkill(two, stack -> EfSkills.ORBIT.get());
+        stances(builder, one, EfAnimations.CHAKRAM_HOLD, EfAnimations.CHAKRAM_GUARD);
+        // Running with a ring in each hand: Epic Fight's own run with two weapons
+        return stances(builder, two, EfAnimations.CHAKRAM_HOLD, EfAnimations.CHAKRAM_GUARD)
+                .livingMotionModifier(two, LivingMotions.RUN, Animations.BIPED_RUN_DUAL);
     }
 
     /** A Ring Chakram in the other hand too. */

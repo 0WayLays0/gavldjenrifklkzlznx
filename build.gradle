@@ -35,6 +35,10 @@ neoForge {
             if (project.hasProperty('arcanes.shots')) {
                 systemProperty 'arcanes.shots', project.property('arcanes.shots').toString()
             }
+            // The three weapons' Epic Fight movesets photographed instead of the spells (with -Parcanes.epicnpc=true for Epic Fight)
+            if (project.hasProperty('arcanes.movesets')) {
+                systemProperty 'arcanes.movesets', 'true'
+            }
         }
 
         server {

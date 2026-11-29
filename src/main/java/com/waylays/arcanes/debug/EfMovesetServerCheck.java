@@ -30,7 +30,7 @@ public final class EfMovesetServerCheck {
         try {
             String problem = com.waylays.arcanes.compat.epicfight.EfCheck.problems();
             if (problem == null) {
-                ArcanesOublies.LOGGER.info("[EfMovesetCheck] PASS: 3 innate skills, 26 animations read, the longsword, glitch blade and chakram typed");
+                ArcanesOublies.LOGGER.info("[EfMovesetCheck] PASS: 3 innate skills, 29 animations read, the longsword, glitch blade and chakram typed");
             } else {
                 ArcanesOublies.LOGGER.error("[EfMovesetCheck] FAIL {}", problem);
             }

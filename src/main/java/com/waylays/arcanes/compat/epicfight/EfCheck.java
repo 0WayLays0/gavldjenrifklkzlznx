@@ -15,8 +15,9 @@ import java.util.List;
 
 /**
  * What the CI's Epic Fight server checks of the movesets (see debug/EfMovesetServerCheck): the three skills are in Epic
- * Fight's registry, every animation was built and its file read, and each item has its weapon type from the data pack
- * (its category tells it from Epic Fight's default for a sword).
+ * Fight's registry, every animation (attacks, holds and guards) was built and its file read, and each item has its
+ * weapon type from the data pack (the longsword's category tells it from Epic Fight's default for a sword; the glitch
+ * blade and the chakram are swords to Epic Fight, so for them it only tells that a weapon type was given).
  */
 public final class EfCheck {
     private EfCheck() {}
@@ -30,11 +31,12 @@ public final class EfCheck {
         }
         List<AnimationAccessor<? extends StaticAnimation>> all = List.of(EfAnimations.LONGSWORD_AUTO1, EfAnimations.LONGSWORD_AUTO2,
                 EfAnimations.LONGSWORD_AUTO3, EfAnimations.LONGSWORD_AUTO4, EfAnimations.LONGSWORD_DASH, EfAnimations.LONGSWORD_AIR,
-                EfAnimations.LONGSWORD_MURDER_STROKE, EfAnimations.LONGSWORD_IDLE, EfAnimations.GLITCH_AUTO1, EfAnimations.GLITCH_AUTO2,
-                EfAnimations.GLITCH_AUTO3, EfAnimations.GLITCH_AUTO4, EfAnimations.GLITCH_DASH, EfAnimations.GLITCH_AIR,
-                EfAnimations.GLITCH_DESYNC, EfAnimations.GLITCH_IDLE, EfAnimations.CHAKRAM_AUTO1, EfAnimations.CHAKRAM_AUTO2,
-                EfAnimations.CHAKRAM_AUTO3, EfAnimations.CHAKRAM_AUTO4, EfAnimations.CHAKRAM_AUTO5, EfAnimations.CHAKRAM_SOLO2,
-                EfAnimations.CHAKRAM_DASH, EfAnimations.CHAKRAM_AIR, EfAnimations.CHAKRAM_ORBIT, EfAnimations.CHAKRAM_IDLE);
+                EfAnimations.LONGSWORD_MURDER_STROKE, EfAnimations.LONGSWORD_HOLD, EfAnimations.LONGSWORD_GUARD, EfAnimations.GLITCH_AUTO1,
+                EfAnimations.GLITCH_AUTO2, EfAnimations.GLITCH_AUTO3, EfAnimations.GLITCH_AUTO4, EfAnimations.GLITCH_DASH,
+                EfAnimations.GLITCH_AIR, EfAnimations.GLITCH_DESYNC, EfAnimations.GLITCH_HOLD, EfAnimations.GLITCH_GUARD,
+                EfAnimations.CHAKRAM_AUTO1, EfAnimations.CHAKRAM_AUTO2, EfAnimations.CHAKRAM_AUTO3, EfAnimations.CHAKRAM_AUTO4,
+                EfAnimations.CHAKRAM_AUTO5, EfAnimations.CHAKRAM_SOLO2, EfAnimations.CHAKRAM_DASH, EfAnimations.CHAKRAM_AIR,
+                EfAnimations.CHAKRAM_ORBIT, EfAnimations.CHAKRAM_HOLD, EfAnimations.CHAKRAM_GUARD);
         for (AnimationAccessor<? extends StaticAnimation> accessor : all) {
             if (accessor == null) {
                 return "an animation was never registered (Epic Fight's animation event did not reach the mod)";
@@ -49,7 +51,8 @@ public final class EfCheck {
             wrong = category(ModItems.GLITCH_BLADE.get(), CapabilityItem.WeaponCategories.SWORD);
         }
         if (wrong == null) {
-            wrong = category(ModItems.RING_CHAKRAM.get(), CapabilityItem.WeaponCategories.DAGGER);
+            // A sword to Epic Fight: its guard takes no daggers (see EfWeapons#chakram)
+            wrong = category(ModItems.RING_CHAKRAM.get(), CapabilityItem.WeaponCategories.SWORD);
         }
         return wrong;
     }

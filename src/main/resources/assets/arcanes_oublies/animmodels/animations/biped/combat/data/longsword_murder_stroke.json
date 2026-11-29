@@ -1,8 +1,8 @@
 {
   "trail_effects": [
     {
-      "start_time": 0.47,
-      "end_time": 0.66,
+      "start_time": 0.51,
+      "end_time": 0.68,
       "joint": "Tool_R",
       "item_skin_hand": "main_hand"
     }

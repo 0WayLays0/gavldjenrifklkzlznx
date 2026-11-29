@@ -115,7 +115,22 @@ public final class ClientSmokeTest {
     private static final int SHOT_WIDTH = 640;
     private static final int SHOT_CHUNK = 8000;
 
-    private enum Stage { WAIT_TITLE, CREATING, SETTLING, CASTING, DONE }
+    private enum Stage { WAIT_TITLE, CREATING, SETTLING, CASTING, MOVESETS, DONE }
+
+    /**
+     * With {@code -Darcanes.movesets=true} (the game run with Epic Fight): instead of the spells, every animation of the
+     * three weapons' movesets is played on the player, its weapon in hand, and photographed four times, from in front
+     * and from behind.
+     */
+    private static final boolean MOVESETS = Boolean.getBoolean("arcanes.movesets");
+    private static final int TICKS_PER_MOVE = 50;
+    /** When each animation is photographed (ticks after it starts: the wind-up, the blow, its end) and from where. */
+    private static final int[] MOVE_SHOTS = {3, 5, 7, 12};
+    private static final CameraType[] MOVE_VIEWS = {CameraType.THIRD_PERSON_FRONT, CameraType.THIRD_PERSON_BACK,
+            CameraType.THIRD_PERSON_FRONT, CameraType.THIRD_PERSON_BACK};
+    private static int moveIndex;
+    private static int moveTick;
+    private static String moveShot;
 
     private static volatile Stage stage = Stage.WAIT_TITLE;
     private static int ticks;
@@ -211,7 +226,12 @@ public final class ClientSmokeTest {
                 }
             }
             case SETTLING -> {
-                if (creativeTab(mc) && musicPlayer(mc) && spellEditor(mc) && metiers(mc) && roleplay(mc) && ticks >= SETTLE_TICKS) {
+                if (MOVESETS && ticks >= SETTLE_TICKS) {
+                    mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+                    stage = Stage.MOVESETS;
+                    ticks = 0;
+                } else if (!MOVESETS && creativeTab(mc) && musicPlayer(mc) && spellEditor(mc) && metiers(mc) && roleplay(mc)
+                        && ticks >= SETTLE_TICKS) {
                     mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
                     stage = Stage.CASTING;
                     ticks = 0;
@@ -219,6 +239,7 @@ public final class ClientSmokeTest {
                 }
             }
             case CASTING -> cast(mc);
+            case MOVESETS -> movesets(mc);
             default -> {
             }
         }
@@ -333,6 +354,63 @@ public final class ClientSmokeTest {
         } catch (Throwable t) {
             failures.incrementAndGet();
             ArcanesOublies.LOGGER.error("[SmokeTest] FAIL raising the World Tree to photograph its end", t);
+        }
+    }
+
+    /** The movesets' animations, one every {@link #TICKS_PER_MOVE} ticks, each photographed (see {@link #MOVESETS}). */
+    private static void movesets(Minecraft mc) {
+        IntegratedServer server = mc.getSingleplayerServer();
+        if (server == null || mc.player == null) {
+            failures.incrementAndGet();
+            ArcanesOublies.LOGGER.error("[SmokeTest] FAIL no integrated server or player");
+            finish(mc);
+            return;
+        }
+        if (!com.waylays.arcanes.compat.epicfight.EfMovesets.active()) {
+            failures.incrementAndGet();
+            ArcanesOublies.LOGGER.error("[SmokeTest] FAIL the movesets' run needs Epic Fight");
+            finish(mc);
+            return;
+        }
+        List<String> names = com.waylays.arcanes.compat.epicfight.EfShowcase.names();
+        if (ticks % TICKS_PER_MOVE == 1) {
+            if (moveIndex >= names.size()) {
+                log("played and photographed {} moveset animations", names.size());
+                finish(mc);
+                return;
+            }
+            String name = names.get(moveIndex++);
+            moveShot = name;
+            moveTick = ticks;
+            aim(mc, 180, 8);
+            java.util.UUID id = mc.player.getUUID();
+            server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayer(id);
+                if (player == null) {
+                    return;
+                }
+                toPhotoFloor(player.serverLevel(), player);
+                try {
+                    String problem = com.waylays.arcanes.compat.epicfight.EfShowcase.play(player, name);
+                    if (problem != null) {
+                        failures.incrementAndGet();
+                        ArcanesOublies.LOGGER.error("[SmokeTest] FAIL {}: {}", name, problem);
+                    }
+                } catch (Throwable t) {
+                    failures.incrementAndGet();
+                    ArcanesOublies.LOGGER.error("[SmokeTest] FAIL playing {}", name, t);
+                }
+            });
+        }
+        int since = ticks - moveTick;
+        for (int k = 0; k < MOVE_SHOTS.length; k++) {
+            if (since == MOVE_SHOTS[k] - 1) {
+                // The camera is moved a tick ahead, so that the frame photographed is drawn from there
+                mc.options.setCameraType(MOVE_VIEWS[k]);
+            }
+            if (since == MOVE_SHOTS[k] && moveShot != null) {
+                screenshot(mc, moveShot + "_" + (k + 1) + (MOVE_VIEWS[k] == CameraType.THIRD_PERSON_BACK ? "_back" : "_front"));
+            }
         }
     }
 
@@ -1115,7 +1193,8 @@ public final class ClientSmokeTest {
             });
         }
         if (failures.get() == 0) {
-            log("PASS: every spell was cast and rendered without a crash");
+            log(MOVESETS ? "PASS: every moveset animation played and was drawn without a crash"
+                    : "PASS: every spell was cast and rendered without a crash");
         } else {
             ArcanesOublies.LOGGER.error("[SmokeTest] FAIL {} problem(s), see above", failures.get());
         }
