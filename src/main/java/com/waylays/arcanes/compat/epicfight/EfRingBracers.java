@@ -171,11 +171,45 @@ public final class EfRingBracers extends PatchedLayer<LivingEntity, LivingEntity
                 ArcanesOublies.LOGGER.warn("The Rings' rings could not be put on Epic Fight's arms: it gave no renderer for players");
                 return;
             }
-            Method add = renderer.getClass().getMethod("addPatchedLayer", Class.class, PatchedLayer.class);
-            call(add, renderer, RingBracersLayer.class, new EfRingBracers());
-            installs++;
+            // In place of the layer Epic Fight gave RingBracersLayer when it built the renderer (its own way of drawing a
+            // layer it does not know, on the plain arms): its addPatchedLayer keeps a layer already there (21.17), its
+            // addPatchedLayerAlways replaces it
+            Method add;
+            try {
+                add = renderer.getClass().getMethod("addPatchedLayerAlways", Class.class, PatchedLayer.class);
+            } catch (NoSuchMethodException e) {
+                add = renderer.getClass().getMethod("addPatchedLayer", Class.class, PatchedLayer.class);
+            }
+            EfRingBracers layer = new EfRingBracers();
+            call(add, renderer, RingBracersLayer.class, layer);
+            Object held = layerFor(renderer, RingBracersLayer.class);
+            if (held == null || held == layer) {
+                installs++;
+            } else {
+                ArcanesOublies.LOGGER.warn("The Rings' rings could not be put on Epic Fight's arms: it kept its own layer for them ({})",
+                        held.getClass().getName());
+            }
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             ArcanesOublies.LOGGER.warn("The Rings' rings could not be put on Epic Fight's arms: {}", e.toString());
         }
+    }
+
+    /**
+     * The layer {@code renderer} (Epic Fight's) holds for {@code layerClass}, read from its map of layers, or null if
+     * that map cannot be read (then the layer put there is taken as held).
+     */
+    private static Object layerFor(Object renderer, Class<?> layerClass) {
+        for (Class<?> c = renderer.getClass(); c != null; c = c.getSuperclass()) {
+            try {
+                Field f = c.getDeclaredField("patchedLayers");
+                f.setAccessible(true);
+                return f.get(renderer) instanceof java.util.Map<?, ?> m ? m.get(layerClass) : null;
+            } catch (NoSuchFieldException e) {
+                // Further up
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                return null;
+            }
+        }
+        return null;
     }
 }
