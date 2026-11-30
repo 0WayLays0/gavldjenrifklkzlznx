@@ -261,6 +261,20 @@ public final class MetierDefs {
          * kind; a dagger of 8 damage is kept from it, other daggers are not (see {@code Grindstone#signature}).
          */
         public List<GrindItem> grindstoneExact = new ArrayList<>();
+        /** The grindstone's minigame as the game masters set it (see {@link GrindSettings}). */
+        public GrindSettings grindstone = new GrindSettings();
+    }
+
+    /** The grindstone's minigame, as set in /arcanes metiers ("Meule"): how hard it is, what it gives back and takes. */
+    public static final class GrindSettings {
+        /** How hard: the pressure band to keep is narrower and wanders faster the higher it is (1 the usual). */
+        public double difficulty = 1;
+        /** The score (0 to 1) from which it is a critical success, and under which it fails. */
+        public double perfectAt = .82, criticalBelow = .3;
+        /** The durability a critical success and a success give back, and a failure takes (never breaking the weapon). */
+        public int repairCritical = 200, repairSuccess = 100, wearFailure = 50;
+        /** The hours before the same weapon may go back to the grindstone (0: at once). */
+        public double restHours = 12;
     }
 
     /** An item kept from the grindstone as it is made (see {@link Config#grindstoneExact}). */
@@ -378,6 +392,11 @@ public final class MetierDefs {
         save();
     }
 
+    /** {@code v} kept between {@code min} and {@code max} ({@code fallback} if it is not a number). */
+    private static double within(double v, double min, double max, double fallback) {
+        return Double.isNaN(v) ? fallback : Math.max(min, Math.min(max, v));
+    }
+
     /** No nulls, sane numbers, unique ids. */
     static Config sanitize(Config c) {
         if (c.metiers == null) {
@@ -397,6 +416,17 @@ public final class MetierDefs {
             c.grindstoneExact = new ArrayList<>();
         }
         c.grindstoneExact.removeIf(g -> g == null || g.item == null || g.item.isBlank());
+        if (c.grindstone == null) {
+            c.grindstone = new GrindSettings();
+        }
+        GrindSettings gs = c.grindstone;
+        gs.difficulty = within(gs.difficulty, .2, 5, 1);
+        gs.perfectAt = within(gs.perfectAt, .05, 1, .82);
+        gs.criticalBelow = within(gs.criticalBelow, 0, gs.perfectAt, Math.min(.3, gs.perfectAt));
+        gs.repairCritical = Math.max(0, Math.min(100000, gs.repairCritical));
+        gs.repairSuccess = Math.max(0, Math.min(100000, gs.repairSuccess));
+        gs.wearFailure = Math.max(0, Math.min(100000, gs.wearFailure));
+        gs.restHours = within(gs.restHours, 0, 720, 12);
         for (GrindItem g : c.grindstoneExact) {
             if (g.components == null || g.components.isBlank()) g.components = "{}";
             if (g.name == null) g.name = "";

@@ -133,6 +133,11 @@ public final class ClientSmokeTest {
     /** A hold's or a guard's turn, photographed once Epic Fight has blended into it. */
     private static final int LIVING_TICKS = 44;
     private static final int[] LIVING_SHOTS = {24, 34};
+    /** The movesets' last turns: the player made {@link #SIZE_CM} cm tall, Epic Fight's body checked to grow with them. */
+    private static final String SIZE_TURN = "size";
+    /** The turns photographing the Rings' rings on the forearms, while {@link #RINGS_MOVE} swings both arms out. */
+    private static final String RINGS_TURN = "rings", RINGS_MOVE = "longsword_auto2";
+    private static final int SIZE_CM = 360;
     /** {name, "front" or "back"} for each turn. */
     private static List<String[]> movePlan;
     private static int moveIndex;
@@ -387,6 +392,12 @@ public final class ClientSmokeTest {
                 movePlan.add(new String[] {name, "front"});
                 movePlan.add(new String[] {name, "back"});
             }
+            // The Rings' rings worn while the arms strike: on Epic Fight's forearms, they must go with them
+            movePlan.add(new String[] {RINGS_TURN, "front"});
+            movePlan.add(new String[] {RINGS_TURN, "back"});
+            // Last, the player made twice as tall (/taille 360): Epic Fight's body must grow with them
+            movePlan.add(new String[] {SIZE_TURN, "front"});
+            movePlan.add(new String[] {SIZE_TURN, "back"});
             // First on the floor, the first weapon in hand and Epic Fight's mode on, left to settle
             moveTurn = null;
             moveEnd = ticks + MOVE_WARMUP;
@@ -402,12 +413,31 @@ public final class ClientSmokeTest {
             }
             moveTurn = movePlan.get(moveIndex++);
             moveTick = ticks;
-            boolean living = com.waylays.arcanes.compat.epicfight.EfShowcase.living(moveTurn[0]);
+            boolean sizing = SIZE_TURN.equals(moveTurn[0]);
+            boolean living = sizing || com.waylays.arcanes.compat.epicfight.EfShowcase.living(moveTurn[0]);
             moveEnd = ticks + (living ? LIVING_TICKS : MOVE_TICKS);
             // The camera is moved at once: frames are few under the CI's software drawing, the first picture is ticks off
             mc.options.setCameraType("back".equals(moveTurn[1]) ? CameraType.THIRD_PERSON_BACK : CameraType.THIRD_PERSON_FRONT);
             aim(mc, 180, 8);
-            showOnServer(mc, server, moveTurn[0]);
+            showOnServer(mc, server, sizing ? "longsword_hold" : RINGS_TURN.equals(moveTurn[0]) ? RINGS_MOVE : moveTurn[0]);
+            if (sizing) {
+                java.util.UUID id = mc.player.getUUID();
+                server.execute(() -> {
+                    ServerPlayer player = server.getPlayerList().getPlayer(id);
+                    if (player != null) {
+                        com.waylays.arcanes.rp.size.Sizes.set(player, SIZE_CM);
+                        // The server's body too, which Epic Fight's hitboxes are measured on
+                        float body = com.waylays.arcanes.compat.epicfight.EfShowcase.bodySize(player);
+                        float want = com.waylays.arcanes.compat.epicfight.EfSize.expected(player);
+                        log("size on the server: Epic Fight's body at {} (wanted {})", body, want);
+                        if (Math.abs(body - want) > .02f) {
+                            failures.incrementAndGet();
+                            ArcanesOublies.LOGGER.error("[SmokeTest] FAIL the server's Epic Fight body of a player {} cm tall is at {}, not {}",
+                                    SIZE_CM, body, want);
+                        }
+                    }
+                });
+            }
         }
         if (moveTurn == null) {
             return;
@@ -433,7 +463,32 @@ public final class ClientSmokeTest {
                 log("{} {}: {}", moveTurn[0], moveTurn[1], com.waylays.arcanes.compat.epicfight.EfShowcaseClient.guardState());
             }
         }
-        int[] shots = com.waylays.arcanes.compat.epicfight.EfShowcase.living(moveTurn[0]) ? LIVING_SHOTS : MOVE_SHOTS;
+        if (RINGS_TURN.equals(moveTurn[0])) {
+            // Worn as after a spell of the Rings, every tick of the turn
+            com.waylays.arcanes.entity.rings.RingBracers.seen(mc.player.getId(), mc.level.getGameTime());
+            if (since == 2 && "front".equals(moveTurn[1])) {
+                int installs = com.waylays.arcanes.compat.epicfight.EfRingBracers.installs();
+                log("rings: Epic Fight's player renderer was given the Rings' rings {} time(s)", installs);
+                if (installs <= 0) {
+                    failures.incrementAndGet();
+                    ArcanesOublies.LOGGER.error("[SmokeTest] FAIL the Rings' rings were not put on Epic Fight's arms (see the log for why)");
+                }
+            }
+        }
+        if (SIZE_TURN.equals(moveTurn[0]) && since == 20) {
+            // The size Epic Fight draws the player's body at, against 15/16 of the player's own (twice the usual)
+            float scale = mc.player.getScale();
+            float drawn = com.waylays.arcanes.compat.epicfight.EfShowcaseClient.drawnSize();
+            float want = com.waylays.arcanes.compat.epicfight.EfSize.expected(mc.player);
+            log("size {}: the player's size {}, Epic Fight draws the body at {} (wanted {})", moveTurn[1], scale, drawn, want);
+            if (Math.abs(scale - SIZE_CM / 180f) > .01f || Math.abs(drawn - want) > .02f) {
+                failures.incrementAndGet();
+                ArcanesOublies.LOGGER.error("[SmokeTest] FAIL a player made {} cm tall is drawn by Epic Fight at {}, not {} (the player's size {})",
+                        SIZE_CM, drawn, want, scale);
+            }
+        }
+        boolean livingShots = SIZE_TURN.equals(moveTurn[0]) || com.waylays.arcanes.compat.epicfight.EfShowcase.living(moveTurn[0]);
+        int[] shots = livingShots ? LIVING_SHOTS : MOVE_SHOTS;
         for (int k = 0; k < shots.length; k++) {
             if (since == shots[k]) {
                 screenshot(mc, moveTurn[0] + "_" + moveTurn[1] + "_" + (k + 1), true);

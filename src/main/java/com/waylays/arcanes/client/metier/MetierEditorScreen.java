@@ -498,8 +498,30 @@ public class MetierEditorScreen extends Screen {
         contentBottom = y + scroll - cy0;
     }
 
-    /** The grindstone's page: the kinds of item kept from its repair, as chips (a click removes one). */
+    /**
+     * The grindstone's page: its minigame as it is set (how hard, what it gives back and takes, how long a weapon
+     * waits), then the kinds of item kept from its repair, as chips (a click removes one), and single items.
+     */
     private int grindstone(int y) {
+        MetierDefs.GrindSettings set = config.grindstone;
+        y = card(mx0, mx1, y, tr("card.grind_game"), GAME_COLORS[Game.GRIND.ordinal()]);
+        if (visible(y, 20)) {
+            add(new Btn(cardX0 + 10, y, 120, 20, () -> tr("grind_try"), this::grindTrial, tr("grind_try.tip"), BLUE, () -> false,
+                    () -> new ItemStack(Items.GRINDSTONE), 2));
+        }
+        y += 26;
+        y = numberRow(y, tr("grind_difficulty"), () -> set.difficulty, v -> set.difficulty = v, .05, .2, 5, false, tr("grind_difficulty.tip"));
+        y = numberRow(y, tr("grind_perfect_at"), () -> set.perfectAt * 100, v -> set.perfectAt = v / 100, 1, 5, 100, true, tr("grind_perfect_at.tip"));
+        y = numberRow(y, tr("grind_critical_below"), () -> set.criticalBelow * 100, v -> set.criticalBelow = v / 100, 1, 0, 100, true,
+                tr("grind_critical_below.tip"));
+        y = numberRow(y, tr("grind_repair_critical"), () -> (double) set.repairCritical, v -> set.repairCritical = (int) v, 10, 0, 100000, true,
+                tr("grind_repair_critical.tip"));
+        y = numberRow(y, tr("grind_repair_success"), () -> (double) set.repairSuccess, v -> set.repairSuccess = (int) v, 10, 0, 100000, true,
+                tr("grind_repair_success.tip"));
+        y = numberRow(y, tr("grind_wear_failure"), () -> (double) set.wearFailure, v -> set.wearFailure = (int) v, 10, 0, 100000, true,
+                tr("grind_wear_failure.tip"));
+        y = numberRow(y, tr("grind_rest"), () -> set.restHours, v -> set.restHours = v, .5, 0, 720, false, tr("grind_rest.tip"));
+        y = endCard(y);
         List<String> banned = config.grindstoneBanned;
         y = card(mx0, mx1, y, tr("card.grind_banned"), RED);
         List<Object[]> list = new ArrayList<>();
@@ -1149,6 +1171,19 @@ public class MetierEditorScreen extends Screen {
         }
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.2f, .6f));
         say(tr("sent"), GREEN);
+    }
+
+    /**
+     * Plays the grindstone's minigame as it is set here, as a trial: nothing is sent, nothing repaired. The worn weapon
+     * held goes on the wheel, or an iron sword.
+     */
+    private void grindTrial() {
+        MetierDefs.GrindSettings set = config.grindstone;
+        ItemStack held = held();
+        ItemStack blade = !held.isEmpty() && held.isDamageableItem() ? held.copyWithCount(1) : new ItemStack(Items.IRON_SWORD);
+        Minecraft.getInstance().setScreen(MetierClient.create(Game.GRIND, null, set.difficulty, new java.util.Random().nextLong(), blade, ItemStack.EMPTY,
+                List.of(), Component.translatable("metier.arcanes_oublies.grind.title"), tr("trial_sub"), (float) set.perfectAt,
+                (float) set.criticalBelow).returnTo(this));
     }
 
     /** Plays the selected trade's minigame as it is set, as a trial: nothing is sent, nothing given. */

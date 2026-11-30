@@ -30,6 +30,7 @@ import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -368,6 +369,20 @@ public final class ElementGameTests {
             com.waylays.arcanes.editor.SpellTuning.replace(before);
         }
         helper.assertTrue(CastTimeFloor.forCast(spray, player, 0) == min, "the spell did not go back to the minimum");
+        // "Sans recharge" set in the spell editor: the spell has no cooldown while it is on, and its own back after
+        try {
+            java.util.Map<ResourceLocation, java.util.Map<com.waylays.arcanes.editor.SpellTuning.Stat, Double>> tuned = new java.util.HashMap<>(before);
+            tuned.put(spray.getSpellResource(), java.util.Map.of(com.waylays.arcanes.editor.SpellTuning.Stat.NO_COOLDOWN, 1.0));
+            com.waylays.arcanes.editor.SpellTuning.replace(tuned);
+            helper.assertTrue(com.waylays.arcanes.editor.SpellTuning.noCooldown(spray), "the editor's \"no cooldown\" was not taken");
+            helper.assertTrue(NeoForge.EVENT_BUS.post(new io.redspace.ironsspellbooks.api.events.SpellCooldownAddedEvent.Pre(100, spray, player,
+                    io.redspace.ironsspellbooks.api.spells.CastSource.SPELLBOOK)).isCanceled(), "a spell with no cooldown still started its cooldown");
+        } finally {
+            com.waylays.arcanes.editor.SpellTuning.replace(before);
+        }
+        helper.assertTrue(!com.waylays.arcanes.editor.SpellTuning.noCooldown(spray), "the spell kept no cooldown after it was turned off");
+        helper.assertTrue(!NeoForge.EVENT_BUS.post(new io.redspace.ironsspellbooks.api.events.SpellCooldownAddedEvent.Pre(100, spray, player,
+                io.redspace.ironsspellbooks.api.spells.CastSource.SPELLBOOK)).isCanceled(), "the spell's cooldown did not come back");
         // Only its own witch: the creatures of tests running beside this one stay
         witch.discard();
         helper.succeed();

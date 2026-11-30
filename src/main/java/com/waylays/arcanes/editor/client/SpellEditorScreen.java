@@ -46,10 +46,10 @@ import java.util.function.Function;
 /**
  * The spell editor ("Atelier des sorts"), for game masters: every spell of every mod, Iron's own and its addons'.
  * On the left, the spells (searched by name, sorted, filtered by mod, by school, or to those changed); on the right, the
- * chosen spell and all its stats in tabs: General (on or off, crafting, school, rarity, levels, cooldown), Power and
- * mana (Iron's multipliers, its base power and mana and how they grow, its cast time, extra levels), Combat (damage,
- * fire, freezing, life stolen), Add-ons (every parameter other mods declare to Iron's config) and a Preview (each
- * level's mana, power, cooldown and cast time, as they will be). Numbers are typed, dragged sideways, scrolled or
+ * chosen spell and all its stats in tabs: General (on or off, crafting, school, rarity, levels, cooldown or none at
+ * all), Power and mana (Iron's multipliers, its base power and mana and how they grow, its cast time, extra levels),
+ * Combat (damage, fire, freezing, life stolen), Add-ons (every parameter other mods declare to Iron's config) and a
+ * Preview (each level's mana, power, cooldown and cast time, as they will be). Numbers are typed, dragged sideways, scrolled or
  * stepped; a changed stat shows its default and a button to go back to it. Changes wait until saved; they can be
  * applied at once to every spell in the list.
  */
@@ -264,6 +264,7 @@ public class SpellEditorScreen extends Screen {
         addIron(general, iron.remove("irons_spellbooks:min_rarity"), "min_rarity", 0, 0, 0);
         addIron(general, iron.remove("irons_spellbooks:max_level"), "max_level", 1, 100, 1);
         addIron(general, iron.remove("irons_spellbooks:cooldown_in_seconds"), "cooldown", 0, 3600, .5);
+        addStat(general, Stat.NO_COOLDOWN);
         addIron(power, iron.remove("irons_spellbooks:power_multiplier"), "power_multiplier", 0, 100, .05);
         addIron(power, iron.remove("irons_spellbooks:mana_cost_multiplier"), "mana_multiplier", 0, 100, .05);
         for (Stat stat : List.of(Stat.BASE_POWER, Stat.POWER_PER_LEVEL, Stat.BASE_MANA, Stat.MANA_PER_LEVEL, Stat.CAST_TIME, Stat.BONUS_LEVELS)) {
@@ -281,7 +282,8 @@ public class SpellEditorScreen extends Screen {
         if (!SpellTuning.supports(stat)) {
             return;
         }
-        Entry e = new Entry("tune:" + stat.key, tr("stat." + stat.key), tr("stat." + stat.key + ".tip"), Kind.NUMBER);
+        // A flag (0 or 1) is shown as a switch
+        Entry e = new Entry("tune:" + stat.key, tr("stat." + stat.key), tr("stat." + stat.key + ".tip"), stat == Stat.NO_COOLDOWN ? Kind.BOOL : Kind.NUMBER);
         e.stat = stat;
         e.min = stat.min;
         e.max = stat.max;
@@ -353,7 +355,7 @@ public class SpellEditorScreen extends Screen {
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static Object current(AbstractSpell spell, Entry e) {
         if (e.stat != null) {
-            return SpellTuning.current(spell, e.stat);
+            return e.kind == Kind.BOOL ? SpellTuning.current(spell, e.stat) >= .5 : SpellTuning.current(spell, e.stat);
         }
         return SpellConfigManager.getSpellConfigValue(spell, (SpellConfigParameter) e.param);
     }
@@ -362,7 +364,7 @@ public class SpellEditorScreen extends Screen {
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static Object def(AbstractSpell spell, Entry e) {
         if (e.stat != null) {
-            return SpellTuning.original(spell, e.stat);
+            return e.kind == Kind.BOOL ? SpellTuning.original(spell, e.stat) >= .5 : SpellTuning.original(spell, e.stat);
         }
         return SpellConfigManager.getSpellDefaultConfigValue(spell, (SpellConfigParameter) e.param);
     }
@@ -480,6 +482,11 @@ public class SpellEditorScreen extends Screen {
         return pending.size();
     }
 
+    /** A value of one of the editor's own stats as it is sent: a number, a switch as 1 or 0. */
+    private static double statValue(Object v) {
+        return v instanceof Boolean b ? (b ? 1 : 0) : ((Number) v).doubleValue();
+    }
+
     /** The edit packet's two maps for {@code changes} of {@code spell}. */
     private void encode(AbstractSpell spell, Map<String, Object> changes, Map<String, String> iron, Map<String, Double> tune) {
         for (List<Entry> list : entries.values()) {
@@ -489,7 +496,7 @@ public class SpellEditorScreen extends Screen {
                 }
                 Object v = changes.get(e.id);
                 if (e.stat != null) {
-                    tune.put(e.stat.key, same(v, SpellTuning.original(spell, e.stat)) ? Double.NaN : ((Number) v).doubleValue());
+                    tune.put(e.stat.key, same(statValue(v), SpellTuning.original(spell, e.stat)) ? Double.NaN : statValue(v));
                 } else {
                     try {
                         iron.put(e.param.key().toString(), same(v, def(spell, e)) ? "" : json(e, v));
@@ -550,7 +557,7 @@ public class SpellEditorScreen extends Screen {
                     iron.put(e.param.key().toString(), json(e, changes.get(e.id)));
                 }
                 if (changes.containsKey(e.id) && e.stat != null && Double.isNaN(tune.getOrDefault(e.stat.key, 0.0))) {
-                    tune.put(e.stat.key, ((Number) changes.get(e.id)).doubleValue());
+                    tune.put(e.stat.key, statValue(changes.get(e.id)));
                 }
             }
         }
@@ -1225,6 +1232,10 @@ public class SpellEditorScreen extends Screen {
         double powerMult = num(spell, "iron:irons_spellbooks:power_multiplier", 1);
         double manaMult = num(spell, "iron:irons_spellbooks:mana_cost_multiplier", 1);
         double cooldown = num(spell, "iron:irons_spellbooks:cooldown_in_seconds", spell.getSpellCooldown() / 20.0);
+        if (flag(spell, "tune:" + Stat.NO_COOLDOWN.key)) {
+            // "Sans recharge": none at all, whatever the cooldown above
+            cooldown = 0;
+        }
         int maxLevel = (int) num(spell, "iron:irons_spellbooks:max_level", spell.getMaxLevel());
         double bm = num(spell, "tune:" + Stat.BASE_MANA.key, 0), mpl = num(spell, "tune:" + Stat.MANA_PER_LEVEL.key, 0);
         double bp = num(spell, "tune:" + Stat.BASE_POWER.key, 0), ppl = num(spell, "tune:" + Stat.POWER_PER_LEVEL.key, 0);
@@ -1281,6 +1292,18 @@ public class SpellEditorScreen extends Screen {
         } catch (RuntimeException ex) {
             g.drawString(font, tr("info_unavailable"), x0 + 6, y, FAINT, false);
         }
+    }
+
+    /** Whether the switch {@code id} is on for {@code spell}, as shown (changed and not yet saved, or as it is). */
+    private boolean flag(AbstractSpell spell, String id) {
+        for (List<Entry> list : entries.values()) {
+            for (Entry e : list) {
+                if (e.id.equals(id)) {
+                    return Boolean.TRUE.equals(value(spell, e));
+                }
+            }
+        }
+        return false;
     }
 
     private double num(AbstractSpell spell, String id, double fallback) {

@@ -26,11 +26,14 @@ import static com.waylays.arcanes.client.render.ElementFx.FULL;
  * spells), night-blue outlines, royal blue, cyan where it is hottest, flecks of pink, a violet glow round it. Each wisp
  * forms, tears and disperses in four stages. A knot of smoke round a cyan flame with its trail, bursting; two bursts
  * where a step is taken and where it comes out, a torn ribbon between; a ring of smoke bursting out over the ground,
- * a cyan flame at its heart; a cyclone of ribbons and wisps; a figure of smoke with cyan eyes, trailing wisps.
+ * a cyan flame at its heart; a cyclone of ribbons and wisps; a great mist round the one who has become smoke, lost in
+ * it.
  */
 public class SmokeSceneRenderer extends EntityRenderer<SmokeScene> {
     public static final ResourceLocation WISPS = ArcanesOublies.id("textures/entity/smoke/wisps.png");
     public static final ResourceLocation RIBBON = ArcanesOublies.id("textures/entity/smoke/ribbon.png");
+    /** Dispersal Form's great mist: four billows in four stages (whole, holed, in shreds, gone), one a row. */
+    public static final ResourceLocation MIST = ArcanesOublies.id("textures/entity/smoke/mist.png");
     private static final int VIOLET = 0x7846DC, CYAN = 0x58E8FF, PINK = 0xF4A2EC;
     /** Cells of the sheet: the cyan flame, the pink flecks, a shard, a spark. */
     private static final int FLAME = 12, FLECKS = 13, SHARD = 14, SPARK = 15;
@@ -243,65 +246,106 @@ public class SmokeSceneRenderer extends EntityRenderer<SmokeScene> {
 
     // ---------------------------------------------------------------- Dispersal Form
 
+    /** The great mist's billows, how far it reaches round the caster and how high it heaps up over them. */
+    private static final int BILLOWS = 72;
+    private static final float MIST_R = 4.6f, MIST_HEIGHT = 2.8f;
+
+    /** One billow of the mist sheet (kind 0 to 3), {@code t} (0 to 1) through its life: whole, holed, in shreds, gone. */
+    private static void billow(VertexConsumer c, PoseStack poseStack, WaterMesh.View view, Vector3f at, float size, float spin, int kind, float t) {
+        if (t < 0 || t >= 1 || size <= .01f) {
+            return;
+        }
+        int stage = Math.min(3, (int) (t * 4));
+        RitualMesh.billboard(c, poseStack, view, at, size, spin, (kind & 3) * 4 + stage, 0xFFFFFFFF, FULL);
+    }
+
+    /**
+     * A great mist rolls out round the caster and goes with them, the caster lost in it (their body is not drawn, see
+     * SmokeFormClient): billows heaped into a dome, churning, those at its rim tearing away and drifting off; a few
+     * wisps left behind it as it goes, pink flecks and sparks deep in it, a violet glow at its heart. It rolls out in a
+     * burst and, at the end, disperses in another. Seen through the caster's own eyes only its foot is drawn, low
+     * billows round their knees, so that they still see out of it.
+     */
     private void form(SmokeScene e, PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age, float pt, int seed) {
         Entity body = e.caster();
         if (body == null) {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
-        float appear = BossMesh.ramp(age, 0, 6);
-        float fade = 1 - BossMesh.ramp(age, e.getLife() - 6, e.getLife());
-        float shown = appear * fade;
-        VertexConsumer c = sheet(buffer);
+        float life = e.getLife();
+        float rolled = BossMesh.ramp(age, 0, 16);
+        rolled = 1 - (1 - rolled) * (1 - rolled);
+        float going = BossMesh.ramp(age, life - 18, life);
+        float shown = rolled * (1 - going);
+        float reach = MIST_R * (.3f + .7f * rolled) * (1 + .3f * going);
         Vec3 at = body.getPosition(pt).subtract(e.getPosition(pt));
         poseStack.pushPose();
         poseStack.translate(at.x, at.y, at.z);
-        // Its own eyes would be inside the smoke: in the first person only the scraps round it are drawn
         boolean own = body == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson();
-        float h = body.getBbHeight();
-        if (!own && shown > .01f) {
-            // The body: wisps stacked up the height of the body, swaying, each forming and dispersing in its turn
-            for (int k = 0; k < 7; k++) {
-                float y = h * (.1f + .12f * k);
-                float sway = .08f * Mth.sin(age * .2f + k);
-                float t = (age * .04f + k * .37f) % 1;
-                wisp(c, poseStack, view, new Vector3f(sway, y, -sway), (1.05f - .07f * k) * shown, k * 1.9f + age * .05f, k, t * .5f);
+        // A camera inside the mist is not pressed against a billow: those close to it are left out (wider round the
+        // caster's own camera, from behind or in front, so that they still see their way)
+        Vector3f cam = new Vector3f(view.eye()).sub((float) at.x, (float) at.y, (float) at.z);
+        float clear = body == mc.getCameraEntity() ? 2.6f : 1.6f;
+        VertexConsumer mist = buffer.getBuffer(RenderType.entityCutoutNoCull(MIST));
+        for (int k = 0; k < BILLOWS; k++) {
+            float h1 = BossMesh.hash(seed + k * 7), h2 = BossMesh.hash(seed + k * 13), h3 = BossMesh.hash(seed + k * 19);
+            // Over the ground by the golden angle, turning slowly one way or the other; the outer ones lower: a dome
+            float r = (float) Math.sqrt((k + .5f) / BILLOWS);
+            float a = k * 2.39996f + age * (.004f + .006f * h1) * (k % 2 == 0 ? 1 : -1);
+            boolean rim = r > .82f;
+            // The rim's billows tear away as they drift off, then roll in again; the rest only churn
+            float t = rim ? (age * (.012f + .008f * h3) + h2) % 1 : ((age * .008f + h3) % 1) * .5f;
+            t = Math.max(t, going * .999f);
+            float drift = rim ? t * .9f : 0;
+            float dome = 1 - r * r;
+            float y = .4f + MIST_HEIGHT * dome * (.25f + .75f * h2) + .1f * Mth.sin(age * .05f + k);
+            float size = (rim ? 2.1f : 2.7f) * (.85f + .3f * h1) * (.4f + .6f * rolled);
+            float d = (r + drift / MIST_R) * reach;
+            Vector3f p = new Vector3f(Mth.cos(a) * d, y, Mth.sin(a) * d);
+            if (own) {
+                // From within: only low and smaller, kept off the eyes, so that the caster sees out
+                if (d < 1.2f) {
+                    continue;
+                }
+                p.y = .25f + .3f * h2;
+                size *= .45f;
+            } else if (p.distanceSquared(cam) < clear * clear) {
+                continue;
             }
-            // The head, and its two cyan eyes, looking where the body looks
-            Vector3f head = new Vector3f(0, h * .9f, 0);
-            wisp(c, poseStack, view, head, .9f * shown, age * .03f, 0, 0);
-            Vec3 look = body.getLookAngle();
-            Vector3f side = new Vector3f((float) -look.z, 0, (float) look.x).normalize().mul(.13f);
-            Vector3f front = new Vector3f((float) look.x, 0, (float) look.z).normalize().mul(.32f);
-            for (int s = -1; s <= 1; s += 2) {
-                sprite(c, poseStack, view, new Vector3f(head).add(front).add(new Vector3f(side).mul(s)).add(0, .02f, 0), .2f * shown, 0, SPARK);
-            }
+            billow(mist, poseStack, view, p, size, .2f * (h1 - .5f) + .05f * Mth.sin(age * .03f + k), k, t);
         }
-        // Wisps trailing behind it as it goes, tearing away
+        VertexConsumer c = sheet(buffer);
+        // Wisps left behind it as it goes, tearing away
         Vec3 v = body.getDeltaMovement();
         Vector3f back = new Vector3f((float) -v.x, 0, (float) -v.z);
         float speed = back.length();
-        back = speed < .02f ? new Vector3f(0, 0, 0) : back.normalize();
-        for (int i = 0; i < 6; i++) {
-            float t = ((age * .06f + i / 6f) % 1);
-            Vector3f p = new Vector3f(back).mul(.4f + t * 2.2f * Math.min(1, speed * 6)).add((BossMesh.hash(seed + i) - .5f) * .6f, h * (.2f + .5f
-                    * BossMesh.hash(seed + i * 3)) + t * .6f, (BossMesh.hash(seed + i * 5) - .5f) * .6f);
-            wisp(c, poseStack, view, p, .8f * shown, i * 2f + age * .1f, i, Math.min(.999f, .3f + t * .7f));
+        if (speed > .02f && shown > .01f) {
+            back.normalize();
+            for (int i = 0; i < 8; i++) {
+                float t = (age * .05f + i / 8f) % 1;
+                Vector3f p = new Vector3f(back).mul(reach * .8f + t * 3f * Math.min(1, speed * 6))
+                        .add((BossMesh.hash(seed + i) - .5f) * reach, .4f + .8f * BossMesh.hash(seed + i * 3) + t * .5f, (BossMesh.hash(seed + i * 5) - .5f) * reach);
+                if (!own || p.y < 1) {
+                    wisp(c, poseStack, view, p, 1.4f * shown, i * 2f + age * .1f, i, Math.min(.999f, .3f + t * .7f));
+                }
+            }
         }
-        for (int k = 0; k < 3; k++) {
-            float a = age * .15f + k * Mth.TWO_PI / 3;
-            sprite(c, poseStack, view, new Vector3f(Mth.cos(a) * .7f, h * (.3f + .25f * k), Mth.sin(a) * .7f), .35f * shown, a, FLECKS);
+        if (!own && shown > .01f) {
+            // Deep in it: pink flecks and sparks, glimpsed through the billows, and a violet glow
+            for (int k = 0; k < 6; k++) {
+                float a = age * (.05f + .02f * k) + k * Mth.TWO_PI / 6;
+                float rr = reach * (.35f + .4f * BossMesh.hash(seed + k * 23));
+                sprite(c, poseStack, view, new Vector3f(Mth.cos(a) * rr, .8f + .6f * (k % 3), Mth.sin(a) * rr), .45f * shown, a, k % 2 == 0 ? FLECKS : SPARK);
+            }
+            ElementFx.bloom(poseStack, buffer, view, new Vector3f(0, MIST_HEIGHT * .45f, 0), reach * .7f, VIOLET, .3f * shown);
         }
-        if (!own) {
-            ElementFx.bloom(poseStack, buffer, view, new Vector3f(0, h * .5f, 0), h * .55f, VIOLET, .5f * shown);
-        }
-        // Coming and going: a burst of smoke
-        float start = age / 10f, stop = (age - (e.getLife() - 10)) / 10f;
+        // Rolling out, and dispersing: a burst of smoke the size of the mist
+        float start = age / 12f, stop = (age - (life - 12)) / 12f;
         if (start < 1) {
-            burst(c, poseStack, view, new Vector3f(0, .2f, 0), 1.4f, 1f, 10, Math.max(0, start), seed + 7);
+            burst(c, poseStack, view, new Vector3f(0, .3f, 0), MIST_R, 1.8f, 16, Math.max(0, start), seed + 7);
         }
         if (stop > 0 && stop < 1) {
-            burst(c, poseStack, view, new Vector3f(0, .2f, 0), 1.4f, 1f, 10, stop, seed + 11);
+            burst(c, poseStack, view, new Vector3f(0, .3f, 0), MIST_R * 1.2f, 1.8f, 16, stop, seed + 11);
         }
         poseStack.popPose();
     }

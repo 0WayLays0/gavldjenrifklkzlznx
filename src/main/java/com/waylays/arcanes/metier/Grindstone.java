@@ -52,7 +52,9 @@ import java.util.TreeSet;
 /**
  * The grindstone: a right click on it with a worn weapon (or any item with durability) starts its sharpening
  * minigame ({@code GrindGame}). A critical success gives back 200 durability, a success 100, a failure takes 50.
- * Each weapon may go back to the grindstone only 12 hours (real time) later. Game masters keep some weapons from it
+ * Each weapon may go back to the grindstone only 12 hours (real time) later. All of that is the usual: game masters
+ * set it in /arcanes metiers, "Meule" (the minigame's difficulty and thresholds too, see MetierDefs.GrindSettings).
+ * Game masters also keep some weapons from it
  * altogether: the kind of item (in /arcanes metiers, "Meule", or /meule interdire [id]: every iron dagger), or an item
  * as it is made (the editor's "exact items", or /meule interdire objet: this dagger of 8 damage and every one made the
  * same, but not the other daggers).
@@ -64,9 +66,6 @@ public final class Grindstone extends SavedData {
     private static final String NAME = ArcanesOublies.MODID + "_meule";
     /** On the item: when it may go back to the grindstone (ms since 1970), and whether it is kept from it. */
     private static final String NEXT = "arcanes_meule_suivante", BANNED = "arcanes_meule_interdite";
-    private static final long COOLDOWN = 12L * 3600 * 1000;
-    private static final int CRITICAL = 200, SUCCESS = 100, FAILURE = 50;
-    private static final float PERFECT_AT = .82f, CRITICAL_BELOW = .3f;
 
     /** The kinds of item kept from the grindstone by an older version (the list is now in metiers.json, see {@link #bannedKinds}). */
     private final Set<String> banned = new TreeSet<>();
@@ -257,9 +256,10 @@ public final class Grindstone extends SavedData {
             rp(player, Component.translatable("metier.arcanes_oublies.grind.rest", MetierService.time(left / 1000)));
             return;
         }
-        MetierService.begin(player, level, pos, state, ID, MetierDefs.Game.GRIND, -1, held.getItem(), 1, held.copyWithCount(1), ItemStack.EMPTY,
-                List.of(), Component.translatable("metier.arcanes_oublies.grind.title").getString(), held.getHoverName().getString(), PERFECT_AT,
-                CRITICAL_BELOW);
+        MetierDefs.GrindSettings set = MetierDefs.get().grindstone;
+        MetierService.begin(player, level, pos, state, ID, MetierDefs.Game.GRIND, -1, held.getItem(), set.difficulty, held.copyWithCount(1),
+                ItemStack.EMPTY, List.of(), Component.translatable("metier.arcanes_oublies.grind.title").getString(), held.getHoverName().getString(),
+                (float) set.perfectAt, (float) set.criticalBelow);
     }
 
     /** The minigame's end: the weapon's durability, its next turn at the grindstone, a line in character. */
@@ -276,17 +276,19 @@ public final class Grindstone extends SavedData {
             return;
         }
         score = Math.max(0, Math.min(1, score));
-        MetierDefs.Outcome outcome = critical || tooFast || score < CRITICAL_BELOW ? MetierDefs.Outcome.CRITICAL
-                : score >= PERFECT_AT ? MetierDefs.Outcome.PERFECT : MetierDefs.Outcome.PARTIAL;
+        MetierDefs.GrindSettings set = MetierDefs.get().grindstone;
+        MetierDefs.Outcome outcome = critical || tooFast || score < set.criticalBelow ? MetierDefs.Outcome.CRITICAL
+                : score >= set.perfectAt ? MetierDefs.Outcome.PERFECT : MetierDefs.Outcome.PARTIAL;
         int change = switch (outcome) {
-            case PERFECT -> CRITICAL;
-            case PARTIAL -> SUCCESS;
-            case CRITICAL -> -FAILURE;
+            case PERFECT -> set.repairCritical;
+            case PARTIAL -> set.repairSuccess;
+            case CRITICAL -> -set.wearFailure;
         };
         int max = held.getMaxDamage();
         // A failure wears the blade but never breaks it
         held.setDamageValue(Math.max(0, Math.min(max - 1, held.getDamageValue() - change)));
-        CustomData.update(DataComponents.CUSTOM_DATA, held, t -> t.putLong(NEXT, System.currentTimeMillis() + COOLDOWN));
+        long rest = Math.round(set.restHours * 3600 * 1000);
+        CustomData.update(DataComponents.CUSTOM_DATA, held, t -> t.putLong(NEXT, System.currentTimeMillis() + rest));
         level.playSound(null, pos, switch (outcome) {
             case PERFECT -> SoundEvents.ANVIL_USE;
             case PARTIAL -> SoundEvents.GRINDSTONE_USE;

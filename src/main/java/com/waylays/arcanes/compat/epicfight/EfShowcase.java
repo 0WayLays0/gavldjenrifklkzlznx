@@ -92,6 +92,15 @@ public final class EfShowcase {
                 + " the guard, active " + guard.isActivated();
     }
 
+    /**
+     * The size of {@code player}'s body in Epic Fight's common model matrix, the one its hitboxes are measured on (see
+     * {@link EfSize}), or -1 without its patch.
+     */
+    public static float bodySize(ServerPlayer player) {
+        PlayerPatch<?> patch = EpicFightCapabilities.getEntityPatch(player, PlayerPatch.class);
+        return patch == null ? -1 : EfSize.size(patch.getModelMatrix(1f));
+    }
+
     /** Whether Epic Fight plays this one by itself: a hold (standing still) or a guard (blocking). */
     public static boolean living(String name) {
         return name.endsWith("_hold") || name.endsWith("_guard");

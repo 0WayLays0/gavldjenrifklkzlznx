@@ -6,6 +6,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.waylays.arcanes.ArcanesOublies;
 import io.redspace.ironsspellbooks.api.events.ModifySpellLevelEvent;
+import io.redspace.ironsspellbooks.api.events.SpellCooldownAddedEvent;
 import io.redspace.ironsspellbooks.api.events.SpellDamageEvent;
 import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
@@ -36,8 +37,8 @@ import java.util.Set;
  * The spell editor's own stats, set per spell on top of Iron's spell config (which keeps the school, rarity, levels,
  * cooldown, power and mana multipliers and whatever other mods add): a spell's base mana and power and how they grow
  * with each level, its cast time (written into the spell itself, on the server and on every client), and what its
- * damage does (a multiplier, fire, freezing, life stolen) and extra levels for whoever casts it (through Iron's
- * events). Kept in {@code config/arcanes_oublies/spell_tuning.json}, for the whole server.
+ * damage does (a multiplier, fire, freezing, life stolen), extra levels for whoever casts it and no cooldown at all
+ * (through Iron's events). Kept in {@code config/arcanes_oublies/spell_tuning.json}, for the whole server.
  */
 @EventBusSubscriber(modid = ArcanesOublies.MODID)
 public final class SpellTuning {
@@ -52,7 +53,9 @@ public final class SpellTuning {
         BONUS_LEVELS("bonus_levels", null, -10, 20, 1, true),
         FIRE_SECONDS("fire_seconds", null, 0, 120, .5, false),
         FREEZE_SECONDS("freeze_seconds", null, 0, 60, .5, false),
-        LIFESTEAL("lifesteal", null, 0, 200, 1, false);
+        LIFESTEAL("lifesteal", null, 0, 200, 1, false),
+        /** 1: the spell has no cooldown at all ("Sans recharge"), whatever Iron's cooldown says (kept for when it is off). */
+        NO_COOLDOWN("no_cooldown", null, 0, 1, 1, true);
 
         public final String key;
         @Nullable
@@ -325,6 +328,20 @@ public final class SpellTuning {
         Double steal = m.get(Stat.LIFESTEAL);
         if (steal != null && steal > 0) {
             source.setLifestealPercent(source.getLifestealPercent() + (float) (steal / 100));
+        }
+    }
+
+    /** Whether {@code spell} is set to have no cooldown at all ("Sans recharge" in the editor). */
+    public static boolean noCooldown(AbstractSpell spell) {
+        Double v = get(spell, Stat.NO_COOLDOWN);
+        return v != null && v >= .5;
+    }
+
+    /** No cooldown for the spells set so: Iron's cooldown is not started at all. */
+    @SubscribeEvent
+    public static void onCooldown(SpellCooldownAddedEvent.Pre event) {
+        if (noCooldown(event.getSpell())) {
+            event.setCanceled(true);
         }
     }
 

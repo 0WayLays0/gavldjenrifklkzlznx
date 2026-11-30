@@ -35,6 +35,13 @@ public final class EfShowcaseClient {
         }
     }
 
+    /** The size Epic Fight draws the player's body at (see {@link EfSize}), or -1 without its patch on the player. */
+    public static float drawnSize() {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayerPatch patch = mc.player == null ? null : EpicFightCapabilities.getEntityPatch(mc.player, LocalPlayerPatch.class);
+        return patch == null ? -1 : EfSize.size(patch.getModelMatrix(1f));
+    }
+
     /** What stands between the guard key and a guard, for the test's log: the key, the mode, the skill, the motions. */
     public static String guardState() {
         Minecraft mc = Minecraft.getInstance();

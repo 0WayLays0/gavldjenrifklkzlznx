@@ -87,6 +87,24 @@ public final class GoldGameTests {
         helper.succeed();
     }
 
+    /**
+     * Every spellbook of the mod fits Curios' spellbook slot: one left out of the hand-kept tag
+     * (data/curios/tags/item/spellbook.json) cannot be worn, as the eight newest codexes could not before 1.16.3.
+     */
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true)
+    public static void everySpellbookFitsTheSlot(GameTestHelper helper) {
+        int books = 0;
+        for (DeferredHolder<Item, ? extends Item> entry : ModItems.ITEMS.getEntries()) {
+            ItemStack stack = new ItemStack(entry.get());
+            if (stack.getItem() instanceof SpellBook) {
+                books++;
+                helper.assertTrue(stack.is(CURIOS_SPELLBOOK), entry.getId() + " does not fit the curios spellbook slot");
+            }
+        }
+        helper.assertTrue(books >= 32, "expected the 32 spellbooks of the mod, got " + books);
+        helper.succeed();
+    }
+
     @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, timeoutTicks = 100)
     public static void goldBoltStrikesThenRicochets(GameTestHelper helper) {
         Witch caster = helper.spawnWithNoFreeWill(EntityType.WITCH, new Vec3(4.5, 2, 1.5));

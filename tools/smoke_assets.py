@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Dispersement's art: smoke drawn as in a painting, solid, hard-edged and jagged, never a see-through veil (a veil hid
 the spells): a deep night-blue outline, a body of royal blue, brighter blue within, cyan where it is hottest, flecks of
-pink; each wisp in four stages, whole, then torn, then in shreds, then a few last scraps as it disperses. Also its
+pink; each wisp in four stages, whole, then torn, then in shreds, then a few last scraps as it disperses. Also the
+billows of Dispersal Form's great mist (heaped round lobes, lit from above, in the same four stages), its
 sparks (a cyan flame, pink flecks, shards), a jagged ribbon of smoke for its swirls, the spell icons, the Codex of
 Dispersement (night-blue cloth, silver fittings, a swirl of smoke round a cyan flame on its covers) and its affinity ring.
 
@@ -216,6 +217,82 @@ def wisps_texture():
     return Image.fromarray(sheet, "RGBA")
 
 
+# Billows of mist, lobes as (x, y, radius) in -1 to 1, listed back to front (the lower ones in front)
+_PUFFS = (
+    ((-.16, .04, .4), (.32, .1, .36), (-.54, .3, .3), (.62, .36, .26), (.06, .46, .34), (-.34, .54, .26)),
+    ((0, -.3, .34), (-.34, .04, .34), (.34, .0, .36), (.02, .34, .42), (-.5, .46, .22), (.46, .5, .22)),
+    ((-.62, .36, .22), (-.3, .2, .3), (.06, .16, .32), (.42, .24, .28), (.7, .42, .18), (-.12, .48, .28), (.26, .52, .26)),
+    ((-.24, -.22, .3), (.16, -.02, .32), (-.44, .16, .3), (-.06, .3, .38), (.4, .38, .26), (-.56, .52, .2)),
+)
+
+
+def _puff(kind, rng):
+    """One billow of mist, 64 x 64: round lobes heaped together as a bank of smoke rolls, its edges jagged. Returns its
+    field (positive inside), the light on each pixel (-1 to 1, from above and the left, each lobe rounded) and the
+    seams where a lobe in front overlaps one behind. Kinds: a low, wide bank; a taller heap; a long drift; a heap
+    leaning over."""
+    h = w = CELL
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    x = (xx - w / 2) / (w / 2)
+    y = (yy - h / 2) / (h / 2)
+    jag = .05 * _noise(rng, h, w, ((4, 1.0), (8, .6)))
+    f = np.full(x.shape, -9.0, np.float32)
+    light = np.zeros(x.shape, np.float32)
+    seam = np.zeros(x.shape, bool)
+    for cx, cy, r in _PUFFS[kind]:
+        # A little wider than tall, as smoke rolls
+        g = r - np.sqrt(((x - cx) * .92) ** 2 + ((y - cy) * 1.08) ** 2) + jag
+        inside = g > 0
+        # In front of what is already there: its rim over the lobes behind is a seam
+        # (only along its upper rim, and broken here and there, as a painter's line)
+        seam = (seam & ~inside) | (inside & (g < .05) & (f > .02) & (y - cy < r * .3) & (jag > -.025))
+        lit = np.clip(-(y - cy) / r * .8 - (x - cx) / r * .35 + .15, -1, 1)
+        light = np.where(inside, lit, light)
+        f = np.maximum(f, g)
+    f -= np.clip(np.maximum(np.abs(x), np.abs(y)) - .94, 0, 1) * 4
+    return f, light, seam
+
+
+def _paint_mist(mask, light, seam, rng):
+    """Colours a billow of mist as the painted smoke, quieter than a wisp: a night-blue outline and seams, each lobe
+    rounded by the light (bright blue on top, royal blue, deep blue below), a rare speck of cyan, no pink."""
+    h, w = mask.shape
+    out = np.zeros((h, w, 4), np.uint8)
+    depth = _depth(mask)
+    n = _noise(rng, h, w, ((4, 1.0), (8, .5)))
+    for yy in range(h):
+        for xx in range(w):
+            if not mask[yy, xx]:
+                continue
+            l = light[yy, xx] + .12 * n[yy, xx]
+            if depth[yy, xx] <= 1 or seam[yy, xx]:
+                c = NAVY
+            elif l > .62:
+                c = CYAN if n[yy, xx] > .55 else BRIGHT
+            elif l > .2:
+                c = BRIGHT if l > .42 else BLUE
+            elif l > -.35:
+                c = BLUE
+            else:
+                c = DEEP
+            out[yy, xx] = c + (255,)
+    return out
+
+
+def mist_texture():
+    """256 x 256: a 4 x 4 sheet of billows of mist (Dispersal Form's great mist), four shapes (a bank, a heap, a long
+    drift, a leaning heap), one a row, each in four stages: whole, holed, in shreds, last scraps as it disperses."""
+    sheet = np.zeros((CELL * 4, CELL * 4, 4), np.uint8)
+    for kind in range(4):
+        field, light, seam = _puff(kind, np.random.default_rng(5371 + kind))
+        holes = _noise(np.random.default_rng(5381 + kind), CELL, CELL, ((6, 1.0), (12, .5)))
+        for stage in range(4):
+            mask = (field > stage * .04) & (holes < .78 - stage * .32)
+            img = _paint_mist(mask, light, seam, np.random.default_rng(5391 + kind * 4 + stage))
+            sheet[kind * CELL:(kind + 1) * CELL, stage * CELL:(stage + 1) * CELL] = img
+    return Image.fromarray(sheet, "RGBA")
+
+
 def ribbon_texture():
     """16 x 64: a jagged ribbon of smoke, U across it, V along it (tiling): night-blue torn edges, royal blue, a cyan
     streak down its middle."""
@@ -320,6 +397,7 @@ def _cover(d, img, W, H):
 def main():
     g.save(wisps_texture(), "textures/entity/smoke/wisps.png")
     g.save(ribbon_texture(), "textures/entity/smoke/ribbon.png")
+    g.save(mist_texture(), "textures/entity/smoke/mist.png")
     for name, fn in ICONS:
         g.save(fn(), f"textures/gui/spell_icons/{name}.png")
     hide = [(14, 14, 48), (26, 26, 88), (44, 48, 150), (70, 90, 210)]

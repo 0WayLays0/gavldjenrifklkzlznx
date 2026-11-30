@@ -13,7 +13,9 @@ import org.joml.Vector3f;
 
 /**
  * The eight rings worn on the forearms, four on each, while a spell of the Rings is at work and for a while after:
- * dark bronze, gold-inlaid, a crimson-gold light running in them, turning slowly, each its own way.
+ * dark bronze, gold-inlaid, a crimson-gold light running in them, turning slowly, each its own way. Under Epic Fight,
+ * which draws the player's body from its own skeleton, compat/epicfight/EfRingBracers draws them in this layer's place,
+ * on the forearms it moves.
  */
 public class RingBracersLayer<T extends LivingEntity, M extends HumanoidModel<T>> extends RenderLayer<T, M> {
     public RingBracersLayer(RenderLayerParent<T, M> parent) {
@@ -37,13 +39,23 @@ public class RingBracersLayer<T extends LivingEntity, M extends HumanoidModel<T>
             poseStack.pushPose();
             part.translateAndRotate(poseStack);
             // The arm's own space: sixteenths of a block, Y down along the arm from the shoulder
-            for (int k = 0; k < 4; k++) {
-                Vector3f at = new Vector3f(side * .8f * u, (5.4f + k * 1.25f) * u, 0);
-                float spin = ageInTicks * .04f * (k % 2 == 0 ? 1 : -1) + k;
-                float glow = shown * (.55f + .3f * Mth.sin(ageInTicks * .15f + k));
-                RingMesh.ring(poseStack, buffer, at, new Vector3f(0, 1, 0), 2.7f * u * (.8f + .2f * shown), spin, glow, packedLight);
-            }
+            forearm(poseStack, buffer, packedLight, shown, ageInTicks, side * .8f * u, 5.4f * u, 1.25f * u, 2.7f * u);
             poseStack.popPose();
+        }
+    }
+
+    /**
+     * The four rings of one forearm, in the arm's own space (Y along it): the first {@code first} down it, the others
+     * {@code step} apart, {@code side} off its middle, each {@code radius} round. Also used on Epic Fight's arms
+     * (compat/epicfight/EfRingBracers).
+     */
+    public static void forearm(PoseStack poseStack, MultiBufferSource buffer, int packedLight, float shown, float ageInTicks, float side, float first,
+                               float step, float radius) {
+        for (int k = 0; k < 4; k++) {
+            Vector3f at = new Vector3f(side, first + k * step, 0);
+            float spin = ageInTicks * .04f * (k % 2 == 0 ? 1 : -1) + k;
+            float glow = shown * (.55f + .3f * Mth.sin(ageInTicks * .15f + k));
+            RingMesh.ring(poseStack, buffer, at, new Vector3f(0, 1, 0), radius * (.8f + .2f * shown), spin, glow, packedLight);
         }
     }
 }

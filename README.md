@@ -667,6 +667,18 @@ qu'elle soulève en nuages en roulant, le mur de nuages tourbillonnants et le pl
 (avec la neige poussée en traînées et les paquets de neige), le nuage verdâtre de la Pluie acide. La fumée, la brume,
 la poussière et la brume de distorsion restent retirées.
 
+**Corrections (1.16.3)** :
+- **Grimoires** : les huit derniers codex (First Frost, Magma, Herbarium, Corrosive, Violet Gale, Eight Rings,
+  Dispersement, Aberration) n'allaient pas dans l'emplacement de grimoire ; ils y vont (et un test vérifie désormais
+  que tous les grimoires du mod y vont).
+- **Taille** (`/taille`) avec Epic Fight : le corps dessiné par Epic Fight gardait toujours sa taille (seuls les yeux
+  montaient) ; il grandit et rapetisse maintenant avec le joueur, ses coups (zones de frappe) aussi.
+- **Anneaux** (magie des Anneaux) avec Epic Fight : les huit anneaux des avant-bras sont posés sur les os d'Epic Fight et
+  suivent les bras quand ils bougent.
+- **Éditeur de sorts** : interrupteur **Sans recharge** dans l'onglet Général (le sort se relance aussitôt ; la recharge
+  réglée est gardée pour quand on l'enlève) ; avec « Appliquer à la liste », pour tous les sorts affichés.
+- **Dispersal Form** : la grande brume (voir Dispersement).
+
 ### Magie de la Bourrasque (Gale)
 
 Neuf sorts d'air si dense qu'il **déforme la lumière** : des lignes qui ondulent, claires sur sombres, à travers lesquelles le
@@ -716,7 +728,7 @@ originales. Livre : **Codex of Dispersement** ; focus : charbon de bois, charbon
 | **Smoke Step** (pas de fumée, peu commun) | Le lanceur éclate en fumée et **réapparaît plus loin** (10 blocs + 1 par niveau, s'arrête avant un mur), invisible un instant ; ceux qui sont à côté du départ ou de l'arrivée sont aveuglés et blessés. |
 | **Smoke Nova** (nova de fumée, peu commun) | Un anneau de fumée jaillit autour du lanceur au ras du sol (6 blocs) : dégâts, projection et aveuglement ; une flamme cyan au centre. |
 | **Smoke Cyclone** (cyclone de fumée, rare) | Un tourbillon de rubans et de volutes au-dessus de l'endroit visé (4,5 blocs, 7 à 10 s) aspire et soulève ceux qui sont autour, les aveugle et les broie. |
-| **Dispersal Form** (forme dispersée, légendaire) | Le lanceur **devient fumée** (8 à 12,5 s) : son corps est remplacé par une silhouette de volutes aux yeux cyan, qui laisse des traînées ; difficile à voir et à blesser (Résistance III, invisibilité), plus rapide ; ceux qui le touchent sont aveuglés et blessés. |
+| **Dispersal Form** (forme dispersée, légendaire) | Le lanceur **devient fumée** (8 à 12,5 s) : une **grande brume** se répand autour de lui (près de 5 blocs de rayon, 3 de haut) et le suit, et il **disparaît dedans** (son corps n'est plus dessiné, Epic Fight compris) ; les nuages du bord se déchirent et s'en vont, d'autres reviennent ; difficile à voir et à blesser (Résistance III, invisibilité), plus rapide ; ceux qui le touchent sont aveuglés et blessés. Vue par ses propres yeux, la brume reste au ras du sol pour qu'il voie où il va. |
 
 ### Aberration (le réel qui se fissure)
 
@@ -966,6 +978,11 @@ verte**, qui se déplace ; trop léger, rien ne se passe, trop fort, la lame cha
 - réussite critique : **+200** de durabilité ; réussite : **+100** ; échec : **−50** (l'arme ne se casse jamais) ;
 - chaque arme ne peut repasser à la meule que **12 heures** (temps réel) après, avec un message en jeu de rôle ;
 - une arme sans usure ne lance pas le mini-jeu.
+
+Ce sont les réglages de départ : le staff les change dans `/arcanes metiers`, entrée **Meule**, carte **Mini-jeu de la
+meule** (1.16.3) : difficulté (bande de pression plus étroite et plus rapide), seuil de réussite critique, seuil d'échec,
+durabilité rendue (critique, réussite), durabilité perdue (échec), attente avant de revenir (en heures, 0 : aussitôt), et
+un bouton **▶ Essayer** qui lance le mini-jeu tel qu'il est réglé (rien n'est réparé). Enregistré dans `metiers.json`.
 
 Maîtres du jeu (`repairPermission`) : `/meule interdire` (tous les objets du type tenu en main),
 `/meule interdire objet` (cet objet tel qu'il est fait : mêmes stats, voir plus bas), `/meule autoriser [objet]`,

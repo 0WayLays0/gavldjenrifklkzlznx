@@ -211,7 +211,8 @@ public final class MetierGameTests {
 
     /**
      * The grindstone: a critical success gives back 200 durability and keeps the weapon away for 12 hours; a failure
-     * takes 50 without breaking it; a weapon kept from the grindstone, and an unworn one, do not start it.
+     * takes 50 without breaking it; a weapon kept from the grindstone, and an unworn one, do not start it; what the game
+     * masters set (here 300 given back, no rest) is what it does.
      */
     @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true)
     public static void grindstoneRepairsAndRests(GameTestHelper helper) {
@@ -236,6 +237,26 @@ public final class MetierGameTests {
         ItemStack whole = new ItemStack(Items.IRON_SWORD);
         p.setItemInHand(InteractionHand.MAIN_HAND, whole);
         helper.assertTrue(!MetierService.grindForTest(p, pos), "an unworn sword started the grindstone");
+
+        // As the game masters set it in /arcanes metiers ("Meule"): what a critical success gives back, and no rest at all
+        com.waylays.arcanes.metier.MetierDefs.GrindSettings set = com.waylays.arcanes.metier.MetierDefs.get().grindstone;
+        int repair = set.repairCritical;
+        double rest = set.restHours;
+        try {
+            set.repairCritical = 300;
+            set.restHours = 0;
+            ItemStack third = new ItemStack(Items.DIAMOND_SWORD);
+            third.setDamageValue(1000);
+            p.setItemInHand(InteractionHand.MAIN_HAND, third);
+            helper.assertTrue(MetierService.grindForTest(p, pos), "the grindstone's minigame did not start with a third sword");
+            MetierService.finishForTest(p, .95f, false);
+            helper.assertTrue(p.getMainHandItem().getDamageValue() == 700, "a critical success set to 300 left " + p.getMainHandItem().getDamageValue());
+            helper.assertTrue(MetierService.grindForTest(p, pos), "with no rest set, the sword could not go back to the grindstone at once");
+            MetierService.finishForTest(p, .5f, false);
+        } finally {
+            set.repairCritical = repair;
+            set.restHours = rest;
+        }
         helper.succeed();
     }
 

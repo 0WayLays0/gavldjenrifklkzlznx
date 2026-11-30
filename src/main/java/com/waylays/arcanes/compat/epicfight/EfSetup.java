@@ -14,5 +14,13 @@ final class EfSetup {
                 event -> event.newBuilder(ArcanesOublies.MODID, EfAnimations::build));
         EfSkills.SKILLS.register(modBus);
         EfWeapons.listen(modBus);
+        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+            // The Rings' rings drawn on the forearms Epic Fight moves (on their own: the movesets do not hang on them)
+            try {
+                EfRingBracers.register(modBus);
+            } catch (LinkageError | RuntimeException e) {
+                ArcanesOublies.LOGGER.warn("The Rings' rings could not be put on Epic Fight's arms: {}", e.toString());
+            }
+        }
     }
 }
