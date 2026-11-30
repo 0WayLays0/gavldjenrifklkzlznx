@@ -128,4 +128,30 @@ for f in $(cd new && grep -rl "registerEvent" --include=*.class yesman/epicfight
 done
 echo "--- item skin and trail data files in 21.17"
 (cd new && f=$(ls assets/epicfight/item_skins | head -1); cat "assets/epicfight/item_skins/$f"; echo; ls assets/epicfight/animmodels/animations/biped/combat/data | head -3; cat assets/epicfight/animmodels/animations/biped/combat/data/tachi_auto3.json 2>/dev/null | head -c 400)
+echo "=== 21.17 ROUND 3: how its renderers take other mods' layers (the Rings' forearm rings)"
+cd "$W"
+for c in yesman.epicfight.client.renderer.patched.entity.PatchedLivingEntityRenderer yesman.epicfight.client.renderer.patched.entity.PatchedEntityRenderer \
+         yesman.epicfight.client.renderer.patched.entity.PPlayerRenderer yesman.epicfight.client.renderer.patched.entity.PHumanoidRenderer \
+         yesman.epicfight.client.renderer.patched.layer.PatchedLayer yesman.epicfight.client.renderer.patched.layer.RenderOriginalModelLayer \
+         'yesman.epicfight.api.client.event.types.registry.RegisterPatchedRenderersEvent$ModifyEntity' \
+         'yesman.epicfight.api.client.event.types.registry.RegisterPatchedRenderersEvent$AddEntity' \
+         'yesman.epicfight.api.client.event.EpicFightClientEventHooks$Registry' 'yesman.epicfight.api.client.event.EpicFightClientEventHooks$Render' \
+         yesman.epicfight.client.events.engine.RenderEngine; do
+  echo "--- javap -p $c"; javap -p -classpath new.jar "$c" 2>&1 | grep -v "^Compiled" | head -120
+done
+echo "--- PatchedLivingEntityRenderer: initLayerLast, renderLayer, addPatchedLayer, render (code)"
+javap -c -p -classpath new.jar yesman.epicfight.client.renderer.patched.entity.PatchedLivingEntityRenderer 2>/dev/null \
+  | awk '/^  [a-z].*(initLayerLast|renderLayer|addPatchedLayer|addCustomLayer|public void render\()/{on=1} on{print} /^$/{on=0}' \
+  | grep -vE "^ +[0-9]+: (aload|astore|iload|istore|fload|fstore|dup|pop|iconst|return)" | head -260
+echo "--- RenderOriginalModelLayer (code)"
+javap -c -p -classpath new.jar yesman.epicfight.client.renderer.patched.layer.RenderOriginalModelLayer 2>/dev/null | grep -E "invoke|getfield|ldc|new " | head -60
+echo "--- who fires the renderers' modify hook, and who calls initLayerLast"
+for f in $(cd new && grep -rlE 'ModifyEntity|initLayerLast|RenderOriginalModelLayer' --include=*.class yesman | grep -v 'RenderOriginalModelLayer.class' | head -12); do
+  c=$(echo "$f" | sed 's/\.class$//; s|/|.|g'); echo "## $c"
+  javap -c -p -classpath new.jar "$c" 2>/dev/null | awk '/^  [a-z].*\(/{m=$0} /ModifyEntity|initLayerLast|RenderOriginalModelLayer|PLAYER|playerRenderers|PlayerSkin/{print m " >> " $0}' | head -40
+done
+echo "--- RenderEngine: the player's renderer (getEntityRenderer and what builds the player renderers)"
+javap -c -p -classpath new.jar yesman.epicfight.client.events.engine.RenderEngine 2>/dev/null \
+  | awk '/^  [a-z].*(getEntityRenderer|reload|registerRenderer|ModifyEntity|lambda\$.*PLAYER|PlayerRenderer)/{on=1} on{print} /^$/{on=0}' \
+  | grep -E "^  [a-z]|invoke|getstatic|getfield|instanceof|checkcast|ldc" | head -160
 echo "=== DONE"
