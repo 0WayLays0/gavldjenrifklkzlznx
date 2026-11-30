@@ -21,10 +21,11 @@ import static com.waylays.arcanes.client.render.ElementFx.FULL;
 /**
  * Acid Magic's spells, drawn: a jet of glowing acid sprayed ahead, a fan of fat drops streaking out of it, hissing
  * splats where they fall; a glowing pool of acid that slowly swirls, its bubbles swelling and bursting, froth round
- * its rim; a sickly green cloud in body, flickering within, raining glowing streaks that splash
+ * its rim; a sickly green cloud churning, flickering within, raining glowing streaks that splash
  * in small rings on a puddle below; a clear bubble of acid round an enemy, glassy at its rim, froth at its foot,
  * bubbles rising inside, that bursts in a splash; a low ring-shaped wave of acid rolling out round the caster, its
- * crest glowing and foaming, the ground behind it wet. No fumes, mist or haze: their see-through sheets hid the spells.
+ * crest glowing and foaming, the ground behind it wet. Its cloud is see-through and marks no depth, so it hides nothing
+ * behind it; there are no fumes, mist or haze.
  */
 public class AcidSceneRenderer extends EntityRenderer<AcidScene> {
     public static final ResourceLocation ACID = ArcanesOublies.id("textures/entity/acid/acid.png");
@@ -234,20 +235,17 @@ public class AcidSceneRenderer extends EntityRenderer<AcidScene> {
         // The cloud: sickly green-yellow puffs churning, a deeper green underneath, lit from within now and then
         int flash = Mth.floor(age / 9);
         float flicker = BossMesh.hash(seed + flash * 13) > .55f ? 1 - ((age % 9) / 9f) : 0;
-        // In body, not a fog (a fog hid the rain and everything behind it): a low, flat bank of soft lumps, yellow-green
-        // and pale on top, sicklier underneath, brightening when it flashes
-        VertexConsumer puffs = BossMesh.solid(buffer, SnowSceneRenderer.SNOW);
-        for (int k = 0; k < 26; k++) {
+        // See-through puffs (they mark no depth: the rain and all behind them show through)
+        VertexConsumer puffs = BossMesh.see(buffer, BossMesh.CLOUD);
+        for (int k = 0; k < 30; k++) {
             float a = BossMesh.hash(seed + k) * Mth.TWO_PI + age * .004f * (k % 2 == 0 ? 1 : -1);
-            float rr = r * 1.05f * Mth.sqrt(BossMesh.hash(seed + k * 3)) * (.6f + .4f * gather);
-            float top = BossMesh.hash(seed + k * 5);
-            float y = h + (top - .4f) * .5f + .1f * Mth.sin(age * .05f + k);
-            // Pale: its underside, turned from the light, is drawn darker, and a deep green read as a tree from below
-            int col = BossMesh.mix(0xC4DC7C, 0xF2FAD0, top);
-            col = BossMesh.mix(col, 0xF4FFB8, .45f * flicker);
-            float size = (.55f + .35f * BossMesh.hash(seed + k * 11)) * (.7f + .3f * gather) * fade;
-            ElementFx.lumpy(puffs, poseStack.last(), new Vector3f(Mth.cos(a) * rr, y, Mth.sin(a) * rr), size, 8, 12, .12f, 1.6f, age * .01f, seed + k * 7,
-                    .55f, BossMesh.argb(col, 1), FULL);
+            float rr = r * Mth.sqrt(BossMesh.hash(seed + k * 3)) * (.6f + .4f * gather);
+            float low = BossMesh.hash(seed + k * 5);
+            float y = h + (low - .3f) * 1.2f + .15f * Mth.sin(age * .05f + k);
+            int col = BossMesh.mix(0x5E8A30, 0xB8D878, low);
+            col = BossMesh.mix(col, 0xE8FF90, .4f * flicker);
+            RitualMesh.billboard(puffs, poseStack, view, new Vector3f(Mth.cos(a) * rr, y, Mth.sin(a) * rr), 2 + 1.4f * BossMesh.hash(seed + k * 11),
+                    k + age * .005f, -1, BossMesh.argb(col, .8f * shown), FULL);
         }
         float fa = BossMesh.hash(seed + flash * 17) * Mth.TWO_PI, fr = r * .6f * BossMesh.hash(seed + flash * 19);
         ElementFx.bloom(poseStack, buffer, view, new Vector3f(Mth.cos(fa) * fr, h - .2f, Mth.sin(fa) * fr), r * .8f, GREEN, (.2f + .8f * flicker) * shown);

@@ -661,6 +661,12 @@ anneaux, flaques…) cachaient tout ce qui se trouvait derrière elles (lueurs, 
 bulle ou une prison d'ambre), qui disparaissait. Elles sont maintenant dessinées sans rien masquer, pour tous les sorts
 du mod, et les parties solides d'un sort sont dessinées avant le reste.
 
+**Les nuages reviennent (1.16.2)** : depuis que les parties semi-transparentes ne cachent plus rien (1.11.7), les
+**nuages** d'avant sont remis, et eux seuls : le nuage blanc qui éclate quand la boule de neige se brise et la poudre
+qu'elle soulève en nuages en roulant, le mur de nuages tourbillonnants et le plafond de nuages d'orage du Voile blanc
+(avec la neige poussée en traînées et les paquets de neige), le nuage verdâtre de la Pluie acide. La fumée, la brume,
+la poussière et la brume de distorsion restent retirées.
+
 ### Magie de la Bourrasque (Gale)
 
 Neuf sorts d'air si dense qu'il **déforme la lumière** : des lignes qui ondulent, claires sur sombres, à travers lesquelles le

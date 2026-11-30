@@ -90,13 +90,44 @@ public final class ElementFx {
     }
 
     /**
+     * Soft clouds of {@code texture} round {@code at}, {@code count} of them drifting out to {@code spread} and up by
+     * {@code rise} over their life ({@code rate} of it a tick), each swelling from {@code size}; see-through (drawn
+     * without marking depth, so nothing behind them is hidden), lit by {@code light}. Clouds only: smoke, fumes and
+     * haze stay out of the spells.
+     */
+    public static void puffs(PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, ResourceLocation texture, Vector3f at, float spread, float rise,
+                             float size, int count, float age, float rate, int rgb, float alpha, int seed, int light) {
+        if (alpha <= .01f) {
+            return;
+        }
+        VertexConsumer c = BossMesh.see(buffer, texture);
+        for (int k = 0; k < count; k++) {
+            float t = (age * rate + BossMesh.hash(seed + k * 7)) % 1;
+            float a = BossMesh.hash(seed + k * 13) * Mth.TWO_PI, out = spread * (.3f + .7f * BossMesh.hash(seed + k * 17));
+            Vector3f p = new Vector3f(Mth.cos(a) * out * t, rise * t + (BossMesh.hash(seed + k * 19) - .5f) * size, Mth.sin(a) * out * t).add(at);
+            float fade = Mth.sin(Mth.PI * t);
+            RitualMesh.billboard(c, poseStack, view, p, size * (.6f + 1.2f * t), a + age * .01f * (k % 2 == 0 ? 1 : -1), -1, BossMesh.argb(rgb, alpha * fade),
+                    light);
+        }
+    }
+
+    /**
      * A wall whirling round {@code radius}, from {@code y0} to {@code y1}: {@code bands} rings of {@code texture} turning
-     * at their own pace, thickest in their middle and fading to nothing at their top and bottom.
+     * at their own pace, thickest in their middle and fading to nothing at their top and bottom; drawn as light.
      */
     public static void wall(PoseStack poseStack, MultiBufferSource buffer, ResourceLocation texture, float radius, float y0, float y1, int bands, float age,
                             float speed, int rgb, float alpha, int light) {
-        // Drawn as light: a see-through sheet hid what was behind it
-        VertexConsumer c = BossMesh.light(buffer, texture);
+        wall(poseStack, buffer, texture, radius, y0, y1, bands, age, speed, rgb, alpha, light, false);
+    }
+
+    /**
+     * The same wall, drawn as light ({@code clouds} false) or as see-through clouds ({@code clouds} true: the see-through
+     * render type marks no depth, so the wall hides nothing behind it).
+     */
+    public static void wall(PoseStack poseStack, MultiBufferSource buffer, ResourceLocation texture, float radius, float y0, float y1, int bands, float age,
+                            float speed, int rgb, float alpha, int light, boolean clouds) {
+        VertexConsumer c = clouds ? BossMesh.see(buffer, texture) : BossMesh.light(buffer, texture);
+        int bottom = clouds ? BossMesh.argb(rgb, 0) : BossMesh.glow(rgb, 0), middle = clouds ? BossMesh.argb(rgb, alpha) : BossMesh.glow(rgb, alpha);
         int segs = 48;
         float bandH = (y1 - y0) / bands;
         for (int b = 0; b < bands; b++) {
@@ -109,8 +140,8 @@ public final class ElementFx {
                 Vector3f p00 = new Vector3f(Mth.cos(a0) * r, by0, Mth.sin(a0) * r), p10 = new Vector3f(Mth.cos(a1) * r, by0, Mth.sin(a1) * r);
                 Vector3f p01 = new Vector3f(Mth.cos(a0) * r, mid, Mth.sin(a0) * r), p11 = new Vector3f(Mth.cos(a1) * r, mid, Mth.sin(a1) * r);
                 Vector3f p02 = new Vector3f(Mth.cos(a0) * r, by1, Mth.sin(a0) * r), p12 = new Vector3f(Mth.cos(a1) * r, by1, Mth.sin(a1) * r);
-                twoSided(c, poseStack.last(), p00, p10, p11, p01, u0, 1, u1, 1, u1, .5f, u0, .5f, BossMesh.glow(rgb, 0), BossMesh.glow(rgb, alpha), light);
-                twoSided(c, poseStack.last(), p01, p11, p12, p02, u0, .5f, u1, .5f, u1, 0, u0, 0, BossMesh.glow(rgb, alpha), BossMesh.glow(rgb, 0), light);
+                twoSided(c, poseStack.last(), p00, p10, p11, p01, u0, 1, u1, 1, u1, .5f, u0, .5f, bottom, middle, light);
+                twoSided(c, poseStack.last(), p01, p11, p12, p02, u0, .5f, u1, .5f, u1, 0, u0, 0, middle, bottom, light);
             }
         }
     }
