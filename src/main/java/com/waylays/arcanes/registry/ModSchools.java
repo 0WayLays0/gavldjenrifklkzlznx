@@ -631,6 +631,26 @@ public final class ModSchools {
             ABERRATION_MAGIC
     ));
 
+    /**
+     * The Spirit Fists: hands of jade spirit, studded with crystals, thrust out of swirling violet portals; a jab from
+     * beside the caster, a barrage from all round a foe, an uppercut from the ground, a palm slammed down from above, a
+     * hand that rises and grips, two fists that stand guard, and a colossal fist out of the sky. Nothing summoned.
+     */
+    public static final ResourceLocation SPIRIT_FISTS_RESOURCE = ArcanesOublies.id("spirit_fists");
+    public static final TagKey<Item> SPIRIT_FISTS_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("spirit_fists_focus"));
+    public static final ResourceKey<DamageType> SPIRIT_FISTS_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("spirit_fists_magic"));
+    public static final int SPIRIT_FISTS_COLOR = 0x46E8A8;
+
+    public static final DeferredHolder<SchoolType, SchoolType> SPIRIT_FISTS = SCHOOLS.register(SPIRIT_FISTS_RESOURCE.getPath(), () -> new SchoolType(
+            SPIRIT_FISTS_RESOURCE,
+            SPIRIT_FISTS_FOCUS,
+            Component.translatable("school." + ArcanesOublies.MODID + ".spirit_fists").withStyle(Style.EMPTY.withColor(SPIRIT_FISTS_COLOR)),
+            ModAttributes.SPIRIT_FISTS_SPELL_POWER,
+            ModAttributes.SPIRIT_FISTS_MAGIC_RESIST,
+            sound(SoundEvents.AMETHYST_BLOCK_RESONATE),
+            SPIRIT_FISTS_MAGIC
+    ));
+
     private ModSchools() {}
 
     /** A school's default cast sound, as the holder Iron's asks for. */

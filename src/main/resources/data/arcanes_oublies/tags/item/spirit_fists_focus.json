@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:emerald",
+    "minecraft:amethyst_shard",
+    "minecraft:ender_pearl"
+  ]
+}

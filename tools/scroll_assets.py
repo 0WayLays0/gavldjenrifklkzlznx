@@ -85,6 +85,8 @@ PALETTES = {
     "dispersement": ["1e1c5c", "28266e", "343482", "161444", "1a184e", "58e8ff", "466eff", "2a30b4", "dce2f5", "a8b0cc", "6e76a0"],
     # Black paper, the writing in a prism's colours, silver rod ends
     "aberration": ["1a1a22", "22222c", "2c2c38", "121218", "16161e", "ff6ad5", "8a5cff", "3ad7ff", "f4f4ff", "c8c8dc", "7a7a96"],
+    # Jade paper, the writing in violet, silver rod ends
+    "spirit_fists": ["cfeee0", "dcf5ea", "eefcf6", "a8d8c2", "bce4d2", "9a4dff", "6a2ad0", "2c1060", "dce2f5", "a8b0cc", "6e76a0"],
 }
 
 

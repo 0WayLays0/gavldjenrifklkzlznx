@@ -757,6 +757,11 @@ public final class ModEntities {
                     com.waylays.arcanes.entity.aberration.AberrationScene::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(16).updateInterval(1)
                     .fireImmune());
 
+    // The Spirit Fists
+    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.fists.FistScene>> FIST_SCENE = register("fist_scene",
+            EntityType.Builder.<com.waylays.arcanes.entity.fists.FistScene>of(com.waylays.arcanes.entity.fists.FistScene::new, MobCategory.MISC)
+                    .sized(1f, 1f).clientTrackingRange(16).updateInterval(1).fireImmune());
+
     // Lotus Magic
     public static final DeferredHolder<EntityType<?>, EntityType<LotusScene>> LOTUS_SCENE = register("lotus_scene",
             EntityType.Builder.<LotusScene>of(LotusScene::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(12).updateInterval(1).fireImmune());

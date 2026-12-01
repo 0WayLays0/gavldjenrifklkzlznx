@@ -678,6 +678,7 @@ la poussière et la brume de distorsion restent retirées.
 - **Éditeur de sorts** : interrupteur **Sans incantation** (onglet Général) : le sort part aussitôt, ni le minimum ni le
   temps réglé (les sorts canalisés gardent le leur, c'est leur durée).
 - **Taille** avec Epic Fight en première personne (voir « Taille des joueurs »).
+- **Nouvelle magie : les Poings Spectraux** (Spirit Fists), sept sorts (voir plus bas).
 
 **Corrections (1.16.3)** :
 - **Grimoires** : les huit derniers codex (First Frost, Magma, Herbarium, Corrosive, Violet Gale, Eight Rings,
@@ -762,6 +763,23 @@ dessins originaux. Livre : **Codex of Aberration** ; focus : verre teinté, vitr
 | **Colorless World** (monde sans couleur, rare) | La couleur quitte le monde autour du lanceur (7 blocs) derrière un mur de **statique noir et blanc** qui scintille, traversé de fils de couleur ; ceux qui sont dedans voient en noir et blanc. Les ennemis « buggent » (projetés un peu à côté, perdent leur cible), ralentis et affaiblis. |
 | **Pixel Cascade** (cascade de pixels, légendaire) | Un immense nuage de pixels prismatiques s'ouvre comme des **ailes** au-dessus de la zone (8 blocs) et se déverse en **colonnes** qui frappent là où elles tombent ; puis un **rayon de lumière blanche** fait éclater un **soleil noir** et une vague de couleurs parcourt le sol. |
 | **Transcendence** (transcendance, légendaire) | Une **colonne de lumière arc-en-ciel** descend du ciel sur le lanceur, qui s'élève, **rayonnant**, intouchable (Résistance V, régénération) ; des spectres de couleur filent au-dessus et en dessous de lui ; la colonne brûle et repousse ceux qui approchent. |
+
+### Poings Spectraux (Spirit Fists)
+
+Sept sorts de **mains géantes d'esprit de jade**, hérissées de cristaux, la paume, le poignet et l'avant-bras **bandés
+de lin**, qui jaillissent de **portails violets tourbillonnants**, avec des **cercles de runes** de jade au sol (d'après les deux images de référence données : formes,
+modèles et couleurs originaux). Différents du Poing du Titan de la Magie de Boss (gantelet de fer). Livre : **Codex of
+the Spirit Fists** ; focus : émeraude, éclat d'améthyste, perle de l'Ender. Aucune invocation.
+
+| Sort | Effet |
+|---|---|
+| **Spirit Jab** (direct spectral, commun) | Un poing jaillit d'un portail à l'épaule et frappe droit devant (12 blocs) : la première créature touchée est blessée et projetée. |
+| **Portal Barrage** (barrage de portails, peu commun) | Des portails s'ouvrent tout autour de l'endroit visé (24 blocs) et **six poings** en sortent l'un après l'autre pour frapper ceux qui s'y trouvent. |
+| **Upheaval Gate** (porte du soulèvement, peu commun) | Un portail s'ouvre au sol visé et un poing en jaillit en **uppercut** (2,6 blocs) : dégâts, et ceux qui sont dessus sont projetés en l'air. |
+| **Crushing Palm** (paume écrasante, peu commun) | Une **main ouverte** s'abat d'un portail au-dessus de l'endroit visé (3,5 blocs) : dégâts et **lenteur** 4 s. |
+| **Jade Grasp** (étreinte de jade, rare) | Une main monte d'un cercle de runes sous la créature visée et **se referme sur elle** : tenue sur place 3 s et plus (serrée de temps en temps), puis **écrasée**. |
+| **Guardian Fists** (poings gardiens, rare) | **Deux poings** flottent aux épaules du lanceur (12 s et plus) et frappent tour à tour qui s'approche à moins de 6 blocs. |
+| **Colossus Descent** (descente du colosse, légendaire) | Un **poing colossal** tombe d'un immense portail dans le ciel sur l'endroit visé : onde de choc sur 7 blocs, cristaux qui jaillissent du sol, tout est projeté. |
 
 **`/marchesurleau`** (staff) : l'eau porte le joueur comme un sol (comme la lave pour un arpenteur) ; accroupi, il y entre
 normalement. Seul : bascule pour soi ; `/marchesurleau <joueurs> [oui|non]` pour d'autres.

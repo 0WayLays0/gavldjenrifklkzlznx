@@ -753,6 +753,14 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> COLORLESS_WORLD = register(new com.waylays.arcanes.spells.aberration.ColorlessWorldSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> PIXEL_CASCADE = register(new com.waylays.arcanes.spells.aberration.PixelCascadeSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> TRANSCENDENCE = register(new com.waylays.arcanes.spells.aberration.TranscendenceSpell());
+    // The Spirit Fists
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> SPIRIT_JAB = register(new com.waylays.arcanes.spells.fists.SpiritJabSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> PORTAL_BARRAGE = register(new com.waylays.arcanes.spells.fists.PortalBarrageSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> UPHEAVAL_GATE = register(new com.waylays.arcanes.spells.fists.UpheavalGateSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> CRUSHING_PALM = register(new com.waylays.arcanes.spells.fists.CrushingPalmSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> JADE_GRASP = register(new com.waylays.arcanes.spells.fists.JadeGraspSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> GUARDIAN_FISTS = register(new com.waylays.arcanes.spells.fists.GuardianFistsSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> COLOSSUS_DESCENT = register(new com.waylays.arcanes.spells.fists.ColossusDescentSpell());
 
     // Lava Magic
     public static final DeferredHolder<AbstractSpell, AbstractSpell> MAGMA_SPIT = register(new com.waylays.arcanes.spells.lava.MagmaSpitSpell());
