@@ -67,9 +67,14 @@ public final class RpService {
     }
 
     public static void say(ServerPlayer p, String text) {
+        say(p, text, 0);
+    }
+
+    /** Speech in character (/dire): heard within the server's range (or {@code range}, if given) by those who see the speaker. */
+    public static void say(ServerPlayer p, String text, int range) {
         Component line = Component.empty().append(nameOf(p, NAME)).append(colored(" " + Component.translatable("rp.arcanes_oublies.says").getString() + " ", 0x9A9AA8))
                 .append(colored("« " + text + " »", SAY));
-        tell(p, RpConfig.get(RpConfig.SAY_RANGE, 20), line, 0, null, "« " + text + " »", SAY);
+        tell(p, range(range, RpConfig.SAY_RANGE, 20), line, 0, null, "« " + text + " »", SAY);
     }
 
     /** The range asked for ({@code range} > 0), else the server's own one. */
@@ -195,12 +200,51 @@ public final class RpService {
     }
 
     public static void ooc(ServerPlayer p, String text, int range) {
-        Component line = Component.empty().append(colored("[HRP] ", 0x6A6A78)).append(colored(p.getGameProfile().getName(), 0x9A9AA8))
+        String tag = Component.translatable(range > 0 ? "rp.arcanes_oublies.hrp_local" : "rp.arcanes_oublies.hrp_global").getString();
+        Component line = Component.empty().append(colored(tag + " ", range > 0 ? 0x7A8A78 : 0x6A6A78)).append(colored(p.getGameProfile().getName(), 0x9A9AA8))
                 .append(colored(" : " + text, 0x9A9AA8));
         for (ServerPlayer o : p.server.getPlayerList().getPlayers()) {
             if (range <= 0 || o == p || o.level() == p.level() && o.distanceTo(p) <= range) {
                 o.sendSystemMessage(line);
             }
+        }
+    }
+
+    /** Out of character around the one who writes (/local): within the server's local range. */
+    public static void local(ServerPlayer p, String text) {
+        ooc(p, text, RpConfig.get(RpConfig.LOCAL_RANGE, 25));
+    }
+
+    // ---------------------------------------------------------------- the plain chat
+
+    /** On the player: whether their plain chat goes around them (/local) rather than to everyone (/global). */
+    private static final String LOCAL_KEY = "arcanes_chat_local";
+
+    /** Whether {@code p}'s plain chat is out of character around them only (after /local). */
+    public static boolean chatsLocally(ServerPlayer p) {
+        return p.getPersistentData().getBoolean(LOCAL_KEY);
+    }
+
+    /** Where {@code p}'s plain chat goes from now on: around them ({@code local}, /local) or to everyone (/global). */
+    public static void setChatLocal(ServerPlayer p, boolean local) {
+        if (local) {
+            p.getPersistentData().putBoolean(LOCAL_KEY, true);
+        } else {
+            p.getPersistentData().remove(LOCAL_KEY);
+        }
+    }
+
+    /**
+     * A line written in the plain chat: out of character (to everyone, or around after /local), or speech in character
+     * where the server keeps the chat as speech.
+     */
+    public static void chat(ServerPlayer p, String text) {
+        if (RpConfig.get(RpConfig.CHAT_IS_SPEECH, false)) {
+            say(p, text);
+        } else if (chatsLocally(p)) {
+            local(p, text);
+        } else {
+            ooc(p, text);
         }
     }
 

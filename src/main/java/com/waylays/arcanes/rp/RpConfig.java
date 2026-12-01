@@ -5,7 +5,8 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 /** The role-play settings of the server (config/serverconfig, sent to the players): how far each way of speaking carries. */
 public final class RpConfig {
     public static final ModConfigSpec SPEC;
-    public static final ModConfigSpec.BooleanValue LOCAL_CHAT;
+    public static final ModConfigSpec.BooleanValue CHAT_IS_SPEECH;
+    public static final ModConfigSpec.IntValue LOCAL_RANGE;
     public static final ModConfigSpec.IntValue SAY_RANGE, ACTION_RANGE, WHISPER_RANGE, SHOUT_RANGE, HIDE_PERMISSION, HORROR_PERMISSION, VOICE_PERMISSION;
     public static final ModConfigSpec.IntValue ME_RANGE, MAX_RANGE, WARP_PERMISSION, SETWARP_PERMISSION, INVSEE_PERMISSION, REPAIR_PERMISSION,
             BACK_PERMISSION;
@@ -14,12 +15,15 @@ public final class RpConfig {
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         b.push("roleplay");
-        LOCAL_CHAT = b.comment("The chat is speech: heard only around the one who speaks, under their character's name. /hrp stays global.")
-                .define("localChat", true);
-        SAY_RANGE = b.comment("How far speech carries (blocks)").defineInRange("sayRange", 20, 2, 200);
+        CHAT_IS_SPEECH = b.comment("Whether the plain chat is speech in character (heard around the one who speaks, under their character's name),",
+                        "as before 1.16.4. Off (the usual): the plain chat is out of character (HRP), to everyone or, after /local, around the one",
+                        "who writes; speech in character is /dire.")
+                .define("chatIsSpeech", false);
+        LOCAL_RANGE = b.comment("How far /local (out of character, around the one who writes) carries (blocks)").defineInRange("localRange", 25, 2, 400);
+        SAY_RANGE = b.comment("How far speech in character (/dire) carries (blocks)").defineInRange("sayRange", 20, 2, 200);
         ACTION_RANGE = b.comment("How far /do, /roll and /try are seen (blocks)").defineInRange("actionRange", 20, 2, 200);
         ME_RANGE = b.comment("How far /me is seen (blocks)").defineInRange("meRange", 25, 2, 200);
-        MAX_RANGE = b.comment("The furthest a player may carry /me, /do, /try, /roll, /chuchoter, /crier or /hrp by giving a range (blocks)")
+        MAX_RANGE = b.comment("The furthest a player may carry /dire, /me, /do, /try, /roll, /chuchoter, /crier or /hrp by giving a range (blocks)")
                 .defineInRange("maxRange", 200, 2, 10000);
         WHISPER_RANGE = b.comment("How far a whisper is heard (blocks)").defineInRange("whisperRange", 4, 1, 20);
         SHOUT_RANGE = b.comment("How far a shout carries (blocks)").defineInRange("shoutRange", 48, 10, 400);

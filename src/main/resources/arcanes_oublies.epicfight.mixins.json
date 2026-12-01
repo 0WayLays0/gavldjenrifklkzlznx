@@ -11,6 +11,7 @@
     "PlayerPatchMixin"
   ],
   "client": [
-    "AbstractClientPlayerPatchMixin"
+    "AbstractClientPlayerPatchMixin",
+    "FirstPersonRendererMixin"
   ]
 }

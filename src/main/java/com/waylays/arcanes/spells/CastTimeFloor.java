@@ -14,7 +14,8 @@ import javax.annotation.Nullable;
  * Iron's own, this mod's and every add-on's. An instant spell is charged that long (Iron's waits for the cast time even
  * on instant spells: its cast simply comes at the end), a charged spell shorter than that is drawn out to it.
  * Channelled spells, recasts that a spell makes instant itself, and spells cast by mobs are left as they are. A cast
- * time set for a spell in the spell editor wins over all this (see {@link #forCast}).
+ * time set for a spell in the spell editor wins over all this (see {@link #forCast}), and its "Sans incantation" over
+ * that: the spell then goes off at once.
  */
 public final class CastTimeFloor {
     private CastTimeFloor() {}
@@ -37,6 +38,10 @@ public final class CastTimeFloor {
      * too: it is then charged that long; 0 keeps it instant), else the spell's own raised to the minimum.
      */
     public static int forCast(AbstractSpell spell, @Nullable LivingEntity caster, int ticks) {
+        if (caster instanceof Player && instantByEditor(spell)) {
+            // "Sans incantation" in the spell editor: at once
+            return 0;
+        }
         if (caster instanceof Player) {
             Double tuned = SpellTuning.get(spell, SpellTuning.Stat.CAST_TIME);
             if (tuned != null && spell.getCastType() == CastType.INSTANT) {
@@ -50,8 +55,16 @@ public final class CastTimeFloor {
         return apply(spell, caster, ticks);
     }
 
+    /** Whether the spell editor makes {@code spell} go off at once ("Sans incantation"; channelled spells are left as they are). */
+    public static boolean instantByEditor(AbstractSpell spell) {
+        return spell.getCastType() != CastType.CONTINUOUS && SpellTuning.noCastTime(spell);
+    }
+
     /** How long an instant spell is charged before it goes off (0: not at all). */
     public static int instantCharge(AbstractSpell spell) {
+        if (instantByEditor(spell)) {
+            return 0;
+        }
         Double tuned = SpellTuning.get(spell, SpellTuning.Stat.CAST_TIME);
         return tuned != null ? Math.max(0, (int) Math.round(tuned)) : ArcanesConfig.minCastTicks();
     }

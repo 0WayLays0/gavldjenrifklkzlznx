@@ -37,8 +37,8 @@ import java.util.Set;
  * The spell editor's own stats, set per spell on top of Iron's spell config (which keeps the school, rarity, levels,
  * cooldown, power and mana multipliers and whatever other mods add): a spell's base mana and power and how they grow
  * with each level, its cast time (written into the spell itself, on the server and on every client), and what its
- * damage does (a multiplier, fire, freezing, life stolen), extra levels for whoever casts it and no cooldown at all
- * (through Iron's events). Kept in {@code config/arcanes_oublies/spell_tuning.json}, for the whole server.
+ * damage does (a multiplier, fire, freezing, life stolen), extra levels for whoever casts it, no cooldown at all and no
+ * cast time at all (through Iron's events and spells/CastTimeFloor). Kept in {@code config/arcanes_oublies/spell_tuning.json}, for the whole server.
  */
 @EventBusSubscriber(modid = ArcanesOublies.MODID)
 public final class SpellTuning {
@@ -55,7 +55,12 @@ public final class SpellTuning {
         FREEZE_SECONDS("freeze_seconds", null, 0, 60, .5, false),
         LIFESTEAL("lifesteal", null, 0, 200, 1, false),
         /** 1: the spell has no cooldown at all ("Sans recharge"), whatever Iron's cooldown says (kept for when it is off). */
-        NO_COOLDOWN("no_cooldown", null, 0, 1, 1, true);
+        NO_COOLDOWN("no_cooldown", null, 0, 1, 1, true),
+        /**
+         * 1: the spell goes off at once ("Sans incantation"), whatever its cast time and the minimum (kept for when it is
+         * off); channelled spells, whose cast time is how long they last, are left as they are.
+         */
+        NO_CAST_TIME("no_cast_time", null, 0, 1, 1, true);
 
         public final String key;
         @Nullable
@@ -70,6 +75,11 @@ public final class SpellTuning {
             this.max = max;
             this.step = step;
             this.integer = integer;
+        }
+
+        /** Whether it is a switch (0 or 1) rather than a number. */
+        public boolean flag() {
+            return this == NO_COOLDOWN || this == NO_CAST_TIME;
         }
 
         /** Whether the spell itself carries it (as opposed to an effect added when it is cast or does damage). */
@@ -334,6 +344,12 @@ public final class SpellTuning {
     /** Whether {@code spell} is set to have no cooldown at all ("Sans recharge" in the editor). */
     public static boolean noCooldown(AbstractSpell spell) {
         Double v = get(spell, Stat.NO_COOLDOWN);
+        return v != null && v >= .5;
+    }
+
+    /** Whether {@code spell} is set to go off at once, with no cast time ("Sans incantation" in the editor). */
+    public static boolean noCastTime(AbstractSpell spell) {
+        Double v = get(spell, Stat.NO_CAST_TIME);
         return v != null && v >= .5;
     }
 

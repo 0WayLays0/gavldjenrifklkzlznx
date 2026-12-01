@@ -138,6 +138,9 @@ public final class ClientSmokeTest {
     /** The turns photographing the Rings' rings on the forearms, while {@link #RINGS_MOVE} swings both arms out. */
     private static final String RINGS_TURN = "rings", RINGS_MOVE = "longsword_auto2";
     private static final int SIZE_CM = 360;
+    /** The turn after them: the player made {@link #SMALL_CM} cm tall, seen in the first person (Epic Fight's body round the camera). */
+    private static final String SMALL_TURN = "small";
+    private static final int SMALL_CM = 90;
     /** {name, "front" or "back"} for each turn. */
     private static List<String[]> movePlan;
     private static int moveIndex;
@@ -398,6 +401,8 @@ public final class ClientSmokeTest {
             // Last, the player made twice as tall (/taille 360): Epic Fight's body must grow with them
             movePlan.add(new String[] {SIZE_TURN, "front"});
             movePlan.add(new String[] {SIZE_TURN, "back"});
+            // Then made small (/taille 90), seen from their own eyes looking down: Epic Fight's body shrinks with them
+            movePlan.add(new String[] {SMALL_TURN, "first"});
             // First on the floor, the first weapon in hand and Epic Fight's mode on, left to settle
             moveTurn = null;
             moveEnd = ticks + MOVE_WARMUP;
@@ -413,19 +418,21 @@ public final class ClientSmokeTest {
             }
             moveTurn = movePlan.get(moveIndex++);
             moveTick = ticks;
-            boolean sizing = SIZE_TURN.equals(moveTurn[0]);
+            boolean sizing = SIZE_TURN.equals(moveTurn[0]) || SMALL_TURN.equals(moveTurn[0]);
+            int cm = SMALL_TURN.equals(moveTurn[0]) ? SMALL_CM : SIZE_CM;
             boolean living = sizing || com.waylays.arcanes.compat.epicfight.EfShowcase.living(moveTurn[0]);
             moveEnd = ticks + (living ? LIVING_TICKS : MOVE_TICKS);
             // The camera is moved at once: frames are few under the CI's software drawing, the first picture is ticks off
-            mc.options.setCameraType("back".equals(moveTurn[1]) ? CameraType.THIRD_PERSON_BACK : CameraType.THIRD_PERSON_FRONT);
-            aim(mc, 180, 8);
+            mc.options.setCameraType("first".equals(moveTurn[1]) ? CameraType.FIRST_PERSON
+                    : "back".equals(moveTurn[1]) ? CameraType.THIRD_PERSON_BACK : CameraType.THIRD_PERSON_FRONT);
+            aim(mc, 180, "first".equals(moveTurn[1]) ? 55 : 8);
             showOnServer(mc, server, sizing ? "longsword_hold" : RINGS_TURN.equals(moveTurn[0]) ? RINGS_MOVE : moveTurn[0]);
             if (sizing) {
                 java.util.UUID id = mc.player.getUUID();
                 server.execute(() -> {
                     ServerPlayer player = server.getPlayerList().getPlayer(id);
                     if (player != null) {
-                        com.waylays.arcanes.rp.size.Sizes.set(player, SIZE_CM);
+                        com.waylays.arcanes.rp.size.Sizes.set(player, cm);
                         // The server's body too, which Epic Fight's hitboxes are measured on
                         float body = com.waylays.arcanes.compat.epicfight.EfShowcase.bodySize(player);
                         float want = com.waylays.arcanes.compat.epicfight.EfSize.expected(player);
@@ -433,7 +440,7 @@ public final class ClientSmokeTest {
                         if (Math.abs(body - want) > .02f) {
                             failures.incrementAndGet();
                             ArcanesOublies.LOGGER.error("[SmokeTest] FAIL the server's Epic Fight body of a player {} cm tall is at {}, not {}",
-                                    SIZE_CM, body, want);
+                                    cm, body, want);
                         }
                     }
                 });
@@ -475,19 +482,31 @@ public final class ClientSmokeTest {
                 }
             }
         }
-        if (SIZE_TURN.equals(moveTurn[0]) && since == 20) {
-            // The size Epic Fight draws the player's body at, against 15/16 of the player's own (twice the usual)
+        boolean small = SMALL_TURN.equals(moveTurn[0]);
+        if ((SIZE_TURN.equals(moveTurn[0]) || small) && since == 20) {
+            // The size Epic Fight draws the player's body at, against 15/16 of the player's own
+            int cm = small ? SMALL_CM : SIZE_CM;
             float scale = mc.player.getScale();
             float drawn = com.waylays.arcanes.compat.epicfight.EfShowcaseClient.drawnSize();
             float want = com.waylays.arcanes.compat.epicfight.EfSize.expected(mc.player);
-            log("size {}: the player's size {}, Epic Fight draws the body at {} (wanted {})", moveTurn[1], scale, drawn, want);
-            if (Math.abs(scale - SIZE_CM / 180f) > .01f || Math.abs(drawn - want) > .02f) {
+            log("size {} {}: the player's size {}, Epic Fight draws the body at {} (wanted {})", moveTurn[0], moveTurn[1], scale, drawn, want);
+            if (Math.abs(scale - cm / 180f) > .01f || Math.abs(drawn - want) > .02f) {
                 failures.incrementAndGet();
                 ArcanesOublies.LOGGER.error("[SmokeTest] FAIL a player made {} cm tall is drawn by Epic Fight at {}, not {} (the player's size {})",
-                        SIZE_CM, drawn, want, scale);
+                        cm, drawn, want, scale);
+            }
+            if (small) {
+                // Seen from their own eyes: the body Epic Fight draws round the camera, at the player's size
+                float firstPerson = com.waylays.arcanes.compat.epicfight.EfSizeClient.lastFirstPerson();
+                log("size small: Epic Fight's first-person body drawn at {} (the player's size {}; -1: not drawn)", firstPerson, scale);
+                if (firstPerson > 0 && Math.abs(firstPerson - scale) > .01f) {
+                    failures.incrementAndGet();
+                    ArcanesOublies.LOGGER.error("[SmokeTest] FAIL Epic Fight's first-person body of a player {} cm tall is drawn at {}, not {}", cm,
+                            firstPerson, scale);
+                }
             }
         }
-        boolean livingShots = SIZE_TURN.equals(moveTurn[0]) || com.waylays.arcanes.compat.epicfight.EfShowcase.living(moveTurn[0]);
+        boolean livingShots = SIZE_TURN.equals(moveTurn[0]) || small || com.waylays.arcanes.compat.epicfight.EfShowcase.living(moveTurn[0]);
         int[] shots = livingShots ? LIVING_SHOTS : MOVE_SHOTS;
         for (int k = 0; k < shots.length; k++) {
             if (since == shots[k]) {

@@ -369,6 +369,19 @@ public final class ElementGameTests {
             com.waylays.arcanes.editor.SpellTuning.replace(before);
         }
         helper.assertTrue(CastTimeFloor.forCast(spray, player, 0) == min, "the spell did not go back to the minimum");
+        // "Sans incantation" set in the spell editor: at once, even with a cast time set, and the minimum back after
+        try {
+            java.util.Map<ResourceLocation, java.util.Map<com.waylays.arcanes.editor.SpellTuning.Stat, Double>> tuned = new java.util.HashMap<>(before);
+            tuned.put(spray.getSpellResource(), java.util.Map.of(com.waylays.arcanes.editor.SpellTuning.Stat.NO_CAST_TIME, 1.0,
+                    com.waylays.arcanes.editor.SpellTuning.Stat.CAST_TIME, 47.0));
+            com.waylays.arcanes.editor.SpellTuning.replace(tuned);
+            helper.assertTrue(CastTimeFloor.forCast(spray, player, 30) == 0 && !CastTimeFloor.chargesInstant(spray),
+                    "a spell with no cast time still took " + CastTimeFloor.forCast(spray, player, 30) + " ticks");
+            helper.assertTrue(CastTimeFloor.forCast(spray, witch, 30) == 30, "a mob's cast time was changed by a player's setting");
+        } finally {
+            com.waylays.arcanes.editor.SpellTuning.replace(before);
+        }
+        helper.assertTrue(CastTimeFloor.forCast(spray, player, 0) == min, "the spell did not go back to the minimum after \"no cast time\"");
         // "Sans recharge" set in the spell editor: the spell has no cooldown while it is on, and its own back after
         try {
             java.util.Map<ResourceLocation, java.util.Map<com.waylays.arcanes.editor.SpellTuning.Stat, Double>> tuned = new java.util.HashMap<>(before);

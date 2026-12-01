@@ -667,6 +667,18 @@ qu'elle soulève en nuages en roulant, le mur de nuages tourbillonnants et le pl
 (avec la neige poussée en traînées et les paquets de neige), le nuage verdâtre de la Pluie acide. La fumée, la brume,
 la poussière et la brume de distorsion restent retirées.
 
+**Nouveautés (1.16.4)** :
+- **Mini-jeux des métiers refaits, simples et sans dessin** : plus de scènes peintes, seulement du texte et des barres.
+  Minage : frapper quand le trait est dans la zone verte. Cueillette : cueillir chaque plante quand sa barre est dans le
+  vert (clic ou 1 à 5). Artisanat : taper les flèches dans l'ordre. Forge : une frappe par barre, dans le vert. Alchimie :
+  garder la chaleur dans la bande (↑ ↓ ou molette). Meule : garder la pression dans la bande. Menuiserie : pousser du
+  côté allumé (← →) dans le vert. Médecine : verser trois doses jusqu'à la marque.
+- **Chat** : le chat normal est **hors personnage** (HRP) ; parler en RP se fait par `/dire` ; `/local` (25 blocs) et
+  `/global` (tout le monde) pour le HRP (voir « Commandes de jeu de rôle »).
+- **Éditeur de sorts** : interrupteur **Sans incantation** (onglet Général) : le sort part aussitôt, ni le minimum ni le
+  temps réglé (les sorts canalisés gardent le leur, c'est leur durée).
+- **Taille** avec Epic Fight en première personne (voir « Taille des joueurs »).
+
 **Corrections (1.16.3)** :
 - **Grimoires** : les huit derniers codex (First Frost, Magma, Herbarium, Corrosive, Violet Gale, Eight Rings,
   Dispersement, Aberration) n'allaient pas dans l'emplacement de grimoire ; ils y vont (et un test vérifie désormais
@@ -941,6 +953,10 @@ Exemple : `/declencheur action ruelle son rire`, `/declencheur action ruelle att
 
 `/taille <joueurs> <cm>` (de 50 à 400 cm, 180 = normal), `/taille <joueurs> normale`, `/taille` (sa propre taille, pour tout le monde). Tout suit la taille : le corps dessiné, la hitbox, la hauteur des yeux (donc ce qu'on voit), la caméra à la 3e personne, la portée des mains, la marche qu'on peut monter, un peu la vitesse et le saut, la chute sans se blesser. Gardé même après la mort et la déconnexion. Permission : comme `/horreur`.
 
+Avec **Epic Fight** : le corps qu'il dessine suit la taille (1.16.3), ses coups aussi, et depuis la 1.16.4 le corps qu'il
+dessine **en première personne** aussi (avant, un joueur rapetissé avait la caméra au niveau du torse d'un corps de
+taille normale).
+
 ### Outils du staff
 
 ### Atelier d'armes : `/arme`
@@ -972,8 +988,8 @@ Les warps sont gardés avec le monde, dans toutes les dimensions.
 ### Métiers : la meule
 
 Clic droit sur une **meule** avec une arme (ou tout objet qui a une durabilité) abîmée : le mini-jeu d'affûtage
-s'ouvre. Maintiens le clic gauche (ou Espace) pour appuyer la lame contre la pierre et garde la **pression dans la bande
-verte**, qui se déplace ; trop léger, rien ne se passe, trop fort, la lame chauffe et, si elle bleuit, c'est raté.
+s'ouvre. Maintiens le clic gauche (ou Espace) pour appuyer et garde la **pression dans la bande verte**, qui se déplace ;
+trop léger, rien ne se passe, trop fort, la lame chauffe et, si elle bleuit, c'est raté.
 
 - réussite critique : **+200** de durabilité ; réussite : **+100** ; échec : **−50** (l'arme ne se casse jamais) ;
 - chaque arme ne peut repasser à la meule que **12 heures** (temps réel) après, avec un message en jeu de rôle ;
@@ -1072,7 +1088,10 @@ Chaque joueur a une peur de 0 à 100 %. Elle **monte** dans le noir (une lampe t
 | Commande | Effet |
 | --- | --- |
 | `/setname Prénom Nom` | Le nom du personnage remplace le pseudo partout (au-dessus de la tête, liste des joueurs, tout ce qui est dit). |
-| *(chat normal)* | Parole entendue autour (20 blocs) : « Bill Denbrough dit : « … » ». |
+| *(chat normal)* | **Hors personnage (HRP)** depuis la 1.16.4 : `[HRP] pseudo : …`, à tout le monde ; après `/local`, seulement autour de toi (25 blocs). Pour parler en RP : `/dire`. |
+| `/dire [portée] message` | Ce que dit le personnage, entendu autour (20 blocs) : « Bill Denbrough dit : « … » ». |
+| `/local [message]` | Hors personnage, autour de toi (25 blocs, `localRange`). Seul : ton chat normal passe en local (gardé à la reconnexion). |
+| `/global [message]` | Hors personnage, à tout le monde. Seul : ton chat normal repasse à tout le monde. |
 | `/me [portée] action` | Action en violet italique, dans le chat (rien au-dessus de la tête). 25 blocs par défaut. |
 | `/do [portée] description` | Description de la scène (ambre). 20 blocs par défaut. |
 | `/roll [portée] [100]` | « Bill Denbrough a lancé un dé sur 100 : 42 » (dé sur 100 par défaut ; aussi `1d20`, `2d6`…). Avec une portée : `/roll 30 1d20`. |
@@ -1088,7 +1107,8 @@ La **portée** est un nombre de blocs mis avant le texte : `/me 40 lève la main
 | `/pseudos cacher` · `/pseudos afficher` | Les pseudos au-dessus des têtes sont **cachés par défaut** ; `/pseudos afficher` les réaffiche (et `/pseudos cacher` les recache), pour tout le monde : passe par une équipe du tableau des scores (« nom jamais visible »), que le jeu de base respecte sur chaque client, avec ou sans le mod (Essential compris, qui s'accroche au nom du jeu). Les joueurs sont alors dans l'équipe `eraphones_rp` (un joueur ne peut être que dans une équipe). Maîtres du jeu. |
 | `/rp` · `/rp qui` · `/rp nom joueur Prénom Nom` | Aide ; pour les maîtres du jeu : qui joue qui, nommer un personnage. |
 
-Réglages serveur (`serverconfig/arcanes_oublies-roleplay-server.toml`) : chat local oui/non, portées (parole, `/me`, actions,
+Réglages serveur (`serverconfig/arcanes_oublies-roleplay-server.toml`) : chat normal en parole RP (`chatIsSpeech`, comme
+avant la 1.16.4 ; non par défaut), portée de `/local` (`localRange`), portées (parole `/dire`, `/me`, actions,
 chuchotement, cri, portée maximale choisie par un joueur), permissions de `/voir`, des warps, de `/invsee` et de
 `/repair`, noms au-dessus des têtes, bulles au-dessus des têtes (désactivées par défaut).
 

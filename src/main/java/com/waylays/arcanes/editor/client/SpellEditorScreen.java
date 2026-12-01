@@ -265,6 +265,7 @@ public class SpellEditorScreen extends Screen {
         addIron(general, iron.remove("irons_spellbooks:max_level"), "max_level", 1, 100, 1);
         addIron(general, iron.remove("irons_spellbooks:cooldown_in_seconds"), "cooldown", 0, 3600, .5);
         addStat(general, Stat.NO_COOLDOWN);
+        addStat(general, Stat.NO_CAST_TIME);
         addIron(power, iron.remove("irons_spellbooks:power_multiplier"), "power_multiplier", 0, 100, .05);
         addIron(power, iron.remove("irons_spellbooks:mana_cost_multiplier"), "mana_multiplier", 0, 100, .05);
         for (Stat stat : List.of(Stat.BASE_POWER, Stat.POWER_PER_LEVEL, Stat.BASE_MANA, Stat.MANA_PER_LEVEL, Stat.CAST_TIME, Stat.BONUS_LEVELS)) {
@@ -283,7 +284,7 @@ public class SpellEditorScreen extends Screen {
             return;
         }
         // A flag (0 or 1) is shown as a switch
-        Entry e = new Entry("tune:" + stat.key, tr("stat." + stat.key), tr("stat." + stat.key + ".tip"), stat == Stat.NO_COOLDOWN ? Kind.BOOL : Kind.NUMBER);
+        Entry e = new Entry("tune:" + stat.key, tr("stat." + stat.key), tr("stat." + stat.key + ".tip"), stat.flag() ? Kind.BOOL : Kind.NUMBER);
         e.stat = stat;
         e.min = stat.min;
         e.max = stat.max;
@@ -1240,6 +1241,8 @@ public class SpellEditorScreen extends Screen {
         double bm = num(spell, "tune:" + Stat.BASE_MANA.key, 0), mpl = num(spell, "tune:" + Stat.MANA_PER_LEVEL.key, 0);
         double bp = num(spell, "tune:" + Stat.BASE_POWER.key, 0), ppl = num(spell, "tune:" + Stat.POWER_PER_LEVEL.key, 0);
         double cast = num(spell, "tune:" + Stat.CAST_TIME.key, spell.getCastTime(1));
+        // "Sans incantation": at once (channelled spells keep theirs, it is how long they last)
+        boolean noCast = flag(spell, "tune:" + Stat.NO_CAST_TIME.key) && spell.getCastType() != CastType.CONTINUOUS;
         double dmg = num(spell, "tune:" + Stat.DAMAGE_MULT.key, 1);
         int[] cols = {x0 + 4, x0 + 40, x0 + 100, x0 + 170, x1 - 60};
         String[] heads = {"level", "mana", "power", "cooldown", "cast"};
@@ -1265,7 +1268,7 @@ public class SpellEditorScreen extends Screen {
             g.drawString(font, String.format(Locale.ROOT, "%.1f s", cooldown), cols[3], y, TEXT, false);
             Map<String, Object> waiting = pending.get(spell.getSpellResource());
             boolean castSet = waiting != null && waiting.containsKey("tune:" + Stat.CAST_TIME.key);
-            double shownCast = spell.getCastType() == CastType.INSTANT && !castSet ? com.waylays.arcanes.spells.CastTimeFloor.instantCharge(spell) : cast;
+            double shownCast = noCast ? 0 : spell.getCastType() == CastType.INSTANT && !castSet ? com.waylays.arcanes.spells.CastTimeFloor.instantCharge(spell) : cast;
             g.drawString(font, shownCast <= 0 ? "—" : String.format(Locale.ROOT, "%.2f s", shownCast / 20), cols[4], y, TEXT, false);
             final int lv = level;
             hots.add(new Hot(x0, y - 1, x1, y + 10, () -> {

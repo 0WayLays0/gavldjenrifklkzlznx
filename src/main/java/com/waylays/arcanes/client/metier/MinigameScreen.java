@@ -8,7 +8,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -21,10 +20,10 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * The frame every trade's minigame is played in, scaled to the screen: a header (what is worked, with what, how hard),
- * the painted scene the game is drawn on, a quality gauge with the partial and perfect marks, the keys along the
- * bottom; a countdown before, the result after. A minigame started from the editor is a trial: nothing is sent, nothing
- * given.
+ * The plain frame every trade's minigame is played in, scaled to the screen: no picture, only text and flat bars. A
+ * header (what is worked, how hard), the play area where the game shows its bars, the quality bar with the success
+ * and perfect marks, the keys written along the bottom; a countdown before, the result after, in words. A minigame
+ * started from the editor is a trial: nothing is sent, nothing given.
  */
 public abstract class MinigameScreen extends Screen {
     /** The window's size in its own units (it is scaled to fit the screen). */
@@ -32,10 +31,16 @@ public abstract class MinigameScreen extends Screen {
     /** The play area, in the window. */
     protected static final int AX0 = 12, AY0 = 46, AX1 = 408, AY1 = 226;
     private static final long INTRO = 2000;
+    /** The server takes a game played quicker than this for a cheat: one won sooner waits until then (seconds). */
+    private static final float MIN_PLAY = 2.7f;
+
+    /** The colours every game uses: text, dimmed text, a bar's track, success, perfect, failure. */
+    protected static final int TEXT = 0xFFE8E4DC, DIM = 0xFF9A968E, TRACK = 0xFF2C2C32, GOOD = 0xFF6AD87A, PERFECT = 0xFFFFD25A, BAD = 0xFFFF6A5A,
+            ZONE = 0xFF2F6A3C;
 
     private enum State {INTRO, PLAY, WAITING, RESULT}
 
-    /** A key and what it does, shown along the bottom of the scene. */
+    /** A key and what it does, written along the bottom of the play area. */
     protected record Control(Component key, Component label) {}
 
     @Nullable
@@ -63,15 +68,17 @@ public abstract class MinigameScreen extends Screen {
     private long escapeAt = -10000;
     /** Where the window is on screen, and its scale. */
     protected float left, top, k = 1;
-    private float shake;
     @Nullable
     private Component flash;
     private int flashColor;
     private long flashAt;
-    private final Draw.Bits confetti = new Draw.Bits();
-    private float resultClock;
     @Nullable
     private Screen returnTo;
+    /** A game won before {@link #MIN_PLAY}: its result, held until then. */
+    private boolean held;
+    private float heldScore;
+    @Nullable
+    private Component heldWhy;
 
     protected MinigameScreen(@Nullable MetierNet.Start start, double difficulty, long seed, ItemStack subject, ItemStack tool, List<ItemStack> inputs,
                              Component heading, Component subheading, float perfectAt, float criticalBelow, int theme) {
@@ -116,16 +123,13 @@ public abstract class MinigameScreen extends Screen {
     /** Advances the game by {@code dt} seconds. */
     protected abstract void update(float dt);
 
-    /** The painted scene behind the game (784 x 360). */
-    protected abstract ResourceLocation scene();
-
-    /** Draws the game over its scene (window units; the mouse too). */
+    /** Draws the game in the play area (window units; the mouse too), with flat bars and text only. */
     protected abstract void drawGame(GuiGraphics g, float mx, float my);
 
-    /** The keys, shown along the bottom of the scene. */
+    /** The keys, written along the bottom of the play area. */
     protected abstract List<Control> controls();
 
-    /** The score so far (0 to 1), for the gauge. */
+    /** The score so far (0 to 1), for the quality bar. */
     protected abstract float liveScore();
 
     protected static Control control(String key, String label) {
@@ -159,6 +163,15 @@ public abstract class MinigameScreen extends Screen {
         if (state != State.PLAY) {
             return;
         }
+        if (!critical && time < MIN_PLAY) {
+            // Too quick for the server: the result waits a moment
+            if (!held) {
+                held = true;
+                heldScore = score;
+                heldWhy = why;
+            }
+            return;
+        }
         finalScore = Mth.clamp(score, 0, 1);
         reason = why;
         setState(State.WAITING);
@@ -171,14 +184,11 @@ public abstract class MinigameScreen extends Screen {
         sound(critical ? SoundEvents.ITEM_BREAK : SoundEvents.NOTE_BLOCK_BELL.value(), critical ? .8f : 1.2f, .6f);
     }
 
+    /** A word shown a moment at the top of the play area ("Bien !", "Raté"). */
     protected void flash(Component text, int color) {
         flash = text;
         flashColor = color;
         flashAt = Util.getMillis();
-    }
-
-    protected void shake(float amount) {
-        shake = Math.max(shake, amount);
     }
 
     protected void sound(SoundEvent sound, float pitch, float volume) {
@@ -187,6 +197,35 @@ public abstract class MinigameScreen extends Screen {
 
     protected boolean inArea(double mx, double my) {
         return mx >= AX0 && mx < AX1 && my >= AY0 && my < AY1;
+    }
+
+    // ---------------------------------------------------------------- simple drawing for the games
+
+    /** A flat bar from {@code x0} to {@code x1}: its track, then {@code fill} (0 to 1) of it in {@code color}. */
+    protected static void bar(GuiGraphics g, float x0, float y0, float x1, float y1, float fill, int color) {
+        Draw.rect(g, x0, y0, x1, y1, TRACK);
+        float f = Mth.clamp(fill, 0, 1);
+        if (f > 0) {
+            Draw.rect(g, x0, y0, x0 + (x1 - x0) * f, y1, color);
+        }
+    }
+
+    /** A flat box with a fine edge. */
+    protected static void box(GuiGraphics g, float x0, float y0, float x1, float y1, int fill, int edge) {
+        Draw.rect(g, x0, y0, x1, y1, edge);
+        Draw.rect(g, x0 + 1, y0 + 1, x1 - 1, y1 - 1, fill);
+    }
+
+    protected static void text(GuiGraphics g, Component c, float x, float y, int color, float scale) {
+        Draw.text(g, c, x, y, color, scale);
+    }
+
+    protected static void centered(GuiGraphics g, Component c, float cx, float y, int color, float scale) {
+        Draw.centered(g, c, cx, y, color, scale);
+    }
+
+    protected static Component tr(String key, Object... args) {
+        return Component.translatable("metier.arcanes_oublies." + key, args);
     }
 
     // ---------------------------------------------------------------- from the server
@@ -218,7 +257,6 @@ public abstract class MinigameScreen extends Screen {
     private void setState(State s) {
         state = s;
         stateAt = Util.getMillis();
-        resultClock = 0;
     }
 
     private int resultIndex() {
@@ -229,7 +267,7 @@ public abstract class MinigameScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        g.fillGradient(0, 0, width, height, 0x90000000, 0xB8000000);
+        g.fill(0, 0, width, height, 0xA0000000);
     }
 
     @Override
@@ -244,73 +282,53 @@ public abstract class MinigameScreen extends Screen {
         }
         if (state == State.PLAY) {
             time += dt;
-            update(dt);
-        }
-        if (state == State.RESULT) {
-            resultClock += dt;
+            if (held) {
+                if (time >= MIN_PLAY) {
+                    finish(heldScore, false, heldWhy);
+                }
+            } else {
+                update(dt);
+            }
         }
         shownScore = Mth.lerp(Math.min(1, dt * 8), shownScore, state == State.PLAY || state == State.INTRO ? liveScore() : finalScore);
-        shake = Math.max(0, shake - dt * 22);
-        float sx = shake > 0 ? (random.nextFloat() - .5f) * shake : 0, sy = shake > 0 ? (random.nextFloat() - .5f) * shake : 0;
         float mx = (mouseX - left) / k, my = (mouseY - top) / k;
         g.pose().pushPose();
         g.pose().translate(left, top, 0);
         g.pose().scale(k, k, 1);
         drawWindow(g);
         g.enableScissor((int) (left + AX0 * k), (int) (top + AY0 * k), (int) Math.ceil(left + AX1 * k), (int) Math.ceil(top + AY1 * k));
-        g.pose().pushPose();
-        g.pose().translate(sx, sy, 0);
-        Draw.picture(g, scene(), AX0 - 4, AY0 - 2, AX1 + 4, AY1 + 2, 784, 360, 0xFFFFFFFF);
-        drawGame(g, mx - sx, my - sy);
-        g.pose().popPose();
-        // Inner shadow along the scene's edges
-        Draw.vgrad(g, AX0, AY0, AX1, AY0 + 10, 0x70000000, 0x00000000);
-        Draw.vgrad(g, AX0, AY1 - 8, AX1, AY1, 0x00000000, 0x60000000);
         if (state == State.PLAY) {
+            drawGame(g, mx, my);
             drawControls(g);
-        }
-        g.pose().pushPose();
-        g.pose().translate(0, 0, 400);
-        if (flash != null && now - flashAt < 800) {
-            float t = (now - flashAt) / 800f;
-            float pop = .8f + .4f * Draw.back(Math.min(1, t * 5));
-            int a = (int) (255 * (1 - Math.max(0, t - .5f) * 2));
-            Draw.title(g, flash, (AX0 + AX1) / 2f, AY0 + 14 - t * 6, Draw.argb(a, flashColor), 1.5f * pop);
-        }
-        if (state == State.INTRO) {
+            if (flash != null && now - flashAt < 700) {
+                centered(g, flash, (AX0 + AX1) / 2f, AY0 + 8, flashColor, 1.2f);
+            }
+            if (now - escapeAt < 2500) {
+                centered(g, tr("game.give_up"), (AX0 + AX1) / 2f, AY1 - 30, BAD, 1);
+            }
+        } else if (state == State.INTRO) {
             drawIntro(g, now);
-        } else if (state == State.WAITING || state == State.RESULT) {
-            drawResult(g, now, dt);
+        } else {
+            drawResult(g, now);
         }
-        if (state == State.PLAY && now - escapeAt < 2500) {
-            Draw.title(g, Component.translatable("metier.arcanes_oublies.game.give_up"), (AX0 + AX1) / 2f, AY1 - 34, 0xFFFF8070, 1);
-        }
-        g.pose().popPose();
         g.disableScissor();
-        drawGauge(g);
+        drawQuality(g);
         g.pose().popPose();
     }
 
     private void drawWindow(GuiGraphics g) {
-        Draw.panel(g, 0, 0, W, H, theme);
-        // Header: the theme's colour fading out, the subject, the title, the tool, the difficulty
-        Draw.vgrad(g, 1, 1, W - 1, 42, Draw.argb(140, theme), Draw.argb(0, theme));
-        Draw.glow(g, 24, 22, 24, Draw.argb(80, Draw.lerp(theme, 0xFFFFFFFF, .4f)));
-        Draw.itemAt(g, subject, 24, 22, 26);
-        Draw.text(g, heading, 46, 10, 0xFFFFF6E6, 1.35f);
-        Draw.text(g, subheading, 46, 27, Draw.lerp(theme, 0xFFFFFFFF, .7f), .85f);
-        float x = W - 14;
-        if (!tool.isEmpty()) {
-            Draw.itemAt(g, tool, x - 11, 22, 22);
-            x -= 30;
-        }
+        box(g, 0, 0, W, H, 0xF2141416, Draw.lerp(theme, 0xFF000000, .3f));
+        text(g, heading, 12, 10, TEXT, 1.2f);
+        text(g, subheading, 12, 27, DIM, .85f);
+        // How hard, as dots
         int pips = (int) Mth.clamp(Math.round(difficulty * 2), 1, 6);
-        int pipColor = difficulty > 1.25 ? 0xFFFF6A50 : difficulty < .9 ? 0xFF8AE07A : 0xFFFFC850;
+        StringBuilder dots = new StringBuilder();
         for (int i = 0; i < 6; i++) {
-            float px = x - (5 - i) * 9 - 4;
-            Draw.disc(g, px, 22, 3.2f, i < pips ? pipColor : 0x38FFFFFF);
+            dots.append(i < pips ? '●' : '○');
         }
-        Draw.rect(g, AX0 - 2, AY0 - 2, AX1 + 2, AY1 + 2, Draw.argb(220, Draw.lerp(theme, 0, .7f)));
+        Component hard = Component.empty().append(tr("game.difficulty")).append(" " + dots);
+        text(g, hard, W - 12 - Draw.width(hard, .85f), 14, difficulty > 1.25 ? BAD : difficulty < .9 ? GOOD : PERFECT, .85f);
+        box(g, AX0 - 1, AY0 - 1, AX1 + 1, AY1 + 1, 0xFF1C1C21, 0xFF3A3A42);
     }
 
     private void drawControls(GuiGraphics g) {
@@ -318,128 +336,88 @@ public abstract class MinigameScreen extends Screen {
         if (list.isEmpty()) {
             return;
         }
-        int alpha = time < 5 ? 235 : 140;
-        float total = 0;
-        for (Control c : list) {
-            total += Math.max(14, Draw.width(c.key(), .8f) + 8) + 4 + Draw.width(c.label(), .85f) + 12;
+        Component line = Component.empty();
+        for (int i = 0; i < list.size(); i++) {
+            Control c = list.get(i);
+            if (i > 0) {
+                line = line.copy().append(Component.literal("   ·   ").withColor(DIM & 0xFFFFFF));
+            }
+            line = line.copy().append(c.key().copy().withColor(PERFECT & 0xFFFFFF)).append(Component.literal(" : ").withColor(DIM & 0xFFFFFF))
+                    .append(c.label().copy().withColor(TEXT & 0xFFFFFF));
         }
-        float x = (AX0 + AX1) / 2f - total / 2, y = AY1 - 16;
-        Draw.vgrad(g, AX0, AY1 - 28, AX1, AY1, 0x00000000, Draw.argb(alpha / 2, 0));
-        g.pose().pushPose();
-        g.pose().translate(0, 0, 300);
-        for (Control c : list) {
-            x += Draw.keycap(g, c.key(), c.label(), x, y, alpha);
-        }
-        g.pose().popPose();
+        centered(g, line, (AX0 + AX1) / 2f, AY1 - 14, TEXT, .85f);
     }
 
-    private void drawGauge(GuiGraphics g) {
-        float x0 = 76, x1 = W - 92, y = AY1 + 20;
-        float s = shownScore;
-        int color = s >= perfectAt ? 0xFFFFD25A : s >= criticalBelow ? 0xFF8FD4FF : 0xFFFF6A5A;
-        Draw.text(g, Component.translatable("metier.arcanes_oublies.game.quality"), 14, y - 1, 0xFFD8CEBC, .95f);
-        Draw.pill(g, x0 - 2, y - 2, x1 + 2, y + 10, 0xFF0C0A08);
-        Draw.pill(g, x0, y, x1, y + 8, 0xFF2A2420);
-        float fill = x0 + (x1 - x0) * Mth.clamp(s, 0, 1);
-        if (fill > x0 + 1) {
-            Draw.pill(g, x0, y, fill, y + 8, color);
-            Draw.pill(g, x0 + 2, y + 1, Math.max(x0 + 4, fill - 2), y + 3.5f, Draw.argb(100, 0xFFFFFFFF));
-            Draw.glow(g, fill, y + 4, 10, Draw.argb(110, color));
-        }
+    private void drawQuality(GuiGraphics g) {
+        float x0 = 76, x1 = W - 96, y = AY1 + 18;
+        float s = Mth.clamp(shownScore, 0, 1);
+        int color = s >= perfectAt ? PERFECT : s >= criticalBelow ? GOOD : BAD;
+        text(g, tr("game.quality"), 14, y, TEXT, .9f);
+        bar(g, x0, y, x1, y + 8, s, color);
         float pc = x0 + (x1 - x0) * perfectAt, cc = x0 + (x1 - x0) * criticalBelow;
-        Draw.rect(g, pc - .5f, y - 3, pc + .5f, y + 11, 0xFFFFD25A);
-        Draw.rect(g, cc - .5f, y - 3, cc + .5f, y + 11, 0xFFFF6A5A);
-        Draw.star(g, pc, y - 4, 6, 0xFFFFE070);
-        Component label = Component.translatable("metier.arcanes_oublies.outcome." + (s >= perfectAt ? "perfect" : s >= criticalBelow ? "partial" : "critical"));
-        Draw.text(g, label, x1 + 10, y, color, .95f);
+        Draw.rect(g, pc - .5f, y - 3, pc + .5f, y + 11, PERFECT);
+        Draw.rect(g, cc - .5f, y - 3, cc + .5f, y + 11, BAD);
+        text(g, tr("outcome." + (s >= perfectAt ? "perfect" : s >= criticalBelow ? "partial" : "critical")), x1 + 10, y, color, .9f);
     }
 
     private void drawIntro(GuiGraphics g, long now) {
         float t = (now - stateAt) / (float) INTRO;
-        Draw.rect(g, AX0, AY0, AX1, AY1, Draw.argb((int) (150 * (1 - Math.max(0, t - .85f) / .15f)), 0));
-        float cx = (AX0 + AX1) / 2f, cy = (AY0 + AY1) / 2f + 6;
-        int n = Math.max(1, 3 - (int) (t * 3));
-        float local = (t * 3) % 1;
-        float pop = Draw.back(Math.min(1, local * 3));
-        Draw.glow(g, cx, cy, 70 * pop, Draw.argb((int) (90 * (1 - local)), theme));
-        Draw.ring(g, cx, cy, 26 + 34 * local, Draw.argb((int) (200 * (1 - local)), Draw.lerp(theme, 0xFFFFFFFF, .5f)), true);
-        Draw.centered(g, Component.literal(String.valueOf(n)), cx, cy - 13 * pop, Draw.argb((int) (255 * (1 - local * .6f)), 0xFFFFFFFF), 3.2f * pop);
-        Draw.title(g, heading, cx, AY0 + 20, 0xFFFFF0D8, 1.3f);
+        float cx = (AX0 + AX1) / 2f, cy = (AY0 + AY1) / 2f;
+        centered(g, heading, cx, AY0 + 22, TEXT, 1.3f);
+        centered(g, Component.literal(String.valueOf(Math.max(1, 3 - (int) (t * 3)))), cx, cy - 12, PERFECT, 3);
+        List<Control> list = controls();
+        for (int i = 0; i < list.size(); i++) {
+            Control c = list.get(i);
+            centered(g, Component.empty().append(c.key().copy().withColor(PERFECT & 0xFFFFFF)).append(" : ").append(c.label()), cx, cy + 30 + i * 12, DIM,
+                    .9f);
+        }
     }
 
-    private void drawResult(GuiGraphics g, long now, float dt) {
-        float t = Draw.ease((now - stateAt) / 400f);
-        Draw.rect(g, AX0, AY0, AX1, AY1, Draw.argb((int) (175 * t), 0));
+    private void drawResult(GuiGraphics g, long now) {
         float cx = (AX0 + AX1) / 2f, cy = (AY0 + AY1) / 2f;
         if (stopped != null) {
-            Draw.title(g, stopped, cx, cy - 6, 0xFFFF9A8A, 1.3f);
-            Draw.centered(g, Component.translatable("metier.arcanes_oublies.game.close"), cx, AY1 - 14, 0xFFA8A090, .8f);
+            centered(g, stopped, cx, cy - 6, BAD, 1.3f);
+            centered(g, tr("game.close"), cx, AY1 - 14, DIM, .8f);
             return;
         }
         if (state == State.WAITING) {
-            for (int i = 0; i < 3; i++) {
-                float a = (now / 300f + i * .33f) % 1;
-                Draw.disc(g, cx - 12 + i * 12, cy, 3 + 2 * Mth.sin(a * Mth.PI), 0xC0FFFFFF);
-            }
+            centered(g, tr("game.waiting"), cx, cy - 6, TEXT, 2);
             return;
         }
         MetierDefs.Outcome oc = MetierDefs.Outcome.values()[resultIndex()];
         int color = switch (oc) {
-            case PERFECT -> 0xFFFFD25A;
-            case PARTIAL -> 0xFF9AD8FF;
-            case CRITICAL -> 0xFFFF5A4A;
+            case PERFECT -> PERFECT;
+            case PARTIAL -> GOOD;
+            case CRITICAL -> BAD;
         };
-        float pop = Draw.back(Math.min(1, (now - stateAt) / 450f));
-        Draw.glow(g, cx, cy - 40, 120 * pop, Draw.argb(oc == MetierDefs.Outcome.CRITICAL ? 60 : 100, color));
-        if (oc == MetierDefs.Outcome.PERFECT) {
-            if (random.nextFloat() < dt * 30) {
-                confetti.add(resultClock, cx + (random.nextFloat() - .5f) * 300, AY0 + 6, (random.nextFloat() - .5f) * 30, 20 + random.nextFloat() * 30,
-                        3f, 2.5f + random.nextFloat() * 2, Draw.hsv(.07f + random.nextFloat() * .1f, .65f, 1), 30, false);
-            }
-            for (int i = 0; i < 5; i++) {
-                float a = resultClock * .7f + i * 1.2566f;
-                Draw.star(g, cx + Mth.cos(a) * 118, cy - 40 + Mth.sin(a) * 24, 7 + 3 * Mth.sin(resultClock * 5 + i), 0xB0FFF0A0);
-            }
-        }
-        confetti.draw(g, resultClock);
-        Draw.title(g, Component.translatable("metier.arcanes_oublies.outcome." + oc.name().toLowerCase(java.util.Locale.ROOT) + ".big"), cx, cy - 54, color,
-                2.4f * pop);
-        float y = cy - 22;
+        centered(g, tr("outcome." + oc.name().toLowerCase(java.util.Locale.ROOT) + ".big"), cx, cy - 56, color, 2.2f);
+        float y = cy - 24;
         if (reason != null) {
-            Draw.centered(g, reason, cx, y, 0xFFFFC0B0, 1);
+            centered(g, reason, cx, y, 0xFFFFC0B0, 1);
             y += 13;
         }
-        Draw.centered(g, Component.translatable("metier.arcanes_oublies.game.score", Math.round(finalScore * 100)), cx, y, 0xFFE0D8C8, .9f);
+        centered(g, tr("game.score", Math.round(finalScore * 100)), cx, y, TEXT, .9f);
         y += 16;
         if (outcome != null) {
             List<ItemStack> items = outcome.items();
-            float x = cx - items.size() * 17;
-            for (int i = 0; i < items.size(); i++) {
-                ItemStack s = items.get(i);
-                float it = Draw.back(Mth.clamp((now - stateAt - 250 - i * 120) / 350f, 0, 1));
-                float ix = x + i * 34 + 17;
-                Draw.glow(g, ix, y + 14, 20 * it, Draw.argb(90, color));
-                Draw.itemAt(g, s, ix, y + 14, 26 * it);
-                if (it > .5f) {
-                    g.pose().pushPose();
-                    g.pose().translate(0, 0, 250);
-                    Draw.text(g, Component.literal("×" + s.getCount()), ix + 4, y + 22, 0xFFFFFFFF, .9f);
-                    g.pose().popPose();
-                }
+            for (ItemStack s : items) {
+                centered(g, Component.literal("+ " + s.getCount() + " ").append(s.getHoverName()), cx, y, TEXT, 1);
+                y += 12;
             }
             if (items.isEmpty()) {
-                Draw.centered(g, Component.translatable("metier.arcanes_oublies.game.nothing"), cx, y + 10, 0xFFA8A090, 1);
+                centered(g, tr("game.nothing"), cx, y, DIM, 1);
+                y += 12;
             }
             if (outcome.durability() > 0) {
-                Draw.centered(g, Component.translatable("metier.arcanes_oublies.game.wear", outcome.durability()), cx, y + 38, 0xFFFF9A7A, .9f);
+                centered(g, tr("game.wear", outcome.durability()), cx, y + 4, BAD, .9f);
             } else if (outcome.durability() < 0) {
                 // The grindstone: durability given back
-                Draw.centered(g, Component.translatable("metier.arcanes_oublies.game.repaired", -outcome.durability()), cx, y + 38, 0xFF8AE07A, .9f);
+                centered(g, tr("game.repaired", -outcome.durability()), cx, y + 4, GOOD, .9f);
             }
         } else {
-            Draw.centered(g, Component.translatable("metier.arcanes_oublies.game.trial"), cx, y + 8, 0xFFA8DCFF, 1);
+            centered(g, tr("game.trial"), cx, y + 4, 0xFFA8DCFF, 1);
         }
-        Draw.centered(g, Component.translatable("metier.arcanes_oublies.game.close"), cx, AY1 - 14, 0xFFA8A090, .8f);
+        centered(g, tr("game.close"), cx, AY1 - 14, DIM, .8f);
         if (now - stateAt > 7000) {
             onClose();
         }
@@ -500,7 +478,7 @@ public abstract class MinigameScreen extends Screen {
                     if (state == State.INTRO) {
                         setState(State.PLAY);
                     }
-                    finish(0, true, Component.translatable("metier.arcanes_oublies.game.abandoned"));
+                    finish(0, true, tr("game.abandoned"));
                 } else {
                     escapeAt = now;
                 }

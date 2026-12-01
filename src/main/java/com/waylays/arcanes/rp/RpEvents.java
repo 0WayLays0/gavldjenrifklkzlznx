@@ -13,7 +13,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * The role play in the game: the chat becomes speech heard around the speaker, under their character's name; the
+ * The role play in the game: the plain chat is out of character (HRP), to everyone or around the one who writes; the
  * character's name is the player's name everywhere (over the head, in the list); a player coming near someone who
  * hides from them is kept from seeing them.
  */
@@ -21,15 +21,16 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class RpEvents {
     private RpEvents() {}
 
+    /**
+     * The plain chat: out of character (HRP), to everyone or, after /local, around the one who writes; speech in
+     * character is /dire (or the plain chat, where the server keeps it as speech).
+     */
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void onChat(ServerChatEvent event) {
-        if (!RpConfig.get(RpConfig.LOCAL_CHAT, true)) {
-            return;
-        }
         event.setCanceled(true);
         String text = event.getRawText().strip();
         if (!text.isEmpty()) {
-            RpService.say(event.getPlayer(), text.length() > 256 ? text.substring(0, 256) : text);
+            RpService.chat(event.getPlayer(), text.length() > 256 ? text.substring(0, 256) : text);
         }
     }
 
