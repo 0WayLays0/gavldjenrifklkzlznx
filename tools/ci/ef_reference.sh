@@ -154,4 +154,21 @@ echo "--- RenderEngine: the player's renderer (getEntityRenderer and what builds
 javap -c -p -classpath new.jar yesman.epicfight.client.events.engine.RenderEngine 2>/dev/null \
   | awk '/^  [a-z].*(getEntityRenderer|reload|registerRenderer|ModifyEntity|lambda\$.*PLAYER|PlayerRenderer)/{on=1} on{print} /^$/{on=0}' \
   | grep -E "^  [a-z]|invoke|getstatic|getfield|instanceof|checkcast|ldc" | head -160
+echo "=== 21.17 ROUND 4: the first-person body and the cameras (a player's size, /taille)"
+cd "$W"
+echo "--- javap -p FirstPersonRenderer"
+javap -p -classpath new.jar yesman.epicfight.client.renderer.FirstPersonRenderer 2>&1 | grep -v "^Compiled" | head -40
+echo "--- FirstPersonRenderer.render (code)"
+javap -c -p -classpath new.jar yesman.epicfight.client.renderer.FirstPersonRenderer 2>/dev/null \
+  | awk '/^  public void render\(net.minecraft.client.player.LocalPlayer/{on=1} on{print} /^$/{on=0}' \
+  | grep -E "invoke|ldc|getfield|getstatic|lookupswitch|fconst|translate|scale" | head -200
+echo "--- RenderEngine: the first-person hand and the camera (code)"
+javap -c -p -classpath new.jar yesman.epicfight.client.events.engine.RenderEngine 2>/dev/null \
+  | awk '/^  private void epicfight\$(renderHand|computeCameraAngles)/{on=1} on{print} /^$/{on=0}' \
+  | grep -E "^  [a-z]|invoke|getstatic|getfield|ldc" | head -120
+echo "--- camera classes"
+for f in $(cd new && find yesman/epicfight/client -name "*.class" | grep -iE "camera" | grep -v '\$[0-9]' | head -12); do
+  c=$(echo "$f" | sed 's/\.class$//; s|/|.|g'); echo "## $c"; javap -p -classpath new.jar "$c" 2>/dev/null | grep -v "^Compiled" | head -40
+  javap -c -p -classpath new.jar "$c" 2>/dev/null | grep -E "getEyeHeight|eyeHeight|getScale|getBbHeight|ldc +#[0-9]+ +// float" | head -20
+done
 echo "=== DONE"
