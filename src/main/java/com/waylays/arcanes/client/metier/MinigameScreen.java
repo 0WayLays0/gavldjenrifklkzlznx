@@ -132,6 +132,14 @@ public abstract class MinigameScreen extends Screen {
     /** The score so far (0 to 1), for the quality bar. */
     protected abstract float liveScore();
 
+    /** The one line that says what to do, along the top of the play area; a move's feedback stands in its place a moment. */
+    protected abstract Component how();
+
+    /** How far down that line is (window units). */
+    protected float howY() {
+        return AY0 + 14;
+    }
+
     protected static Control control(String key, String label) {
         return new Control(Component.translatable("metier.arcanes_oublies.key." + key), Component.translatable("metier.arcanes_oublies." + label));
     }
@@ -301,7 +309,9 @@ public abstract class MinigameScreen extends Screen {
             drawGame(g, mx, my);
             drawControls(g);
             if (flash != null && now - flashAt < 700) {
-                centered(g, flash, (AX0 + AX1) / 2f, AY0 + 8, flashColor, 1.2f);
+                centered(g, flash, (AX0 + AX1) / 2f, howY() - 1, flashColor, 1.1f);
+            } else {
+                centered(g, how(), (AX0 + AX1) / 2f, howY(), DIM, .9f);
             }
             if (now - escapeAt < 2500) {
                 centered(g, tr("game.give_up"), (AX0 + AX1) / 2f, AY1 - 30, BAD, 1);

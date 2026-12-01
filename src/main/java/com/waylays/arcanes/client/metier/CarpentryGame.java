@@ -109,9 +109,13 @@ public class CarpentryGame extends MinigameScreen {
     }
 
     @Override
+    protected Component how() {
+        return tr("simple.carpentry.how");
+    }
+
+    @Override
     protected void drawGame(GuiGraphics g, float mx, float my) {
         float cx = (AX0 + AX1) / 2f;
-        centered(g, tr("simple.carpentry.how"), cx, AY0 + 14, DIM, .9f);
         for (int s = 0; s < 2; s++) {
             boolean lit = s == side() && stroke < strokes;
             float x0 = s == 0 ? cx - 110 : cx + 30, x1 = x0 + 80;

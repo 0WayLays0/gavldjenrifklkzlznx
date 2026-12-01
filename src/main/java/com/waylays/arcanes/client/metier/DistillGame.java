@@ -80,9 +80,18 @@ public class DistillGame extends MinigameScreen {
     }
 
     @Override
+    protected Component how() {
+        return tr("simple.distill.how");
+    }
+
+    @Override
+    protected float howY() {
+        return AY0 + 10;
+    }
+
+    @Override
     protected void drawGame(GuiGraphics g, float mx, float my) {
         float cx = (AX0 + AX1) / 2f;
-        centered(g, tr("simple.distill.how"), cx, AY0 + 10, DIM, .9f);
         Draw.rect(g, GX0, GY0, GX1, GY1, TRACK);
         float yHi = Mth.lerp(.5f + half, GY1, GY0), yLo = Mth.lerp(.5f - half, GY1, GY0);
         Draw.rect(g, GX0, yHi, GX1, yLo, ZONE);

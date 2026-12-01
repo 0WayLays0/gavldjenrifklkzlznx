@@ -104,9 +104,18 @@ public class MiningGame extends MinigameScreen {
     }
 
     @Override
+    protected Component how() {
+        return tr("simple.mining.how");
+    }
+
+    @Override
+    protected float howY() {
+        return AY0 + 24;
+    }
+
+    @Override
     protected void drawGame(GuiGraphics g, float mx, float my) {
         float cx = (AX0 + AX1) / 2f;
-        centered(g, tr("simple.mining.how"), cx, AY0 + 24, DIM, .9f);
         Draw.rect(g, X0, Y, X1, Y + BAR_H, TRACK);
         float z0 = X0 + (X1 - X0) * (zoneAt - zone / 2), z1 = X0 + (X1 - X0) * (zoneAt + zone / 2);
         Draw.rect(g, z0, Y, z1, Y + BAR_H, ZONE);

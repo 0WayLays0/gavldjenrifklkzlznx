@@ -99,9 +99,18 @@ public class ForgeGame extends MinigameScreen {
     }
 
     @Override
+    protected Component how() {
+        return tr("simple.forge.how");
+    }
+
+    @Override
+    protected float howY() {
+        return AY0 + 24;
+    }
+
+    @Override
     protected void drawGame(GuiGraphics g, float mx, float my) {
         float cx = (AX0 + AX1) / 2f;
-        centered(g, tr("simple.forge.how"), cx, AY0 + 24, DIM, .9f);
         Draw.rect(g, X0, Y, X1, Y + BAR_H, TRACK);
         Draw.rect(g, X1 - (X1 - X0) * window, Y, X1, Y + BAR_H, ZONE);
         Draw.rect(g, X0, Y + 4, X0 + (X1 - X0) * fill(), Y + BAR_H - 4, struck ? 0xFF7A7A80 : 0xFFE8A050);

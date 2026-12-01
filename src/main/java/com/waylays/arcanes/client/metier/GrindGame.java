@@ -17,7 +17,7 @@ import java.util.List;
  * heats, and if it turns blue its temper is lost (a failure). The edge whole, it is done. Harder: a narrower, quicker band.
  */
 public class GrindGame extends MinigameScreen {
-    private static final float GX0 = 120, GX1 = 160, GY0 = 70, GY1 = 196;
+    private static final float GX0 = 120, GX1 = 160, GY0 = 84, GY1 = 196;
     private static final float LIMIT = 22;
 
     private final float half, speed, phase;
@@ -108,9 +108,18 @@ public class GrindGame extends MinigameScreen {
     }
 
     @Override
+    protected Component how() {
+        return tr("simple.grind.how");
+    }
+
+    @Override
+    protected float howY() {
+        return AY0 + 10;
+    }
+
+    @Override
     protected void drawGame(GuiGraphics g, float mx, float my) {
         float cx = (AX0 + AX1) / 2f;
-        centered(g, tr("simple.grind.how"), cx, AY0 + 10, DIM, .9f);
         // The pressure: the band to keep, the needle
         text(g, tr("grind.pressure"), GX0 - 6, GY0 - 14, TEXT, .85f);
         Draw.rect(g, GX0, GY0, GX1, GY1, TRACK);

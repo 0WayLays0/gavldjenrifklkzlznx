@@ -112,9 +112,13 @@ public class AssemblyGame extends MinigameScreen {
     }
 
     @Override
+    protected Component how() {
+        return tr("simple.assembly.how");
+    }
+
+    @Override
     protected void drawGame(GuiGraphics g, float mx, float my) {
         float cx = (AX0 + AX1) / 2f;
-        centered(g, tr("simple.assembly.how"), cx, AY0 + 14, DIM, .9f);
         if (round < ROUNDS) {
             float size = 34, gap = 8, x = cx - (length * size + (length - 1) * gap) / 2;
             for (int i = 0; i < length; i++) {

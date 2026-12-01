@@ -974,7 +974,7 @@ public final class ClientSmokeTest {
      * The trades: {@code /arcanes metiers} opens their editor (the five default trades listed); then a real round on a
      * copper ore placed next to the player, an iron pickaxe in hand: the right click opens the mining minigame from the
      * server, giving it up (Escape twice) is settled by the server as a critical failure, and the ore turns to
-     * cobblestone; then the four other minigames are opened as trials. Photographed with {@code metiers} in
+     * cobblestone; then the seven other minigames are opened as trials (the grindstone last). Photographed with {@code metiers} in
      * {@code arcanes.shots}. Returns whether it is done.
      */
     private static boolean metiers(Minecraft mc) {
@@ -1113,7 +1113,7 @@ public final class ClientSmokeTest {
                     com.waylays.arcanes.metier.MetierDefs.Game[] others = {com.waylays.arcanes.metier.MetierDefs.Game.HARVEST,
                             com.waylays.arcanes.metier.MetierDefs.Game.ASSEMBLY, com.waylays.arcanes.metier.MetierDefs.Game.FORGE,
                             com.waylays.arcanes.metier.MetierDefs.Game.DISTILL, com.waylays.arcanes.metier.MetierDefs.Game.CARPENTRY,
-                            com.waylays.arcanes.metier.MetierDefs.Game.MEDICINE};
+                            com.waylays.arcanes.metier.MetierDefs.Game.MEDICINE, com.waylays.arcanes.metier.MetierDefs.Game.GRIND};
                     int index = metierTrial;
                     if (index >= others.length) {
                         // Last, a station's recipe list (built here: no station block is right-clicked)
@@ -1155,7 +1155,8 @@ public final class ClientSmokeTest {
                                 new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD),
                                 new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.POTION),
                                 new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.OAK_DOOR),
-                                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLDEN_APPLE)};
+                                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLDEN_APPLE),
+                                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_AXE)};
                         List<net.minecraft.world.item.ItemStack> inputs = List.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_NUGGET, 8),
                                 new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TORCH));
                         mc.setScreen(com.waylays.arcanes.client.metier.MetierClient.create(others[index], null, 1, 42L + index, subjects[index],

@@ -112,9 +112,18 @@ public class MedicineGame extends MinigameScreen {
     }
 
     @Override
+    protected Component how() {
+        return tr("simple.medicine.how");
+    }
+
+    @Override
+    protected float howY() {
+        return AY0 + 10;
+    }
+
+    @Override
     protected void drawGame(GuiGraphics g, float mx, float my) {
         float cx = (AX0 + AX1) / 2f;
-        centered(g, tr("simple.medicine.how"), cx, AY0 + 10, DIM, .9f);
         for (int i = 0; i < DOSES; i++) {
             float x0 = VX0 + i * (VW + VGAP), x1 = x0 + VW;
             box(g, x0, VY0, x1, VY1, TRACK, i == dose ? PERFECT : 0xFF3A3A42);

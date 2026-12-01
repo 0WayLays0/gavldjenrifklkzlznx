@@ -18,7 +18,7 @@ import java.util.List;
 public class HarvestGame extends MinigameScreen {
     private static final int SLOTS = 5;
     private static final float RIPE = .72f;
-    private static final float BX0 = 70, GAP = 58, BW = 40, BY0 = 80, BY1 = 182;
+    private static final float BX0 = 70, GAP = 58, BW = 40, BY0 = 78, BY1 = 170;
 
     private final int plants, maxAtOnce;
     private final float[] growth = new float[SLOTS], growTime = new float[SLOTS];
@@ -124,9 +124,13 @@ public class HarvestGame extends MinigameScreen {
     }
 
     @Override
+    protected Component how() {
+        return tr("simple.harvest.how");
+    }
+
+    @Override
     protected void drawGame(GuiGraphics g, float mx, float my) {
         float cx = (AX0 + AX1) / 2f;
-        centered(g, tr("simple.harvest.how"), cx, AY0 + 14, DIM, .9f);
         for (int i = 0; i < SLOTS; i++) {
             float x0 = BX0 + i * GAP, x1 = x0 + BW;
             Draw.rect(g, x0, BY0, x1, BY1, TRACK);
