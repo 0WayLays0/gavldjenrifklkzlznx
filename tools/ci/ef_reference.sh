@@ -171,4 +171,38 @@ for f in $(cd new && find yesman/epicfight/client -name "*.class" | grep -iE "ca
   c=$(echo "$f" | sed 's/\.class$//; s|/|.|g'); echo "## $c"; javap -p -classpath new.jar "$c" 2>/dev/null | grep -v "^Compiled" | head -40
   javap -c -p -classpath new.jar "$c" 2>/dev/null | grep -E "getEyeHeight|eyeHeight|getScale|getBbHeight|ldc +#[0-9]+ +// float" | head -20
 done
+echo "=== ROUND 5: Custom NPCs (an NPC's skin layers under Epic Fight): what shows and hides the second layer"
+cd "$W"
+CN_VER=$(grep -m1 '^customnpcs_version=' "${GITHUB_WORKSPACE:-.}/gradle.properties" 2>/dev/null | cut -d= -f2)
+[ -n "$CN_VER" ] || CN_VER="NeoForge-1.21.1.20241226"
+echo "Custom NPCs $CN_VER"
+curl -sfL -H "User-Agent: arcanes-oublies-ci" \
+  "https://api.modrinth.com/maven/maven/modrinth/customnpcs-unofficial/$CN_VER/customnpcs-unofficial-$CN_VER.jar" -o cnpc.jar \
+  || echo "could not fetch Custom NPCs $CN_VER"
+if [ -s cnpc.jar ]; then
+  mkdir -p cnpc && (cd cnpc && unzip -q -o ../cnpc.jar)
+  echo "--- client renderer and model classes"
+  (cd cnpc && find . -name "*.class" | grep -i "client" | grep -iE "render|model" | grep -v '\$[0-9]' | sed 's|^\./||' | sort | head -160)
+  echo "--- where the second layer (jacket, sleeves, pants, hat) or a part's visibility is set"
+  for f in $(cd cnpc && grep -rlaE 'jacket|leftSleeve|rightPants|PlayerModelPart|isModelPartShown' --include=*.class . | sed 's|^\./||' | head -40); do
+    c=$(echo "$f" | sed 's/\.class$//; s|/|.|g'); echo "## $c"
+    javap -c -p -classpath cnpc.jar "$c" 2>/dev/null \
+      | awk '/^  [a-zA-Z].*\(/{m=$0} /\.(hat|jacket|leftSleeve|rightSleeve|leftPants|rightPants|head|body|leftArm|rightArm|leftLeg|rightLeg):L|\.visible:Z|\.skipDraw:Z|PlayerModelPart|isModelPartShown|setModelProperties|setAllVisible|Wear|wear/{print m " >> " $0}' \
+      | head -80
+  done
+  echo "--- renderers that set a part's visibility (any part)"
+  for f in $(cd cnpc && grep -rlaE 'visible' --include=*.class . | grep -iE "client.*render" | sed 's|^\./||' | head -30); do
+    c=$(echo "$f" | sed 's/\.class$//; s|/|.|g')
+    out=$(javap -c -p -classpath cnpc.jar "$c" 2>/dev/null | awk '/^  [a-zA-Z].*\(/{m=$0} /putfield.*\.visible:Z/{print m " >> " $0}' | head -30)
+    [ -n "$out" ] && { echo "## $c"; echo "$out"; }
+  done
+  echo "--- the model data's fields and methods (bodywear, layers)"
+  for f in $(cd cnpc && find . -name "ModelData*.class" -o -name "ModelPartData*.class" -o -name "ModelPartConfig*.class" | sed 's|^\./||' | head -8); do
+    c=$(echo "$f" | sed 's/\.class$//; s|/|.|g'); echo "## $c"; javap -p -classpath cnpc.jar "$c" 2>/dev/null | grep -v "^Compiled" | head -90
+  done
+  echo "--- the NPC renderers' and models' members"
+  for f in $(cd cnpc && find . -name "*.class" | grep -iE "client" | grep -E "/(RenderNPCInterface|RenderCustomNpc|RenderNPCHumanMale|ModelPlayerAlt|ModelBipedAlt|ModelNpcAlt|ModelNPCAlt|ModelPlayer)[^/]*\.class$" | grep -v '\$[0-9]' | sed 's|^\./||' | head -10); do
+    c=$(echo "$f" | sed 's/\.class$//; s|/|.|g'); echo "## $c"; javap -p -classpath cnpc.jar "$c" 2>/dev/null | grep -v "^Compiled" | head -70
+  done
+fi
 echo "=== DONE"
