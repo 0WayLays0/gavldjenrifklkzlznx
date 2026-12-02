@@ -610,6 +610,9 @@ la poussière et la brume de distorsion restent retirées.
 - **`/ecran`** (maîtres du jeu) : un filtre de couleur sur l'écran des joueurs choisis : noir et blanc, sépia, rouge,
   bleu, vert, violet, or, nuit, négatif, sombre, délavé, saturé, ou une couleur au choix ; force, durée ou jusqu'à ce
   qu'on l'enlève (gardé à la reconnexion), en fondu (voir « `/ecran` : la couleur de l'écran »).
+- **`/ecran <joueurs> aveugle`** : l'écran noir, et chaque son envoie une onde qui dessine un instant les contours de ce
+  qui entoure (écholocation) ; la touche B donne un coup de canne. **`/ecran <joueurs> stop`** et **`/ecran stop`**
+  (pour soi) remettent l'écran normal.
 - **PNJ de Custom NPCs avec Epic Fight** : la seconde couche de leur skin (chapeau, veste, manches, jambes du pantalon)
   s'affiche de nouveau (voir « Custom NPCs avec Epic Fight »).
 - **Magies retirées** : la Magie Horlogère (Clockwork), la Magie de la Musique (Melody) et la Magie de l'Écho (Echo),
@@ -1107,11 +1110,15 @@ restent normaux. Il apparaît et disparaît en fondu (environ une seconde), et p
 | --- | --- |
 | `/ecran <joueurs> <filtre> [force] [secondes]` | Filtres : `noir_et_blanc`, `sepia` (vieux souvenir), `rouge` (rage, sang), `bleu`, `vert`, `violet`, `or` (lumière dorée), `nuit` (sombre et bleuté, bords assombris), `negatif`, `sombre`, `delave` (couleurs fanées), `sature` (couleurs vives). Force de 1 à 100 (100 par défaut). Sans durée, le filtre reste jusqu'à `/ecran <joueurs> aucun`, même après une reconnexion ou une mort ; avec une durée en secondes, il s'en va tout seul. |
 | `/ecran <joueurs> couleur <RRGGBB> [force] [secondes]` | Une teinte au choix, en hexadécimal : `FF8800` (orange), `3366FF` (bleu), `00FFAA` (vert d'eau)… |
-| `/ecran <joueurs> aucun` | Rend l'écran normal. |
+| `/ecran <joueurs> aveugle [force] [secondes]` | **Écran aveugle** : le monde devient tout noir. Chaque son (pas, coups, cris, portes, un bloc qui tombe…) envoie une **onde** qui part de l'endroit du son ; là où elle passe, les **contours** s'allument un instant en traits bleu pâle (les arêtes des blocs, la silhouette des créatures et des joueurs), puis retombent dans le noir. Ses propres pas éclairent un peu autour de ses pieds, un mob qui grogne se trahit, ce qui ne fait pas de bruit reste invisible. **Touche B** (réglable dans les commandes, catégorie Arcanes Oublies) : un **coup de canne** au sol, entendu par ceux autour, qui envoie une onde bien plus loin (une fois toutes les 0,7 s). La main n'est plus dessinée ; la barre d'action et le chat restent visibles, et F1 n'enlève pas l'effet. La musique, la pluie, l'ambiance et les sons des menus n'envoient pas d'onde. |
+| `/ecran <joueurs> stop` (ou `aucun`) | Rend l'écran normal (filtre de couleur ou écran aveugle). |
+| `/ecran stop` | Rend son propre écran normal. |
 | `/ecran` | Rappel de la commande et la liste des filtres. |
 
 Exemples : `/ecran @a noir_et_blanc` (un souvenir en noir et blanc pour tout le monde), `/ecran Thomas rouge 60 10`
-(un voile rouge à 60 % pendant 10 s). Permission : `ecranPermission` dans la config du serveur (2, les maîtres du jeu, par
+(un voile rouge à 60 % pendant 10 s), `/ecran Thomas aveugle` (Thomas devient aveugle et se guide aux sons, jusqu'à
+`/ecran Thomas stop`), `/ecran Thomas aveugle 70` (le monde à peine visible, les ondes par-dessus). Avec un shader pack
+(Iris…) actif, ces effets d'écran peuvent ne pas s'afficher. Permission : `ecranPermission` dans la config du serveur (2, les maîtres du jeu, par
 défaut).
 
 ### `/voix` : changer de voix (Simple Voice Chat)

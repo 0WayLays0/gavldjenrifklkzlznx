@@ -21,6 +21,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -32,19 +34,28 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * A game master's colour filter over players' screens (/ecran): black and white, sepia, a tint, night, a negative,
- * darker, washed out, more vivid, or a colour of one's own; as strong as asked, for a while or until it is taken off.
- * The server remembers it with the player (it comes back after a reconnection or a death) and sends it to their game,
- * which draws it through the screen's own shader under the hotbar and the chat (rp/screen/client/ScreenFilterClient).
+ * darker, washed out, more vivid, or a colour of one's own; or blind ({@link Look#AVEUGLE}): all black, but every sound
+ * sends out a wave that lights up the outlines of what is around a moment (rp/screen/client/BlindScreen), the blind
+ * one's cane tapping to sound out the place ({@link #tap}). As strong as asked, for a while or until it is taken off
+ * ("aucun" or "stop"; "/ecran stop" for oneself). The server remembers it with the player (it comes back after a
+ * reconnection or a death) and sends it to their game, which draws it through the screen's own shader under the
+ * hotbar and the chat (rp/screen/client/ScreenFilterClient).
  */
 @EventBusSubscriber(modid = ArcanesOublies.MODID)
 public final class ScreenFilter {
     /** Where the filter is kept in the player's own data. */
     static final String KEY = "arcanes_screen_filter";
-    /** The word that takes the filter off. */
-    public static final String NONE = "aucun";
+    /** The words that take the filter off. */
+    public static final String NONE = "aucun", STOP = "stop";
+    /** How often a blind player's cane can tap (ticks). */
+    public static final int TAP_EVERY = 14;
+    private static final Map<UUID, Long> LAST_TAP = new ConcurrentHashMap<>();
 
     private ScreenFilter() {}
 
@@ -66,6 +77,8 @@ public final class ScreenFilter {
         SOMBRE("sombre", .8f, 0, 0xFFFFFF, 0xFFFFFF, 0, .55f, 1.1f, .65f),
         DELAVE("delave", .4f, 0, 0xFFFFFF, 0xFFFFFF, 0, 1.08f, .82f, 0),
         SATURE("sature", 1.9f, 0, 0xFFFFFF, 0xFFFFFF, 0, 1, 1.12f, 0),
+        /** Blind: all black, the outlines that sounds light up drawn in its colour (see BlindScreen). */
+        AVEUGLE("aveugle", 1, 0, 0xA8E8FF, 0xFFFFFF, 0, 1, 1, 0),
         /** A colour given with it (RRGGBB). */
         COULEUR("couleur", .35f, .7f, 0xFFFFFF, 0xFFFFFF, 0, 1, 1, .15f);
 
@@ -143,8 +156,44 @@ public final class ScreenFilter {
         }
     }
 
+    /** A blind player's cane tapping the ground (the key B by default). */
+    public record Tap() implements CustomPacketPayload {
+        public static final Type<Tap> TYPE = new Type<>(ArcanesOublies.id("screen_tap"));
+        public static final StreamCodec<FriendlyByteBuf, Tap> CODEC = StreamCodec.unit(new Tap());
+
+        @Override
+        public Type<Tap> type() {
+            return TYPE;
+        }
+    }
+
     public static void payloads(PayloadRegistrar r) {
         r.playToClient(Set.TYPE, Set.CODEC, (p, c) -> com.waylays.arcanes.rp.screen.client.ScreenFilterClient.set(p));
+        r.playToServer(Tap.TYPE, Tap.CODEC, (p, c) -> {
+            if (c.player() instanceof ServerPlayer player) {
+                c.enqueueWork(() -> tap(player));
+            }
+        });
+    }
+
+    /**
+     * A blind player's cane tapping the ground at their feet: those around hear it (and they do), and every blind one
+     * hearing it sees its wave. Not for those who see, and not more often than {@link #TAP_EVERY}. Whether it tapped.
+     */
+    public static boolean tap(ServerPlayer p) {
+        Setting s = current(p);
+        if (s == null || s.look() != Look.AVEUGLE) {
+            return false;
+        }
+        long now = now(p);
+        Long last = LAST_TAP.get(p.getUUID());
+        if (last != null && now >= last && now - last < TAP_EVERY) {
+            return false;
+        }
+        LAST_TAP.put(p.getUUID(), now);
+        p.serverLevel().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BAMBOO_WOOD_HIT, SoundSource.PLAYERS, .9f,
+                1.3f + p.getRandom().nextFloat() * .15f);
+        return true;
     }
 
     // ---------------------------------------------------------------- the command
@@ -156,6 +205,7 @@ public final class ScreenFilter {
     public static void command(CommandDispatcher<CommandSourceStack> d) {
         RequiredArgumentBuilder<CommandSourceStack, EntitySelector> who = Commands.argument("joueurs", EntityArgument.players());
         who.then(Commands.literal(NONE).executes(ScreenFilter::clear));
+        who.then(Commands.literal(STOP).executes(ScreenFilter::clear));
         for (Look look : Look.values()) {
             if (look != Look.COULEUR) {
                 who.then(strength(Commands.literal(look.id), (c, force, seconds) -> set(c, look, 0, force, seconds)));
@@ -172,6 +222,7 @@ public final class ScreenFilter {
         })));
         d.register(Commands.literal("ecran").requires(s -> s.hasPermission(RpConfig.get(RpConfig.SCREEN_PERMISSION, 2)))
                 .executes(ScreenFilter::help)
+                .then(Commands.literal(STOP).executes(ScreenFilter::clearSelf))
                 .then(who));
     }
 
@@ -205,12 +256,22 @@ public final class ScreenFilter {
         return targets.size();
     }
 
+    /** "/ecran stop": one's own screen back as it was. */
+    private static int clearSelf(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        ServerPlayer p = c.getSource().getPlayerOrException();
+        clear(List.of(p));
+        c.getSource().sendSuccess(() -> Component.translatable("rp.arcanes_oublies.screen.cleared", 1).withStyle(ChatFormatting.GRAY), false);
+        return 1;
+    }
+
     private static int help(CommandContext<CommandSourceStack> c) {
         c.getSource().sendSuccess(() -> Component.literal("/ecran <joueurs> <filtre> [force] [secondes] ").withStyle(ChatFormatting.DARK_AQUA)
                 .append(Component.translatable("rp.arcanes_oublies.screen.help").withStyle(ChatFormatting.GRAY)), false);
         c.getSource().sendSuccess(() -> Component.literal("/ecran <joueurs> couleur RRGGBB [force] [secondes] ").withStyle(ChatFormatting.DARK_AQUA)
                 .append(Component.translatable("rp.arcanes_oublies.screen.help_color").withStyle(ChatFormatting.GRAY)), false);
-        c.getSource().sendSuccess(() -> Component.literal("/ecran <joueurs> " + NONE + " ").withStyle(ChatFormatting.DARK_AQUA)
+        c.getSource().sendSuccess(() -> Component.literal("/ecran <joueurs> aveugle [force] [secondes] ").withStyle(ChatFormatting.DARK_AQUA)
+                .append(Component.translatable("rp.arcanes_oublies.screen.help_blind").withStyle(ChatFormatting.GRAY)), false);
+        c.getSource().sendSuccess(() -> Component.literal("/ecran <joueurs> " + STOP + " ").withStyle(ChatFormatting.DARK_AQUA)
                 .append(Component.translatable("rp.arcanes_oublies.screen.help_none").withStyle(ChatFormatting.GRAY)), false);
         String looks = String.join(", ", Arrays.stream(Look.values()).filter(l -> l != Look.COULEUR).map(l -> l.id).toList());
         c.getSource().sendSuccess(() -> Component.translatable("rp.arcanes_oublies.screen.looks", looks).withStyle(ChatFormatting.GRAY), false);
@@ -251,6 +312,10 @@ public final class ScreenFilter {
             t.putLong("until", seconds > 0 ? now(p) + seconds * 20L : -1);
             p.getPersistentData().put(KEY, t);
             PacketDistributor.sendToPlayer(p, new Set(look.id, rgb & 0xFFFFFF, force, seconds * 20));
+            if (look == Look.AVEUGLE) {
+                p.displayClientMessage(Component.translatable("rp.arcanes_oublies.screen.blind_hint", Component.keybind("key.arcanes_oublies.cane"))
+                        .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), true);
+            }
         }
     }
 

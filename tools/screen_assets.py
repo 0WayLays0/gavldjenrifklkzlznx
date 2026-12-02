@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The game masters' colour filter over a player's screen (/ecran): the screen's own shader, which turns the picture to
 black and white, sepia, a tint, a night, a negative... (rp/screen/ScreenFilter and rp/screen/client/ScreenFilterClient
-set its numbers; each look is a few of them).
+set its numbers; each look is a few of them); and the blind screen (/ecran ... aveugle), all black but for the outlines
+that sounds light up (rp/screen/client/BlindScreen).
 
 Called by gen_assets.py (run that one, or this file alone).
 """
@@ -95,6 +96,125 @@ void main() {
 """
 
 
+# ------------------------------------------------------------------------------------------------- the blind screen
+
+BLIND_PULSES = 8
+
+BLIND_POST = {
+    "targets": ["swap"],
+    "passes": [
+        {"name": "arcanes_oublies:screen_blind", "intarget": "minecraft:main", "outtarget": "swap",
+         "auxtargets": [{"name": "DepthSampler", "id": "minecraft:main:depth"}]},
+        {"name": "blit", "intarget": "swap", "outtarget": "minecraft:main"},
+    ],
+}
+
+
+def _blind_uniform_names():
+    """The blind screen's numbers, all floats (rp/screen/client/BlindScreen sets them by these names)."""
+    names = ["Amount", "ColR", "ColG", "ColB", "FwdX", "FwdY", "FwdZ", "CamX", "CamY", "CamZ"]
+    names += [f"M{c}{r}" for c in range(4) for r in range(4)]
+    for i in range(BLIND_PULSES):
+        names += [f"P{i}X", f"P{i}Y", f"P{i}Z", f"P{i}R", f"P{i}A"]
+    return names
+
+
+BLIND_PROGRAM = {
+    "blend": {"func": "add", "srcrgb": "one", "dstrgb": "zero"},
+    "vertex": "sobel",
+    "fragment": "arcanes_oublies:screen_blind",
+    "attributes": ["Position"],
+    "samplers": [{"name": "DiffuseSampler"}, {"name": "DepthSampler"}],
+    "uniforms": [_uniform("ProjMat", [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]),
+                 _uniform("InSize", [1.0, 1.0]),
+                 _uniform("OutSize", [1.0, 1.0])] + [_uniform(n, [0.0]) for n in _blind_uniform_names()],
+}
+
+
+def _blind_fragment():
+    decl = "\n".join(f"uniform float {n};" for n in _blind_uniform_names())
+    pulses = "\n".join(f"""    {{
+        vec3 o = vec3(P{i}X, P{i}Y, P{i}Z);
+        float d = length(p - o), r = P{i}R, a = P{i}A;
+        float front = exp(-((d - r) * (d - r)) / 0.5);
+        float trail = d < r ? exp(-(r - d) / 4.0) : 0.0;
+        reveal = max(reveal, a * (front + 0.6 * trail));
+        ring = max(ring, a * front);
+    }}""" for i in range(BLIND_PULSES))
+    pulses = "\n".join("    " + line for line in pulses.split("\n"))
+    return f"""#version 150
+
+// The blind screen (/ecran ... aveugle, arcanes_oublies): all black, but every sound sends out a wave, and where it
+// passes the outlines of what is there light up a moment (the edges of the blocks, the silhouettes of creatures),
+// then fade into the dark again. The picture's depth gives each pixel's place in the world, relative to the camera
+// (the inverse of the projection and the camera's turn, M); CamX/Y/Z is where the camera stands within a block grid,
+// for the blocks' edges; the waves (P0 to P{BLIND_PULSES - 1}) are where each sound was, how far its front has gone, how
+// strong it still is. Written by tools/screen_assets.py.
+
+uniform sampler2D DiffuseSampler;
+uniform sampler2D DepthSampler;
+
+in vec2 texCoord;
+in vec2 oneTexel;
+
+{decl}
+
+out vec4 fragColor;
+
+vec3 placeAt(vec2 uv, float depth) {{
+    mat4 inv = mat4(M00, M01, M02, M03, M10, M11, M12, M13, M20, M21, M22, M23, M30, M31, M32, M33);
+    vec4 w = inv * vec4(uv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
+    return w.xyz / w.w;
+}}
+
+float nearness(vec2 uv) {{
+    vec3 q = placeAt(uv, texture(DepthSampler, uv).r);
+    return 1.0 / max(dot(q, vec3(FwdX, FwdY, FwdZ)), 0.001);
+}}
+
+void main() {{
+    vec4 base = texture(DiffuseSampler, texCoord);
+    float depth = texture(DepthSampler, texCoord).r;
+    vec3 colour = vec3(ColR, ColG, ColB);
+    // Each pixel's place, and how it changes from one pixel to the next: worked out for every pixel, sky or not
+    // (derivatives are only sound outside branches that differ between neighbours)
+    vec3 p = placeAt(texCoord, depth);
+    vec3 n = cross(dFdx(p), dFdy(p));
+    vec3 wp = p + vec3(CamX, CamY, CamZ);
+    vec3 fw = max(fwidth(wp), vec3(1e-4));
+    vec3 dark = vec3(0.0);
+    if (depth < 0.99999) {{
+        // Silhouettes: where the nearness bends (flat faces have none)
+        vec2 ox = vec2(oneTexel.x, 0.0), oy = vec2(0.0, oneTexel.y);
+        float c = nearness(texCoord);
+        float bend = (abs(nearness(texCoord - ox) + nearness(texCoord + ox) - 2.0 * c)
+                + abs(nearness(texCoord - oy) + nearness(texCoord + oy) - 2.0 * c)) / c;
+        float edge = smoothstep(0.02, 0.12, bend);
+        // The blocks' edges: lines where a face meets the block grid (only faces along the world's axes)
+        float nl = length(n);
+        float grid = 0.0;
+        if (nl > 1e-9) {{
+            vec3 an = abs(n / nl);
+            if (max(an.x, max(an.y, an.z)) > 0.97) {{
+                vec3 g = abs(fract(wp - 0.5) - 0.5) / fw;
+                float line = 1e4;
+                if (an.x < 0.9) line = min(line, g.x);
+                if (an.y < 0.9) line = min(line, g.y);
+                if (an.z < 0.9) line = min(line, g.z);
+                grid = 1.0 - clamp(line - 0.6, 0.0, 1.0);
+            }}
+        }}
+        float reveal = 0.0, ring = 0.0;
+{pulses}
+        reveal = min(reveal, 1.0);
+        float lit = reveal * (clamp(edge + 0.55 * grid, 0.0, 1.0) + 0.05) + 0.22 * ring;
+        dark = colour * lit;
+    }}
+    fragColor = vec4(mix(base.rgb, clamp(dark, 0.0, 1.0), clamp(Amount, 0.0, 1.0)), 1.0);
+}}
+"""
+
+
 def _write_text(rel, text):
     path = os.path.join(g.ROOT, rel)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -107,6 +227,9 @@ def main():
     g.write_json("shaders/post/screen_filter.json", SHADER_POST)
     g.write_json("shaders/program/screen_filter.json", SHADER_PROGRAM)
     _write_text("shaders/program/screen_filter.fsh", SHADER_FRAGMENT)
+    g.write_json("shaders/post/screen_blind.json", BLIND_POST)
+    g.write_json("shaders/program/screen_blind.json", BLIND_PROGRAM)
+    _write_text("shaders/program/screen_blind.fsh", _blind_fragment())
 
 
 if __name__ == "__main__":

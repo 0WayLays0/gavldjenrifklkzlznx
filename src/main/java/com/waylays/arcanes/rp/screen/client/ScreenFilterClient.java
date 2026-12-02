@@ -37,20 +37,31 @@ public final class ScreenFilterClient {
 
     private ScreenFilterClient() {}
 
-    /** The server's word: a look on the screen, or none. */
+    /** The server's word: a look on the screen (a colour, or blind), or none. */
     public static void set(ScreenFilter.Set p) {
         ScreenFilter.Look look = ScreenFilter.Look.byId(p.look());
         if (look == null) {
             wantAmount = 0;
             remaining = -1;
+            BlindScreen.off();
             return;
         }
-        look.settings(p.rgb(), want);
-        if (amount < .01f) {
-            // Nothing on the screen yet: the new look from the start, only its strength fades in
-            System.arraycopy(want, 0, now, 0, want.length);
+        float strength = Math.max(0, Math.min(100, p.force())) / 100f;
+        if (look == ScreenFilter.Look.AVEUGLE) {
+            // Blind: drawn by BlindScreen; a colour on the screen fades away
+            float[] blind = new float[ScreenFilter.Look.SETTINGS];
+            look.settings(p.rgb(), blind);
+            BlindScreen.set(strength, blind[2], blind[3], blind[4]);
+            wantAmount = 0;
+        } else {
+            BlindScreen.off();
+            look.settings(p.rgb(), want);
+            if (amount < .01f) {
+                // Nothing on the screen yet: the new look from the start, only its strength fades in
+                System.arraycopy(want, 0, now, 0, want.length);
+            }
+            wantAmount = strength;
         }
-        wantAmount = Math.max(0, Math.min(100, p.force())) / 100f;
         remaining = p.ticks() > 0 ? p.ticks() : -1;
     }
 
@@ -74,6 +85,7 @@ public final class ScreenFilterClient {
         if (remaining > 0 && --remaining == 0) {
             wantAmount = 0;
             remaining = -1;
+            BlindScreen.off();
         }
         amount += (wantAmount - amount) * EASE;
         if (Math.abs(wantAmount - amount) < .002f) {

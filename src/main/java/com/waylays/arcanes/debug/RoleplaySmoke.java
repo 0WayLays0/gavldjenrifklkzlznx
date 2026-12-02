@@ -11,6 +11,7 @@ import com.waylays.arcanes.rp.horror.HorrorNet;
 import com.waylays.arcanes.rp.horror.WallWriting;
 import com.waylays.arcanes.rp.horror.client.HorrorClient;
 import com.waylays.arcanes.rp.screen.client.ScreenFilterClient;
+import com.waylays.arcanes.rp.screen.client.BlindScreen;
 import com.waylays.arcanes.rp.size.Body;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
@@ -29,7 +30,8 @@ import java.util.function.Consumer;
 /**
  * The client test's part for the role play and the game masters' tools (once part of Époque RP): a character's name,
  * an action and a roll in the chat; the tools of fear on oneself (a whisper, blood, fog, the red balloon, a narration);
- * words written on a wall; a colour filter on the screen (/ecran: black and white, sepia, then off); the fear gauge
+ * words written on a wall; a colour filter on the screen (/ecran: black and white, sepia, off), then blind (an anvil
+ * and the cane light the outlines up), then /ecran stop; the fear gauge
  * (the staff feel nothing, the gauge shows); a size of 100 cm (the hitbox with
  * it); the weapons' workshop on a sword with chance effects; health set by /hp. One step every few ticks.
  */
@@ -148,6 +150,31 @@ final class RoleplaySmoke {
         STEPS.add(mc -> {
             if (ScreenFilterClient.shown() > .4f) {
                 fail.accept("/ecran aucun did not take the filter off (" + ScreenFilterClient.shown() + ")");
+            }
+            command(mc, "ecran @s aveugle");
+        });
+        // Blind: all black, sounds light up the outlines round where they rang (an anvil falling, the cane)
+        STEPS.add(mc -> {
+            if (BlindScreen.shown() < .5f) {
+                fail.accept("/ecran aveugle does not darken the screen (" + BlindScreen.shown() + ")");
+            }
+            mc.level.playLocalSound(mc.player.getX() + 3, mc.player.getY(), mc.player.getZ() + 1, net.minecraft.sounds.SoundEvents.ANVIL_LAND,
+                    net.minecraft.sounds.SoundSource.BLOCKS, 1, 1, false);
+            net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.waylays.arcanes.rp.screen.ScreenFilter.Tap());
+        });
+        STEPS.add(mc -> {
+            if (!BlindScreen.working() || BlindScreen.heard() < 2) {
+                fail.accept("the blind screen does not draw the waves (shader working: " + BlindScreen.working() + ", waves: " + BlindScreen.heard() + ")");
+            }
+            ClientSmokeTest.shot(mc, "ecran", "ecran_aveugle");
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "ecran", "ecran_aveugle_2");
+            command(mc, "ecran stop");
+        });
+        STEPS.add(mc -> {
+            if (BlindScreen.shown() > .4f) {
+                fail.accept("/ecran stop did not give the sight back (" + BlindScreen.shown() + ")");
             }
         });
         STEPS.add(mc -> HorrorClient.gauge(85));

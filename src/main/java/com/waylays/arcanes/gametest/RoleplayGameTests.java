@@ -148,7 +148,8 @@ public final class RoleplayGameTests {
 
     /**
      * /ecran: a look put on a player's screen is kept with them for its time, a colour of one's own is read, a wrong
-     * colour changes nothing, "aucun" takes it off; black and white leaves no colour.
+     * colour changes nothing, "aucun" takes it off; black and white leaves no colour; blind is kept too, the cane taps
+     * for the blind only and not twice at once, "stop" (and "/ecran stop" for oneself) gives the sight back.
      */
     @GameTest(template = "platform", skyAccess = true)
     public static void theScreenFilterIsKeptAndTakenOff(GameTestHelper helper) {
@@ -179,6 +180,19 @@ public final class RoleplayGameTests {
         helper.assertTrue(look[0] == 0 && look[1] == 0, "black and white leaves colour in");
         com.waylays.arcanes.rp.screen.ScreenFilter.Look.COULEUR.settings(0xFF0000, look);
         helper.assertTrue(look[2] == 1 && look[3] == 0 && look[4] == 0, "a colour of one's own is not the one given");
+        // Blind: kept like the others; the cane taps for the blind only, and not twice at once; "stop" gives the sight back
+        helper.assertTrue(!com.waylays.arcanes.rp.screen.ScreenFilter.tap(p), "the cane tapped for a player who sees");
+        server.getCommands().performPrefixedCommand(source, "ecran @s aveugle 70");
+        s = com.waylays.arcanes.rp.screen.ScreenFilter.current(p);
+        helper.assertTrue(s != null && s.look() == com.waylays.arcanes.rp.screen.ScreenFilter.Look.AVEUGLE && s.force() == 70,
+                "/ecran @s aveugle 70 gave " + s);
+        helper.assertTrue(com.waylays.arcanes.rp.screen.ScreenFilter.tap(p), "a blind player's cane does not tap");
+        helper.assertTrue(!com.waylays.arcanes.rp.screen.ScreenFilter.tap(p), "the cane tapped twice at once");
+        server.getCommands().performPrefixedCommand(source, "ecran @s stop");
+        helper.assertTrue(com.waylays.arcanes.rp.screen.ScreenFilter.current(p) == null, "/ecran @s stop did not give the sight back");
+        server.getCommands().performPrefixedCommand(source, "ecran @s rouge");
+        server.getCommands().performPrefixedCommand(source, "ecran stop");
+        helper.assertTrue(com.waylays.arcanes.rp.screen.ScreenFilter.current(p) == null, "/ecran stop did not clear one's own screen");
         helper.succeed();
     }
 }
