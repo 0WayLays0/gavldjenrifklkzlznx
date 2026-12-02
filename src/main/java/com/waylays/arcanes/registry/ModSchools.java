@@ -358,25 +358,6 @@ public final class ModSchools {
             WIND_MAGIC
     ));
 
-    /**
-     * Echo Magic: sound and the sculk of the deep dark. Its blows leave Resonance in their victims (see
-     * {@link com.waylays.arcanes.effect.ResonanceEffect}), which its other spells make burst.
-     */
-    public static final ResourceLocation ECHO_RESOURCE = ArcanesOublies.id("echo");
-    public static final TagKey<Item> ECHO_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("echo_focus"));
-    public static final ResourceKey<DamageType> ECHO_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("echo_magic"));
-    public static final int ECHO_COLOR = 0x2CE6F0;
-
-    public static final DeferredHolder<SchoolType, SchoolType> ECHO = SCHOOLS.register(ECHO_RESOURCE.getPath(), () -> new SchoolType(
-            ECHO_RESOURCE,
-            ECHO_FOCUS,
-            Component.translatable("school." + ArcanesOublies.MODID + ".echo").withStyle(Style.EMPTY.withColor(ECHO_COLOR)),
-            ModAttributes.ECHO_SPELL_POWER,
-            ModAttributes.ECHO_MAGIC_RESIST,
-            sound(SoundEvents.SCULK_SHRIEKER_SHRIEK),
-            ECHO_MAGIC
-    ));
-
     /** Sand Magic: the desert's sand, glass and sandstone; quicksand, sandstorms, the sandworm, the pyramid. */
     public static final ResourceLocation SAND_RESOURCE = ArcanesOublies.id("sand");
     public static final TagKey<Item> SAND_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("sand_focus"));
@@ -423,38 +404,6 @@ public final class ModSchools {
             ModAttributes.AURORA_MAGIC_RESIST,
             sound(SoundEvents.AMETHYST_BLOCK_RESONATE),
             AURORA_MAGIC
-    ));
-
-    /** Clockwork Magic: gears of brass, copper and steel, steam, and cores of blue energy; machines that fight for the caster. */
-    public static final ResourceLocation CLOCKWORK_RESOURCE = ArcanesOublies.id("clockwork");
-    public static final TagKey<Item> CLOCKWORK_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("clockwork_focus"));
-    public static final ResourceKey<DamageType> CLOCKWORK_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("clockwork_magic"));
-    public static final int CLOCKWORK_COLOR = 0xE6B04C;
-
-    public static final DeferredHolder<SchoolType, SchoolType> CLOCKWORK = SCHOOLS.register(CLOCKWORK_RESOURCE.getPath(), () -> new SchoolType(
-            CLOCKWORK_RESOURCE,
-            CLOCKWORK_FOCUS,
-            Component.translatable("school." + ArcanesOublies.MODID + ".clockwork").withStyle(Style.EMPTY.withColor(CLOCKWORK_COLOR)),
-            ModAttributes.CLOCKWORK_SPELL_POWER,
-            ModAttributes.CLOCKWORK_MAGIC_RESIST,
-            sound(SoundEvents.ANVIL_USE),
-            CLOCKWORK_MAGIC
-    ));
-
-    /** Music Magic: notes of gold, staves of light, and phantom instruments that play for the caster. */
-    public static final ResourceLocation MELODY_RESOURCE = ArcanesOublies.id("melody");
-    public static final TagKey<Item> MELODY_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("melody_focus"));
-    public static final ResourceKey<DamageType> MELODY_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("melody_magic"));
-    public static final int MELODY_COLOR = 0xFF8AD8;
-
-    public static final DeferredHolder<SchoolType, SchoolType> MELODY = SCHOOLS.register(MELODY_RESOURCE.getPath(), () -> new SchoolType(
-            MELODY_RESOURCE,
-            MELODY_FOCUS,
-            Component.translatable("school." + ArcanesOublies.MODID + ".melody").withStyle(Style.EMPTY.withColor(MELODY_COLOR)),
-            ModAttributes.MELODY_SPELL_POWER,
-            ModAttributes.MELODY_MAGIC_RESIST,
-            SoundEvents.NOTE_BLOCK_CHIME,
-            MELODY_MAGIC
     ));
 
     /** Mending Magic: healing laid on one ally at a time, each spell its own way of keeping them alive. */

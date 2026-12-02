@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.client.render.boss.BossMesh;
 import com.waylays.arcanes.client.render.clockwork.ClockMesh;
-import com.waylays.arcanes.client.render.melody.MelodyMesh;
 import com.waylays.arcanes.client.render.ritual.RitualMesh;
 import com.waylays.arcanes.client.render.water.WaterMesh;
 import com.waylays.arcanes.entity.mend.MendScene;
@@ -50,7 +49,7 @@ public class MendSceneRenderer extends EntityRenderer<MendScene> {
                 ClockMesh.ring(poseStack.last(), buffer, y, w * .9f, w * 1.1f, k == 1 ? GOLD : MINT, (1 - t) * .9f, light);
             }
             ClockMesh.glow(poseStack, buffer, view, new Vector3f(0, h * .55f, 0), 2.4f * (1 + t), MINT, (1 - t) * .7f, light);
-            MelodyMesh.glints(poseStack, buffer, view, new Vector3f(), w * 1.6f, h * 1.3f, 10, age * 2, 1 - t, seed, light);
+            glints(poseStack, buffer, view, new Vector3f(), w * 1.6f, h * 1.3f, 10, age * 2, 1 - t, seed, light);
         }
         switch (e.getKind()) {
             case PULSE -> {
@@ -62,7 +61,7 @@ public class MendSceneRenderer extends EntityRenderer<MendScene> {
                     }
                 }
                 ClockMesh.glow(poseStack, buffer, view, new Vector3f(0, h * .55f, 0), 3f, WHITE, (1 - t) * .6f, light);
-                MelodyMesh.glints(poseStack, buffer, view, new Vector3f(), w * 1.8f, h * 1.4f, 14, age * 2, 1 - t, seed, light);
+                glints(poseStack, buffer, view, new Vector3f(), w * 1.8f, h * 1.4f, 14, age * 2, 1 - t, seed, light);
             }
             case THREAD -> {
                 Entity from = e.source();
@@ -160,5 +159,37 @@ public class MendSceneRenderer extends EntityRenderer<MendScene> {
     @Override
     public ResourceLocation getTextureLocation(MendScene e) {
         return BossMesh.GLOW;
+    }
+
+    /** Glints of gold, rose and violet twinkling in a column round {@code at} ({@code r} wide, {@code h} high). */
+    private static void glints(PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, Vector3f at, float r, float h, int count, float time,
+                               float alpha, int seed, int light) {
+        if (alpha <= .01f) {
+            return;
+        }
+        VertexConsumer c = BossMesh.light(buffer, BossMesh.GLOW);
+        for (int k = 0; k < count; k++) {
+            float tw = Mth.sin(time * (.15f + .1f * BossMesh.hash(seed + k)) + k * 2.3f);
+            if (tw < 0) {
+                continue;
+            }
+            float a = BossMesh.hash(seed + k * 7) * Mth.TWO_PI, d = r * BossMesh.hash(seed + k * 3);
+            Vector3f s = new Vector3f(Mth.cos(a) * d, h * BossMesh.hash(seed + k * 5), Mth.sin(a) * d).add(at);
+            RitualMesh.billboard(c, poseStack, view, s, .25f + .3f * tw, 0, -1, BossMesh.glow(k % 3 == 0 ? GLINT_GOLD : glintHue(k * .13f), alpha * tw), light);
+        }
+    }
+
+    private static final int GLINT_GOLD = 0xFFD36A, GLINT_ROSE = 0xFF6FD8, GLINT_VIOLET = 0xA77BFF;
+
+    /** A colour along rose, violet, gold and rose again, {@code t} 0 to 1. */
+    private static int glintHue(float t) {
+        t = t - Mth.floor(t);
+        if (t < 1 / 3f) {
+            return BossMesh.mix(GLINT_ROSE, GLINT_VIOLET, t * 3);
+        }
+        if (t < 2 / 3f) {
+            return BossMesh.mix(GLINT_VIOLET, GLINT_GOLD, t * 3 - 1);
+        }
+        return BossMesh.mix(GLINT_GOLD, GLINT_ROSE, t * 3 - 2);
     }
 }

@@ -81,18 +81,12 @@ public final class ModItems {
             () -> spellbook(10, ModAttributes.STARFIRE_SPELL_POWER));
     public static final DeferredHolder<Item, Item> WINDS_CODEX = ITEMS.register("winds_codex",
             () -> spellbook(10, ModAttributes.WIND_SPELL_POWER));
-    public static final DeferredHolder<Item, Item> ECHOES_CODEX = ITEMS.register("echoes_codex",
-            () -> spellbook(10, ModAttributes.ECHO_SPELL_POWER));
     public static final DeferredHolder<Item, Item> DUNES_CODEX = ITEMS.register("dunes_codex",
             () -> spellbook(10, ModAttributes.SAND_SPELL_POWER));
     public static final DeferredHolder<Item, Item> LOTUS_CODEX = ITEMS.register("lotus_codex",
             () -> spellbook(10, ModAttributes.LOTUS_SPELL_POWER));
     public static final DeferredHolder<Item, Item> BOREAL_CODEX = ITEMS.register("boreal_codex",
             () -> spellbook(10, ModAttributes.AURORA_SPELL_POWER));
-    public static final DeferredHolder<Item, Item> CLOCKMAKERS_CODEX = ITEMS.register("clockmakers_codex",
-            () -> spellbook(10, ModAttributes.CLOCKWORK_SPELL_POWER));
-    public static final DeferredHolder<Item, Item> SYMPHONY_CODEX = ITEMS.register("symphony_codex",
-            () -> spellbook(10, ModAttributes.MELODY_SPELL_POWER));
     public static final DeferredHolder<Item, Item> CODEX_OF_MENDING = ITEMS.register("codex_of_mending",
             () -> spellbook(10, ModAttributes.MEND_SPELL_POWER));
     public static final DeferredHolder<Item, Item> TRAPPERS_CODEX = ITEMS.register("trappers_codex",

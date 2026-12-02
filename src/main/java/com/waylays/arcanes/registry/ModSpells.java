@@ -282,26 +282,6 @@ import com.waylays.arcanes.spells.aurora.CelestialSpiralSpell;
 import com.waylays.arcanes.spells.aurora.AuroraSerpentSpell;
 import com.waylays.arcanes.spells.aurora.PolarHaloSpell;
 import com.waylays.arcanes.spells.aurora.BorealNightSpell;
-import com.waylays.arcanes.spells.clockwork.ClockworkSawbladeSpell;
-import com.waylays.arcanes.spells.clockwork.RivetVolleySpell;
-import com.waylays.arcanes.spells.clockwork.MainspringLeapSpell;
-import com.waylays.arcanes.spells.clockwork.GearTrapSpell;
-import com.waylays.arcanes.spells.clockwork.ClockworkTurretSpell;
-import com.waylays.arcanes.spells.clockwork.GyroCageSpell;
-import com.waylays.arcanes.spells.clockwork.BrassAutomatonSpell;
-import com.waylays.arcanes.spells.clockwork.BrassLocomotiveSpell;
-import com.waylays.arcanes.spells.clockwork.AirshipBombardmentSpell;
-import com.waylays.arcanes.spells.clockwork.GreatMechanismSpell;
-import com.waylays.arcanes.spells.melody.NoteVolleySpell;
-import com.waylays.arcanes.spells.melody.StaffSlashSpell;
-import com.waylays.arcanes.spells.melody.SoothingMelodySpell;
-import com.waylays.arcanes.spells.melody.CrescendoSpell;
-import com.waylays.arcanes.spells.melody.LullabySpell;
-import com.waylays.arcanes.spells.melody.WarDrumSpell;
-import com.waylays.arcanes.spells.melody.HarpOfLightSpell;
-import com.waylays.arcanes.spells.melody.PhantomTrumpetsSpell;
-import com.waylays.arcanes.spells.melody.StormOrganSpell;
-import com.waylays.arcanes.spells.melody.PhantomOrchestraSpell;
 import com.waylays.arcanes.spells.mend.LifethreadSpell;
 import com.waylays.arcanes.spells.mend.SutureSpell;
 import com.waylays.arcanes.spells.mend.EchoHealSpell;
@@ -322,16 +302,6 @@ import com.waylays.arcanes.spells.trap.PlagueCarrierSpell;
 import com.waylays.arcanes.spells.trap.LeechTrapSpell;
 import com.waylays.arcanes.spells.trap.MinefieldSpell;
 import com.waylays.arcanes.spells.trap.CursedWebSpell;
-import com.waylays.arcanes.spells.echo.SoundWaveSpell;
-import com.waylays.arcanes.spells.echo.ShriekSpell;
-import com.waylays.arcanes.spells.echo.EchoStepSpell;
-import com.waylays.arcanes.spells.echo.SculkTendrilsSpell;
-import com.waylays.arcanes.spells.echo.SculkSensorSpell;
-import com.waylays.arcanes.spells.echo.ResonantBurstSpell;
-import com.waylays.arcanes.spells.echo.SonicBoomSpell;
-import com.waylays.arcanes.spells.echo.SilenceDomeSpell;
-import com.waylays.arcanes.spells.echo.DeepChoirSpell;
-import com.waylays.arcanes.spells.echo.RequiemSpell;
 import com.waylays.arcanes.spells.wind.SkyfallSpell;
 import com.waylays.arcanes.spells.wind.HurricaneSpell;
 import com.waylays.arcanes.spells.water.PressureJetSpell;
@@ -618,18 +588,6 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> SKYFALL = register(new SkyfallSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> HURRICANE = register(new HurricaneSpell());
 
-    // Echo Magic
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> SOUND_WAVE = register(new SoundWaveSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> SHRIEK = register(new ShriekSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> ECHO_STEP = register(new EchoStepSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> SCULK_TENDRILS = register(new SculkTendrilsSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> SCULK_SENSOR = register(new SculkSensorSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> RESONANT_BURST = register(new ResonantBurstSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> SONIC_BOOM = register(new SonicBoomSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> SILENCE_DOME = register(new SilenceDomeSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> DEEP_CHOIR = register(new DeepChoirSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> REQUIEM = register(new RequiemSpell());
-
     // Sand Magic
     public static final DeferredHolder<AbstractSpell, AbstractSpell> SAND_LANCE = register(new SandLanceSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> SCARAB_SWARM = register(new ScarabSwarmSpell());
@@ -665,30 +623,6 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> AURORA_SERPENT = register(new AuroraSerpentSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> POLAR_HALO = register(new PolarHaloSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> BOREAL_NIGHT = register(new BorealNightSpell());
-
-    // Clockwork Magic
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> CLOCKWORK_SAWBLADE = register(new ClockworkSawbladeSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> RIVET_VOLLEY = register(new RivetVolleySpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> MAINSPRING_LEAP = register(new MainspringLeapSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> GEAR_TRAP = register(new GearTrapSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> CLOCKWORK_TURRET = register(new ClockworkTurretSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> GYRO_CAGE = register(new GyroCageSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> BRASS_AUTOMATON = register(new BrassAutomatonSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> BRASS_LOCOMOTIVE = register(new BrassLocomotiveSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> AIRSHIP_BOMBARDMENT = register(new AirshipBombardmentSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> GREAT_MECHANISM = register(new GreatMechanismSpell());
-
-    // Music Magic
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> NOTE_VOLLEY = register(new NoteVolleySpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> STAFF_SLASH = register(new StaffSlashSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> SOOTHING_MELODY = register(new SoothingMelodySpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> CRESCENDO = register(new CrescendoSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> LULLABY = register(new LullabySpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> WAR_DRUM = register(new WarDrumSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> HARP_OF_LIGHT = register(new HarpOfLightSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> PHANTOM_TRUMPETS = register(new PhantomTrumpetsSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> STORM_ORGAN = register(new StormOrganSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> PHANTOM_ORCHESTRA = register(new PhantomOrchestraSpell());
 
     // Mending Magic
     public static final DeferredHolder<AbstractSpell, AbstractSpell> LIFETHREAD = register(new LifethreadSpell());

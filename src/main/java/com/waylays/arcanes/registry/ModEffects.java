@@ -1,6 +1,5 @@
 package com.waylays.arcanes.registry;
 
-import com.waylays.arcanes.effect.ResonanceEffect;
 
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.effect.BlastLeapEffect;
@@ -57,8 +56,6 @@ public final class ModEffects {
     public static final DeferredHolder<MobEffect, MobEffect> LOW_GRAVITY = EFFECTS.register("low_gravity", LowGravityEffect::new);
     // Stellar Fire: how hot its caster burns
 
-    // Echo Magic: the sound still ringing in a creature, waiting to burst
-    public static final DeferredHolder<MobEffect, MobEffect> RESONANCE = EFFECTS.register("resonance", ResonanceEffect::new);
     // The Gale: the air's weight bowing those under it
     public static final DeferredHolder<MobEffect, MobEffect> CRUSHING_GRAVITY = EFFECTS.register("crushing_gravity",
             com.waylays.arcanes.effect.CrushingGravityEffect::new);

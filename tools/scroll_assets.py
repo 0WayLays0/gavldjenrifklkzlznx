@@ -55,7 +55,6 @@ PALETTES = {
     "starfire": ["4a3a34", "5c4840", "76605a", "2e2420", "3c2e2a", "ff9a3a", "f0401c", "7e1206", "e6bc72", "c4964a", "7a5a26"],
     "wind": ["d6ece6", "e6f6f2", "f4fcfa", "a8cdc4", "bfdcd6", "9ee8cf", "46b09c", "1e5c58", "f4f1ea", "cfcac0", "8e887c"],
     # Sculk-dark paper, the writing in the deep dark's cyan, bone rod ends
-    "echo": ["16363c", "1e4850", "2a5e68", "0c2428", "123038", "8ff6ff", "2ce6f0", "0d6a78", "e8e2cf", "c4bea8", "7e7864"],
     # Papyrus, the writing in faience turquoise, gold rod ends
     "sand": ["e6d2a0", "f0e0b4", "faf0d0", "c4ac78", "d6c08c", "5ad6d0", "1e9a96", "0c5452", "ffd25a", "d6a030", "8a5a14"],
     # Blush paper, the writing in deep rose, jade rod ends
@@ -63,9 +62,7 @@ PALETTES = {
     # Night-blue paper, the writing in aurora green, silver rod ends
     "aurora": ["1c2a5a", "24346a", "2e4280", "141e44", "18244e", "6cf5c2", "3fc8a0", "1e6a5a", "e6eef8", "aab8cc", "6a7890"],
     # Brass-tinted parchment, the writing in the cores' blue, brass rod ends
-    "clockwork": ["e8d6a8", "f0e2bc", "f8eed2", "cbb27a", "dcc490", "5accff", "2a8ad0", "16407a", "ffe498", "dea050", "76491e"],
     # Rose-cream paper, the writing in plum and rose, gold rod ends
-    "melody": ["f4e2ea", "faeef4", "fff8fb", "d8bccb", "e8d0dc", "ff6fd8", "b43c9a", "5a1450", "ffe08a", "e0a840", "8a5a14"],
     # Ivory paper, the writing in emerald, gold rod ends
     "mend": ["f0ecdc", "f6f2e6", "fffcf2", "d6ceb2", "e6dfc8", "52d68e", "1f9a5a", "0c5030", "ffe8a0", "e0b050", "8a6018"],
     # Dark hide-brown paper, the writing in poison green, brass rod ends

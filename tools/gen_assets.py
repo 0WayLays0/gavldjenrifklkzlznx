@@ -6,7 +6,7 @@ All art is original (Iron's Spells' license forbids reusing its assets). Run fro
 Needs Pillow. Re-running overwrites the files it writes (see main() here and in explosion_assets.py, book_assets.py,
 errethys_assets.py, physical_assets.py, boss_assets.py, rune_assets.py, glyph_assets.py,
 token_assets.py, verdigris_assets.py, wall_assets.py, ritual_assets.py, gem_assets.py, gold_assets.py, cosmos_assets.py,
-bone_assets.py, wood_assets.py, water_assets.py, fire_assets.py, wind_assets.py, echo_assets.py, sand_assets.py, lotus_assets.py, aurora_assets.py, clockwork_assets.py, melody_assets.py, mend_assets.py, trap_assets.py, snow_assets.py, lava_assets.py, plant_assets.py, acid_assets.py, music_assets.py, creative_assets.py, scroll_assets.py, metier_assets.py, piege_assets.py, gale_assets.py, ring_assets.py, smoke_assets.py, aberration_assets.py, fist_assets.py, screen_assets.py and moveset_assets.py) and nothing else.
+bone_assets.py, wood_assets.py, water_assets.py, fire_assets.py, wind_assets.py, sand_assets.py, lotus_assets.py, aurora_assets.py, clockwork_assets.py, mend_assets.py, trap_assets.py, snow_assets.py, lava_assets.py, plant_assets.py, acid_assets.py, music_assets.py, creative_assets.py, scroll_assets.py, metier_assets.py, piege_assets.py, gale_assets.py, ring_assets.py, smoke_assets.py, aberration_assets.py, fist_assets.py, screen_assets.py and moveset_assets.py) and nothing else.
 """
 import json
 import math
@@ -701,8 +701,6 @@ def main():
     fire_assets.main()
     import wind_assets
     wind_assets.main()
-    import echo_assets
-    echo_assets.main()
     import sand_assets
     sand_assets.main()
     import lotus_assets
@@ -711,8 +709,6 @@ def main():
     aurora_assets.main()
     import clockwork_assets
     clockwork_assets.main()
-    import melody_assets
-    melody_assets.main()
     import mend_assets
     mend_assets.main()
     import trap_assets

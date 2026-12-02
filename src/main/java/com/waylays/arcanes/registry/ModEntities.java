@@ -84,8 +84,6 @@ import com.waylays.arcanes.entity.wind.WindWall;
 import com.waylays.arcanes.entity.wind.BladeStorm;
 import com.waylays.arcanes.entity.wind.Skyfall;
 import com.waylays.arcanes.entity.wind.Hurricane;
-import com.waylays.arcanes.entity.echo.EchoScene;
-import com.waylays.arcanes.entity.echo.SoundWave;
 import com.waylays.arcanes.entity.sand.SandLance;
 import com.waylays.arcanes.entity.sand.SandScene;
 import com.waylays.arcanes.entity.lotus.LotusScene;
@@ -676,12 +674,6 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Hurricane>> HURRICANE = register("hurricane",
             EntityType.Builder.<Hurricane>of(Hurricane::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(16).updateInterval(2).fireImmune());
 
-    // Echo Magic
-    public static final DeferredHolder<EntityType<?>, EntityType<SoundWave>> SOUND_WAVE = register("sound_wave",
-            EntityType.Builder.<SoundWave>of(SoundWave::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(8).updateInterval(1).fireImmune());
-    public static final DeferredHolder<EntityType<?>, EntityType<EchoScene>> ECHO_SCENE = register("echo_scene",
-            EntityType.Builder.<EchoScene>of(EchoScene::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(12).updateInterval(2).fireImmune());
-
     // Sand Magic
     public static final DeferredHolder<EntityType<?>, EntityType<SandLance>> SAND_LANCE = register("sand_lance",
             EntityType.Builder.<SandLance>of(SandLance::new, MobCategory.MISC).sized(.5f, .5f).clientTrackingRange(8).updateInterval(1).fireImmune());
@@ -697,16 +689,6 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.aurora.AuroraScene>> AURORA_SCENE = register("aurora_scene",
             EntityType.Builder.<com.waylays.arcanes.entity.aurora.AuroraScene>of(com.waylays.arcanes.entity.aurora.AuroraScene::new, MobCategory.MISC).sized(1f, 1f)
                     .clientTrackingRange(12).updateInterval(1).fireImmune());
-
-    // Clockwork Magic
-    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.clockwork.ClockworkScene>> CLOCKWORK_SCENE = register("clockwork_scene",
-            EntityType.Builder.<com.waylays.arcanes.entity.clockwork.ClockworkScene>of(com.waylays.arcanes.entity.clockwork.ClockworkScene::new, MobCategory.MISC)
-                    .sized(1f, 1f).clientTrackingRange(12).updateInterval(1).fireImmune());
-
-    // Music Magic
-    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.melody.MelodyScene>> MELODY_SCENE = register("melody_scene",
-            EntityType.Builder.<com.waylays.arcanes.entity.melody.MelodyScene>of(com.waylays.arcanes.entity.melody.MelodyScene::new, MobCategory.MISC)
-                    .sized(1f, 1f).clientTrackingRange(12).updateInterval(1).fireImmune());
 
     // Mending Magic, Trap Magic
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.mend.MendScene>> MEND_SCENE = register("mend_scene",

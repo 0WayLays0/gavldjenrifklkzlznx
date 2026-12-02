@@ -413,25 +413,6 @@ Le rubis et le diamant se combinent : un Rayon de Rubis visé à travers un Pris
 Livre : **Codex du Joaillier** (cuir violet, cinq gemmes serties). Focus : diamant, émeraude, éclat d'améthyste,
 lapis-lazuli.
 
-### Magie de l'Écho
-
-Le son et le sculk des Abysses. Les coups de l'école laissent de la **Résonance** dans leurs victimes (jusqu'à 5 niveaux,
-10 s) : chaque niveau rend les coups d'Écho 10 % plus forts, et certains sorts la font éclater. Livre : **Codex des
-Échos** ; focus : éclat d'écho et blocs de sculk.
-
-| Sort | Effet |
-|---|---|
-| **Onde Sonore** (Sound Wave, commun) | Un anneau de son traverse deux ennemis et laisse 1 Résonance dans chacun. |
-| **Hurlement** (Shriek, commun) | Un hurlement sur un cône de 7 blocs : dégâts, ténèbres 2 s, recul, 1 Résonance. |
-| **Pas d'Écho** (Echo Step, peu commun) | Un pas jusqu'à 10 blocs ; l'écho laissé derrière vibre puis éclate 1,5 s plus tard (dégâts sur 3 blocs). |
-| **Vrilles de Sculk** (Sculk Tendrils, peu commun) | Le sculk s'étend là où l'on vise et des vrilles fouettent ce qui s'y trouve toutes les demi-secondes : dégâts, immobilisation, Résonance. |
-| **Capteur de Sculk** (Sculk Sensor, rare) | Un capteur posé au sol 20 s : il frappe d'un trait de son tout ennemi qui bouge près de lui (7 blocs), toutes les 1,5 s. Deux au plus. |
-| **Choc Résonant** (Resonant Burst, rare) | Fait éclater la Résonance de tous les ennemis à 12 blocs : dégâts par niveau ; ceux qui n'en ont pas se mettent à résonner. |
-| **Rayon Sonique** (Sonic Boom, rare) | Une seconde de charge comme le Warden, puis un rayon de 24 blocs qui traverse tout, projette et laisse 2 Résonance. |
-| **Dôme du Silence** (Silence Dome, épique) | Un dôme de 6 blocs, 8 à 12 s : les ennemis dedans ne peuvent plus lancer de sorts, sont ralentis et résonnent, leurs tirs retombent ; le camp du lanceur est renforcé. |
-| **Chœur des Abysses** (Deep Choir, épique) | Trois hurleurs de sculk sortent du sol et hurlent à tour de rôle, chacun lançant un rayon sonique sur l'ennemi le plus proche (2 Résonance). |
-| **Requiem** (ultime) | Un cœur de sculk bat au-dessus du lanceur ; cinq murs de son balaient 14 blocs, puis au dernier battement toute la Résonance éclate et le terrain tombe dans le silence et le noir. |
-
 ### Magie du Sable
 
 Le désert : sable, verre et grès. Livre : **Codex des Dunes** ; focus : sable, sable rouge, grès et verre.
@@ -489,48 +470,6 @@ bleue, glace compactée, poche d'encre luisante, boule de neige.
 | **Serpent d'aurore** (Aurora Serpent, épique) | Un serpent tissé d'aurore, à tête et nageoires de glace, tourne dans le ciel 10 s et plonge toutes les 2 s sur l'ennemi le plus proche. |
 | **Halo polaire** (Polar Halo, épique) | Un grand halo d'aurore cerclé de glace s'ouvre au-dessus de la zone visée, des rideaux en pendant : des rayons de toutes les couleurs tombent sur les ennemis 6 s. |
 | **Nuit boréale** (Boreal Night, ultime) | La nuit tombe sous un dôme d'étoiles (16 blocs) où ondule l'aurore ; quatre immenses rideaux balaient le terrain, puis toutes les lumières se rassemblent en un pilier qui frappe chaque ennemi et soigne le camp du lanceur. |
-
-### Magie Horlogère
-
-Des machines de laiton brossé, de cuivre poli et d'acier bleui : engrenages qui s'engrènent, ressorts, pistons qui
-crachent de la vapeur, rivets chauffés au rouge, et des cœurs d'énergie bleue derrière des hublots, d'où jaillissent des
-arcs électriques. Livre : **Codex de l'Horloger** (cuir sang-de-bœuf repoussé d'un cadran d'horloge et d'engrenages de
-laiton, cadre de laiton riveté, un grand engrenage en relief s'engrenant avec deux petits sur chaque plat, un cœur
-bleu à leur centre, une clé de remontage sur le dos) ; focus : horloge, lingot de cuivre, piston, poudre de redstone.
-
-| Sort | Effet |
-|---|---|
-| **Engrenage-scie** (Saw-Gear, commun) | Un anneau de dents d'acier tournant autour d'engrenages de laiton : il tranche 4 ennemis puis éclate en rouages. |
-| **Salve de rivets** (Rivet Volley, commun) | Un éventail de 3 à 6 rivets chauffés au rouge, chacun frappant le premier ennemi sur son chemin. |
-| **Bond du ressort** (Mainspring Leap, peu commun) | Un grand ressort s'écrase puis projette le lanceur haut et loin en repoussant les ennemis proches ; à l'atterrissage, un choc d'engrenages frappe autour (3 blocs). Pas de dégâts de chute. |
-| **Piège à engrenages** (Gear Trap, peu commun) | Un piège posé au sol (30 s) dont les mâchoires d'acier se referment sur les premiers ennemis, les mordent et les retiennent 3 s. |
-| **Tourelle mécanique** (Clockwork Turret, rare) | Une tourelle de laiton sur trépied, aux canons tournants, tire 10 s sur l'ennemi visible le plus proche (14 blocs). |
-| **Cage gyroscopique** (Gyroscopic Cage, rare) | Trois anneaux dentés tournoient autour de l'ennemi visé : retenu au centre, frappé par des arcs, puis un dernier coup quand ils éclatent. |
-| **Automate de laiton** (Brass Automaton, épique) | Une machine de près de 3 blocs combat 20 s : elle marche vers l'ennemi le plus proche, arme son bras à piston et frappe ; elle a une clé de remontage qui tourne dans le dos. |
-| **Locomotive de laiton** (Brass Locomotive, épique) | Des rails se posent sur 24 blocs à côté du lanceur, puis une locomotive à vapeur rouge et laiton fonce dessus et écarte chaque ennemi sur la voie. |
-| **Bombardement en dirigeable** (Airship Bombardment, épique) | Un dirigeable de toile et de laiton survole la zone visée en larguant 10 bombes qui éclatent dans le feu et la fumée. |
-| **Grand Mécanisme** (Great Mechanism, ultime) | Un grand engrenage sous le lanceur, un anneau denté autour du terrain (12 blocs), huit grands engrenages et des pistons à vapeur, un astrolabe au cœur d'énergie bleue qui lance des arcs ; puis la surcharge : une vague de lumière bleue frappe et projette tous les ennemis et protège le camp du lanceur. |
-
-### Magie de la Musique
-
-Des notes d'or qui brillent, des portées de lumière aux cinq lignes qui changent de couleur (rose, violet, or), une clé
-de sol d'or et des instruments fantômes : tambour de guerre, harpe, trompettes, orgue et violons. Livre : **Codex de la
-Symphonie** (velours prune parcouru de portées d'or chargées de notes, cadre d'or à petites lyres, une lyre d'or en relief
-sur chaque plat sur une lueur rose, des chevilles et des cordes d'or sur le dos, une volute de violon à chaque bout) ;
-focus : bloc musical, juke-box, corne de chèvre, éclat d'améthyste.
-
-| Sort | Effet |
-|---|---|
-| **Volée de notes** (Note Volley, commun) | 3 notes d'or (jusqu'à 5), chacune s'incurvant vers l'ennemi le plus devant elle, une petite portée de lumière derrière elle. |
-| **Tranche de portée** (Staff Slash, commun) | Une portée de cinq lignes de lumière balayée devant le lanceur comme une lame (4,5 blocs, en arc) : frappe et repousse. |
-| **Mélodie apaisante** (Soothing Melody, peu commun) | Un air doux pendant 5 s : chaque seconde, soigne le lanceur et ses alliés proches (6 blocs) et chasse poison et flétrissement. |
-| **Crescendo** (peu commun) | Des anneaux de son qui roulent en grandissant : plus ils ont voyagé, plus ils frappent fort et repoussent loin. |
-| **Berceuse** (Lullaby, rare) | Une clé de sol d'or au-dessus de la zone visée (5 blocs) : les ennemis s'endorment, immobiles, jusqu'à ce qu'un coup les réveille ou qu'ils sortent de la zone. |
-| **Tambour de guerre** (War Drum, rare) | Un grand tambour rouge cerclé d'or frappé par deux mailloches : chaque coup frappe les ennemis autour (6 blocs) et donne force et vitesse au camp du lanceur. |
-| **Harpe de lumière** (Harp of Light, rare) | Une harpe d'or flotte au-dessus de l'épaule du lanceur 8 s ; chaque corde pincée lance un rayon sur l'ennemi visible le plus proche (18 blocs). |
-| **Trompettes fantômes** (Phantom Trumpets, épique) | Cinq trompettes d'or en arc derrière le lanceur sonnent trois fanfares : chaque sonnerie frappe et projette les ennemis devant lui (14 blocs). |
-| **Orgue de la tempête** (Storm Organ, épique) | Un grand orgue aux tuyaux d'or s'élève là où l'on vise : chaque accord fait tomber une colonne de lumière sur un ennemi (12 blocs), puis un dernier grand accord frappe et projette tous les ennemis. |
-| **Orchestre fantôme** (Phantom Orchestra, ultime) | Huit violons en cercle, des portées de lumière qui tournent, une grande clé d'or : des notes tombent sur les ennemis, le camp du lanceur est soigné, accéléré et renforcé, les ennemis ralentis ; puis le final frappe tout le terrain (14 blocs) et protège le camp du lanceur. |
 
 ### Magie des Soins
 
@@ -673,6 +612,11 @@ la poussière et la brume de distorsion restent retirées.
   qu'on l'enlève (gardé à la reconnexion), en fondu (voir « `/ecran` : la couleur de l'écran »).
 - **PNJ de Custom NPCs avec Epic Fight** : la seconde couche de leur skin (chapeau, veste, manches, jambes du pantalon)
   s'affiche de nouveau (voir « Custom NPCs avec Epic Fight »).
+- **Magies retirées** : la Magie Horlogère (Clockwork), la Magie de la Musique (Melody) et la Magie de l'Écho (Echo),
+  avec leurs sorts, leurs codex (Clockmaker's Codex, Symphony Codex, Codex des Échos), leurs anneaux d'affinité, leurs
+  parchemins et l'effet Résonance. Dans un monde déjà joué, ces objets disparaissent des inventaires et ces sorts des
+  grimoires au chargement (Minecraft enlève ce qui n'existe plus). Les sorts d'autres écoles au nom proche (Soin en écho,
+  Piège à écho) restent.
 
 **Nouveautés (1.16.4)** :
 - **Mini-jeux des métiers refaits, simples et sans dessin** : plus de scènes peintes, seulement du texte et des barres.

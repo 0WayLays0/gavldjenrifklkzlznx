@@ -323,15 +323,11 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.BLADE_STORM.get(), com.waylays.arcanes.client.render.BladeStormRenderer::new);
         event.registerEntityRenderer(ModEntities.SKYFALL.get(), com.waylays.arcanes.client.render.SkyfallRenderer::new);
         event.registerEntityRenderer(ModEntities.HURRICANE.get(), com.waylays.arcanes.client.render.HurricaneRenderer::new);
-        event.registerEntityRenderer(ModEntities.SOUND_WAVE.get(), com.waylays.arcanes.client.render.SoundWaveRenderer::new);
-        event.registerEntityRenderer(ModEntities.ECHO_SCENE.get(), com.waylays.arcanes.client.render.EchoSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.SAND_LANCE.get(), com.waylays.arcanes.client.render.SandLanceRenderer::new);
         event.registerEntityRenderer(ModEntities.SAND_SCENE.get(), com.waylays.arcanes.client.render.SandSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.LOTUS_SCENE.get(), com.waylays.arcanes.client.render.LotusSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.GEM_SCENE.get(), com.waylays.arcanes.client.render.GemSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.AURORA_SCENE.get(), com.waylays.arcanes.client.render.AuroraSceneRenderer::new);
-        event.registerEntityRenderer(ModEntities.CLOCKWORK_SCENE.get(), com.waylays.arcanes.client.render.ClockworkSceneRenderer::new);
-        event.registerEntityRenderer(ModEntities.MELODY_SCENE.get(), com.waylays.arcanes.client.render.MelodySceneRenderer::new);
         event.registerEntityRenderer(ModEntities.MEND_SCENE.get(), com.waylays.arcanes.client.render.MendSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.TRAP_SCENE.get(), com.waylays.arcanes.client.render.TrapSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.SNOW_SCENE.get(), com.waylays.arcanes.client.render.SnowSceneRenderer::new);
@@ -446,12 +442,9 @@ public final class ClientSetup {
             CuriosRendererRegistry.register(ModItems.TIDE_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.STARFIRE_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.WINDS_CODEX.get(), SpellBookCurioRenderer::new);
-            CuriosRendererRegistry.register(ModItems.ECHOES_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.DUNES_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.LOTUS_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.BOREAL_CODEX.get(), SpellBookCurioRenderer::new);
-            CuriosRendererRegistry.register(ModItems.CLOCKMAKERS_CODEX.get(), SpellBookCurioRenderer::new);
-            CuriosRendererRegistry.register(ModItems.SYMPHONY_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.CODEX_OF_MENDING.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.TRAPPERS_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.FIRST_FROST_CODEX.get(), SpellBookCurioRenderer::new);
