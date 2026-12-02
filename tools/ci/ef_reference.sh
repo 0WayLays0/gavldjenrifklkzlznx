@@ -204,5 +204,18 @@ if [ -s cnpc.jar ]; then
   for f in $(cd cnpc && find . -name "*.class" | grep -iE "client" | grep -E "/(RenderNPCInterface|RenderCustomNpc|RenderNPCHumanMale|ModelPlayerAlt|ModelBipedAlt|ModelNpcAlt|ModelNPCAlt|ModelPlayer)[^/]*\.class$" | grep -v '\$[0-9]' | sed 's|^\./||' | head -10); do
     c=$(echo "$f" | sed 's/\.class$//; s|/|.|g'); echo "## $c"; javap -p -classpath cnpc.jar "$c" 2>/dev/null | grep -v "^Compiled" | head -70
   done
+  echo "--- ROUND 5b: RenderCustomNpc.hideParts and render (full code)"
+  javap -c -p -classpath cnpc.jar noppes.npcs.client.renderer.RenderCustomNpc 2>/dev/null \
+    | awk '/^  (void hideParts|public void render\(T, float)/{on=1} on{print} /^$/{on=0}' \
+    | grep -vE "^ +[0-9]+: (aload|astore|iload|istore|fload|fstore|dup|pop)( |$)" | head -260
+  echo "--- the body parts one can hide"
+  for f in $(cd cnpc && find . -name "BodyPart*.class" -o -name "EnumParts*.class" | sed 's|^\./||' | head -4); do
+    c=$(echo "$f" | sed 's/\.class$//; s|/|.|g'); echo "## $c"; javap -p -classpath cnpc.jar "$c" 2>/dev/null | grep -v "^Compiled" | head -40
+  done
+  echo "--- the client layers, and the headwear layer's code"
+  (cd cnpc && find . -path "*client/layer*" -name "*.class" | sed 's|^\./||' | sort | head -40)
+  for c in noppes.npcs.client.layer.LayerHeadwear noppes.npcs.client.layer.LayerPreRender; do
+    echo "## $c"; javap -c -p -classpath cnpc.jar "$c" 2>/dev/null | grep -E "^  [a-zA-Z]|invoke|getfield|putfield|getstatic|instanceof" | head -70
+  done
 fi
 echo "=== DONE"
