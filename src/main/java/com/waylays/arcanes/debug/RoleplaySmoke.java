@@ -158,8 +158,9 @@ final class RoleplaySmoke {
             if (BlindScreen.shown() < .5f) {
                 fail.accept("/ecran aveugle does not darken the screen (" + BlindScreen.shown() + ")");
             }
-            mc.level.playLocalSound(mc.player.getX() + 3, mc.player.getY(), mc.player.getZ() + 1, net.minecraft.sounds.SoundEvents.ANVIL_LAND,
-                    net.minecraft.sounds.SoundSource.BLOCKS, 1, 1, false);
+            // Played by the world (as the player's own sounds are), so taken even where there is no sound device (CI)
+            mc.level.playSound(mc.player, mc.player.getX() + 3, mc.player.getY(), mc.player.getZ() + 1, net.minecraft.sounds.SoundEvents.ANVIL_LAND,
+                    net.minecraft.sounds.SoundSource.BLOCKS, 1, 1);
             net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.waylays.arcanes.rp.screen.ScreenFilter.Tap());
         });
         STEPS.add(mc -> {

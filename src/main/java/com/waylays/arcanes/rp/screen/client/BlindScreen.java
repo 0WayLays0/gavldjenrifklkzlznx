@@ -10,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.PostChain;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
@@ -22,6 +23,7 @@ import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
+import net.neoforged.neoforge.event.PlayLevelSoundEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -38,8 +40,9 @@ import java.util.List;
  * round one's feet; the cane (the key B by default) taps the ground for a wave that goes far; a creature that makes no
  * sound stays unseen. Drawn through the screen's own shader ({@code shaders/post/screen_blind.json}) at the end of the
  * world's drawing, from the picture's depth (F1 does not take it away), the hand hidden; the hotbar and the chat stay
- * as they are. Music, the weather, the ambience and the menus' sounds send no wave. If the shader cannot be loaded,
- * the game goes on without it.
+ * as they are. Music, the weather, the ambience and the menus' sounds send no wave. Sounds are taken as the world plays
+ * them, heard or not (no sound device, the volume down), and as the sound engine plays them. If the shader cannot be
+ * loaded, the game goes on without it.
  */
 @EventBusSubscriber(modid = ArcanesOublies.MODID, value = Dist.CLIENT)
 public final class BlindScreen {
@@ -120,27 +123,53 @@ public final class BlindScreen {
         waves.removeIf(w -> t < w.born || t - w.born > w.reach / SPEED + FADE);
     }
 
-    /** A sound heard: a wave from where it rang, as far as such a sound carries. */
+    /**
+     * A sound the world plays here, at a place: from the server (creatures, other players, the cane) or one's own (one's
+     * steps). Taken whether it is heard or not (no sound device, the volume down): blindness should not hang on it.
+     */
+    @SubscribeEvent
+    public static void onLevelSound(PlayLevelSoundEvent.AtPosition event) {
+        if (event.getLevel().isClientSide() && event.getSound() != null) {
+            Vec3 at = event.getPosition();
+            heardAt(at.x, at.y, at.z, event.getSource(), event.getSound().value().getLocation().getPath(), event.getNewVolume());
+        }
+    }
+
+    /** A sound the world plays here, from a creature. */
+    @SubscribeEvent
+    public static void onEntitySound(PlayLevelSoundEvent.AtEntity event) {
+        Entity e = event.getEntity();
+        if (e != null && event.getLevel().isClientSide() && event.getSound() != null) {
+            heardAt(e.getX(), e.getY(), e.getZ(), event.getSource(), event.getSound().value().getLocation().getPath(), event.getNewVolume());
+        }
+    }
+
+    /** A sound the sound engine plays (with the sounds the game plays only here, its doors, its blocks breaking). */
     @SubscribeEvent
     public static void onSound(PlaySoundEvent event) {
+        SoundInstance s = event.getSound();
+        if (s != null && !s.isRelative() && s.getAttenuation() != SoundInstance.Attenuation.NONE) {
+            heardAt(s.getX(), s.getY(), s.getZ(), s.getSource(), s.getLocation().getPath(), 1);
+        }
+    }
+
+    /** A sound heard: a wave from where it rang, as far as such a sound carries. */
+    private static void heardAt(double x, double y, double z, SoundSource source, String path, float volume) {
         if (want <= 0 && amount <= 0) {
             return;
         }
-        SoundInstance s = event.getSound();
         Minecraft mc = Minecraft.getInstance();
-        if (s == null || s.isRelative() || s.getAttenuation() == SoundInstance.Attenuation.NONE || mc.level == null || mc.player == null) {
+        if (mc.level == null || mc.player == null) {
             return;
         }
-        SoundSource source = s.getSource();
         if (source == SoundSource.MUSIC || source == SoundSource.RECORDS || source == SoundSource.WEATHER || source == SoundSource.AMBIENT
                 || source == SoundSource.MASTER) {
             return;
         }
-        double dx = s.getX() - mc.player.getX(), dy = s.getY() - mc.player.getY(), dz = s.getZ() - mc.player.getZ();
+        double dx = x - mc.player.getX(), dy = y - mc.player.getY(), dz = z - mc.player.getZ();
         if (dx * dx + dy * dy + dz * dz > HEARD * HEARD) {
             return;
         }
-        String path = s.getLocation().getPath();
         float reach = 10, strength = 1;
         if (source == SoundSource.PLAYERS && path.equals("block.bamboo_wood.hit")) {
             // The cane
@@ -155,7 +184,9 @@ public final class BlindScreen {
         } else if (source == SoundSource.BLOCKS) {
             reach = 9;
         }
-        add(s.getX(), s.getY(), s.getZ(), reach, strength, now(mc));
+        // Louder carries further
+        reach *= Math.max(.7f, Math.min(1.5f, volume));
+        add(x, y, z, reach, strength, now(mc));
     }
 
     private static void add(double x, double y, double z, float reach, float strength, float born) {
