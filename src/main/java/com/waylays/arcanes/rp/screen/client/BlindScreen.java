@@ -106,7 +106,8 @@ public final class BlindScreen {
     @SubscribeEvent
     public static void onTick(ClientTickEvent.Post event) {
         amount += (want - amount) * EASE;
-        if (Math.abs(want - amount) < .002f) {
+        // The last bit at once: nothing of the world left showing through the dark
+        if (Math.abs(want - amount) < .02f) {
             amount = want;
         }
         Minecraft mc = Minecraft.getInstance();
