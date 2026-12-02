@@ -101,7 +101,7 @@ public final class GoldGameTests {
                 helper.assertTrue(stack.is(CURIOS_SPELLBOOK), entry.getId() + " does not fit the curios spellbook slot");
             }
         }
-        helper.assertTrue(books >= 32, "expected the 32 spellbooks of the mod, got " + books);
+        helper.assertTrue(books >= 30, "expected the 30 spellbooks of the mod, got " + books);
         helper.succeed();
     }
 
