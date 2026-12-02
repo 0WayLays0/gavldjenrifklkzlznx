@@ -10,6 +10,7 @@ import com.waylays.arcanes.rp.horror.Fear;
 import com.waylays.arcanes.rp.horror.HorrorNet;
 import com.waylays.arcanes.rp.horror.WallWriting;
 import com.waylays.arcanes.rp.horror.client.HorrorClient;
+import com.waylays.arcanes.rp.screen.client.ScreenFilterClient;
 import com.waylays.arcanes.rp.size.Body;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
@@ -28,7 +29,8 @@ import java.util.function.Consumer;
 /**
  * The client test's part for the role play and the game masters' tools (once part of Époque RP): a character's name,
  * an action and a roll in the chat; the tools of fear on oneself (a whisper, blood, fog, the red balloon, a narration);
- * words written on a wall; the fear gauge (the staff feel nothing, the gauge shows); a size of 100 cm (the hitbox with
+ * words written on a wall; a colour filter on the screen (/ecran: black and white, sepia, then off); the fear gauge
+ * (the staff feel nothing, the gauge shows); a size of 100 cm (the hitbox with
  * it); the weapons' workshop on a sword with chance effects; health set by /hp. One step every few ticks.
  */
 final class RoleplaySmoke {
@@ -129,6 +131,24 @@ final class RoleplaySmoke {
                 }
                 Fear.scare(p, 50);
             });
+        });
+        // The game masters' colour filter on one's own screen (/ecran): it shows through the screen's shader, then goes
+        STEPS.add(mc -> command(mc, "ecran @s noir_et_blanc"));
+        STEPS.add(mc -> {
+            if (ScreenFilterClient.shown() < .5f || !ScreenFilterClient.working()) {
+                fail.accept("/ecran noir_et_blanc does not show (" + ScreenFilterClient.shown() + ", shader working: " + ScreenFilterClient.working() + ")");
+            }
+            ClientSmokeTest.shot(mc, "ecran", "ecran_noir_et_blanc");
+            command(mc, "ecran @s sepia 80 30");
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "ecran", "ecran_sepia");
+            command(mc, "ecran @s aucun");
+        });
+        STEPS.add(mc -> {
+            if (ScreenFilterClient.shown() > .4f) {
+                fail.accept("/ecran aucun did not take the filter off (" + ScreenFilterClient.shown() + ")");
+            }
         });
         STEPS.add(mc -> HorrorClient.gauge(85));
         STEPS.add(mc -> {

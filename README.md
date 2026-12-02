@@ -667,6 +667,13 @@ qu'elle soulève en nuages en roulant, le mur de nuages tourbillonnants et le pl
 (avec la neige poussée en traînées et les paquets de neige), le nuage verdâtre de la Pluie acide. La fumée, la brume,
 la poussière et la brume de distorsion restent retirées.
 
+**Nouveautés (1.16.5)** :
+- **`/ecran`** (maîtres du jeu) : un filtre de couleur sur l'écran des joueurs choisis : noir et blanc, sépia, rouge,
+  bleu, vert, violet, or, nuit, négatif, sombre, délavé, saturé, ou une couleur au choix ; force, durée ou jusqu'à ce
+  qu'on l'enlève (gardé à la reconnexion), en fondu (voir « `/ecran` : la couleur de l'écran »).
+- **PNJ de Custom NPCs avec Epic Fight** : la seconde couche de leur skin (chapeau, veste, manches, jambes du pantalon)
+  s'affiche de nouveau (voir « Custom NPCs avec Epic Fight »).
+
 **Nouveautés (1.16.4)** :
 - **Mini-jeux des métiers refaits, simples et sans dessin** : plus de scènes peintes, seulement du texte et des barres.
   Minage : frapper quand le trait est dans la zone verte. Cueillette : cueillir chaque plante quand sa barre est dans le
@@ -1147,6 +1154,22 @@ chuchotement, cri, portée maximale choisie par un joueur), permissions de `/voi
 | `/horreur tremblement <joueurs> [secondes]` | Le sol tremble et gronde. |
 | `/horreur stop <joueurs>` | Arrête tout pour eux (sons à venir, visions, vertige ; ceux qui flottent redescendent doucement). |
 
+### `/ecran` : la couleur de l'écran
+
+Un filtre de couleur sur l'écran des joueurs choisis : eux seuls le voient, et la barre d'action, le chat et les menus
+restent normaux. Il apparaît et disparaît en fondu (environ une seconde), et passe en fondu d'un filtre à l'autre.
+
+| Commande | Effet |
+| --- | --- |
+| `/ecran <joueurs> <filtre> [force] [secondes]` | Filtres : `noir_et_blanc`, `sepia` (vieux souvenir), `rouge` (rage, sang), `bleu`, `vert`, `violet`, `or` (lumière dorée), `nuit` (sombre et bleuté, bords assombris), `negatif`, `sombre`, `delave` (couleurs fanées), `sature` (couleurs vives). Force de 1 à 100 (100 par défaut). Sans durée, le filtre reste jusqu'à `/ecran <joueurs> aucun`, même après une reconnexion ou une mort ; avec une durée en secondes, il s'en va tout seul. |
+| `/ecran <joueurs> couleur <RRGGBB> [force] [secondes]` | Une teinte au choix, en hexadécimal : `FF8800` (orange), `3366FF` (bleu), `00FFAA` (vert d'eau)… |
+| `/ecran <joueurs> aucun` | Rend l'écran normal. |
+| `/ecran` | Rappel de la commande et la liste des filtres. |
+
+Exemples : `/ecran @a noir_et_blanc` (un souvenir en noir et blanc pour tout le monde), `/ecran Thomas rouge 60 10`
+(un voile rouge à 60 % pendant 10 s). Permission : `ecranPermission` dans la config du serveur (2, les maîtres du jeu, par
+défaut).
+
 ### `/voix` : changer de voix (Simple Voice Chat)
 
 Avec Simple Voice Chat sur le serveur (version 2.5.27 ou plus récente, de décembre 2024), la voix du micro est
@@ -1214,9 +1237,11 @@ Custom NPCs (types `customnpc`, `customnpc64x32`, `customnpcalex`, `customnpccla
   de l'animation : c'est un coup Epic Fight, avec la force de mêlée et les effets réglés dans Custom NPCs, et il ne
   touche que l'ennemi du PNJ. Si la lame passe à côté, le coup est quand même donné, une seule fois, à la fin de
   l'animation (jamais en plus du coup de l'animation) ;
-- **apparence** : le corps suit la skin (bras normaux, bras fins « Alex », anciennes skins 64×32 et « classic »), les
-  calques cachés dans le menu du modèle restent cachés, la taille réglée dans Custom NPCs est gardée, et l'arme et
-  l'armure s'affichent ;
+- **apparence** : le corps suit la skin (bras normaux, bras fins « Alex », anciennes skins 64×32 et « classic ») avec sa
+  seconde couche (chapeau, veste, manches, jambes du pantalon) ; une partie cachée dans le menu du modèle reste cachée,
+  avec la couche qui la recouvre, comme dans Custom NPCs ; le chapeau en 3D de Custom NPCs devient la couche de chapeau
+  plate, qui suit les mouvements de la tête ; la taille réglée dans Custom NPCs est gardée, et l'arme et l'armure
+  s'affichent ;
 - **PNJ déguisés en mob** (menu du modèle de Custom NPCs) : en zombie, husk, noyé, zombie-villageois, illageois
   (vindicateur, pillard, évocateur, illusionniste) ou sorcière, le PNJ est dessiné avec le corps Epic Fight de ce mob,
   donc avec sa vraie texture, ses animations et son arme. Déguisé en un autre mob (animal, araignée, squelette,

@@ -19,6 +19,7 @@ public final class RpNet {
         r.playToClient(Bubble.TYPE, Bubble.CODEC, (p, c) -> com.waylays.arcanes.rp.client.RpClient.bubble(p));
         r.playToClient(Nameplates.TYPE, Nameplates.CODEC, (p, c) -> com.waylays.arcanes.rp.client.RpClient.nameplates(p));
         com.waylays.arcanes.rp.horror.HorrorNet.register(r);
+        com.waylays.arcanes.rp.screen.ScreenFilter.payloads(r);
         com.waylays.arcanes.rp.arms.Arms.register(r);
     }
 

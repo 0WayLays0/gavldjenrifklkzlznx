@@ -140,6 +140,13 @@ public final class ClientSmokeTest {
     private static final int SIZE_CM = 360;
     /** The turn after them: the player made {@link #SMALL_CM} cm tall, seen in the first person (Epic Fight's body round the camera). */
     private static final String SMALL_TURN = "small";
+    /**
+     * With Custom NPCs: a turn with an NPC beside the player, drawn by Epic Fight in one of Minecraft's own skins that
+     * has a second layer drawn on it (the first of {@link #LAYERED_SKINS}): the layers of its skin must show.
+     */
+    private static final String NPC_TURN = "npc";
+    private static final String[] LAYERED_SKINS = {"kai", "zuri", "noor", "sunny", "makena", "efe", "ari", "steve", "alex"};
+    private static volatile java.util.UUID npcId;
     private static final int SMALL_CM = 90;
     /** {name, "front" or "back"} for each turn. */
     private static List<String[]> movePlan;
@@ -395,6 +402,10 @@ public final class ClientSmokeTest {
                 movePlan.add(new String[] {name, "front"});
                 movePlan.add(new String[] {name, "back"});
             }
+            // A Custom NPCs NPC drawn by Epic Fight beside the player, in a skin with a second layer: its layers must show
+            if (com.waylays.arcanes.compat.epicnpc.EpicNpc.active()) {
+                movePlan.add(new String[] {NPC_TURN, "front"});
+            }
             // The Rings' rings worn while the arms strike: on Epic Fight's forearms, they must go with them
             movePlan.add(new String[] {RINGS_TURN, "front"});
             movePlan.add(new String[] {RINGS_TURN, "back"});
@@ -419,14 +430,28 @@ public final class ClientSmokeTest {
             moveTurn = movePlan.get(moveIndex++);
             moveTick = ticks;
             boolean sizing = SIZE_TURN.equals(moveTurn[0]) || SMALL_TURN.equals(moveTurn[0]);
+            boolean npcTurn = NPC_TURN.equals(moveTurn[0]);
             int cm = SMALL_TURN.equals(moveTurn[0]) ? SMALL_CM : SIZE_CM;
-            boolean living = sizing || com.waylays.arcanes.compat.epicfight.EfShowcase.living(moveTurn[0]);
+            boolean living = sizing || npcTurn || com.waylays.arcanes.compat.epicfight.EfShowcase.living(moveTurn[0]);
             moveEnd = ticks + (living ? LIVING_TICKS : MOVE_TICKS);
             // The camera is moved at once: frames are few under the CI's software drawing, the first picture is ticks off
             mc.options.setCameraType("first".equals(moveTurn[1]) ? CameraType.FIRST_PERSON
                     : "back".equals(moveTurn[1]) ? CameraType.THIRD_PERSON_BACK : CameraType.THIRD_PERSON_FRONT);
             aim(mc, 180, "first".equals(moveTurn[1]) ? 55 : 8);
-            showOnServer(mc, server, sizing ? "longsword_hold" : RINGS_TURN.equals(moveTurn[0]) ? RINGS_MOVE : moveTurn[0]);
+            showOnServer(mc, server, sizing || npcTurn ? "longsword_hold" : RINGS_TURN.equals(moveTurn[0]) ? RINGS_MOVE : moveTurn[0]);
+            if (npcTurn) {
+                npcBeside(mc, server);
+            } else if (npcId != null) {
+                java.util.UUID gone = npcId, me = mc.player.getUUID();
+                npcId = null;
+                server.execute(() -> {
+                    ServerPlayer player = server.getPlayerList().getPlayer(me);
+                    net.minecraft.world.entity.Entity npc = player == null ? null : player.serverLevel().getEntity(gone);
+                    if (npc != null) {
+                        npc.discard();
+                    }
+                });
+            }
             if (sizing) {
                 java.util.UUID id = mc.player.getUUID();
                 server.execute(() -> {
@@ -506,13 +531,82 @@ public final class ClientSmokeTest {
                 }
             }
         }
-        boolean livingShots = SIZE_TURN.equals(moveTurn[0]) || small || com.waylays.arcanes.compat.epicfight.EfShowcase.living(moveTurn[0]);
+        boolean npcTurn = NPC_TURN.equals(moveTurn[0]);
+        if (npcTurn && since == 20) {
+            int layers = com.waylays.arcanes.compat.epicnpc.client.NpcRenderer.lastLayers();
+            int drawn = com.waylays.arcanes.compat.epicnpc.client.NpcRenderer.drawn();
+            log("npc: Epic Fight drew a Custom NPCs NPC {} time(s); the layers of its skin shown: {} (63: hat, jacket, sleeves, trouser legs)",
+                    drawn, layers);
+            if (drawn <= 0 || layers != 63) {
+                failures.incrementAndGet();
+                ArcanesOublies.LOGGER.error("[SmokeTest] FAIL an NPC drawn by Epic Fight does not show all the layers of its skin ({} drawn, layers {})",
+                        drawn, layers);
+            }
+        }
+        boolean livingShots = SIZE_TURN.equals(moveTurn[0]) || small || npcTurn || com.waylays.arcanes.compat.epicfight.EfShowcase.living(moveTurn[0]);
         int[] shots = livingShots ? LIVING_SHOTS : MOVE_SHOTS;
         for (int k = 0; k < shots.length; k++) {
             if (since == shots[k]) {
-                screenshot(mc, moveTurn[0] + "_" + moveTurn[1] + "_" + (k + 1), true);
+                // The NPC stands beside the player: the whole picture
+                screenshot(mc, moveTurn[0] + "_" + moveTurn[1] + "_" + (k + 1), !npcTurn);
             }
         }
+    }
+
+    /**
+     * On the server: a Custom NPCs NPC beside the player, to the camera's side, facing it, standing still, in the first
+     * of Minecraft's own skins that has a second layer drawn on it.
+     */
+    private static void npcBeside(Minecraft mc, IntegratedServer server) {
+        String skin = null;
+        for (String name : LAYERED_SKINS) {
+            ResourceLocation id = ResourceLocation.withDefaultNamespace("textures/entity/player/wide/" + name + ".png");
+            try (java.io.InputStream in = mc.getResourceManager().open(id);
+                 com.mojang.blaze3d.platform.NativeImage image = com.mojang.blaze3d.platform.NativeImage.read(in)) {
+                int painted = 0;
+                // The jacket's and the sleeves' part of the skin
+                for (int x = 16; x < 56 && image.getWidth() == 64 && image.getHeight() == 64; x++) {
+                    for (int y = 32; y < 48; y++) {
+                        if (image.getPixelRGBA(x, y) >>> 24 != 0) {
+                            painted++;
+                        }
+                    }
+                }
+                if (painted > 24) {
+                    skin = id.toString();
+                    break;
+                }
+            } catch (Exception ignored) {
+                // Not there: the next one
+            }
+        }
+        String worn = skin;
+        java.util.UUID id = mc.player.getUUID();
+        server.execute(() -> {
+            ServerPlayer player = server.getPlayerList().getPlayer(id);
+            net.minecraft.world.entity.EntityType<?> type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+                    .get(ResourceLocation.fromNamespaceAndPath("customnpcs", "customnpc"));
+            net.minecraft.world.entity.Entity npc = player == null ? null : type.create(player.serverLevel());
+            if (npc == null) {
+                failures.incrementAndGet();
+                ArcanesOublies.LOGGER.error("[SmokeTest] FAIL no Custom NPCs NPC could be made");
+                return;
+            }
+            boolean dressed = worn != null && com.waylays.arcanes.compat.epicnpc.Cnpc.setSkin(npc, worn);
+            npc.moveTo(player.getX() + 1.3, player.getY(), player.getZ(), 180, 0);
+            if (npc instanceof net.minecraft.world.entity.Mob mob) {
+                mob.setYHeadRot(180);
+                mob.setYBodyRot(180);
+                mob.setNoAi(true);
+            }
+            player.serverLevel().addFreshEntity(npc);
+            npcId = npc.getUUID();
+            log("npc: a Custom NPCs NPC beside the player, in {} ({})", worn, dressed ? "worn" : "not worn: its own skin");
+            if (worn == null || !dressed) {
+                failures.incrementAndGet();
+                ArcanesOublies.LOGGER.error("[SmokeTest] FAIL the NPC could not be dressed in a skin with a second layer ({})", worn);
+            }
+        });
     }
 
     /** On the server: the player back on the photographs' floor, the move's weapon in hand, the move played. */
@@ -1244,6 +1338,13 @@ public final class ClientSmokeTest {
     /** The last frame drawn, halved and logged as base64 JPEG lines (a picture never fails the run). */
     private static void screenshot(Minecraft mc, String name) {
         screenshot(mc, name, false);
+    }
+
+    /** For the other parts of the client test: the last frame photographed if {@code what} is in {@code arcanes.shots}. */
+    static void shot(Minecraft mc, String what, String name) {
+        if (SHOTS.contains(what)) {
+            screenshot(mc, name);
+        }
     }
 
     /**

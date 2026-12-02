@@ -9,7 +9,7 @@ public final class RpConfig {
     public static final ModConfigSpec.IntValue LOCAL_RANGE;
     public static final ModConfigSpec.IntValue SAY_RANGE, ACTION_RANGE, WHISPER_RANGE, SHOUT_RANGE, HIDE_PERMISSION, HORROR_PERMISSION, VOICE_PERMISSION;
     public static final ModConfigSpec.IntValue ME_RANGE, MAX_RANGE, WARP_PERMISSION, SETWARP_PERMISSION, INVSEE_PERMISSION, REPAIR_PERMISSION,
-            BACK_PERMISSION;
+            BACK_PERMISSION, SCREEN_PERMISSION;
     public static final ModConfigSpec.BooleanValue NAMEPLATES, BUBBLES;
 
     static {
@@ -37,6 +37,8 @@ public final class RpConfig {
         INVSEE_PERMISSION = b.comment("The permission level needed for /invsee").defineInRange("invseePermission", 2, 0, 4);
         REPAIR_PERMISSION = b.comment("The permission level needed for /repair").defineInRange("repairPermission", 2, 0, 4);
         VOICE_PERMISSION = b.comment("The permission level needed for /voix (with Simple Voice Chat: a changed voice)").defineInRange("voixPermission", 2, 0, 4);
+        SCREEN_PERMISSION = b.comment("The permission level needed for /ecran (a colour filter over players' screens: black and white, sepia...)")
+                .defineInRange("ecranPermission", 2, 0, 4);
         b.pop();
         SPEC = b.build();
     }

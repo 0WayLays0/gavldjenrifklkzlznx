@@ -6,11 +6,16 @@ import net.minecraft.world.entity.LivingEntity;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.Collection;
+import java.util.ConcurrentModificationException;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * What Arcanes reads of a Custom NPCs NPC, by reflection (Custom NPCs is not needed to build Arcanes): the mob it is
- * disguised as, the size set in its menu, whether "Basic Limited Renderer" is on, and the armour layer of its renderer.
- * Every read gives up quietly (null, 5, false) if Custom NPCs changes.
+ * disguised as, the size set in its menu, whether "Basic Limited Renderer" is on, the body parts hidden in its model
+ * menu, and the armour layer of its renderer. Every read gives up quietly (null, 5, false, nothing hidden) if Custom NPCs
+ * changes.
  */
 public final class Cnpc {
     private static boolean failed;
@@ -19,6 +24,8 @@ public final class Cnpc {
     private static Field simpleRender;
     private static Field display;
     private static Method getSize;
+    private static Field hiddenParts;
+    private static boolean hiddenFailed;
 
     private Cnpc() {}
 
@@ -60,6 +67,85 @@ public final class Cnpc {
         } catch (ReflectiveOperationException | RuntimeException ex) {
             give(ex.toString());
             return false;
+        }
+    }
+
+    /**
+     * The body parts hidden in the NPC's model menu, by the names of Custom NPCs' {@code BodyPart}s (HEAD, BODY,
+     * LEFT_ARM, RIGHT_ARM, LEFT_LEG, RIGHT_LEG...), or none. Custom NPCs hides the layer of the skin over a part with
+     * it (the hat with the head, the jacket with the body, a sleeve with its arm, a trouser leg with its leg) and never
+     * alone.
+     */
+    public static Set<String> hiddenParts(Entity npc) {
+        if (hiddenFailed) {
+            return Set.of();
+        }
+        Object data = modelData(npc);
+        if (data == null) {
+            return Set.of();
+        }
+        try {
+            if (hiddenParts == null) {
+                hiddenParts = data.getClass().getField("hiddenParts");
+            }
+            if (!(hiddenParts.get(data) instanceof Collection<?> parts) || parts.isEmpty()) {
+                return Set.of();
+            }
+            Set<String> out = new HashSet<>();
+            for (Object part : parts) {
+                if (part instanceof Enum<?> e) {
+                    out.add(e.name());
+                } else if (part != null) {
+                    out.add(part.toString());
+                }
+            }
+            return out;
+        } catch (ConcurrentModificationException ex) {
+            // Changed in its menu while being read: as it was, until the next frame
+            return Set.of();
+        } catch (ReflectiveOperationException | RuntimeException ex) {
+            hiddenFailed = true;
+            ArcanesOublies.LOGGER.warn("Custom NPCs' hidden body parts could not be read ({}): its NPCs show all of theirs under Epic Fight",
+                    ex.toString());
+            return Set.of();
+        }
+    }
+
+    /**
+     * Dresses the NPC in the skin at {@code texture} (a resource, as typed in Custom NPCs' display menu), before it is
+     * added to the world (for the client test). Whether it could.
+     */
+    public static boolean setSkin(Entity npc, String texture) {
+        try {
+            Field f = field(npc.getClass(), "display");
+            Object d = f == null ? null : f.get(npc);
+            if (d == null) {
+                return false;
+            }
+            for (Method m : d.getClass().getMethods()) {
+                if (m.getName().equals("setSkinTexture") && m.getParameterCount() == 1 && m.getParameterTypes()[0] == String.class) {
+                    m.invoke(d, texture);
+                    return true;
+                }
+            }
+            Field t = field(d.getClass(), "texture");
+            if (t == null || t.getType() != String.class) {
+                return false;
+            }
+            t.set(d, texture);
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException ex) {
+            ArcanesOublies.LOGGER.warn("Could not dress a Custom NPCs NPC in {}: {}", texture, ex.toString());
+            return false;
+        }
+    }
+
+    /** A class of Custom NPCs by name (one of its renderers' layers, for one), or null. */
+    public static Class<?> type(String name) {
+        try {
+            return Class.forName(name, false, Cnpc.class.getClassLoader());
+        } catch (ClassNotFoundException | LinkageError ex) {
+            return null;
         }
     }
 

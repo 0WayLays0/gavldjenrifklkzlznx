@@ -11,7 +11,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 /**
  * Server-side checks of the role play and the game masters' tools (once part of Époque RP): a zone trigger goes off
  * for a player in survival, not in creative; every sound /horreur plays exists; every voice of /voix stays a clean,
- * audible voice (and the deep one is lower); a character's name is kept and shown.
+ * audible voice (and the deep one is lower); a character's name is kept and shown; a colour filter put on a screen
+ * (/ecran) is kept, read and taken off.
  */
 @GameTestHolder(ArcanesOublies.MODID)
 @PrefixGameTestTemplate(false)
@@ -142,6 +143,42 @@ public final class RoleplayGameTests {
         helper.assertTrue(p.getMainHandItem().getMaxDamage() - p.getMainHandItem().getDamageValue() == 100, "/repair 100 leaves 100");
         server.getCommands().performPrefixedCommand(source, "repair full");
         helper.assertTrue(p.getMainHandItem().getDamageValue() == 0, "/repair full repairs it all");
+        helper.succeed();
+    }
+
+    /**
+     * /ecran: a look put on a player's screen is kept with them for its time, a colour of one's own is read, a wrong
+     * colour changes nothing, "aucun" takes it off; black and white leaves no colour.
+     */
+    @GameTest(template = "platform", skyAccess = true)
+    public static void theScreenFilterIsKeptAndTakenOff(GameTestHelper helper) {
+        net.minecraft.server.MinecraftServer server = helper.getLevel().getServer();
+        net.minecraft.server.level.ServerPlayer p = net.neoforged.neoforge.common.util.FakePlayerFactory.get(helper.getLevel(),
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "screen_tester"));
+        net.minecraft.commands.CommandSourceStack source = p.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+        server.getCommands().performPrefixedCommand(source, "ecran @s sepia 60 30");
+        com.waylays.arcanes.rp.screen.ScreenFilter.Setting s = com.waylays.arcanes.rp.screen.ScreenFilter.current(p);
+        helper.assertTrue(s != null && s.look() == com.waylays.arcanes.rp.screen.ScreenFilter.Look.SEPIA && s.force() == 60,
+                "/ecran @s sepia 60 30 is not kept with the player: " + s);
+        long left = s.until() - server.overworld().getGameTime();
+        helper.assertTrue(left > 580 && left <= 600, "/ecran for 30 s leaves " + left + " ticks");
+        server.getCommands().performPrefixedCommand(source, "ecran @s couleur 3366ff");
+        s = com.waylays.arcanes.rp.screen.ScreenFilter.current(p);
+        helper.assertTrue(s != null && s.look() == com.waylays.arcanes.rp.screen.ScreenFilter.Look.COULEUR && s.rgb() == 0x3366FF && s.force() == 100
+                && s.until() < 0, "/ecran @s couleur 3366ff gave " + s);
+        server.getCommands().performPrefixedCommand(source, "ecran @s couleur zzzzzz");
+        s = com.waylays.arcanes.rp.screen.ScreenFilter.current(p);
+        helper.assertTrue(s != null && s.rgb() == 0x3366FF, "a wrong colour changed the filter: " + s);
+        server.getCommands().performPrefixedCommand(source, "ecran @s aucun");
+        helper.assertTrue(com.waylays.arcanes.rp.screen.ScreenFilter.current(p) == null, "/ecran @s aucun did not take the filter off");
+        helper.assertTrue(com.waylays.arcanes.rp.screen.ScreenFilter.parseRgb("#FF8800") == 0xFF8800
+                && com.waylays.arcanes.rp.screen.ScreenFilter.parseRgb("0x00ff00") == 0x00FF00
+                && com.waylays.arcanes.rp.screen.ScreenFilter.parseRgb("12345") == -1, "colours are not read as RRGGBB");
+        float[] look = new float[com.waylays.arcanes.rp.screen.ScreenFilter.Look.SETTINGS];
+        com.waylays.arcanes.rp.screen.ScreenFilter.Look.NOIR_ET_BLANC.settings(0, look);
+        helper.assertTrue(look[0] == 0 && look[1] == 0, "black and white leaves colour in");
+        com.waylays.arcanes.rp.screen.ScreenFilter.Look.COULEUR.settings(0xFF0000, look);
+        helper.assertTrue(look[2] == 1 && look[3] == 0 && look[4] == 0, "a colour of one's own is not the one given");
         helper.succeed();
     }
 }
