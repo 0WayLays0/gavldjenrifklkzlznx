@@ -437,6 +437,8 @@ public final class ErrethysGameTests {
     /** The goat, its prey a few blocks off, lowers its horns and charges it: a heavy blow. */
     @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "errethys_goat", timeoutTicks = 200)
     public static void manaGoatCharges(GameTestHelper helper) {
+        // Alone in its batch: what earlier tests left around this spot must not get in the way
+        GameTestSetup.clearLeftovers(helper);
         Villager caster = helper.spawnWithNoFreeWill(EntityType.VILLAGER, new Vec3(4.5, 2, .5));
         Vindicator target = helper.spawnWithNoFreeWill(EntityType.VINDICATOR, new Vec3(4.5, 2, 8.5));
         ModSpells.MANA_GOAT.get().onCast(helper.getLevel(), 1, caster, CastSource.COMMAND, new MagicData(true));
@@ -464,22 +466,31 @@ public final class ErrethysGameTests {
     }
 
     /** The sheep turns the monster that goes for its summoner on itself; a monster after someone else it leaves alone. */
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "errethys_sheep", timeoutTicks = ManaSheep.TAUNT_EVERY * 2 + 40)
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "errethys_sheep")
     public static void manaSheepDrawsTheMonsters(GameTestHelper helper) {
+        // Alone in its batch: what earlier tests left around this spot must not get in the way
+        GameTestSetup.clearLeftovers(helper);
         Villager caster = helper.spawnWithNoFreeWill(EntityType.VILLAGER, new Vec3(4.5, 2, 2.5));
         Villager stranger = helper.spawnWithNoFreeWill(EntityType.VILLAGER, new Vec3(7.5, 2, 7.5));
         Vindicator hunter = helper.spawnWithNoFreeWill(EntityType.VINDICATOR, new Vec3(4.5, 2, 6.5));
         Vindicator other = helper.spawnWithNoFreeWill(EntityType.VINDICATOR, new Vec3(1.5, 2, 6.5));
         hunter.setTarget(caster);
         other.setTarget(stranger);
+        helper.assertTrue(hunter.getTarget() == caster && other.getTarget() == stranger,
+                "the vindicators would not aim where they were told: " + hunter.getTarget() + ", " + other.getTarget());
         ModSpells.MANA_SHEEP.get().onCast(helper.getLevel(), 1, caster, CastSource.COMMAND, new MagicData(true));
-        helper.assertTrue(around(helper, ManaSheep.class, caster).size() == 1, "no sheep");
-        helper.succeedWhen(() -> {
-            helper.assertTrue(hunter.getTarget() instanceof ManaSheep sheep && caster.getUUID().equals(sheep.getSummonerUUID()),
-                    "the vindicator still goes for the summoner, not the sheep: " + hunter.getTarget());
-            helper.assertTrue(other.getTarget() == stranger, "the sheep drew a monster that was after someone else");
-            dismissAll(helper, caster);
-        });
+        List<ManaSheep> sheep = around(helper, ManaSheep.class, caster);
+        helper.assertTrue(sheep.size() == 1, "no sheep");
+        ManaSheep decoy = sheep.get(0);
+        // One bleat, as it gives every two seconds
+        int drawn = decoy.taunt();
+        String state = " [drawn " + drawn + ", summoner " + decoy.getSummoner() + ", sheep at " + helper.relativeVec(decoy.position())
+                + ", hunter " + Math.round(decoy.distanceTo(hunter) * 10) / 10.0 + " blocks off]";
+        helper.assertTrue(hunter.getTarget() == decoy, "the vindicator still goes for " + hunter.getTarget() + ", not the sheep" + state);
+        helper.assertTrue(other.getTarget() == stranger, "the sheep drew a monster that was after someone else" + state);
+        helper.assertTrue(drawn == 1, "the sheep should have drawn one monster" + state);
+        dismissAll(helper, caster);
+        helper.succeed();
     }
 
     /** The scarab bites what its summoner fights, and wards its summoner (Resistance) while it is close to them. */

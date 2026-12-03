@@ -390,6 +390,8 @@ public final class BookGameTests {
     public static void origamiDragonHuntsWhatItsSummonerFights(GameTestHelper helper) {
         // The dragon circles 8 blocks out, past the platform's chunk: keep the chunks around ticking or it freezes there
         List<ChunkPos> forced = GameTestSetup.forceChunksAround(helper, 1);
+        // Alone in its batch: what earlier tests left around this spot must not get in the dragon's way
+        GameTestSetup.clearLeftovers(helper);
         Witch caster = helper.spawnWithNoFreeWill(EntityType.WITCH, new Vec3(1.5, 2, 1.5));
         IronGolem golem = helper.spawnWithNoFreeWill(EntityType.IRON_GOLEM, new Vec3(6.5, 2, 6.5));
         caster.setTarget(golem);
@@ -399,7 +401,9 @@ public final class BookGameTests {
         OrigamiDragon dragon = dragons.get(0);
         helper.assertTrue(caster.getUUID().equals(dragon.getSummonerUUID()), "the dragon has no master");
         helper.succeedWhen(() -> {
-            helper.assertTrue(golem.getHealth() < golem.getMaxHealth(), "the dragon never hurt its prey [" + describe(helper, golem) + "]");
+            helper.assertTrue(golem.getHealth() < golem.getMaxHealth(), "the dragon never hurt its prey [" + describe(helper, golem) + "; dragon "
+                    + (dragon.isRemoved() ? "gone" : "at " + helper.relativeVec(dragon.position())) + " after " + dragon.tickCount + " ticks, summoner "
+                    + (caster.isAlive() ? "alive" : "dead") + ", aiming at " + caster.getTarget() + "]");
             helper.assertTrue(caster.getHealth() == caster.getMaxHealth(), "the dragon hurt its summoner");
             dragon.dismissSummon();
             helper.assertTrue(dragon.isRemoved(), "the dragon is still there after being sent away");

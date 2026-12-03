@@ -46,11 +46,12 @@ public class ManaGoat extends ManaSummon {
     /** Whether its head is down (pawing the ground or charging), for its model. */
     private static final EntityDataAccessor<Boolean> CHARGING = SynchedEntityData.defineId(ManaGoat.class, EntityDataSerializers.BOOLEAN);
 
-    private int ramCooldown = 20;
+    /** A goat that has just taken shape can charge at once (its prey is often still far off). */
+    private int ramCooldown;
     /** Ticks left pawing the ground, then charging (server). */
     private int windUp, chargeTicks;
     private Vec3 chargeDir = Vec3.ZERO;
-    /** How many charges have struck home. */
+    /** How many charges have reached their prey. */
     private int rams;
 
     public ManaGoat(EntityType<? extends ManaGoat> entityType, Level level) {
@@ -94,7 +95,7 @@ public class ManaGoat extends ManaSummon {
         return entityData.get(CHARGING);
     }
 
-    /** How many of its charges have struck home. */
+    /** How many of its charges have reached their prey. */
     public int getRams() {
         return rams;
     }
@@ -172,9 +173,11 @@ public class ManaGoat extends ManaSummon {
 
     /** The charge strikes home: a heavy blow that throws the prey far back and up. */
     private void ram(LivingEntity target) {
+        rams++;
         float damage = (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * RAM_DAMAGE;
+        // A butt that landed a moment before leaves its prey briefly hard to hurt: the charge still lands in full
+        target.invulnerableTime = 0;
         if (target.hurt(damageSources().mobAttack(this), damage)) {
-            rams++;
             double resist = Mth.clamp(1 - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1);
             target.push(chargeDir.x * RAM_KNOCKBACK * resist, .45 * resist, chargeDir.z * RAM_KNOCKBACK * resist);
             target.hurtMarked = true;
