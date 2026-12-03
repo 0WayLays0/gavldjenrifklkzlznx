@@ -69,7 +69,7 @@ public final class HorrorCommands {
                     return t.size();
                 })))));
 
-        // The narrator: words over everyone's screen and in their chat ("/narration 30 text": only within 30 blocks), or one player's alone
+        // The narrator: words over everyone's screen, not in the chat ("/narration 30 text": only within 30 blocks), or one player's alone
         d.register(Commands.literal("narration").requires(s -> s.hasPermission(RpConfig.get(RpConfig.HORROR_PERMISSION, 2)))
                 .then(Commands.argument("texte", StringArgumentType.greedyString())
                         .executes(c -> narrate(c, null))));
@@ -204,10 +204,24 @@ public final class HorrorCommands {
         return new Narration(m.group(2).strip(), near);
     }
 
+    /**
+     * The narration on the screens only (black bands, the words written out), nothing in the chat: that is
+     * /narrationchat's. A game master who reads it on their own screen is told nothing more; one who does not (it went
+     * to others alone, or to nobody) is told how many saw it above the hotbar, not in the chat.
+     */
     private static int narrate(CommandContext<CommandSourceStack> c, Collection<ServerPlayer> given) {
         Narration n = narration(c, given);
         HorrorService.show(n.targets(), "narration", 80 + Math.min(500, n.text().length() * 4), n.text(), null);
-        return send(c, n);
+        int count = n.targets().size();
+        Component told = Component.translatable("rp.arcanes_oublies.narration.sent", count).withStyle(ChatFormatting.GRAY);
+        if (c.getSource().getEntity() instanceof ServerPlayer gm) {
+            if (!n.targets().contains(gm)) {
+                gm.displayClientMessage(told, true);
+            }
+        } else {
+            c.getSource().sendSuccess(() -> told, false);
+        }
+        return count;
     }
 
     private static int narrateChat(CommandContext<CommandSourceStack> c, Collection<ServerPlayer> given) {

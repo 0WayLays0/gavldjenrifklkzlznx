@@ -19,6 +19,28 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class RoleplayGameTests {
     private RoleplayGameTests() {}
 
+    /**
+     * Carrying: the one lifted is in the carrier's arms; the carrier's right click (the packet rp/carry/client/CarryInput
+     * sends) sets them down only when the carrier crouches.
+     */
+    @GameTest(template = "platform", skyAccess = true)
+    public static void aCarriedPlayerIsSetDownByCrouchingAndRightClicking(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer carrier = net.neoforged.neoforge.common.util.FakePlayerFactory.get(helper.getLevel(),
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "carrier_tester"));
+        net.minecraft.server.level.ServerPlayer carried = net.neoforged.neoforge.common.util.FakePlayerFactory.get(helper.getLevel(),
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "carried_tester"));
+        com.waylays.arcanes.rp.carry.Carry.lift(carrier, carried);
+        helper.assertTrue(carried.getVehicle() == carrier && com.waylays.arcanes.rp.carry.Carry.carriesSomeone(carrier), "the player is not lifted");
+        carrier.setShiftKeyDown(false);
+        helper.assertTrue(!com.waylays.arcanes.rp.carry.Carry.askSetDown(carrier) && carried.getVehicle() == carrier,
+                "a right click without crouching set the player down");
+        carrier.setShiftKeyDown(true);
+        helper.assertTrue(com.waylays.arcanes.rp.carry.Carry.askSetDown(carrier) && carried.getVehicle() == null
+                && !com.waylays.arcanes.rp.carry.Carry.carriesSomeone(carrier), "crouching, a right click did not set the player down");
+        carrier.setShiftKeyDown(false);
+        helper.succeed();
+    }
+
     /** A zone trigger goes off when a player in survival walks into it (its action: a gold block placed); not in creative. */
     @GameTest(template = "platform", skyAccess = true, timeoutTicks = 40)
     public static void aZoneTriggerGoesOff(GameTestHelper helper) {
@@ -109,7 +131,8 @@ public final class RoleplayGameTests {
 
     /**
      * The new staff and role-play tools: a warp found whatever its capitals and taken; a range read before a text
-     * ("/me 40 ..."); the narration's chat line; /repair to full and to a value; the workshop's durability.
+     * ("/me 40 ..."); the narration's chat line, which /narration does not write (on the screens only) and /narrationchat
+     * does; /repair to full and to a value; the workshop's durability.
      */
     @GameTest(template = "platform", skyAccess = true)
     public static void warpsRangesNarrationAndRepair(GameTestHelper helper) {
@@ -133,6 +156,37 @@ public final class RoleplayGameTests {
 
         String line = com.waylays.arcanes.rp.horror.HorrorCommands.narrationLine("La pluie tombe.").getString();
         helper.assertTrue(line.contains("[NARRATION] : La pluie tombe."), "the narration reads [NARRATION] : text, not " + line);
+
+        // /narration (and ...alone) is on the screens only; /narrationchat (and ...alone) writes it in the chat
+        java.util.List<net.minecraft.network.chat.Component> chat = new java.util.ArrayList<>();
+        net.minecraft.server.level.ServerPlayer reader = new net.neoforged.neoforge.common.util.FakePlayer(helper.getLevel(),
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "narration_reader")) {
+            @Override
+            public void sendSystemMessage(net.minecraft.network.chat.Component message) {
+                chat.add(message);
+            }
+
+            @Override
+            public void sendSystemMessage(net.minecraft.network.chat.Component message, boolean overlay) {
+                chat.add(message);
+            }
+        };
+        net.minecraft.commands.CommandSourceStack gm = p.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+        // A test's fake player is not among the players on line: this one is put there a moment, for the narrations to reach it
+        server.getPlayerList().getPlayers().add(reader);
+        try {
+            server.getCommands().performPrefixedCommand(gm, "narration La pluie tombe.");
+            server.getCommands().performPrefixedCommand(gm, "narrationalone @a La pluie tombe.");
+            helper.assertTrue(chat.stream().noneMatch(l -> l.getString().contains("[NARRATION]")), "/narration wrote in the chat: " + chat);
+            server.getCommands().performPrefixedCommand(gm, "narrationchat La pluie redouble.");
+            server.getCommands().performPrefixedCommand(gm, "narrationchatalone @a Le vent se lève.");
+            helper.assertTrue(chat.stream().anyMatch(l -> l.getString().contains("[NARRATION] : La pluie redouble.")),
+                    "/narrationchat did not write in the chat: " + chat);
+            helper.assertTrue(chat.stream().anyMatch(l -> l.getString().contains("[NARRATION] : Le vent se lève.")),
+                    "/narrationchatalone did not write in the chat: " + chat);
+        } finally {
+            server.getPlayerList().getPlayers().remove(reader);
+        }
 
         net.minecraft.world.item.ItemStack sword = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD);
         int max = sword.getMaxDamage();

@@ -611,6 +611,12 @@ la poussière et la brume de distorsion restent retirées.
   canne au **clic droit**, une fois par seconde (la recharge se voit sur l'objet) ; la touche B n'existe plus. Tout le
   monde peut taper avec, et en écran aveugle (`/ecran <joueurs> aveugle`) son bruit dessine les contours bien plus loin
   que les autres sons.
+- **`/narration` à l'écran seulement** : `/narration` et `/narrationalone` ne s'écrivent plus dans le chat, seulement
+  sur l'écran (bandes noires, texte qui s'écrit) ; la narration dans le chat, c'est `/narrationchat` et
+  `/narrationchatalone`.
+- **Lâcher quelqu'un qu'on porte** : accroupi + clic droit, n'importe où (dans le vide, sur un bloc, sur une créature)
+  et quoi qu'on tienne en main ; avant, il fallait viser une créature avec la main vide, ce qui ne marchait presque
+  jamais.
 
 **Nouveautés (1.16.6)** :
 - **Commandes du staff réservées aux opérateurs** : toutes les commandes et tous les outils du staff demandent d'être
@@ -915,9 +921,9 @@ niveau 3 ou 4, pas l'ouvrir aux joueurs (une valeur plus basse est remise à 2 a
 
 | Commande | Effet |
 | --- | --- |
-| `/narration [portée] <texte>` | Narration sur l'écran (bandes noires de cinéma, texte qui s'écrit) et dans le chat, sous la forme **`✦ [NARRATION] : texte`** (doré et parchemin). Sans portée : tout le serveur ; avec une portée (`/narration 30 La pluie redouble.`) : les joueurs à 30 blocs ou moins. |
-| `/narrationalone <joueurs> <texte>` | La même chose pour un seul joueur (ou ceux choisis). |
-| `/narrationchat [portée] <texte>` | Narration seulement dans le chat (rien à l'écran), à tous ou dans la portée. |
+| `/narration [portée] <texte>` | Narration sur l'écran seulement (bandes noires de cinéma, texte qui s'écrit), rien dans le chat. Sans portée : tout le serveur ; avec une portée (`/narration 30 La pluie redouble.`) : les joueurs à 30 blocs ou moins. Le maître du jeu qui ne la voit pas sur son propre écran lit combien de joueurs l'ont reçue au-dessus de sa barre d'objets. |
+| `/narrationalone <joueurs> <texte>` | La même chose (à l'écran seulement) pour un seul joueur (ou ceux choisis). |
+| `/narrationchat [portée] <texte>` | Narration seulement dans le chat (rien à l'écran), sous la forme **`✦ [NARRATION] : texte`** (doré et parchemin), à tous ou dans la portée. |
 | `/narrationchatalone <joueurs> <texte>` | Pareil, pour un ou quelques joueurs. |
 
 ### Outils d'événement
@@ -1070,7 +1076,7 @@ couchant au-dessus de la terre en coupe) ont été repeints.
   l'objet). `repairPermission` (2).
 
 ### Porter quelqu'un
-Accroupi + clic droit main vide sur un joueur : il est tout de suite porté dans les bras (sans demande), allongé, devant le porteur, qui marche plus lentement. Accroupi + clic droit main vide (ou `/porter lacher`) : on le pose. Le porté descend en s'accroupissant. Staff : `/porter <porteur> <porté>`.
+Accroupi + clic droit main vide sur un joueur : il est tout de suite porté dans les bras (sans demande), allongé, devant le porteur, qui marche plus lentement. Pour le **lâcher** : accroupi + clic droit, n'importe où (dans le vide, sur un bloc ou sur une créature) et quoi qu'on tienne en main (le clic n'ouvre rien et ne pose rien), ou `/porter lacher`. Le porté descend en s'accroupissant. Staff : `/porter <porteur> <porté>`.
 
 ### `/vitesse` et `/hp`
 `/vitesse <joueurs> <fois>` (1 = normal, 0.5 = moitié, 2 = double) ou `normale`. `/hp <joueurs> <points>` (20 = normal = 10 cœurs) ou `normal`. Gardés après la mort et la déconnexion. Les **effets** qu'un joueur a quand il meurt (donnés par `/effect` ou autrement) lui sont rendus quand il réapparaît, avec le temps qui leur restait.

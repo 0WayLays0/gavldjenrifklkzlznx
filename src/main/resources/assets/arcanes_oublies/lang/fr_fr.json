@@ -2143,7 +2143,7 @@
   "body.arcanes_oublies.health": "%s a maintenant %s points de vie",
   "body.arcanes_oublies.speed": "%s se déplace maintenant à ×%s",
   "carry.arcanes_oublies.carried": "%s te porte · Accroupis-toi pour descendre",
-  "carry.arcanes_oublies.lifted": "Tu portes %s · Accroupi + clic droit main vide : le poser",
+  "carry.arcanes_oublies.lifted": "Tu portes %s · Accroupi + clic droit : le poser",
   "entity.arcanes_oublies.ecriture": "Écriture",
   "event.arcanes_oublies.trigger.added": "Action %s : %s (déclencheur %s)",
   "event.arcanes_oublies.trigger.cleared": "Le déclencheur %s ne fait plus rien",

@@ -21,6 +21,7 @@ public final class RpNet {
         com.waylays.arcanes.rp.horror.HorrorNet.register(r);
         com.waylays.arcanes.rp.screen.ScreenFilter.payloads(r);
         com.waylays.arcanes.rp.arms.Arms.register(r);
+        com.waylays.arcanes.rp.carry.Carry.payloads(r);
     }
 
     private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> payload(String name) {

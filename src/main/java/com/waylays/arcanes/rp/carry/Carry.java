@@ -6,7 +6,10 @@ import com.waylays.arcanes.rp.RpService;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -22,17 +25,57 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /**
  * Carrying someone in one's arms: crouching with an empty hand, use another player: they are lifted at once, lying
- * across the carrier's arms. The carrier walks more slowly; crouching with an empty hand again (or /porter lacher), they set them down; the one carried gets
- * down by crouching. A game master can lift anyone onto anyone: /porter &lt;carrier&gt; &lt;carried&gt;.
+ * across the carrier's arms. The carrier walks more slowly; crouching, a right click sets them down, wherever the carrier
+ * looks and whatever is in their hand (rp/carry/client/CarryInput asks the server, {@link SetDown}), or /porter lacher;
+ * the one carried gets down by crouching. A game master can lift anyone onto anyone: /porter &lt;carrier&gt; &lt;carried&gt;.
  */
 @EventBusSubscriber(modid = ArcanesOublies.MODID)
 public final class Carry {
     private static final ResourceLocation SLOW = ArcanesOublies.id("porter");
 
     private Carry() {}
+
+    /** The carrier, crouching, right clicks (in the air, on a block, a creature, with an item in hand): the one carried is set down. */
+    public record SetDown() implements CustomPacketPayload {
+        public static final Type<SetDown> TYPE = new Type<>(ArcanesOublies.id("carry_set_down"));
+        public static final StreamCodec<FriendlyByteBuf, SetDown> CODEC = StreamCodec.unit(new SetDown());
+
+        @Override
+        public Type<SetDown> type() {
+            return TYPE;
+        }
+    }
+
+    public static void payloads(PayloadRegistrar r) {
+        r.playToServer(SetDown.TYPE, SetDown.CODEC, (p, c) -> {
+            if (c.player() instanceof ServerPlayer player) {
+                c.enqueueWork(() -> askSetDown(player));
+            }
+        });
+    }
+
+    /** Whether {@code e} holds someone in their arms. */
+    public static boolean carriesSomeone(Entity e) {
+        for (Entity passenger : e.getPassengers()) {
+            if (passenger instanceof Player) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The carrier asks to set down the one they carry (crouching, a right click): done if they crouch and carry someone. */
+    public static boolean askSetDown(ServerPlayer carrier) {
+        if (!carrier.isSecondaryUseActive() || !carriesSomeone(carrier)) {
+            return false;
+        }
+        setDown(carrier);
+        return true;
+    }
 
     /** Whether {@code carrier} holds {@code carried} in their arms. */
     public static boolean carrying(Entity carrier, Entity carried) {
@@ -107,7 +150,7 @@ public final class Carry {
         if (a == null) {
             return;
         }
-        boolean carrying = p.getFirstPassenger() instanceof Player;
+        boolean carrying = carriesSomeone(p);
         if (carrying && !a.hasModifier(SLOW)) {
             a.addTransientModifier(new AttributeModifier(SLOW, -.3, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         } else if (!carrying && a.hasModifier(SLOW)) {
