@@ -21,7 +21,11 @@ public class OwnerTargetGoal extends TargetGoal {
     private final boolean defend;
     @Nullable
     private LivingEntity candidate;
-    private int lastTimestamp;
+    /**
+     * When the fight it last answered took place. Not 0: a summoner struck in their very first tick (just spawned) is
+     * stamped 0, and that blow must count too.
+     */
+    private int lastTimestamp = Integer.MIN_VALUE;
 
     public <T extends Mob & OwnedSummon> OwnerTargetGoal(T summon, boolean defend) {
         super(summon, false);
