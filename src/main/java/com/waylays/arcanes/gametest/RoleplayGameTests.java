@@ -27,10 +27,12 @@ public final class RoleplayGameTests {
     public static void aCarriedPlayerIsSetDownByCrouchingAndRightClicking(GameTestHelper helper) {
         net.minecraft.server.level.ServerPlayer carrier = net.neoforged.neoforge.common.util.FakePlayerFactory.get(helper.getLevel(),
                 new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "carrier_tester"));
-        // A fake player refuses to ride anything: the one carried is a plain player, with a connection that does nothing
+        // A fake player refuses to ride anything: the one carried is a plain player, given a fake player's connection
+        // (one that sends nothing anywhere)
         net.minecraft.server.level.ServerPlayer carried = new net.minecraft.server.level.ServerPlayer(helper.getLevel().getServer(), helper.getLevel(),
                 new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "carried_tester"), net.minecraft.server.level.ClientInformation.createDefault());
-        carried.connection = new net.neoforged.neoforge.common.util.FakePlayerNetHandler(helper.getLevel().getServer(), carried);
+        carried.connection = net.neoforged.neoforge.common.util.FakePlayerFactory.get(helper.getLevel(),
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "carried_link")).connection;
         carried.setPos(carrier.getX(), carrier.getY(), carrier.getZ());
         com.waylays.arcanes.rp.carry.Carry.lift(carrier, carried);
         helper.assertTrue(carried.getVehicle() == carrier && com.waylays.arcanes.rp.carry.Carry.carriesSomeone(carrier), "the player is not lifted");
