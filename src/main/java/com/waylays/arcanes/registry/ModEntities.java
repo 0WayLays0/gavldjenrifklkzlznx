@@ -32,6 +32,11 @@ import com.waylays.arcanes.entity.errethys.ManaFox;
 import com.waylays.arcanes.entity.errethys.ManaSalamander;
 import com.waylays.arcanes.entity.errethys.ManaScarab;
 import com.waylays.arcanes.entity.errethys.ManaTiger;
+import com.waylays.arcanes.entity.errethys.ManaRaccoon;
+import com.waylays.arcanes.entity.errethys.ManaDove;
+import com.waylays.arcanes.entity.errethys.ManaGoat;
+import com.waylays.arcanes.entity.errethys.ManaGorilla;
+import com.waylays.arcanes.entity.errethys.ManaSheep;
 import com.waylays.arcanes.entity.errethys.ManaFalcon;
 import com.waylays.arcanes.entity.errethys.ManaButterfly;
 import com.waylays.arcanes.entity.errethys.ManaCrow;
@@ -369,6 +374,21 @@ public final class ModEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<ManaScarab>> MANA_SCARAB = register("mana_scarab",
             EntityType.Builder.<ManaScarab>of(ManaScarab::new, MobCategory.MISC).sized(.45f, .32f).clientTrackingRange(10));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<ManaRaccoon>> MANA_RACCOON = register("mana_raccoon",
+            EntityType.Builder.<ManaRaccoon>of(ManaRaccoon::new, MobCategory.MISC).sized(.6f, .75f).clientTrackingRange(10));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<ManaDove>> MANA_DOVE = register("mana_dove",
+            EntityType.Builder.<ManaDove>of(ManaDove::new, MobCategory.MISC).sized(.45f, .5f).clientTrackingRange(10));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<ManaGoat>> MANA_GOAT = register("mana_goat",
+            EntityType.Builder.<ManaGoat>of(ManaGoat::new, MobCategory.MISC).sized(.9f, 1.4f).clientTrackingRange(10));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<ManaGorilla>> MANA_GORILLA = register("mana_gorilla",
+            EntityType.Builder.<ManaGorilla>of(ManaGorilla::new, MobCategory.MISC).sized(1.4f, 1.85f).clientTrackingRange(10));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<ManaSheep>> MANA_SHEEP = register("mana_sheep",
+            EntityType.Builder.<ManaSheep>of(ManaSheep::new, MobCategory.MISC).sized(.9f, 1.15f).clientTrackingRange(10));
 
     public static final DeferredHolder<EntityType<?>, EntityType<ManaFalcon>> MANA_FALCON = register("mana_falcon",
             EntityType.Builder.<ManaFalcon>of(ManaFalcon::new, MobCategory.MISC).sized(1.4f, 1.1f).clientTrackingRange(10));
@@ -773,6 +793,11 @@ public final class ModEntities {
         event.put(MANA_FALCON.get(), ManaFalcon.createAttributes().build());
         event.put(MANA_TIGER.get(), ManaTiger.createAttributes().build());
         event.put(MANA_SCARAB.get(), ManaScarab.createAttributes().build());
+        event.put(MANA_RACCOON.get(), ManaRaccoon.createAttributes().build());
+        event.put(MANA_DOVE.get(), ManaDove.createAttributes().build());
+        event.put(MANA_GOAT.get(), ManaGoat.createAttributes().build());
+        event.put(MANA_GORILLA.get(), ManaGorilla.createAttributes().build());
+        event.put(MANA_SHEEP.get(), ManaSheep.createAttributes().build());
         event.put(RIDDEN_COMET.get(), RiddenComet.createAttributes().build());
         event.put(STAR_LION.get(), StarLion.createAttributes().build());
         event.put(WOOD_GUARDIAN.get(), WoodGuardian.createAttributes().build());

@@ -54,6 +54,11 @@ import com.waylays.arcanes.spells.errethys.ManaFoxSpell;
 import com.waylays.arcanes.spells.errethys.ManaSalamanderSpell;
 import com.waylays.arcanes.spells.errethys.ManaScarabSpell;
 import com.waylays.arcanes.spells.errethys.ManaTigerSpell;
+import com.waylays.arcanes.spells.errethys.ManaRaccoonSpell;
+import com.waylays.arcanes.spells.errethys.ManaDoveSpell;
+import com.waylays.arcanes.spells.errethys.ManaGoatSpell;
+import com.waylays.arcanes.spells.errethys.ManaGorillaSpell;
+import com.waylays.arcanes.spells.errethys.ManaSheepSpell;
 import com.waylays.arcanes.spells.errethys.ManaFalconSpell;
 import com.waylays.arcanes.spells.errethys.ManaButterflySpell;
 import com.waylays.arcanes.spells.errethys.ManaDromedarySpell;
@@ -384,6 +389,11 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> MANA_FALCON = register(new ManaFalconSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> MANA_TIGER = register(new ManaTigerSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> MANA_SCARAB = register(new ManaScarabSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> MANA_RACCOON = register(new ManaRaccoonSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> MANA_DOVE = register(new ManaDoveSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> MANA_GOAT = register(new ManaGoatSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> MANA_GORILLA = register(new ManaGorillaSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> MANA_SHEEP = register(new ManaSheepSpell());
 
     // Physical Prowess: fighting moves, not magic
     public static final DeferredHolder<AbstractSpell, AbstractSpell> PUNCH = register(new PunchSkill());

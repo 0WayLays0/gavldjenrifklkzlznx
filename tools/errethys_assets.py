@@ -417,6 +417,120 @@ def mana_scarab_icon():
     return img
 
 
+def mana_raccoon_icon():
+    """A raccoon's face from the front: round ears, the dark mask across the eyes, a pale muzzle and its black nose."""
+    img = g.spell_background(8, 8, (40, 96, 150), NIGHT)
+    img.alpha_composite(g.from_grid([
+        "................",
+        "..bb........bb..",
+        ".bLLb......bLLb.",
+        ".bLkLbbbbbbLkLb.",
+        "..bLLLLLLLLLLb..",
+        ".bLLLLLkkLLLLLb.",
+        "bLdddddkkdddddLb",
+        "bddeddLkkLddeddb",
+        "bLddddkkkkddddLb",
+        ".bLLLkkkkkkLLLb.",
+        "..bLkkkbbkkkLb..",
+        "...bkkkkkkkkb...",
+        "....bbkkkkbb....",
+        "......bbbb......",
+        "................",
+        "................",
+    ], dict(LEGEND, d=(30, 70, 150))))
+    return img
+
+
+def mana_dove_icon():
+    """A dove in flight: its wing raised high, the round chest, the fanned tail, the feet tucked."""
+    return _icon([
+        "................",
+        "........bb......",
+        ".......bkLb.....",
+        "......bkLLb.....",
+        ".....bkLLLb.....",
+        "..bb.bkLLLb.....",
+        ".bLebbkLLb......",
+        "tbLLLLLLLLbb....",
+        "..bLLLLLLLLLLbb.",
+        "...bLLLLLLLLLLLb",
+        "....bbLLLLLLbbb.",
+        "......bbbbbbb...",
+        "......t.t.......",
+        "................",
+        "................",
+        "................",
+    ])
+
+
+def mana_goat_icon():
+    """A goat's head from the front: horns rising and curving out, ears to the sides, the long face and its beard."""
+    return _icon([
+        "................",
+        ".bb..........bb.",
+        ".bkb........bkb.",
+        "..bkb......bkb..",
+        "...bkbbbbbbkb...",
+        "bbbbLLLLLLLLbbbb",
+        "bLLbLeLLLLeLbLLb",
+        ".bbbLLLLLLLLbbb.",
+        "....bLLLLLLb....",
+        "....bLLLLLLb....",
+        ".....bLLLLb.....",
+        ".....bLkkLb.....",
+        "......bkkb......",
+        "......bkkb......",
+        ".......bb.......",
+        "................",
+    ])
+
+
+def mana_gorilla_icon():
+    """A gorilla from the front: the heavy brow over small eyes, a broad muzzle, the great shoulders."""
+    img = g.spell_background(8, 8, (40, 96, 150), NIGHT)
+    img.alpha_composite(g.from_grid([
+        "................",
+        ".....bbbbbb.....",
+        "....bLLLLLLb....",
+        "...bLLLLLLLLb...",
+        "...bddddddddb...",
+        "..bbLeLLLLeLbb..",
+        "..bLLkkkkkkLLb..",
+        "..bLkkbkkbkkLb..",
+        "..bLkkkkkkkkLb..",
+        "..bbLkbbbbkLbb..",
+        ".bLLbLkkkkLbLLb.",
+        "bLLLLbbbbbbLLLLb",
+        "bLLLLLLLLLLLLLLb",
+        "bLLLLLLLLLLLLLLb",
+        ".bbbbbbbbbbbbbb.",
+        "................",
+    ], dict(LEGEND, d=(30, 70, 150))))
+    return img
+
+
+def mana_sheep_icon():
+    """A sheep from the side: a cloud of fleece, the head under its woolly cap, four thin legs."""
+    return _icon([
+        "................",
+        "................",
+        "......bb.bb.bb..",
+        ".....bkkbkkbkkb.",
+        "..bbbkkkkkkkkkkb",
+        ".bkkbkkkkkkkkkkb",
+        "bLLLLbkkkkkkkkkb",
+        "bLeLLbkkkkkkkkkb",
+        "bLLLLbkkkkkkkkb.",
+        ".bLLbkkkkkkkkkb.",
+        "..bb.bkkkkkkkb..",
+        "......bbbbbbbb..",
+        "......bLb..bLb..",
+        "......bLb..bLb..",
+        "......bbb..bbb..",
+        "................",
+    ])
+
+
 def affinity_ring_errethys():
     return g.from_grid([
         "................",
@@ -454,7 +568,9 @@ def main():
                      ("mana_serpent", mana_serpent_icon), ("mana_crows", mana_crows_icon), ("mana_fox", mana_fox_icon),
                      ("mana_wolf", mana_wolf_icon), ("mana_butterfly", mana_butterfly_icon), ("mana_kangaroo", mana_kangaroo_icon),
                      ("mana_falcon", mana_falcon_icon), ("mana_salamander", mana_salamander_icon),
-                     ("mana_tiger", mana_tiger_icon), ("mana_scarab", mana_scarab_icon)):
+                     ("mana_tiger", mana_tiger_icon), ("mana_scarab", mana_scarab_icon), ("mana_raccoon", mana_raccoon_icon),
+                     ("mana_dove", mana_dove_icon), ("mana_goat", mana_goat_icon), ("mana_gorilla", mana_gorilla_icon),
+                     ("mana_sheep", mana_sheep_icon)):
         g.save(fn(), f"textures/gui/spell_icons/{name}.png")
     g.save(affinity_ring_errethys(), "textures/item/affinity_ring_errethys.png")
     g.write_json("models/item/affinity_ring_errethys.json", {"parent": "item/generated", "textures": {"layer0": "arcanes_oublies:item/affinity_ring_errethys"}})

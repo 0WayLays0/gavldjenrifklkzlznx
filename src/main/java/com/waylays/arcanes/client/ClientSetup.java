@@ -8,6 +8,11 @@ import com.waylays.arcanes.client.model.ManaFoxModel;
 import com.waylays.arcanes.client.model.ManaSalamanderModel;
 import com.waylays.arcanes.client.model.ManaScarabModel;
 import com.waylays.arcanes.client.model.ManaTigerModel;
+import com.waylays.arcanes.client.model.ManaRaccoonModel;
+import com.waylays.arcanes.client.model.ManaDoveModel;
+import com.waylays.arcanes.client.model.ManaGoatModel;
+import com.waylays.arcanes.client.model.ManaGorillaModel;
+import com.waylays.arcanes.client.model.ManaSheepModel;
 import com.waylays.arcanes.client.model.ManaFalconModel;
 import com.waylays.arcanes.client.model.ManaButterflyModel;
 import com.waylays.arcanes.client.model.ManaPiranhaModel;
@@ -367,6 +372,16 @@ public final class ClientSetup {
                         ManaCreatureRenderer.TIGER_SKIN_EYES, ManaCreatureRenderer.TIGER_GLOW_EYES));
         event.registerEntityRenderer(ModEntities.MANA_SCARAB.get(),
                 context -> new ManaCreatureRenderer<>(context, new ManaScarabModel(context.bakeLayer(ManaScarabModel.LAYER)), .3f, .75f, true));
+        event.registerEntityRenderer(ModEntities.MANA_RACCOON.get(),
+                context -> new ManaCreatureRenderer<>(context, new ManaRaccoonModel(context.bakeLayer(ManaRaccoonModel.LAYER)), .3f, 1f, true));
+        event.registerEntityRenderer(ModEntities.MANA_DOVE.get(),
+                context -> new ManaCreatureRenderer<>(context, new ManaDoveModel(context.bakeLayer(ManaDoveModel.LAYER)), .2f, .9f, true));
+        event.registerEntityRenderer(ModEntities.MANA_GOAT.get(),
+                context -> new ManaCreatureRenderer<>(context, new ManaGoatModel(context.bakeLayer(ManaGoatModel.LAYER)), .5f, 1f, true));
+        event.registerEntityRenderer(ModEntities.MANA_GORILLA.get(),
+                context -> new ManaCreatureRenderer<>(context, new ManaGorillaModel(context.bakeLayer(ManaGorillaModel.LAYER)), .8f, 1.15f, true));
+        event.registerEntityRenderer(ModEntities.MANA_SHEEP.get(),
+                context -> new ManaCreatureRenderer<>(context, new ManaSheepModel(context.bakeLayer(ManaSheepModel.LAYER)), .5f, 1f, true));
     }
 
     /** The gold of Gold magic can cover any body: every living thing's renderer, and the players', draw it. */
@@ -420,6 +435,11 @@ public final class ClientSetup {
         event.registerLayerDefinition(ManaFalconModel.LAYER, ManaFalconModel::createBodyLayer);
         event.registerLayerDefinition(ManaTigerModel.LAYER, ManaTigerModel::createBodyLayer);
         event.registerLayerDefinition(ManaScarabModel.LAYER, ManaScarabModel::createBodyLayer);
+        event.registerLayerDefinition(ManaRaccoonModel.LAYER, ManaRaccoonModel::createBodyLayer);
+        event.registerLayerDefinition(ManaDoveModel.LAYER, ManaDoveModel::createBodyLayer);
+        event.registerLayerDefinition(ManaGoatModel.LAYER, ManaGoatModel::createBodyLayer);
+        event.registerLayerDefinition(ManaGorillaModel.LAYER, ManaGorillaModel::createBodyLayer);
+        event.registerLayerDefinition(ManaSheepModel.LAYER, ManaSheepModel::createBodyLayer);
     }
 
     @SubscribeEvent

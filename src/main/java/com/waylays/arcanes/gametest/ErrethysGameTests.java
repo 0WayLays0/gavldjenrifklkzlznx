@@ -17,6 +17,11 @@ import com.waylays.arcanes.entity.errethys.ManaPiranha;
 import com.waylays.arcanes.entity.errethys.ManaSerpent;
 import com.waylays.arcanes.entity.errethys.ManaSummon;
 import com.waylays.arcanes.entity.errethys.ManaWolf;
+import com.waylays.arcanes.entity.errethys.ManaRaccoon;
+import com.waylays.arcanes.entity.errethys.ManaDove;
+import com.waylays.arcanes.entity.errethys.ManaGoat;
+import com.waylays.arcanes.entity.errethys.ManaGorilla;
+import com.waylays.arcanes.entity.errethys.ManaSheep;
 import com.waylays.arcanes.entity.gold.GoldenSentinel;
 import com.waylays.arcanes.registry.ModEffects;
 import com.waylays.arcanes.registry.ModEntities;
@@ -37,6 +42,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -105,7 +111,7 @@ public final class ErrethysGameTests {
                 count++;
             }
         }
-        helper.assertTrue(count == 13, "expected 13 Errethys spells, got " + count);
+        helper.assertTrue(count == 18, "expected 18 Errethys spells, got " + count);
         helper.assertTrue(helper.getLevel().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).containsKey(ModSchools.ERRETHYS_MAGIC),
                 "errethys_magic damage type missing");
         helper.assertTrue(errethys.isFocus(new ItemStack(Items.PRISMARINE_CRYSTALS)), "prismarine crystals are not the Errethys focus");
@@ -129,6 +135,11 @@ public final class ErrethysGameTests {
         ModSpells.MANA_KANGAROO.get().onCast(helper.getLevel(), 5, caster, CastSource.COMMAND, magicData);
         ModSpells.MANA_TIGER.get().onCast(helper.getLevel(), 5, caster, CastSource.COMMAND, magicData);
         ModSpells.MANA_SCARAB.get().onCast(helper.getLevel(), 5, caster, CastSource.COMMAND, magicData);
+        ModSpells.MANA_RACCOON.get().onCast(helper.getLevel(), 5, caster, CastSource.COMMAND, magicData);
+        ModSpells.MANA_DOVE.get().onCast(helper.getLevel(), 5, caster, CastSource.COMMAND, magicData);
+        ModSpells.MANA_GOAT.get().onCast(helper.getLevel(), 5, caster, CastSource.COMMAND, magicData);
+        ModSpells.MANA_GORILLA.get().onCast(helper.getLevel(), 5, caster, CastSource.COMMAND, magicData);
+        ModSpells.MANA_SHEEP.get().onCast(helper.getLevel(), 5, caster, CastSource.COMMAND, magicData);
         // Casting again replaces the creature instead of adding one
         ModSpells.MANA_RATS.get().onCast(helper.getLevel(), 5, caster, CastSource.COMMAND, magicData);
         helper.assertTrue(around(helper, ManaRat.class, caster).size() == 1, "expected 1 rat, got " + around(helper, ManaRat.class, caster).size());
@@ -143,6 +154,13 @@ public final class ErrethysGameTests {
         helper.assertTrue(around(helper, ManaTiger.class, caster).size() == 1, "expected 1 tiger, got " + around(helper, ManaTiger.class, caster).size());
         helper.assertTrue(around(helper, ManaScarab.class, caster).size() == 1, "expected 1 scarab, got " + around(helper, ManaScarab.class, caster).size());
         helper.assertTrue(around(helper, ManaScarab.class, caster).get(0).getWard() == 1, "the scarab of a level 5 spell should give Resistance II");
+        helper.assertTrue(around(helper, ManaRaccoon.class, caster).size() == 1, "expected 1 raccoon, got " + around(helper, ManaRaccoon.class, caster).size());
+        helper.assertTrue(around(helper, ManaDove.class, caster).size() == 1, "expected 1 dove, got " + around(helper, ManaDove.class, caster).size());
+        helper.assertTrue(around(helper, ManaGoat.class, caster).size() == 1, "expected 1 goat, got " + around(helper, ManaGoat.class, caster).size());
+        helper.assertTrue(around(helper, ManaGorilla.class, caster).size() == 1, "expected 1 gorilla, got " + around(helper, ManaGorilla.class, caster).size());
+        helper.assertTrue(around(helper, ManaSheep.class, caster).size() == 1, "expected 1 sheep, got " + around(helper, ManaSheep.class, caster).size());
+        ManaGorilla gorilla = around(helper, ManaGorilla.class, caster).get(0);
+        helper.assertTrue(gorilla.getMaxHealth() == 55, "the gorilla of a level 5 spell should have 55 health, has " + gorilla.getMaxHealth());
         ManaRat rat = around(helper, ManaRat.class, caster).get(0);
         helper.assertTrue(rat.getMaxHealth() == 1, "the rat should have 1 health, has " + rat.getMaxHealth());
         for (ManaSummon summon : around(helper, ManaSummon.class, caster)) {
@@ -377,6 +395,91 @@ public final class ErrethysGameTests {
     @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "errethys_tiger", timeoutTicks = 300)
     public static void manaTigerHunts(GameTestHelper helper) {
         fight(helper, ModSpells.MANA_TIGER, () -> {}, new Vindicator[1], false);
+    }
+
+    /** The raccoon bites what its summoner fights, and each bite steals a blessing of its prey for its summoner. */
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "errethys_raccoon", timeoutTicks = 300)
+    public static void manaRaccoonStealsABlessing(GameTestHelper helper) {
+        Vindicator[] foe = new Vindicator[1];
+        fight(helper, ModSpells.MANA_RACCOON, () -> {
+            helper.assertTrue(!foe[0].hasEffect(MobEffects.DAMAGE_BOOST), "the raccoon did not steal the vindicator's strength");
+            List<ManaRaccoon> raccoons = helper.getLevel().getEntitiesOfClass(ManaRaccoon.class, foe[0].getBoundingBox().inflate(12));
+            helper.assertTrue(!raccoons.isEmpty(), "the raccoon is gone");
+            LivingEntity master = raccoons.get(0).getSummoner();
+            helper.assertTrue(master != null && master.hasEffect(MobEffects.DAMAGE_BOOST), "the stolen strength did not go to the summoner");
+            MobEffectInstance stolen = master.getEffect(MobEffects.DAMAGE_BOOST);
+            helper.assertTrue(stolen.getAmplifier() == 1 && stolen.getDuration() <= ManaRaccoon.STOLEN_MAX_TICKS,
+                    "the stolen strength is not the vindicator's, or lasts too long: " + stolen);
+        }, foe, false);
+        // A blessing on the prey, for the raccoon to steal
+        foe[0].addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 6000, 1));
+    }
+
+    /** The dove washes every harmful effect off its summoner, at its first shake of the wings, eight seconds in. */
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "errethys_dove", timeoutTicks = ManaDove.CLEANSE_EVERY + 60)
+    public static void manaDoveCleansesItsSummoner(GameTestHelper helper) {
+        Villager caster = helper.spawnWithNoFreeWill(EntityType.VILLAGER, new Vec3(4.5, 2, 4.5));
+        caster.addEffect(new MobEffectInstance(MobEffects.POISON, 2000, 0));
+        caster.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 2000, 0));
+        caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 2000, 1));
+        caster.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 2000, 0));
+        ModSpells.MANA_DOVE.get().onCast(helper.getLevel(), 1, caster, CastSource.COMMAND, new MagicData(true));
+        helper.assertTrue(around(helper, ManaDove.class, caster).size() == 1, "no dove");
+        helper.runAfterDelay(ManaDove.CLEANSE_EVERY - 20, () -> helper.assertTrue(caster.hasEffect(MobEffects.POISON), "the dove cleansed too early"));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(!caster.hasEffect(MobEffects.POISON) && !caster.hasEffect(MobEffects.WEAKNESS)
+                    && !caster.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "the dove did not wash the harmful effects away");
+            helper.assertTrue(caster.hasEffect(MobEffects.DAMAGE_RESISTANCE), "the dove washed away a blessing too");
+            dismissAll(helper, caster);
+        });
+    }
+
+    /** The goat, its prey a few blocks off, lowers its horns and charges it: a heavy blow. */
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "errethys_goat", timeoutTicks = 200)
+    public static void manaGoatCharges(GameTestHelper helper) {
+        Villager caster = helper.spawnWithNoFreeWill(EntityType.VILLAGER, new Vec3(4.5, 2, .5));
+        Vindicator target = helper.spawnWithNoFreeWill(EntityType.VINDICATOR, new Vec3(4.5, 2, 8.5));
+        ModSpells.MANA_GOAT.get().onCast(helper.getLevel(), 1, caster, CastSource.COMMAND, new MagicData(true));
+        List<ManaGoat> goats = around(helper, ManaGoat.class, caster);
+        helper.assertTrue(goats.size() == 1, "no goat");
+        ManaGoat goat = goats.get(0);
+        helper.assertTrue(goat.distanceTo(target) > ManaGoat.RAM_MIN, "the goat took shape too close to its prey for a charge");
+        caster.hurt(helper.getLevel().damageSources().mobAttack(target), 1);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(goat.getRams() > 0, "the goat did not charge home");
+            helper.assertTrue(target.getHealth() < target.getMaxHealth(), "the charge did not hurt");
+            dismissAll(helper, caster);
+        });
+    }
+
+    /** The gorilla fights what its summoner fights, and pounds the ground when its prey is close. */
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "errethys_gorilla", timeoutTicks = 300)
+    public static void manaGorillaPoundsTheGround(GameTestHelper helper) {
+        Vindicator[] foe = new Vindicator[1];
+        fight(helper, ModSpells.MANA_GORILLA, () -> {
+            List<ManaGorilla> gorillas = helper.getLevel().getEntitiesOfClass(ManaGorilla.class, foe[0].getBoundingBox().inflate(12));
+            helper.assertTrue(!gorillas.isEmpty(), "the gorilla is gone");
+            helper.assertTrue(gorillas.get(0).getPounds() > 0, "the gorilla has not pounded the ground yet");
+        }, foe, true);
+    }
+
+    /** The sheep turns the monster that goes for its summoner on itself; a monster after someone else it leaves alone. */
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "errethys_sheep", timeoutTicks = ManaSheep.TAUNT_EVERY * 2 + 40)
+    public static void manaSheepDrawsTheMonsters(GameTestHelper helper) {
+        Villager caster = helper.spawnWithNoFreeWill(EntityType.VILLAGER, new Vec3(4.5, 2, 2.5));
+        Villager stranger = helper.spawnWithNoFreeWill(EntityType.VILLAGER, new Vec3(7.5, 2, 7.5));
+        Vindicator hunter = helper.spawnWithNoFreeWill(EntityType.VINDICATOR, new Vec3(4.5, 2, 6.5));
+        Vindicator other = helper.spawnWithNoFreeWill(EntityType.VINDICATOR, new Vec3(1.5, 2, 6.5));
+        hunter.setTarget(caster);
+        other.setTarget(stranger);
+        ModSpells.MANA_SHEEP.get().onCast(helper.getLevel(), 1, caster, CastSource.COMMAND, new MagicData(true));
+        helper.assertTrue(around(helper, ManaSheep.class, caster).size() == 1, "no sheep");
+        helper.succeedWhen(() -> {
+            helper.assertTrue(hunter.getTarget() instanceof ManaSheep sheep && caster.getUUID().equals(sheep.getSummonerUUID()),
+                    "the vindicator still goes for the summoner, not the sheep: " + hunter.getTarget());
+            helper.assertTrue(other.getTarget() == stranger, "the sheep drew a monster that was after someone else");
+            dismissAll(helper, caster);
+        });
     }
 
     /** The scarab bites what its summoner fights, and wards its summoner (Resistance) while it is close to them. */

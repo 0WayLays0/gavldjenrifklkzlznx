@@ -105,6 +105,11 @@ laissent rien en mourant et se dissolvent en étincelles quand leur temps est é
 | **Serpent de Mana** (Mana Serpent) | Un serpent qui ondule en S ; sa morsure empoisonne (Poison II au niveau 4) et ralentit. |
 | **Corbeau de Mana** (Mana Crow) | Un corbeau qui vole comme un oiseau : battements d'ailes, vol plané en descente, cercles au-dessus du lanceur, piqués sur les ennemis. |
 | **Salamandre de Mana** (Mana Salamander) | Une salamandre de mana **rouge**, des braises dans les veines et une crête de petites flammes sur le dos : elle ondule comme un lézard, sa morsure met le feu (4 s) et, toutes les 3 s, elle crache un jet de flammes sur les ennemis proches devant elle (seulement ceux qu'elle combat). Le feu ne lui fait rien ; elle n'enflamme jamais les blocs. |
+| **Raton Laveur de Mana** (Mana Raccoon) | Un petit voleur masqué, rapide : chaque morsure qui touche **vole un bienfait** de la proie (un effet positif : le plus fort, sinon le plus long) et le donne au lanceur, 30 s au plus. |
+| **Colombe de Mana** (Mana Dove) | Une colombe qui ne se bat jamais : elle tourne au-dessus de la tête du lanceur et, toutes les 8 s, **lave tous ses effets néfastes** (poison, faiblesse, lenteur, wither...). Seulement le lanceur. |
+| **Bouc de Mana** (Mana Goat) | Un bouc aux cornes rabattues : il donne des coups de tête et, de 4 à 12 blocs, baisse les cornes, gratte le sol et **charge** en ligne droite : un coup une fois et demie plus fort qui projette la proie loin en arrière (toutes les 4 s au plus). Un mur arrête la charge. |
+| **Gorille de Mana** (Mana Gorilla) | Un énorme gorille qui marche sur les poings : beaucoup de vie, d'armure, presque impossible à repousser ; de gros coups de poing et, toutes les 5 s, il **frappe le sol** des deux poings : les ennemis du lanceur à 4 blocs (sa proie et ce qui s'en prend au lanceur ou à ses créatures) sont blessés et projetés en l'air, personne d'autre. |
+| **Mouton de Mana** (Mana Sheep) | Un leurre laineux qui ne se bat pas : il reste près du lanceur et, toutes les 2 s, **bêle** : les monstres à 8 blocs qui s'en prennent au lanceur (ou à ses créatures) se tournent vers lui. Beaucoup de vie, de l'armure, impossible à repousser. |
 
 Chaque sort n'invoque qu'une seule créature (plus forte qu'un membre des anciennes nuées) ; le relancer la renvoie.
 Les créatures de sorts différents peuvent se battre ensemble.
@@ -607,6 +612,10 @@ qu'elle soulève en nuages en roulant, le mur de nuages tourbillonnants et le pl
 la poussière et la brume de distorsion restent retirées.
 
 **Nouveautés (1.16.7)** :
+- **Errethys : cinq nouvelles invocations** (créations originales) : le **Raton Laveur de Mana** (vole un bienfait de
+  sa proie à chaque morsure et le donne au lanceur), la **Colombe de Mana** (lave les effets néfastes du lanceur toutes
+  les 8 s), le **Bouc de Mana** (charge tête baissée de loin), le **Gorille de Mana** (encaisse, cogne et frappe le sol)
+  et le **Mouton de Mana** (leurre : attire sur lui les monstres qui visent le lanceur). Voir le tableau d'Errethys.
 - **La canne devient un objet** : la **Canne blanche** (`arcanes_oublies:cane`, dans l'onglet créatif) donne un coup de
   canne au **clic droit**, une fois par seconde (la recharge se voit sur l'objet) ; la touche B n'existe plus. Tout le
   monde peut taper avec, et en écran aveugle (`/ecran <joueurs> aveugle`) son bruit dessine les contours bien plus loin
