@@ -32,7 +32,8 @@ import java.util.regex.Pattern;
  * The server side of the music player: who plays what, to whom it carries. A player's music is heard by the players
  * within its range (in the same world); those who have not got its file ask for it, the server asks the player playing
  * it to send it up (once), keeps it a while (a few files at most, the oldest let go first) and passes it on to them a
- * piece at a time.
+ * piece at a time. Pieces go no faster than the config's rate ({@link RpConfig#MUSIC_RATE}), and only a few to a player
+ * before they say they got them ({@link MusicPackets#DOWN_WINDOW}): the game's own packets never wait behind a file.
  */
 @EventBusSubscriber(modid = ArcanesOublies.MODID)
 public final class MusicRelay {
@@ -41,8 +42,8 @@ public final class MusicRelay {
     private static final long CACHE_BYTES = 96L * 1024 * 1024;
     /** A listener hears it from this far past its range, and stops hearing it a little farther. */
     private static final double HEAR_MARGIN = 4, LOSE_MARGIN = 12;
-    /** Pieces of files sent down each tick, to all. */
-    private static final int SEND_PER_TICK = 3;
+    /** A file sent up that has stopped coming for this long (ms) is asked for again, when someone wants it. */
+    private static final long UPLOAD_STALLED = 5000;
 
     /** A player's music: what, how loud, how far, since when (server time, ms), and who hears it now. */
     private static final class Playing {
@@ -62,6 +63,8 @@ public final class MusicRelay {
         final byte[][] pieces;
         int received;
         long lastUsed = System.currentTimeMillis();
+        /** When its last piece came up (or it was asked for). */
+        long lastPiece = System.currentTimeMillis();
         final Set<UUID> waiting = new HashSet<>();
 
         Stored(int total) {
@@ -81,12 +84,28 @@ public final class MusicRelay {
         }
     }
 
-    private record Send(UUID to, String hash, int index) {}
+    /** A file on its way down to a player: the next piece to send. */
+    private static final class Down {
+        final String hash;
+        int next;
+
+        Down(String hash) {
+            this.hash = hash;
+        }
+    }
+
+    /** The files on their way down to one player, one after the other, and how many pieces they have not yet said they got. */
+    private static final class Downloads {
+        final ArrayDeque<Down> files = new ArrayDeque<>();
+        int unanswered;
+    }
 
     private static final Map<UUID, Playing> PLAYING = new HashMap<>();
     private static final Map<String, Stored> STORED = new LinkedHashMap<>(16, .75f, true);
     private static final Map<String, UUID> UPLOADER = new HashMap<>();
-    private static final ArrayDeque<Send> OUTBOX = new ArrayDeque<>();
+    private static final Map<UUID, Downloads> DOWN = new LinkedHashMap<>();
+    /** How much may still go down (bytes): the rate's share of each tick, saved up for a few ticks at most. */
+    private static long allowance;
 
     private MusicRelay() {}
 
@@ -134,8 +153,9 @@ public final class MusicRelay {
         p.lengthMs = Math.max(0, s.lengthMs());
         p.size = s.size();
         if (changed) {
-            // A new track: everyone hearing the old one is told again
+            // A new track: everyone hearing the old one is told again, and what was still being sent up of another goes
             p.listeners.clear();
+            dropUploads(player.getUUID(), s.hash());
         }
         // Whoever hears it already is told how it plays now (louder, farther, from another moment)
         MinecraftServer server = player.getServer();
@@ -180,7 +200,7 @@ public final class MusicRelay {
         Stored stored = STORED.get(hash);
         if (stored != null && stored.complete()) {
             stored.lastUsed = now();
-            queue(player.getUUID(), hash, stored.pieces.length);
+            queue(player.getUUID(), hash);
             return;
         }
         // Who plays it now (and so has it)?
@@ -208,28 +228,60 @@ public final class MusicRelay {
             STORED.put(hash, stored);
             UPLOADER.put(hash, source.getUUID());
             PacketDistributor.sendToPlayer(source, new MusicPackets.SendUp(hash));
+        } else if (now() - stored.lastPiece > UPLOAD_STALLED) {
+            // Sent up before, but nothing has come for a while (its player played something else meanwhile, or another
+            // plays it now): asked again of whoever plays it
+            stored.lastPiece = now();
+            UPLOADER.put(hash, source.getUUID());
+            PacketDistributor.sendToPlayer(source, new MusicPackets.SendUp(hash));
         }
         stored.waiting.add(player.getUUID());
     }
 
-    /** A piece of a file sent up by the player playing it (and only them). */
+    /**
+     * A piece of a file sent up by the player playing it (kept only from them), answered either way: the next may come,
+     * or none is wanted now.
+     */
     public static void upload(ServerPlayer player, MusicPackets.Upload u) {
         Stored stored = STORED.get(u.hash());
-        if (stored == null || !player.getUUID().equals(UPLOADER.get(u.hash())) || u.total() != stored.pieces.length || u.index() < 0
-                || u.index() >= stored.pieces.length || stored.pieces[u.index()] != null) {
-            return;
-        }
-        stored.pieces[u.index()] = u.data();
-        stored.received++;
-        if (stored.complete()) {
-            UPLOADER.remove(u.hash());
-            stored.lastUsed = now();
-            for (UUID id : stored.waiting) {
-                queue(id, u.hash(), stored.pieces.length);
+        boolean theirs = stored != null && player.getUUID().equals(UPLOADER.get(u.hash()));
+        if (theirs && u.total() == stored.pieces.length && u.index() >= 0 && u.index() < stored.pieces.length && stored.pieces[u.index()] == null) {
+            stored.pieces[u.index()] = u.data();
+            stored.received++;
+            stored.lastPiece = now();
+            if (stored.complete()) {
+                UPLOADER.remove(u.hash());
+                stored.lastUsed = now();
+                for (UUID id : stored.waiting) {
+                    queue(id, u.hash());
+                }
+                stored.waiting.clear();
+                trim();
             }
-            stored.waiting.clear();
-            trim();
         }
+        PacketDistributor.sendToPlayer(player, new MusicPackets.UpGot(u.hash(), theirs && !stored.complete()));
+    }
+
+    /** A player got a piece passed on to them: another may go. */
+    public static void got(ServerPlayer player, String hash) {
+        Downloads d = DOWN.get(player.getUUID());
+        if (d != null && d.unanswered > 0) {
+            d.unanswered--;
+        }
+    }
+
+    /** What {@code uploader} was still sending up, but for {@code keep}, will not come now: let go. */
+    private static void dropUploads(UUID uploader, @javax.annotation.Nullable String keep) {
+        UPLOADER.entrySet().removeIf(e -> {
+            if (e.getValue().equals(uploader) && !e.getKey().equals(keep)) {
+                Stored s = STORED.get(e.getKey());
+                if (s != null && !s.complete()) {
+                    STORED.remove(e.getKey());
+                }
+                return true;
+            }
+            return false;
+        });
     }
 
     /** Lets the files used longest ago go, past what the server keeps. */
@@ -248,17 +300,18 @@ public final class MusicRelay {
         }
     }
 
-    /** Queues a file to send down, re-cut into the larger pieces sent to clients. */
-    private static void queue(UUID to, String hash, int upPieces) {
-        Stored stored = STORED.get(hash);
-        if (stored == null) {
+    /** Queues a file to send down to a player (re-cut into the pieces sent to clients), unless it is on its way already. */
+    private static void queue(UUID to, String hash) {
+        if (!STORED.containsKey(hash)) {
             return;
         }
-        int size = (int) stored.bytes();
-        int pieces = Math.max(1, (size + MusicPackets.DOWN_CHUNK - 1) / MusicPackets.DOWN_CHUNK);
-        for (int i = 0; i < pieces; i++) {
-            OUTBOX.add(new Send(to, hash, i));
+        Downloads d = DOWN.computeIfAbsent(to, k -> new Downloads());
+        for (Down f : d.files) {
+            if (f.hash.equals(hash)) {
+                return;
+            }
         }
+        d.files.add(new Down(hash));
     }
 
     private static byte[] piece(Stored stored, int index) {
@@ -280,21 +333,54 @@ public final class MusicRelay {
         return out;
     }
 
+    /**
+     * Pieces of files on their way down: no faster than the config's rate for all together, and to each player no more
+     * than {@link MusicPackets#DOWN_WINDOW} not yet answered; the players taken in turn, a different one first each tick.
+     */
+    private static void sendDown(MinecraftServer server) {
+        long perTick = Math.max(64, RpConfig.get(RpConfig.MUSIC_RATE, 2048)) * 1024L / 20;
+        allowance = Math.min(allowance + perTick, perTick * 4 + MusicPackets.DOWN_CHUNK);
+        if (DOWN.isEmpty()) {
+            return;
+        }
+        List<UUID> order = new ArrayList<>(DOWN.keySet());
+        int first = server.getTickCount() % order.size();
+        for (int i = 0; i < order.size() && allowance > 0; i++) {
+            UUID id = order.get((first + i) % order.size());
+            Downloads d = DOWN.get(id);
+            ServerPlayer to = server.getPlayerList().getPlayer(id);
+            if (to == null) {
+                DOWN.remove(id);
+                continue;
+            }
+            while (d.unanswered < MusicPackets.DOWN_WINDOW && allowance > 0 && !d.files.isEmpty()) {
+                Down f = d.files.peek();
+                Stored stored = STORED.get(f.hash);
+                if (stored == null || !stored.complete()) {
+                    d.files.poll();
+                    continue;
+                }
+                stored.lastUsed = now();
+                int size = (int) stored.bytes();
+                int total = Math.max(1, (size + MusicPackets.DOWN_CHUNK - 1) / MusicPackets.DOWN_CHUNK);
+                byte[] piece = piece(stored, f.next);
+                PacketDistributor.sendToPlayer(to, new MusicPackets.Data(f.hash, f.next, total, piece));
+                d.unanswered++;
+                allowance -= Math.max(1, piece.length);
+                if (++f.next >= total) {
+                    d.files.poll();
+                }
+            }
+            if (d.files.isEmpty() && d.unanswered == 0) {
+                DOWN.remove(id);
+            }
+        }
+    }
+
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
-        // Pieces of files on their way down
-        for (int k = 0; k < SEND_PER_TICK && !OUTBOX.isEmpty(); k++) {
-            Send s = OUTBOX.poll();
-            ServerPlayer to = server.getPlayerList().getPlayer(s.to());
-            Stored stored = STORED.get(s.hash());
-            if (to == null || stored == null || !stored.complete()) {
-                continue;
-            }
-            int size = (int) stored.bytes();
-            int total = Math.max(1, (size + MusicPackets.DOWN_CHUNK - 1) / MusicPackets.DOWN_CHUNK);
-            PacketDistributor.sendToPlayer(to, new MusicPackets.Data(s.hash(), s.index(), total, piece(stored, s.index())));
-        }
+        sendDown(server);
         if (server.getTickCount() % 10 != 0) {
             return;
         }
@@ -339,17 +425,9 @@ public final class MusicRelay {
             for (Playing p : PLAYING.values()) {
                 p.listeners.remove(player.getUUID());
             }
+            DOWN.remove(player.getUUID());
             // A file they were sending up will not come now
-            UPLOADER.entrySet().removeIf(e -> {
-                if (e.getValue().equals(player.getUUID())) {
-                    Stored s = STORED.get(e.getKey());
-                    if (s != null && !s.complete()) {
-                        STORED.remove(e.getKey());
-                    }
-                    return true;
-                }
-                return false;
-            });
+            dropUploads(player.getUUID(), null);
         }
     }
 
@@ -380,6 +458,7 @@ public final class MusicRelay {
         PLAYING.clear();
         STORED.clear();
         UPLOADER.clear();
-        OUTBOX.clear();
+        DOWN.clear();
+        allowance = 0;
     }
 }

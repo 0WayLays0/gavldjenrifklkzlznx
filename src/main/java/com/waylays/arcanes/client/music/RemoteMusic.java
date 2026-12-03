@@ -9,19 +9,20 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import javax.annotation.Nullable;
 import java.security.MessageDigest;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * Other players' music, heard here: each played on its player, from where it is in its track. Files not yet had are
- * asked of the server and come in pieces; the ones had are kept a while (the last few, up to a size).
+ * asked of the server and come in pieces, each answered at once (the server sends the next ones as they are got);
+ * asked again if nothing comes for a while. The ones had are kept a while (the last few, up to a size).
  */
 public final class RemoteMusic {
     private static final long CACHE_BYTES = 96L * 1024 * 1024;
+    /** A file asked for that has sent nothing for this long (ms) is asked for again. */
+    private static final long ASK_AGAIN = 10_000;
 
     /** A player's music heard here: what, how, and the moment ({@link System#nanoTime}) it was {@code offsetMs} in. */
     private static final class Heard {
@@ -35,7 +36,8 @@ public final class RemoteMusic {
     private static final Map<Integer, Heard> HEARD = new HashMap<>();
     private static final LinkedHashMap<String, byte[]> FILES = new LinkedHashMap<>(16, .75f, true);
     private static final Map<String, byte[][]> INCOMING = new HashMap<>();
-    private static final Set<String> ASKED = new HashSet<>();
+    /** The files asked for and not yet had: when they were asked for, or last sent a piece (ms). */
+    private static final Map<String, Long> ASKED = new HashMap<>();
 
     private RemoteMusic() {}
 
@@ -60,8 +62,18 @@ public final class RemoteMusic {
         stop(h);
         if (FILES.containsKey(p.hash())) {
             start(p.entityId(), h);
-        } else if (ASKED.add(p.hash())) {
-            PacketDistributor.sendToServer(new MusicPackets.Request(p.hash()));
+        } else {
+            ask(p.hash());
+        }
+    }
+
+    /** Asks the server for a file, unless it was asked for (or sent a piece) a moment ago. */
+    private static void ask(String hash) {
+        long now = System.currentTimeMillis();
+        Long last = ASKED.get(hash);
+        if (last == null || now - last > ASK_AGAIN) {
+            ASKED.put(hash, now);
+            PacketDistributor.sendToServer(new MusicPackets.Request(hash));
         }
     }
 
@@ -77,8 +89,21 @@ public final class RemoteMusic {
         MusicPlayer.sendUp(hash);
     }
 
+    /** The server got a piece of the file this player sends up. */
+    public static void upGot(String hash, boolean more) {
+        MusicPlayer.upGot(hash, more);
+    }
+
     /** A piece of a file: once all are in (and they make the file asked for), the music waiting on it starts. */
     public static void data(MusicPackets.Data d) {
+        // Got: the next piece may come (answered whatever it is, or the server would wait for it)
+        PacketDistributor.sendToServer(new MusicPackets.Got(d.hash()));
+        if (FILES.containsKey(d.hash())) {
+            return;
+        }
+        if (ASKED.containsKey(d.hash())) {
+            ASKED.put(d.hash(), System.currentTimeMillis());
+        }
         if (d.total() <= 0 || d.total() > MusicPackets.MAX_FILE / MusicPackets.DOWN_CHUNK + 2 || d.index() < 0 || d.index() >= d.total()) {
             return;
         }
@@ -93,6 +118,7 @@ public final class RemoteMusic {
             }
         }
         INCOMING.remove(d.hash());
+        ASKED.remove(d.hash());
         int size = 0;
         for (byte[] p : pieces) {
             size += p.length;
@@ -202,6 +228,8 @@ public final class RemoteMusic {
         for (Map.Entry<Integer, Heard> e : HEARD.entrySet()) {
             Heard h = e.getValue();
             if (!FILES.containsKey(h.play.hash())) {
+                // Still waiting for it: asked again if nothing has come for a while
+                ask(h.play.hash());
                 continue;
             }
             boolean active = h.instance != null && mc.getSoundManager().isActive(h.instance);
@@ -224,6 +252,5 @@ public final class RemoteMusic {
         HEARD.clear();
         INCOMING.clear();
         ASKED.clear();
-        ASKED.addAll(FILES.keySet());
     }
 }

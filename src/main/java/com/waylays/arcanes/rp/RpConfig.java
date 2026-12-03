@@ -9,7 +9,7 @@ public final class RpConfig {
     public static final ModConfigSpec.IntValue LOCAL_RANGE;
     public static final ModConfigSpec.IntValue SAY_RANGE, ACTION_RANGE, WHISPER_RANGE, SHOUT_RANGE, HIDE_PERMISSION, HORROR_PERMISSION, VOICE_PERMISSION;
     public static final ModConfigSpec.IntValue ME_RANGE, MAX_RANGE, WARP_PERMISSION, SETWARP_PERMISSION, INVSEE_PERMISSION, REPAIR_PERMISSION,
-            BACK_PERMISSION, SCREEN_PERMISSION, MUSIC_PERMISSION;
+            BACK_PERMISSION, SCREEN_PERMISSION, MUSIC_PERMISSION, MUSIC_RATE;
     public static final ModConfigSpec.BooleanValue NAMEPLATES, BUBBLES;
 
     static {
@@ -43,6 +43,10 @@ public final class RpConfig {
                 .defineInRange("ecranPermission", 2, 2, 4);
         MUSIC_PERMISSION = b.comment("The permission level needed for the music player (key M): to open it, and to play music to the players around")
                 .defineInRange("musiquePermission", 2, 2, 4);
+        MUSIC_RATE = b.comment("How fast the music player's files go, at most (KiB a second): sent up by the one playing, and passed on by the",
+                        "server to all the players around together. Each piece also waits for the one before to arrive, so that the music",
+                        "never holds the game's own packets back; lower it if the server's connection is slow")
+                .defineInRange("musiqueDebit", 2048, 64, 65536);
         b.pop();
         SPEC = b.build();
     }

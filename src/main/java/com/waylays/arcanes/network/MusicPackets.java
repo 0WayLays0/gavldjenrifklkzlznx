@@ -14,7 +14,9 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * The music player's packets. A player's music is played on the player: they tell the server what they play (a track
  * known by the hash of its file, its title, how loud, how far it carries, whether it loops); the server tells the players
  * in range, who ask for the file if they have not got it; the server asks the player playing it to send it up, in
- * pieces, and passes it on to them, in pieces too.
+ * pieces, and passes it on to them, in pieces too. Each piece is answered ({@link UpGot}, {@link Got}), and only a few
+ * go unanswered at once ({@link #UP_WINDOW}, {@link #DOWN_WINDOW}): a file never piles up in a connection ahead of the
+ * game's own packets (moves, commands, chat), which a flood of music held back for seconds before.
  */
 public final class MusicPackets {
     /** The most a music file can weigh to be passed on to other players. */
@@ -22,7 +24,9 @@ public final class MusicPackets {
     /** A piece of a file sent up to the server (a client's packets to the server stay under 32 KiB). */
     public static final int UP_CHUNK = 30000;
     /** A piece of a file sent down to a client. */
-    public static final int DOWN_CHUNK = 256 * 1024;
+    public static final int DOWN_CHUNK = 32 * 1024;
+    /** How many pieces may be on their way up, not yet answered by the server; and on their way down to a player. */
+    public static final int UP_WINDOW = 3, DOWN_WINDOW = 4;
     static final int HASH = 40, TITLE = 160;
 
     private MusicPackets() {}
@@ -32,10 +36,12 @@ public final class MusicPackets {
         registrar.playToServer(Stop.TYPE, Stop.CODEC, Stop::handle);
         registrar.playToServer(Request.TYPE, Request.CODEC, Request::handle);
         registrar.playToServer(Upload.TYPE, Upload.CODEC, Upload::handle);
+        registrar.playToServer(Got.TYPE, Got.CODEC, Got::handle);
         registrar.playToClient(Play.TYPE, Play.CODEC, Play::handle);
         registrar.playToClient(Halt.TYPE, Halt.CODEC, Halt::handle);
         registrar.playToClient(SendUp.TYPE, SendUp.CODEC, SendUp::handle);
         registrar.playToClient(Data.TYPE, Data.CODEC, Data::handle);
+        registrar.playToClient(UpGot.TYPE, UpGot.CODEC, UpGot::handle);
     }
 
     private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> payload(String name) {
@@ -151,6 +157,31 @@ public final class MusicPackets {
         }
     }
 
+    /** A player got a piece of a file the server passed on: the next may come. */
+    public record Got(String hash) implements CustomPacketPayload {
+        public static final Type<Got> TYPE = payload("got");
+        public static final StreamCodec<FriendlyByteBuf, Got> CODEC = CustomPacketPayload.codec(Got::write, Got::new);
+
+        Got(FriendlyByteBuf buf) {
+            this(buf.readUtf(HASH));
+        }
+
+        void write(FriendlyByteBuf buf) {
+            buf.writeUtf(hash, HASH);
+        }
+
+        @Override
+        public Type<Got> type() {
+            return TYPE;
+        }
+
+        void handle(IPayloadContext context) {
+            if (context.player() instanceof ServerPlayer player) {
+                MusicRelay.got(player, hash);
+            }
+        }
+    }
+
     // ---------------------------------------------------------------- server to client
 
     /** The player with entity {@code entityId} plays this track, {@code offsetMs} into it: heard here if in range. */
@@ -253,6 +284,30 @@ public final class MusicPackets {
 
         void handle(IPayloadContext context) {
             RemoteMusic.data(this);
+        }
+    }
+
+    /** The server got a piece of a file sent up: the next may go ({@code more}), or no more of it is wanted now. */
+    public record UpGot(String hash, boolean more) implements CustomPacketPayload {
+        public static final Type<UpGot> TYPE = payload("up_got");
+        public static final StreamCodec<FriendlyByteBuf, UpGot> CODEC = CustomPacketPayload.codec(UpGot::write, UpGot::new);
+
+        UpGot(FriendlyByteBuf buf) {
+            this(buf.readUtf(HASH), buf.readBoolean());
+        }
+
+        void write(FriendlyByteBuf buf) {
+            buf.writeUtf(hash, HASH);
+            buf.writeBoolean(more);
+        }
+
+        @Override
+        public Type<UpGot> type() {
+            return TYPE;
+        }
+
+        void handle(IPayloadContext context) {
+            RemoteMusic.upGot(hash, more);
         }
     }
 }

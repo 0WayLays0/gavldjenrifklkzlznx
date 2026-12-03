@@ -2,6 +2,7 @@ package com.waylays.arcanes.client.music;
 
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.network.MusicPackets;
+import com.waylays.arcanes.rp.RpConfig;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.sounds.SoundManager;
@@ -51,8 +52,11 @@ public final class MusicPlayer {
      */
     private static boolean heardOnce;
     private static int silentTicks;
-    /** Pieces of the file still to send up to the server, and the next one. */
+    /** The next piece of the file to send up to the server (-1: none), and those sent the server has not yet answered. */
     private static int uploadNext = -1;
+    private static int uploadUnanswered;
+    /** How much may still go up (bytes): the server's rate's share of each tick, saved up for a few ticks at most. */
+    private static long uploadAllowance;
     private static int sentRange = -1;
     /** When the playing track last changed (for the note shown on the screen's corner). */
     private static long changedAt;
@@ -361,10 +365,24 @@ public final class MusicPlayer {
         sentRange = lib.range;
     }
 
-    /** The server wants the file: someone near hears it and has not got it. */
+    /** The server wants the file: someone near hears it and has not got it (once on its way, it goes on). */
     static void sendUp(String wanted) {
-        if (wanted.equals(hash) && bytes != null && bytes.length <= MusicPackets.MAX_FILE) {
+        if (wanted.equals(hash) && bytes != null && bytes.length <= MusicPackets.MAX_FILE && uploadNext < 0) {
             uploadNext = 0;
+            uploadUnanswered = 0;
+        }
+    }
+
+    /** The server got a piece sent up: another may go; or it wants no more of it now. */
+    static void upGot(String of, boolean more) {
+        if (!of.equals(hash)) {
+            return;
+        }
+        if (uploadUnanswered > 0) {
+            uploadUnanswered--;
+        }
+        if (!more) {
+            uploadNext = -1;
         }
     }
 
@@ -376,15 +394,21 @@ public final class MusicPlayer {
             positionMs += (now - lastNanos) / 1e6;
         }
         lastNanos = now;
-        // Sending a file up, a few pieces a tick
+        // Sending a file up: a few pieces on their way at once, the next once the server has got them, no faster than
+        // the server's rate (the game's own packets, moves and commands, never wait long behind the music)
+        long perTick = Math.max(64, RpConfig.get(RpConfig.MUSIC_RATE, 2048)) * 1024L / 20;
+        uploadAllowance = Math.min(uploadAllowance + perTick, perTick * 4 + MusicPackets.UP_CHUNK);
         if (uploadNext >= 0 && bytes != null && hash != null && mc.getConnection() != null) {
             int total = Math.max(1, (bytes.length + MusicPackets.UP_CHUNK - 1) / MusicPackets.UP_CHUNK);
-            for (int k = 0; k < 6 && uploadNext < total; k++, uploadNext++) {
+            while (uploadNext < total && uploadUnanswered < MusicPackets.UP_WINDOW && uploadAllowance > 0) {
                 int from = uploadNext * MusicPackets.UP_CHUNK;
                 int len = Math.min(MusicPackets.UP_CHUNK, bytes.length - from);
                 byte[] piece = new byte[len];
                 System.arraycopy(bytes, from, piece, 0, len);
                 PacketDistributor.sendToServer(new MusicPackets.Upload(hash, uploadNext, total, piece));
+                uploadNext++;
+                uploadUnanswered++;
+                uploadAllowance -= Math.max(1, len);
             }
             if (uploadNext >= total) {
                 uploadNext = -1;

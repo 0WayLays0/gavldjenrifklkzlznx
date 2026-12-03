@@ -614,6 +614,10 @@ la poussière et la brume de distorsion restent retirées.
 - **`/narration` à l'écran seulement** : `/narration` et `/narrationalone` ne s'écrivent plus dans le chat, seulement
   sur l'écran (bandes noires, texte qui s'écrit) ; la narration dans le chat, c'est `/narrationchat` et
   `/narrationchatalone`.
+- **Moins de lag avec le lecteur de musique** : un nouveau morceau était envoyé d'un coup (jusqu'à 15 Mo/s du serveur,
+  3,6 Mo/s depuis celui qui joue), ce qui bouchait la connexion : les déplacements, le chat et les commandes attendaient
+  derrière. Il passe maintenant par petits morceaux, chacun attendant que le précédent soit arrivé, au plus vite au
+  débit `musiqueDebit` de la config (2048 Kio/s par défaut). Un morceau interrompu est redemandé tout seul.
 - **Lâcher quelqu'un qu'on porte** : accroupi + clic droit, n'importe où (dans le vide, sur un bloc, sur une créature)
   et quoi qu'on tienne en main ; avant, il fallait viser une créature avec la main vide, ce qui ne marchait presque
   jamais.
@@ -808,7 +812,9 @@ staff ». Tout le monde entend la musique du staff qui est à portée.
 - **Le son est sur toi** : la musique joue depuis ton personnage, le suit et s'entend de plus en plus fort en
   s'approchant. Tu choisis sa **portée** (8, 16, 24, 32, 48 ou 64 blocs, ou « Moi » pour être seul à l'entendre) et son
   **volume**. En multijoueur, les joueurs dans ta portée l'entendent : le fichier leur est transmis par le serveur
-  (24 Mo au plus) ; le volume « Disques » des options règle ce que chacun entend.
+  (24 Mo au plus) ; le volume « Disques » des options règle ce que chacun entend. Depuis la 1.16.7, le fichier passe par
+  petits morceaux, chacun attendant que le précédent soit arrivé, et pas plus vite que `musiqueDebit` (config du
+  serveur, partie `roleplay`, en Kio/s, 2048 par défaut) : la musique ne fait plus laguer le jeu quand elle est envoyée.
 - **Lecture** : lecture/pause, précédent, suivant, barre de progression cliquable et glissable, aléatoire, répétition
   (aucune, tout, ce titre). La musique continue quand le lecteur est fermé, une note s'affiche en haut à droite quand
   un titre commence, et la musique du jeu s'efface pendant ce temps.
