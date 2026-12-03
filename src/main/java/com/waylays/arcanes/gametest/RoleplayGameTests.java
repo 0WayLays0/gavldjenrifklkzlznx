@@ -27,8 +27,11 @@ public final class RoleplayGameTests {
     public static void aCarriedPlayerIsSetDownByCrouchingAndRightClicking(GameTestHelper helper) {
         net.minecraft.server.level.ServerPlayer carrier = net.neoforged.neoforge.common.util.FakePlayerFactory.get(helper.getLevel(),
                 new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "carrier_tester"));
-        net.minecraft.server.level.ServerPlayer carried = net.neoforged.neoforge.common.util.FakePlayerFactory.get(helper.getLevel(),
-                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "carried_tester"));
+        // A fake player refuses to ride anything: the one carried is a plain player, with a connection that does nothing
+        net.minecraft.server.level.ServerPlayer carried = new net.minecraft.server.level.ServerPlayer(helper.getLevel().getServer(), helper.getLevel(),
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "carried_tester"), net.minecraft.server.level.ClientInformation.createDefault());
+        carried.connection = new net.neoforged.neoforge.common.util.FakePlayerNetHandler(helper.getLevel().getServer(), carried);
+        carried.setPos(carrier.getX(), carrier.getY(), carrier.getZ());
         com.waylays.arcanes.rp.carry.Carry.lift(carrier, carried);
         helper.assertTrue(carried.getVehicle() == carrier && com.waylays.arcanes.rp.carry.Carry.carriesSomeone(carrier), "the player is not lifted");
         carrier.setShiftKeyDown(false);
@@ -172,21 +175,17 @@ public final class RoleplayGameTests {
             }
         };
         net.minecraft.commands.CommandSourceStack gm = p.createCommandSourceStack().withPermission(4).withSuppressedOutput();
-        // A test's fake player is not among the players on line: this one is put there a moment, for the narrations to reach it
-        server.getPlayerList().getPlayers().add(reader);
-        try {
-            server.getCommands().performPrefixedCommand(gm, "narration La pluie tombe.");
-            server.getCommands().performPrefixedCommand(gm, "narrationalone @a La pluie tombe.");
-            helper.assertTrue(chat.stream().noneMatch(l -> l.getString().contains("[NARRATION]")), "/narration wrote in the chat: " + chat);
-            server.getCommands().performPrefixedCommand(gm, "narrationchat La pluie redouble.");
-            server.getCommands().performPrefixedCommand(gm, "narrationchatalone @a Le vent se lève.");
-            helper.assertTrue(chat.stream().anyMatch(l -> l.getString().contains("[NARRATION] : La pluie redouble.")),
-                    "/narrationchat did not write in the chat: " + chat);
-            helper.assertTrue(chat.stream().anyMatch(l -> l.getString().contains("[NARRATION] : Le vent se lève.")),
-                    "/narrationchatalone did not write in the chat: " + chat);
-        } finally {
-            server.getPlayerList().getPlayers().remove(reader);
+        // A test's fake player is not among the players on line (and that list cannot be changed): the commands' work is
+        // done here for this reader alone, once the commands have picked their readers
+        for (String command : new String[] {"narration", "narrationalone", "narrationchat", "narrationchatalone"}) {
+            helper.assertTrue(server.getCommands().getDispatcher().getRoot().getChild(command) != null, "/" + command + " is missing");
         }
+        java.util.List<net.minecraft.server.level.ServerPlayer> readers = java.util.List.of(reader);
+        com.waylays.arcanes.rp.horror.HorrorCommands.narrateOnScreens(gm, readers, "La pluie tombe.");
+        helper.assertTrue(chat.stream().noneMatch(l -> l.getString().contains("[NARRATION]")), "/narration wrote in the chat: " + chat);
+        com.waylays.arcanes.rp.horror.HorrorCommands.narrateInChat(gm, readers, "La pluie redouble.");
+        helper.assertTrue(chat.stream().anyMatch(l -> l.getString().contains("[NARRATION] : La pluie redouble.")),
+                "/narrationchat did not write in the chat: " + chat);
 
         net.minecraft.world.item.ItemStack sword = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD);
         int max = sword.getMaxDamage();

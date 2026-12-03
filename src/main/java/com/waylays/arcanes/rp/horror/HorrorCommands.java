@@ -167,30 +167,37 @@ public final class HorrorCommands {
      */
     private static int narrate(CommandContext<CommandSourceStack> c, Collection<ServerPlayer> given) {
         Narration n = narration(c, given);
-        HorrorService.show(n.targets(), "narration", 80 + Math.min(500, n.text().length() * 4), n.text(), null);
-        int count = n.targets().size();
+        return narrateOnScreens(c.getSource(), n.targets(), n.text());
+    }
+
+    /** /narration's work, once its readers are known: {@code text} over the screens of {@code targets}. */
+    public static int narrateOnScreens(CommandSourceStack source, Collection<ServerPlayer> targets, String text) {
+        HorrorService.show(targets, "narration", 80 + Math.min(500, text.length() * 4), text, null);
+        int count = targets.size();
         Component told = Component.translatable("rp.arcanes_oublies.narration.sent", count).withStyle(ChatFormatting.GRAY);
-        if (c.getSource().getEntity() instanceof ServerPlayer gm) {
-            if (!n.targets().contains(gm)) {
+        if (source.getEntity() instanceof ServerPlayer gm) {
+            if (!targets.contains(gm)) {
                 gm.displayClientMessage(told, true);
             }
         } else {
-            c.getSource().sendSuccess(() -> told, false);
+            source.sendSuccess(() -> told, false);
         }
         return count;
     }
 
     private static int narrateChat(CommandContext<CommandSourceStack> c, Collection<ServerPlayer> given) {
-        return send(c, narration(c, given));
+        Narration n = narration(c, given);
+        return narrateInChat(c.getSource(), n.targets(), n.text());
     }
 
-    private static int send(CommandContext<CommandSourceStack> c, Narration n) {
-        Component line = narrationLine(n.text());
-        for (ServerPlayer p : n.targets()) {
+    /** /narrationchat's work, once its readers are known: "[NARRATION] : text" in the chat of {@code targets}. */
+    public static int narrateInChat(CommandSourceStack source, Collection<ServerPlayer> targets, String text) {
+        Component line = narrationLine(text);
+        for (ServerPlayer p : targets) {
             p.sendSystemMessage(line);
         }
-        int count = n.targets().size();
-        c.getSource().sendSuccess(() -> Component.translatable("rp.arcanes_oublies.narration.sent", count).withStyle(ChatFormatting.DARK_GRAY), false);
+        int count = targets.size();
+        source.sendSuccess(() -> Component.translatable("rp.arcanes_oublies.narration.sent", count).withStyle(ChatFormatting.DARK_GRAY), false);
         return count;
     }
 
