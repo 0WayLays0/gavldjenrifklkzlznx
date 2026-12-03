@@ -18,7 +18,7 @@ import java.util.UUID;
  * in the chat (the character's name, never the account's) and in a bubble over the head.
  */
 public final class RpService {
-    public static final int SAY = 0xFFFFFF, ME = 0xC9A8FF, DO = 0xFFC870, ROLL = 0xFFD45A, TRY_OK = 0x7CE08A, TRY_KO = 0xFF7A7A, WHISPER = 0xA8B8C8,
+    public static final int SAY = 0xFFFFFF, ME = 0xC9A8FF, ROLL = 0xFFD45A, TRY_OK = 0x7CE08A, TRY_KO = 0xFF7A7A, WHISPER = 0xA8B8C8,
             SHOUT = 0xFFFFFF, NAME = 0x8FD0FF;
 
     private RpService() {}
@@ -70,7 +70,7 @@ public final class RpService {
         say(p, text, 0);
     }
 
-    /** Speech in character (/dire): heard within the server's range (or {@code range}, if given) by those who see the speaker. */
+    /** Speech in character (the plain chat, where the server keeps it as speech): heard within the server's range (or {@code range}, if given) by those who see the speaker. */
     public static void say(ServerPlayer p, String text, int range) {
         Component line = Component.empty().append(nameOf(p, NAME)).append(colored(" " + Component.translatable("rp.arcanes_oublies.says").getString() + " ", 0x9A9AA8))
                 .append(colored("« " + text + " »", SAY));
@@ -121,16 +121,6 @@ public final class RpService {
 
     /** How long closed eyes stay closed (ticks). */
     public static final int EYES_TICKS = 120;
-
-    public static void doing(ServerPlayer p, String text) {
-        doing(p, text, 0);
-    }
-
-    public static void doing(ServerPlayer p, String text, int range) {
-        Component line = Component.empty().append(colored("◆ ", DO)).append(colored(text, DO).withStyle(ChatFormatting.ITALIC))
-                .append(colored("  (" + name(p) + ")", 0x8A8070));
-        tell(p, range(range, RpConfig.ACTION_RANGE, 20), line, 0, null, "◆ " + text, DO);
-    }
 
     public static void roll(ServerPlayer p, int count, int sides) {
         roll(p, count, sides, 0);

@@ -621,6 +621,10 @@ la poussière et la brume de distorsion restent retirées.
 - **Lâcher quelqu'un qu'on porte** : accroupi + clic droit, n'importe où (dans le vide, sur un bloc, sur une créature)
   et quoi qu'on tienne en main ; avant, il fallait viser une créature avec la main vide, ce qui ne marchait presque
   jamais.
+- **Retirés** : `/dire`, `/do`, `/desc` et `/examiner` ; `/horreur ballon` (et l'action `ballon` des déclencheurs de
+  zone, qui ne fait plus rien dans une zone déjà réglée) ; la **jauge de peur** (`/peur jauge`, le petit cœur en bas à
+  gauche, la peur qui montait toute seule dans le noir). `/peur <joueurs> [secondes]` reste : vue brouillée, bords de
+  l'écran sombres, cœur qui bat.
 
 **Nouveautés (1.16.6)** :
 - **Commandes du staff réservées aux opérateurs** : toutes les commandes et tous les outils du staff demandent d'être
@@ -907,13 +911,13 @@ Dans le dossier `mods` (client et serveur), à côté de :
 ## Jeu de rôle et outils des maîtres du jeu (venus d'Époque RP)
 
 Ces commandes étaient dans Époque RP ; elles sont maintenant ici (et plus là-bas). Les mondes déjà joués gardent les
-noms des personnages, les tailles, PV et vitesses, la jauge de peur et les déclencheurs. Simple Voice Chat est
+noms des personnages, les tailles, PV et vitesses et les déclencheurs. Simple Voice Chat est
 facultatif (il sert à `/voix` et à la voix de `/voir`). Avec Époque RP installé aussi, les déclencheurs de zone
 peuvent couper le courant (`panne`, `clignote`), casser une lampe torche (`lampe`) et envoyer un SMS (`sms`) ; sans
 lui, ces actions ne font rien.
 
-**Qui peut quoi** : les commandes de jeu de rôle (`/me`, `/dire`, `/do`, `/try`, `/roll`, `/chuchoter`, `/crier`, `/hrp`,
-`/local`, `/global`, `/setname`, `/desc`, `/examiner`, `/rp`, `/taille` seul pour voir sa taille, `/porter lacher`) sont
+**Qui peut quoi** : les commandes de jeu de rôle (`/me`, `/try`, `/roll`, `/chuchoter`, `/crier`, `/hrp`, `/local`,
+`/global`, `/setname`, `/rp`, `/taille` seul pour voir sa taille, `/porter lacher`) sont
 à tout le monde. Toutes les autres (narrations, `/horreur`, `/peur`, `/ecrire`, `/declencheur`, `/voix`, `/ecran`,
 `/arme`, `/taille <joueurs>`, `/vitesse`, `/hp`, `/porter <porteur> <porté>`, `/voir`, `/pseudos`, `/warp`, `/warplist`,
 `/warpgrp`, `/setwarp`, `/delwarp`, `/back`, `/invsee`, `/repair`, `/meule`, `/piege`, `/marchesurleau`, `/arcanes sorts`,
@@ -947,7 +951,7 @@ Une zone invisible ; quand un joueur y entre, ce qui a été prévu lui arrive t
 1. `/declencheur pos1` puis `/declencheur pos2` : les deux coins (là où tu es, ou `pos1 x y z`).
 2. `/declencheur creer <nom>` : la zone (affichée en poussière rouge pendant 10 s).
 3. `/declencheur action <nom> ...`, autant de fois que voulu, dans l'ordre :
-   - `son <son>` (derrière le joueur), `ballon`, `yeux`, `lampe` (sa lampe torche casse) ;
+   - `son <son>` (derrière le joueur), `yeux` (ses yeux se ferment un instant), `lampe` (sa lampe torche casse) ;
    - `brouillard | coupure | sang | peur | tremblement | flotter [secondes]` ;
    - `murmure <texte>`, `narration <texte>` ;
    - `panne <rayon> <secondes>` ou `clignote <rayon> <secondes>` (le quartier autour de la zone) ;
@@ -957,7 +961,7 @@ Une zone invisible ; quand un joueur y entre, ce qui a été prévu lui arrive t
 4. `/declencheur mode <nom> une_fois | chaque_joueur | toujours [secondes entre deux]` (par défaut : une seule fois).
 5. `/declencheur tester <nom> [joueur]`, `liste`, `info <nom>`, `montrer [secondes]` (voir les zones), `actif <nom> true|false`, `reset <nom>` (pour qu'il se relance), `vider <nom>`, `supprimer <nom>`.
 
-Exemple : `/declencheur action ruelle son rire`, `/declencheur action ruelle attendre 3`, `/declencheur action ruelle ballon`.
+Exemple : `/declencheur action ruelle son rire`, `/declencheur action ruelle attendre 3`, `/declencheur action ruelle peur 10`.
 
 **Important :** les joueurs en **créatif** ou spectateur ne déclenchent rien (pour que le staff puisse circuler). Pour essayer une zone toi-même : `/declencheur moi` (tu la déclenches même en créatif ; à nouveau pour arrêter), ou `/declencheur tester <nom>`, ou passe en survie. En mode `une_fois`, la zone ne part qu'une fois : `reset <nom>` pour la réarmer. Quand une zone part, le staff le voit au-dessus de sa barre (« Déclencheur X lancé par Y »).
 
@@ -1087,25 +1091,20 @@ Accroupi + clic droit main vide sur un joueur : il est tout de suite porté dans
 ### `/vitesse` et `/hp`
 `/vitesse <joueurs> <fois>` (1 = normal, 0.5 = moitié, 2 = double) ou `normale`. `/hp <joueurs> <points>` (20 = normal = 10 cœurs) ou `normal`. Gardés après la mort et la déconnexion. Les **effets** qu'un joueur a quand il meurt (donnés par `/effect` ou autrement) lui sont rendus quand il réapparaît, avec le temps qui leur restait.
 
-### Jauge de peur : `/peur jauge`
-Chaque joueur a une peur de 0 à 100 %. Elle **monte** dans le noir (une lampe torche allumée, une torche ou une lanterne en main comptent comme de la lumière), seul, la nuit dehors, blessé, avec des monstres autour, et d'un coup quand le staff lui envoie quelque chose (`/horreur` sons, murmure, coupure, sang, ballon, `/peur`, coups reçus). Elle **descend** à la lumière et à plusieurs. À partir d'un tiers : le cœur bat, de plus en plus vite, les bords de l'écran s'assombrissent au rythme du cœur ; au-delà des deux tiers : la vue tremble et se brouille un peu. Un petit cœur et un tracé de moniteur en bas à gauche la montrent.
-**Le staff** (ceux qui peuvent utiliser `/horreur`), et les joueurs en créatif ou spectateur, **ne ressentent rien**.
-- `/peur jauge on` / `/peur jauge off` : l'active ou la coupe pour tout le serveur (gardé avec le monde) ;
-- `/peur jauge` ou `/peur jauge info` : l'état, et la peur de chaque joueur ;
-- `/peur jauge <joueurs> <0-100>` : la régler à la main.
-- `/peur jauge test` : **toi (staff), tu la ressens comme un joueur** pour l'essayer (à nouveau : arrêter) ; `/peur jauge test <0-100>` règle la tienne directement (même si la jauge est coupée).
+### `/peur <joueurs> [secondes]`
+La peur, pour ces joueurs seuls (30 s par défaut, 600 au plus) : la vue se brouille, les bords de l'écran s'assombrissent
+au rythme d'un cœur qui bat, de plus en plus vite. (La jauge de peur, qui montait toute seule dans le noir, a été retirée
+en 1.16.7.)
 
 ### Commandes de jeu de rôle
 
 | Commande | Effet |
 | --- | --- |
 | `/setname Prénom Nom` | Le nom du personnage remplace le pseudo partout (au-dessus de la tête, liste des joueurs, tout ce qui est dit). |
-| *(chat normal)* | **Hors personnage (HRP)** depuis la 1.16.4 : `[HRP] pseudo : …`, à tout le monde ; après `/local`, seulement autour de toi (25 blocs). Pour parler en RP : `/dire`. |
-| `/dire [portée] message` | Ce que dit le personnage, entendu autour (20 blocs) : « Bill Denbrough dit : « … » ». |
+| *(chat normal)* | **Hors personnage (HRP)** depuis la 1.16.4 : `[HRP] pseudo : …`, à tout le monde ; après `/local`, seulement autour de toi (25 blocs). Pour jouer ton personnage : `/me`, `/chuchoter`, `/crier`. |
 | `/local [message]` | Hors personnage, autour de toi (25 blocs, `localRange`). Seul : ton chat normal passe en local (gardé à la reconnexion). |
 | `/global [message]` | Hors personnage, à tout le monde. Seul : ton chat normal repasse à tout le monde. |
 | `/me [portée] action` | Action en violet italique, dans le chat (rien au-dessus de la tête). 25 blocs par défaut. |
-| `/do [portée] description` | Description de la scène (ambre). 20 blocs par défaut. |
 | `/roll [portée] [100]` | « Bill Denbrough a lancé un dé sur 100 : 42 » (dé sur 100 par défaut ; aussi `1d20`, `2d6`…). Avec une portée : `/roll 30 1d20`. |
 | `/try [portée] action` | Tente quelque chose : réussite ou échec. |
 | `/chuchoter [portée] message` | 4 blocs ; un peu plus loin on voit seulement que quelqu'un chuchote. |
@@ -1114,13 +1113,12 @@ Chaque joueur a une peur de 0 à 100 %. Elle **monte** dans le noir (une lampe t
 
 La **portée** est un nombre de blocs mis avant le texte : `/me 40 lève la main` est vu à 40 blocs (200 au plus,
 `maxRange`). Un texte qui commence par un nombre est donc lu comme une portée (`/me 3 pommes…` : écrire `/me trois pommes…`).
-| `/desc texte` · `/examiner joueur` | Ce que les autres voient du personnage. |
 | `/voir joueur` · `/voir tous` · `/voir personne` | N'être **vu et entendu que** par ce(s) joueur(s) : pour les autres le personnage n'existe plus (ni dessiné, ni entendu, ni touchable), ses paroles ne leur parviennent pas, et avec Simple Voice Chat sa voix non plus. Réservé aux maîtres du jeu par défaut (`voirPermission`). |
 | `/pseudos cacher` · `/pseudos afficher` | Les pseudos au-dessus des têtes sont **cachés par défaut** ; `/pseudos afficher` les réaffiche (et `/pseudos cacher` les recache), pour tout le monde : passe par une équipe du tableau des scores (« nom jamais visible »), que le jeu de base respecte sur chaque client, avec ou sans le mod (Essential compris, qui s'accroche au nom du jeu). Les joueurs sont alors dans l'équipe `eraphones_rp` (un joueur ne peut être que dans une équipe). Maîtres du jeu. |
 | `/rp` · `/rp qui` · `/rp nom joueur Prénom Nom` | Aide ; pour les maîtres du jeu : qui joue qui, nommer un personnage. |
 
 Réglages serveur (`serverconfig/arcanes_oublies-roleplay-server.toml`) : chat normal en parole RP (`chatIsSpeech`, comme
-avant la 1.16.4 ; non par défaut), portée de `/local` (`localRange`), portées (parole `/dire`, `/me`, actions,
+avant la 1.16.4 ; non par défaut), portée de `/local` (`localRange`), portées (chat normal en parole RP, `/me`, `/roll` et `/try`,
 chuchotement, cri, portée maximale choisie par un joueur), permissions des outils du staff (de 2 à 4, voir « Qui peut
 quoi »), noms au-dessus des têtes, bulles au-dessus des têtes (désactivées par défaut).
 
@@ -1135,7 +1133,6 @@ quoi »), noms au-dessus des têtes, bulles au-dessus des têtes (désactivées 
 | `/horreur brouillard <joueurs> [secondes]` | Un brouillard épais se referme autour d'eux (60 s par défaut). |
 | `/horreur coupure <joueurs> [secondes]` | La lumière vacille puis s'éteint ; un éclair de lumière de temps en temps ; elle revient en clignotant. |
 | `/horreur sang <joueurs> [secondes]` | Un peu de sang au bord de la vue : un voile rouge qui bat comme un cœur, quelques coulures lentes, une éclaboussure dans un coin. |
-| `/horreur ballon <joueurs> [ici]` | Un ballon rouge flotte devant eux (ou là où se tient le maître du jeu), se balance au bout de sa ficelle pendant 20 s, s'envole puis éclate. Les autres joueurs ne le voient pas. |
 | `/horreur flotter <joueurs> [secondes]` | Ils s'élèvent lentement et flottent (6 s par défaut), puis redescendent doucement, sans dégâts. |
 | `/horreur vertige <joueurs> [secondes]` | Le monde tangue autour d'eux. |
 | `/horreur tremblement <joueurs> [secondes]` | Le sol tremble et gronde. |

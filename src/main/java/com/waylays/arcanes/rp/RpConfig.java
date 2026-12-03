@@ -16,23 +16,23 @@ public final class RpConfig {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         // The section's own comment: given before it is opened
         b.comment("The staff's commands and tools need an operator (/op, permission level 2); each ...Permission below can only raise",
-                "that to 3 or 4 (a lower value is put back to 2). The role-play commands (/me, /dire, /roll...) are for everyone.").push("roleplay");
+                "that to 3 or 4 (a lower value is put back to 2). The role-play commands (/me, /roll, /try...) are for everyone.").push("roleplay");
         CHAT_IS_SPEECH = b.comment("Whether the plain chat is speech in character (heard around the one who speaks, under their character's name),",
                         "as before 1.16.4. Off (the usual): the plain chat is out of character (HRP), to everyone or, after /local, around the one",
-                        "who writes; speech in character is /dire.")
+                        "who writes; speech in character is /me or /crier.")
                 .define("chatIsSpeech", false);
         LOCAL_RANGE = b.comment("How far /local (out of character, around the one who writes) carries (blocks)").defineInRange("localRange", 25, 2, 400);
-        SAY_RANGE = b.comment("How far speech in character (/dire) carries (blocks)").defineInRange("sayRange", 20, 2, 200);
-        ACTION_RANGE = b.comment("How far /do, /roll and /try are seen (blocks)").defineInRange("actionRange", 20, 2, 200);
+        SAY_RANGE = b.comment("How far the plain chat carries when it is speech in character (blocks)").defineInRange("sayRange", 20, 2, 200);
+        ACTION_RANGE = b.comment("How far /roll and /try are seen (blocks)").defineInRange("actionRange", 20, 2, 200);
         ME_RANGE = b.comment("How far /me is seen (blocks)").defineInRange("meRange", 25, 2, 200);
-        MAX_RANGE = b.comment("The furthest a player may carry /dire, /me, /do, /try, /roll, /chuchoter, /crier or /hrp by giving a range (blocks)")
+        MAX_RANGE = b.comment("The furthest a player may carry /me, /try, /roll, /chuchoter, /crier or /hrp by giving a range (blocks)")
                 .defineInRange("maxRange", 200, 2, 10000);
         WHISPER_RANGE = b.comment("How far a whisper is heard (blocks)").defineInRange("whisperRange", 4, 1, 20);
         SHOUT_RANGE = b.comment("How far a shout carries (blocks)").defineInRange("shoutRange", 48, 10, 400);
         HIDE_PERMISSION = b.comment("The permission level needed for /voir").defineInRange("voirPermission", 2, 2, 4);
         NAMEPLATES = b.comment("Whether the character's name shows over their head").define("nameplates", true);
         BUBBLES = b.comment("Whether what is said and done also shows in a bubble over the head (off: in the chat only)").define("bubbles", false);
-        HORROR_PERMISSION = b.comment("The permission level needed for /horreur (sounds, visions, fog, a red balloon...)").defineInRange("horreurPermission", 2, 2, 4);
+        HORROR_PERMISSION = b.comment("The permission level needed for /horreur (sounds, visions, fog, fear...)").defineInRange("horreurPermission", 2, 2, 4);
         WARP_PERMISSION = b.comment("The permission level needed for /warp and /warplist").defineInRange("warpPermission", 2, 2, 4);
         SETWARP_PERMISSION = b.comment("The permission level needed for /setwarp and /delwarp").defineInRange("setwarpPermission", 2, 2, 4);
         BACK_PERMISSION = b.comment("The permission level needed for /back").defineInRange("backPermission", 2, 2, 4);

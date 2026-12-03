@@ -17,9 +17,9 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * The role-play commands: /setname, /dire, /me, /do, /roll, /try, /chuchoter, /crier, /hrp, /local, /global, /desc,
- * /examiner, /voir, and /rp (the list, and for game masters who plays whom and naming someone else's character).
- * /dire, /me, /do, /try, /chuchoter, /crier and /hrp take a range in blocks before their text ("/me 40 lève la main"),
+ * The role-play commands: /setname, /me, /roll, /try, /chuchoter, /crier, /hrp, /local, /global, /voir, and /rp (the
+ * list, and for game masters who plays whom and naming someone else's character).
+ * /me, /try, /chuchoter, /crier and /hrp take a range in blocks before their text ("/me 40 lève la main"),
  * /roll before its dice. The plain chat is out of character: to everyone, or around after /local (/global goes back).
  */
 public final class RpCommands {
@@ -36,8 +36,6 @@ public final class RpCommands {
             d.register(Commands.literal("me").then(Commands.argument("action", StringArgumentType.greedyString())
                     .executes(c -> act(c, "action", RpService::me))));
         }
-        d.register(Commands.literal("do").then(Commands.argument("description", StringArgumentType.greedyString())
-                .executes(c -> act(c, "description", RpService::doing))));
         d.register(Commands.literal("try").then(Commands.argument("action", StringArgumentType.greedyString())
                 .executes(c -> act(c, "action", RpService::attempt))));
         d.register(Commands.literal("chuchoter").then(Commands.argument("message", StringArgumentType.greedyString())
@@ -46,9 +44,6 @@ public final class RpCommands {
                 .executes(c -> act(c, "message", RpService::shout))));
         d.register(Commands.literal("hrp").then(Commands.argument("message", StringArgumentType.greedyString())
                 .executes(c -> act(c, "message", RpService::ooc))));
-        // Speech in character (the plain chat is out of character)
-        d.register(Commands.literal("dire").then(Commands.argument("message", StringArgumentType.greedyString())
-                .executes(c -> act(c, "message", RpService::say))));
         // Out of character: around (/local) or to everyone (/global); alone, where the plain chat goes from now on
         d.register(Commands.literal("local").executes(c -> channel(c, true))
                 .then(Commands.argument("message", StringArgumentType.greedyString()).executes(c -> {
@@ -81,9 +76,6 @@ public final class RpCommands {
                             }
                             return roll(c, StringArgumentType.getString(c, "des2"), Math.max(1, Math.min(RpConfig.get(RpConfig.MAX_RANGE, 200), range)));
                         }))));
-        d.register(Commands.literal("desc").executes(RpCommands::clearDescription)
-                .then(Commands.argument("texte", StringArgumentType.greedyString()).executes(RpCommands::description)));
-        d.register(Commands.literal("examiner").then(Commands.argument("cible", EntityArgument.player()).executes(RpCommands::examine)));
         d.register(Commands.literal("voir").requires(s -> s.hasPermission(RpConfig.get(RpConfig.HIDE_PERMISSION, 2)))
                 .then(Commands.literal("tous").executes(RpCommands::showAll))
                 .then(Commands.literal("personne").executes(c -> hide(c, Set.of())))
@@ -222,34 +214,6 @@ public final class RpCommands {
         return 1;
     }
 
-    private static int description(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
-        ServerPlayer p = c.getSource().getPlayerOrException();
-        RpData.get(p.server).setDescription(p.getUUID(), text(c, "texte"));
-        c.getSource().sendSuccess(() -> Component.translatable("rp.arcanes_oublies.description_set").withStyle(ChatFormatting.GRAY), false);
-        return 1;
-    }
-
-    private static int clearDescription(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
-        ServerPlayer p = c.getSource().getPlayerOrException();
-        RpData.get(p.server).setDescription(p.getUUID(), "");
-        c.getSource().sendSuccess(() -> Component.translatable("rp.arcanes_oublies.description_cleared").withStyle(ChatFormatting.GRAY), false);
-        return 1;
-    }
-
-    private static int examine(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
-        ServerPlayer me = c.getSource().getPlayerOrException();
-        ServerPlayer target = EntityArgument.getPlayer(c, "cible");
-        if (!RpVisibility.sees(me, target) || target.level() != me.level() || target.distanceTo(me) > 12) {
-            c.getSource().sendFailure(Component.translatable("rp.arcanes_oublies.too_far"));
-            return 0;
-        }
-        RpData.Identity id = RpData.get(me.server).identity(target.getUUID());
-        me.sendSystemMessage(Component.empty().append(RpService.colored("❖ ", RpService.NAME)).append(RpService.nameOf(target, RpService.NAME)));
-        String desc = id == null || id.description().isEmpty() ? Component.translatable("rp.arcanes_oublies.no_description").getString() : id.description();
-        me.sendSystemMessage(RpService.colored("   " + desc, 0xC8C8D0).withStyle(ChatFormatting.ITALIC));
-        return 1;
-    }
-
     private static int hide(CommandContext<CommandSourceStack> c, Set<UUID> viewers) throws CommandSyntaxException {
         ServerPlayer p = c.getSource().getPlayerOrException();
         viewers = new HashSet<>(viewers);
@@ -287,8 +251,7 @@ public final class RpCommands {
     private static int help(CommandContext<CommandSourceStack> c) {
         c.getSource().sendSuccess(() -> Component.translatable(RpConfig.get(RpConfig.CHAT_IS_SPEECH, false) ? "rp.arcanes_oublies.help.chat_speech"
                 : "rp.arcanes_oublies.help.chat").withStyle(ChatFormatting.GRAY), false);
-        for (String line : new String[] {"setname", "dire", "me", "do", "roll", "try", "chuchoter", "crier", "hrp", "local", "global", "desc", "examiner",
-                "voir", "pseudos", "warp", "warplist"}) {
+        for (String line : new String[] {"setname", "me", "roll", "try", "chuchoter", "crier", "hrp", "local", "global", "voir", "pseudos", "warp", "warplist"}) {
             c.getSource().sendSuccess(() -> Component.empty().append(RpService.colored("/" + line + " ", RpService.NAME))
                     .append(Component.translatable("rp.arcanes_oublies.help." + line).withStyle(ChatFormatting.GRAY)), false);
         }

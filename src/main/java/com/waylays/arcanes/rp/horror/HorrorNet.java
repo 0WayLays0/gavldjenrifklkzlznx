@@ -6,17 +6,16 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
-/** What a game master sends one player's senses: a whisper in the head, fog, the lights going out, a red balloon... */
+/** What a game master sends one player's senses: a whisper in the head, fog, the lights going out, fear... */
 public final class HorrorNet {
     private HorrorNet() {}
 
     public static void register(PayloadRegistrar r) {
         r.playToClient(Effect.TYPE, Effect.CODEC, (p, c) -> com.waylays.arcanes.rp.horror.client.HorrorClient.effect(p));
-        r.playToClient(Gauge.TYPE, Gauge.CODEC, (p, c) -> com.waylays.arcanes.rp.horror.client.HorrorClient.gauge(p.level()));
     }
 
     /**
-     * The effect {@code kind} ("murmure", "brouillard", "coupure", "sang", "ballon", "tremblement", or "stop"
+     * The effect {@code kind} ("murmure", "brouillard", "coupure", "sang", "peur", "tremblement", or "stop"
      * to end them all) for {@code ticks}, with its words if it has any, at a place if it has one.
      */
     public record Effect(String kind, int ticks, String text, double x, double y, double z) implements CustomPacketPayload {
@@ -38,18 +37,6 @@ public final class HorrorNet {
 
         @Override
         public Type<Effect> type() {
-            return TYPE;
-        }
-    }
-
-    /** The fear gauge's level for its player (0 to 100). */
-    public record Gauge(int level) implements CustomPacketPayload {
-        public static final Type<Gauge> TYPE = new Type<>(ArcanesOublies.id("fear_gauge"));
-        public static final StreamCodec<FriendlyByteBuf, Gauge> CODEC = CustomPacketPayload.codec((p, b) -> b.writeVarInt(p.level),
-                b -> new Gauge(Math.max(0, Math.min(100, b.readVarInt()))));
-
-        @Override
-        public Type<Gauge> type() {
             return TYPE;
         }
     }

@@ -22,8 +22,8 @@ public final class RpEvents {
     private RpEvents() {}
 
     /**
-     * The plain chat: out of character (HRP), to everyone or, after /local, around the one who writes; speech in
-     * character is /dire (or the plain chat, where the server keeps it as speech).
+     * The plain chat: out of character (HRP), to everyone or, after /local, around the one who writes; in character,
+     * /me, /chuchoter, /crier (or the plain chat itself, where the server keeps it as speech).
      */
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void onChat(ServerChatEvent event) {

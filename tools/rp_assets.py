@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Draws the role play's pictures and sounds (moved here from Époque RP with the commands): the red balloon and the
-blood of /horreur, the letters written on walls by /ecrire, the heartbeat of fear. Run from anywhere:
+"""Draws the role play's pictures and sounds (moved here from Époque RP with the commands): the blood of
+/horreur, the letters written on walls by /ecrire, the heartbeat of fear. Run from anywhere:
     python3 tools/rp_assets.py   (needs numpy, pillow and ffmpeg)"""
 import os
 import sys

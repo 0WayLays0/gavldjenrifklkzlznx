@@ -30,7 +30,7 @@ import java.util.UUID;
 /**
  * The game masters' tools of fear. Sounds only their victims hear, placed round them (steps coming up from behind,
  * knocks, a laugh, children giggling, a music box...), played step by step over the following seconds; what is shown
- * to their senses alone (a whisper in the head, fog, the lights going out, blood, a red balloon, the ground
+ * to their senses alone (a whisper in the head, fog, the lights going out, blood, fear, the ground
  * shaking); and what is done to their bodies (floating up, dizziness).
  */
 @EventBusSubscriber(modid = ArcanesOublies.MODID)
@@ -135,7 +135,6 @@ public final class HorrorService {
             return false;
         }
         for (ServerPlayer p : targets) {
-            Fear.scare(p, 10);
             for (Step s : steps) {
                 PENDING.add(new Pending(p.getUUID(), now + s.at, s, fixed));
             }
@@ -160,7 +159,7 @@ public final class HorrorService {
 
     // ---------------------------------------------------------------- what is shown, what is done
 
-    /** Sends the effect {@code kind} to each target: for a red balloon, at {@code at} or in front of them. */
+    /** Sends the effect {@code kind} to each target, placed at {@code at} or in front of them. */
     public static void show(Collection<ServerPlayer> targets, String kind, int ticks, String text, @Nullable Vec3 at) {
         for (ServerPlayer p : targets) {
             Vec3 where = at;
@@ -171,7 +170,6 @@ public final class HorrorService {
                 where = p.getEyePosition().add(flat.scale(6)).add(0, .2, 0);
             }
             PacketDistributor.sendToPlayer(p, new HorrorNet.Effect(kind, ticks, text, where.x, where.y, where.z));
-            Fear.scare(p, Fear.fright(kind));
         }
     }
 

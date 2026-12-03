@@ -1,5 +1,5 @@
-"""The game masters' horror pictures (original art, drawn here, first for Époque RP): the red balloon that floats in the world (64 x 12
-string included) and the blood at the edges of the sight (a veil, a spatter, runs)."""
+"""The game masters' horror pictures (original art, drawn here, first for Époque RP): the blood at the edges of the sight
+(a veil, a spatter, runs)."""
 import math
 
 import numpy as np
@@ -23,34 +23,7 @@ def noise(h, w, seed, octaves=5):
     return out / total
 
 
-def balloon():
-    """A red balloon on its string (64 x 128), glossy, its knot under it, the string swaying down."""
-    w, h = 64 * 4, 128 * 4
-    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
-    u, v = (xs - w * .5) / (w * .43), (ys - h * .3) / (h * .27)
-    v = np.where(v > 0, v * (1 - .2 * v), v)
-    r = np.hypot(u, v)
-    inside = np.clip((1 - r) * 40, 0, 1)
-    shade = np.clip(1 - np.hypot(u + .35, v + .42) * .62, 0, 1)
-    rim = np.clip((r - .8) * 4, 0, 1)
-    rgb = np.dstack([.42 + .5 * shade + .1 * rim, .02 + .16 * shade ** 3, .03 + .16 * shade ** 3])
-    spec = np.exp(-((u + .36) ** 2 * 1.6 + (v + .46) ** 2) / .018)[..., None]
-    spec2 = np.exp(-((u - .42) ** 2 + (v - .2) ** 2) / .01)[..., None] * .25
-    rgb = rgb + spec * .75 + spec2
-    layer = kit.to_img(np.dstack([np.clip(rgb, 0, 1), inside]))
-    img = Image.alpha_composite(img, layer)
-    d = ImageDraw.Draw(img)
-    kx, ky = w * .5, h * .573
-    d.polygon([(kx - 12, ky + 12), (kx + 12, ky + 12), (kx + 4, ky - 6), (kx - 4, ky - 6)], fill=(130, 6, 12, 255))
-    d.ellipse((kx - 6, ky + 8, kx + 6, ky + 16), fill=(110, 4, 10, 255))
-    pts = [(kx + math.sin(t * .045) * 14 * (t / (h - ky)), ky + 14 + t) for t in range(0, int(h - ky - 16), 4)]
-    d.line(pts, fill=(225, 225, 225, 235), width=4)
-    return img.resize((64, 128), Image.LANCZOS)
-
-
 def main():
-    kit.save(balloon(), "textures/horror/balloon.png")
     blood()
 
 

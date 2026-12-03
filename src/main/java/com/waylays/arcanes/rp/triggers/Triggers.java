@@ -53,7 +53,7 @@ import java.util.UUID;
 
 /**
  * Zone triggers, for a game master alone: an invisible box in the world; when a player walks into it, what was set
- * for it happens to them by itself (a sound behind them, a balloon, the fog, the lights out, a whisper, a message on
+ * for it happens to them by itself (a sound behind them, the fog, the lights out, a whisper, a message on
  * their phone, a street's power cut, their torch breaking, any command...), with pauses in between if wanted; once
  * only, once for each player, or every time. Players in creative or spectator set nothing off. Kept with the world.
  *
@@ -280,7 +280,6 @@ public final class Triggers extends SavedData {
         List<ServerPlayer> one = List.of(p);
         switch (kind) {
             case "son" -> HorrorService.sound(one, arg, null);
-            case "ballon" -> HorrorService.show(one, "ballon", 400, "", null);
             case "yeux" -> HorrorService.show(one, "yeux", com.waylays.arcanes.rp.RpService.EYES_TICKS, "", null);
             case "flotter" -> HorrorService.levitate(one, num(arg, 6) * 20);
             case "murmure" -> HorrorService.show(one, "murmure", 60 + Math.min(400, arg.length() * 3), arg, null);
@@ -556,7 +555,7 @@ public final class Triggers extends SavedData {
         zone.then(Commands.literal("son").then(Commands.argument("son", StringArgumentType.word())
                 .suggests((c, b) -> SharedSuggestionProvider.suggest(HorrorService.sounds(), b))
                 .executes(c -> add(c, "son " + StringArgumentType.getString(c, "son")))));
-        for (String simple : new String[] {"ballon", "yeux", "lampe"}) {
+        for (String simple : new String[] {"yeux", "lampe"}) {
             zone.then(Commands.literal(simple).executes(c -> add(c, simple)));
         }
         for (String timed : TIMED) {

@@ -2,37 +2,24 @@ package com.waylays.arcanes.rp.horror.client;
 
 import com.mojang.blaze3d.shaders.FogShape;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.rp.horror.HorrorNet;
-import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
-import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -42,7 +29,7 @@ import java.util.Random;
 /**
  * What a game master puts before one player's senses, and theirs alone: words whispered in their head, letter by
  * letter; fog closing in; the lights flickering and going out; a little blood at the edges of their sight; the ground
- * shaking; a red balloon floating in the world, bobbing on its string, until it bursts.
+ * shaking; fear, sight blurred and the heart pounding.
  */
 @EventBusSubscriber(modid = ArcanesOublies.MODID, value = Dist.CLIENT)
 public final class HorrorClient {
@@ -51,23 +38,17 @@ public final class HorrorClient {
     private static final ResourceLocation[] BLOOD_SPLATS = {ArcanesOublies.id("textures/gui/horror/blood_splat_0.png"),
             ArcanesOublies.id("textures/gui/horror/blood_splat_1.png"), ArcanesOublies.id("textures/gui/horror/blood_splat_2.png"),
             ArcanesOublies.id("textures/gui/horror/blood_splat_3.png")};
-    private static final ResourceLocation BALLOON = ArcanesOublies.id("textures/horror/balloon.png");
 
     private static final class Active {
         final String kind, text;
         final long start, end;
-        final double x, y, z;
         final long seed;
-        boolean popped;
 
         Active(HorrorNet.Effect e, long now) {
             kind = e.kind();
             text = e.text();
             start = now;
             end = now + e.ticks() * 50L;
-            x = e.x();
-            y = e.y();
-            z = e.z();
             seed = now ^ (long) (e.x() * 31 + e.z() * 17);
         }
 
@@ -88,8 +69,6 @@ public final class HorrorClient {
     private static final List<Active> ACTIVE = new ArrayList<>();
     /** The heartbeat: when the next one is due, when the last one was (ms). */
     private static long nextBeat, lastBeatAt;
-    /** The fear gauge from the server (0 to 100) and as it is shown, eased. */
-    private static float gaugeLevel, gaugeShown;
     private static java.lang.reflect.Field blurField;
     private static boolean blurTried;
 
@@ -116,9 +95,7 @@ public final class HorrorClient {
             ACTIVE.clear();
             return;
         }
-        if (!e.kind().equals("ballon")) {
-            ACTIVE.removeIf(a -> a.kind.equals(e.kind()));
-        }
+        ACTIVE.removeIf(a -> a.kind.equals(e.kind()));
         ACTIVE.add(new Active(e, now));
         switch (e.kind()) {
             case "murmure" -> play("entity.vex.ambient", .55f, .6f);
@@ -152,19 +129,11 @@ public final class HorrorClient {
         long now = System.currentTimeMillis();
         for (Iterator<Active> it = ACTIVE.iterator(); it.hasNext(); ) {
             Active a = it.next();
-            if (a.kind.equals("ballon") && !a.popped && now >= a.end) {
-                a.popped = true;
-                pop(mc, a);
-            }
             if (now >= a.end + 400) {
                 it.remove();
             }
         }
-        // Fear (a game master's, or the gauge's): the heart pounding, faster as it takes hold
-        gaugeShown += (gaugeLevel - gaugeShown) * .08f;
-        if (Math.abs(gaugeLevel - gaugeShown) < .05f) {
-            gaugeShown = gaugeLevel;
-        }
+        // Fear: the heart pounding, faster as it takes hold
         float f = fearNow();
         if (f > 0 && mc.player != null) {
             if (now >= nextBeat) {
@@ -183,7 +152,6 @@ public final class HorrorClient {
     @SubscribeEvent
     public static void onLeave(ClientPlayerNetworkEvent.LoggingOut event) {
         ACTIVE.clear();
-        gaugeLevel = gaugeShown = 0;
     }
 
     // ---------------------------------------------------------------- over the screen
@@ -195,9 +163,6 @@ public final class HorrorClient {
     }
 
     private static void render(GuiGraphics g, DeltaTracker delta) {
-        if (gaugeShown >= .5f) {
-            gaugeHud(g);
-        }
         if (ACTIVE.isEmpty() && fearNow() <= 0) {
             return;
         }
@@ -226,66 +191,10 @@ public final class HorrorClient {
         }
     }
 
-    /** The fear gauge's level, from the server. */
-    public static void gauge(int level) {
-        gaugeLevel = level;
-    }
-
-    /** The gauge's level as shown (for the tests). */
-    public static float gaugeShown() {
-        return gaugeShown;
-    }
-
-    /** How strongly fear is felt now, 0 to 1: a game master's, or the gauge's from a third of the way up. */
+    /** How strongly fear is felt now, 0 to 1. */
     private static float fearNow() {
         Active a = active("peur");
-        float f = a == null ? 0 : a.fade(2f, 3f);
-        return Math.max(f, clamp((gaugeShown - 33) / 67f));
-    }
-
-    /**
-     * The gauge on the screen, low on the left: a heart beating with the heart, a line traced like a monitor's,
-     * pale and slow when calm, red and racing when afraid.
-     */
-    private static void gaugeHud(GuiGraphics g) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.options.hideGui || mc.player == null) {
-            return;
-        }
-        float v = gaugeShown / 100f;
-        int h = g.guiHeight(), x = 8, y = h - 26, w = 54;
-        int rgb = mix(0xB8C4C8, 0xE8B040, clamp(v * 2)) ;
-        rgb = mix(rgb, 0xE02828, clamp(v * 2 - 1));
-        // The panel
-        g.fill(x - 3, y - 3, x + 18 + w + 3, y + 15, 0x70000000);
-        // The heart, swelling on each beat
-        float beat = fearNow() > 0 ? pulse() : (float) Math.max(0, Math.sin(System.currentTimeMillis() / 1000.0 * Math.PI * 1.2) - .6) * 2;
-        g.pose().pushPose();
-        g.pose().translate(x + 6, y + 6, 0);
-        float sc = 1.1f + .35f * beat;
-        g.pose().scale(sc, sc, 1);
-        g.drawString(mc.font, "\u2764", -4, -4, 0xFF000000 | rgb, false);
-        g.pose().popPose();
-        // The trace: a flat line with a spike for each beat, running right to left
-        double period = heartPeriod(clamp((v * 100 - 33) / 67f)) * (fearNow() > 0 ? 1 : 1.4);
-        double t = System.currentTimeMillis() / 1000.0;
-        int prev = 0;
-        for (int i = 0; i < w; i++) {
-            double ph = ((t - (w - i) * .025) % period) / period;
-            double spike = ph < .06 ? Math.sin(ph / .06 * Math.PI) * (1 + 3 * v) : ph < .1 ? -Math.sin((ph - .06) / .04 * Math.PI) * (1 + 2 * v) : 0;
-            int py = (int) Math.round(-spike * 1.6);
-            int a = (int) (60 + 195 * (i / (float) w));
-            int top = Math.min(prev, py), bottom = Math.max(prev, py);
-            g.fill(x + 18 + i, y + 6 + top, x + 19 + i, y + 7 + bottom, a << 24 | rgb);
-            prev = py;
-        }
-    }
-
-    private static int mix(int a, int b, float t) {
-        int r = (int) ((a >> 16 & 255) + ((b >> 16 & 255) - (a >> 16 & 255)) * t);
-        int gr = (int) ((a >> 8 & 255) + ((b >> 8 & 255) - (a >> 8 & 255)) * t);
-        int bl = (int) ((a & 255) + ((b & 255) - (a & 255)) * t);
-        return r << 16 | gr << 8 | bl;
+        return a == null ? 0 : a.fade(2f, 3f);
     }
 
     /** Seconds between two heartbeats: a little fast, then racing as fear {@code f} takes hold. */
@@ -642,78 +551,5 @@ public final class HorrorClient {
 
     private static float lerp(float a, float b, float t) {
         return a + (b - a) * t;
-    }
-
-    /** Where a balloon is at this moment: bobbing, swaying, rising off in its last seconds. */
-    private static Vec3 balloonAt(Active a) {
-        float t = a.age(), left = a.left();
-        double rise = left < 2.5f ? (2.5f - Math.max(0, left)) * (2.5f - Math.max(0, left)) * .25 : 0;
-        return new Vec3(a.x + Math.sin(t * .9) * .12, a.y + Math.sin(t * 1.7) * .08 + rise, a.z + Math.cos(t * .7) * .1);
-    }
-
-    @SubscribeEvent
-    public static void onRenderLevel(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
-            return;
-        }
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null) {
-            return;
-        }
-        boolean any = false;
-        for (Active a : ACTIVE) {
-            any |= a.kind.equals("ballon") && !a.popped;
-        }
-        if (!any) {
-            return;
-        }
-        PoseStack ps = event.getPoseStack();
-        Camera camera = event.getCamera();
-        Vec3 cam = camera.getPosition();
-        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
-        RenderType type = RenderType.entityTranslucent(BALLOON);
-        VertexConsumer vc = buffers.getBuffer(type);
-        for (Active a : ACTIVE) {
-            if (!a.kind.equals("ballon") || a.popped) {
-                continue;
-            }
-            Vec3 at = balloonAt(a);
-            int light = LevelRenderer.getLightColor(mc.level, BlockPos.containing(at));
-            int alpha = (int) (255 * clamp(a.age() / .8f));
-            ps.pushPose();
-            ps.translate(at.x - cam.x, at.y - cam.y, at.z - cam.z);
-            ps.mulPose(camera.rotation());
-            // A slight lean, as the string pulls
-            ps.mulPose(com.mojang.math.Axis.ZP.rotationDegrees((float) Math.sin(a.age() * 1.1) * 6));
-            PoseStack.Pose pose = ps.last();
-            float hw = .42f, top = .55f, bottom = -1.13f;
-            vertex(vc, pose, -hw, top, 0, 0, alpha, light);
-            vertex(vc, pose, -hw, bottom, 0, 1, alpha, light);
-            vertex(vc, pose, hw, bottom, 1, 1, alpha, light);
-            vertex(vc, pose, hw, top, 1, 0, alpha, light);
-            ps.popPose();
-        }
-        buffers.endBatch(type);
-    }
-
-    private static void vertex(VertexConsumer vc, PoseStack.Pose pose, float x, float y, float u, float v, int alpha, int light) {
-        vc.addVertex(pose, x, y, 0).setColor(255, 255, 255, alpha).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 0, 1);
-    }
-
-    /** The balloon bursts: a bang, red shreds falling. */
-    private static void pop(Minecraft mc, Active a) {
-        if (mc.level == null) {
-            return;
-        }
-        Vec3 at = balloonAt(a);
-        SoundEvent bang = sound("entity.firework_rocket.blast");
-        if (bang != null) {
-            mc.level.playLocalSound(at.x, at.y, at.z, bang, SoundSource.MASTER, .7f, 1.7f, false);
-        }
-        DustParticleOptions red = new DustParticleOptions(new Vector3f(.75f, .04f, .05f), 1.1f);
-        Random r = new Random(a.seed);
-        for (int i = 0; i < 18; i++) {
-            mc.level.addParticle(red, at.x, at.y + .2, at.z, (r.nextFloat() - .5f) * .3f, r.nextFloat() * .15f, (r.nextFloat() - .5f) * .3f);
-        }
     }
 }

@@ -22,10 +22,10 @@ import java.util.List;
 
 /**
  * The game masters' commands of fear: /horreur (sounds, a whisper in the head, fog, the lights going out, blood,
- * a red balloon, floating, dizziness, the ground shaking, and stop) and /voix (a changed voice, with Simple Voice Chat).
+ * floating, dizziness, the ground shaking, and stop) and /voix (a changed voice, with Simple Voice Chat).
  */
 public final class HorrorCommands {
-    private static final String[] TOOLS = {"son", "murmure", "brouillard", "coupure", "sang", "ballon", "flotter", "vertige", "tremblement", "stop"};
+    private static final String[] TOOLS = {"son", "murmure", "brouillard", "coupure", "sang", "flotter", "vertige", "tremblement", "stop"};
 
     private HorrorCommands() {}
 
@@ -60,9 +60,6 @@ public final class HorrorCommands {
                     HorrorService.dizzy(t, s * 20);
                     return done(c, "vertige", t);
                 }))
-                .then(Commands.literal("ballon").then(Commands.argument("joueurs", EntityArgument.players())
-                        .executes(c -> on(c, (cc, t) -> balloon(cc, t, null)))
-                        .then(Commands.literal("ici").executes(c -> on(c, (cc, t) -> balloon(cc, t, cc.getSource().getPosition().add(0, 1.6, 0)))))))
                 .then(Commands.literal("stop").then(Commands.argument("joueurs", EntityArgument.players()).executes(c -> on(c, (cc, t) -> {
                     HorrorService.stop(t);
                     cc.getSource().sendSuccess(() -> Component.translatable("rp.arcanes_oublies.horror.stopped", t.size()).withStyle(ChatFormatting.GRAY), true);
@@ -79,47 +76,6 @@ public final class HorrorCommands {
 
         // Fear: blurred sight, a pounding heart, for as long as the game master says
         d.register(Commands.literal("peur").requires(s -> s.hasPermission(RpConfig.get(RpConfig.HORROR_PERMISSION, 2)))
-                // The fear gauge: on or off for the whole server, how afraid each one is, set by hand
-                .then(Commands.literal("jauge")
-                        .executes(HorrorCommands::gaugeInfo)
-                        .then(Commands.literal("on").executes(c -> gaugeSwitch(c, true)))
-                        .then(Commands.literal("off").executes(c -> gaugeSwitch(c, false)))
-                        .then(Commands.literal("info").executes(HorrorCommands::gaugeInfo))
-                        // A staff member feels it themselves, to try it (again: stops), and may set their own level
-                        .then(Commands.literal("test").executes(c -> {
-                            ServerPlayer p = c.getSource().getPlayerOrException();
-                            boolean on = Fear.toggleTest(p);
-                            if (on && !Fear.enabled(c.getSource().getServer())) {
-                                c.getSource().sendSuccess(() -> Component.translatable("rp.arcanes_oublies.fear.test_disabled").withStyle(ChatFormatting.GOLD), false);
-                            }
-                            c.getSource().sendSuccess(() -> Component.translatable(on ? "rp.arcanes_oublies.fear.test_on" : "rp.arcanes_oublies.fear.test_off")
-                                    .withStyle(ChatFormatting.DARK_RED), false);
-                            return 1;
-                        }).then(Commands.argument("valeur", IntegerArgumentType.integer(0, 100)).executes(c -> {
-                            ServerPlayer p = c.getSource().getPlayerOrException();
-                            if (!Fear.testing(p)) {
-                                Fear.toggleTest(p);
-                            }
-                            int v = IntegerArgumentType.getInteger(c, "valeur");
-                            Fear.set(p, v);
-                            c.getSource().sendSuccess(() -> Component.translatable("rp.arcanes_oublies.fear.test_set", v).withStyle(ChatFormatting.DARK_RED), false);
-                            return 1;
-                        })))
-                        .then(Commands.argument("joueurs", EntityArgument.players())
-                                .then(Commands.argument("valeur", IntegerArgumentType.integer(0, 100)).executes(c -> {
-                                    Collection<ServerPlayer> t = EntityArgument.getPlayers(c, "joueurs");
-                                    int v = IntegerArgumentType.getInteger(c, "valeur");
-                                    int n = 0;
-                                    for (ServerPlayer p : t) {
-                                        if (!Fear.exempt(p)) {
-                                            Fear.set(p, v);
-                                            n++;
-                                        }
-                                    }
-                                    int done = n;
-                                    c.getSource().sendSuccess(() -> Component.translatable("rp.arcanes_oublies.fear.set", done, v).withStyle(ChatFormatting.DARK_RED), true);
-                                    return done;
-                                }))))
                 .then(Commands.argument("joueurs", EntityArgument.players())
                         .executes(c -> show(c, EntityArgument.getPlayers(c, "joueurs"), "peur", 30))
                         .then(Commands.argument("secondes", IntegerArgumentType.integer(1, 600))
@@ -311,11 +267,6 @@ public final class HorrorCommands {
         return done(c, kind, t);
     }
 
-    private static int balloon(CommandContext<CommandSourceStack> c, Collection<ServerPlayer> t, Vec3 at) {
-        HorrorService.show(t, "ballon", 400, "", at);
-        return done(c, "ballon", t);
-    }
-
     private static int sound(CommandContext<CommandSourceStack> c, boolean here) throws CommandSyntaxException {
         Collection<ServerPlayer> t = EntityArgument.getPlayers(c, "joueurs");
         String name = StringArgumentType.getString(c, "son");
@@ -395,27 +346,6 @@ public final class HorrorCommands {
         ServerPlayer p = c.getSource().getPlayerOrException();
         boolean on = Voices.toggleListening(p.getUUID());
         c.getSource().sendSuccess(() -> Component.translatable(on ? "rp.arcanes_oublies.voice.listen_on" : "rp.arcanes_oublies.voice.listen_off").withStyle(ChatFormatting.GRAY), false);
-        return 1;
-    }
-
-    private static int gaugeSwitch(CommandContext<CommandSourceStack> c, boolean on) {
-        Fear.setEnabled(c.getSource().getServer(), on);
-        c.getSource().sendSuccess(() -> Component.translatable(on ? "rp.arcanes_oublies.fear.on" : "rp.arcanes_oublies.fear.off")
-                .withStyle(ChatFormatting.DARK_RED), true);
-        return 1;
-    }
-
-    private static int gaugeInfo(CommandContext<CommandSourceStack> c) {
-        net.minecraft.server.MinecraftServer server = c.getSource().getServer();
-        boolean on = Fear.enabled(server);
-        c.getSource().sendSuccess(() -> Component.translatable(on ? "rp.arcanes_oublies.fear.state_on" : "rp.arcanes_oublies.fear.state_off")
-                .withStyle(ChatFormatting.DARK_RED), false);
-        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-            Component who = Component.literal("  " + com.waylays.arcanes.rp.RpService.name(p) + " (" + p.getGameProfile().getName() + ") : ");
-            Component what = Fear.exempt(p) && !Fear.testing(p) ? Component.translatable("rp.arcanes_oublies.fear.staff").withStyle(ChatFormatting.DARK_GRAY)
-                    : Component.literal(Math.round(Fear.get(p)) + " %").withStyle(Fear.get(p) > 66 ? ChatFormatting.RED : Fear.get(p) > 33 ? ChatFormatting.GOLD : ChatFormatting.GRAY);
-            c.getSource().sendSuccess(() -> who.copy().withStyle(ChatFormatting.GRAY).append(what), false);
-        }
         return 1;
     }
 }

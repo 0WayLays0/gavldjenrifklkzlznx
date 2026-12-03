@@ -6,7 +6,6 @@ import com.waylays.arcanes.rp.RpService;
 import com.waylays.arcanes.rp.arms.Arms;
 import com.waylays.arcanes.rp.arms.Proc;
 import com.waylays.arcanes.rp.arms.client.WorkshopScreen;
-import com.waylays.arcanes.rp.horror.Fear;
 import com.waylays.arcanes.rp.horror.HorrorNet;
 import com.waylays.arcanes.rp.horror.WallWriting;
 import com.waylays.arcanes.rp.horror.client.HorrorClient;
@@ -29,11 +28,9 @@ import java.util.function.Consumer;
 
 /**
  * The client test's part for the role play and the game masters' tools (once part of Époque RP): a character's name,
- * an action and a roll in the chat; the tools of fear on oneself (a whisper, blood, fog, the red balloon, a narration);
+ * an action and a roll in the chat; the tools of fear on oneself (a whisper, blood, fog, fear, a narration);
  * words written on a wall; a colour filter on the screen (/ecran: black and white, sepia, off), then blind (an anvil
- * and the cane light the outlines up), then /ecran stop; the fear gauge
- * (the staff feel nothing, the gauge shows); a size of 100 cm (the hitbox with
- * it); the weapons' workshop on a sword with chance effects; health set by /hp. One step every few ticks.
+ * and the cane light the outlines up), then /ecran stop; a size of 100 cm (the hitbox with it); the weapons' workshop on a sword with chance effects; health set by /hp. One step every few ticks.
  */
 final class RoleplaySmoke {
     private static final int TICKS_PER_STEP = 12;
@@ -114,7 +111,7 @@ final class RoleplaySmoke {
         });
         STEPS.add(mc -> command(mc, "horreur sang @s 12"));
         STEPS.add(mc -> command(mc, "horreur brouillard @s 30"));
-        STEPS.add(mc -> command(mc, "horreur ballon @s"));
+        STEPS.add(mc -> command(mc, "horreur peur @s 6"));
         STEPS.add(mc -> {
             command(mc, "horreur stop @s");
             HorrorClient.effect(new HorrorNet.Effect("narration", 200, "La pluie tombait sur la ville depuis trois jours.", 0, 0, 0));
@@ -128,10 +125,6 @@ final class RoleplaySmoke {
                 w.setPos(at.x, at.y, at.z);
                 w.setup("IL EST REVENU", "sang", dir.getOpposite().get3DDataValue(), .5f, 0);
                 p.level().addFreshEntity(w);
-                if (!Fear.exempt(p)) {
-                    fail.accept("the game master is not exempt from the fear gauge");
-                }
-                Fear.scare(p, 50);
             });
         });
         // The game masters' colour filter on one's own screen (/ecran): it shows through the screen's shader, then goes
@@ -183,14 +176,7 @@ final class RoleplaySmoke {
                 fail.accept("/ecran stop did not give the sight back (" + BlindScreen.shown() + ")");
             }
         });
-        STEPS.add(mc -> HorrorClient.gauge(85));
         STEPS.add(mc -> {
-        });
-        STEPS.add(mc -> {
-            if (HorrorClient.gaugeShown() < 40) {
-                fail.accept("the fear gauge is not shown (" + HorrorClient.gaugeShown() + ")");
-            }
-            HorrorClient.gauge(0);
             if (!RpService.closesEyes("/me ferme lentement... non: Il ferme les yeux") || RpService.closesEyes("ferme la porte")) {
                 fail.accept("closed eyes are not told apart in /me");
             }

@@ -267,11 +267,16 @@ public final class RoleplayGameTests {
         net.minecraft.commands.CommandSourceStack player = p.createCommandSourceStack().withPermission(0).withSuppressedOutput();
         net.minecraft.commands.CommandSourceStack staff = player.withPermission(2);
         com.mojang.brigadier.tree.RootCommandNode<net.minecraft.commands.CommandSourceStack> root = server.getCommands().getDispatcher().getRoot();
-        for (String open : new String[] {"me", "dire", "do", "try", "roll", "chuchoter", "crier", "hrp", "local", "global", "setname", "desc",
-                "examiner", "rp", "taille", "porter"}) {
+        for (String open : new String[] {"me", "try", "roll", "chuchoter", "crier", "hrp", "local", "global", "setname", "rp", "taille", "porter"}) {
             com.mojang.brigadier.tree.CommandNode<net.minecraft.commands.CommandSourceStack> n = root.getChild(open);
             helper.assertTrue(n != null && n.canUse(player), "/" + open + " is for every player");
         }
+        // Taken out of the mod
+        for (String gone : new String[] {"dire", "do", "desc", "examiner"}) {
+            helper.assertTrue(root.getChild(gone) == null, "/" + gone + " should be gone");
+        }
+        helper.assertTrue(root.getChild("horreur").getChild("ballon") == null, "/horreur ballon should be gone");
+        helper.assertTrue(root.getChild("peur").getChild("jauge") == null, "/peur jauge should be gone");
         for (String gm : new String[] {"narration", "narrationalone", "narrationchat", "narrationchatalone", "horreur", "peur", "ecrire",
                 "declencheur", "voix", "ecran", "arme", "vitesse", "hp", "voir", "pseudos", "invsee", "repair", "back", "warp", "warplist", "warpgrp",
                 "setwarp", "delwarp", "meule", "piege", "marchesurleau"}) {
