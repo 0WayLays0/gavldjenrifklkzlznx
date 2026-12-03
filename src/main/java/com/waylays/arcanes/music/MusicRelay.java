@@ -2,9 +2,13 @@ package com.waylays.arcanes.music;
 
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.network.MusicPackets;
+import com.waylays.arcanes.rp.RpConfig;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -99,7 +103,23 @@ public final class MusicRelay {
         return (int) Math.max(0, Math.min(Integer.MAX_VALUE, t));
     }
 
+    /** Whether this player may use the music player: the staff only (an operator, or the level the server's config asks). */
+    public static boolean allowed(Player player) {
+        return player.hasPermissions(RpConfig.get(RpConfig.MUSIC_PERMISSION, 2));
+    }
+
+    /** Whether this player's music plays now (for the tests). */
+    public static boolean playing(Player player) {
+        return PLAYING.containsKey(player.getUUID());
+    }
+
     public static void start(ServerPlayer player, MusicPackets.Start s) {
+        if (!allowed(player)) {
+            // Not (or no longer) staff: what they played stops for everyone
+            stop(player);
+            player.displayClientMessage(Component.translatable("ui.arcanes_oublies.music.staff_only").withStyle(ChatFormatting.GRAY), true);
+            return;
+        }
         if (!HASH.matcher(s.hash()).matches()) {
             return;
         }

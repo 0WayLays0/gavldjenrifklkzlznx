@@ -1679,6 +1679,7 @@
   "key.arcanes_oublies.music": "Lecteur de musique",
   "key.arcanes_oublies.cane": "Canne (écran aveugle)",
   "ui.arcanes_oublies.music.title": "Lecteur de musique",
+  "ui.arcanes_oublies.music.staff_only": "Le lecteur de musique est réservé au staff (opérateurs).",
   "ui.arcanes_oublies.music.search": "Rechercher",
   "ui.arcanes_oublies.music.new_playlist": "Nouvelle playlist",
   "ui.arcanes_oublies.music.playlist_name": "Nom…",

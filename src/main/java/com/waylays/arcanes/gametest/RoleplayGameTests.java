@@ -195,4 +195,56 @@ public final class RoleplayGameTests {
         helper.assertTrue(com.waylays.arcanes.rp.screen.ScreenFilter.current(p) == null, "/ecran stop did not clear one's own screen");
         helper.succeed();
     }
+
+    /**
+     * Who may use what: a player who is not an operator may use the role-play commands and none of the staff's, nor the
+     * music player (its music is not played); an operator may use the staff's commands; the server's config can only
+     * keep a staff tool to higher operators, never open it to everyone.
+     */
+    @GameTest(template = "platform", skyAccess = true)
+    public static void staffCommandsNeedAnOperator(GameTestHelper helper) {
+        net.minecraft.server.MinecraftServer server = helper.getLevel().getServer();
+        net.minecraft.server.level.ServerPlayer p = net.neoforged.neoforge.common.util.FakePlayerFactory.get(helper.getLevel(),
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "rights_tester"));
+        net.minecraft.commands.CommandSourceStack player = p.createCommandSourceStack().withPermission(0).withSuppressedOutput();
+        net.minecraft.commands.CommandSourceStack staff = player.withPermission(2);
+        com.mojang.brigadier.tree.RootCommandNode<net.minecraft.commands.CommandSourceStack> root = server.getCommands().getDispatcher().getRoot();
+        for (String open : new String[] {"me", "dire", "do", "try", "roll", "chuchoter", "crier", "hrp", "local", "global", "setname", "desc",
+                "examiner", "rp", "taille", "porter"}) {
+            com.mojang.brigadier.tree.CommandNode<net.minecraft.commands.CommandSourceStack> n = root.getChild(open);
+            helper.assertTrue(n != null && n.canUse(player), "/" + open + " is for every player");
+        }
+        for (String gm : new String[] {"narration", "narrationalone", "narrationchat", "narrationchatalone", "horreur", "peur", "ecrire",
+                "declencheur", "voix", "ecran", "arme", "vitesse", "hp", "voir", "pseudos", "invsee", "repair", "back", "warp", "warplist", "warpgrp",
+                "setwarp", "delwarp", "meule", "piege", "marchesurleau"}) {
+            com.mojang.brigadier.tree.CommandNode<net.minecraft.commands.CommandSourceStack> n = root.getChild(gm);
+            helper.assertTrue(n != null, "/" + gm + " is missing");
+            helper.assertTrue(!n.canUse(player), "/" + gm + " is open to a player who is not an operator");
+            helper.assertTrue(n.canUse(staff), "/" + gm + " is refused to an operator");
+        }
+        // Open roots with the staff's parts below them
+        for (String[] part : new String[][] {{"arcanes", "sorts"}, {"arcanes", "metiers"}, {"rp", "qui"}, {"rp", "nom"}}) {
+            com.mojang.brigadier.tree.CommandNode<net.minecraft.commands.CommandSourceStack> n = root.getChild(part[0]).getChild(part[1]);
+            helper.assertTrue(n != null && !n.canUse(player) && n.canUse(staff), "/" + part[0] + " " + part[1] + " is not for the staff only");
+        }
+        helper.assertTrue(root.getChild("porter").getChild("lacher").canUse(player), "/porter lacher is for every player");
+        // /taille alone shows one's own size; changing one is the staff's
+        server.getCommands().performPrefixedCommand(player, "taille @s 60");
+        helper.assertTrue(com.waylays.arcanes.rp.size.Sizes.of(p) != 60, "a player who is not an operator changed a size");
+
+        // The music player
+        helper.assertTrue(!p.hasPermissions(2), "the test's player should not be an operator");
+        helper.assertTrue(!com.waylays.arcanes.music.MusicRelay.allowed(p), "the music player is open to a player who is not an operator");
+        com.waylays.arcanes.music.MusicRelay.start(p, new com.waylays.arcanes.network.MusicPackets.Start("0123456789abcdef0123456789abcdef01234567",
+                "test", 1, 16, false, 0, 1000, 10));
+        helper.assertTrue(!com.waylays.arcanes.music.MusicRelay.playing(p), "a player who is not an operator played music");
+
+        // The config: a staff tool can be kept to higher operators, not opened to everyone
+        for (net.neoforged.neoforge.common.ModConfigSpec.IntValue v : new net.neoforged.neoforge.common.ModConfigSpec.IntValue[] {
+                com.waylays.arcanes.rp.RpConfig.WARP_PERMISSION, com.waylays.arcanes.rp.RpConfig.MUSIC_PERMISSION,
+                com.waylays.arcanes.rp.RpConfig.HORROR_PERMISSION, com.waylays.arcanes.rp.RpConfig.SCREEN_PERMISSION}) {
+            helper.assertTrue(com.waylays.arcanes.rp.RpConfig.get(v, -1) >= 2, v.getPath() + " is below an operator: " + com.waylays.arcanes.rp.RpConfig.get(v, -1));
+        }
+        helper.succeed();
+    }
 }

@@ -606,6 +606,14 @@ qu'elle soulève en nuages en roulant, le mur de nuages tourbillonnants et le pl
 (avec la neige poussée en traînées et les paquets de neige), le nuage verdâtre de la Pluie acide. La fumée, la brume,
 la poussière et la brume de distorsion restent retirées.
 
+**Nouveautés (1.16.6)** :
+- **Commandes du staff réservées aux opérateurs** : toutes les commandes et tous les outils du staff demandent d'être
+  opérateur (`/op`, niveau 2), y compris `/warp`, `/warplist` et le **lecteur de musique** (touche M), qui étaient à tout
+  le monde. Les commandes de jeu de rôle (`/me`, `/dire`, `/do`, `/try`, `/roll`, `/chuchoter`, `/crier`, `/hrp`,
+  `/local`, `/global`, `/setname`, `/desc`, `/examiner`, `/rp`, `/taille` seul, `/porter lacher`) restent à tous. Dans la
+  config du serveur, chaque réglage `…Permission` ne peut plus que monter à 3 ou 4 : une valeur plus basse (comme
+  l'ancien `warpPermission = 0`) est remise à 2 au démarrage (voir « Qui peut quoi »).
+
 **Nouveautés (1.16.5)** :
 - **`/ecran`** (maîtres du jeu) : un filtre de couleur sur l'écran des joueurs choisis : noir et blanc, sépia, rouge,
   bleu, vert, violet, or, nuit, négatif, sombre, délavé, saturé, ou une couleur au choix ; force, durée ou jusqu'à ce
@@ -777,6 +785,9 @@ Les téléphones ne font plus partie d'Arcanes Oubliés : ils sont dans le mod s
 ### Lecteur de musique
 
 Un lecteur de musique en jeu, ouvert avec la touche **M** (modifiable dans les commandes, catégorie Arcanes Oublies).
+**Réservé au staff** depuis la 1.16.6 : seuls les opérateurs (niveau 2, réglage `musiquePermission` de la config du
+serveur, partie `roleplay`) l'ouvrent et font entendre leur musique ; pour les autres, la touche M affiche « réservé au
+staff ». Tout le monde entend la musique du staff qui est à portée.
 
 - **Ta musique** : dépose tes fichiers **MP3, OGG ou WAV** dans le dossier `arcanes_music` du jeu (à côté de `saves` et
   `mods` ; le bouton dossier du lecteur l'ouvre, les sous-dossiers sont lus aussi), puis clique sur Actualiser. Le titre
@@ -883,6 +894,17 @@ facultatif (il sert à `/voix` et à la voix de `/voir`). Avec Époque RP instal
 peuvent couper le courant (`panne`, `clignote`), casser une lampe torche (`lampe`) et envoyer un SMS (`sms`) ; sans
 lui, ces actions ne font rien.
 
+**Qui peut quoi** : les commandes de jeu de rôle (`/me`, `/dire`, `/do`, `/try`, `/roll`, `/chuchoter`, `/crier`, `/hrp`,
+`/local`, `/global`, `/setname`, `/desc`, `/examiner`, `/rp`, `/taille` seul pour voir sa taille, `/porter lacher`) sont
+à tout le monde. Toutes les autres (narrations, `/horreur`, `/peur`, `/ecrire`, `/declencheur`, `/voix`, `/ecran`,
+`/arme`, `/taille <joueurs>`, `/vitesse`, `/hp`, `/porter <porteur> <porté>`, `/voir`, `/pseudos`, `/warp`, `/warplist`,
+`/warpgrp`, `/setwarp`, `/delwarp`, `/back`, `/invsee`, `/repair`, `/meule`, `/piege`, `/marchesurleau`, `/arcanes sorts`,
+`/arcanes metiers`, `/rp qui`, `/rp nom`) et le lecteur de musique sont au staff : il faut être **opérateur** (`/op`,
+niveau 2). Dans `serverconfig/arcanes_oublies-roleplay-server.toml` (partie `roleplay`), les réglages `voirPermission`,
+`horreurPermission`, `warpPermission`, `setwarpPermission`, `backPermission`, `invseePermission`, `repairPermission`,
+`voixPermission`, `ecranPermission` et `musiquePermission` vont de 2 à 4 : on peut réserver un outil aux opérateurs de
+niveau 3 ou 4, pas l'ouvrir aux joueurs (une valeur plus basse est remise à 2 au démarrage).
+
 ### Narration
 
 | Commande | Effet |
@@ -947,9 +969,9 @@ Tiens un objet (épée, hache, armure, n'importe quoi) et tape `/arme`. L'atelie
 
 | Commande | Effet |
 | --- | --- |
-| `/warp <nom>` | Aller au warp (les majuscules ne comptent pas : `Taverne`, `taverne`, `TAVERNE`). Tout le monde (`warpPermission`, 0). |
+| `/warp <nom>` | Aller au warp (les majuscules ne comptent pas : `Taverne`, `taverne`, `TAVERNE`). Maîtres du jeu (`warpPermission`, 2). |
 | `/warp <nom> <joueurs>` | Envoie ces joueurs au warp (un pseudo ou un sélecteur : `@a`, `@a[distance=..10]`…). Maîtres du jeu (`setwarpPermission`). |
-| `/warplist` | La liste des warps ; un clic sur un nom y emmène. Tout le monde. |
+| `/warplist` | La liste des warps ; un clic sur un nom y emmène. Maîtres du jeu (`warpPermission`). |
 | `/warpgrp <portée> <nom>` | Envoie au warp **tous les joueurs** à moins de *portée* blocs de toi (toi compris) : `/warpgrp 15 taverne`. Maîtres du jeu. |
 | `/back [joueurs]` | Ramène le joueur là où il était **avant sa dernière téléportation** (`/tp`, warp, `/warpgrp`, `/back` : deux `/back` font l'aller-retour). Gardé même après une mort ou une déconnexion. Maîtres du jeu (`backPermission`, 2). |
 | `/setwarp <nom>` | Crée le warp là où tu es (même direction du regard), ou le déplace. Maîtres du jeu (`setwarpPermission`, 2). |
@@ -1081,8 +1103,8 @@ La **portée** est un nombre de blocs mis avant le texte : `/me 40 lève la main
 
 Réglages serveur (`serverconfig/arcanes_oublies-roleplay-server.toml`) : chat normal en parole RP (`chatIsSpeech`, comme
 avant la 1.16.4 ; non par défaut), portée de `/local` (`localRange`), portées (parole `/dire`, `/me`, actions,
-chuchotement, cri, portée maximale choisie par un joueur), permissions de `/voir`, des warps, de `/invsee` et de
-`/repair`, noms au-dessus des têtes, bulles au-dessus des têtes (désactivées par défaut).
+chuchotement, cri, portée maximale choisie par un joueur), permissions des outils du staff (de 2 à 4, voir « Qui peut
+quoi »), noms au-dessus des têtes, bulles au-dessus des têtes (désactivées par défaut).
 
 ### `/horreur` : ce que seules les victimes voient et entendent
 

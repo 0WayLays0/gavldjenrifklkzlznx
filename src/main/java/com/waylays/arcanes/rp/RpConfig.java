@@ -9,12 +9,14 @@ public final class RpConfig {
     public static final ModConfigSpec.IntValue LOCAL_RANGE;
     public static final ModConfigSpec.IntValue SAY_RANGE, ACTION_RANGE, WHISPER_RANGE, SHOUT_RANGE, HIDE_PERMISSION, HORROR_PERMISSION, VOICE_PERMISSION;
     public static final ModConfigSpec.IntValue ME_RANGE, MAX_RANGE, WARP_PERMISSION, SETWARP_PERMISSION, INVSEE_PERMISSION, REPAIR_PERMISSION,
-            BACK_PERMISSION, SCREEN_PERMISSION;
+            BACK_PERMISSION, SCREEN_PERMISSION, MUSIC_PERMISSION;
     public static final ModConfigSpec.BooleanValue NAMEPLATES, BUBBLES;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
-        b.push("roleplay");
+        // The section's own comment: given before it is opened
+        b.comment("The staff's commands and tools need an operator (/op, permission level 2); each ...Permission below can only raise",
+                "that to 3 or 4 (a lower value is put back to 2). The role-play commands (/me, /dire, /roll...) are for everyone.").push("roleplay");
         CHAT_IS_SPEECH = b.comment("Whether the plain chat is speech in character (heard around the one who speaks, under their character's name),",
                         "as before 1.16.4. Off (the usual): the plain chat is out of character (HRP), to everyone or, after /local, around the one",
                         "who writes; speech in character is /dire.")
@@ -27,18 +29,20 @@ public final class RpConfig {
                 .defineInRange("maxRange", 200, 2, 10000);
         WHISPER_RANGE = b.comment("How far a whisper is heard (blocks)").defineInRange("whisperRange", 4, 1, 20);
         SHOUT_RANGE = b.comment("How far a shout carries (blocks)").defineInRange("shoutRange", 48, 10, 400);
-        HIDE_PERMISSION = b.comment("The permission level needed for /voir (2: game masters)").defineInRange("voirPermission", 2, 0, 4);
+        HIDE_PERMISSION = b.comment("The permission level needed for /voir").defineInRange("voirPermission", 2, 2, 4);
         NAMEPLATES = b.comment("Whether the character's name shows over their head").define("nameplates", true);
         BUBBLES = b.comment("Whether what is said and done also shows in a bubble over the head (off: in the chat only)").define("bubbles", false);
-        HORROR_PERMISSION = b.comment("The permission level needed for /horreur (sounds, visions, fog, a red balloon...)").defineInRange("horreurPermission", 2, 0, 4);
-        WARP_PERMISSION = b.comment("The permission level needed for /warp and /warplist (0: everyone)").defineInRange("warpPermission", 0, 0, 4);
-        SETWARP_PERMISSION = b.comment("The permission level needed for /setwarp and /delwarp").defineInRange("setwarpPermission", 2, 0, 4);
-        BACK_PERMISSION = b.comment("The permission level needed for /back").defineInRange("backPermission", 2, 0, 4);
-        INVSEE_PERMISSION = b.comment("The permission level needed for /invsee").defineInRange("invseePermission", 2, 0, 4);
-        REPAIR_PERMISSION = b.comment("The permission level needed for /repair").defineInRange("repairPermission", 2, 0, 4);
-        VOICE_PERMISSION = b.comment("The permission level needed for /voix (with Simple Voice Chat: a changed voice)").defineInRange("voixPermission", 2, 0, 4);
+        HORROR_PERMISSION = b.comment("The permission level needed for /horreur (sounds, visions, fog, a red balloon...)").defineInRange("horreurPermission", 2, 2, 4);
+        WARP_PERMISSION = b.comment("The permission level needed for /warp and /warplist").defineInRange("warpPermission", 2, 2, 4);
+        SETWARP_PERMISSION = b.comment("The permission level needed for /setwarp and /delwarp").defineInRange("setwarpPermission", 2, 2, 4);
+        BACK_PERMISSION = b.comment("The permission level needed for /back").defineInRange("backPermission", 2, 2, 4);
+        INVSEE_PERMISSION = b.comment("The permission level needed for /invsee").defineInRange("invseePermission", 2, 2, 4);
+        REPAIR_PERMISSION = b.comment("The permission level needed for /repair").defineInRange("repairPermission", 2, 2, 4);
+        VOICE_PERMISSION = b.comment("The permission level needed for /voix (with Simple Voice Chat: a changed voice)").defineInRange("voixPermission", 2, 2, 4);
         SCREEN_PERMISSION = b.comment("The permission level needed for /ecran (a colour filter over players' screens: black and white, sepia...)")
-                .defineInRange("ecranPermission", 2, 0, 4);
+                .defineInRange("ecranPermission", 2, 2, 4);
+        MUSIC_PERMISSION = b.comment("The permission level needed for the music player (key M): to open it, and to play music to the players around")
+                .defineInRange("musiquePermission", 2, 2, 4);
         b.pop();
         SPEC = b.build();
     }

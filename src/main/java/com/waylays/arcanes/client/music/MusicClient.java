@@ -4,12 +4,15 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Axis;
 import com.waylays.arcanes.ArcanesOublies;
+import com.waylays.arcanes.music.MusicRelay;
+import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -49,7 +52,12 @@ public final class MusicClient {
         Minecraft mc = Minecraft.getInstance();
         while (OPEN.consumeClick()) {
             if (mc.screen == null && mc.player != null) {
-                mc.setScreen(new MusicScreen());
+                // The staff's tool: the others are told so
+                if (MusicRelay.allowed(mc.player)) {
+                    mc.setScreen(new MusicScreen());
+                } else {
+                    mc.player.displayClientMessage(Component.translatable("ui.arcanes_oublies.music.staff_only").withStyle(ChatFormatting.GRAY), true);
+                }
             }
         }
         MusicPlayer.tick(mc);

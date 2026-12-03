@@ -125,7 +125,7 @@ public final class Warps extends SavedData {
     };
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
-        d.register(Commands.literal("warp").requires(s -> s.hasPermission(RpConfig.get(RpConfig.WARP_PERMISSION, 0)))
+        d.register(Commands.literal("warp").requires(s -> s.hasPermission(RpConfig.get(RpConfig.WARP_PERMISSION, 2)))
                 .then(Commands.argument("nom", StringArgumentType.word()).suggests(NAMES).executes(Warps::warp)
                         // Game masters send others there: /warp <name> <players>
                         .then(Commands.argument("joueurs", net.minecraft.commands.arguments.EntityArgument.players())
@@ -135,7 +135,7 @@ public final class Warps extends SavedData {
         d.register(Commands.literal("warpgrp").requires(s -> s.hasPermission(RpConfig.get(RpConfig.SETWARP_PERMISSION, 2)))
                 .then(Commands.argument("portee", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 100000))
                         .then(Commands.argument("nom", StringArgumentType.word()).suggests(NAMES).executes(Warps::warpGroup))));
-        d.register(Commands.literal("warplist").requires(s -> s.hasPermission(RpConfig.get(RpConfig.WARP_PERMISSION, 0)))
+        d.register(Commands.literal("warplist").requires(s -> s.hasPermission(RpConfig.get(RpConfig.WARP_PERMISSION, 2)))
                 .executes(Warps::list));
         d.register(Commands.literal("setwarp").requires(s -> s.hasPermission(RpConfig.get(RpConfig.SETWARP_PERMISSION, 2)))
                 .then(Commands.argument("nom", StringArgumentType.word()).suggests(NAMES).executes(Warps::set)));
