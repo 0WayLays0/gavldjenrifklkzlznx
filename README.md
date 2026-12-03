@@ -625,6 +625,10 @@ la poussière et la brume de distorsion restent retirées.
   grelots, célesta et glockenspiel pour l'air, basse qui rebondit, chœur, cuivres et une montée d'un ton au dernier
   refrain. Fournie avec l'addon dans le lecteur de musique (touche M), à côté de la Valse des Arcanes ; composée et
   synthétisée de la même façon (`tools/music_noel.py`).
+- **Armes à moveset Epic Fight retirées** : la Soldier's Longsword, la Glitch Blade et le Ring Chakram, avec leurs
+  animations, leurs compétences innées (Murder-Stroke, Desync, Orbit) et leurs recettes. Dans un monde déjà joué, ces
+  objets disparaissent des inventaires au chargement. Avec Epic Fight, le reste ne change pas (PNJ de Custom NPCs,
+  anneaux de la magie des Anneaux sur les avant-bras, taille des joueurs).
 - **Retirés** : `/dire`, `/do`, `/desc` et `/examiner` ; `/horreur ballon` (et l'action `ballon` des déclencheurs de
   zone, qui ne fait plus rien dans une zone déjà réglée) ; la **jauge de peur** (`/peur jauge`, le petit cœur en bas à
   gauche, la peur qui montait toute seule dans le noir). `/peur <joueurs> [secondes]` reste : vue brouillée, bords de
@@ -1178,43 +1182,6 @@ changée passe aussi par `/voir` et par le téléphone. Avec une version plus an
 
 Les voix durent jusqu'au redémarrage du serveur. Permissions : `horreurPermission` et `voixPermission` (2 par défaut)
 dans `serverconfig/arcanes_oublies-roleplay-server.toml`.
-
-## Trois armes avec leur propre moveset Epic Fight
-
-Trois armes (onglet créatif d'Arcanes Oubliés, et à l'établi). Sans Epic Fight ce sont des armes ordinaires. Avec
-**Epic Fight**, chacune a son moveset à elle : de **nouvelles animations** (combo, attaque en courant, attaque en l'air),
-sa propre façon d'être tenue (à l'arrêt sur tout le corps, et sur les bras en marchant, en sautant ou accroupi), sa
-propre **garde quand on bloque** (le haut du corps, les jambes continuent de marcher), sa **compétence innée** (touche
-de compétence d'arme d'Epic Fight, chargée en frappant) et sa traînée de coup. Les coups sont pris à pleine extension :
-élan, frappe bras tendu, suivi du geste ; le bras libre part à l'opposé de l'arme, les fentes sont profondes et le
-corps tourne dans chaque coup.
-
-- **Soldier's Longsword** (épée longue à une main et demie, fer) : une arme banale, tenue surtout d'une main comme
-  l'épée longue d'Epic Fight, l'autre bras en contrepoids, et à deux mains pour les coups les plus lourds. Grande coupe
-  en diagonale depuis l'épaule, taille remontante, coupe de travers à hauteur de tête, fente en estoc visée le long de
-  la lame ; en courant un saut, l'épée au-dessus de la tête à deux mains, et un coup écrasant. Garde : l'épée à deux
-  mains en travers du visage. **Murder-Stroke** : les mains glissent sur la lame, l'épée est retournée et la garde
-  s'abat comme un marteau (fait tomber, traverse l'armure).
-- **Glitch Blade** (épée à une main, éclat de verre noir aux couleurs décalées, texture animée) : ses coups sautent des
-  images, bégaient et se rembobinent ; un coup disparaît et réapparaît un bloc et demi plus loin en estoc ; en courant
-  elle traverse trois blocs d'un coup. Tout ce qui se trouve sur le trajet d'un saut est touché. **Desync** : trois
-  sauts à travers ceux d'en face, une coupe à chaque fois.
-- **Ring Chakram** (anneau-lame en bronze, un dans chaque main de préférence) : les bras écartés comme des ailes ;
-  revers, coup droit, ciseaux, toupie bras tendus, lancer d'un anneau de lumière (celui de l'école des Anneaux) ; une
-  glissade en toupie et un salto en l'air. Avec un seul anneau, un combo plus court. Garde : les anneaux croisés devant
-  le visage (pour Epic Fight ce sont des épées : sa garde ne prend pas les dagues). Sans Epic Fight, **clic droit** :
-  lance un anneau de lumière qui cherche un ennemi et revient (40 ticks de recharge). **Orbit** : trois tours sur soi,
-  anneaux tendus, puis deux anneaux de lumière lancés.
-
-Recettes : épée longue (2 lingots de fer, bâton, cuir), Glitch Blade (éclats d'améthyste, éclats d'écho, obsidienne,
-débris de netherite), Ring Chakram (lingot de cuivre, 2 lingots d'or, cuir).
-
-Écrit pour **Epic Fight 21.17** (la version avec laquelle le mod est construit et testé) et compatible avec la 21.12,
-dont l'enregistrement des types d'arme et des compétences diffère. Si une autre version d'Epic Fight refuse les
-movesets, le jeu continue sans eux (un avertissement dans les journaux) et les armes restent des armes ordinaires.
-Les animations sont générées par `tools/moveset_animations.py` (sur le squelette d'Epic Fight, `tools/ef_rig.py`) ;
-`tools/ef_render.py` les redessine en blocs, l'arme en main, vues de face ou de dos comme avec la caméra du jeu, et
-`tools/ef_preview.py` en planches de bâtons.
 
 ## Custom NPCs avec Epic Fight
 

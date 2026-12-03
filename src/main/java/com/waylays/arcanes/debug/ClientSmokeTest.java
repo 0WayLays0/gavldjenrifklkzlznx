@@ -116,27 +116,26 @@ public final class ClientSmokeTest {
     private static final int SHOT_WIDTH = 640;
     private static final int SHOT_CHUNK = 8000;
 
-    private enum Stage { WAIT_TITLE, CREATING, SETTLING, CASTING, MOVESETS, DONE }
+    private enum Stage { WAIT_TITLE, CREATING, SETTLING, CASTING, EPIC_FIGHT, DONE }
 
     /**
-     * With {@code -Darcanes.movesets=true} (the game run with Epic Fight): instead of the spells, every animation of the
-     * three weapons' movesets is shown on the player, its weapon in hand, twice: once photographed from in front, once
-     * from behind (the game's own camera). The attacks are played; the holds and the guards are left to Epic Fight, the
-     * weapon in hand standing still, the guard key held down (compat/epicfight/EfShowcase).
+     * With {@code -Darcanes.epicfight=true} (the game run with Epic Fight and Custom NPCs): instead of the spells, what
+     * the addon does with Epic Fight is shown and photographed: an NPC's skin layers, the Rings' rings on Epic Fight's
+     * forearms while the player punches, a tall and a small player's Epic Fight body (compat/epicfight/EfShowcase).
      */
-    private static final boolean MOVESETS = Boolean.getBoolean("arcanes.movesets");
-    /** Ticks to set the player on the photographs' floor, its first weapon in hand, before the first move. */
+    private static final boolean EPIC_FIGHT = Boolean.getBoolean("arcanes.epicfight");
+    /** Ticks to set the player on the photographs' floor, Epic Fight's mode on, before the first turn. */
     private static final int MOVE_WARMUP = 40;
-    /** An attack's turn, and when it is photographed (ticks after it is asked for: the wind-up, the blow, after). */
+    /** A punch's turn, and when it is photographed (ticks after it is asked for: the wind-up, the blow, after). */
     private static final int MOVE_TICKS = 36;
     private static final int[] MOVE_SHOTS = {4, 6, 8, 12};
-    /** A hold's or a guard's turn, photographed once Epic Fight has blended into it. */
+    /** A turn standing still, photographed once Epic Fight has blended into it. */
     private static final int LIVING_TICKS = 44;
     private static final int[] LIVING_SHOTS = {24, 34};
-    /** The movesets' last turns: the player made {@link #SIZE_CM} cm tall, Epic Fight's body checked to grow with them. */
+    /** The turns with the player made {@link #SIZE_CM} cm tall, Epic Fight's body checked to grow with them. */
     private static final String SIZE_TURN = "size";
-    /** The turns photographing the Rings' rings on the forearms, while {@link #RINGS_MOVE} swings both arms out. */
-    private static final String RINGS_TURN = "rings", RINGS_MOVE = "longsword_auto2";
+    /** The turns photographing the Rings' rings on the forearms, while Epic Fight's punch swings the arms out. */
+    private static final String RINGS_TURN = "rings";
     private static final int SIZE_CM = 360;
     /** The turn after them: the player made {@link #SMALL_CM} cm tall, seen in the first person (Epic Fight's body round the camera). */
     private static final String SMALL_TURN = "small";
@@ -249,11 +248,11 @@ public final class ClientSmokeTest {
                 }
             }
             case SETTLING -> {
-                if (MOVESETS && ticks >= SETTLE_TICKS) {
+                if (EPIC_FIGHT && ticks >= SETTLE_TICKS) {
                     mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
-                    stage = Stage.MOVESETS;
+                    stage = Stage.EPIC_FIGHT;
                     ticks = 0;
-                } else if (!MOVESETS && creativeTab(mc) && musicPlayer(mc) && spellEditor(mc) && metiers(mc) && roleplay(mc)
+                } else if (!EPIC_FIGHT && creativeTab(mc) && musicPlayer(mc) && spellEditor(mc) && metiers(mc) && roleplay(mc)
                         && ticks >= SETTLE_TICKS) {
                     mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
                     stage = Stage.CASTING;
@@ -262,7 +261,7 @@ public final class ClientSmokeTest {
                 }
             }
             case CASTING -> cast(mc);
-            case MOVESETS -> movesets(mc);
+            case EPIC_FIGHT -> epicFight(mc);
             default -> {
             }
         }
@@ -380,8 +379,8 @@ public final class ClientSmokeTest {
         }
     }
 
-    /** The movesets' animations, one turn each from in front and from behind, photographed (see {@link #MOVESETS}). */
-    private static void movesets(Minecraft mc) {
+    /** The Epic Fight turns, photographed (see {@link #EPIC_FIGHT}). */
+    private static void epicFight(Minecraft mc) {
         IntegratedServer server = mc.getSingleplayerServer();
         if (server == null || mc.player == null) {
             failures.incrementAndGet();
@@ -389,19 +388,15 @@ public final class ClientSmokeTest {
             finish(mc);
             return;
         }
-        if (!com.waylays.arcanes.compat.epicfight.EfMovesets.active()) {
+        if (!com.waylays.arcanes.compat.epicfight.EfCompat.active()) {
             failures.incrementAndGet();
-            ArcanesOublies.LOGGER.error("[SmokeTest] FAIL the movesets' run needs Epic Fight");
+            ArcanesOublies.LOGGER.error("[SmokeTest] FAIL the Epic Fight run needs Epic Fight");
             finish(mc);
             return;
         }
-        List<String> names = com.waylays.arcanes.compat.epicfight.EfShowcase.names();
+        String stand = com.waylays.arcanes.compat.epicfight.EfShowcase.STAND;
         if (movePlan == null) {
             movePlan = new ArrayList<>();
-            for (String name : names) {
-                movePlan.add(new String[] {name, "front"});
-                movePlan.add(new String[] {name, "back"});
-            }
             // A Custom NPCs NPC drawn by Epic Fight beside the player, in a skin with a second layer: its layers must show
             if (com.waylays.arcanes.compat.epicnpc.EpicNpc.active()) {
                 movePlan.add(new String[] {NPC_TURN, "front"});
@@ -414,16 +409,15 @@ public final class ClientSmokeTest {
             movePlan.add(new String[] {SIZE_TURN, "back"});
             // Then made small (/taille 90), seen from their own eyes looking down: Epic Fight's body shrinks with them
             movePlan.add(new String[] {SMALL_TURN, "first"});
-            // First on the floor, the first weapon in hand and Epic Fight's mode on, left to settle
+            // First on the floor, hands empty and Epic Fight's mode on, left to settle
             moveTurn = null;
             moveEnd = ticks + MOVE_WARMUP;
-            showOnServer(mc, server, names.get(0).replaceAll("_.*", "") + "_hold");
+            showOnServer(mc, server, stand);
             return;
         }
         if (ticks >= moveEnd) {
-            com.waylays.arcanes.compat.epicfight.EfShowcaseClient.guard(false);
             if (moveIndex >= movePlan.size()) {
-                log("showed and photographed {} moveset animations, each from in front and from behind", names.size());
+                log("showed and photographed {} Epic Fight turns", movePlan.size());
                 finish(mc);
                 return;
             }
@@ -432,13 +426,13 @@ public final class ClientSmokeTest {
             boolean sizing = SIZE_TURN.equals(moveTurn[0]) || SMALL_TURN.equals(moveTurn[0]);
             boolean npcTurn = NPC_TURN.equals(moveTurn[0]);
             int cm = SMALL_TURN.equals(moveTurn[0]) ? SMALL_CM : SIZE_CM;
-            boolean living = sizing || npcTurn || com.waylays.arcanes.compat.epicfight.EfShowcase.living(moveTurn[0]);
+            boolean living = !RINGS_TURN.equals(moveTurn[0]);
             moveEnd = ticks + (living ? LIVING_TICKS : MOVE_TICKS);
             // The camera is moved at once: frames are few under the CI's software drawing, the first picture is ticks off
             mc.options.setCameraType("first".equals(moveTurn[1]) ? CameraType.FIRST_PERSON
                     : "back".equals(moveTurn[1]) ? CameraType.THIRD_PERSON_BACK : CameraType.THIRD_PERSON_FRONT);
             aim(mc, 180, "first".equals(moveTurn[1]) ? 55 : 8);
-            showOnServer(mc, server, sizing || npcTurn ? "longsword_hold" : RINGS_TURN.equals(moveTurn[0]) ? RINGS_MOVE : moveTurn[0]);
+            showOnServer(mc, server, living ? stand : com.waylays.arcanes.compat.epicfight.EfShowcase.PUNCH);
             if (npcTurn) {
                 npcBeside(mc, server);
             } else if (npcId != null) {
@@ -475,26 +469,6 @@ public final class ClientSmokeTest {
             return;
         }
         int since = ticks - moveTick;
-        if (moveTurn[0].endsWith("_guard") && since == 2) {
-            com.waylays.arcanes.compat.epicfight.EfShowcaseClient.giveGuardSkill();
-        }
-        if (moveTurn[0].endsWith("_guard") && since >= 3) {
-            // Held down each tick, as a player blocking holds it: Epic Fight's guard plays the weapon's own guard
-            com.waylays.arcanes.compat.epicfight.EfShowcaseClient.guard(true);
-            if (since == 8) {
-                java.util.UUID id = mc.player.getUUID();
-                String turn = moveTurn[0] + " " + moveTurn[1];
-                server.execute(() -> {
-                    ServerPlayer player = server.getPlayerList().getPlayer(id);
-                    if (player != null) {
-                        log("{}: {}", turn, com.waylays.arcanes.compat.epicfight.EfShowcase.guardOnServer(player));
-                    }
-                });
-            }
-            if (since == 20) {
-                log("{} {}: {}", moveTurn[0], moveTurn[1], com.waylays.arcanes.compat.epicfight.EfShowcaseClient.guardState());
-            }
-        }
         if (RINGS_TURN.equals(moveTurn[0])) {
             // Worn as after a spell of the Rings, every tick of the turn
             com.waylays.arcanes.entity.rings.RingBracers.seen(mc.player.getId(), mc.level.getGameTime());
@@ -543,7 +517,7 @@ public final class ClientSmokeTest {
                         drawn, layers);
             }
         }
-        boolean livingShots = SIZE_TURN.equals(moveTurn[0]) || small || npcTurn || com.waylays.arcanes.compat.epicfight.EfShowcase.living(moveTurn[0]);
+        boolean livingShots = !RINGS_TURN.equals(moveTurn[0]);
         int[] shots = livingShots ? LIVING_SHOTS : MOVE_SHOTS;
         for (int k = 0; k < shots.length; k++) {
             if (since == shots[k]) {
@@ -609,7 +583,7 @@ public final class ClientSmokeTest {
         });
     }
 
-    /** On the server: the player back on the photographs' floor, the move's weapon in hand, the move played. */
+    /** On the server: the player back on the photographs' floor, hands empty, standing or punching. */
     private static void showOnServer(Minecraft mc, IntegratedServer server, String name) {
         java.util.UUID id = mc.player.getUUID();
         server.execute(() -> {
@@ -1435,7 +1409,7 @@ public final class ClientSmokeTest {
             });
         }
         if (failures.get() == 0) {
-            log(MOVESETS ? "PASS: every moveset animation played and was drawn without a crash"
+            log(EPIC_FIGHT ? "PASS: every Epic Fight turn was shown and drawn without a crash"
                     : "PASS: every spell was cast and rendered without a crash");
         } else {
             ArcanesOublies.LOGGER.error("[SmokeTest] FAIL {} problem(s), see above", failures.get());

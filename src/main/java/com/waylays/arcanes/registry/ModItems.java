@@ -114,25 +114,6 @@ public final class ModItems {
     /** The Bone Blade grown out of the caster's elbow by Elbow Blade: a weapon for a while (see BoneBladeItem). */
     public static final DeferredHolder<Item, Item> BONE_BLADE = ITEMS.register("bone_blade", com.waylays.arcanes.item.BoneBladeItem::new);
 
-    /**
-     * The Soldier's Longsword: a plain two-handed sword, as soldiers carry. With Epic Fight it fights the old way, and
-     * its art, the Murder-Stroke, swings the hilt as a hammer (compat/epicfight).
-     */
-    public static final DeferredHolder<Item, Item> SOLDIERS_LONGSWORD = ITEMS.register("soldiers_longsword",
-            () -> new net.minecraft.world.item.SwordItem(net.minecraft.world.item.Tiers.IRON, new Item.Properties()
-                    .attributes(net.minecraft.world.item.SwordItem.createAttributes(net.minecraft.world.item.Tiers.IRON, 4, -2.8f))));
-
-    /**
-     * The Glitch Blade: a black shard of a sword, its edges splitting into colours. With Epic Fight its blows stutter,
-     * skip and rewind, and it blinks through those in front (its art, Desync).
-     */
-    public static final DeferredHolder<Item, Item> GLITCH_BLADE = ITEMS.register("glitch_blade",
-            () -> new net.minecraft.world.item.SwordItem(net.minecraft.world.item.Tiers.NETHERITE, new Item.Properties().rarity(Rarity.EPIC)
-                    .fireResistant().attributes(net.minecraft.world.item.SwordItem.createAttributes(net.minecraft.world.item.Tiers.NETHERITE, 2, -2.2f))));
-
-    /** A Ring Chakram (see RingChakramItem): one in each hand fights best under Epic Fight. */
-    public static final DeferredHolder<Item, Item> RING_CHAKRAM = ITEMS.register("ring_chakram", com.waylays.arcanes.item.RingChakramItem::new);
-
     /** A white cane (see CaneItem): its tap, right click, lights a blind player's surroundings (/ecran ... aveugle). */
     public static final DeferredHolder<Item, Item> CANE = ITEMS.register("cane", () -> new com.waylays.arcanes.item.CaneItem(new Item.Properties().stacksTo(1)));
 

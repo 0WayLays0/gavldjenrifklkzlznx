@@ -47,7 +47,7 @@ public class ArcanesOublies {
         modBus.addListener(ArcanesNetwork::register);
         // Custom NPCs' NPCs with Epic Fight's animations (only when both mods are there)
         com.waylays.arcanes.compat.epicnpc.EpicNpc.init(modBus);
-        com.waylays.arcanes.compat.epicfight.EfMovesets.init(modBus);
+        com.waylays.arcanes.compat.epicfight.EfCompat.init(modBus);
     }
 
     public static ResourceLocation id(String path) {

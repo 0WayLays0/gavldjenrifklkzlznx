@@ -103,7 +103,7 @@ jobs:
           restore-keys: |
             gradle121-${{ runner.os }}-
 
-      - name: A dedicated server with Epic Fight and Custom NPCs (and the weapons' movesets)
+      - name: A dedicated server with Epic Fight and Custom NPCs
         timeout-minutes: 20
         run: |
           set -o pipefail
@@ -112,13 +112,12 @@ jobs:
           printf 'online-mode=false\nspawn-protection=0\nlevel-type=minecraft\\:flat\n' > run/server.properties
           timeout 900 ./gradlew runServer -Parcanes.epicnpc=true -Parcanes.epicnpccheck=true --console=plain 2>&1 | tee epicnpc.log || true
           grep -q "\[EpicNpcCheck\] PASS" epicnpc.log || { echo "::error::The Epic Fight x Custom NPCs check did not pass"; exit 1; }
-          grep -q "\[EfMovesetCheck\] PASS" epicnpc.log || { echo "::error::The weapons' Epic Fight movesets did not load"; exit 1; }
 
       - name: Report
         if: always()
         run: |
           if [ -f epicnpc.log ]; then
-            grep -E "EpicNpcCheck|EfMovesetCheck|movesets|could not|error:|What went wrong|Could not (find|resolve)|Exception|Caused by|ERROR|Mob Patch|mob capability|Can.t deserialize" epicnpc.log | head -n 300 || true
+            grep -E "EpicNpcCheck|could not|error:|What went wrong|Could not (find|resolve)|Exception|Caused by|ERROR|Mob Patch|mob capability|Can.t deserialize" epicnpc.log | head -n 300 || true
           fi
 
   client-smoke:
@@ -204,10 +203,10 @@ jobs:
           if ! grep -q '\[SmokeTest\] PASS' "$LOG"; then echo "::error::No PASS line (exit code ${CLIENT_EXIT:-unknown})"; exit 1; fi
           echo "Client smoke test passed"
 
-  client-movesets:
-    # The same real client, run with Epic Fight: every animation of the three weapons' movesets played on the player,
-    # its weapon in hand, and photographed from in front and from behind (debug/ClientSmokeTest with
-    # -Darcanes.movesets=true).
+  client-epicfight:
+    # The same real client, run with Epic Fight and Custom NPCs: an NPC's skin layers, the Rings' rings on Epic Fight's
+    # forearms, a tall and a small player's Epic Fight body, photographed (debug/ClientSmokeTest with
+    # -Darcanes.epicfight=true).
     runs-on: ubuntu-latest
     timeout-minutes: 32
     steps:
@@ -237,7 +236,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils > /dev/null
 
-      - name: Run the client with Epic Fight, the movesets photographed
+      - name: Run the client with Epic Fight
         timeout-minutes: 26
         run: |
           chmod +x gradlew
@@ -245,7 +244,7 @@ jobs:
           printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\nnarrator:0\nsoundCategory_master:0.0\nrenderDistance:6\nsimulationDistance:6\npauseOnLostFocus:false\n' > run/options.txt
           export LIBGL_ALWAYS_SOFTWARE=1
           set +e
-          timeout --kill-after=30s 1500 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient -Parcanes.epicnpc=true -Parcanes.autotest=true -Parcanes.movesets=true --console=plain > client.log 2>&1
+          timeout --kill-after=30s 1500 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient -Parcanes.epicnpc=true -Parcanes.autotest=true -Parcanes.epicfight=true --console=plain > client.log 2>&1
           code=$?
           set -e
           echo "CLIENT_EXIT=$code" >> "$GITHUB_ENV"
