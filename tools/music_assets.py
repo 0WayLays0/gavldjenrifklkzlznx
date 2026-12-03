@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The music player's art and sounds: its window (a night-blue panel framed in gold, faint staves of music behind its
-lists), its icons, the record that turns while it plays, the built-in tune "Valse des Arcanes" (an original waltz for
-music box, bass and strings, synthesized here), and the sound events the player's music is played through (one per
+lists), its icons, the record that turns while it plays, the built-in tunes "Valse des Arcanes" (an original waltz for
+music box, bass and strings, synthesized here) and "Noël des Arcanes" (an original Christmas song, music_noel.py), and the sound events the player's music is played through (one per
 range, each with the range as its attenuation distance; their file is a moment of silence, never heard: the player
 streams the music itself).
 
@@ -391,6 +391,8 @@ def _encode(pcm, channels, out_rel, args):
 
 def sounds():
     _encode(valse_des_arcanes(), 2, "music/valse_des_arcanes.mp3", ["-c:a", "libmp3lame", "-b:a", "112k"])
+    import music_noel
+    _encode(music_noel.noel_des_arcanes(), 2, "music/noel_des_arcanes.mp3", ["-c:a", "libmp3lame", "-b:a", "128k"])
     silence = np.zeros((int(.25 * RATE), 1), np.int16)
     _encode(silence, 1, "sounds/music/silence.ogg", ["-c:a", "libvorbis", "-q:a", "0"])
     events = {}

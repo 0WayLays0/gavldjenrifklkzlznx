@@ -621,6 +621,10 @@ la poussière et la brume de distorsion restent retirées.
 - **Lâcher quelqu'un qu'on porte** : accroupi + clic droit, n'importe où (dans le vide, sur un bloc, sur une créature)
   et quoi qu'on tienne en main ; avant, il fallait viser une créature avec la main vide, ce qui ne marchait presque
   jamais.
+- **Nouvelle musique : « Noël des Arcanes »**, une chanson de Noël originale (1 min 37, 144 battements par minute) :
+  grelots, célesta et glockenspiel pour l'air, basse qui rebondit, chœur, cuivres et une montée d'un ton au dernier
+  refrain. Fournie avec l'addon dans le lecteur de musique (touche M), à côté de la Valse des Arcanes ; composée et
+  synthétisée de la même façon (`tools/music_noel.py`).
 - **Retirés** : `/dire`, `/do`, `/desc` et `/examiner` ; `/horreur ballon` (et l'action `ballon` des déclencheurs de
   zone, qui ne fait plus rien dans une zone déjà réglée) ; la **jauge de peur** (`/peur jauge`, le petit cœur en bas à
   gauche, la peur qui montait toute seule dans le noir). `/peur <joueurs> [secondes]` reste : vue brouillée, bords de
@@ -812,7 +816,7 @@ staff ». Tout le monde entend la musique du staff qui est à portée.
 - **Ta musique** : dépose tes fichiers **MP3, OGG ou WAV** dans le dossier `arcanes_music` du jeu (à côté de `saves` et
   `mods` ; le bouton dossier du lecteur l'ouvre, les sous-dossiers sont lus aussi), puis clique sur Actualiser. Le titre
   et l'artiste écrits dans le fichier (tags ID3, commentaires Vorbis) sont affichés, sinon le nom du fichier. Une valse
-  originale, « Valse des Arcanes », est fournie avec l'addon pour essayer.
+  originale, « Valse des Arcanes », et une chanson de Noël originale, « Noël des Arcanes », sont fournies avec l'addon.
 - **Le son est sur toi** : la musique joue depuis ton personnage, le suit et s'entend de plus en plus fort en
   s'approchant. Tu choisis sa **portée** (8, 16, 24, 32, 48 ou 64 blocs, ou « Moi » pour être seul à l'entendre) et son
   **volume**. En multijoueur, les joueurs dans ta portée l'entendent : le fichier leur est transmis par le serveur

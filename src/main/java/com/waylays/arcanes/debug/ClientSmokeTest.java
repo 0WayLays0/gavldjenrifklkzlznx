@@ -905,6 +905,15 @@ public final class ClientSmokeTest {
                         log("music player: the built-in tune decodes ({} samples, loudness {}, {} ms long)", n, String.format(java.util.Locale.ROOT, "%.3f", rms),
                                 length);
                     }
+                    // The Christmas tune comes with the addon too, and decodes as well
+                    var noel = lib.track("builtin:noel_des_arcanes");
+                    int noelLength = noel == null ? 0 : com.waylays.arcanes.client.music.MusicDecoders.lengthMs(noel.read(), noel.ext);
+                    if (noelLength < 60000) {
+                        failures.incrementAndGet();
+                        ArcanesOublies.LOGGER.error("[SmokeTest] FAIL the built-in tune Noël des Arcanes is missing or does not decode ({} ms)", noelLength);
+                    } else {
+                        log("music player: Noël des Arcanes decodes ({} ms long)", noelLength);
+                    }
                     // Each range the music can carry is a sound event of its own: the sound manager must know them all
                     for (int r : com.waylays.arcanes.client.music.MusicSoundInstance.RANGES) {
                         var id = com.waylays.arcanes.client.music.MusicSoundInstance.location(r);

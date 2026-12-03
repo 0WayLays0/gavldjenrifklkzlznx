@@ -40,7 +40,8 @@ import java.util.stream.Stream;
  */
 public final class MusicLibrary {
     /** The tunes that come with the addon (assets/arcanes_oublies/music). */
-    private static final String[][] BUILT_IN = {{"valse_des_arcanes", "mp3", "Valse des Arcanes", "Arcanes Oublies"}};
+    private static final String[][] BUILT_IN = {{"valse_des_arcanes", "mp3", "Valse des Arcanes", "Arcanes Oublies"},
+            {"noel_des_arcanes", "mp3", "Noël des Arcanes", "Arcanes Oublies"}};
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     /** A track: {@code id} (its path in the folder, or builtin:name), what it is called, who made it, its kind of file. */
