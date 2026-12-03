@@ -606,6 +606,12 @@ qu'elle soulève en nuages en roulant, le mur de nuages tourbillonnants et le pl
 (avec la neige poussée en traînées et les paquets de neige), le nuage verdâtre de la Pluie acide. La fumée, la brume,
 la poussière et la brume de distorsion restent retirées.
 
+**Nouveautés (1.16.7)** :
+- **La canne devient un objet** : la **Canne blanche** (`arcanes_oublies:cane`, dans l'onglet créatif) donne un coup de
+  canne au **clic droit**, une fois par seconde (la recharge se voit sur l'objet) ; la touche B n'existe plus. Tout le
+  monde peut taper avec, et en écran aveugle (`/ecran <joueurs> aveugle`) son bruit dessine les contours bien plus loin
+  que les autres sons.
+
 **Nouveautés (1.16.6)** :
 - **Commandes du staff réservées aux opérateurs** : toutes les commandes et tous les outils du staff demandent d'être
   opérateur (`/op`, niveau 2), y compris `/warp`, `/warplist` et le **lecteur de musique** (touche M), qui étaient à tout
@@ -1132,7 +1138,7 @@ restent normaux. Il apparaît et disparaît en fondu (environ une seconde), et p
 | --- | --- |
 | `/ecran <joueurs> <filtre> [force] [secondes]` | Filtres : `noir_et_blanc`, `sepia` (vieux souvenir), `rouge` (rage, sang), `bleu`, `vert`, `violet`, `or` (lumière dorée), `nuit` (sombre et bleuté, bords assombris), `negatif`, `sombre`, `delave` (couleurs fanées), `sature` (couleurs vives). Force de 1 à 100 (100 par défaut). Sans durée, le filtre reste jusqu'à `/ecran <joueurs> aucun`, même après une reconnexion ou une mort ; avec une durée en secondes, il s'en va tout seul. |
 | `/ecran <joueurs> couleur <RRGGBB> [force] [secondes]` | Une teinte au choix, en hexadécimal : `FF8800` (orange), `3366FF` (bleu), `00FFAA` (vert d'eau)… |
-| `/ecran <joueurs> aveugle [force] [secondes]` | **Écran aveugle** : le monde devient tout noir. Chaque son (pas, coups, cris, portes, un bloc qui tombe…) envoie une **onde** qui part de l'endroit du son ; là où elle passe, les **contours** s'allument un instant en traits bleu pâle (les arêtes des blocs, la silhouette des créatures et des joueurs), puis retombent dans le noir. Ses propres pas éclairent un peu autour de ses pieds, un mob qui grogne se trahit, ce qui ne fait pas de bruit reste invisible. **Touche B** (réglable dans les commandes, catégorie Arcanes Oublies) : un **coup de canne** au sol, entendu par ceux autour, qui envoie une onde bien plus loin (une fois toutes les 0,7 s). La main n'est plus dessinée ; la barre d'action et le chat restent visibles, et F1 n'enlève pas l'effet. La musique, la pluie, l'ambiance et les sons des menus n'envoient pas d'onde. |
+| `/ecran <joueurs> aveugle [force] [secondes]` | **Écran aveugle** : le monde devient tout noir. Chaque son (pas, coups, cris, portes, un bloc qui tombe…) envoie une **onde** qui part de l'endroit du son ; là où elle passe, les **contours** s'allument un instant en traits bleu pâle (les arêtes des blocs, la silhouette des créatures et des joueurs), puis retombent dans le noir. Ses propres pas éclairent un peu autour de ses pieds, un mob qui grogne se trahit, ce qui ne fait pas de bruit reste invisible. La **Canne blanche** (un objet : onglet créatif, ou `/give <joueur> arcanes_oublies:cane`) : **clic droit** = un **coup de canne** au sol, entendu par ceux autour, qui envoie une onde bien plus loin (une fois par seconde). La main n'est plus dessinée ; la barre d'action et le chat restent visibles, et F1 n'enlève pas l'effet. La musique, la pluie, l'ambiance et les sons des menus n'envoient pas d'onde. |
 | `/ecran <joueurs> stop` (ou `aucun`) | Rend l'écran normal (filtre de couleur ou écran aveugle). |
 | `/ecran stop` | Rend son propre écran normal. |
 | `/ecran` | Rappel de la commande et la liste des filtres. |

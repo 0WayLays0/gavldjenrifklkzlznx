@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """The game masters' colour filter over a player's screen (/ecran): the screen's own shader, which turns the picture to
 black and white, sepia, a tint, a night, a negative... (rp/screen/ScreenFilter and rp/screen/client/ScreenFilterClient
-set its numbers; each look is a few of them); and the blind screen (/ecran ... aveugle), all black but for the outlines
-that sounds light up (rp/screen/client/BlindScreen).
+set its numbers; each look is a few of them); the blind screen (/ecran ... aveugle), all black but for the outlines
+that sounds light up (rp/screen/client/BlindScreen); and the white cane whose taps sound out the place (item/CaneItem).
 
 Called by gen_assets.py (run that one, or this file alone).
 """
@@ -223,7 +223,51 @@ def _write_text(rel, text):
     print("wrote", os.path.relpath(path))
 
 
+# ------------------------------------------------------------------------------------------------- the white cane
+
+CANE_WHITE = (240, 240, 234)
+CANE_SHADE = (168, 171, 178)
+CANE_RED = (206, 38, 42)
+CANE_RED_DARK = (138, 22, 28)
+CANE_GRIP = (44, 42, 46)
+CANE_GRIP_LIGHT = (92, 88, 92)
+CANE_TIP = (70, 70, 76)
+
+
+def cane_texture():
+    """A white cane across the square, its black grip at the top right, a red band and a dark tip at the bottom left:
+    two pixels wide, the upper edge lit, the lower one in shade."""
+    from PIL import Image
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for x in range(1, 14):
+        if x == 1:
+            lit, shade = CANE_TIP, CANE_TIP
+        elif x in (3, 4):
+            lit, shade = CANE_RED, CANE_RED_DARK
+        elif x >= 10:
+            lit, shade = CANE_GRIP_LIGHT, CANE_GRIP
+        else:
+            lit, shade = CANE_WHITE, CANE_SHADE
+        img.putpixel((x, 14 - x), lit + (255,))
+        img.putpixel((x, 15 - x), shade + (255,))
+    return img
+
+
+# Held like a tool in first person; in the third person it hangs from the hand by its grip, its tip a little ahead,
+# down to the ground (rotated in the hand's own frame, where -z runs down the arm and +y ahead)
+CANE_MODEL = {
+    "parent": "minecraft:item/handheld",
+    "textures": {"layer0": "arcanes_oublies:item/cane"},
+    "display": {
+        "thirdperson_righthand": {"rotation": [110, 0, 45], "translation": [0, 2, -6], "scale": [0.85, 0.85, 0.85]},
+        "thirdperson_lefthand": {"rotation": [110, 0, -45], "translation": [0, 2, -6], "scale": [0.85, 0.85, 0.85]},
+    },
+}
+
+
 def main():
+    g.save(cane_texture(), "textures/item/cane.png")
+    g.write_json("models/item/cane.json", CANE_MODEL)
     g.write_json("shaders/post/screen_filter.json", SHADER_POST)
     g.write_json("shaders/program/screen_filter.json", SHADER_PROGRAM)
     _write_text("shaders/program/screen_filter.fsh", SHADER_FRAGMENT)

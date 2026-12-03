@@ -152,8 +152,9 @@ final class RoleplaySmoke {
                 fail.accept("/ecran aucun did not take the filter off (" + ScreenFilterClient.shown() + ")");
             }
             command(mc, "ecran @s aveugle");
+            command(mc, "item replace entity @s weapon.mainhand with arcanes_oublies:cane");
         });
-        // Blind: all black, sounds light up the outlines round where they rang (an anvil falling, the cane)
+        // Blind: all black, sounds light up the outlines round where they rang (an anvil falling, the white cane's tap)
         STEPS.add(mc -> {
             if (BlindScreen.shown() < .5f) {
                 fail.accept("/ecran aveugle does not darken the screen (" + BlindScreen.shown() + ")");
@@ -161,7 +162,11 @@ final class RoleplaySmoke {
             // Played by the world (as the player's own sounds are), so taken even where there is no sound device (CI)
             mc.level.playSound(mc.player, mc.player.getX() + 3, mc.player.getY(), mc.player.getZ() + 1, net.minecraft.sounds.SoundEvents.ANVIL_LAND,
                     net.minecraft.sounds.SoundSource.BLOCKS, 1, 1);
-            net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.waylays.arcanes.rp.screen.ScreenFilter.Tap());
+            // The white cane, used as a player does (right click): the server plays its tap for those around
+            if (!mc.player.getMainHandItem().is(com.waylays.arcanes.registry.ModItems.CANE.get())) {
+                fail.accept("the white cane is not in hand (" + mc.player.getMainHandItem() + ")");
+            }
+            mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND);
         });
         STEPS.add(mc -> {
             if (!BlindScreen.working() || BlindScreen.heard() < 2) {

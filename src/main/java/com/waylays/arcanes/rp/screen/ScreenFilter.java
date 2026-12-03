@@ -34,15 +34,12 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * A game master's colour filter over players' screens (/ecran): black and white, sepia, a tint, night, a negative,
  * darker, washed out, more vivid, or a colour of one's own; or blind ({@link Look#AVEUGLE}): all black, but every sound
- * sends out a wave that lights up the outlines of what is around a moment (rp/screen/client/BlindScreen), the blind
- * one's cane tapping to sound out the place ({@link #tap}). As strong as asked, for a while or until it is taken off
+ * sends out a wave that lights up the outlines of what is around a moment (rp/screen/client/BlindScreen), a cane
+ * (item/CaneItem) tapping to sound out the place ({@link #tap}). As strong as asked, for a while or until it is taken off
  * ("aucun" or "stop"; "/ecran stop" for oneself). The server remembers it with the player (it comes back after a
  * reconnection or a death) and sends it to their game, which draws it through the screen's own shader under the
  * hotbar and the chat (rp/screen/client/ScreenFilterClient).
@@ -53,9 +50,6 @@ public final class ScreenFilter {
     static final String KEY = "arcanes_screen_filter";
     /** The words that take the filter off. */
     public static final String NONE = "aucun", STOP = "stop";
-    /** How often a blind player's cane can tap (ticks). */
-    public static final int TAP_EVERY = 14;
-    private static final Map<UUID, Long> LAST_TAP = new ConcurrentHashMap<>();
 
     private ScreenFilter() {}
 
@@ -156,44 +150,17 @@ public final class ScreenFilter {
         }
     }
 
-    /** A blind player's cane tapping the ground (the key B by default). */
-    public record Tap() implements CustomPacketPayload {
-        public static final Type<Tap> TYPE = new Type<>(ArcanesOublies.id("screen_tap"));
-        public static final StreamCodec<FriendlyByteBuf, Tap> CODEC = StreamCodec.unit(new Tap());
-
-        @Override
-        public Type<Tap> type() {
-            return TYPE;
-        }
-    }
-
     public static void payloads(PayloadRegistrar r) {
         r.playToClient(Set.TYPE, Set.CODEC, (p, c) -> com.waylays.arcanes.rp.screen.client.ScreenFilterClient.set(p));
-        r.playToServer(Tap.TYPE, Tap.CODEC, (p, c) -> {
-            if (c.player() instanceof ServerPlayer player) {
-                c.enqueueWork(() -> tap(player));
-            }
-        });
     }
 
     /**
-     * A blind player's cane tapping the ground at their feet: those around hear it (and they do), and every blind one
-     * hearing it sees its wave. Not for those who see, and not more often than {@link #TAP_EVERY}. Whether it tapped.
+     * A cane tapping the ground at the player's feet (item/CaneItem, once a second): those around hear it (and the player
+     * too), and every blind one hearing it sees its wave, farther than other sounds.
      */
-    public static boolean tap(ServerPlayer p) {
-        Setting s = current(p);
-        if (s == null || s.look() != Look.AVEUGLE) {
-            return false;
-        }
-        long now = now(p);
-        Long last = LAST_TAP.get(p.getUUID());
-        if (last != null && now >= last && now - last < TAP_EVERY) {
-            return false;
-        }
-        LAST_TAP.put(p.getUUID(), now);
+    public static void tap(ServerPlayer p) {
         p.serverLevel().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BAMBOO_WOOD_HIT, SoundSource.PLAYERS, .9f,
                 1.3f + p.getRandom().nextFloat() * .15f);
-        return true;
     }
 
     // ---------------------------------------------------------------- the command
@@ -313,7 +280,7 @@ public final class ScreenFilter {
             p.getPersistentData().put(KEY, t);
             PacketDistributor.sendToPlayer(p, new Set(look.id, rgb & 0xFFFFFF, force, seconds * 20));
             if (look == Look.AVEUGLE) {
-                p.displayClientMessage(Component.translatable("rp.arcanes_oublies.screen.blind_hint", Component.keybind("key.arcanes_oublies.cane"))
+                p.displayClientMessage(Component.translatable("rp.arcanes_oublies.screen.blind_hint")
                         .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), true);
             }
         }

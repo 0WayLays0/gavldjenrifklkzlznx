@@ -148,8 +148,8 @@ public final class RoleplayGameTests {
 
     /**
      * /ecran: a look put on a player's screen is kept with them for its time, a colour of one's own is read, a wrong
-     * colour changes nothing, "aucun" takes it off; black and white leaves no colour; blind is kept too, the cane taps
-     * for the blind only and not twice at once, "stop" (and "/ecran stop" for oneself) gives the sight back.
+     * colour changes nothing, "aucun" takes it off; black and white leaves no colour; blind is kept too, the white cane
+     * taps and then waits a second, "stop" (and "/ecran stop" for oneself) gives the sight back.
      */
     @GameTest(template = "platform", skyAccess = true)
     public static void theScreenFilterIsKeptAndTakenOff(GameTestHelper helper) {
@@ -180,14 +180,18 @@ public final class RoleplayGameTests {
         helper.assertTrue(look[0] == 0 && look[1] == 0, "black and white leaves colour in");
         com.waylays.arcanes.rp.screen.ScreenFilter.Look.COULEUR.settings(0xFF0000, look);
         helper.assertTrue(look[2] == 1 && look[3] == 0 && look[4] == 0, "a colour of one's own is not the one given");
-        // Blind: kept like the others; the cane taps for the blind only, and not twice at once; "stop" gives the sight back
-        helper.assertTrue(!com.waylays.arcanes.rp.screen.ScreenFilter.tap(p), "the cane tapped for a player who sees");
+        // Blind: kept like the others; the white cane taps (right click), then waits a second; "stop" gives the sight back
         server.getCommands().performPrefixedCommand(source, "ecran @s aveugle 70");
         s = com.waylays.arcanes.rp.screen.ScreenFilter.current(p);
         helper.assertTrue(s != null && s.look() == com.waylays.arcanes.rp.screen.ScreenFilter.Look.AVEUGLE && s.force() == 70,
                 "/ecran @s aveugle 70 gave " + s);
-        helper.assertTrue(com.waylays.arcanes.rp.screen.ScreenFilter.tap(p), "a blind player's cane does not tap");
-        helper.assertTrue(!com.waylays.arcanes.rp.screen.ScreenFilter.tap(p), "the cane tapped twice at once");
+        net.minecraft.world.item.ItemStack cane = new net.minecraft.world.item.ItemStack(com.waylays.arcanes.registry.ModItems.CANE.get());
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, cane);
+        net.minecraft.world.InteractionResult tap = p.gameMode.useItem(p, helper.getLevel(), cane, net.minecraft.world.InteractionHand.MAIN_HAND);
+        helper.assertTrue(tap.consumesAction(), "the white cane does not tap: " + tap);
+        helper.assertTrue(p.getCooldowns().isOnCooldown(cane.getItem()), "the white cane does not wait after a tap");
+        tap = p.gameMode.useItem(p, helper.getLevel(), cane, net.minecraft.world.InteractionHand.MAIN_HAND);
+        helper.assertTrue(!tap.consumesAction(), "the white cane tapped twice at once: " + tap);
         server.getCommands().performPrefixedCommand(source, "ecran @s stop");
         helper.assertTrue(com.waylays.arcanes.rp.screen.ScreenFilter.current(p) == null, "/ecran @s stop did not give the sight back");
         server.getCommands().performPrefixedCommand(source, "ecran @s rouge");

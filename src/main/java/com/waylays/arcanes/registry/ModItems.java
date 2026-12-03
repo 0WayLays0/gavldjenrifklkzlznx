@@ -133,6 +133,9 @@ public final class ModItems {
     /** A Ring Chakram (see RingChakramItem): one in each hand fights best under Epic Fight. */
     public static final DeferredHolder<Item, Item> RING_CHAKRAM = ITEMS.register("ring_chakram", com.waylays.arcanes.item.RingChakramItem::new);
 
+    /** A white cane (see CaneItem): its tap, right click, lights a blind player's surroundings (/ecran ... aveugle). */
+    public static final DeferredHolder<Item, Item> CANE = ITEMS.register("cane", () -> new com.waylays.arcanes.item.CaneItem(new Item.Properties().stacksTo(1)));
+
     /** Ritual Chalk: chooses a group ritual and draws its circle on the ground (32 circles). */
     public static final DeferredHolder<Item, Item> RITUAL_CHALK = ITEMS.register("ritual_chalk",
             () -> new com.waylays.arcanes.ritual.RitualChalkItem(new Item.Properties().stacksTo(1).durability(32).rarity(Rarity.UNCOMMON)));

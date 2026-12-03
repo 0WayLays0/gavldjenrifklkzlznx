@@ -1,11 +1,8 @@
 package com.waylays.arcanes.rp.screen.client;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.waylays.arcanes.ArcanesOublies;
-import com.waylays.arcanes.rp.screen.ScreenFilter;
 import net.minecraft.client.Camera;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.PostChain;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -18,17 +15,13 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
-import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.event.PlayLevelSoundEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,7 +30,7 @@ import java.util.List;
  * The blind screen a game master put on this player (/ecran ... aveugle): the world all black, but every sound heard
  * sends out a wave from where it rang, and where the wave passes the outlines of what is there light up a moment (the
  * edges of the blocks, the silhouettes of creatures), then fade into the dark again. One's own steps light a little
- * round one's feet; the cane (the key B by default) taps the ground for a wave that goes far; a creature that makes no
+ * round one's feet; a cane (the item, right click) taps the ground for a wave that goes far; a creature that makes no
  * sound stays unseen. Drawn through the screen's own shader ({@code shaders/post/screen_blind.json}) at the end of the
  * world's drawing, from the picture's depth (F1 does not take it away), the hand hidden; the hotbar and the chat stay
  * as they are. Music, the weather, the ambience and the menus' sounds send no wave. Sounds are taken as the world plays
@@ -46,8 +39,6 @@ import java.util.List;
  */
 @EventBusSubscriber(modid = ArcanesOublies.MODID, value = Dist.CLIENT)
 public final class BlindScreen {
-    public static final KeyMapping CANE = new KeyMapping("key.arcanes_oublies.cane", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B,
-            "key.categories.arcanes_oublies");
     /** How many waves the shader takes at once (as in tools/screen_assets.py). */
     private static final int SHOWN = 8;
     /** How fast a wave runs (blocks a second), how long it takes to fade once it has run its reach (seconds). */
@@ -94,11 +85,6 @@ public final class BlindScreen {
         return heard;
     }
 
-    @SubscribeEvent
-    public static void onRegisterKeys(RegisterKeyMappingsEvent event) {
-        event.register(CANE);
-    }
-
     private static float now(Minecraft mc) {
         return mc.level == null ? 0 : (mc.level.getGameTime() + mc.getTimer().getGameTimeDeltaPartialTick(false)) / 20f;
     }
@@ -111,11 +97,6 @@ public final class BlindScreen {
             amount = want;
         }
         Minecraft mc = Minecraft.getInstance();
-        while (CANE.consumeClick()) {
-            if (amount > .3f && mc.player != null && mc.getConnection() != null) {
-                PacketDistributor.sendToServer(new ScreenFilter.Tap());
-            }
-        }
         if (want <= 0 && amount <= 0) {
             waves.clear();
             return;
