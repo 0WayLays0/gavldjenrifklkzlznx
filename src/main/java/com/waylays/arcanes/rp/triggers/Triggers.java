@@ -19,13 +19,15 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -40,7 +42,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
-import org.joml.Vector3f;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -210,7 +213,7 @@ public final class Triggers extends SavedData {
             inside.clear();
             inside.addAll(now_in);
         }
-        if (now % 10 == 0 && !SHOWING.isEmpty()) {
+        if (now % 20 == 0 && !SHOWING.isEmpty()) {
             show(server, t, now);
         }
     }
@@ -325,51 +328,90 @@ public final class Triggers extends SavedData {
         server.getCommands().performPrefixedCommand(src, command);
     }
 
-    /** The zones drawn in dust for the game masters who asked to see them: their edges, in red (in yellow if off). */
+    /**
+     * The zones shown to the game masters who asked to see them: once a second, one small packet with the boxes of the
+     * zones within {@link #SHOW_RANGE} blocks, which their game draws as lines (red, yellow if off) and forgets after
+     * two seconds without news. (Before, every edge was drawn in dust, a packet per speck: hundreds of packets a second
+     * per zone, enough to make the game lag.) When the time is up, an empty list wipes them at once.
+     */
     private static void show(MinecraftServer server, Triggers t, long now) {
-        SHOWING.entrySet().removeIf(e -> e.getValue() < now || server.getPlayerList().getPlayer(e.getKey()) == null);
+        SHOWING.entrySet().removeIf(e -> {
+            ServerPlayer gm = server.getPlayerList().getPlayer(e.getKey());
+            if (gm == null) {
+                return true;
+            }
+            if (e.getValue() < now) {
+                PacketDistributor.sendToPlayer(gm, new Outlines(List.of()));
+                return true;
+            }
+            return false;
+        });
         for (UUID id : SHOWING.keySet()) {
             ServerPlayer gm = server.getPlayerList().getPlayer(id);
-            if (gm == null) {
-                continue;
-            }
-            for (Zone z : t.zones.values()) {
-                if (!z.dim.equals(gm.level().dimension()) || z.center().distSqr(gm.blockPosition()) > 96 * 96) {
-                    continue;
-                }
-                DustParticleOptions dust = new DustParticleOptions(z.enabled ? new Vector3f(1f, .15f, .1f) : new Vector3f(1f, .85f, .2f), 1.2f);
-                AABB b = z.box();
-                double step = Math.max(.5, Math.max(b.getXsize(), Math.max(b.getYsize(), b.getZsize())) / 24);
-                for (double[] e : edges(b)) {
-                    double len = Math.sqrt(Math.pow(e[3] - e[0], 2) + Math.pow(e[4] - e[1], 2) + Math.pow(e[5] - e[2], 2));
-                    for (double k = 0; k <= len; k += step) {
-                        double f = len == 0 ? 0 : k / len;
-                        gm.serverLevel().sendParticles(gm, dust, true, e[0] + (e[3] - e[0]) * f, e[1] + (e[4] - e[1]) * f, e[2] + (e[5] - e[2]) * f,
-                                1, 0, 0, 0, 0);
-                    }
-                }
+            if (gm != null) {
+                PacketDistributor.sendToPlayer(gm, new Outlines(outlinesFor(t, gm)));
             }
         }
     }
 
-    private static List<double[]> edges(AABB b) {
-        List<double[]> out = new ArrayList<>();
-        double[] xs = {b.minX, b.maxX}, ys = {b.minY, b.maxY}, zs = {b.minZ, b.maxZ};
-        for (double y : ys) {
-            for (double z : zs) {
-                out.add(new double[] {b.minX, y, z, b.maxX, y, z});
-            }
-            for (double x : xs) {
-                out.add(new double[] {x, y, b.minZ, x, y, b.maxZ});
+    /** How far from a game master the zones shown to them may be, and how many at most. */
+    static final int SHOW_RANGE = 96, SHOW_MAX = 256;
+
+    /** The zones within {@link #SHOW_RANGE} blocks of {@code gm}, in their world, the nearest first. */
+    public static List<Outline> outlinesFor(Triggers t, ServerPlayer gm) {
+        List<Zone> near = new ArrayList<>();
+        for (Zone z : t.zones.values()) {
+            if (z.dim.equals(gm.level().dimension()) && z.center().distSqr(gm.blockPosition()) <= SHOW_RANGE * SHOW_RANGE) {
+                near.add(z);
             }
         }
-        for (double x : xs) {
-            for (double z : zs) {
-                out.add(new double[] {x, b.minY, z, x, b.maxY, z});
-            }
+        near.sort(java.util.Comparator.comparingDouble(z -> z.center().distSqr(gm.blockPosition())));
+        List<Outline> out = new ArrayList<>();
+        for (Zone z : near.subList(0, Math.min(SHOW_MAX, near.size()))) {
+            AABB b = z.box();
+            out.add(new Outline(b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ, z.enabled));
         }
         return out;
     }
+
+    /** One zone's box as the game master's game draws it, and whether it is on. */
+    public record Outline(double minX, double minY, double minZ, double maxX, double maxY, double maxZ, boolean on) {}
+
+    /** The zones to draw for a game master (an empty list: none any more). */
+    public record Outlines(List<Outline> boxes) implements CustomPacketPayload {
+        public static final Type<Outlines> TYPE = new Type<>(ArcanesOublies.id("trigger_outlines"));
+        public static final StreamCodec<FriendlyByteBuf, Outlines> CODEC = CustomPacketPayload.codec((p, b) -> {
+            int n = Math.min(SHOW_MAX, p.boxes.size());
+            b.writeVarInt(n);
+            for (int i = 0; i < n; i++) {
+                Outline o = p.boxes.get(i);
+                b.writeDouble(o.minX());
+                b.writeDouble(o.minY());
+                b.writeDouble(o.minZ());
+                b.writeDouble(o.maxX());
+                b.writeDouble(o.maxY());
+                b.writeDouble(o.maxZ());
+                b.writeBoolean(o.on());
+            }
+        }, b -> {
+            int n = Math.min(SHOW_MAX, b.readVarInt());
+            List<Outline> boxes = new ArrayList<>(n);
+            for (int i = 0; i < n; i++) {
+                boxes.add(new Outline(b.readDouble(), b.readDouble(), b.readDouble(), b.readDouble(), b.readDouble(), b.readDouble(), b.readBoolean()));
+            }
+            return new Outlines(boxes);
+        });
+
+        @Override
+        public Type<Outlines> type() {
+            return TYPE;
+        }
+    }
+
+    public static void payloads(PayloadRegistrar r) {
+        r.playToClient(Outlines.TYPE, Outlines.CODEC, (p, c) -> com.waylays.arcanes.rp.triggers.client.ZoneOutlines.set(p));
+    }
+
 
     @SubscribeEvent
     public static void onStopped(ServerStoppedEvent event) {
@@ -653,8 +695,10 @@ public final class Triggers extends SavedData {
         ServerPlayer gm = c.getSource().getPlayerOrException();
         if (seconds == 0) {
             SHOWING.remove(gm.getUUID());
+            PacketDistributor.sendToPlayer(gm, new Outlines(List.of()));
         } else {
             SHOWING.put(gm.getUUID(), gm.level().getGameTime() + seconds * 20L);
+            PacketDistributor.sendToPlayer(gm, new Outlines(outlinesFor(get(gm.server), gm)));
         }
         c.getSource().sendSuccess(() -> Component.translatable(seconds == 0 ? "event.arcanes_oublies.trigger.hidden" : "event.arcanes_oublies.trigger.shown", seconds)
                 .withStyle(ChatFormatting.GRAY), false);

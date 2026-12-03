@@ -142,6 +142,6 @@ public class ManaRaccoon extends ManaSummon {
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        playSound(SoundEvents.FOX_STEP, .12f, 1.2f);
+        playSound(SoundEvents.WOLF_STEP, .1f, 1.6f);
     }
 }

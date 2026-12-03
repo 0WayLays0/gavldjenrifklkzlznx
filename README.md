@@ -612,6 +612,9 @@ qu'elle soulève en nuages en roulant, le mur de nuages tourbillonnants et le pl
 la poussière et la brume de distorsion restent retirées.
 
 **Nouveautés (1.16.7)** :
+- **`/declencheur montrer` ne fait plus laguer** : les zones étaient dessinées en poussière, une particule (donc un
+  paquet réseau) par point, des centaines par seconde et par zone. Le serveur envoie maintenant une seule petite liste
+  par seconde et le jeu du maître du jeu dessine les contours en lignes (rouges si la zone est active, jaunes sinon).
 - **Errethys : cinq nouvelles invocations** (créations originales) : le **Raton Laveur de Mana** (vole un bienfait de
   sa proie à chaque morsure et le donne au lanceur), la **Colombe de Mana** (lave les effets néfastes du lanceur toutes
   les 8 s), le **Bouc de Mana** (charge tête baissée de loin), le **Gorille de Mana** (encaisse, cogne et frappe le sol)
@@ -976,7 +979,7 @@ Une zone invisible ; quand un joueur y entre, ce qui a été prévu lui arrive t
    - `commande <commande>` (n'importe quelle commande ; `{joueur}` = son pseudo, `@s` = lui) ;
    - `attendre <secondes>` : une pause avant la suite.
 4. `/declencheur mode <nom> une_fois | chaque_joueur | toujours [secondes entre deux]` (par défaut : une seule fois).
-5. `/declencheur tester <nom> [joueur]`, `liste`, `info <nom>`, `montrer [secondes]` (voir les zones), `actif <nom> true|false`, `reset <nom>` (pour qu'il se relance), `vider <nom>`, `supprimer <nom>`.
+5. `/declencheur tester <nom> [joueur]`, `liste`, `info <nom>`, `montrer [secondes]` (voir les zones : leurs contours en lignes, rouges si actives, jaunes sinon, à 96 blocs ; `montrer 0` les cache), `actif <nom> true|false`, `reset <nom>` (pour qu'il se relance), `vider <nom>`, `supprimer <nom>`.
 
 Exemple : `/declencheur action ruelle son rire`, `/declencheur action ruelle attendre 3`, `/declencheur action ruelle peur 10`.
 

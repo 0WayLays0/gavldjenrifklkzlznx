@@ -70,6 +70,32 @@ public final class RoleplayGameTests {
         });
     }
 
+    /**
+     * /declencheur montrer: the zones near a game master go to their game as boxes to draw (one small packet a second,
+     * no longer a flood of dust), with whether each is on; a zone far away is left out.
+     */
+    @GameTest(template = "platform", skyAccess = true)
+    public static void zonesAreShownAsOutlines(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer gm = net.neoforged.neoforge.common.util.FakePlayerFactory.get(helper.getLevel(),
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "outline_tester"));
+        BlockPos at = helper.absolutePos(new BlockPos(2, 2, 2));
+        gm.setPos(at.getX() + .5, at.getY(), at.getZ() + .5);
+        String near = "test_outline_near_" + at.asLong(), far = "test_outline_far_" + at.asLong();
+        com.waylays.arcanes.rp.triggers.Triggers.putForTest(helper.getLevel(), near, at, at.offset(2, 1, 2), "commande say outline");
+        com.waylays.arcanes.rp.triggers.Triggers.putForTest(helper.getLevel(), far, at.offset(500, 0, 0), at.offset(502, 1, 2), "commande say outline");
+        try {
+            java.util.List<com.waylays.arcanes.rp.triggers.Triggers.Outline> boxes = com.waylays.arcanes.rp.triggers.Triggers.outlinesFor(
+                    com.waylays.arcanes.rp.triggers.Triggers.get(helper.getLevel().getServer()), gm);
+            helper.assertTrue(boxes.stream().anyMatch(o -> o.minX() == at.getX() && o.maxX() == at.getX() + 3 && o.maxY() == at.getY() + 2 && o.on()),
+                    "the zone near the game master is not among the boxes to draw: " + boxes);
+            helper.assertTrue(boxes.stream().noneMatch(o -> o.minX() >= at.getX() + 500), "a zone 500 blocks away is drawn");
+        } finally {
+            com.waylays.arcanes.rp.triggers.Triggers.removeForTest(helper.getLevel().getServer(), near);
+            com.waylays.arcanes.rp.triggers.Triggers.removeForTest(helper.getLevel().getServer(), far);
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "platform", skyAccess = true)
     public static void horrorSoundsExist(GameTestHelper helper) {
         java.util.Set<String> ids = new java.util.TreeSet<>(com.waylays.arcanes.rp.horror.HorrorService.soundIds());
