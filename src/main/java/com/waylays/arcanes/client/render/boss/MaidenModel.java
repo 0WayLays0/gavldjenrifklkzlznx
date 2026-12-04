@@ -1,8 +1,8 @@
 package com.waylays.arcanes.client.render.boss;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.waylays.arcanes.client.render.ritual.RitualMesh;
+import com.waylays.arcanes.client.render.vox.Vox;
+import com.waylays.arcanes.client.render.vox.VoxMat;
 import com.waylays.arcanes.client.render.water.WaterMesh;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
@@ -10,15 +10,19 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * Iron Maidens: round each foe a tall casket of black iron rises out of the ground, banded and riveted with gold, a
- * stern iron face crowned with spikes on its head. Its two doors stand open, rows of spikes inside them and a red light
- * burning in its hollow; they creak while the warning runs, then slam shut on whoever is still inside. Red light leaks
- * from its seams; then it sinks back into the ground.
+ * Iron Maidens, in blocks: round each foe a tall casket of black iron plates rises out of the ground, built in steps,
+ * banded and riveted with gold, a stern iron face crowned with spikes on its head. Its two doors stand open, rows of
+ * spikes inside them and a red light burning in its hollow; they creak while the warning runs, then slam shut on whoever
+ * is still inside. Red light leaks from its seams; then it sinks back into the ground.
  */
 public final class MaidenModel {
-    private static final int ROWS = 12, COLS = 6;
     /** The casket's height (before scaling), and where its doors end and its head begins. */
     private static final float HEIGHT = 3.7f, SHOULDER = 2.75f;
+    /** How tall each step of its plates is. */
+    private static final float STEP = .25f;
+    private static final float PX = 1 / 16f;
+    private static final float WALL = .14f;
+    private static final int LINING = 0xFF5A2020;
 
     private MaidenModel() {}
 
@@ -34,10 +38,9 @@ public final class MaidenModel {
         return 0;
     }
 
-    /** A point on the casket's skin at height {@code y}, round it at angle {@code a} (0 its right side, half a turn its left, the front between). */
-    private static Vector3f skin(float a, float y, float grow) {
-        float w = width(y) * grow;
-        return new Vector3f(Mth.cos(a) * w, y, Mth.sin(a) * w * .72f);
+    /** Its width snapped to the pixel, so its steps line up like blocks. */
+    private static float w(float y) {
+        return Math.max(PX * 2, Math.round(width(y) / PX) * PX);
     }
 
     /** Round the foe's spot (the pose's origin), facing {@code yaw} (degrees); it slams shut {@code hit} ticks ago (negative before); {@code radius} its circle. */
@@ -54,155 +57,133 @@ public final class MaidenModel {
         float jolt = hit >= 0 && hit < 6 ? Mth.sin(hit * 3) * .03f * (1 - hit / 6) : 0;
         float y0 = (rise - 1) * HEIGHT * scale - sink * HEIGHT * scale;
         Quaternionf turn = new Quaternionf().rotationY(-yaw * Mth.DEG_TO_RAD);
-
-        VertexConsumer iron = BossMesh.solid(buffer, BellModel.IRON);
-        place(poseStack, turn, y0, scale, jolt);
-        // The back half, the head, the base
-        shell(iron, poseStack.last(), Mth.PI, Mth.TWO_PI, 0, HEIGHT, light);
-        for (int side = -1; side <= 1; side += 2) {
-            door(poseStack, side, open);
-            shell(iron, poseStack.last(), side > 0 ? 0 : Mth.HALF_PI, side > 0 ? Mth.HALF_PI : Mth.PI, 0, SHOULDER, light);
-            poseStack.popPose();
-        }
-        // The head's front, fixed over the doors: a stern face
-        shell(iron, poseStack.last(), 0, Mth.PI, SHOULDER, HEIGHT, light);
-        face(iron, poseStack, light);
-        poseStack.pushPose();
-        poseStack.translate(0, -.1f, 0);
-        Sculpt.lathe(iron, poseStack.last(), new float[] {1.1f, 0, 1.15f, .1f, 1.05f, .2f, .8f, .26f, 0, .27f}, 24, 2, .5f, 0xFF8A8098, 0xFFB0A8C0, light);
-        poseStack.popPose();
-        poseStack.popPose();
-
-        // ---- gold: bands, rivets, hinges, the spikes inside, the crown
-        VertexConsumer gold = BossMesh.solid(buffer, BellModel.GOLD);
-        place(poseStack, turn, y0, scale, jolt);
-        for (float y : new float[] {.35f, 1.25f, 2.2f}) {
-            band(gold, poseStack.last(), Mth.PI, Mth.TWO_PI, y, light);
-            for (int side = -1; side <= 1; side += 2) {
-                door(poseStack, side, open);
-                band(gold, poseStack.last(), side > 0 ? 0 : Mth.HALF_PI, side > 0 ? Mth.HALF_PI : Mth.PI, y, light);
-                poseStack.popPose();
-            }
-        }
-        for (int side = -1; side <= 1; side += 2) {
-            // The hinges
-            for (float y : new float[] {.6f, 1.6f, 2.45f}) {
-                Vector3f h = skin(side > 0 ? 0 : Mth.PI, y, 1.04f);
-                poseStack.pushPose();
-                poseStack.translate(h.x, y - .15f, h.z);
-                Sculpt.lathe(gold, poseStack.last(), new float[] {.07f, 0, .08f, .02f, .08f, .28f, .07f, .3f, 0, .31f}, 8, 1, 1, 0xFFFFFFFF, 0xFFFFFFFF, light);
-                poseStack.popPose();
-            }
-            // The spikes on the inside of the door, pointing in
-            door(poseStack, side, open);
-            for (int r = 0; r < 6; r++) {
-                for (int k = 0; k < 3; k++) {
-                    float a = side > 0 ? Mth.lerp((k + .5f) / 3, .1f, Mth.HALF_PI - .1f) : Mth.lerp((k + .5f) / 3, Mth.HALF_PI + .1f, Mth.PI - .1f);
-                    float y = .3f + r * .42f;
-                    Vector3f at = skin(a, y, .97f);
-                    Vector3f in = new Vector3f(-Mth.cos(a), 0, -Mth.sin(a)).normalize();
-                    BossMesh.horn(gold, poseStack.last(), at, in, new Vector3f(0, -.05f, 0), .38f, .05f, 5, 2, 0xFFB08040, 0xFFFFE0A0, light);
-                }
-            }
-            poseStack.popPose();
-        }
-        // Spikes in the back too
-        for (int r = 0; r < 6; r++) {
-            for (int k = 0; k < 4; k++) {
-                float a = Mth.lerp((k + .5f) / 4, Mth.PI + .2f, Mth.TWO_PI - .2f);
-                float y = .3f + r * .42f;
-                Vector3f at = skin(a, y, .97f);
-                BossMesh.horn(gold, poseStack.last(), at, new Vector3f(-Mth.cos(a), 0, -Mth.sin(a)).normalize(), new Vector3f(), .3f, .045f, 5, 2, 0xFFB08040, 0xFFFFE0A0,
-                        light);
-            }
-        }
-        // The crown of spikes on its head
-        for (int k = 0; k < 9; k++) {
-            float a = k * Mth.TWO_PI / 9;
-            Vector3f base = skin(a, 3.3f, 1.0f);
-            BossMesh.horn(gold, poseStack.last(), base, new Vector3f(Mth.cos(a) * .4f, 1, Mth.sin(a) * .3f).normalize(), new Vector3f(), k % 2 == 0 ? .55f : .35f, .06f,
-                    5, 3, 0xFFFFFFFF, 0xFFFFF0C0, light);
-        }
-        poseStack.popPose();
-
-        // ---- light: its eyes, the red glow of its hollow, the light leaking from its seams once shut
-        VertexConsumer glow = BossMesh.light(buffer, BossMesh.GLOW);
-        Vector3f eye = turn.transform(new Vector3f(0, 3.22f, .38f).mul(scale)).add(0, y0, 0);
-        Vector3f across = turn.transform(new Vector3f(.13f * scale, 0, 0));
+        Vox.Batch b = new Vox.Batch(light);
+        PoseStack.Pose root = poseStack.last();
         float burn = .7f + .3f * Mth.sin(age * .7f);
-        RitualMesh.billboard(glow, poseStack, view, new Vector3f(eye).add(across), .35f * scale, 0, -1, BossMesh.glow(zone, burn), light);
-        RitualMesh.billboard(glow, poseStack, view, new Vector3f(eye).sub(across), .35f * scale, 0, -1, BossMesh.glow(zone, burn), light);
-        Vector3f heart = turn.transform(new Vector3f(0, 1.4f, .1f).mul(scale)).add(0, y0, 0);
-        float inside = hit < 0 ? .6f * Mth.clamp(open / 1.95f, 0, 1) : 0;
-        float leak = hit >= 0 ? (1 - BossMesh.ramp(hit, 4, 20)) : 0;
-        RitualMesh.billboard(glow, poseStack, view, heart, 3.2f * scale, 0, -1, BossMesh.glow(zone, inside + .35f * leak), light);
-        if (leak > 0) {
-            VertexConsumer beam = BossMesh.light(buffer, BossMesh.BEAM);
-            Vector3f bottom = turn.transform(new Vector3f(0, .1f, .72f * .6f).mul(scale)).add(0, y0, 0);
-            Vector3f top = turn.transform(new Vector3f(0, SHOULDER, .72f * .84f).mul(scale)).add(0, y0, 0);
-            RitualMesh.shaft(beam, poseStack.last(), view.eye(), bottom, top, .5f * scale, BossMesh.glow(zone, leak), light);
-        }
-    }
+        int white = 0xFFFFFFFF;
 
-    private static void place(PoseStack poseStack, Quaternionf turn, float y0, float scale, float jolt) {
         poseStack.pushPose();
         poseStack.translate(0, y0, 0);
         poseStack.mulPose(turn);
         poseStack.mulPose(new Quaternionf().rotationZ(jolt));
         poseStack.scale(scale, scale, scale);
+        PoseStack.Pose p = poseStack.last();
+        // The base it stands on
+        b.box(p, -1.1f, -.1f, -.85f, 1.1f, .16f, .85f, VoxMat.IRON, PX, 0xFF8A8098);
+        // The back half, lined in dark red, spikes standing out of it
+        for (float y = 0; y < SHOULDER - .01f; y += STEP) {
+            float hw = w(y + STEP / 2), hd = Math.round(hw * .72f / PX) * PX;
+            float top = Math.min(SHOULDER, y + STEP);
+            b.box(p, -hw, y, -hd, hw, top, -WALL * .5f, VoxMat.IRON, PX, white);
+            b.box(p, -hw + WALL, y, -WALL * .5f, hw - WALL, top, 0, VoxMat.IRON, PX, LINING);
+        }
+        for (int r = 0; r < 6; r++) {
+            for (int k = 0; k < 4; k++) {
+                float y = .3f + r * .42f;
+                float hw = w(y);
+                spike(b, poseStack, Mth.lerp((k + .5f) / 4, -hw + .2f, hw - .2f), y, 0, Mth.PI * .5f, .26f);
+            }
+        }
+        // The doors: the front half split down its middle, each hung on its side
+        for (int side = -1; side <= 1; side += 2) {
+            poseStack.pushPose();
+            float hinge = w(1.3f) * side;
+            poseStack.translate(hinge, 0, 0);
+            poseStack.mulPose(new Quaternionf().rotationY(side * open));
+            poseStack.translate(-hinge, 0, 0);
+            door(b, poseStack, side);
+            poseStack.popPose();
+        }
+        // The head over the doors: its front a stern face, a crown of spikes on it
+        for (float y = SHOULDER; y < HEIGHT - .01f; y += STEP) {
+            float hw = w(y + STEP / 2), hd = Math.round(hw * .72f / PX) * PX;
+            b.box(p, -hw, y, -hd, hw, Math.min(HEIGHT, y + STEP), hd, VoxMat.IRON, PX, white);
+        }
+        b.box(p, -.86f, SHOULDER - .06f, -.66f, .86f, SHOULDER + .06f, .66f, VoxMat.GOLD, PX, white);
+        face(b, p, Vox.lit(zone, burn));
+        for (int k = 0; k < 8; k++) {
+            float a = k * Mth.TWO_PI / 8 + Mth.PI / 8;
+            float hw = w(3.3f);
+            poseStack.pushPose();
+            poseStack.translate(Mth.cos(a) * hw, 3.2f, Mth.sin(a) * hw * .72f);
+            poseStack.mulPose(new Quaternionf().rotationTo(0, 1, 0, Mth.cos(a) * .45f, 1, Mth.sin(a) * .35f));
+            BossVox.spike(b, poseStack.last(), .14f, k % 2 == 0 ? .6f : .4f, 3, VoxMat.GOLD, VoxMat.LIGHT, PX);
+            poseStack.popPose();
+        }
+        poseStack.popPose();
+
+        // ---- light: the red glow of its hollow, the light leaking from its seams once shut
+        Vector3f heart = turn.transform(new Vector3f(0, 1.4f, .1f).mul(scale)).add(0, y0, 0);
+        float inside = hit < 0 ? .6f * Mth.clamp(open / 1.95f, 0, 1) : 0;
+        float leak = hit >= 0 ? (1 - BossMesh.ramp(hit, 4, 20)) : 0;
+        BossVox.halo(b, root, view, heart, 3.2f * scale, zone, inside + .35f * leak);
+        Vector3f eye = turn.transform(new Vector3f(0, 3.22f, .4f).mul(scale)).add(0, y0, 0);
+        BossVox.halo(b, root, view, eye, .9f * scale, zone, .5f * burn);
+        if (leak > 0) {
+            Vector3f bottom = turn.transform(new Vector3f(0, .16f, .5f).mul(scale)).add(0, y0, 0);
+            Vector3f top = turn.transform(new Vector3f(0, SHOULDER, .62f).mul(scale)).add(0, y0, 0);
+            b.beam(root, bottom, top, .12f * scale, age * .1f, Vox.lit(zone, leak));
+        }
+        b.flush(buffer);
     }
 
-    /** Into the space of the door on {@code side} (+1 right, -1 left), swung open {@code open} radians about its hinge. */
-    private static void door(PoseStack poseStack, int side, float open) {
-        Vector3f hinge = skin(side > 0 ? 0 : Mth.PI, 1.3f, 1);
+    /** A gold spike standing out of the casket's wall at (x, y, z), turned {@code a} about X from pointing up ({@code PI/2} points it at +Z). */
+    private static void spike(Vox.Batch b, PoseStack poseStack, float x, float y, float z, float a, float len) {
         poseStack.pushPose();
-        poseStack.translate(hinge.x, 0, hinge.z);
-        poseStack.mulPose(new Quaternionf().rotationY(side * open));
-        poseStack.translate(-hinge.x, 0, -hinge.z);
+        poseStack.translate(x, y, z);
+        poseStack.mulPose(new Quaternionf().rotationX(a));
+        BossVox.spike(b, poseStack.last(), .1f, len, 2, VoxMat.GOLD, VoxMat.LIGHT, PX);
+        poseStack.popPose();
     }
 
-    /** The casket's skin between the angles {@code a0} and {@code a1}, from {@code y0} up to {@code y1}: its outside, and its inside darker. */
-    private static void shell(VertexConsumer c, PoseStack.Pose p, float a0, float a1, float y0, float y1, int light) {
-        for (int i = 0; i < ROWS; i++) {
-            float ya = Mth.lerp((float) i / ROWS, y0, y1), yb = Mth.lerp((float) (i + 1) / ROWS, y0, y1);
-            for (int j = 0; j < COLS; j++) {
-                float aa = Mth.lerp((float) j / COLS, a0, a1), ab = Mth.lerp((float) (j + 1) / COLS, a0, a1);
-                Vector3f p00 = skin(aa, ya, 1), p01 = skin(ab, ya, 1), p11 = skin(ab, yb, 1), p10 = skin(aa, yb, 1);
-                Vector3f n0 = new Vector3f(Mth.cos(aa), 0, Mth.sin(aa) / .72f).normalize(), n1 = new Vector3f(Mth.cos(ab), 0, Mth.sin(ab) / .72f).normalize();
-                float u0 = (float) j / COLS, u1 = (float) (j + 1) / COLS;
-                // Wound to face out (up the skin, round toward greater angles), then in
-                Sculpt.put(c, p, p00, u0, ya * -.5f, 0xFFFFFFFF, light, n0);
-                Sculpt.put(c, p, p10, u0, yb * -.5f, 0xFFFFFFFF, light, n0);
-                Sculpt.put(c, p, p11, u1, yb * -.5f, 0xFFFFFFFF, light, n1);
-                Sculpt.put(c, p, p01, u1, ya * -.5f, 0xFFFFFFFF, light, n1);
-                Vector3f m0 = new Vector3f(n0).negate(), m1 = new Vector3f(n1).negate();
-                Sculpt.put(c, p, p01, u1, ya * -.5f, 0xFF4A1A1A, light, m1);
-                Sculpt.put(c, p, p11, u1, yb * -.5f, 0xFF4A1A1A, light, m1);
-                Sculpt.put(c, p, p10, u0, yb * -.5f, 0xFF4A1A1A, light, m0);
-                Sculpt.put(c, p, p00, u0, ya * -.5f, 0xFF4A1A1A, light, m0);
+    /** The door on {@code side} (+1 right, -1 left), closed: its front, its side, lined in red, spikes inside, gold bands and hinges. */
+    private static void door(Vox.Batch b, PoseStack poseStack, int side) {
+        PoseStack.Pose p = poseStack.last();
+        int white = 0xFFFFFFFF;
+        for (float y = 0; y < SHOULDER - .01f; y += STEP) {
+            float hw = w(y + STEP / 2), hd = Math.round(hw * .72f / PX) * PX;
+            float top = Math.min(SHOULDER, y + STEP);
+            float x0 = side > 0 ? 0 : -hw, x1 = side > 0 ? hw : 0;
+            b.box(p, x0, y, hd - WALL, x1, top, hd, VoxMat.IRON, PX, white);
+            float s0 = side > 0 ? hw - WALL : -hw, s1 = side > 0 ? hw : -hw + WALL;
+            b.box(p, s0, y, 0, s1, top, hd - WALL, VoxMat.IRON, PX, white);
+            float l0 = side > 0 ? .005f : -hw + WALL, l1 = side > 0 ? hw - WALL : -.005f;
+            b.box(p, l0, y, hd - WALL - .03f, l1, top, hd - WALL, VoxMat.IRON, PX, LINING);
+        }
+        for (float y : new float[] {.35f, 1.25f, 2.2f}) {
+            float hw = w(y) + .02f, hd = Math.round(w(y) * .72f / PX) * PX + .02f;
+            float x0 = side > 0 ? 0 : -hw, x1 = side > 0 ? hw : 0;
+            b.box(p, x0, y - .05f, hd - .06f, x1, y + .05f, hd, VoxMat.GOLD, PX, white);
+            b.box(p, side > 0 ? hw - .06f : -hw, y - .05f, 0, side > 0 ? hw : -hw + .06f, y + .05f, hd, VoxMat.GOLD, PX, white);
+            // A rivet where the band meets the seam
+            b.box(p, side > 0 ? .04f : -.12f, y - .04f, hd, side > 0 ? .12f : -.04f, y + .04f, hd + .04f, VoxMat.GOLD, PX, white);
+        }
+        // The hinges up its side
+        for (float y : new float[] {.6f, 1.6f, 2.45f}) {
+            float hw = w(y);
+            b.box(p, side * hw - .06f, y - .15f, -.06f, side * hw + .06f, y + .15f, .06f, VoxMat.GOLD, PX, white);
+        }
+        // The spikes inside it, pointing in
+        for (int r = 0; r < 6; r++) {
+            for (int k = 0; k < 3; k++) {
+                float y = .3f + r * .42f;
+                float hw = w(y), hd = Math.round(hw * .72f / PX) * PX;
+                float x = side * Mth.lerp((k + .5f) / 3, .12f, hw - WALL - .1f);
+                spike(b, poseStack, x, y, hd - WALL - .03f, -Mth.PI * .5f, .34f);
             }
         }
     }
 
-    /** A band of gold round the skin at height {@code y}, between the angles {@code a0} and {@code a1}. */
-    private static void band(VertexConsumer c, PoseStack.Pose p, float a0, float a1, float y, int light) {
-        int n = 9;
-        Vector3f[] pts = new Vector3f[n];
-        for (int i = 0; i < n; i++) {
-            pts[i] = skin(Mth.lerp((float) i / (n - 1), a0, a1), y, 1.02f);
-        }
-        Sculpt.sweep(c, p, pts, Sculpt.fill(.05f, n), Sculpt.fill(.09f, n), Sculpt.RECT, true, new Vector3f(0, 1, 0), 1, Sculpt.fill(0xFFFFFFFF, n), true, light);
-    }
-
-    /** The stern face on the front of its head: a brow, a long nose, closed lips, slits for eyes. */
-    private static void face(VertexConsumer c, PoseStack poseStack, int light) {
-        int iron = 0xFFC8C0D0, dark = 0xFF100808;
-        Figures.box(c, poseStack, 0, 3.32f, .3f, .5f, .07f, .1f, .02f, iron, light);
-        Figures.box(c, poseStack, 0, 3.12f, .36f, .08f, .3f, .1f, .02f, iron, light);
-        Figures.box(c, poseStack, 0, 2.96f, .32f, .2f, .05f, .08f, .015f, iron, light);
+    /** The stern face on the front of its head: a brow, a long nose, closed lips, slits for eyes burning {@code eyes}. */
+    private static void face(Vox.Batch b, PoseStack.Pose p, int eyes) {
+        int iron = 0xFFC8C0D0;
+        float z = Math.round(w(3.2f) * .72f / PX) * PX;
+        b.box(p, -.25f, 3.29f, z, .25f, 3.36f, z + .1f, VoxMat.IRON, PX, iron);
+        b.box(p, -.04f, 2.97f, z, .04f, 3.29f, z + .12f, VoxMat.IRON, PX, iron);
+        b.box(p, -.1f, 2.92f, z, .1f, 2.97f, z + .07f, VoxMat.IRON, PX, iron);
         for (int side = -1; side <= 1; side += 2) {
-            Figures.box(c, poseStack, side * .13f, 3.22f, .325f, .14f, .035f, .04f, .01f, dark, light);
-            Figures.box(c, poseStack, side * .2f, 3.06f, .29f, .1f, .14f, .08f, .02f, iron, light);
+            b.box(p, side * .13f - .07f, 3.2f, z - .01f, side * .13f + .07f, 3.24f, z + .02f, VoxMat.LIGHT, PX, 0xFF000000 | eyes, eyes);
+            b.box(p, side * .2f - .05f, 2.99f, z, side * .2f + .05f, 3.13f, z + .06f, VoxMat.IRON, PX, iron);
         }
     }
 }

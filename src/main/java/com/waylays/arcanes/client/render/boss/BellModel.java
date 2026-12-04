@@ -1,9 +1,10 @@
 package com.waylays.arcanes.client.render.boss;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.ArcanesOublies;
-import com.waylays.arcanes.client.render.ritual.RitualMesh;
+import com.waylays.arcanes.client.render.vox.Vox;
+import com.waylays.arcanes.client.render.vox.VoxMat;
+import com.waylays.arcanes.client.render.vox.VoxShape;
 import com.waylays.arcanes.client.render.water.WaterMesh;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.resources.ResourceLocation;
@@ -12,10 +13,10 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * Bell of Doom: a great bronze bell, green with age, lowered out of a rune circle in the sky on two chains from a beam of
- * black iron. A crown of gold spikes rings its shoulder, a band of runes burns round its waist, its lip is gilded; six
- * loops crown it, a clapper of iron hangs in its dark mouth. It swings and tolls three times: at each toll the runes
- * flare, a ring of sound bursts from its lip and races down and out over the ground. Then it is drawn back up.
+ * Bell of Doom, in cubes: a great bronze bell, green with age, built ring of pixels on ring of pixels, lowered out of the
+ * sky on two iron chains from a beam of riveted iron. A crown of gold spikes rings its shoulder, a band of runestone burns
+ * round its waist, its lip is gold; an iron clapper hangs in its mouth. It swings and tolls three times: at each toll the
+ * runes flare and a ring of sound bursts from its lip, falls to the ground and races out over it. Then it is drawn back up.
  */
 public final class BellModel {
     public static final ResourceLocation BRONZE = ArcanesOublies.id("textures/entity/boss/m_bronze.png");
@@ -23,15 +24,19 @@ public final class BellModel {
     public static final ResourceLocation GOLD = ArcanesOublies.id("textures/entity/boss/m_gold_chased.png");
     public static final ResourceLocation RUNE_BAND = ArcanesOublies.id("textures/entity/boss/m_rune_band.png");
 
-    /** The bell's outside, lip to crown, then its inside, crown to lip ({r, y}); one unit is SCALE blocks. */
+    /** The bell's outside, lip to crown ({r, y}); one unit is SCALE blocks. */
     private static final float[] OUTSIDE = {2.02f, -3.0f, 2.16f, -2.96f, 2.2f, -2.86f, 2.14f, -2.72f, 2.0f, -2.52f, 1.78f, -2.3f, 1.55f, -2.0f, 1.38f, -1.62f,
             1.27f, -1.2f, 1.2f, -.8f, 1.17f, -.5f, 1.12f, -.28f, 1.0f, -.12f, .78f, -.03f, .45f, .01f, 0, .02f};
-    private static final float[] INSIDE = {0, -.24f, .5f, -.28f, .86f, -.42f, 1.02f, -.7f, 1.08f, -1.1f, 1.18f, -1.6f, 1.38f, -2.05f, 1.62f, -2.42f, 1.84f, -2.74f,
-            1.96f, -2.94f, 2.02f, -3.0f};
     private static final float SCALE = 1.6f;
-    /** The waist's band of runes: from and to (heights) and how far round its texture wraps. */
+    /** Cells to a unit of the bell. */
+    private static final int K = 8;
     private static final float BAND_LOW = -1.75f, BAND_HIGH = -1.05f;
-    private static final int CROWN_SPIKES = 16;
+    private static final int R = 18;
+    private static final VoxShape SHAPE = VoxShape.of(2 * R + 1, 3 * K + 5, 2 * R + 1, (x, y, z) -> rune(x, y, z) ? null : cell(x, y, z), R + .5f, 3 * K,
+            R + .5f);
+    private static final VoxShape GLYPHS = VoxShape.of(2 * R + 1, 3 * K + 5, 2 * R + 1, (x, y, z) -> rune(x, y, z) ? VoxMat.LIGHT : null, R + .5f, 3 * K,
+            R + .5f);
+    private static final VoxShape CLAPPER = VoxShape.ball(2.5f, (x, y, z) -> VoxMat.IRON);
 
     private BellModel() {}
 
@@ -43,7 +48,78 @@ public final class BellModel {
                 return Mth.lerp((y - y0) / Math.max(y1 - y0, 1.0E-4f), OUTSIDE[i], OUTSIDE[i + 2]);
             }
         }
-        return 1;
+        return y > 0 ? 0 : 1;
+    }
+
+    /** Whether (x, y, z) is a pixel of one of the runes round the band, on its skin. */
+    private static boolean rune(int x, int y, int z) {
+        int row = y - 11;
+        if (row < 0 || row > 3) {
+            return false;
+        }
+        float dx = x - R, dz = z - R;
+        float d = Mth.sqrt(dx * dx + dz * dz);
+        float uy = -3f + (y + .5f) / K;
+        float out = radiusAt(uy) * K;
+        if (d > out || d <= out - 1) {
+            return false;
+        }
+        int col = Math.floorMod((int) Math.floor((Math.atan2(dz, dx) / Mth.TWO_PI + .5) * 64), 64);
+        int cx = col % 4;
+        if (cx == 3) {
+            return false;
+        }
+        return BossVox.rune(col / 4, cx, row);
+    }
+
+    private static VoxMat cell(int x, int y, int z) {
+        float uy = -3f + (y + .5f) / K;
+        float dx = x - R, dz = z - R;
+        float d = Mth.sqrt(dx * dx + dz * dz);
+        if (uy <= .02f) {
+            float out = radiusAt(uy) * K;
+            float in = uy > -.3f ? 0 : out - 1.7f;
+            if (d <= out && d >= in) {
+                if (y == 0) {
+                    return VoxMat.GOLD;
+                }
+                boolean skin = d > out - 1;
+                if (skin && uy > BAND_LOW && uy < BAND_HIGH) {
+                    return VoxMat.BLACKSTONE;
+                }
+                for (float bead : new float[] {-.4f, BAND_HIGH + .08f, BAND_LOW - .08f, -2.58f}) {
+                    if (skin && Math.abs(uy - bead) < .07f) {
+                        return VoxMat.GOLD;
+                    }
+                }
+                return VoxMat.BRONZE;
+            }
+        }
+        // The crown of spikes round the shoulder, leaning out, tall and short in turn
+        float shoulder = radiusAt(-.36f) * K;
+        for (int k = 0; k < 16; k++) {
+            float ka = (k + .5f) * Mth.TWO_PI / 16;
+            float len = k % 2 == 0 ? .62f : .36f;
+            float rise = uy + .36f;
+            if (rise < 0 || rise > len) {
+                continue;
+            }
+            float rr = shoulder + rise * .35f * K;
+            float ex = Mth.cos(ka) * rr - dx, ez = Mth.sin(ka) * rr - dz;
+            float w = 1.1f * (1 - rise / len) + .35f;
+            if (ex * ex + ez * ez < w * w) {
+                return VoxMat.GOLD;
+            }
+        }
+        // The loop that crowns it
+        if (Math.abs(dz) < .5f && uy > .02f) {
+            float ly = (uy - .3f) * K;
+            float ring = Mth.sqrt(dx * dx + ly * ly);
+            if (Math.abs(ring - 2.2f) < .8f && (uy > .1f || Math.abs(dx) > 1)) {
+                return VoxMat.BRONZE;
+            }
+        }
+        return null;
     }
 
     /**
@@ -75,133 +151,48 @@ public final class BellModel {
         }
         // Before the first toll it trembles, as if something stirred in it
         if (hit < 0) {
-            float shake = BossMesh.ramp(hit, -30, 0);
-            swing += Mth.sin(age * 2.3f) * .02f * shake;
+            swing += Mth.sin(age * 2.3f) * .02f * BossMesh.ramp(hit, -30, 0);
         }
-        float glow = (.45f + .2f * Mth.sin(age * .25f)) * down * (1 - up) + flare * .8f;
+        float glow = Mth.clamp((.45f + .2f * Mth.sin(age * .25f)) * down * (1 - up) + flare * .8f, 0, 1);
         Vector3f top = new Vector3f(bell).add(0, lift, 0);
         float yokeY = .9f * SCALE;
+        Vox.Batch b = new Vox.Batch(light);
+        PoseStack.Pose root = poseStack.last();
 
-        // ---- bronze: the bell, its loops, its dark mouth
-        VertexConsumer bronze = BossMesh.solid(buffer, BRONZE);
+        // The bell, its runes lit by how it tolls
         poseStack.pushPose();
         hang(poseStack, top, yokeY, swing);
-        PoseStack.Pose p = poseStack.last();
-        Sculpt.lathe(bronze, p, OUTSIDE, 40, 4, .5f, 0xFFFFFFFF, 0xFFE8E0D8, light);
-        Sculpt.lathe(bronze, p, INSIDE, 40, 4, .5f, 0xFF2A1E16, 0xFF5A4232, light);
-        // The loops that crown it: six round a seventh
-        for (int k = 0; k < 7; k++) {
-            poseStack.pushPose();
-            if (k < 6) {
-                float a = k * Mth.TWO_PI / 6;
-                poseStack.translate(Mth.cos(a) * .32f, .2f, Mth.sin(a) * .32f);
-                poseStack.mulPose(new Quaternionf().rotationY(-a).rotateX(Mth.HALF_PI));
-            } else {
-                poseStack.translate(0, .32f, 0);
-                poseStack.mulPose(new Quaternionf().rotationZ(Mth.HALF_PI));
-            }
-            poseStack.scale(1, 1, k < 6 ? .8f : 1.1f);
-            Sculpt.torus(bronze, poseStack.last(), k < 6 ? .2f : .26f, .065f, 14, 6, 0, Mth.TWO_PI, 1, 0xFFD8CCC0, light);
-            poseStack.popPose();
-        }
-        poseStack.popPose();
-
-        // ---- gold: the crown of spikes, the beads, the lip, the beam's caps
-        VertexConsumer gold = BossMesh.solid(buffer, GOLD);
-        poseStack.pushPose();
-        hang(poseStack, top, yokeY, swing);
-        p = poseStack.last();
-        bead(gold, poseStack, -.4f, .07f);
-        bead(gold, poseStack, BAND_HIGH + .08f, .045f);
-        bead(gold, poseStack, BAND_LOW - .08f, .045f);
-        bead(gold, poseStack, -2.58f, .06f);
-        // The gilded lip
-        Sculpt.lathe(gold, p, new float[] {2.0f, -3.03f, 2.18f, -2.99f, 2.23f, -2.88f}, 40, 6, 1, 0xFFFFFFFF, 0xFFFFFFFF, light);
-        // The crown: spikes standing round the shoulder, leaning out
-        for (int k = 0; k < CROWN_SPIKES; k++) {
-            float a = (k + .5f) * Mth.TWO_PI / CROWN_SPIKES;
-            float r = radiusAt(-.36f);
-            boolean tall = k % 2 == 0;
-            Vector3f base = new Vector3f(Mth.cos(a) * r, -.36f, Mth.sin(a) * r);
-            Vector3f out = new Vector3f(Mth.cos(a), 0, Mth.sin(a));
-            Vector3f dir = new Vector3f(out).mul(.35f).add(0, 1, 0).normalize();
-            BossMesh.horn(gold, p, base, dir, new Vector3f(out).mul(.25f), tall ? .62f : .36f, tall ? .1f : .07f, 5, 3, 0xFFFFE6A0, 0xFFFFFFFF, light);
-        }
-        // Little gilded bosses round the sound bow
-        for (int k = 0; k < 12; k++) {
-            float a = k * Mth.TWO_PI / 12;
-            float r = radiusAt(-2.4f) + .04f;
-            poseStack.pushPose();
-            poseStack.translate(Mth.cos(a) * r, -2.4f, Mth.sin(a) * r);
-            poseStack.mulPose(new Quaternionf().rotationY(-a).rotateZ(-Mth.HALF_PI + .5f));
-            Sculpt.gem(gold, poseStack.last(), .09f, .05f, .02f, 6, 0xFFFFFFFF, light);
-            poseStack.popPose();
-        }
-        poseStack.popPose();
-        // The beam's gilded caps (on the beam, which does not swing)
-        poseStack.pushPose();
-        poseStack.translate(top.x, top.y + yokeY, top.z);
-        for (int side = -1; side <= 1; side += 2) {
-            poseStack.pushPose();
-            poseStack.translate(side * 3.05f, 0, 0);
-            poseStack.mulPose(new Quaternionf().rotationZ(-side * Mth.HALF_PI));
-            Sculpt.lathe(gold, poseStack.last(), new float[] {.38f, -.02f, .42f, .08f, .3f, .22f, .16f, .34f, .1f, .52f, 0, .56f}, 16, 2, 1, 0xFFFFFFFF, 0xFFFFFFFF,
-                    light);
-            poseStack.popPose();
-        }
-        poseStack.popPose();
-
-        // ---- iron: the beam, its straps, the chains up to the sky, the clapper
-        VertexConsumer iron = BossMesh.solid(buffer, IRON);
-        poseStack.pushPose();
-        poseStack.translate(top.x, top.y + yokeY, top.z);
-        Sculpt.block(iron, poseStack.last(), 6.1f, .62f, .7f, .07f, .5f, 0xFFFFFFFF, light);
-        // Rivets along it
-        for (int k = -5; k <= 5; k++) {
-            for (int s = -1; s <= 1; s += 2) {
-                poseStack.pushPose();
-                poseStack.translate(k * .52f, 0, s * .36f);
-                poseStack.mulPose(new Quaternionf().rotationX(s * Mth.HALF_PI));
-                Sculpt.lathe(iron, poseStack.last(), new float[] {.07f, -.01f, .06f, .03f, 0, .045f}, 8, 1, 1, 0xFFC0B8C8, 0xFFC0B8C8, light);
-                poseStack.popPose();
-            }
-        }
-        // The chains, from each end of the beam up into the circle
-        for (int side = -1; side <= 1; side += 2) {
-            chain(iron, poseStack, new Vector3f(side * 2.7f, .3f, 0), new Vector3f(side * 3.6f, 15, 0), .26f, seed + side);
-        }
-        poseStack.popPose();
-        poseStack.pushPose();
-        hang(poseStack, top, yokeY, swing);
+        b.shape(poseStack.last(), SHAPE, 1f / K, 0xFFFFFFFF);
+        b.shape(poseStack.last(), GLYPHS, 1f / K, 0xFF000000 | BossMesh.mix(0x6A4A1E, 0xFFE8A0, glow), Vox.lit(BossMesh.mix(zone, 0xFFFFFF, .3f), .25f + .75f * glow));
         // The straps over the crown, up to the beam
         for (int side = -1; side <= 1; side += 2) {
-            Vector3f[] strap = Sculpt.curve(new Vector3f(side * .55f, .05f, 0), new Vector3f(side * .7f, .5f, 0), new Vector3f(side * .5f, yokeY / SCALE - .15f, 0), 6);
-            Sculpt.sweep(iron, poseStack.last(), strap, Sculpt.fill(.2f, 6), Sculpt.fill(.06f, 6), Sculpt.RECT, true, new Vector3f(0, 0, 1), .5f,
-                    Sculpt.fill(0xFFFFFFFF, 6), true, light);
+            b.box(poseStack.last(), side * .62f - .1f, -.05f, -.08f, side * .62f + .1f, yokeY / SCALE - .1f, .08f, VoxMat.IRON, 1f / K, 0xFFFFFFFF);
         }
         // The clapper: a rod and a heavy ball, swinging behind the bell
         poseStack.translate(0, -.3f, 0);
         poseStack.mulPose(new Quaternionf().rotationX(clap));
-        Vector3f[] rod = {new Vector3f(0, 0, 0), new Vector3f(0, -1.1f, 0), new Vector3f(0, -2.0f, 0)};
-        Sculpt.sweep(iron, poseStack.last(), rod, Sculpt.fill(.07f, 3), Sculpt.fill(.07f, 3), Sculpt.circle(8), false, null, 1, Sculpt.fill(0xFFFFFFFF, 3), true,
-                light);
-        poseStack.translate(0, -2.3f, 0);
-        Sculpt.lathe(iron, poseStack.last(), sphere(.32f, 10), 12, 1, 1, 0xFFFFFFFF, 0xFFFFFFFF, light);
+        b.box(poseStack.last(), -.08f, -2.1f, -.08f, .08f, 0, .08f, VoxMat.IRON, 1f / K, 0xFFFFFFFF);
+        poseStack.translate(0, -2.35f, 0);
+        b.shape(poseStack.last(), CLAPPER, 1f / K, 0xFFFFFFFF);
         poseStack.popPose();
 
-        // ---- light: the band of runes, the toll's flash, the circle overhead, the rings of sound
-        VertexConsumer runes = BossMesh.light(buffer, RUNE_BAND);
+        // The beam it hangs from, riveted iron capped with gold, and the chains up into the sky
         poseStack.pushPose();
-        hang(poseStack, top, yokeY, swing);
-        float[] band = new float[] {radiusAt(BAND_LOW) * 1.012f, BAND_LOW, radiusAt(BAND_HIGH) * 1.012f, BAND_HIGH};
-        Sculpt.lathe(runes, poseStack.last(), band, 40, 4, 1 / bandLength(band), BossMesh.glow(zone, glow), BossMesh.glow(zone, glow), light);
+        poseStack.translate(top.x, top.y + yokeY, top.z);
+        PoseStack.Pose p = poseStack.last();
+        b.box(p, -3.05f, -.31f, -.35f, 3.05f, .31f, .35f, VoxMat.IRON, 1 / 16f, 0xFFFFFFFF);
+        b.box(p, -3.35f, -.38f, -.42f, -3.05f, .38f, .42f, VoxMat.GOLD, 1 / 16f, 0xFFFFFFFF);
+        b.box(p, 3.05f, -.38f, -.42f, 3.35f, .38f, .42f, VoxMat.GOLD, 1 / 16f, 0xFFFFFFFF);
+        for (int side = -1; side <= 1; side += 2) {
+            BossVox.chain(b, poseStack, new Vector3f(side * 2.7f, .3f, 0), new Vector3f(side * 3.6f, 15, 0), .5f, VoxMat.IRON);
+        }
         poseStack.popPose();
-        VertexConsumer circle = BossMesh.light(buffer, BossMesh.RUNES);
+
+        // A ring of light in the sky it came down from
         float sky = top.y + yokeY + 14;
-        BossMesh.annulus(circle, poseStack.last(), new Vector3f(top.x, sky, top.z), new Vector3f(1, 0, 0), new Vector3f(0, 0, -1), 2.5f, 7, 48, 3, age * .015f, 0,
-                BossMesh.glow(zone, .8f * (1 - up)), BossMesh.glow(zone, .35f * (1 - up)), light, true);
+        BossVox.ring(b, root, top.x, sky, top.z, 7, zone, .8f * (1 - up));
+        BossVox.ring(b, root, top.x, sky - .2f, top.z, 4.5f, BossMesh.mix(zone, 0xFFFFFF, .4f), .6f * (1 - up));
         // Rings of sound: each toll a ring bursting from the lip, falling to the ground round the caster and racing out over it
-        VertexConsumer ring = BossMesh.light(buffer, BossMesh.RING);
         float lipY = top.y - 3.0f * SCALE;
         for (int k = 0; k < 3; k++) {
             float s = hit - k * every;
@@ -215,32 +206,11 @@ public final class BellModel {
                 float y = Mth.lerp(drop, lipY, .15f + w * .05f);
                 float x = Mth.lerp(drop, top.x, 0), z = Mth.lerp(drop, top.z, 0);
                 float r = Mth.lerp(drop, 2.2f * SCALE, 1.5f) + radius * Math.max(0, tw * 1.25f - .25f);
-                BossMesh.pool(ring, poseStack.last(), x, y, z, r * 2.15f, k + w, BossMesh.glow(w == 0 ? 0xFFFFFF : zone, f * (1 - w * .3f)), light);
+                BossVox.ring(b, root, x, y, z, r * 1.07f, w == 0 ? 0xFFFFFF : zone, f * (1 - w * .3f));
             }
         }
-        VertexConsumer halo = BossMesh.light(buffer, BossMesh.GLOW);
-        RitualMesh.billboard(halo, poseStack, view, new Vector3f(top).add(0, -1.6f * SCALE, 0), 8 + 10 * flare, 0, -1, BossMesh.glow(zone, (.18f + .55f * flare) * (1 - up)),
-                light);
-    }
-
-    /** To the bell's own space: hung from the beam {@code yokeY} over {@code top}, swung {@code swing} about it. */
-    private static void hang(PoseStack poseStack, Vector3f top, float yokeY, float swing) {
-        poseStack.translate(top.x, top.y + yokeY, top.z);
-        poseStack.mulPose(new Quaternionf().rotationX(swing));
-        poseStack.translate(0, -yokeY, 0);
-        poseStack.scale(SCALE, SCALE, SCALE);
-    }
-
-    /** A gilded bead round the bell at height {@code y}. */
-    private static void bead(VertexConsumer c, PoseStack poseStack, float y, float r) {
-        poseStack.pushPose();
-        poseStack.translate(0, y, 0);
-        Sculpt.torus(c, poseStack.last(), radiusAt(y) + r * .3f, r, 48, 6, 0, Mth.TWO_PI, 10, 0xFFFFFFFF, 0xF000F0);
-        poseStack.popPose();
-    }
-
-    private static float bandLength(float[] band) {
-        return Mth.sqrt((band[2] - band[0]) * (band[2] - band[0]) + (band[3] - band[1]) * (band[3] - band[1]));
+        BossVox.halo(b, root, view, new Vector3f(top).add(0, -1.6f * SCALE, 0), 5 + 7 * flare, zone, (.1f + .4f * flare) * (1 - up));
+        b.flush(buffer);
     }
 
     /** A ball's profile for the lathe, bottom to top. */
@@ -254,22 +224,11 @@ public final class BellModel {
         return s;
     }
 
-    /** A chain of oval links from {@code a} to {@code b}, each {@code size} long, every other one turned a quarter. */
-    static void chain(VertexConsumer c, PoseStack poseStack, Vector3f a, Vector3f b, float size, int seed) {
-        Vector3f d = new Vector3f(b).sub(a);
-        float len = d.length();
-        int n = Math.max(1, (int) (len / (size * 1.55f)));
-        d.normalize();
-        Quaternionf along = new Quaternionf().rotationTo(new Vector3f(0, 1, 0), d);
-        for (int i = 0; i < n; i++) {
-            Vector3f at = new Vector3f(a).add(new Vector3f(d).mul((i + .5f) * len / n));
-            poseStack.pushPose();
-            poseStack.translate(at.x, at.y, at.z);
-            poseStack.mulPose(along);
-            poseStack.mulPose(new Quaternionf().rotationY(i % 2 == 0 ? 0 : Mth.HALF_PI).rotateX(Mth.HALF_PI));
-            poseStack.scale(1, 1, 1.7f);
-            Sculpt.torus(c, poseStack.last(), size * .5f, size * .14f, 12, 6, 0, Mth.TWO_PI, 1, 0xFFFFFFFF, 0xF000F0);
-            poseStack.popPose();
-        }
+    /** To the bell's own space: hung from the beam {@code yokeY} over {@code top}, swung {@code swing} about it. */
+    private static void hang(PoseStack poseStack, Vector3f top, float yokeY, float swing) {
+        poseStack.translate(top.x, top.y + yokeY, top.z);
+        poseStack.mulPose(new Quaternionf().rotationX(swing));
+        poseStack.translate(0, -yokeY, 0);
+        poseStack.scale(SCALE, SCALE, SCALE);
     }
 }

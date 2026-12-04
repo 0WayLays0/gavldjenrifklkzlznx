@@ -1,28 +1,22 @@
 package com.waylays.arcanes.client.render.boss;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.waylays.arcanes.ArcanesOublies;
-import com.waylays.arcanes.client.render.ritual.RitualMesh;
-import com.waylays.arcanes.client.render.sand.SandMesh;
+import com.waylays.arcanes.client.render.vox.Vox;
+import com.waylays.arcanes.client.render.vox.VoxMat;
 import com.waylays.arcanes.client.render.water.WaterMesh;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * Reaper's Scythe: the Reaper itself rises high over the caster, eight blocks of tattered black robe and hood, a skull in the
- * hood's shadow, its eyes burning. Its bony hands grip a great scythe: an ebony haft bound in gold, a skull at its collar,
- * a long curved blade of folded steel with runes down its flat and light along its edge. It reaps round the caster
- * twice, half a turn in front, then half a turn behind, its jaw falling open, a sheet of light trailing the blade; then
- * it sinks into smoke.
+ * Reaper's Scythe, in blocks: the Reaper itself rises high over the caster, a stack of black robe in steps, its hem in
+ * tatters, a square hood with a skeleton's skull in its shadow, eyes burning. Its bony hands grip a great scythe: a dark
+ * haft bound in gold, a little skull at its collar, a long blade of steel built in steps, runes down its flat and light
+ * along its edge. It reaps round the caster twice, half a turn in front, then half a turn behind, its jaw falling open,
+ * a sheet of light blocks trailing the blade; then it sinks into smoke.
  */
 public final class ScytheModel {
-    private static final ResourceLocation CLOTH = ArcanesOublies.id("textures/entity/boss/m_cloth.png");
-    private static final ResourceLocation BONE = ArcanesOublies.id("textures/entity/boss/m_bone.png");
-    private static final ResourceLocation STEEL = ArcanesOublies.id("textures/entity/boss/m_steel.png");
     /** Ticks each half-turn takes. */
     private static final float REAP = 6;
     // The scythe in the Reaper's own space (it faces +Z): the haft's top and its collar, the blade's tip
@@ -31,6 +25,7 @@ public final class ScytheModel {
     /** How high over the caster the Reaper floats (its hem clear of the camera), its scythe reaching down to the ground. */
     private static final float LIFT = 3;
     private static final int BLADE = 16;
+    private static final float PX = 1 / 8f;
 
     private ScytheModel() {}
 
@@ -69,176 +64,168 @@ public final class ScytheModel {
         float jaw = .1f + .4f * reaping + .05f * Mth.sin(age * .5f);
         Quaternionf turn = new Quaternionf().rotationY(face + a);
         float k = radius / 9f * size;
+        Vox.Batch b = new Vox.Batch(light);
+        PoseStack.Pose root = poseStack.last();
+        int eyes = Vox.lit(zone, .9f + .1f * Mth.sin(age * .9f));
 
-        // ---- cloth: the robe, its mantle, the hood, the sleeves
-        VertexConsumer cloth = BossMesh.solid(buffer, CLOTH);
-        place(poseStack, turn, k, bob);
-        PoseStack.Pose p = poseStack.last();
-        Figures.robe(cloth, p, 7.7f + LIFT, 3.0f + LIFT, .85f, 2.1f, 9, 1.6f, wind, seed, 0xFFFFFFFF, 0xFF0A0610, light);
-        Figures.robe(cloth, p, 8.0f + LIFT, 6.5f + LIFT, .55f, 1.55f, 7, .4f, wind * .4f, seed + 5, 0xFFE8E0F0, 0xFF0A0610, light);
         poseStack.pushPose();
-        poseStack.translate(HEAD.x, HEAD.y, HEAD.z);
-        poseStack.mulPose(new Quaternionf().rotationX(.12f));
-        Figures.hood(cloth, poseStack, .62f, 1.9f, 0xFFF0E8F8, light);
-        poseStack.popPose();
-        Vector3f gripR = grip(.3f), gripL = grip(.52f);
-        sleeve(cloth, p, new Vector3f(-1.0f, 7.3f + LIFT, .1f), new Vector3f(-1.5f, 6.3f + LIFT, .4f), gripR, light);
-        sleeve(cloth, p, new Vector3f(1.0f, 7.3f + LIFT, .1f), new Vector3f(1.45f, 5.6f + LIFT, 1.0f), gripL, light);
+        poseStack.mulPose(turn);
+        poseStack.translate(0, bob, 0);
+        poseStack.scale(k, k, k);
+        reaper(b, poseStack, age, wind, jaw, eyes, seed);
+        scythe(b, poseStack, zone, reaping);
         poseStack.popPose();
 
-        // ---- bone: the skull, the hands, the skull at the collar
-        VertexConsumer bone = BossMesh.solid(buffer, BONE);
-        place(poseStack, turn, k, bob);
-        poseStack.pushPose();
-        poseStack.translate(HEAD.x, HEAD.y - .05f, HEAD.z + .05f);
-        poseStack.mulPose(new Quaternionf().rotationX(.15f));
-        poseStack.scale(.95f, .95f, .95f);
-        Figures.skull(bone, poseStack, jaw, light);
-        poseStack.popPose();
-        Vector3f along = new Vector3f(COLLAR).sub(TOP).normalize();
-        for (Vector3f g : new Vector3f[] {gripR, gripL}) {
-            poseStack.pushPose();
-            poseStack.translate(g.x, g.y, g.z);
-            poseStack.mulPose(new Quaternionf().rotationTo(new Vector3f(1, 0, 0), along).rotateX(g == gripR ? -.6f : 2.4f));
-            poseStack.scale(1.5f, 1.5f, 1.5f);
-            Figures.claw(bone, poseStack, .085f, light);
-            poseStack.popPose();
-        }
-        poseStack.pushPose();
-        poseStack.translate(COLLAR.x - .1f, COLLAR.y + .25f, COLLAR.z + .1f);
-        poseStack.mulPose(new Quaternionf().rotationY(-.6f));
-        poseStack.scale(.42f, .42f, .42f);
-        Figures.skull(bone, poseStack, .2f, light);
-        poseStack.popPose();
-        poseStack.popPose();
-
-        // ---- the haft (ebony, bound in gold) and the blade (steel)
-        VertexConsumer iron = BossMesh.solid(buffer, BellModel.IRON);
-        place(poseStack, turn, k, bob);
-        p = poseStack.last();
-        Vector3f[] haft = haft();
-        Sculpt.sweep(iron, p, haft, Sculpt.fill(.12f, haft.length), Sculpt.fill(.12f, haft.length), Sculpt.circle(10), false, null, .6f,
-                Sculpt.fill(0xFF6A5A78, haft.length), true, light);
-        poseStack.popPose();
-        VertexConsumer gold = BossMesh.solid(buffer, BellModel.GOLD);
-        place(poseStack, turn, k, bob);
-        p = poseStack.last();
-        for (float t : new float[] {.04f, .16f, .42f, .66f, .9f, .97f}) {
-            Vector3f at = point(haft, t);
-            poseStack.pushPose();
-            poseStack.translate(at.x, at.y, at.z);
-            poseStack.mulPose(new Quaternionf().rotationTo(new Vector3f(0, 1, 0), along));
-            Sculpt.lathe(gold, poseStack.last(), new float[] {.14f, -.09f, .17f, -.06f, .17f, .06f, .14f, .09f}, 12, 2, 1, 0xFFFFFFFF, 0xFFFFFFFF, light);
-            poseStack.popPose();
-        }
-        // The pommel's spike, the collar's socket
-        BossMesh.horn(gold, p, new Vector3f(TOP), new Vector3f(along).negate(), new Vector3f(0, .1f, 0), .9f, .13f, 6, 4, 0xFFFFFFFF, 0xFFFFF0C0, light);
-        poseStack.pushPose();
-        poseStack.translate(COLLAR.x, COLLAR.y, COLLAR.z);
-        poseStack.mulPose(new Quaternionf().rotationTo(new Vector3f(0, 1, 0), along));
-        Sculpt.lathe(gold, poseStack.last(), new float[] {.13f, -.4f, .22f, -.3f, .26f, 0, .2f, .25f, 0, .3f}, 12, 2, 1, 0xFFFFFFFF, 0xFFFFFFFF, light);
-        poseStack.popPose();
-        poseStack.popPose();
-        VertexConsumer steel = BossMesh.solid(buffer, STEEL);
-        place(poseStack, turn, k, bob);
-        p = poseStack.last();
-        Vector3f[] blade = blade();
-        float[] width = new float[BLADE], thick = new float[BLADE];
-        for (int i = 0; i < BLADE; i++) {
-            float t = (float) i / (BLADE - 1);
-            width[i] = .62f * (float) Math.pow(1 - t, .7f) * (.75f + .5f * Mth.sin(Mth.PI * Math.min(1, t * 1.6f))) + .02f;
-            thick[i] = .09f * (1 - t) + .015f;
-        }
-        Sculpt.sweep(steel, p, blade, width, thick, Sculpt.WEDGE, true, new Vector3f(0, 0, -1), .35f, Sculpt.fill(0xFFFFFFFF, BLADE), true, light);
-        poseStack.popPose();
-
-        // ---- light: the eyes, the runes and the edge of the blade, the sheet it trails, the haze round it
-        int g = BossMesh.glow(zone, .7f + .3f * reaping);
-        VertexConsumer runes = BossMesh.light(buffer, BellModel.RUNE_BAND);
-        place(poseStack, turn, k, bob);
-        p = poseStack.last();
-        for (int side = -1; side <= 1; side += 2) {
-            for (int i = 0; i + 1 < BLADE - 3; i++) {
-                Vector3f[] q0 = flat(blade, width, thick, i, side), q1 = flat(blade, width, thick, i + 1, side);
-                float u0 = i * .35f, u1 = (i + 1) * .35f;
-                if (side > 0) {
-                    Sculpt.put(runes, p, q0[0], u0, 0, g, light, new Vector3f(0, 1, 0));
-                    Sculpt.put(runes, p, q0[1], u0, 1, g, light, new Vector3f(0, 1, 0));
-                    Sculpt.put(runes, p, q1[1], u1, 1, g, light, new Vector3f(0, 1, 0));
-                    Sculpt.put(runes, p, q1[0], u1, 0, g, light, new Vector3f(0, 1, 0));
-                } else {
-                    Sculpt.put(runes, p, q1[0], u1, 0, g, light, new Vector3f(0, -1, 0));
-                    Sculpt.put(runes, p, q1[1], u1, 1, g, light, new Vector3f(0, -1, 0));
-                    Sculpt.put(runes, p, q0[1], u0, 1, g, light, new Vector3f(0, -1, 0));
-                    Sculpt.put(runes, p, q0[0], u0, 0, g, light, new Vector3f(0, -1, 0));
-                }
-            }
-        }
-        poseStack.popPose();
-        VertexConsumer beam = BossMesh.light(buffer, BossMesh.BEAM);
-        place(poseStack, turn, k, bob);
-        p = poseStack.last();
-        Vector3f[] edge = new Vector3f[BLADE];
-        Vector3f side0 = new Vector3f(0, 0, -1);
-        for (int i = 0; i < BLADE; i++) {
-            Vector3f tan = new Vector3f(blade[Math.min(BLADE - 1, i + 1)]).sub(blade[Math.max(0, i - 1)]).normalize();
-            Vector3f s = new Vector3f(side0).sub(new Vector3f(tan).mul(side0.dot(tan))).normalize();
-            edge[i] = new Vector3f(blade[i]).add(s.mul(width[i]));
-        }
-        Vector3f eyeLocal = local(view.eye(), turn, k, bob);
-        SandMesh.ribbon(beam, p, eyeLocal, edge, Sculpt.taper(.35f + .3f * reaping, .08f, BLADE, 1), 1, 0, Sculpt.fill(g, BLADE), light);
-        poseStack.popPose();
-        VertexConsumer glow = BossMesh.light(buffer, BossMesh.GLOW);
+        // ---- light: the haze round its eyes and round it
         Vector3f head = world(new Vector3f(HEAD).add(0, -.05f, .5f), turn, k, bob);
-        Vector3f right = turn.transform(new Vector3f(1, 0, 0)).mul(.19f * k);
-        int eyes = BossMesh.glow(zone, .9f + .1f * Mth.sin(age * .9f));
-        RitualMesh.billboard(glow, poseStack, view, new Vector3f(head).add(right), .5f * k, 0, -1, eyes, light);
-        RitualMesh.billboard(glow, poseStack, view, new Vector3f(head).sub(right), .5f * k, 0, -1, eyes, light);
-        RitualMesh.billboard(glow, poseStack, view, new Vector3f(head).add(right), 1.4f * k, 0, -1, BossMesh.glow(zone, .35f), light);
-        RitualMesh.billboard(glow, poseStack, view, new Vector3f(head).sub(right), 1.4f * k, 0, -1, BossMesh.glow(zone, .35f), light);
-        RitualMesh.billboard(glow, poseStack, view, world(new Vector3f(0, 5.5f + LIFT, 0), turn, k, bob), 12 * k, 0, -1, BossMesh.glow(zone, .12f), light);
-        // The sheet of light the blade leaves as it reaps: the ground it has just swept
+        BossVox.halo(b, root, view, head, 2.2f * k, zone, .35f);
+        BossVox.halo(b, root, view, world(new Vector3f(0, 5.5f + LIFT, 0), turn, k, bob), 12 * k, zone, .1f);
+        // The sheet of light the blade leaves as it reaps: the ground it has just swept, in slabs of light
         if (reaping > .01f) {
             float now = face + a;
-            float back = (hit < sweep ? 1 : 1) * .9f;
             int n = 20;
             for (int i = 0; i < n; i++) {
                 float t0 = (float) i / n, t1 = (float) (i + 1) / n;
-                float w0 = now + back * t0 - .45f, w1 = now + back * t1 - .45f;
-                int c0 = BossMesh.glow(zone, reaping * (1 - t0) * .7f), c1 = BossMesh.glow(zone, reaping * (1 - t1) * .7f);
-                arc(glow, poseStack.last(), w0, w1, radius * .25f, radius * .95f, 1.6f, c0, c1, light);
+                float w0 = now + .9f * t0 - .45f, w1 = now + .9f * t1 - .45f;
+                float chord = radius * .95f * (w1 - w0) * .5f + .05f;
+                poseStack.pushPose();
+                poseStack.mulPose(new Quaternionf().rotationY((w0 + w1) * .5f));
+                b.glowBox(poseStack.last(), -chord, 1.5f, radius * .25f, chord, 1.62f, radius * .95f, VoxMat.LIGHT, .5f,
+                        Vox.lit(zone, reaping * (1 - (t0 + t1) * .5f) * .7f));
+                poseStack.popPose();
             }
         }
         // Smoke where it rose and where it sinks, wisps under its hem
-        VertexConsumer smoke = BossMesh.see(buffer, BossMesh.SMOKE);
         float puff = Math.max(1 - appear, gone);
         for (int i = 0; i < 10; i++) {
             float an = i * Mth.TWO_PI / 10 + age * .02f;
             float r = 1.6f + BossMesh.hash(seed + i) * 1.2f;
             float y = 2.4f + LIFT + (age * .04f + BossMesh.hash(seed + i * 5) * 3) % 3;
-            RitualMesh.billboard(smoke, poseStack, view, new Vector3f(Mth.cos(an) * r, y, Mth.sin(an) * r), 2.2f + puff * 4, an, -1,
-                    BossMesh.argb(0x1A1024, (.35f + puff * .5f) * Math.max(size, puff)), light);
+            BossVox.puff(b, poseStack, new Vector3f(Mth.cos(an) * r, y, Mth.sin(an) * r), (1.1f + puff * 2) * (.7f + .5f * BossMesh.hash(seed + i * 3)), an, 0x1A1024,
+                    (.35f + puff * .5f) * Math.max(size, puff));
+        }
+        b.flush(buffer);
+    }
+
+    /** The Reaper in its own space: its robe in steps and tatters, the hood, the skull, the sleeves and bony hands. */
+    private static void reaper(Vox.Batch b, PoseStack poseStack, float age, float wind, float jaw, int eyes, int seed) {
+        PoseStack.Pose p = poseStack.last();
+        int white = 0xFFFFFFFF;
+        float top = 7.7f + LIFT, bottom = 3.0f + LIFT;
+        int layers = 6;
+        float step = (top - bottom) / layers;
+        // The robe: wider and wider toward the hem, the lower layers blown back by the wind of its reaping
+        for (int i = 0; i < layers; i++) {
+            float y1 = top - i * step, y0 = y1 - step - .02f;
+            float hw = .85f + 1.25f * (i + .5f) / layers, hz = hw * .78f;
+            float back = -wind * .12f * i * i / layers;
+            b.box(p, -hw, y0, -hz + back, hw, y1, hz + back, VoxMat.CLOTH, PX, white);
+        }
+        // Its hem in tatters: strips of cloth hanging and flapping
+        float hw = 2.1f, hz = hw * .78f, back = -wind * .12f * (layers - 1) * (layers - 1) / layers;
+        for (int side = 0; side < 4; side++) {
+            for (int s = 0; s < 5; s++) {
+                float along = -1 + (s + .5f) * 2 / 5f;
+                float len = .4f + 1.3f * BossMesh.hash(seed + side * 11 + s * 3);
+                float flap = (wind * .25f + .1f) * Mth.sin(age * .25f + side * 2 + s * 1.3f);
+                poseStack.pushPose();
+                poseStack.translate(0, bottom, back);
+                poseStack.mulPose(new Quaternionf().rotationY(side * Mth.HALF_PI));
+                float edge = side % 2 == 0 ? hz : hw, span = side % 2 == 0 ? hw : hz;
+                poseStack.translate(along * span, 0, edge - .12f);
+                poseStack.mulPose(new Quaternionf().rotationX(flap));
+                b.box(poseStack.last(), -span / 5.5f, -len, -.12f, span / 5.5f, .02f, .12f, VoxMat.CLOTH, PX, white);
+                poseStack.popPose();
+            }
+        }
+        // The mantle over its shoulders
+        b.box(p, -1.38f, top - 1.15f, -1.0f, 1.38f, top - .25f, 1.0f, VoxMat.CLOTH, PX, 0xFFE8E0F0);
+        // The hood: back, sides, top and a peak falling back; darkness inside
+        float hy0 = top - .1f, hy1 = top + 1.85f;
+        b.box(p, -.82f, hy0, -.82f, .82f, hy1, -.52f, VoxMat.CLOTH, PX, 0xFFF0E8F8);
+        b.box(p, -.82f, hy0, -.52f, -.6f, hy1 - .1f, .68f, VoxMat.CLOTH, PX, 0xFFF0E8F8);
+        b.box(p, .6f, hy0, -.52f, .82f, hy1 - .1f, .68f, VoxMat.CLOTH, PX, 0xFFF0E8F8);
+        b.box(p, -.82f, hy1 - .3f, -.52f, .82f, hy1, .72f, VoxMat.CLOTH, PX, 0xFFF0E8F8);
+        b.box(p, -.3f, hy1 - .1f, -1.05f, .3f, hy1 + .25f, -.55f, VoxMat.CLOTH, PX, 0xFFF0E8F8);
+        b.box(p, -.6f, hy0, -.52f, .6f, hy1 - .3f, -.38f, VoxMat.OBSIDIAN, PX, 0xFF606060);
+        // The skull in its shadow
+        poseStack.pushPose();
+        poseStack.translate(HEAD.x, HEAD.y - .72f, HEAD.z - .2f);
+        poseStack.mulPose(new Quaternionf().rotationX(.15f));
+        poseStack.scale(.95f, .95f, .95f);
+        BossVox.skull(b, poseStack, jaw, eyes);
+        poseStack.popPose();
+        // The sleeves, flaring at their cuffs, and the bony hands on the haft
+        Vector3f gripR = grip(.3f), gripL = grip(.52f);
+        sleeve(b, poseStack, new Vector3f(-1.0f, 7.3f + LIFT, .1f), new Vector3f(-1.5f, 6.3f + LIFT, .4f), gripR);
+        sleeve(b, poseStack, new Vector3f(1.0f, 7.3f + LIFT, .1f), new Vector3f(1.45f, 5.6f + LIFT, 1.0f), gripL);
+        Vector3f along = new Vector3f(COLLAR).sub(TOP).normalize();
+        for (Vector3f g : new Vector3f[] {gripR, gripL}) {
+            BossVox.rod(b, poseStack, new Vector3f(along).mul(-.22f).add(g), new Vector3f(along).mul(.22f).add(g), .4f, VoxMat.BONE, PX / 2, white);
+            Vector3f knuckles = new Vector3f(BossMesh.across(along)).mul(.2f).add(g);
+            BossVox.rod(b, poseStack, new Vector3f(along).mul(-.2f).add(knuckles), new Vector3f(along).mul(.2f).add(knuckles), .16f, VoxMat.BONE, PX / 2, 0xFFE0D8C8);
         }
     }
 
-    private static void place(PoseStack poseStack, Quaternionf turn, float k, float bob) {
+    /** The scythe: its haft bound in gold, a spike at its pommel, a skull at its collar, the blade in steps, runes and light on it. */
+    private static void scythe(Vox.Batch b, PoseStack poseStack, int zone, float reaping) {
+        int white = 0xFFFFFFFF;
+        Vector3f[] haft = haft();
+        for (int i = 0; i + 1 < haft.length; i++) {
+            BossVox.rod(b, poseStack, haft[i], new Vector3f(haft[i + 1]).lerp(haft[i], -.08f), .26f, VoxMat.WOOD, PX / 2, 0xFF5A4A62);
+        }
+        Vector3f along = new Vector3f(COLLAR).sub(TOP).normalize();
+        for (float t : new float[] {.04f, .16f, .42f, .66f, .9f}) {
+            Vector3f at = point(haft, t);
+            BossVox.rod(b, poseStack, new Vector3f(along).mul(-.1f).add(at), new Vector3f(along).mul(.1f).add(at), .38f, VoxMat.GOLD, PX / 2, white);
+        }
+        // The pommel's spike, the collar's socket and its skull
         poseStack.pushPose();
-        poseStack.mulPose(turn);
-        poseStack.translate(0, bob, 0);
-        poseStack.scale(k, k, k);
+        poseStack.translate(TOP.x, TOP.y, TOP.z);
+        poseStack.mulPose(new Quaternionf().rotationTo(0, 1, 0, -along.x, -along.y, -along.z));
+        BossVox.spike(b, poseStack.last(), .36f, .9f, 4, VoxMat.GOLD, VoxMat.LIGHT, PX / 2);
+        poseStack.popPose();
+        BossVox.rod(b, poseStack, new Vector3f(along).mul(-.45f).add(COLLAR), new Vector3f(along).mul(.2f).add(COLLAR), .52f, VoxMat.GOLD, PX / 2, white);
+        poseStack.pushPose();
+        poseStack.translate(COLLAR.x - .1f, COLLAR.y + .3f, COLLAR.z + .1f);
+        poseStack.mulPose(new Quaternionf().rotationY(-.6f));
+        poseStack.scale(.42f, .42f, .42f);
+        BossVox.skull(b, poseStack, .2f, Vox.lit(zone, .8f));
+        poseStack.popPose();
+        // The blade: steel in steps from the collar out to its tip, its edge burning, runes down its flat
+        Vector3f[] blade = blade();
+        int edge = Vox.lit(BossMesh.mix(zone, 0xFFFFFF, .4f), .7f + .3f * reaping);
+        int rune = Vox.lit(zone, .7f + .3f * reaping);
+        for (int i = 0; i + 1 < BLADE; i++) {
+            float t = (float) i / (BLADE - 1);
+            float width = .62f * (float) Math.pow(1 - t, .7f) * (.75f + .5f * Mth.sin(Mth.PI * Math.min(1, t * 1.6f))) + .06f;
+            float thick = .1f * (1 - t) + .04f;
+            Vector3f tan = new Vector3f(blade[i + 1]).sub(blade[i]).normalize();
+            Vector3f s = new Vector3f(0, 0, -1);
+            s.sub(new Vector3f(tan).mul(s.dot(tan))).normalize();
+            Vector3f a0 = new Vector3f(blade[i]).add(new Vector3f(s).mul(width * .4f)).sub(new Vector3f(tan).mul(.04f));
+            Vector3f a1 = new Vector3f(blade[i + 1]).add(new Vector3f(s).mul(width * .4f)).add(new Vector3f(tan).mul(.04f));
+            BossVox.rod(b, poseStack, a0, a1, width, thick, s, VoxMat.STEEL, PX / 2, white, 0xFFFFFF);
+            Vector3f e0 = new Vector3f(blade[i]).add(new Vector3f(s).mul(width * .92f)), e1 = new Vector3f(blade[i + 1]).add(new Vector3f(s).mul(width * .92f));
+            BossVox.rod(b, poseStack, e0, e1, .1f, thick + .02f, s, VoxMat.LIGHT, PX / 2, 0xFF000000 | edge, edge);
+            if (i > 0 && i < BLADE - 4) {
+                for (int row = 1; row < 3; row++) {
+                    if (BossVox.rune(i / 3, i % 3, row)) {
+                        Vector3f at = new Vector3f(blade[i]).lerp(blade[i + 1], .5f).add(new Vector3f(s).mul(width * (.2f + row * .14f)));
+                        BossVox.rod(b, poseStack, at, new Vector3f(tan).mul(.16f).add(at), .1f, thick + .03f, s, VoxMat.LIGHT, PX / 2, 0xFF000000 | rune, rune);
+                    }
+                }
+            }
+        }
     }
 
     private static Vector3f world(Vector3f local, Quaternionf turn, float k, float bob) {
         return turn.transform(new Vector3f(local).mul(k).add(0, bob, 0));
     }
 
-    private static Vector3f local(Vector3f world, Quaternionf turn, float k, float bob) {
-        return new Quaternionf(turn).conjugate().transform(new Vector3f(world)).sub(0, bob, 0).div(Math.max(k, 1.0E-3f));
-    }
-
     private static Vector3f[] haft() {
         Vector3f mid = new Vector3f(TOP).lerp(COLLAR, .5f).add(.35f, .3f, 0);
-        return Sculpt.curve(TOP, mid, COLLAR, 12);
+        return Sculpt.curve(TOP, mid, COLLAR, 6);
     }
 
     private static Vector3f point(Vector3f[] pts, float t) {
@@ -256,29 +243,12 @@ public final class ScytheModel {
         return Sculpt.bezier(new Vector3f(COLLAR).add(-.1f, 0, 0), c1, c2, TIP, BLADE);
     }
 
-    /** The middle of the blade's flat on one side (+1 top, -1 underneath) at point {@code i}: two points across it. */
-    private static Vector3f[] flat(Vector3f[] blade, float[] width, float[] thick, int i, int side) {
-        Vector3f tan = new Vector3f(blade[Math.min(blade.length - 1, i + 1)]).sub(blade[Math.max(0, i - 1)]).normalize();
-        Vector3f s = new Vector3f(0, 0, -1);
-        s.sub(new Vector3f(tan).mul(s.dot(tan))).normalize();
-        Vector3f up = new Vector3f(tan).cross(s).normalize().mul(side * thick[i] * .62f);
-        Vector3f a = new Vector3f(blade[i]).add(new Vector3f(s).mul(-width[i] * .45f)).add(up);
-        Vector3f b = new Vector3f(blade[i]).add(new Vector3f(s).mul(width[i] * .25f)).add(up);
-        return new Vector3f[] {a, b};
-    }
-
-    /** A sleeve from the shoulder by the elbow to the wrist (just short of the grip), flaring at its cuff. */
-    private static void sleeve(VertexConsumer c, PoseStack.Pose p, Vector3f shoulder, Vector3f elbow, Vector3f grip, int light) {
+    /** A sleeve from the shoulder by the elbow to the wrist (just short of the grip), its cuff flaring. */
+    private static void sleeve(Vox.Batch b, PoseStack poseStack, Vector3f shoulder, Vector3f elbow, Vector3f grip) {
         Vector3f wrist = new Vector3f(grip).lerp(elbow, .22f);
-        Vector3f[] pts = Sculpt.curve(shoulder, elbow, wrist, 8);
-        float[] r = {.42f, .38f, .34f, .32f, .32f, .36f, .46f, .56f};
-        Sculpt.sweep(c, p, pts, r, r, Sculpt.circle(10), false, null, .5f, Sculpt.fade(0xFFFFFFFF, 0xFF6A5A78, 8), false, light);
-    }
-
-    /** A flat band of light lying {@code y} over the ground between the angles {@code w0} and {@code w1} (as the Reaper turns), from {@code r0} to {@code r1}. */
-    private static void arc(VertexConsumer c, PoseStack.Pose p, float w0, float w1, float r0, float r1, float y, int c0, int c1, int light) {
-        Vector3f i0 = new Vector3f(Mth.sin(w0) * r0, y, Mth.cos(w0) * r0), o0 = new Vector3f(Mth.sin(w0) * r1, y, Mth.cos(w0) * r1);
-        Vector3f i1 = new Vector3f(Mth.sin(w1) * r0, y, Mth.cos(w1) * r0), o1 = new Vector3f(Mth.sin(w1) * r1, y, Mth.cos(w1) * r1);
-        BossMesh.quad2(c, p, i0, o0, o1, i1, 0, .5f, 1, .5f, 1, .5f, 0, .5f, c0, c1, light);
+        BossVox.rod(b, poseStack, shoulder, elbow, .72f, VoxMat.CLOTH, PX, 0xFFFFFFFF);
+        BossVox.rod(b, poseStack, elbow, wrist, .64f, VoxMat.CLOTH, PX, 0xFFE0D8E8);
+        Vector3f d = new Vector3f(wrist).sub(elbow).normalize();
+        BossVox.rod(b, poseStack, new Vector3f(d).mul(-.4f).add(wrist), new Vector3f(d).mul(.05f).add(wrist), 1.0f, VoxMat.CLOTH, PX, 0xFFC8C0D0);
     }
 }
