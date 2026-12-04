@@ -91,8 +91,8 @@ public class TopplingColumnsSpell extends BossSpell {
             }
         }
         Vec3 c = t.center();
-        SpellUtil.particles(level, ParticleTypes.CLOUD, c.x, c.y + .6, c.z, 30, f.x * LENGTH * .3 + .3, .4, f.z * LENGTH * .3 + .3, .04);
-        SpellUtil.particles(level, BossFx.dust(t.getStyle().zone, 1.4f), c.x, c.y + .3, c.z, 20, f.x * LENGTH * .3 + .3, .2, f.z * LENGTH * .3 + .3, .02);
+        SpellUtil.farParticles(level, ParticleTypes.CLOUD, c.x, c.y + .6, c.z, 30, f.x * LENGTH * .3 + .3, .4, f.z * LENGTH * .3 + .3, .04);
+        SpellUtil.farParticles(level, BossFx.dust(t.getStyle().zone, 1.4f), c.x, c.y + .3, c.z, 20, f.x * LENGTH * .3 + .3, .2, f.z * LENGTH * .3 + .3, .02);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.4f, .6f);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.STONE_BREAK, SoundSource.HOSTILE, 2f, .5f);
         SpellUtil.cameraShake(level, c, 6, 10);

@@ -386,7 +386,7 @@ public class SmokeScene extends SpellEffectEntity {
             discard();
             return;
         }
-        setPos(smoke.position());
+        follow(smoke, 0);
         if (tickCount == 1) {
             sound(SoundEvents.FIRE_EXTINGUISH, 1.4f, .6f);
             sound(SoundEvents.ILLUSIONER_PREPARE_MIRROR, 1.2f, 1f);

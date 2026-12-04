@@ -102,7 +102,7 @@ public class VoidOrbSpell extends BossSpell {
                     target.setDeltaMovement(in.scale(.28).add(0, .25, 0));
                     target.hurtMarked = true;
                 }
-                SpellUtil.particles(level, ParticleTypes.REVERSE_PORTAL, c.x, c.y + 1, c.z, 120, t.getSize() * .5, 1, t.getSize() * .5, .4);
+                SpellUtil.farParticles(level, ParticleTypes.REVERSE_PORTAL, c.x, c.y + 1, c.z, 120, t.getSize() * .5, 1, t.getSize() * .5, .4);
                 level.playSound(null, c.x, c.y, c.z, SoundEvents.ENDER_DRAGON_FLAP, SoundSource.HOSTILE, 3f, .4f);
                 level.playSound(null, c.x, c.y, c.z, SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.HOSTILE, 3f, .6f);
             }
@@ -111,7 +111,7 @@ public class VoidOrbSpell extends BossSpell {
                     t.strike(target, t.getDamage());
                     knockAway(target, c, 1.3, .6);
                 }
-                SpellUtil.particles(level, ParticleTypes.DRAGON_BREATH, c.x, c.y + 1, c.z, 80, t.getSize() * .4, .8, t.getSize() * .4, .12);
+                SpellUtil.farParticles(level, ParticleTypes.DRAGON_BREATH, c.x, c.y + 1, c.z, 80, t.getSize() * .4, .8, t.getSize() * .4, .12);
                 BossFx.impact(level, c, t.getSize(), 0x9A3CFF, SoundEvents.WITHER_BREAK_BLOCK);
             }
             default -> {

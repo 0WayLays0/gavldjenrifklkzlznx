@@ -303,7 +303,7 @@ public class PlantScene extends SpellEffectEntity {
             discard();
             return;
         }
-        setPos(c.getX(), c.getY(), c.getZ());
+        follow(c, 0);
         if (tickCount == 1) {
             sound(SoundEvents.BEACON_ACTIVATE, 1.2f, 1.6f);
         }

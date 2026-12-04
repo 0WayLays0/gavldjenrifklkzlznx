@@ -23,6 +23,8 @@ public final class ArcanesNetwork {
         registrar.playToClient(LaunchPacket.TYPE, LaunchPacket.STREAM_CODEC, LaunchPacket::handle);
         registrar.playToServer(AltarRitualPacket.TYPE, AltarRitualPacket.STREAM_CODEC, AltarRitualPacket::handle);
         MusicPackets.register(registrar);
+        SpellParticles.register(registrar);
+        SpellAnchors.register(registrar);
         com.waylays.arcanes.editor.SpellEditorNet.register(registrar);
         com.waylays.arcanes.metier.MetierNet.register(registrar);
         com.waylays.arcanes.rp.RpNet.register(registrar);

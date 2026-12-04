@@ -612,6 +612,11 @@ qu'elle soulève en nuages en roulant, le mur de nuages tourbillonnants et le pl
 la poussière et la brume de distorsion restent retirées.
 
 **Nouveautés (1.16.7)** :
+- **Sorts fluides sur serveur** : les particules d'un sort partent maintenant en un seul paquet par tick et par
+  joueur, et seulement aux joueurs à moins de 64 blocs (160 pour les boss), au lieu d'un paquet par jet et à tout le
+  monde. Les effets qui bougent (tempêtes, orbes, cyclones…) glissent d'une position à l'autre au lieu de sauter, les
+  auras et les sceaux restent collés à celui qui les porte, et les projectiles corrigent leur trajet en douceur. En
+  solo rien ne change à l'œil.
 - **`/declencheur montrer` ne fait plus laguer** : les zones étaient dessinées en poussière, une particule (donc un
   paquet réseau) par point, des centaines par seconde et par zone. Le serveur envoie maintenant une seule petite liste
   par seconde et le jeu du maître du jeu dessine les contours en lignes (rouges si la zone est active, jaunes sinon).

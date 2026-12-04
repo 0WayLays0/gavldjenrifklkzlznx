@@ -86,10 +86,58 @@ public abstract class SpellProjectile extends Projectile implements AntiMagicSus
         }
         Vec3 motion = getDeltaMovement();
         setPos(getX() + motion.x, getY() + motion.y, getZ() + motion.z);
+        if (level().isClientSide && lerpSteps > 0) {
+            // Where the server last had it has flown on meanwhile too: close what is left of the gap, a share per tick
+            lerpX += motion.x;
+            lerpY += motion.y;
+            lerpZ += motion.z;
+            double f = 1.0 / lerpSteps;
+            setPos(getX() + (lerpX - getX()) * f, getY() + (lerpY - getY()) * f, getZ() + (lerpZ - getZ()) * f);
+            lerpSteps--;
+        }
         ProjectileUtil.rotateTowardsMovement(this, 1);
         if (gravity() != 0) {
             setDeltaMovement(motion.x, motion.y - gravity(), motion.z);
         }
+    }
+
+    /** Further than this, a position from the server is jumped to at once. */
+    private static final double SNAP_DISTANCE = 8;
+    /** Client: where the server last had it (carried along as it flies), and the ticks left to close the gap. */
+    private int lerpSteps;
+    private double lerpX, lerpY, lerpZ;
+
+    /**
+     * Client: the projectile flies on its own here, and a position from the server only corrects it, over a few ticks.
+     * Jumping to each (vanilla's way) made it stutter on a server, where they come unevenly.
+     */
+    @Override
+    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
+        setRot(yRot, xRot);
+        if (steps <= 0 || distanceToSqr(x, y, z) > SNAP_DISTANCE * SNAP_DISTANCE) {
+            lerpSteps = 0;
+            setPos(x, y, z);
+            return;
+        }
+        lerpX = x;
+        lerpY = y;
+        lerpZ = z;
+        lerpSteps = steps;
+    }
+
+    @Override
+    public double lerpTargetX() {
+        return lerpSteps > 0 ? lerpX : getX();
+    }
+
+    @Override
+    public double lerpTargetY() {
+        return lerpSteps > 0 ? lerpY : getY();
+    }
+
+    @Override
+    public double lerpTargetZ() {
+        return lerpSteps > 0 ? lerpZ : getZ();
     }
 
     /** Server side: called when the lifetime runs out without a hit. */

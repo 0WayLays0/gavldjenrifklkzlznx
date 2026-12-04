@@ -93,8 +93,8 @@ public class SpectralKingsSpell extends BossSpell {
             }
         }
         Vec3 c = t.center();
-        SpellUtil.particles(level, ParticleTypes.SOUL_FIRE_FLAME, c.x, c.y + .8, c.z, 30, f.x * LENGTH * .3 + .3, .5, f.z * LENGTH * .3 + .3, .04);
-        SpellUtil.particles(level, BossFx.dust(t.getStyle().zone, 1.6f), c.x, c.y + .6, c.z, 24, f.x * LENGTH * .3 + .3, .4, f.z * LENGTH * .3 + .3, .02);
+        SpellUtil.farParticles(level, ParticleTypes.SOUL_FIRE_FLAME, c.x, c.y + .8, c.z, 30, f.x * LENGTH * .3 + .3, .5, f.z * LENGTH * .3 + .3, .04);
+        SpellUtil.farParticles(level, BossFx.dust(t.getStyle().zone, 1.6f), c.x, c.y + .6, c.z, 24, f.x * LENGTH * .3 + .3, .4, f.z * LENGTH * .3 + .3, .02);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.HOSTILE, 2f, .5f);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.HOSTILE, 1f, .5f);
     }

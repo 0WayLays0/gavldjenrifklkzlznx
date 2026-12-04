@@ -91,7 +91,7 @@ public class CrimsonLotusSpell extends BossSpell {
             }
         }
         Vec3 at = heart ? c : c.add(t.forward().scale(RADIUS * .6));
-        SpellUtil.particles(level, BossFx.dust(t.getStyle().zone, 1.6f), at.x, at.y + .5, at.z, heart ? 40 : 14, heart ? 1.2 : 1.6, .5, heart ? 1.2 : 1.6, .05);
+        SpellUtil.farParticles(level, BossFx.dust(t.getStyle().zone, 1.6f), at.x, at.y + .5, at.z, heart ? 40 : 14, heart ? 1.2 : 1.6, .5, heart ? 1.2 : 1.6, .05);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.HOSTILE, heart ? 2.5f : 1.2f, heart ? .6f : 1.1f);
         if (heart) {
             BossFx.shockwave(level, c, HEART * 2.4f, t.getStyle().zone);

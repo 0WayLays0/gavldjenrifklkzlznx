@@ -88,7 +88,7 @@ public class LastJudgmentSpell extends BossSpell {
         float a = entity.tickCount * .4f;
         for (int i = 0; i < 6; i++) {
             float b = a + i * Mth.TWO_PI / 6;
-            SpellUtil.particles(level, BossFx.dust(0xFF2438, 1.5f), entity.getX() + Mth.cos(b) * 2, entity.getY() + (entity.tickCount % 20) * .25, entity.getZ() + Mth.sin(b) * 2, 1, 0, 0, 0, 0);
+            SpellUtil.farParticles(level, BossFx.dust(0xFF2438, 1.5f), entity.getX() + Mth.cos(b) * 2, entity.getY() + (entity.tickCount % 20) * .25, entity.getZ() + Mth.sin(b) * 2, 1, 0, 0, 0, 0);
         }
     }
 
@@ -162,7 +162,7 @@ public class LastJudgmentSpell extends BossSpell {
                 }
                 BossFx.impact(level, c, t.getSize(), t.getStyle().zone, SoundEvents.DRAGON_FIREBALL_EXPLODE);
             }
-            case "shelter" -> SpellUtil.particles(level, ParticleTypes.END_ROD, c.x, c.y + .5, c.z, 25, .6, 1.5, .6, .05);
+            case "shelter" -> SpellUtil.farParticles(level, ParticleTypes.END_ROD, c.x, c.y + .5, c.z, 25, .6, 1.5, .6, .05);
             case "judgment" -> judgment(t, level, c);
             default -> {
             }

@@ -102,7 +102,7 @@ public class DivinePrismSpell extends BossSpell {
         Vec3 f = t.forward();
         for (int i = 0; i < 8; i++) {
             Vec3 p = t.position().add(f.scale(t.getSize() * (i + .5) / 8));
-            SpellUtil.particles(level, ParticleTypes.END_ROD, p.x, p.y + .4, p.z, 2, .3, .2, .3, .05);
+            SpellUtil.farParticles(level, ParticleTypes.END_ROD, p.x, p.y + .4, p.z, 2, .3, .2, .3, .05);
         }
         Vec3 c = t.center();
         level.playSound(null, c.x, c.y, c.z, SoundEvents.GUARDIAN_ATTACK, SoundSource.HOSTILE, 1.4f, 1.6f);

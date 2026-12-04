@@ -95,8 +95,8 @@ public class JudgmentBladeSpell extends BossSpell {
         for (float d = 0; d <= t.getSize(); d += 2) {
             Vec3 p = SpellUtil.groundAt(level, t.position().add(dir.scale(d)), 4, 1);
             if (slam) {
-                SpellUtil.particles(level, ParticleTypes.SWEEP_ATTACK, p.x, p.y + .4, p.z, 1, .5, 0, .5, 0);
-                SpellUtil.particles(level, BossFx.dust(t.getStyle().rune, 2f), p.x, p.y + .3, p.z, 6, .8, .2, .8, .05);
+                SpellUtil.farParticles(level, ParticleTypes.SWEEP_ATTACK, p.x, p.y + .4, p.z, 1, .5, 0, .5, 0);
+                SpellUtil.farParticles(level, BossFx.dust(t.getStyle().rune, 2f), p.x, p.y + .3, p.z, 6, .8, .2, .8, .05);
                 Utils.createTremorBlock(level, BlockPos.containing(p.x, p.y - .5, p.z), .25f);
             } else if (d % 4 == 0) {
                 BossProp.spawn(level, BossProp.Kind.PILLAR, BossTelegraph.Style.HOLY, t.getSize2() * .8f, now(level), now(level), p, p);

@@ -201,7 +201,7 @@ public class SandScene extends SpellEffectEntity {
                 // Holding its victim if it has one (it follows it), else rising where it was called
                 Entity held = bound >= 0 ? level.getEntity(bound) : null;
                 if (held instanceof LivingEntity victim && victim.isAlive()) {
-                    setPos(victim.getX(), victim.getY(), victim.getZ());
+                    follow(victim, 0);
                     if (tickCount < getLife() - GRASP_CRUSH + 4) {
                         victim.addEffect(new MobEffectInstance(ModEffects.ENTANGLED, 5, 0, false, false, true));
                         victim.setDeltaMovement(victim.getDeltaMovement().multiply(0, 1, 0));
@@ -231,7 +231,7 @@ public class SandScene extends SpellEffectEntity {
             case VEIL -> {
                 Entity follow = bound >= 0 ? level.getEntity(bound) : null;
                 if (follow != null && follow.isAlive()) {
-                    setPos(follow.getX(), follow.getY(), follow.getZ());
+                    follow(follow, 0);
                 }
                 if (follow instanceof LivingEntity wearer && tickCount % 10 == 0) {
                     wearer.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 15, 0, false, false, true));

@@ -88,7 +88,7 @@ public class SeraphWingsSpell extends BossSpell {
         Vec3 f = t.forward();
         for (int i = 1; i <= 6; i++) {
             Vec3 p = c.add(f.scale(REACH * i / 6.5));
-            SpellUtil.particles(level, ParticleTypes.END_ROD, p.x, p.y + 1, p.z, 6, i * .5, .6, i * .5, .1);
+            SpellUtil.farParticles(level, ParticleTypes.END_ROD, p.x, p.y + 1, p.z, 6, i * .5, .6, i * .5, .1);
         }
         level.playSound(null, c.x, c.y, c.z, SoundEvents.ENDER_DRAGON_FLAP, SoundSource.HOSTILE, 4f, .6f);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.PHANTOM_FLAP, SoundSource.HOSTILE, 3f, .5f);

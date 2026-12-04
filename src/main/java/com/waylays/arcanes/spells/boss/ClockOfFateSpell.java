@@ -90,8 +90,8 @@ public class ClockOfFateSpell extends BossSpell {
             }
         }
         Vec3 mid = c.add(t.forward().scale(RADIUS * .6));
-        SpellUtil.particles(level, ParticleTypes.END_ROD, mid.x, mid.y + .3, mid.z, 16, RADIUS * .25, .2, RADIUS * .25, .03);
-        SpellUtil.particles(level, ParticleTypes.FLAME, mid.x, mid.y + .2, mid.z, 10, RADIUS * .25, .1, RADIUS * .25, .02);
+        SpellUtil.farParticles(level, ParticleTypes.END_ROD, mid.x, mid.y + .3, mid.z, 16, RADIUS * .25, .2, RADIUS * .25, .03);
+        SpellUtil.farParticles(level, ParticleTypes.FLAME, mid.x, mid.y + .2, mid.z, 10, RADIUS * .25, .1, RADIUS * .25, .02);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.HOSTILE, 1.4f, .5f + t.getFireTick() % 12 * .05f);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.FIRECHARGE_USE, SoundSource.HOSTILE, .8f, .7f);
     }

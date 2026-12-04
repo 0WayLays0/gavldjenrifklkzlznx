@@ -81,7 +81,7 @@ public class FallenMoonSpell extends BossSpell {
 
     @Override
     public void onServerCastTick(Level level, int spellLevel, LivingEntity entity, @org.jetbrains.annotations.Nullable MagicData playerMagicData) {
-        SpellUtil.particles(level, ParticleTypes.END_ROD, entity.getX(), entity.getY() + 2.4, entity.getZ(), 2, .6, .3, .6, .02);
+        SpellUtil.farParticles(level, ParticleTypes.END_ROD, entity.getX(), entity.getY() + 2.4, entity.getZ(), 2, .6, .3, .6, .02);
     }
 
     @Override
@@ -112,8 +112,8 @@ public class FallenMoonSpell extends BossSpell {
                 }
             }
             BossFx.impact(level, c, RADIUS * .5f, t.getStyle().zone, SoundEvents.GENERIC_EXPLODE.value());
-            SpellUtil.particles(level, ParticleTypes.EXPLOSION_EMITTER, c.x, c.y + 3, c.z, 4, RADIUS * .3, 1, RADIUS * .3, 0);
-            SpellUtil.particles(level, ParticleTypes.LAVA, c.x, c.y + 1, c.z, 40, RADIUS * .4, .5, RADIUS * .4, 0);
+            SpellUtil.farParticles(level, ParticleTypes.EXPLOSION_EMITTER, c.x, c.y + 3, c.z, 4, RADIUS * .3, 1, RADIUS * .3, 0);
+            SpellUtil.farParticles(level, ParticleTypes.LAVA, c.x, c.y + 1, c.z, 40, RADIUS * .4, .5, RADIUS * .4, 0);
             level.playSound(null, c.x, c.y, c.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.HOSTILE, 5f, .4f);
             level.playSound(null, c.x, c.y, c.z, SoundEvents.WITHER_BREAK_BLOCK, SoundSource.HOSTILE, 4f, .5f);
             SpellUtil.cameraShake(level, c, 60, BLAST_RADIUS * 2.5f);

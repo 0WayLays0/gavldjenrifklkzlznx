@@ -45,11 +45,7 @@ public final class CosmosFx {
 
     /** Server side: one mote flying from {@code from} along {@code velocity} (a particle sent with a count of 0 moves so). */
     public static void streak(Level level, Vec3 from, Vec3 velocity, boolean star) {
-        if (level instanceof ServerLevel server) {
-            for (var player : server.players()) {
-                server.sendParticles(player, star ? ParticleTypes.END_ROD : ParticleTypes.FLAME, true, from.x, from.y, from.z, 0, velocity.x, velocity.y, velocity.z, 1);
-            }
-        }
+        SpellUtil.particles(level, star ? ParticleTypes.END_ROD : ParticleTypes.FLAME, from.x, from.y, from.z, 0, velocity.x, velocity.y, velocity.z, 1);
     }
 
     /**

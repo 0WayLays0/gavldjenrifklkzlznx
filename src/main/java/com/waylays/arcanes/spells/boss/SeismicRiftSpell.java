@@ -96,12 +96,12 @@ public class SeismicRiftSpell extends BossSpell {
                 BlockPos below = BlockPos.containing(p.x, t.getY() - .5, p.z);
                 Utils.createTremorBlock(level, below, .35f + level.random.nextFloat() * .35f);
                 if (level.random.nextInt(3) == 0) {
-                    SpellUtil.particles(level, new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(below)), p.x, t.getY() + .2, p.z, 6, .3, .2, .3, .15);
+                    SpellUtil.farParticles(level, new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(below)), p.x, t.getY() + .2, p.z, 6, .3, .2, .3, .15);
                 }
             }
         }
         Vec3 c = t.center();
-        SpellUtil.particles(level, ParticleTypes.CAMPFIRE_COSY_SMOKE, c.x, c.y + .3, c.z, 4, .8, .2, .8, .02);
+        SpellUtil.farParticles(level, ParticleTypes.CAMPFIRE_COSY_SMOKE, c.x, c.y + .3, c.z, 4, .8, .2, .8, .02);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 1.2f, .6f + level.random.nextFloat() * .2f);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.DRIPSTONE_BLOCK_BREAK, SoundSource.HOSTILE, 2f, .5f);
         SpellUtil.cameraShake(level, c, 6, 6);

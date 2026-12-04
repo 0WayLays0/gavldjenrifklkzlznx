@@ -229,7 +229,7 @@ public class AcidScene extends SpellEffectEntity {
     private void spray() {
         Entity caster = getOwner();
         if (caster != null && tickCount <= SPRAY_TIME) {
-            setPos(caster.getX(), caster.getEyeY() - .3, caster.getZ());
+            follow(caster, caster.getEyeY() - .3 - caster.getY());
         }
         if (tickCount == 1) {
             sound(SoundEvents.BREWING_STAND_BREW, 1.6f, .6f);
@@ -322,7 +322,7 @@ public class AcidScene extends SpellEffectEntity {
             }
             return;
         }
-        setPos(e.getX(), e.getY(), e.getZ());
+        follow(e, 0);
         if (tickCount == 1) {
             sound(SoundEvents.SLIME_SQUISH, 1.6f, .5f);
             sound(SoundEvents.BREWING_STAND_BREW, 1.2f, .5f);

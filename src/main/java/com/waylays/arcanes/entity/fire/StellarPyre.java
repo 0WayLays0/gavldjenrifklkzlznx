@@ -110,7 +110,7 @@ public class StellarPyre extends SpellEffectEntity {
         }
         LivingEntity caster = getLivingOwner();
         if (caster != null && caster.isAlive() && tickCount < LIFE) {
-            setPos(caster.getX(), caster.getY(), caster.getZ());
+            follow(caster, 0);
         }
         AbstractSpell spell = spellId == null ? null : SpellRegistry.getSpell(spellId);
         int tier = getTier();

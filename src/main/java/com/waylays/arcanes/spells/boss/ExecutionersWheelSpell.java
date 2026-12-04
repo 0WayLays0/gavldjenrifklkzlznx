@@ -105,9 +105,9 @@ public class ExecutionersWheelSpell extends BossSpell {
             }
         }
         Vec3 c = t.center();
-        SpellUtil.particles(level, ParticleTypes.FLAME, c.x, c.y + .4, c.z, 30, f.x * 2 + .4, .3, f.z * 2 + .4, .06);
-        SpellUtil.particles(level, ParticleTypes.LAVA, c.x, c.y + .3, c.z, 8, f.x * 2, .2, f.z * 2, 0);
-        SpellUtil.particles(level, BossFx.dust(t.getStyle().zone, 2f), c.x, c.y + .5, c.z, 24, f.x * 2.5 + .5, .4, f.z * 2.5 + .5, .05);
+        SpellUtil.farParticles(level, ParticleTypes.FLAME, c.x, c.y + .4, c.z, 30, f.x * 2 + .4, .3, f.z * 2 + .4, .06);
+        SpellUtil.farParticles(level, ParticleTypes.LAVA, c.x, c.y + .3, c.z, 8, f.x * 2, .2, f.z * 2, 0);
+        SpellUtil.farParticles(level, BossFx.dust(t.getStyle().zone, 2f), c.x, c.y + .5, c.z, 24, f.x * 2.5 + .5, .4, f.z * 2.5 + .5, .05);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 2.5f, .5f);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.FIRECHARGE_USE, SoundSource.HOSTILE, 1.6f, .6f);
         SpellUtil.cameraShake(level, c, 8, 10);

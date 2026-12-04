@@ -114,7 +114,7 @@ public class LapisConstellation extends SpellEffectEntity {
             discard();
             return;
         }
-        setPos(owner.getX(), owner.getY(), owner.getZ());
+        follow(owner, 0);
         if (tickCount % LAUNCH_TICKS != 0 || tickCount < 10) {
             return;
         }

@@ -81,20 +81,20 @@ public final class BossFx {
 
     private static void spark(ServerLevel level, Vec3 at, ParticleOptions dust) {
         Vec3 ground = SpellUtil.groundAt(level, at, 4, 1);
-        SpellUtil.particles(level, dust, ground.x, ground.y + .15, ground.z, 1, .05, .1, .05, 0);
+        SpellUtil.farParticles(level, dust, ground.x, ground.y + .15, ground.z, 1, .05, .1, .05, 0);
     }
 
     /** A ring of light racing out along the ground. */
     public static void shockwave(Level level, Vec3 at, float size, int rgb) {
-        SpellUtil.particles(level, new BlastwaveParticleOptions(color(rgb), size), at.x, at.y + .1, at.z, 1, 0, 0, 0, 0);
+        SpellUtil.farParticles(level, new BlastwaveParticleOptions(color(rgb), size), at.x, at.y + .1, at.z, 1, 0, 0, 0, 0);
     }
 
     /** A heavy blow on the ground: dust, debris, a shockwave, a deep boom and the screen shaking. */
     public static void impact(ServerLevel level, Vec3 at, float radius, int rgb, SoundEvent sound) {
         shockwave(level, at, radius * 2.2f, rgb);
-        SpellUtil.particles(level, ParticleTypes.EXPLOSION_EMITTER, at.x, at.y + .5, at.z, 1, 0, 0, 0, 0);
-        SpellUtil.particles(level, ParticleTypes.CAMPFIRE_COSY_SMOKE, at.x, at.y + .3, at.z, (int) (radius * 6), radius * .4, .2, radius * .4, .03);
-        SpellUtil.particles(level, dust(rgb, 2.5f), at.x, at.y + .5, at.z, (int) (radius * 10), radius * .45, .4, radius * .45, .1);
+        SpellUtil.farParticles(level, ParticleTypes.EXPLOSION_EMITTER, at.x, at.y + .5, at.z, 1, 0, 0, 0, 0);
+        SpellUtil.farParticles(level, ParticleTypes.CAMPFIRE_COSY_SMOKE, at.x, at.y + .3, at.z, (int) (radius * 6), radius * .4, .2, radius * .4, .03);
+        SpellUtil.farParticles(level, dust(rgb, 2.5f), at.x, at.y + .5, at.z, (int) (radius * 10), radius * .45, .4, radius * .45, .1);
         level.playSound(null, at.x, at.y, at.z, sound, SoundSource.HOSTILE, 3f, .6f + level.random.nextFloat() * .15f);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 2.5f, .5f);
         SpellUtil.cameraShake(level, at, 20, radius * 3);

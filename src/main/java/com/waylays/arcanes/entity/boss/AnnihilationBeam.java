@@ -159,7 +159,7 @@ public class AnnihilationBeam extends SpellEffectEntity {
         }
         for (float d = 1; d < length; d += 1.5f) {
             Vec3 p = position().add(f.scale(d)).add(0, HEIGHT, 0);
-            SpellUtil.particles(level, BossFx.dust(0xFF4050, 1.6f), p.x, p.y, p.z, 1, .25, .25, .25, 0);
+            SpellUtil.farParticles(level, BossFx.dust(0xFF4050, 1.6f), p.x, p.y, p.z, 1, .25, .25, .25, 0);
         }
     }
 

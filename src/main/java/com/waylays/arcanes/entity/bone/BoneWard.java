@@ -117,7 +117,7 @@ public class BoneWard extends SpellEffectEntity {
         super.tick();
         Entity owner = ward();
         if (owner != null) {
-            setPos(owner.getX(), owner.getY(), owner.getZ());
+            follow(owner, 0);
         }
         if (!(level() instanceof ServerLevel level)) {
             return;

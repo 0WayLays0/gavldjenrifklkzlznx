@@ -92,8 +92,8 @@ public class IronMaidensSpell extends BossSpell {
                 target.hurtMarked = true;
             }
         }
-        SpellUtil.particles(level, BossFx.dust(t.getStyle().zone, 1.4f), c.x, c.y + 1.5, c.z, 40, .6, 1.2, .6, .02);
-        SpellUtil.particles(level, ParticleTypes.CRIT, c.x, c.y + 1.5, c.z, 30, .5, 1, .5, .3);
+        SpellUtil.farParticles(level, BossFx.dust(t.getStyle().zone, 1.4f), c.x, c.y + 1.5, c.z, 40, .6, 1.2, .6, .02);
+        SpellUtil.farParticles(level, ParticleTypes.CRIT, c.x, c.y + 1.5, c.z, 30, .5, 1, .5, .3);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.IRON_DOOR_CLOSE, SoundSource.HOSTILE, 2.5f, .5f);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.5f, .6f);
         SpellUtil.cameraShake(level, c, 8, 10);

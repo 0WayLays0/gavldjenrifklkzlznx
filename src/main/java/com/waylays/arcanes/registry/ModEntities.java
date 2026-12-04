@@ -307,7 +307,7 @@ public final class ModEntities {
             EntityType.Builder.<BookmarkMarker>of(BookmarkMarker::new, MobCategory.MISC).sized(.5f, .5f).clientTrackingRange(64));
 
     public static final DeferredHolder<EntityType<?>, EntityType<SilenceSeal>> SILENCE_SEAL = register("silence_seal",
-            EntityType.Builder.<SilenceSeal>of(SilenceSeal::new, MobCategory.MISC).sized(.5f, .5f).clientTrackingRange(64));
+            EntityType.Builder.<SilenceSeal>of(SilenceSeal::new, MobCategory.MISC).sized(.5f, .5f).clientTrackingRange(64).updateInterval(1));
 
     public static final DeferredHolder<EntityType<?>, EntityType<FlyingGrimoire>> FLYING_GRIMOIRE = register("flying_grimoire",
             EntityType.Builder.<FlyingGrimoire>of(FlyingGrimoire::new, MobCategory.MISC).sized(.6f, .5f).clientTrackingRange(64));
@@ -319,7 +319,7 @@ public final class ModEntities {
             EntityType.Builder.<WordOfPower>of(WordOfPower::new, MobCategory.MISC).sized(.5f, .5f).clientTrackingRange(64).fireImmune());
 
     public static final DeferredHolder<EntityType<?>, EntityType<RewriteAura>> REWRITE_AURA = register("rewrite_aura",
-            EntityType.Builder.<RewriteAura>of(RewriteAura::new, MobCategory.MISC).sized(.5f, .5f).clientTrackingRange(64));
+            EntityType.Builder.<RewriteAura>of(RewriteAura::new, MobCategory.MISC).sized(.5f, .5f).clientTrackingRange(64).updateInterval(1));
 
     public static final DeferredHolder<EntityType<?>, EntityType<PaperCrane>> PAPER_CRANE = register("paper_crane",
             EntityType.Builder.<PaperCrane>of(PaperCrane::new, MobCategory.MISC).sized(.4f, .4f).clientTrackingRange(64).updateInterval(1));
@@ -328,10 +328,10 @@ public final class ModEntities {
             EntityType.Builder.<QuillStroke>of(QuillStroke::new, MobCategory.MISC).sized(.5f, .5f).clientTrackingRange(96));
 
     public static final DeferredHolder<EntityType<?>, EntityType<AegisPages>> AEGIS_PAGES = register("aegis_pages",
-            EntityType.Builder.<AegisPages>of(AegisPages::new, MobCategory.MISC).sized(.5f, .5f).clientTrackingRange(64));
+            EntityType.Builder.<AegisPages>of(AegisPages::new, MobCategory.MISC).sized(.5f, .5f).clientTrackingRange(64).updateInterval(1));
 
     public static final DeferredHolder<EntityType<?>, EntityType<PaperTempest>> PAPER_TEMPEST = register("paper_tempest",
-            EntityType.Builder.<PaperTempest>of(PaperTempest::new, MobCategory.MISC).sized(1f, 2f).clientTrackingRange(96).updateInterval(2));
+            EntityType.Builder.<PaperTempest>of(PaperTempest::new, MobCategory.MISC).sized(1f, 2f).clientTrackingRange(96).updateInterval(1));
 
     public static final DeferredHolder<EntityType<?>, EntityType<FlyingStack>> FLYING_STACK = register("flying_stack",
             EntityType.Builder.<FlyingStack>of(FlyingStack::new, MobCategory.MISC).sized(1.3f, .5f).clientTrackingRange(10));
@@ -408,7 +408,7 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<AnnihilationBeam>> ANNIHILATION_BEAM = register("annihilation_beam",
             EntityType.Builder.<AnnihilationBeam>of(AnnihilationBeam::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(12).updateInterval(20).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<VoidOrb>> VOID_ORB = register("void_orb",
-            EntityType.Builder.<VoidOrb>of(VoidOrb::new, MobCategory.MISC).sized(2.8f, 2.8f).clientTrackingRange(12).updateInterval(20).fireImmune());
+            EntityType.Builder.<VoidOrb>of(VoidOrb::new, MobCategory.MISC).sized(2.8f, 2.8f).clientTrackingRange(12).updateInterval(1).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<RuneWall>> RUNE_WALL = register("rune_wall",
             EntityType.Builder.<RuneWall>of(RuneWall::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(12).updateInterval(20).fireImmune());
 
@@ -423,9 +423,9 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<RuneShard>> RUNE_SHARD = register("rune_shard",
             EntityType.Builder.<RuneShard>of(RuneShard::new, MobCategory.MISC).sized(.4f, .4f).clientTrackingRange(8).updateInterval(1));
     public static final DeferredHolder<EntityType<?>, EntityType<PetrifyBind>> PETRIFY_BIND = register("petrify_bind",
-            EntityType.Builder.<PetrifyBind>of(PetrifyBind::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(10).updateInterval(2).fireImmune());
+            EntityType.Builder.<PetrifyBind>of(PetrifyBind::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(10).updateInterval(1).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<EdgeGlyphs>> EDGE_GLYPHS = register("edge_glyphs",
-            EntityType.Builder.<EdgeGlyphs>of(EdgeGlyphs::new, MobCategory.MISC).sized(.5f, .5f).clientTrackingRange(8).updateInterval(2).fireImmune());
+            EntityType.Builder.<EdgeGlyphs>of(EdgeGlyphs::new, MobCategory.MISC).sized(.5f, .5f).clientTrackingRange(8).updateInterval(1).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<ElderCircle>> ELDER_CIRCLE = register("elder_circle",
             EntityType.Builder.<ElderCircle>of(ElderCircle::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(12).updateInterval(20).fireImmune());
 
@@ -439,11 +439,11 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<GlyphArc>> GLYPH_ARC = register("glyph_arc",
             EntityType.Builder.<GlyphArc>of(GlyphArc::new, MobCategory.MISC).sized(.5f, .5f).clientTrackingRange(10).updateInterval(20).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<GlyphMarkVisual>> GLYPH_MARK = register("glyph_mark",
-            EntityType.Builder.<GlyphMarkVisual>of(GlyphMarkVisual::new, MobCategory.MISC).sized(.5f, .5f).clientTrackingRange(8).updateInterval(5).fireImmune());
+            EntityType.Builder.<GlyphMarkVisual>of(GlyphMarkVisual::new, MobCategory.MISC).sized(.5f, .5f).clientTrackingRange(8).updateInterval(1).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<GlyphZone>> GLYPH_ZONE = register("glyph_zone",
             EntityType.Builder.<GlyphZone>of(GlyphZone::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(10).updateInterval(20).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<GlyphSeal>> GLYPH_SEAL = register("glyph_seal",
-            EntityType.Builder.<GlyphSeal>of(GlyphSeal::new, MobCategory.MISC).sized(.5f, .5f).clientTrackingRange(8).updateInterval(5).fireImmune());
+            EntityType.Builder.<GlyphSeal>of(GlyphSeal::new, MobCategory.MISC).sized(.5f, .5f).clientTrackingRange(8).updateInterval(1).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<GlyphStorm>> GLYPH_STORM = register("glyph_storm",
             EntityType.Builder.<GlyphStorm>of(GlyphStorm::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(12).updateInterval(20).fireImmune());
 
@@ -455,13 +455,13 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<TokenMine>> TOKEN_MINE = register("token_mine",
             EntityType.Builder.<TokenMine>of(TokenMine::new, MobCategory.MISC).sized(.5f, .2f).clientTrackingRange(8).updateInterval(20).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<TokenMote>> TOKEN_MOTE = register("token_mote",
-            EntityType.Builder.<TokenMote>of(TokenMote::new, MobCategory.MISC).sized(.3f, .3f).clientTrackingRange(8).updateInterval(20).fireImmune());
+            EntityType.Builder.<TokenMote>of(TokenMote::new, MobCategory.MISC).sized(.3f, .3f).clientTrackingRange(8).updateInterval(1).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<TokenFlip>> TOKEN_FLIP = register("token_flip",
-            EntityType.Builder.<TokenFlip>of(TokenFlip::new, MobCategory.MISC).sized(.5f, .5f).clientTrackingRange(8).updateInterval(10).fireImmune());
+            EntityType.Builder.<TokenFlip>of(TokenFlip::new, MobCategory.MISC).sized(.5f, .5f).clientTrackingRange(8).updateInterval(1).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<TokenAegis>> TOKEN_AEGIS = register("token_aegis",
-            EntityType.Builder.<TokenAegis>of(TokenAegis::new, MobCategory.MISC).sized(.5f, .5f).clientTrackingRange(8).updateInterval(10).fireImmune());
+            EntityType.Builder.<TokenAegis>of(TokenAegis::new, MobCategory.MISC).sized(.5f, .5f).clientTrackingRange(8).updateInterval(1).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<TokenStorm>> TOKEN_STORM = register("token_storm",
-            EntityType.Builder.<TokenStorm>of(TokenStorm::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(10).updateInterval(10).fireImmune());
+            EntityType.Builder.<TokenStorm>of(TokenStorm::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(10).updateInterval(1).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<TokenWave>> TOKEN_WAVE = register("token_wave",
             EntityType.Builder.<TokenWave>of(TokenWave::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(10).updateInterval(20).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<TokenHand>> TOKEN_HAND = register("token_hand",
@@ -505,11 +505,11 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<DiamondPrism>> DIAMOND_PRISM = register("diamond_prism",
             EntityType.Builder.<DiamondPrism>of(DiamondPrism::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(12).updateInterval(20).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<DiamondShell>> DIAMOND_SHELL = register("diamond_shell",
-            EntityType.Builder.<DiamondShell>of(DiamondShell::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(10).updateInterval(2).fireImmune());
+            EntityType.Builder.<DiamondShell>of(DiamondShell::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(10).updateInterval(1).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<LapisSeal>> LAPIS_SEAL = register("lapis_seal",
             EntityType.Builder.<LapisSeal>of(LapisSeal::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(10).updateInterval(20).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<LapisConstellation>> LAPIS_CONSTELLATION = register("lapis_constellation",
-            EntityType.Builder.<LapisConstellation>of(LapisConstellation::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(10).updateInterval(2).fireImmune());
+            EntityType.Builder.<LapisConstellation>of(LapisConstellation::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(10).updateInterval(1).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<AmethystResonance>> AMETHYST_RESONANCE = register("amethyst_resonance",
             EntityType.Builder.<AmethystResonance>of(AmethystResonance::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(12).updateInterval(20).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<AmethystGeode>> AMETHYST_GEODE = register("amethyst_geode",
@@ -571,7 +571,7 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<RingSaw>> RING_SAW = register("ring_saw",
             EntityType.Builder.<RingSaw>of(RingSaw::new, MobCategory.MISC).sized(.8f, .3f).clientTrackingRange(10).updateInterval(1).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<SplinterStorm>> SPLINTER_STORM = register("splinter_storm",
-            EntityType.Builder.<SplinterStorm>of(SplinterStorm::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(12).updateInterval(2).fireImmune());
+            EntityType.Builder.<SplinterStorm>of(SplinterStorm::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(12).updateInterval(1).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<AmberPrison>> AMBER_PRISON = register("amber_prison",
             EntityType.Builder.<AmberPrison>of(AmberPrison::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(10).updateInterval(40).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<SeedPod>> SEED_POD = register("seed_pod",
@@ -633,7 +633,7 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<TemporalEcho>> TEMPORAL_ECHO = register("temporal_echo",
             EntityType.Builder.<TemporalEcho>of(TemporalEcho::new, MobCategory.MISC).sized(.6f, 1.8f).clientTrackingRange(10).updateInterval(20).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<TimeLoop>> TIME_LOOP = register("time_loop",
-            EntityType.Builder.<TimeLoop>of(TimeLoop::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(10).updateInterval(2).fireImmune());
+            EntityType.Builder.<TimeLoop>of(TimeLoop::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(10).updateInterval(1).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<PrunedRemains>> PRUNED_REMAINS = register("pruned_remains",
             EntityType.Builder.<PrunedRemains>of(PrunedRemains::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(10).updateInterval(2).fireImmune());
     // Cosmos: space and the ultimates
@@ -680,19 +680,19 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<UpdraftGust>> UPDRAFT = register("updraft",
             EntityType.Builder.<UpdraftGust>of(UpdraftGust::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(10).updateInterval(20).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<WindWard>> WIND_WARD = register("wind_ward",
-            EntityType.Builder.<WindWard>of(WindWard::new, MobCategory.MISC).sized(.5f, .5f).clientTrackingRange(10).updateInterval(2).fireImmune());
+            EntityType.Builder.<WindWard>of(WindWard::new, MobCategory.MISC).sized(.5f, .5f).clientTrackingRange(10).updateInterval(1).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<Cyclone>> CYCLONE = register("cyclone",
-            EntityType.Builder.<Cyclone>of(Cyclone::new, MobCategory.MISC).sized(2f, 6f).clientTrackingRange(12).updateInterval(2).fireImmune());
+            EntityType.Builder.<Cyclone>of(Cyclone::new, MobCategory.MISC).sized(2f, 6f).clientTrackingRange(12).updateInterval(1).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<VacuumSphere>> VACUUM_SPHERE = register("vacuum_sphere",
             EntityType.Builder.<VacuumSphere>of(VacuumSphere::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(12).updateInterval(20).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<WindWall>> WIND_WALL = register("wind_wall",
             EntityType.Builder.<WindWall>of(WindWall::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(12).updateInterval(20).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<BladeStorm>> BLADE_STORM = register("blade_storm",
-            EntityType.Builder.<BladeStorm>of(BladeStorm::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(10).updateInterval(2).fireImmune());
+            EntityType.Builder.<BladeStorm>of(BladeStorm::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(10).updateInterval(1).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<Skyfall>> SKYFALL = register("skyfall",
             EntityType.Builder.<Skyfall>of(Skyfall::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(12).updateInterval(10).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<Hurricane>> HURRICANE = register("hurricane",
-            EntityType.Builder.<Hurricane>of(Hurricane::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(16).updateInterval(2).fireImmune());
+            EntityType.Builder.<Hurricane>of(Hurricane::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(16).updateInterval(1).fireImmune());
 
     // Sand Magic
     public static final DeferredHolder<EntityType<?>, EntityType<SandLance>> SAND_LANCE = register("sand_lance",

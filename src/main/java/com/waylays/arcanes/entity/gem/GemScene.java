@@ -265,7 +265,7 @@ public class GemScene extends SpellEffectEntity {
     private void keepUp(ServerLevel level, int linger) {
         Entity follow = bound(level);
         if (follow != null && follow.isAlive()) {
-            setPos(follow.getX(), follow.getY(), follow.getZ());
+            follow(follow, 0);
             Vec3 look = Vec3.directionFromRotation(0, follow.getYRot());
             this.entityData.set(DATA_DIR, look.toVector3f());
         } else if (bound >= 0 && tickCount < getLife() - linger) {

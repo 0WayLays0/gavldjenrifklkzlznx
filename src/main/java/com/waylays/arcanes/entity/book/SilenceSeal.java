@@ -63,7 +63,7 @@ public class SilenceSeal extends SpellEffectEntity {
         super.tick();
         LivingEntity target = getTarget();
         if (target != null) {
-            setPos(target.getX(), target.getY(), target.getZ());
+            follow(target, 0);
         }
         if (level().isClientSide) {
             if (target != null && tickCount > STAMP_TICK && breakAge(0) < 0 && random.nextInt(4) == 0) {

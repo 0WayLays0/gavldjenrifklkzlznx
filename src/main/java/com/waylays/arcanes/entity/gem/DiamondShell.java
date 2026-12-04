@@ -122,7 +122,7 @@ public class DiamondShell extends SpellEffectEntity {
             discard();
             return;
         }
-        setPos(owner.getX(), owner.getY(), owner.getZ());
+        follow(owner, 0);
         if (tickCount >= getLife() || getPlates() == 0) {
             burst(level, owner);
         }

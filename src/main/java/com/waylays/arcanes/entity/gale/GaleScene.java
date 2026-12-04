@@ -414,7 +414,7 @@ public class GaleScene extends SpellEffectEntity {
             discard();
             return;
         }
-        setPos(bearer.position());
+        follow(bearer, 0);
         if (tickCount == 1) {
             sound(SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 2f, .5f);
             sound(SoundEvents.WARDEN_SONIC_BOOM, .5f, 1.8f);

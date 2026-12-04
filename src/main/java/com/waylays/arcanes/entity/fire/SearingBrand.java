@@ -75,7 +75,7 @@ public class SearingBrand extends SpellEffectEntity {
         }
         Entity target = getTarget();
         if (target != null && target.isAlive()) {
-            setPos(target.getX(), target.getY(), target.getZ());
+            follow(target, 0);
         }
         if (tickCount % 15 == 0 && tickCount < FUSE) {
             FireFx.sound(level, position(), SoundEvents.FIRE_AMBIENT, 1, .8f + tickCount * .015f);

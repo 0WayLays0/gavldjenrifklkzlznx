@@ -362,7 +362,7 @@ public class LotusScene extends SpellEffectEntity {
     private void throne(ServerLevel level, AbstractSpell spell, @Nullable LivingEntity caster) {
         Entity follow = bound >= 0 ? level.getEntity(bound) : null;
         if (follow != null && follow.isAlive()) {
-            setPos(follow.getX(), follow.getY(), follow.getZ());
+            follow(follow, 0);
             Vec3 look = follow.getLookAngle().multiply(1, 0, 1);
             if (look.lengthSqr() > 1.0E-4) {
                 this.entityData.set(DATA_DIR, look.normalize().toVector3f());
@@ -527,7 +527,7 @@ public class LotusScene extends SpellEffectEntity {
     private void storm(ServerLevel level, AbstractSpell spell, @Nullable LivingEntity caster, float radius) {
         Entity follow = bound >= 0 ? level.getEntity(bound) : null;
         if (follow != null && follow.isAlive()) {
-            setPos(follow.getX(), follow.getY(), follow.getZ());
+            follow(follow, 0);
         } else if (bound >= 0 && tickCount < getLife() - 15) {
             this.entityData.set(DATA_LIFE, tickCount + 15);
         }

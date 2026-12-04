@@ -316,7 +316,7 @@ public class LavaScene extends SpellEffectEntity {
             discard();
             return;
         }
-        setPos(c.getX(), c.getY(), c.getZ());
+        follow(c, 0);
         if (tickCount == 1) {
             sound(SoundEvents.BASALT_PLACE, 1.4f, .5f);
             sound(SoundEvents.LAVA_EXTINGUISH, 1, .8f);

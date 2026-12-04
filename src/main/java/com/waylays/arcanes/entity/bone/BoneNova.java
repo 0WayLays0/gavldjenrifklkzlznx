@@ -96,7 +96,7 @@ public class BoneNova extends SpellEffectEntity {
         super.tick();
         Entity body = body();
         if (body != null) {
-            setPos(body.getX(), body.getY(), body.getZ());
+            follow(body, 0);
         }
         if (!(level() instanceof ServerLevel level)) {
             return;

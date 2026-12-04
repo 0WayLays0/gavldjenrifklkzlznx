@@ -71,7 +71,7 @@ public class ChapterRune extends Entity {
         super.tick();
         LivingEntity target = getTarget();
         if (target != null) {
-            setPos(target.getX(), target.getY(), target.getZ());
+            follow(target, 0);
         }
         if (level().isClientSide) {
             return;

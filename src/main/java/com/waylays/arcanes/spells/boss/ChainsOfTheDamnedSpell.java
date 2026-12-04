@@ -108,9 +108,9 @@ public class ChainsOfTheDamnedSpell extends BossSpell {
                 target.hurtMarked = true;
             }
         }
-        SpellUtil.particles(level, ParticleTypes.FLAME, c.x, c.y + 2, c.z, 60, .6, 2.2, .6, .08);
-        SpellUtil.particles(level, ParticleTypes.LAVA, c.x, c.y + .5, c.z, 14, .8, .3, .8, 0);
-        SpellUtil.particles(level, ParticleTypes.LARGE_SMOKE, c.x, c.y + 4, c.z, 20, .6, 1.5, .6, .05);
+        SpellUtil.farParticles(level, ParticleTypes.FLAME, c.x, c.y + 2, c.z, 60, .6, 2.2, .6, .08);
+        SpellUtil.farParticles(level, ParticleTypes.LAVA, c.x, c.y + .5, c.z, 14, .8, .3, .8, 0);
+        SpellUtil.farParticles(level, ParticleTypes.LARGE_SMOKE, c.x, c.y + 4, c.z, 20, .6, 1.5, .6, .05);
         BossFx.shockwave(level, c, RADIUS * 2.4f, t.getStyle().rune);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.CHAIN_BREAK, SoundSource.HOSTILE, 3f, .6f);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.BLAZE_SHOOT, SoundSource.HOSTILE, 2.5f, .5f);

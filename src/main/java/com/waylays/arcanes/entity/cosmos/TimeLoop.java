@@ -92,7 +92,7 @@ public class TimeLoop extends SpellEffectEntity {
         super.tick();
         LivingEntity target = getTarget();
         if (target != null) {
-            setPos(target.getX(), target.getY(), target.getZ());
+            follow(target, 0);
         }
         if (!(level() instanceof ServerLevel level)) {
             return;

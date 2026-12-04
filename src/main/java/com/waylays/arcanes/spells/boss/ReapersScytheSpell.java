@@ -83,8 +83,8 @@ public class ReapersScytheSpell extends BossSpell {
         }
         Vec3 f = t.forward();
         Vec3 mid = c.add(f.scale(RADIUS * .55));
-        SpellUtil.particles(level, ParticleTypes.SOUL, mid.x, mid.y + .6, mid.z, 30, RADIUS * .4, .4, RADIUS * .4, .03);
-        SpellUtil.particles(level, ParticleTypes.SWEEP_ATTACK, mid.x, mid.y + 1, mid.z, 6, RADIUS * .35, .2, RADIUS * .35, 0);
+        SpellUtil.farParticles(level, ParticleTypes.SOUL, mid.x, mid.y + .6, mid.z, 30, RADIUS * .4, .4, RADIUS * .4, .03);
+        SpellUtil.farParticles(level, ParticleTypes.SWEEP_ATTACK, mid.x, mid.y + 1, mid.z, 6, RADIUS * .35, .2, RADIUS * .35, 0);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 3f, .5f);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.WITHER_SHOOT, SoundSource.HOSTILE, 1.2f, .6f);
     }

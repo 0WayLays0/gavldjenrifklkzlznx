@@ -98,9 +98,9 @@ public class CollapseSpell extends BossSpell {
             }
         }
         BossFx.shockwave(level, c, t.getSize() * 2.1f, t.getStyle().zone);
-        SpellUtil.particles(level, ParticleTypes.REVERSE_PORTAL, c.x, c.y + 2, c.z, core ? 80 : 40, t.getSize() * .5, 1.5, t.getSize() * .5, .3);
+        SpellUtil.farParticles(level, ParticleTypes.REVERSE_PORTAL, c.x, c.y + 2, c.z, core ? 80 : 40, t.getSize() * .5, 1.5, t.getSize() * .5, .3);
         if (core) {
-            SpellUtil.particles(level, ParticleTypes.FLASH, c.x, c.y + 3, c.z, 2, 0, 0, 0, 0);
+            SpellUtil.farParticles(level, ParticleTypes.FLASH, c.x, c.y + 3, c.z, 2, 0, 0, 0, 0);
             level.playSound(null, c.x, c.y, c.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.HOSTILE, 3f, .4f);
         } else {
             level.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 4f, .5f);

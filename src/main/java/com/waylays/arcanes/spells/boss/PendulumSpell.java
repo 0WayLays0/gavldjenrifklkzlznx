@@ -95,8 +95,8 @@ public class PendulumSpell extends BossSpell {
             }
         }
         Vec3 f = t.forward();
-        SpellUtil.particles(level, ParticleTypes.SWEEP_ATTACK, c.x, c.y + 1, c.z, 8, f.x * LENGTH * .35, .3, f.z * LENGTH * .35, 0);
-        SpellUtil.particles(level, ParticleTypes.CRIT, c.x, c.y + 1, c.z, 30, f.x * LENGTH * .35, .5, f.z * LENGTH * .35, .3);
+        SpellUtil.farParticles(level, ParticleTypes.SWEEP_ATTACK, c.x, c.y + 1, c.z, 8, f.x * LENGTH * .35, .3, f.z * LENGTH * .35, 0);
+        SpellUtil.farParticles(level, ParticleTypes.CRIT, c.x, c.y + 1, c.z, 30, f.x * LENGTH * .35, .5, f.z * LENGTH * .35, .3);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 3f, .5f);
         level.playSound(null, c.x, c.y + 6, c.z, SoundEvents.CHAIN_BREAK, SoundSource.HOSTILE, 1.5f, .5f);
     }

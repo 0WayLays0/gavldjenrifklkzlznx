@@ -119,8 +119,8 @@ public class ThousandBladesSpell extends BossSpell {
             t.strike(target, t.getDamage());
             knockAway(target, c, .45, .25);
         }
-        SpellUtil.particles(level, ParticleTypes.END_ROD, c.x, c.y + .6, c.z, 18, .3, .5, .3, .2);
-        SpellUtil.particles(level, ParticleTypes.ENCHANTED_HIT, c.x, c.y + .5, c.z, 14, .5, .3, .5, .3);
+        SpellUtil.farParticles(level, ParticleTypes.END_ROD, c.x, c.y + .6, c.z, 18, .3, .5, .3, .2);
+        SpellUtil.farParticles(level, ParticleTypes.ENCHANTED_HIT, c.x, c.y + .5, c.z, 14, .5, .3, .5, .3);
         BossFx.shockwave(level, c, t.getSize() * 2, t.getStyle().rune);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.TRIDENT_HIT_GROUND, SoundSource.HOSTILE, 2.2f, .6f);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.HOSTILE, 1.6f, 1.3f);

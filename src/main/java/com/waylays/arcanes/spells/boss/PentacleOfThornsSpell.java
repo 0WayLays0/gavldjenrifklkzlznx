@@ -121,8 +121,8 @@ public class PentacleOfThornsSpell extends BossSpell {
             BossFx.impact(level, c, HEART, t.getStyle().zone, SoundEvents.EVOKER_FANGS_ATTACK);
         } else {
             Vec3 f = t.forward();
-            SpellUtil.particles(level, BossFx.dust(t.getStyle().zone, 2f), c.x, c.y + .8, c.z, 40, f.x * t.getSize() * .4 + .6, .5, f.z * t.getSize() * .4 + .6, .05);
-            SpellUtil.particles(level, ParticleTypes.CRIMSON_SPORE, c.x, c.y + .5, c.z, 30, f.x * t.getSize() * .4 + .6, .5, f.z * t.getSize() * .4 + .6, .02);
+            SpellUtil.farParticles(level, BossFx.dust(t.getStyle().zone, 2f), c.x, c.y + .8, c.z, 40, f.x * t.getSize() * .4 + .6, .5, f.z * t.getSize() * .4 + .6, .05);
+            SpellUtil.farParticles(level, ParticleTypes.CRIMSON_SPORE, c.x, c.y + .5, c.z, 30, f.x * t.getSize() * .4 + .6, .5, f.z * t.getSize() * .4 + .6, .02);
             level.playSound(null, c.x, c.y, c.z, SoundEvents.EVOKER_FANGS_ATTACK, SoundSource.HOSTILE, 2.5f, .7f);
             level.playSound(null, c.x, c.y, c.z, SoundEvents.POINTED_DRIPSTONE_LAND, SoundSource.HOSTILE, 2.5f, .5f);
             SpellUtil.cameraShake(level, c, 8, 10);

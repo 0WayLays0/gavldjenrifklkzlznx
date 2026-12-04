@@ -99,8 +99,8 @@ public class InfernalCheckerboardSpell extends BossSpell {
                 target.hurtMarked = true;
             }
         }
-        SpellUtil.particles(level, ParticleTypes.FLAME, c.x, c.y + .3, c.z, 14, CELL * .35, .4, CELL * .35, .06);
-        SpellUtil.particles(level, ParticleTypes.SOUL_FIRE_FLAME, c.x, c.y + .3, c.z, 6, CELL * .3, .3, CELL * .3, .04);
+        SpellUtil.farParticles(level, ParticleTypes.FLAME, c.x, c.y + .3, c.z, 14, CELL * .35, .4, CELL * .35, .06);
+        SpellUtil.farParticles(level, ParticleTypes.SOUL_FIRE_FLAME, c.x, c.y + .3, c.z, 6, CELL * .3, .3, CELL * .3, .04);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.FIRECHARGE_USE, SoundSource.HOSTILE, 1.2f, .6f + level.random.nextFloat() * .3f);
     }
 }

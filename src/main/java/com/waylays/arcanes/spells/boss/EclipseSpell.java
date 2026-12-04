@@ -79,7 +79,7 @@ public class EclipseSpell extends BossSpell {
         float a = entity.tickCount * .3f;
         for (int i = 0; i < 4; i++) {
             float b = a + i * Mth.HALF_PI;
-            SpellUtil.particles(level, BossFx.dust(0x9A3CFF, 1.4f), entity.getX() + Mth.cos(b) * 1.6, entity.getY() + 2.2, entity.getZ() + Mth.sin(b) * 1.6, 1, 0, 0, 0, 0);
+            SpellUtil.farParticles(level, BossFx.dust(0x9A3CFF, 1.4f), entity.getX() + Mth.cos(b) * 1.6, entity.getY() + 2.2, entity.getZ() + Mth.sin(b) * 1.6, 1, 0, 0, 0, 0);
         }
     }
 
@@ -116,8 +116,8 @@ public class EclipseSpell extends BossSpell {
         for (int i = 0; i < n; i++) {
             float a = i * Mth.TWO_PI / n;
             Vec3 p = SpellUtil.groundAt(level, c.add(Mth.cos(a) * r, 0, Mth.sin(a) * r), 5, 1);
-            SpellUtil.particles(level, ParticleTypes.SOUL_FIRE_FLAME, p.x, p.y + .3, p.z, 2, .3, .4, .3, .03);
-            SpellUtil.particles(level, BossFx.dust(0x5A1A9A, 1.6f), p.x, p.y + .6, p.z, 2, .3, .4, .3, .02);
+            SpellUtil.farParticles(level, ParticleTypes.SOUL_FIRE_FLAME, p.x, p.y + .3, p.z, 2, .3, .4, .3, .03);
+            SpellUtil.farParticles(level, BossFx.dust(0x5A1A9A, 1.6f), p.x, p.y + .6, p.z, 2, .3, .4, .3, .02);
         }
         BossFx.shockwave(level, c, t.getSize() * 2.2f, t.getStyle().rune);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.HOSTILE, 2.5f, .6f + .15f * t.getSize2() / RADIUS);

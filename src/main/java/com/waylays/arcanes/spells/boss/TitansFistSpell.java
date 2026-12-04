@@ -90,8 +90,8 @@ public class TitansFistSpell extends BossSpell {
             }
         }
         BossFx.shockwave(level, c, t.getSize() * 2.1f, t.getStyle().zone);
-        SpellUtil.particles(level, ParticleTypes.EXPLOSION, c.x, c.y + .5, c.z, fist ? 6 : 3, t.getSize() * .4, .3, t.getSize() * .4, 0);
-        SpellUtil.particles(level, BossFx.dust(0x9A7A5A, 2.2f), c.x, c.y + .4, c.z, 40, t.getSize() * .7, .3, t.getSize() * .7, .05);
+        SpellUtil.farParticles(level, ParticleTypes.EXPLOSION, c.x, c.y + .5, c.z, fist ? 6 : 3, t.getSize() * .4, .3, t.getSize() * .4, 0);
+        SpellUtil.farParticles(level, BossFx.dust(0x9A7A5A, 2.2f), c.x, c.y + .4, c.z, 40, t.getSize() * .7, .3, t.getSize() * .7, .05);
         level.playSound(null, c.x, c.y, c.z, fist ? SoundEvents.ANVIL_LAND : SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 3f, fist ? .4f : .6f);
         SpellUtil.cameraShake(level, c, fist ? 20 : 10, t.getSize() + 10);
     }

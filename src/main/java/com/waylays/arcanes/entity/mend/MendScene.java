@@ -179,7 +179,7 @@ public class MendScene extends SpellEffectEntity {
     public void tick() {
         Entity bound = ally();
         if (bound != null && bound.isAlive()) {
-            setPos(bound.getX(), bound.getY(), bound.getZ());
+            follow(bound, 0);
         }
         super.tick();
         if (level().isClientSide) {

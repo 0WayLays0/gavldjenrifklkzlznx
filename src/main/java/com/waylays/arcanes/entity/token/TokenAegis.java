@@ -125,7 +125,7 @@ public class TokenAegis extends SpellEffectEntity {
         super.tick();
         Entity bearer = getBearer();
         if (bearer != null) {
-            setPos(bearer.getX(), bearer.getY(), bearer.getZ());
+            follow(bearer, 0);
         }
         if (level().isClientSide) {
             return;

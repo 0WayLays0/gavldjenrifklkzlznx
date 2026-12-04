@@ -85,9 +85,9 @@ public class TripleNovaSpell extends BossSpell {
             float a = level.random.nextFloat() * Mth.TWO_PI;
             float r = Mth.sqrt(Mth.lerp(level.random.nextFloat(), inner * inner, outer * outer));
             Vec3 p = SpellUtil.groundAt(level, c.add(Mth.cos(a) * r, 0, Mth.sin(a) * r), 4, 1);
-            SpellUtil.particles(level, ParticleTypes.FLAME, p.x, p.y + .2, p.z, 3, .2, .6, .2, .08);
+            SpellUtil.farParticles(level, ParticleTypes.FLAME, p.x, p.y + .2, p.z, 3, .2, .6, .2, .08);
             if (i % 3 == 0) {
-                SpellUtil.particles(level, ParticleTypes.LAVA, p.x, p.y + .2, p.z, 1, .1, .1, .1, 0);
+                SpellUtil.farParticles(level, ParticleTypes.LAVA, p.x, p.y + .2, p.z, 1, .1, .1, .1, 0);
             }
         }
         BossFx.shockwave(level, c, outer * 2.1f, t.getStyle().zone);

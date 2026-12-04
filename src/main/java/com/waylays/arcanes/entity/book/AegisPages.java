@@ -68,7 +68,7 @@ public class AegisPages extends SpellEffectEntity {
         super.tick();
         LivingEntity bearer = getTarget();
         if (bearer != null) {
-            setPos(bearer.getX(), bearer.getY(), bearer.getZ());
+            follow(bearer, 0);
         }
         if (level().isClientSide) {
             return;

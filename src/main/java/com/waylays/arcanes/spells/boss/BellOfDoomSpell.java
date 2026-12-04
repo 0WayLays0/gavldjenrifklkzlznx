@@ -92,7 +92,7 @@ public class BellOfDoomSpell extends BossSpell {
             }
         }
         BossFx.shockwave(level, c, t.getSize() * 2.1f, t.getStyle().zone);
-        SpellUtil.particles(level, BossFx.dust(t.getStyle().zone, 1.6f), c.x, c.y + .4, c.z, 40, t.getSize() * .6, .2, t.getSize() * .6, .02);
+        SpellUtil.farParticles(level, BossFx.dust(t.getStyle().zone, 1.6f), c.x, c.y + .4, c.z, 40, t.getSize() * .6, .2, t.getSize() * .6, .02);
         level.playSound(null, c.x, c.y + 7, c.z, SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 4f, .5f);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.2f, .5f);
         SpellUtil.cameraShake(level, c, 8, t.getSize() + 6);

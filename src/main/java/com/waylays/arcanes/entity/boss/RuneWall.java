@@ -118,7 +118,7 @@ public class RuneWall extends SpellEffectEntity {
             if (spell != null && (last == null || now - last >= HIT_COOLDOWN)) {
                 lastHit.put(e.getUUID(), (long) now);
                 DamageSources.applyDamage(e, damage, SpellUtil.damageSource(spell, this, getOwner()));
-                SpellUtil.particles(level, ParticleTypes.ENCHANTED_HIT, e.getX(), e.getY() + e.getBbHeight() * .5, e.getZ(), 10, .3, .3, .3, .2);
+                SpellUtil.farParticles(level, ParticleTypes.ENCHANTED_HIT, e.getX(), e.getY() + e.getBbHeight() * .5, e.getZ(), 10, .3, .3, .3, .2);
                 level.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.SHULKER_BULLET_HIT, SoundSource.HOSTILE, 1.2f, .6f);
             }
         }

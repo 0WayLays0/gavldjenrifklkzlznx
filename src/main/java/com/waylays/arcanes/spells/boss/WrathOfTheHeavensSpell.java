@@ -79,7 +79,7 @@ public class WrathOfTheHeavensSpell extends BossSpell {
 
     @Override
     public void onServerCastTick(Level level, int spellLevel, LivingEntity entity, @org.jetbrains.annotations.Nullable MagicData playerMagicData) {
-        SpellUtil.particles(level, ParticleTypes.ELECTRIC_SPARK, entity.getX(), entity.getY() + 2.3, entity.getZ(), 3, .5, .3, .5, .1);
+        SpellUtil.farParticles(level, ParticleTypes.ELECTRIC_SPARK, entity.getX(), entity.getY() + 2.3, entity.getZ(), 3, .5, .3, .5, .1);
     }
 
     @Override
@@ -125,8 +125,8 @@ public class WrathOfTheHeavensSpell extends BossSpell {
                 knockAway(target, c, .4, .3);
             }
         }
-        SpellUtil.particles(level, ParticleTypes.ELECTRIC_SPARK, c.x, c.y + .5, c.z, 40, .6, .8, .6, .4);
-        SpellUtil.particles(level, ParticleTypes.END_ROD, c.x, c.y + .5, c.z, 10, .3, .5, .3, .15);
+        SpellUtil.farParticles(level, ParticleTypes.ELECTRIC_SPARK, c.x, c.y + .5, c.z, 40, .6, .8, .6, .4);
+        SpellUtil.farParticles(level, ParticleTypes.END_ROD, c.x, c.y + .5, c.z, 10, .3, .5, .3, .15);
         BossFx.shockwave(level, c, t.getSize() * 2.2f, t.getStyle().rune);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.HOSTILE, 2.5f, .9f);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.HOSTILE, 1.6f, 1.2f);

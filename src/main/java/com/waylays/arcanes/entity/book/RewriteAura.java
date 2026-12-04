@@ -50,7 +50,7 @@ public class RewriteAura extends SpellEffectEntity {
         super.tick();
         LivingEntity target = getTarget();
         if (target != null) {
-            setPos(target.getX(), target.getY(), target.getZ());
+            follow(target, 0);
         }
         if (level().isClientSide) {
             if (target != null && tickCount < LIFETIME - 8) {

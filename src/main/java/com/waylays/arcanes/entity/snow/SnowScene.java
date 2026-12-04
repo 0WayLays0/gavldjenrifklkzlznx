@@ -398,7 +398,7 @@ public class SnowScene extends SpellEffectEntity {
             discard();
             return;
         }
-        setPos(c.getX(), c.getY() + c.getBbHeight() + .35, c.getZ());
+        follow(c, c.getBbHeight() + .35);
         if (tickCount == 1) {
             sound(SoundEvents.AMETHYST_BLOCK_RESONATE, 1.4f, 1.4f);
         }

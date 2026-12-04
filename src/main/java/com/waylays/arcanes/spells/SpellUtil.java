@@ -1,6 +1,7 @@
 package com.waylays.arcanes.spells;
 
 import com.waylays.arcanes.entity.OwnedSummon;
+import com.waylays.arcanes.network.SpellParticles;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.api.util.CameraShakeData;
 import io.redspace.ironsspellbooks.api.util.CameraShakeManager;
@@ -34,15 +35,27 @@ import java.util.function.Predicate;
 public final class SpellUtil {
     private SpellUtil() {}
 
-    /** Server side: like ServerLevel#sendParticles with long-range visibility; does nothing on the client. */
+    /**
+     * Server side: like ServerLevel#sendParticles, seen up to {@link SpellParticles#RANGE} blocks away (further than
+     * vanilla's 32); does nothing on the client. The bursts of a tick reach each player in a single packet.
+     */
     public static void particles(Level level, ParticleOptions particle, double x, double y, double z, int count,
                                  double dx, double dy, double dz, double speed) {
         if (level instanceof ServerLevel serverLevel) {
-            for (var player : serverLevel.players()) {
-                serverLevel.sendParticles(player, particle, true, x, y, z, count, dx, dy, dz, speed);
-            }
+            SpellParticles.queue(serverLevel, particle, x, y, z, count, dx, dy, dz, speed, SpellParticles.RANGE);
         }
     }
+
+    /** Server side: {@link #particles}, for the giant effects (bosses, the sky splitting open), seen from further off. */
+    public static void farParticles(Level level, ParticleOptions particle, double x, double y, double z, int count,
+                                    double dx, double dy, double dz, double speed) {
+        if (level instanceof ServerLevel serverLevel) {
+            SpellParticles.queue(serverLevel, particle, x, y, z, count, dx, dy, dz, speed, FAR_PARTICLES);
+        }
+    }
+
+    /** How far the giant effects' particles are seen. */
+    private static final double FAR_PARTICLES = 160;
 
     /**
      * The walkable surface nearest to {@code pos} (searching {@code range} blocks up and down, nearest first): a block
