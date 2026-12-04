@@ -614,8 +614,10 @@ la poussière et la brume de distorsion restent retirées.
 **Nouveautés (1.16.7)** :
 - **Sorts plus légers à dessiner, à l'identique** : les flammes (piliers, bûcher…) se calculent une seule fois pour
   leurs deux passes et se construisent 4 à 7 fois plus vite ; les modèles des boss (tores, tours, sphères, rubans) ne
-  recalculent plus leurs sinus et cosinus à chaque sommet (2 à 4 fois plus vite). Chaque sommet dessiné est le même
-  qu'avant, au bit près. Et un sort hors de l'écran n'est plus dessiné : le jeu apprend jusqu'où chaque effet s'étend
+  recalculent plus leurs sinus et cosinus à chaque sommet (2 à 4 fois plus vite) ; les gemmes dont les facettes
+  scintillent se construisent 3 à 4 fois plus vite ; chaque sommet de sort part d'un seul coup vers la mémoire du jeu
+  (au lieu d'élément par élément) et une face plate ne calcule plus qu'une fois son orientation. Chaque sommet dessiné
+  est le même qu'avant, au bit près. Et un sort hors de l'écran n'est plus dessiné : le jeu apprend jusqu'où chaque effet s'étend
   autour de lui, et le saute tant que toute cette zone (avec de la marge) est hors du champ de vision, tout en le
   redessinant régulièrement pour voir s'il a grandi jusqu'à l'écran. Les modèles et les textures ne changent pas.
 - **Sorts fluides sur serveur** : les particules d'un sort partent maintenant en un seul paquet par tick et par
