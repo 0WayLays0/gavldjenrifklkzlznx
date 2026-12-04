@@ -32,8 +32,12 @@ public class RubyRayRenderer extends EntityRenderer<RubyRay> {
         float age = ray.tickCount + partialTicks;
         Vec3 base = ray.getPosition(partialTicks);
         Entity caster = ray.getCaster();
-        Vec3 from = (caster != null ? RubyRay.origin(caster, partialTicks) : base).subtract(base);
-        Vec3 end = ray.getEnd().subtract(base);
+        Vec3 start = caster != null ? RubyRay.origin(caster, partialTicks) : base;
+        List<Vec3> splits = ray.getSplits();
+        // Split by a prism, it ends where the server says, in the prism: else where the caster aims as drawn
+        Vec3 end = (caster != null && splits.isEmpty() ? AimedBeam.end(caster, start, RubyRay.RANGE, ray.getEnd(), partialTicks) : ray.getEnd())
+                .subtract(base);
+        Vec3 from = start.subtract(base);
         Vec3 dir = end.subtract(from);
         double length = dir.length();
         float warm = Mth.clamp(age / 6, 0, 1);
@@ -79,7 +83,6 @@ public class RubyRayRenderer extends EntityRenderer<RubyRay> {
         GemRender.glow(poseStack, buffer, end, Gem.RUBY.color, 1.2f * pulse, .85f * warm);
         GemRender.glow(poseStack, buffer, end, 0xFFE0C0, .45f * pulse, warm);
         // Split by a prism
-        List<Vec3> splits = ray.getSplits();
         for (int i = 0; i < splits.size(); i++) {
             Vec3 to = splits.get(i).subtract(base);
             GemRender.ray(poseStack, buffer, end, to, SPLIT_TINTS[i % SPLIT_TINTS.length], .12f, .9f, age + i * 3);

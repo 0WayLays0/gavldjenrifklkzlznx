@@ -24,7 +24,7 @@ public class WaterJetRenderer extends EntityRenderer<WaterJet> {
         Entity caster = jet.getCaster();
         Vec3 origin = jet.getPosition(partialTicks);
         Vec3 from = caster != null ? WaterJet.origin(caster, partialTicks) : origin;
-        Vec3 end = jet.getEnd();
+        Vec3 end = caster != null ? AimedBeam.end(caster, from, WaterJet.RANGE, jet.getEnd(), partialTicks) : jet.getEnd();
         boolean hit = from.distanceTo(end) < WaterJet.RANGE - .3f;
         WaterJetModel.draw(poseStack, buffer, WaterViews.of(this.entityRenderDispatcher, jet, partialTicks), from.subtract(origin).toVector3f(),
                 end.subtract(origin).toVector3f(), hit, age, jet.getId() * 31, light);

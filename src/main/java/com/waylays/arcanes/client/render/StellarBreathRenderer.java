@@ -25,8 +25,10 @@ public class StellarBreathRenderer extends EntityRenderer<StellarBreath> {
         Vec3 origin = e.getPosition(partialTicks);
         Vec3 from = caster != null ? StellarBreath.origin(caster, partialTicks) : origin;
         Vec3 dir = caster != null ? caster.getViewVector(partialTicks) : new Vec3(0, 0, 1);
+        // How far it goes before a wall: where the caster aims as drawn, not where they aimed when the server last said
+        float reach = caster != null ? (float) AimedBeam.reach(caster, from, dir, StellarBreath.RANGE) : e.getReach();
         BreathModel.draw(poseStack, buffer, WaterViews.of(this.entityRenderDispatcher, e, partialTicks), from.subtract(origin).toVector3f(), dir.toVector3f(),
-                e.getReach(), age, e.getHeat(), e.getId() * 37, light);
+                reach, age, e.getHeat(), e.getId() * 37, light);
         super.render(e, entityYaw, partialTicks, poseStack, buffer, light);
     }
 
