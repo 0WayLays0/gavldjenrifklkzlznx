@@ -2,6 +2,7 @@ package com.waylays.arcanes.client.render.boss;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.client.render.water.WaterMesh;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -148,22 +149,35 @@ public final class BossMesh {
      */
     public static void sphere(VertexConsumer c, PoseStack.Pose p, Vector3f centre, float r, int rings, int segs, float turn, float lat0, float lat1, int argb,
                               int light) {
+        // Neighbouring quads share their corners: the sines and cosines of each latitude and longitude are worked out once
+        float[] lat = new float[rings + 1], sth = new float[rings + 1], cth = new float[rings + 1];
+        float[] lon = new float[segs + 1], cph = new float[segs + 1], sph = new float[segs + 1];
+        for (int i = 0; i <= rings; i++) {
+            lat[i] = Mth.lerp((float) i / rings, lat0, lat1);
+            float th = lat[i] * Mth.PI;
+            sth[i] = Mth.sin(th);
+            cth[i] = Mth.cos(th);
+        }
+        for (int s = 0; s <= segs; s++) {
+            lon[s] = (float) s / segs;
+            float ph = lon[s] * Mth.TWO_PI;
+            cph[s] = Mth.cos(ph);
+            sph[s] = Mth.sin(ph);
+        }
         for (int i = 0; i < rings; i++) {
-            float a0 = Mth.lerp((float) i / rings, lat0, lat1), a1 = Mth.lerp((float) (i + 1) / rings, lat0, lat1);
             for (int s = 0; s < segs; s++) {
-                float b0 = (float) s / segs, b1 = (float) (s + 1) / segs;
-                corner(c, p, centre, r, a0, b0, turn, argb, light);
-                corner(c, p, centre, r, a0, b1, turn, argb, light);
-                corner(c, p, centre, r, a1, b1, turn, argb, light);
-                corner(c, p, centre, r, a1, b0, turn, argb, light);
+                corner(c, p, centre, r, lat, sth, cth, lon, cph, sph, i, s, turn, argb, light);
+                corner(c, p, centre, r, lat, sth, cth, lon, cph, sph, i, s + 1, turn, argb, light);
+                corner(c, p, centre, r, lat, sth, cth, lon, cph, sph, i + 1, s + 1, turn, argb, light);
+                corner(c, p, centre, r, lat, sth, cth, lon, cph, sph, i + 1, s, turn, argb, light);
             }
         }
     }
 
-    private static void corner(VertexConsumer c, PoseStack.Pose p, Vector3f centre, float r, float lat, float lon, float turn, int argb, int light) {
-        float th = lat * Mth.PI, ph = lon * Mth.TWO_PI;
-        Vector3f n = new Vector3f(Mth.sin(th) * Mth.cos(ph), Mth.cos(th), Mth.sin(th) * Mth.sin(ph));
-        WaterMesh.put(c, p, new Vector3f(n).mul(r).add(centre), lon + turn, lat, argb, light, n);
+    private static void corner(VertexConsumer c, PoseStack.Pose p, Vector3f centre, float r, float[] lat, float[] sth, float[] cth, float[] lon, float[] cph,
+                               float[] sph, int i, int s, float turn, int argb, int light) {
+        float nx = sth[i] * cph[s], ny = cth[i], nz = sth[i] * sph[s];
+        RenderHelper.vertex(c, p, nx * r + centre.x, ny * r + centre.y, nz * r + centre.z, lon[s] + turn, lat[i], argb, light, nx, ny, nz);
     }
 
     /**

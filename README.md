@@ -612,6 +612,12 @@ qu'elle soulève en nuages en roulant, le mur de nuages tourbillonnants et le pl
 la poussière et la brume de distorsion restent retirées.
 
 **Nouveautés (1.16.7)** :
+- **Sorts plus légers à dessiner, à l'identique** : les flammes (piliers, bûcher…) se calculent une seule fois pour
+  leurs deux passes et se construisent 4 à 7 fois plus vite ; les modèles des boss (tores, tours, sphères, rubans) ne
+  recalculent plus leurs sinus et cosinus à chaque sommet (2 à 4 fois plus vite). Chaque sommet dessiné est le même
+  qu'avant, au bit près. Et un sort hors de l'écran n'est plus dessiné : le jeu apprend jusqu'où chaque effet s'étend
+  autour de lui, et le saute tant que toute cette zone (avec de la marge) est hors du champ de vision, tout en le
+  redessinant régulièrement pour voir s'il a grandi jusqu'à l'écran. Les modèles et les textures ne changent pas.
 - **Sorts fluides sur serveur** : les particules d'un sort partent maintenant en un seul paquet par tick et par
   joueur, et seulement aux joueurs à moins de 64 blocs (160 pour les boss), au lieu d'un paquet par jet et à tout le
   monde. Les effets qui bougent (tempêtes, orbes, cyclones…) glissent d'une position à l'autre au lieu de sauter, les

@@ -4,6 +4,7 @@
   "package": "com.waylays.arcanes.rp.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "EntityRenderDispatcherMixin",
     "HumanoidModelMixin"
   ],
   "injectors": {

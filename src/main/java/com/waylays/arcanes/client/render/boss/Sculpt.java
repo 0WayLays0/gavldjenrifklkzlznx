@@ -2,6 +2,7 @@ package com.waylays.arcanes.client.render.boss;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.client.render.water.WaterMesh;
 import net.minecraft.util.Mth;
 import org.joml.Vector3f;
@@ -83,20 +84,26 @@ public final class Sculpt {
             len[i + 1] = len[i] + l;
         }
         float total = Math.max(len[n - 1], 1.0E-4f);
+        // The angles round are the same for every stretch: their sines and cosines are worked out once
+        float[] cos = new float[segs + 1], sin = new float[segs + 1];
+        for (int s = 0; s <= segs; s++) {
+            float t = Mth.lerp((float) s / segs, a0, a1);
+            cos[s] = Mth.cos(t);
+            sin[s] = Mth.sin(t);
+        }
         for (int i = 0; i + 1 < n; i++) {
             // The normal at each end of this stretch: shared with the next stretch over a gentle turn
             float[] na = endNormal(sr, sy, i, i - 1), nb = endNormal(sr, sy, i, i + 1);
             int ca = BossMesh.blend(from, to, len[i] / total), cb = BossMesh.blend(from, to, len[i + 1] / total);
+            float r0 = prof[2 * i], y0 = prof[2 * i + 1], r1 = prof[2 * i + 2], y1 = prof[2 * i + 3];
+            float v0 = len[i] * vScale, v1 = len[i + 1] * vScale;
             for (int s = 0; s < segs; s++) {
-                float t0 = Mth.lerp((float) s / segs, a0, a1), t1 = Mth.lerp((float) (s + 1) / segs, a0, a1);
                 float u0 = (float) s / segs * wrap, u1 = (float) (s + 1) / segs * wrap;
-                float c0 = Mth.cos(t0), s0 = Mth.sin(t0), c1 = Mth.cos(t1), s1 = Mth.sin(t1);
-                float r0 = prof[2 * i], y0 = prof[2 * i + 1], r1 = prof[2 * i + 2], y1 = prof[2 * i + 3];
-                float v0 = len[i] * vScale, v1 = len[i + 1] * vScale;
-                put(c, p, new Vector3f(c0 * r0, y0, s0 * r0), u0, v0, ca, light, new Vector3f(c0 * na[0], na[1], s0 * na[0]));
-                put(c, p, new Vector3f(c0 * r1, y1, s0 * r1), u0, v1, cb, light, new Vector3f(c0 * nb[0], nb[1], s0 * nb[0]));
-                put(c, p, new Vector3f(c1 * r1, y1, s1 * r1), u1, v1, cb, light, new Vector3f(c1 * nb[0], nb[1], s1 * nb[0]));
-                put(c, p, new Vector3f(c1 * r0, y0, s1 * r0), u1, v0, ca, light, new Vector3f(c1 * na[0], na[1], s1 * na[0]));
+                float c0 = cos[s], s0 = sin[s], c1 = cos[s + 1], s1 = sin[s + 1];
+                RenderHelper.vertex(c, p, c0 * r0, y0, s0 * r0, u0, v0, ca, light, c0 * na[0], na[1], s0 * na[0]);
+                RenderHelper.vertex(c, p, c0 * r1, y1, s0 * r1, u0, v1, cb, light, c0 * nb[0], nb[1], s0 * nb[0]);
+                RenderHelper.vertex(c, p, c1 * r1, y1, s1 * r1, u1, v1, cb, light, c1 * nb[0], nb[1], s1 * nb[0]);
+                RenderHelper.vertex(c, p, c1 * r0, y0, s1 * r0, u1, v0, ca, light, c1 * na[0], na[1], s1 * na[0]);
             }
         }
     }
@@ -174,17 +181,31 @@ public final class Sculpt {
             ex[k] = l < 1.0E-6f ? 0 : dy / l;
             ey[k] = l < 1.0E-6f ? 1 : -dx / l;
         }
+        // Each point of the swept section and the normal of each edge (sharp) or corner (smooth) there, worked out once:
+        // neighbouring quads share them
+        float[] nrm = new float[2 * m];
+        for (int k = 0; k < m; k++) {
+            float[] e = sharp ? new float[] {ex[k], ey[k]} : corner(ex, ey, k, m);
+            nrm[2 * k] = e[0];
+            nrm[2 * k + 1] = e[1];
+        }
+        Vector3f[][] pts = new Vector3f[n][m], dirs = new Vector3f[n][m];
+        for (int i = 0; i < n; i++) {
+            for (int k = 0; k < m; k++) {
+                pts[i][k] = at(path, xs, ys, sx, sy, sec, i, k);
+                dirs[i][k] = dir(xs, ys, sx, sy, i, new float[] {nrm[2 * k], nrm[2 * k + 1]});
+            }
+        }
         for (int i = 0; i + 1 < n; i++) {
             for (int k = 0; k < m; k++) {
                 int k1 = (k + 1) % m;
+                // A sharp section's quad takes its own edge's normal at both its sides; a smooth one each corner's
+                int kb = sharp ? k : k1;
                 float u0 = (float) k / m, u1 = (float) (k + 1) / m;
-                float[] na = sharp ? new float[] {ex[k], ey[k]} : corner(ex, ey, k, m), nb = sharp ? new float[] {ex[k], ey[k]} : corner(ex, ey, k1, m);
-                Vector3f a0 = at(path, xs, ys, sx, sy, sec, i, k), b0 = at(path, xs, ys, sx, sy, sec, i, k1);
-                Vector3f a1 = at(path, xs, ys, sx, sy, sec, i + 1, k), b1 = at(path, xs, ys, sx, sy, sec, i + 1, k1);
-                put(c, p, a0, u0, v[i], argb[i], light, dir(xs, ys, sx, sy, i, na));
-                put(c, p, b0, u1, v[i], argb[i], light, dir(xs, ys, sx, sy, i, nb));
-                put(c, p, b1, u1, v[i + 1], argb[i + 1], light, dir(xs, ys, sx, sy, i + 1, nb));
-                put(c, p, a1, u0, v[i + 1], argb[i + 1], light, dir(xs, ys, sx, sy, i + 1, na));
+                put(c, p, pts[i][k], u0, v[i], argb[i], light, dirs[i][k]);
+                put(c, p, pts[i][k1], u1, v[i], argb[i], light, dirs[i][kb]);
+                put(c, p, pts[i + 1][k1], u1, v[i + 1], argb[i + 1], light, dirs[i + 1][kb]);
+                put(c, p, pts[i + 1][k], u0, v[i + 1], argb[i + 1], light, dirs[i + 1][k]);
             }
         }
         if (caps) {
@@ -460,23 +481,33 @@ public final class Sculpt {
      */
     public static void torus(VertexConsumer c, PoseStack.Pose p, float big, float small, int segs, int sides, float a0, float a1, float wrap, int argb,
                              int light) {
+        // The angles round each way are shared by neighbouring quads: their sines and cosines are worked out once
+        float[] ct = new float[segs + 1], st = new float[segs + 1], cb = new float[sides + 1], sb = new float[sides + 1];
+        for (int s = 0; s <= segs; s++) {
+            float t = Mth.lerp((float) s / segs, a0, a1);
+            ct[s] = Mth.cos(t);
+            st[s] = Mth.sin(t);
+        }
+        for (int k = 0; k <= sides; k++) {
+            float b = k * Mth.TWO_PI / sides;
+            cb[k] = Mth.cos(b);
+            sb[k] = Mth.sin(b);
+        }
         for (int s = 0; s < segs; s++) {
-            float t0 = Mth.lerp((float) s / segs, a0, a1), t1 = Mth.lerp((float) (s + 1) / segs, a0, a1);
             for (int k = 0; k < sides; k++) {
-                float b0 = k * Mth.TWO_PI / sides, b1 = (k + 1) * Mth.TWO_PI / sides;
                 float u0 = (float) s / segs * wrap, u1 = (float) (s + 1) / segs * wrap, v0 = (float) k / sides, v1 = (float) (k + 1) / sides;
-                torusPut(c, p, big, small, t0, b0, u0, v0, argb, light);
-                torusPut(c, p, big, small, t0, b1, u0, v1, argb, light);
-                torusPut(c, p, big, small, t1, b1, u1, v1, argb, light);
-                torusPut(c, p, big, small, t1, b0, u1, v0, argb, light);
+                torusPut(c, p, big, small, ct[s], st[s], cb[k], sb[k], u0, v0, argb, light);
+                torusPut(c, p, big, small, ct[s], st[s], cb[k + 1], sb[k + 1], u0, v1, argb, light);
+                torusPut(c, p, big, small, ct[s + 1], st[s + 1], cb[k + 1], sb[k + 1], u1, v1, argb, light);
+                torusPut(c, p, big, small, ct[s + 1], st[s + 1], cb[k], sb[k], u1, v0, argb, light);
             }
         }
     }
 
-    private static void torusPut(VertexConsumer c, PoseStack.Pose p, float big, float small, float t, float b, float u, float v, int argb, int light) {
-        float ct = Mth.cos(t), st = Mth.sin(t), cb = Mth.cos(b), sb = Mth.sin(b);
-        Vector3f n = new Vector3f(ct * cb, sb, st * cb);
-        put(c, p, new Vector3f(ct * (big + small * cb), small * sb, st * (big + small * cb)), u, v, argb, light, n);
+    private static void torusPut(VertexConsumer c, PoseStack.Pose p, float big, float small, float ct, float st, float cb, float sb, float u, float v, int argb,
+                                 int light) {
+        float ring = big + small * cb;
+        RenderHelper.vertex(c, p, ct * ring, small * sb, st * ring, u, v, argb, light, ct * cb, sb, st * cb);
     }
 
     /**
