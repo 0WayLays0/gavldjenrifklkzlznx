@@ -231,10 +231,12 @@ public final class BossMesh {
      */
     public static void quad(VertexConsumer c, PoseStack.Pose p, Vector3f a, Vector3f b, Vector3f d, Vector3f e, float ua, float va, float ub, float vb, float ud,
                             float vd, float ue, float ve, int argbA, int argbB, int light, Vector3f n) {
-        WaterMesh.put(c, p, a, ua, va, argbA, light, n);
-        WaterMesh.put(c, p, b, ub, vb, argbA, light, n);
-        WaterMesh.put(c, p, d, ud, vd, argbB, light, n);
-        WaterMesh.put(c, p, e, ue, ve, argbB, light, n);
+        // A flat face: its normal is carried through the pose once for its four corners
+        Vector3f t = RenderHelper.turned(p, n.x, n.y, n.z);
+        RenderHelper.vertexTurned(c, p, a.x, a.y, a.z, ua, va, argbA, light, t);
+        RenderHelper.vertexTurned(c, p, b.x, b.y, b.z, ub, vb, argbA, light, t);
+        RenderHelper.vertexTurned(c, p, d.x, d.y, d.z, ud, vd, argbB, light, t);
+        RenderHelper.vertexTurned(c, p, e.x, e.y, e.z, ue, ve, argbB, light, t);
     }
 
     /** A quad seen from both sides (for light, which is culled): once, then the other way round. */
@@ -244,10 +246,11 @@ public final class BossMesh {
         n = n.lengthSquared() < 1.0E-12f ? new Vector3f(UP) : n.normalize();
         quad(c, p, a, b, d, e, ua, va, ub, vb, ud, vd, ue, ve, argbA, argbB, light, n);
         Vector3f back = new Vector3f(n).negate();
-        WaterMesh.put(c, p, e, ue, ve, argbB, light, back);
-        WaterMesh.put(c, p, d, ud, vd, argbB, light, back);
-        WaterMesh.put(c, p, b, ub, vb, argbA, light, back);
-        WaterMesh.put(c, p, a, ua, va, argbA, light, back);
+        Vector3f t = RenderHelper.turned(p, back.x, back.y, back.z);
+        RenderHelper.vertexTurned(c, p, e.x, e.y, e.z, ue, ve, argbB, light, t);
+        RenderHelper.vertexTurned(c, p, d.x, d.y, d.z, ud, vd, argbB, light, t);
+        RenderHelper.vertexTurned(c, p, b.x, b.y, b.z, ub, vb, argbA, light, t);
+        RenderHelper.vertexTurned(c, p, a.x, a.y, a.z, ua, va, argbA, light, t);
     }
 
     /** A glow lying on the ground at {@code (x, y, z)}, {@code size} across, facing up (seen from above). */

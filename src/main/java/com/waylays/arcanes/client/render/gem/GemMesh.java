@@ -225,10 +225,11 @@ public final class GemMesh {
             int g = (int) Mth.lerp(flash * .75f, g0 * shade, 255);
             int b = (int) Mth.lerp(flash * .75f, b0 * shade, 255);
             int argb = a << 24 | Mth.clamp(r, 0, 255) << 16 | Mth.clamp(g, 0, 255) << 8 | Mth.clamp(b, 0, 255);
-            WaterMesh.put(c, p, v[0], 0, 0, argb, light, n);
-            WaterMesh.put(c, p, v[1], 1, 0, argb, light, n);
-            WaterMesh.put(c, p, v[2], .5f, 1, argb, light, n);
-            WaterMesh.put(c, p, v[2], .5f, 1, argb, light, n);
+            Vector3f t = RenderHelper.turned(p, n.x, n.y, n.z);
+            RenderHelper.vertexTurned(c, p, v[0].x, v[0].y, v[0].z, 0, 0, argb, light, t);
+            RenderHelper.vertexTurned(c, p, v[1].x, v[1].y, v[1].z, 1, 0, argb, light, t);
+            RenderHelper.vertexTurned(c, p, v[2].x, v[2].y, v[2].z, .5f, 1, argb, light, t);
+            RenderHelper.vertexTurned(c, p, v[2].x, v[2].y, v[2].z, .5f, 1, argb, light, t);
         }
     }
 

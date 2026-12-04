@@ -22,6 +22,21 @@ public final class RenderHelper {
         consumer.addVertex(px, py, pz, argb, u, v, OverlayTexture.NO_OVERLAY, light, n.x, n.y, n.z);
     }
 
+    /** Normal {@code (nx, ny, nz)} carried through {@code pose}, as {@link #vertex} does it, for {@link #vertexTurned}. */
+    public static Vector3f turned(PoseStack.Pose pose, float nx, float ny, float nz) {
+        return pose.transformNormal(nx, ny, nz, new Vector3f());
+    }
+
+    /**
+     * {@link #vertex} with its normal already carried through the pose by {@link #turned}: the corners of a flat face
+     * share it, so it is worked out once for them all (the same vertex, bit for bit).
+     */
+    public static void vertexTurned(VertexConsumer consumer, PoseStack.Pose pose, float x, float y, float z, float u, float v,
+                                    int argb, int light, Vector3f turned) {
+        Vector3f at = pose.pose().transformPosition(x, y, z, new Vector3f());
+        consumer.addVertex(at.x, at.y, at.z, argb, u, v, OverlayTexture.NO_OVERLAY, light, turned.x, turned.y, turned.z);
+    }
+
     /**
      * {@code x % m}, bit for bit, without Java's slow float remainder: worked out in double (exact while {@code x} is
      * under 2^24 across, checked on every such float for several {@code m}), the plain remainder past that.

@@ -223,10 +223,11 @@ public final class GemRender {
             int g = (int) Mth.lerp(flash * .75f, g0 * shade, 255);
             int b = (int) Mth.lerp(flash * .75f, b0 * shade, 255);
             int argb = a << 24 | Mth.clamp(r, 0, 255) << 16 | Mth.clamp(g, 0, 255) << 8 | Mth.clamp(b, 0, 255);
-            RenderHelper.vertex(consumer, pose, tris[i], tris[i + 1], tris[i + 2], 0, 0, argb, GlyphRender.FULL, nx, ny, nz);
-            RenderHelper.vertex(consumer, pose, tris[i + 3], tris[i + 4], tris[i + 5], 1, 0, argb, GlyphRender.FULL, nx, ny, nz);
-            RenderHelper.vertex(consumer, pose, tris[i + 6], tris[i + 7], tris[i + 8], .5f, 1, argb, GlyphRender.FULL, nx, ny, nz);
-            RenderHelper.vertex(consumer, pose, tris[i + 6], tris[i + 7], tris[i + 8], .5f, 1, argb, GlyphRender.FULL, nx, ny, nz);
+            Vector3f t = RenderHelper.turned(pose, nx, ny, nz);
+            RenderHelper.vertexTurned(consumer, pose, tris[i], tris[i + 1], tris[i + 2], 0, 0, argb, GlyphRender.FULL, t);
+            RenderHelper.vertexTurned(consumer, pose, tris[i + 3], tris[i + 4], tris[i + 5], 1, 0, argb, GlyphRender.FULL, t);
+            RenderHelper.vertexTurned(consumer, pose, tris[i + 6], tris[i + 7], tris[i + 8], .5f, 1, argb, GlyphRender.FULL, t);
+            RenderHelper.vertexTurned(consumer, pose, tris[i + 6], tris[i + 7], tris[i + 8], .5f, 1, argb, GlyphRender.FULL, t);
         }
         poseStack.popPose();
     }

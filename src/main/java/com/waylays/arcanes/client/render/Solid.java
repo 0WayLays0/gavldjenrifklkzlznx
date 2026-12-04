@@ -109,10 +109,11 @@ public final class Solid {
             int g = Mth.clamp((int) Mth.lerp(flash * .7f, g0 * shade, 255), 0, 255);
             int b = Mth.clamp((int) Mth.lerp(flash * .7f, b0 * shade, 255), 0, 255);
             int argb = alpha << 24 | r << 16 | g << 8 | b;
-            RenderHelper.vertex(consumer, pose, shape[i], shape[i + 1], shape[i + 2], 0, 0, argb, light, nx, ny, nz);
-            RenderHelper.vertex(consumer, pose, shape[i + 3], shape[i + 4], shape[i + 5], 1, 0, argb, light, nx, ny, nz);
-            RenderHelper.vertex(consumer, pose, shape[i + 6], shape[i + 7], shape[i + 8], .5f, 1, argb, light, nx, ny, nz);
-            RenderHelper.vertex(consumer, pose, shape[i + 6], shape[i + 7], shape[i + 8], .5f, 1, argb, light, nx, ny, nz);
+            Vector3f t = RenderHelper.turned(pose, nx, ny, nz);
+            RenderHelper.vertexTurned(consumer, pose, shape[i], shape[i + 1], shape[i + 2], 0, 0, argb, light, t);
+            RenderHelper.vertexTurned(consumer, pose, shape[i + 3], shape[i + 4], shape[i + 5], 1, 0, argb, light, t);
+            RenderHelper.vertexTurned(consumer, pose, shape[i + 6], shape[i + 7], shape[i + 8], .5f, 1, argb, light, t);
+            RenderHelper.vertexTurned(consumer, pose, shape[i + 6], shape[i + 7], shape[i + 8], .5f, 1, argb, light, t);
         }
     }
 }
