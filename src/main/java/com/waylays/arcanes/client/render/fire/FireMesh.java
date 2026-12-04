@@ -38,6 +38,33 @@ public final class FireMesh {
     public static final ResourceLocation EMBER = ArcanesOublies.id("textures/entity/starfire/ember.png");
 
     private static final int COLS = 4, ROWS = 8;
+    /** Where a flame's mesh keeps each thing it works out once for both its draws (see {@link Batch#shape}). */
+    private static final int TV = ROWS * COLS * 3, HEAT = TV + ROWS, S0 = HEAT + ROWS * COLS, ALPHA = S0 + 1, STRIDE = ALPHA + 1;
+    /** Across a flame's mesh (-1 to 1) and up it (0 to 1), and what depends on nothing else, worked out once. */
+    private static final float[] U = new float[COLS], V = new float[ROWS];
+    private static final float[] EDGE = new float[COLS], TU = new float[COLS], TOP = new float[ROWS], LIT_RISE = new float[ROWS], BODY_FADE = new float[ROWS];
+    private static final float[] SHAPE = new float[ROWS], SWAY_RISE = new float[ROWS], HEAT_SHAPE = new float[ROWS * COLS];
+
+    static {
+        for (int k = 0; k < COLS; k++) {
+            float u = (float) k / (COLS - 1) * 2 - 1;
+            U[k] = u;
+            EDGE[k] = 1 - u * u;
+            TU[k] = (u * .5f + .5f) * .55f;
+        }
+        for (int r = 0; r < ROWS; r++) {
+            float v = (float) r / (ROWS - 1);
+            V[r] = v;
+            TOP[r] = 1 - v * v;
+            LIT_RISE[r] = Mth.clamp(.35f + v * 4, 0, 1);
+            BODY_FADE[r] = 1 - (float) Math.pow(v, 1.6f);
+            SHAPE[r] = v < .18f ? .5f + .5f * Mth.sin(v / .18f * Mth.HALF_PI) : (float) Math.pow(1 - (v - .18f) / .82f, .75f);
+            SWAY_RISE[r] = (float) Math.pow(v, 1.4f);
+            for (int k = 0; k < COLS; k++) {
+                HEAT_SHAPE[r * COLS + k] = (float) Math.pow(1 - v, 1.15f) * (1 - .6f * U[k] * U[k]);
+            }
+        }
+    }
 
     private FireMesh() {}
 
@@ -166,19 +193,52 @@ public final class FireMesh {
             if (licks.isEmpty()) {
                 return;
             }
+            // Each flame's mesh and heat are worked out once, then drawn twice from them
+            float[] geo = new float[licks.size() * STRIDE];
+            boolean[] shown = new boolean[licks.size()];
+            for (int i = 0; i < licks.size(); i++) {
+                shown[i] = shape(licks.get(i), geo, i * STRIDE);
+            }
             VertexConsumer body = buffer.getBuffer(com.waylays.arcanes.client.render.SpellRenderTypes.veil(BODY));
             PoseStack.Pose p = poseStack.last();
-            for (float[] l : licks) {
-                mesh(body, p, l, false);
+            int[] argb = new int[ROWS * COLS];
+            for (int i = 0; i < licks.size(); i++) {
+                if (shown[i]) {
+                    int o = i * STRIDE;
+                    float alpha = geo[o + ALPHA];
+                    for (int r = 0; r < ROWS; r++) {
+                        for (int k = 0; k < COLS; k++) {
+                            float heat = geo[o + HEAT + r * COLS + k];
+                            int col = WaterMesh.mix(tip(tier), body(tier), Mth.clamp(heat * 1.4f, 0, 1));
+                            argb[r * COLS + k] = WaterMesh.argb(col, alpha * .6f * EDGE[k] * BODY_FADE[r]);
+                        }
+                    }
+                    emit(body, p, geo, o, argb, light);
+                }
             }
             VertexConsumer glow = buffer.getBuffer(RenderType.eyes(NOISE));
             p = poseStack.last();
-            for (float[] l : licks) {
-                mesh(glow, p, l, true);
+            for (int i = 0; i < licks.size(); i++) {
+                if (shown[i]) {
+                    int o = i * STRIDE;
+                    float alpha = geo[o + ALPHA];
+                    for (int r = 0; r < ROWS; r++) {
+                        for (int k = 0; k < COLS; k++) {
+                            float heat = geo[o + HEAT + r * COLS + k];
+                            float k2 = alpha * EDGE[k] * TOP[r] * LIT_RISE[r];
+                            argb[r * COLS + k] = glow(ramp(heat), k2 * (.55f + .6f * heat));
+                        }
+                    }
+                    emit(glow, p, geo, o, argb, LightTexture.FULL_BRIGHT);
+                }
             }
         }
 
-        private void mesh(VertexConsumer c, PoseStack.Pose p, float[] l, boolean lit) {
+        /**
+         * Works out flame {@code l}'s mesh into {@code geo} from {@code o}: its points, how far its filaments have
+         * scrolled up each row, how hot each point is, how strong it is; false if it is too faint to draw.
+         */
+        private boolean shape(float[] l, float[] geo, int o) {
             Vector3f base = new Vector3f(l[0], l[1], l[2]);
             Vector3f axis = new Vector3f(l[3], l[4], l[5]);
             float w = l[6], h = l[7], alpha = l[8], lean = l[10];
@@ -186,7 +246,7 @@ public final class FireMesh {
             Vector3f middle = new Vector3f(axis).mul(h * .4f).add(base);
             alpha *= Mth.clamp((middle.distance(view.eye()) - 1.2f - w * .5f) / 3, 0, 1);
             if (alpha <= .01f) {
-                return;
+                return false;
             }
             int seed = (int) l[9];
             Vector3f side = new Vector3f(axis).cross(new Vector3f(view.eye()).sub(base));
@@ -197,50 +257,50 @@ public final class FireMesh {
             float s0 = WaterMesh.hash(seed) * 9;
             // Its height flickers, its tip licking from side to side as it rises
             float tall = h * (.82f + .36f * WaterMesh.noise(age * .13f, s0, 1.7f));
-            Vector3f[][] pts = new Vector3f[ROWS][COLS];
-            float[] tv = new float[ROWS];
             float scroll = age * .09f * .275f / Math.max(.25f, w) + WaterMesh.hash(seed + 5);
             for (int r = 0; r < ROWS; r++) {
-                float v = (float) r / (ROWS - 1);
-                float shape = v < .18f ? .5f + .5f * Mth.sin(v / .18f * Mth.HALF_PI) : (float) Math.pow(1 - (v - .18f) / .82f, .75f);
-                float sway = (WaterMesh.noise(age * .11f - v * 1.6f, s0, 3.1f) * 2 - 1) * .45f * (float) Math.pow(v, 1.4f)
+                float v = V[r];
+                float sway = (WaterMesh.noise(age * .11f - v * 1.6f, s0, 3.1f) * 2 - 1) * .45f * SWAY_RISE[r]
                         + (WaterMesh.noise(age * .3f - v * 4, s0 + 2, 5.3f) * 2 - 1) * .12f * v;
-                float half = w * .5f * shape * (.9f + .25f * WaterMesh.noise(age * .2f - v * 3, s0 + 4, .7f));
-                Vector3f centre = new Vector3f(axis).mul(v * tall).add(base).add(new Vector3f(side).mul(sway * w + lean * v * v));
+                float half = w * .5f * SHAPE[r] * (.9f + .25f * WaterMesh.noise(age * .2f - v * 3, s0 + 4, .7f));
+                float along = v * tall, out = sway * w + lean * v * v;
+                float cx = axis.x * along + base.x + side.x * out;
+                float cy = axis.y * along + base.y + side.y * out;
+                float cz = axis.z * along + base.z + side.z * out;
                 for (int k = 0; k < COLS; k++) {
-                    float u = (float) k / (COLS - 1) * 2 - 1;
-                    pts[r][k] = new Vector3f(side).mul(u * half).add(centre);
+                    float across = U[k] * half;
+                    int at = o + (r * COLS + k) * 3;
+                    geo[at] = side.x * across + cx;
+                    geo[at + 1] = side.y * across + cy;
+                    geo[at + 2] = side.z * across + cz;
+                    // How hot it is here: white at its foot and heart, cooling as it rises and out to its edges
+                    geo[o + HEAT + r * COLS + k] = Mth.clamp(HEAT_SHAPE[r * COLS + k] * (.92f + .16f * WaterMesh.noise(age * .25f, s0 + r, k)), 0, 1);
                 }
-                tv[r] = v * tall * .275f / Math.max(.25f, w) - scroll;
+                geo[o + TV + r] = v * tall * .275f / Math.max(.25f, w) - scroll;
             }
+            geo[o + S0] = s0;
+            geo[o + ALPHA] = alpha;
+            return true;
+        }
+
+        /** Draws a flame worked out by {@link #shape} at {@code o}, each of its points coloured {@code argb}. */
+        private static void emit(VertexConsumer c, PoseStack.Pose p, float[] geo, int o, int[] argb, int light) {
+            float s0 = geo[o + S0];
             Vector3f n = WaterMesh.UP;
             for (int r = 0; r + 1 < ROWS; r++) {
                 for (int k = 0; k + 1 < COLS; k++) {
-                    vertex(c, p, pts[r][k], k, r, tv[r], alpha, lit, n, s0);
-                    vertex(c, p, pts[r][k + 1], k + 1, r, tv[r], alpha, lit, n, s0);
-                    vertex(c, p, pts[r + 1][k + 1], k + 1, r + 1, tv[r + 1], alpha, lit, n, s0);
-                    vertex(c, p, pts[r + 1][k], k, r + 1, tv[r + 1], alpha, lit, n, s0);
+                    corner(c, p, geo, o, argb, r, k, s0, light, n);
+                    corner(c, p, geo, o, argb, r, k + 1, s0, light, n);
+                    corner(c, p, geo, o, argb, r + 1, k + 1, s0, light, n);
+                    corner(c, p, geo, o, argb, r + 1, k, s0, light, n);
                 }
             }
         }
 
-        private void vertex(VertexConsumer c, PoseStack.Pose p, Vector3f at, int k, int r, float tv, float alpha, boolean lit, Vector3f n, float s0) {
-            float u = (float) k / (COLS - 1) * 2 - 1;
-            float v = (float) r / (ROWS - 1);
-            float edge = 1 - u * u;
-            float top = 1 - v * v;
-            // How hot it is here: white at its foot and heart, cooling as it rises and out to its edges
-            float heat = Mth.clamp((float) Math.pow(1 - v, 1.15f) * (1 - .6f * u * u) * (.92f + .16f * WaterMesh.noise(age * .25f, s0 + r, k)), 0, 1);
-            float tu = (u * .5f + .5f) * .55f + s0 * .1f;
-            int argb;
-            if (lit) {
-                float k2 = alpha * edge * top * Mth.clamp(.35f + v * 4, 0, 1);
-                argb = glow(ramp(heat), k2 * (.55f + .6f * heat));
-            } else {
-                int col = WaterMesh.mix(tip(tier), body(tier), Mth.clamp(heat * 1.4f, 0, 1));
-                argb = WaterMesh.argb(col, alpha * .6f * edge * (1 - (float) Math.pow(v, 1.6f)));
-            }
-            RenderHelper.vertex(c, p, at.x, at.y, at.z, tu, 1 - tv, argb, lit ? LightTexture.FULL_BRIGHT : light, n.x, n.y, n.z);
+        private static void corner(VertexConsumer c, PoseStack.Pose p, float[] geo, int o, int[] argb, int r, int k, float s0, int light, Vector3f n) {
+            int at = o + (r * COLS + k) * 3;
+            float tu = TU[k] + s0 * .1f;
+            RenderHelper.vertex(c, p, geo[at], geo[at + 1], geo[at + 2], tu, 1 - geo[o + TV + r], argb[r * COLS + k], light, n.x, n.y, n.z);
         }
 
         /** The colour of the flame at a heat from 0 (its cool tip) to 1 (its white heart). */
