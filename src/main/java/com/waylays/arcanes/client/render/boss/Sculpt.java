@@ -162,7 +162,8 @@ public final class Sculpt {
             if (side == null) {
                 side = hint != null ? new Vector3f(hint) : BossMesh.across(t);
             }
-            side = new Vector3f(side).sub(new Vector3f(t).mul(side.dot(t)));
+            float along = side.dot(t);
+            side = new Vector3f(side).sub(t.x * along, t.y * along, t.z * along);
             if (side.lengthSquared() < 1.0E-8f) {
                 side = BossMesh.across(t);
             }
@@ -181,31 +182,34 @@ public final class Sculpt {
             ex[k] = l < 1.0E-6f ? 0 : dy / l;
             ey[k] = l < 1.0E-6f ? 1 : -dx / l;
         }
-        // Each point of the swept section and the normal of each edge (sharp) or corner (smooth) there, worked out once:
-        // neighbouring quads share them
+        // Each point of the swept section and the normal of each edge (sharp) or corner (smooth) there, worked out once
+        // (neighbouring quads share them) and kept as numbers, three to a point: point k of ring i at 3 * (i * m + k)
         float[] nrm = new float[2 * m];
         for (int k = 0; k < m; k++) {
             float[] e = sharp ? new float[] {ex[k], ey[k]} : corner(ex, ey, k, m);
             nrm[2 * k] = e[0];
             nrm[2 * k + 1] = e[1];
         }
-        Vector3f[][] pts = new Vector3f[n][m], dirs = new Vector3f[n][m];
+        float[] pts = new float[3 * n * m], dirs = new float[3 * n * m];
+        Vector3f work = new Vector3f();
         for (int i = 0; i < n; i++) {
             for (int k = 0; k < m; k++) {
-                pts[i][k] = at(path, xs, ys, sx, sy, sec, i, k);
-                dirs[i][k] = dir(xs, ys, sx, sy, i, new float[] {nrm[2 * k], nrm[2 * k + 1]});
+                int o = 3 * (i * m + k);
+                keep(pts, o, at(path, xs, ys, sx, sy, sec, i, k, work));
+                keep(dirs, o, dir(xs, ys, sx, sy, i, nrm[2 * k], nrm[2 * k + 1], work));
             }
         }
         for (int i = 0; i + 1 < n; i++) {
+            int r0 = 3 * i * m, r1 = 3 * (i + 1) * m;
             for (int k = 0; k < m; k++) {
                 int k1 = (k + 1) % m;
                 // A sharp section's quad takes its own edge's normal at both its sides; a smooth one each corner's
                 int kb = sharp ? k : k1;
                 float u0 = (float) k / m, u1 = (float) (k + 1) / m;
-                put(c, p, pts[i][k], u0, v[i], argb[i], light, dirs[i][k]);
-                put(c, p, pts[i][k1], u1, v[i], argb[i], light, dirs[i][kb]);
-                put(c, p, pts[i + 1][k1], u1, v[i + 1], argb[i + 1], light, dirs[i + 1][kb]);
-                put(c, p, pts[i + 1][k], u0, v[i + 1], argb[i + 1], light, dirs[i + 1][k]);
+                put(c, p, pts, r0 + 3 * k, dirs, r0 + 3 * k, u0, v[i], argb[i], light);
+                put(c, p, pts, r0 + 3 * k1, dirs, r0 + 3 * kb, u1, v[i], argb[i], light);
+                put(c, p, pts, r1 + 3 * k1, dirs, r1 + 3 * kb, u1, v[i + 1], argb[i + 1], light);
+                put(c, p, pts, r1 + 3 * k, dirs, r1 + 3 * k, u0, v[i + 1], argb[i + 1], light);
             }
         }
         if (caps) {
@@ -221,15 +225,36 @@ public final class Sculpt {
         return l < 1.0E-6f ? new float[] {ex[k], ey[k]} : new float[] {x / l, y / l};
     }
 
-    private static Vector3f at(Vector3f[] path, Vector3f[] xs, Vector3f[] ys, float[] sx, float[] sy, float[] sec, int i, int k) {
-        return new Vector3f(xs[i]).mul(sec[2 * k] * sx[i]).add(new Vector3f(ys[i]).mul(sec[2 * k + 1] * sy[i])).add(path[i]);
+    /** {@code v} written into {@code into} from {@code o}. */
+    private static void keep(float[] into, int o, Vector3f v) {
+        into[o] = v.x;
+        into[o + 1] = v.y;
+        into[o + 2] = v.z;
     }
 
-    private static Vector3f dir(Vector3f[] xs, Vector3f[] ys, float[] sx, float[] sy, int i, float[] nrm) {
+    /** A corner at {@code pts[o..o+2]}, its normal {@code dirs[d..d+2]}. */
+    private static void put(VertexConsumer c, PoseStack.Pose p, float[] pts, int o, float[] dirs, int d, float u, float v, int argb, int light) {
+        RenderHelper.vertex(c, p, pts[o], pts[o + 1], pts[o + 2], u, v, argb, light, dirs[d], dirs[d + 1], dirs[d + 2]);
+    }
+
+    private static Vector3f at(Vector3f[] path, Vector3f[] xs, Vector3f[] ys, float[] sx, float[] sy, float[] sec, int i, int k) {
+        return at(path, xs, ys, sx, sy, sec, i, k, new Vector3f());
+    }
+
+    /** Point {@code k} of the section at path point {@code i}, worked out in {@code dest}. */
+    private static Vector3f at(Vector3f[] path, Vector3f[] xs, Vector3f[] ys, float[] sx, float[] sy, float[] sec, int i, int k, Vector3f dest) {
+        float b = sec[2 * k + 1] * sy[i];
+        Vector3f y = ys[i];
+        return dest.set(xs[i]).mul(sec[2 * k] * sx[i]).add(y.x * b, y.y * b, y.z * b).add(path[i]);
+    }
+
+    /** The normal {@code (nx, ny)} of the section at path point {@code i}, worked out in {@code dest}. */
+    private static Vector3f dir(Vector3f[] xs, Vector3f[] ys, float[] sx, float[] sy, int i, float nx, float ny, Vector3f dest) {
         // A section squashed one way has its normals pushed the other
-        float x = nrm[0] / Math.max(sx[i], 1.0E-4f), y = nrm[1] / Math.max(sy[i], 1.0E-4f);
-        Vector3f d = new Vector3f(xs[i]).mul(x).add(new Vector3f(ys[i]).mul(y));
-        return d.lengthSquared() < 1.0E-12f ? new Vector3f(xs[i]) : d.normalize();
+        float x = nx / Math.max(sx[i], 1.0E-4f), y = ny / Math.max(sy[i], 1.0E-4f);
+        Vector3f yi = ys[i];
+        Vector3f d = dest.set(xs[i]).mul(x).add(yi.x * y, yi.y * y, yi.z * y);
+        return d.lengthSquared() < 1.0E-12f ? d.set(xs[i]) : d.normalize();
     }
 
     private static void cap(VertexConsumer c, PoseStack.Pose p, Vector3f[] path, Vector3f[] xs, Vector3f[] ys, float[] sx, float[] sy, float[] sec, int i,

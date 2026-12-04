@@ -128,7 +128,7 @@ public final class ThousandModel {
                 float d = radius * (.25f + .7f * BossMesh.hash(seed + k * 3));
                 Vector3f at = new Vector3f(Mth.cos(a) * d, HEIGHT + 3 - t * (HEIGHT + 3), Mth.sin(a) * d);
                 Quaternionf q = LotusMesh.frame(new Vector3f(0, 1, 0).rotateX(age * .1f + k).rotateY(k), new Vector3f(1, 0, 0).rotateY(age * .05f + k));
-                LotusMesh.petal(1, .62f, .2f, .5f, .2f, 4, 3).moved(q, at, .55f * drift * Math.min(1, (1 - t) * 5)).draw(solid, p, BossMesh.argb(0xFFF4E8, 1),
+                LotusMesh.petal(1, .62f, .2f, .5f, .2f, 4, 3).placed(q, at, .55f * drift * Math.min(1, (1 - t) * 5)).draw(solid, p, BossMesh.argb(0xFFF4E8, 1),
                         BossMesh.argb(LotusMesh.TIP, 1), light);
             }
         }
@@ -139,7 +139,7 @@ public final class ThousandModel {
                 Vector3f at = new Vector3f(from).lerp(target, t * t);
                 Vector3f d = new Vector3f(target).sub(from).normalize();
                 Quaternionf q = LotusMesh.frame(d, BossMesh.across(d));
-                LotusMesh.Petal pt = LotusMesh.petal(1, .58f, 0, .35f, -.1f).moved(q, new Vector3f(at).sub(new Vector3f(d).mul(.8f)), 1.6f);
+                LotusMesh.Petal pt = LotusMesh.petal(1, .58f, 0, .35f, -.1f).placed(q, new Vector3f(at).sub(new Vector3f(d).mul(.8f)), 1.6f);
                 pt.draw(BossMesh.solid(buffer, LotusMesh.PETAL), p, BossMesh.argb(0xFFF4E8, 1), BossMesh.argb(LotusMesh.TIP, 1), light);
                 VertexConsumer beam = BossMesh.light(buffer, BossMesh.BEAM);
                 pt.rim(beam, p, view.eye(), .1f, BossMesh.glow(LotusMesh.GOLD, .9f), light);

@@ -151,11 +151,12 @@ public final class LotusModel {
     /** One petal's surface: its grid, the line down its middle, its two edges. */
     private record Petal(Vector3f[][] grid, Vector3f[] spine, Vector3f[] left, Vector3f[] right) {
         void draw(VertexConsumer c, PoseStack.Pose p, int tint, int light) {
+            Vector3f work = new Vector3f();
             for (int i = 0; i < PETAL_ROWS; i++) {
                 for (int j = 0; j < PETAL_COLS; j++) {
                     Vector3f a = grid[i][j], b = grid[i][j + 1], d = grid[i + 1][j + 1], e = grid[i + 1][j];
                     float u0 = (float) j / PETAL_COLS, u1 = (float) (j + 1) / PETAL_COLS, v0 = (float) i / PETAL_ROWS, v1 = (float) (i + 1) / PETAL_ROWS;
-                    BossMesh.quad2(c, p, a, b, d, e, u0, v0, u1, v0, u1, v1, u0, v1, tint, tint, light);
+                    BossMesh.quad2(c, p, a, b, d, e, u0, v0, u1, v0, u1, v1, u0, v1, tint, tint, light, work);
                 }
             }
         }

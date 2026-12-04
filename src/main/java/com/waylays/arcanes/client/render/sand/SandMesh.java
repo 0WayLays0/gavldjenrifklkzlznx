@@ -111,8 +111,8 @@ public final class SandMesh {
         float[] v = new float[n];
         for (int i = 0; i < n; i++) {
             Vector3f tan = new Vector3f(pts[Math.min(n - 1, i + 1)]).sub(pts[Math.max(0, i - 1)]);
-            Vector3f toEye = new Vector3f(eye).sub(pts[i]);
-            Vector3f across = new Vector3f(tan).cross(toEye);
+            Vector3f at = pts[i];
+            Vector3f across = new Vector3f(tan).cross(eye.x - at.x, eye.y - at.y, eye.z - at.z);
             if (across.lengthSquared() < 1.0E-10f) {
                 across = BossMesh.across(tan.lengthSquared() < 1.0E-10f ? new Vector3f(0, 1, 0) : new Vector3f(tan).normalize());
             }
@@ -121,8 +121,9 @@ public final class SandMesh {
             right[i] = new Vector3f(pts[i]).add(across);
             v[i] = i == 0 ? 0 : v[i - 1] + pts[i].distance(pts[i - 1]) * tile;
         }
+        Vector3f nrm = new Vector3f();
         for (int i = 0; i + 1 < n; i++) {
-            Vector3f nrm = new Vector3f(eye).sub(pts[i]).normalize();
+            nrm.set(eye).sub(pts[i]).normalize();
             // Wound to face the eye
             WaterMesh.put(c, p, left[i], 0, v[i] - flow, argb[i], light, nrm);
             WaterMesh.put(c, p, right[i], 1, v[i] - flow, argb[i], light, nrm);

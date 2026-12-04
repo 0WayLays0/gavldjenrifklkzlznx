@@ -52,7 +52,7 @@ public final class PetalStormModel {
             Vector3f tangent = new Vector3f(-Mth.sin(a), .25f, Mth.cos(a));
             Quaternionf q = LotusMesh.frame(new Vector3f(tangent).rotateAxis(age * (.15f + .2f * h), Mth.cos(a), 0, Mth.sin(a)),
                     new Vector3f(Mth.cos(a), 0, Mth.sin(a)).rotateAxis(age * (.2f + .3f * h2) + i, tangent.x, tangent.y, tangent.z));
-            LotusMesh.petal(1, .62f, .15f, .45f, .15f, 4, 3).moved(q, at, size).draw(solid, p, BossMesh.argb(0xFFF6F8, 1), BossMesh.argb(tips[i % 3], 1), light);
+            LotusMesh.petal(1, .62f, .15f, .45f, .15f, 4, 3).placed(q, at, size).draw(solid, p, BossMesh.argb(0xFFF6F8, 1), BossMesh.argb(tips[i % 3], 1), light);
         }
         // ---- streaks of wind spiralling through them
         VertexConsumer beam = BossMesh.light(buffer, BossMesh.BEAM);

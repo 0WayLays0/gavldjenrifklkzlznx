@@ -75,7 +75,7 @@ public final class MandalaModel {
                 float a = (i + .5f * k) * Mth.TWO_PI / CROWN[k];
                 Vector3f out = new Vector3f(Mth.cos(a), 0, Mth.sin(a));
                 Quaternionf q = LotusMesh.frame(new Vector3f(out).mul(.35f).add(0, 1, 0), out);
-                LotusMesh.ghost(ghost, p, LotusMesh.petal(1, .58f, 0, .5f, .25f, 5, 4).moved(q, new Vector3f(out).mul(rm), (.9f + .4f * k) * stand),
+                LotusMesh.ghost(ghost, p, LotusMesh.petal(1, .58f, 0, .5f, .25f, 5, 4).placed(q, new Vector3f(out).mul(rm), (.9f + .4f * k) * stand),
                         BossMesh.glow(i % 2 == 0 ? LotusMesh.PINK : LotusMesh.BLUSH, .6f * flare[k]), light);
             }
         }

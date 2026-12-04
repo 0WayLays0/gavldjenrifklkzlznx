@@ -86,7 +86,7 @@ public final class LanternModel {
             Vector3f dir = new Vector3f(Mth.cos(a), .35f + .5f * BossMesh.hash(seed + k * 5), Mth.sin(a)).normalize();
             Quaternionf q = LotusMesh.frame(dir, new Vector3f(0, 1, 0));
             int c = BossMesh.mix(0xFFC060, LotusMesh.PINK, t);
-            LotusMesh.ghost(fire, p, LotusMesh.petal(1, .6f, 0, .4f, .2f, 5, 4).moved(q, new Vector3f(dir).mul(.3f + 2.2f * out), .8f * (1 - t * .5f)),
+            LotusMesh.ghost(fire, p, LotusMesh.petal(1, .6f, 0, .4f, .2f, 5, 4).placed(q, new Vector3f(dir).mul(.3f + 2.2f * out), .8f * (1 - t * .5f)),
                     BossMesh.glow(c, .8f * (1 - t)), light);
         }
         VertexConsumer glow = BossMesh.light(buffer, BossMesh.GLOW);

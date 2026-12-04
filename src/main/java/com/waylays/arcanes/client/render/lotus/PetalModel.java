@@ -39,7 +39,7 @@ public final class PetalModel {
         float spin = age * .9f + seed;
         Vector3f side = BossMesh.across(d);
         Quaternionf base = LotusMesh.frame(d, new Vector3f(side).rotateAxis(spin, d.x, d.y, d.z));
-        LotusMesh.Petal petal = LotusMesh.petal(1.05f, .64f, 0, .3f, -.12f).moved(base, new Vector3f(d).mul(-.55f * grow), grow);
+        LotusMesh.Petal petal = LotusMesh.petal(1.05f, .64f, 0, .3f, -.12f).placed(base, new Vector3f(d).mul(-.55f * grow), grow);
         PoseStack.Pose p = poseStack.last();
         petal.draw(BossMesh.solid(buffer, LotusMesh.PETAL), p, BossMesh.argb(0xFFF6F8, 1), BossMesh.argb(tip, 1), light);
 
@@ -47,7 +47,7 @@ public final class PetalModel {
         VertexConsumer ghost = BossMesh.light(buffer, LotusMesh.PETAL);
         for (int k = 1; k <= 3; k++) {
             Quaternionf q = LotusMesh.frame(d, new Vector3f(side).rotateAxis(spin - k * .45f, d.x, d.y, d.z));
-            LotusMesh.Petal g = LotusMesh.petal(1.05f, .64f, 0, .3f, -.12f).moved(q, new Vector3f(d).mul(-.55f - k * .42f), grow * (1 - k * .12f));
+            LotusMesh.Petal g = LotusMesh.petal(1.05f, .64f, 0, .3f, -.12f).placed(q, new Vector3f(d).mul(-.55f - k * .42f), grow * (1 - k * .12f));
             LotusMesh.ghost(ghost, p, g, BossMesh.glow(tip, .32f / k), light);
         }
         // Its edge burning
@@ -63,7 +63,7 @@ public final class PetalModel {
             Vector3f at = new Vector3f(d).mul(-back).add(new Vector3f(side).mul(Mth.cos(a) * .35f)).add(new Vector3f(up).mul(Mth.sin(a) * .35f));
             Quaternionf q = LotusMesh.frame(new Vector3f(side).rotateAxis(a * 1.7f, d.x, d.y, d.z), d);
             float s = .22f * (1 - k * .15f);
-            LotusMesh.petal(1, .62f, .2f, .5f, .2f, 3, 3).moved(q, at, s).draw(small, p, BossMesh.argb(0xFFF6F8, 1), BossMesh.argb(tip, 1), light);
+            LotusMesh.petal(1, .62f, .2f, .5f, .2f, 3, 3).placed(q, at, s).draw(small, p, BossMesh.argb(0xFFF6F8, 1), BossMesh.argb(tip, 1), light);
         }
         VertexConsumer glow = BossMesh.light(buffer, BossMesh.GLOW);
         RitualMesh.billboard(glow, poseStack, view, new Vector3f(d).mul(.1f), 1.6f, 0, -1, BossMesh.glow(tip, .3f), light);
@@ -82,7 +82,7 @@ public final class PetalModel {
             Vector3f at = new Vector3f(out).mul(.2f + 1.6f * (1 - (1 - t) * (1 - t))).add(0, -1.2f * t * t, 0);
             Quaternionf q = LotusMesh.frame(new Vector3f(out).rotateY(since * .5f + k), new Vector3f(0, 1, 0).rotateX(since * .4f + k));
             float s = .34f * (1 - t * .7f);
-            LotusMesh.petal(1, .62f, .2f, .5f, .2f, 4, 3).moved(q, at, s).draw(solid, p, BossMesh.argb(0xFFF6F8, 1), BossMesh.argb(tip, 1), light);
+            LotusMesh.petal(1, .62f, .2f, .5f, .2f, 4, 3).placed(q, at, s).draw(solid, p, BossMesh.argb(0xFFF6F8, 1), BossMesh.argb(tip, 1), light);
         }
         VertexConsumer glow = BossMesh.light(buffer, BossMesh.GLOW);
         float flash = (1 - t) * (1 - t);

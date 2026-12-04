@@ -67,7 +67,7 @@ public final class ThroneModel {
             Vector3f out = new Vector3f(side).mul(Mth.cos(a)).add(new Vector3f(up).mul(Mth.sin(a)));
             Quaternionf q = LotusMesh.frame(out, f);
             float len = (i % 2 == 0 ? .42f : .3f) * k;
-            LotusMesh.ghost(ghost, p, LotusMesh.petal(1, .55f, 0, .25f, 0, 4, 3).moved(q, new Vector3f(halo).add(new Vector3f(out).mul(.44f * k)), len),
+            LotusMesh.ghost(ghost, p, LotusMesh.petal(1, .55f, 0, .25f, 0, 4, 3).placed(q, new Vector3f(halo).add(new Vector3f(out).mul(.44f * k)), len),
                     BossMesh.glow(i % 2 == 0 ? LotusMesh.PINK : LotusMesh.GOLD, .55f * k), light);
         }
         VertexConsumer glow = BossMesh.light(buffer, BossMesh.GLOW);
@@ -81,7 +81,7 @@ public final class ThroneModel {
             Vector3f at = new Vector3f(Mth.cos(a) * 1.15f, y, Mth.sin(a) * 1.15f).mul(1, 1, 1);
             Vector3f tangent = new Vector3f(-Mth.sin(a), .15f, Mth.cos(a));
             Quaternionf q = LotusMesh.frame(tangent, new Vector3f(Mth.cos(a), 0, Mth.sin(a)).rotateAxis(age * .2f + i, tangent.x, tangent.y, tangent.z));
-            LotusMesh.petal(1, .62f, .1f, .45f, .1f, 4, 3).moved(q, at, .26f * k).draw(solid, p, BossMesh.argb(0xFFF6F8, 1), BossMesh.argb(LotusMesh.TIP, 1), light);
+            LotusMesh.petal(1, .62f, .1f, .45f, .1f, 4, 3).placed(q, at, .26f * k).draw(solid, p, BossMesh.argb(0xFFF6F8, 1), BossMesh.argb(LotusMesh.TIP, 1), light);
         }
 
         // ---- a petal loosed at a foe
@@ -92,7 +92,7 @@ public final class ThroneModel {
                 Vector3f at = new Vector3f(from).lerp(target, t).add(0, Mth.sin(t * Mth.PI) * .6f, 0);
                 Vector3f d = new Vector3f(target).sub(from).normalize();
                 Quaternionf q = LotusMesh.frame(d, BossMesh.across(d).rotateAxis(since * 1.2f, d.x, d.y, d.z));
-                LotusMesh.Petal pt = LotusMesh.petal(1, .62f, 0, .3f, -.1f).moved(q, new Vector3f(at).sub(new Vector3f(d).mul(.25f)), .5f);
+                LotusMesh.Petal pt = LotusMesh.petal(1, .62f, 0, .3f, -.1f).placed(q, new Vector3f(at).sub(new Vector3f(d).mul(.25f)), .5f);
                 pt.draw(BossMesh.solid(buffer, LotusMesh.PETAL), p, BossMesh.argb(0xFFF6F8, 1), BossMesh.argb(LotusMesh.TIP, 1), light);
                 VertexConsumer beam = BossMesh.light(buffer, BossMesh.BEAM);
                 RitualMesh.shaft(beam, p, view.eye(), at, new Vector3f(at).sub(new Vector3f(d).mul(1.4f)), .3f, BossMesh.glow(LotusMesh.PINK, .5f), light);

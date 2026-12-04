@@ -67,11 +67,12 @@ public final class LotusMesh {
         /** Drawn on both sides, its colour running from {@code root} at its root to {@code tip} at its tip. */
         public void draw(VertexConsumer c, PoseStack.Pose p, int root, int tip, int light) {
             int rows = grid.length - 1, cols = grid[0].length - 1;
+            Vector3f work = new Vector3f();
             for (int i = 0; i < rows; i++) {
                 int ca = BossMesh.blend(root, tip, (float) i / rows), cb = BossMesh.blend(root, tip, (float) (i + 1) / rows);
                 for (int j = 0; j < cols; j++) {
                     float u0 = (float) j / cols, u1 = (float) (j + 1) / cols, v0 = (float) i / rows, v1 = (float) (i + 1) / rows;
-                    BossMesh.quad2(c, p, grid[i][j], grid[i][j + 1], grid[i + 1][j + 1], grid[i + 1][j], u0, v0, u1, v0, u1, v1, u0, v1, ca, cb, light);
+                    BossMesh.quad2(c, p, grid[i][j], grid[i][j + 1], grid[i + 1][j + 1], grid[i + 1][j], u0, v0, u1, v0, u1, v1, u0, v1, ca, cb, light, work);
                 }
             }
         }
@@ -98,20 +99,21 @@ public final class LotusMesh {
             return spine[spine.length - 1];
         }
 
-        /** The same petal turned by {@code q}, scaled by {@code scale}, then moved to {@code at}. */
-        public Petal moved(Quaternionf q, Vector3f at, float scale) {
+        /**
+         * This petal scaled by {@code scale}, turned by {@code q}, then moved to {@code at}: in place (a petal is made
+         * anew for each time it is drawn, and copying it every frame only made garbage), and returned.
+         */
+        public Petal placed(Quaternionf q, Vector3f at, float scale) {
             int rows = grid.length - 1, cols = grid[0].length - 1;
-            Vector3f[][] g = new Vector3f[rows + 1][cols + 1];
-            Vector3f[] s = new Vector3f[rows + 1], l = new Vector3f[rows + 1], r = new Vector3f[rows + 1];
             for (int i = 0; i <= rows; i++) {
                 for (int j = 0; j <= cols; j++) {
-                    g[i][j] = q.transform(new Vector3f(grid[i][j]).mul(scale)).add(at);
+                    q.transform(grid[i][j].mul(scale)).add(at);
                 }
-                s[i] = q.transform(new Vector3f(spine[i]).mul(scale)).add(at);
-                l[i] = g[i][0];
-                r[i] = g[i][cols];
+                q.transform(spine[i].mul(scale)).add(at);
+                left[i] = grid[i][0];
+                right[i] = grid[i][cols];
             }
-            return new Petal(g, s, l, r);
+            return this;
         }
     }
 
@@ -133,10 +135,11 @@ public final class LotusMesh {
         for (int i = 0; i <= rows; i++) {
             float v = (float) i / rows;
             float t = tilt + curl * v * v;
-            Vector3f dir = new Vector3f(0, Mth.cos(t), Mth.sin(t));
-            Vector3f inward = new Vector3f(0, Mth.sin(t), -Mth.cos(t));
+            // Which way it rises here (0, cos, sin) and which way is in (0, sin, -cos), kept as numbers
+            float cos = Mth.cos(t), sin = Mth.sin(t);
             if (i > 0) {
-                at.add(new Vector3f(dir).mul(len / rows));
+                float step = len / rows;
+                at.add(0f * step, cos * step, sin * step);
             }
             spine[i] = new Vector3f(at);
             float s = (float) Math.pow(Math.max(0, Mth.sin(Mth.PI * (float) Math.pow(v, .85f))), .75f);
@@ -144,7 +147,8 @@ public final class LotusMesh {
             // The spine stands a little proud of the cupped sides: a keel down its back
             for (int j = 0; j <= cols; j++) {
                 float u = (float) j / cols * 2 - 1;
-                grid[i][j] = new Vector3f(at).add(u * w, 0, 0).add(new Vector3f(inward).mul(cup * u * u * w));
+                float in = cup * u * u * w;
+                grid[i][j] = new Vector3f(at).add(u * w, 0, 0).add(0f * in, sin * in, -cos * in);
             }
             left[i] = grid[i][0];
             right[i] = grid[i][cols];
@@ -211,7 +215,7 @@ public final class LotusMesh {
                 float len = ring.len * (.92f + .08f * BossMesh.hash(seed + r * 31 + k * 7));
                 Petal p = petal(len, ring.width, tilt, ring.cup * (1.15f - .3f * Math.min(o, 1)), ring.curl * Math.min(o, 1));
                 Quaternionf q = new Quaternionf().rotationY(a);
-                out.add(p.moved(q, q.transform(new Vector3f(0, ring.y, ring.root * (.55f + .45f * Math.min(o, 1)))), 1));
+                out.add(p.placed(q, q.transform(new Vector3f(0, ring.y, ring.root * (.55f + .45f * Math.min(o, 1)))), 1));
             }
         }
         return out;
@@ -232,7 +236,7 @@ public final class LotusMesh {
             float a = spin + (k + .25f) * Mth.HALF_PI;
             Petal s = petal(.42f, .3f, Mth.lerp(Math.min(open, 1), .5f, 1.75f), .5f, .3f);
             Quaternionf q = new Quaternionf().rotationY(a);
-            s.moved(q, q.transform(new Vector3f(0, -.02f, .1f)), 1).draw(c, p, BossMesh.argb(SEPAL, 1), BossMesh.argb(0x557A3C, 1), light);
+            s.placed(q, q.transform(new Vector3f(0, -.02f, .1f)), 1).draw(c, p, BossMesh.argb(SEPAL, 1), BossMesh.argb(0x557A3C, 1), light);
         }
     }
 
@@ -345,10 +349,11 @@ public final class LotusMesh {
                 vs[i][s] = .5f + Mth.sin(a) * .5f * f * wave * .98f;
             }
         }
+        Vector3f work = new Vector3f();
         for (int i = 0; i < rings; i++) {
             for (int s = 0; s < segs; s++) {
                 BossMesh.quad2(c, p, pts[i][s], pts[i + 1][s], pts[i + 1][s + 1], pts[i][s + 1], us[i][s], vs[i][s], us[i + 1][s], vs[i + 1][s], us[i + 1][s + 1],
-                        vs[i + 1][s + 1], us[i][s + 1], vs[i][s + 1], argb, argb, light);
+                        vs[i + 1][s + 1], us[i][s + 1], vs[i][s + 1], argb, argb, light, work);
             }
         }
     }

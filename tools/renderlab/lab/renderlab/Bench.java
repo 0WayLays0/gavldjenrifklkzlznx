@@ -8,9 +8,12 @@ import org.joml.Vector3f;
 /**
  * Render lab benchmark: how long each scene's model takes to build a frame, without drawing it.
  * {@code java renderlab.Bench <scene,scene,...> <age,age,...> <iterations>} prints one line per scene and age:
- * microseconds per frame, vertices per frame.
+ * microseconds per frame, vertices per frame, kilobytes allocated per frame.
  */
 public final class Bench {
+    /** What the drawing thread allocates (garbage the collector must then clear: its pauses are hitches in play). */
+    private static final com.sun.management.ThreadMXBean ALLOC = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
+
     private Bench() {}
 
     public static void main(String[] args) {
@@ -33,12 +36,15 @@ public final class Bench {
                         Scenes.draw(scene, age + (i % 7) * .01f, ctx);
                     }
                     rec.vertices = 0;
+                    long b0 = ALLOC.getCurrentThreadAllocatedBytes();
                     long t0 = System.nanoTime();
                     for (int i = 0; i < iterations; i++) {
                         Scenes.draw(scene, age + (i % 7) * .01f, ctx);
                     }
                     long t1 = System.nanoTime();
-                    System.out.printf(java.util.Locale.ROOT, "%-12s %6.1f %9.1f us %8d verts%n", scene, age, (t1 - t0) / 1000.0 / iterations, rec.vertices / iterations);
+                    long b1 = ALLOC.getCurrentThreadAllocatedBytes();
+                    System.out.printf(java.util.Locale.ROOT, "%-12s %6.1f %9.1f us %8d verts %9.1f KB%n", scene, age, (t1 - t0) / 1000.0 / iterations, rec.vertices / iterations,
+                            (b1 - b0) / 1024.0 / iterations);
                 } catch (RuntimeException e) {
                     System.out.printf(java.util.Locale.ROOT, "%-12s %6.1f failed: %s%n", scene, age, e);
                 }
