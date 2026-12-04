@@ -612,6 +612,16 @@ qu'elle soulève en nuages en roulant, le mur de nuages tourbillonnants et le pl
 la poussière et la brume de distorsion restent retirées.
 
 **Nouveautés (1.16.7)** :
+- **Sorts sans saccades** : les textures des sorts sont chargées pendant l'écran de chargement du jeu (avant, chacune
+  était lue sur le disque et envoyée à la carte graphique la première fois qu'un sort l'affichait, et l'image se
+  figeait un instant au premier lancer de chaque sort). Les effets qui accompagnent quelqu'un (djinn de sable et cosse
+  de graines à l'épaule, trône de lotus, rempart, fouet et envol des anneaux, gardiens des poings, aurore, regard et
+  transcendance de l'aberration) sont gardés en place par le jeu du joueur, image par image, et tournent avec celui
+  qu'ils suivent, au lieu de suivre des positions envoyées par le serveur vingt fois par seconde. Les rayons tenus
+  (jet d'eau, rayon de rubis, souffle stellaire) suivent la visée telle qu'elle est dessinée et s'arrêtent au premier
+  bloc ; un ennemi ou un prisme ne les arrête que là où le serveur l'a vu. Enfin, les pétales, les membres des boss et
+  les rubans de sable jettent beaucoup moins de mémoire à chaque image (près de moitié moins pour les sorts du lotus),
+  ce qui espace les pauses du ramasse-miettes de Java, sans rien changer à ce qui est dessiné.
 - **Sorts plus légers à dessiner, à l'identique** : les flammes (piliers, bûcher…) se calculent une seule fois pour
   leurs deux passes et se construisent 4 à 7 fois plus vite ; les modèles des boss (tores, tours, sphères, rubans) ne
   recalculent plus leurs sinus et cosinus à chaque sommet (2 à 4 fois plus vite) ; les gemmes dont les facettes
