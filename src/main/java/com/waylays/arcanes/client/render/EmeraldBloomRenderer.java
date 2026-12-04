@@ -52,7 +52,7 @@ public class EmeraldBloomRenderer extends EntityRenderer<EmeraldBloom> {
         // Motes rising
         for (int k = 0; k < 10; k++) {
             float h = RuneRender.hash(bloom.getId() * 13 + k);
-            float t = ((age * (.012f + .01f * h) + h) % 1);
+            float t = (RenderHelper.rem(age * (.012f + .01f * h) + h, 1));
             float a = h * Mth.TWO_PI + t * 2;
             float r = .5f + 2.5f * RuneRender.hash(k * 7 + 3);
             GemRender.glow(poseStack, buffer, new Vec3(Mth.cos(a) * r, t * 3.5f, Mth.sin(a) * r), Gem.EMERALD.light, .18f, open * (1 - t) * .9f);

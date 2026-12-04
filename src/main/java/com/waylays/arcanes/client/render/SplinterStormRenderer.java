@@ -55,7 +55,7 @@ public class SplinterStormRenderer extends EntityRenderer<SplinterStorm> {
      * whirling round, flung outwards and falling once the storm bursts.
      */
     private static float[] orbit(int seed, float age, float climbSpeed, float tMin, float tMax, float spread, float scatter) {
-        float t = tMin + (tMax - tMin) * ((WoodFx.hash(seed) + age * climbSpeed) % 1);
+        float t = tMin + (tMax - tMin) * (RenderHelper.rem(WoodFx.hash(seed) + age * climbSpeed, 1));
         float y = t * SplinterStorm.HEIGHT;
         float r = funnel(t) * (1 - spread * .5f + spread * WoodFx.hash(seed + 1));
         float a = WoodFx.hash(seed + 2) * Mth.TWO_PI + age * (.36f - .18f * t);
@@ -186,7 +186,7 @@ public class SplinterStormRenderer extends EntityRenderer<SplinterStorm> {
         p = poseStack.last();
         for (int w = 0; w < STREAKS; w++) {
             float phase = w * Mth.TWO_PI / STREAKS;
-            float t0 = (WoodFx.hash(seed + w * 7) + age * .01f) % 1;
+            float t0 = RenderHelper.rem(WoodFx.hash(seed + w * 7) + age * .01f, 1);
             net.minecraft.world.phys.Vec3 prev = null;
             for (int k = 0; k <= 14; k++) {
                 float u = k / 14f;

@@ -204,7 +204,7 @@ public class PlantSceneRenderer extends EntityRenderer<PlantScene> {
         // Fireflies round it, petals drifting down, grass springing up at its foot
         ElementFx.motes(poseStack, buffer, view, BossMesh.MOTE, new Vector3f(), 2.6f, 2.8f, .16f, 12, age * .6f, 0xE8FF80, .9f * grow * (1 - wither), seed + 21);
         for (int k = 0; k < 8; k++) {
-            float fall = 1 - (BossMesh.hash(seed + k * 11) + age * .008f) % 1;
+            float fall = 1 - RenderHelper.rem(BossMesh.hash(seed + k * 11) + age * .008f, 1);
             float a = BossMesh.hash(seed + k * 13) * Mth.TWO_PI + age * .03f, rr = .6f + 1.6f * BossMesh.hash(seed + k * 17);
             Vector3f p = new Vector3f(Mth.cos(a) * rr, fall * height, Mth.sin(a) * rr);
             RitualMesh.billboard(petals, poseStack, view, p, .3f, age * .06f + k, -1, BossMesh.argb(PINK, open * (1 - wither) * Mth.sin(Mth.PI * fall)), light);
@@ -268,7 +268,7 @@ public class PlantSceneRenderer extends EntityRenderer<PlantScene> {
         }
         VertexConsumer petals = BossMesh.see(buffer, PETAL);
         for (int k = 0; k < 12; k++) {
-            float fall = 1 - (BossMesh.hash(seed + k * 17) + age * .006f) % 1;
+            float fall = 1 - RenderHelper.rem(BossMesh.hash(seed + k * 17) + age * .006f, 1);
             float a = BossMesh.hash(seed + k * 19) * Mth.TWO_PI + age * .02f, rr = r * .8f * BossMesh.hash(seed + k * 23);
             Vector3f p = new Vector3f(Mth.cos(a) * rr, fall * 3, Mth.sin(a) * rr);
             RitualMesh.billboard(petals, poseStack, view, p, .28f, age * .05f + k, -1, BossMesh.argb(colours[k % 5], shown * Mth.sin(Mth.PI * fall)), light);
@@ -373,7 +373,7 @@ public class PlantSceneRenderer extends EntityRenderer<PlantScene> {
         VertexConsumer leaves = BossMesh.see(buffer, LEAF);
         for (int k = 0; k < 22; k++) {
             float h = BossMesh.hash(seed + k);
-            float rise = (h + age * .008f) % 1;
+            float rise = RenderHelper.rem(h + age * .008f, 1);
             float a = k * Mth.TWO_PI / 22 + age * .07f;
             float rr = .8f + .4f * Mth.sin(age * .05f + k) + rise * .6f;
             Vector3f at = new Vector3f(Mth.cos(a) * rr, .2f + rise * 4, Mth.sin(a) * rr);

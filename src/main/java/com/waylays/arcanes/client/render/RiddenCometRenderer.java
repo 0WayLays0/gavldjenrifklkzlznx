@@ -80,7 +80,7 @@ public class RiddenCometRenderer extends EntityRenderer<RiddenComet> {
         // Stars glinting in the tails
         for (int k = 0; k < 7; k++) {
             float h = RuneRender.hash(comet.getId() * 13 + k);
-            float t = (h + age * .03f) % 1;
+            float t = RenderHelper.rem(h + age * .03f, 1);
             poseStack.pushPose();
             Vec3 p = centre.add(back.scale(t * 9)).add(side.scale((RuneRender.hash(k * 7) - .5f) * 2 * t)).add(0, -t * 1.2, 0);
             poseStack.translate(p.x, p.y, p.z);

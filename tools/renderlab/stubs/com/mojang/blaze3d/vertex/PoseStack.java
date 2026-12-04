@@ -89,6 +89,10 @@ public class PoseStack {
             return normal;
         }
 
+        public org.joml.Vector3f transformNormal(float x, float y, float z, org.joml.Vector3f dest) {
+            return normal.transform(x, y, z, dest);
+        }
+
         public Pose copy() {
             return new Pose(new Matrix4f(pose), new Matrix3f(normal));
         }

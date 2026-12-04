@@ -165,7 +165,7 @@ public class AbyssalDomeRenderer extends EntityRenderer<AbyssalDome> {
             int bs = seed + k * 17;
             float a = WaterFx.hash(bs) * Mth.TWO_PI, d = Mth.sqrt(WaterFx.hash(bs + 1)) * r * .9f;
             float top = h * Mth.sqrt(Math.max(0, 1 - d * d / (r * r)));
-            float t = (age * (.006f + .006f * WaterFx.hash(bs + 2)) + WaterFx.hash(bs + 3)) % 1;
+            float t = RenderHelper.rem(age * (.006f + .006f * WaterFx.hash(bs + 2)) + WaterFx.hash(bs + 3), 1);
             float x = Mth.cos(a) * d + .2f * Mth.sin(age * .2f + k), z = Mth.sin(a) * d + .2f * Mth.cos(age * .17f + k);
             float size = (.1f + .22f * WaterFx.hash(bs + 4)) * (.7f + .6f * t);
             WaterRender.drop(bubbles, poseStack, camera, x, t * top, z, size, RuneRender.alpha(0xE8FBFF, .75f * fade * Mth.clamp((1 - t) * 6, 0, 1)), light);

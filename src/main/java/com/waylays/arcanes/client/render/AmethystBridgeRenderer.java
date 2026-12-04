@@ -45,7 +45,7 @@ public class AmethystBridgeRenderer extends EntityRenderer<AmethystBridge> {
         VertexConsumer motes = RitualMesh.light(buffer, RitualMesh.MOTE);
         int standing = Math.max(0, Math.min(laid, n - gone));
         for (int k = 0; k < 24 && standing > 1; k++) {
-            float t = (age * (laid < n ? .03f : .008f) + WaterMesh.hash(k * 7 + bridge.getId())) % 1;
+            float t = RenderHelper.rem(age * (laid < n ? .03f : .008f) + WaterMesh.hash(k * 7 + bridge.getId()), 1);
             float side = (WaterMesh.hash(k * 13 + bridge.getId()) - .5f) * 2.6f;
             Vector3f m = at(bridge, origin, t * standing, 1.2f + .6f * Mth.sin(age * .1f + k));
             Vec3 across = new Vec3(-bridge.along().z, 0, bridge.along().x).scale(side);

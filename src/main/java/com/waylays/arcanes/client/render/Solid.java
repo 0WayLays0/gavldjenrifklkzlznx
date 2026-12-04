@@ -102,7 +102,7 @@ public final class Solid {
             float shade = .45f + .55f * Math.max(0, lit) + .15f * Math.max(0, -lit);
             float flash = 0;
             if (shine > 0) {
-                float phase = (time * .05f * shine + RuneRender.hash(i / 9 * 17) * 9) % 9;
+                float phase = RenderHelper.rem(time * .05f * shine + RuneRender.hash(i / 9 * 17) * 9, 9);
                 flash = phase < 1 ? Mth.sin(phase * Mth.PI) * Math.min(1, shine) : 0;
             }
             int r = Mth.clamp((int) Mth.lerp(flash * .7f, r0 * shade, 255), 0, 255);

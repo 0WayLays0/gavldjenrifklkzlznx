@@ -70,7 +70,7 @@ public class AberrationSceneRenderer extends EntityRenderer<AberrationScene> {
 
     /** The colour of hue {@code h} (0 to 1, wrapping round), full and bright. */
     static int hue(float h) {
-        float x = (h % 1 + 1) % 1 * 6;
+        float x = RenderHelper.rem(h % 1 + 1, 1) * 6;
         int i = (int) x;
         float f = x - i;
         float r, g, b;
@@ -325,7 +325,7 @@ public class AberrationSceneRenderer extends EntityRenderer<AberrationScene> {
             float a = h1 * Mth.TWO_PI;
             float rr = 1.5f + 1.2f * h2;
             Vector3f off = new Vector3f(side).mul(Mth.cos(a) * rr).add(new Vector3f(upv).mul(Mth.sin(a) * rr * .8f)).add(axis0);
-            float along = ((h3 + age * (.08f + .06f * h2)) % 1) * (len + 4) - 2;
+            float along = (RenderHelper.rem(h3 + age * (.08f + .06f * h2), 1)) * (len + 4) - 2;
             float streak = 1.2f + 2.5f * h2;
             Vector3f a0 = new Vector3f(dir).mul(along).add(off), a1 = new Vector3f(dir).mul(along - streak).add(off);
             int col = k % 4 == 0 ? WHITE : hue(h1 + age * .01f);
@@ -367,7 +367,7 @@ public class AberrationSceneRenderer extends EntityRenderer<AberrationScene> {
                 new Vector3f(0, 0, -1), .01f, r * shown, 64, 3, age * .004f, age * .012f, 0xFFFFFFFF, 0xFFFFFFFF, FULL, false);
         // Ripples of light running in over it
         for (int k = 0; k < 3; k++) {
-            float p = (age * .02f + k / 3f) % 1;
+            float p = RenderHelper.rem(age * .02f + k / 3f, 1);
             float rr = r * (1 - p);
             ElementFx.groundRing(poseStack, buffer, .07f, Math.max(0, rr - .3f), rr, hue(p + age * .01f), .6f * Mth.sin(Mth.PI * p) * shown);
         }
@@ -381,7 +381,7 @@ public class AberrationSceneRenderer extends EntityRenderer<AberrationScene> {
         }
         // Drops of colour rising off it and coming apart
         for (int k = 0; k < 18; k++) {
-            float t = (age * .03f + BossMesh.hash(seed + k)) % 1;
+            float t = RenderHelper.rem(age * .03f + BossMesh.hash(seed + k), 1);
             float a = BossMesh.hash(seed + k * 3) * Mth.TWO_PI, rr = r * Mth.sqrt(BossMesh.hash(seed + k * 7));
             glowPixel(buffer, poseStack, view, new Vector3f(Mth.cos(a) * rr, .1f + t * 2.2f, Mth.sin(a) * rr), .14f * (1 - t), age * .1f, hue(k / 18f + t),
                     shown * (1 - t));
@@ -427,7 +427,7 @@ public class AberrationSceneRenderer extends EntityRenderer<AberrationScene> {
         }
         // Splinters adrift round it, drawn in and flung out again
         for (int k = 0; k < 12; k++) {
-            float cyc = (age * .02f + BossMesh.hash(seed + k * 19)) % 1;
+            float cyc = RenderHelper.rem(age * .02f + BossMesh.hash(seed + k * 19), 1);
             float th = BossMesh.hash(seed + k * 23) * Mth.TWO_PI;
             float s = 2.6f - 1.4f * cyc;
             Vector3f c = new Vector3f(centre).add(new Vector3f(r).mul(Mth.cos(th) * W * .5f * s)).add(new Vector3f(u).mul(Mth.sin(th) * H * .5f * s));
@@ -546,7 +546,7 @@ public class AberrationSceneRenderer extends EntityRenderer<AberrationScene> {
                 }
                 float a0 = s * Mth.TWO_PI / segs, a1 = (s + 1) * Mth.TWO_PI / segs;
                 float y0 = band * 1.3f * shown, y1 = y0 + 1.15f * shown;
-                float v = (flick * .37f + band * .5f) % 1;
+                float v = RenderHelper.rem(flick * .37f + band * .5f, 1);
                 quad(wall, poseStack.last(), new Vector3f(Mth.cos(a0) * rr, y0, Mth.sin(a0) * rr), new Vector3f(Mth.cos(a1) * rr, y0, Mth.sin(a1) * rr),
                         new Vector3f(Mth.cos(a1) * rr, y1, Mth.sin(a1) * rr), new Vector3f(Mth.cos(a0) * rr, y1, Mth.sin(a0) * rr), s * .25f, v, s * .25f + .25f,
                         v + .3f, 0xFFFFFFFF, 0xFFFFFFFF);
@@ -565,7 +565,7 @@ public class AberrationSceneRenderer extends EntityRenderer<AberrationScene> {
         }
         // Grey pixels drifting up inside it
         for (int k = 0; k < 40; k++) {
-            float t = (age * .015f + BossMesh.hash(seed + k)) % 1;
+            float t = RenderHelper.rem(age * .015f + BossMesh.hash(seed + k), 1);
             float a = BossMesh.hash(seed + k * 3) * Mth.TWO_PI, d = rr * Mth.sqrt(BossMesh.hash(seed + k * 7));
             int gv = (int) (90 + 140 * BossMesh.hash(seed + k * 9));
             pixel(buffer, poseStack, view, new Vector3f(Mth.cos(a) * d, t * 4, Mth.sin(a) * d), .14f * (1 - t) * shown, age * .05f, gv << 16 | gv << 8 | gv);

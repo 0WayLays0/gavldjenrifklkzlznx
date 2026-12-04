@@ -42,7 +42,7 @@ public class ZeroGravityFieldRenderer extends EntityRenderer<ZeroGravityField> {
             VertexConsumer rocks = AsteroidRender.buffer(buffer);
             for (int k = 0; k < PEBBLES; k++) {
                 float h1 = RuneRender.hash(field.getId() * 31 + k), h2 = RuneRender.hash(field.getId() * 31 + k + 101), h3 = RuneRender.hash(field.getId() * 31 + k + 211);
-                float rise = (age * (.01f + .015f * h3) + h1) % 1;
+                float rise = RenderHelper.rem(age * (.01f + .015f * h3) + h1, 1);
                 float a = h2 * Mth.TWO_PI + age * .004f;
                 float d = (.25f + .7f * h1) * r;
                 float y = rise * r * .75f;

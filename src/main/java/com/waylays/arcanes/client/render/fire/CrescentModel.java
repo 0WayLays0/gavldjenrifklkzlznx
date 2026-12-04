@@ -2,6 +2,7 @@ package com.waylays.arcanes.client.render.fire;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.waylays.arcanes.client.render.RenderHelper;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
 import org.joml.Vector3f;
@@ -72,7 +73,7 @@ public final class CrescentModel {
         for (int k = 0; k < 22; k++) {
             int i = (int) (hash(seed + k * 3) * POINTS);
             float s = (float) i / (POINTS - 1) * 2 - 1;
-            float t = (age * .3f + hash(seed + k * 5)) % 1;
+            float t = RenderHelper.rem(age * .3f + hash(seed + k * 5), 1);
             Vector3f c = new Vector3f(arc[i]).sub(new Vector3f(f).mul(t * 1.4f));
             float h = (1.1f * (1 - s * s) + .3f) * (1 - t * .6f);
             fire.lickAlong(c, behind, h * .6f, h, seed + 31 * (k), (1 - t) * alive);
@@ -80,7 +81,7 @@ public final class CrescentModel {
         VertexConsumer sparks = FireMesh.light(buffer, FireMesh.SPARK);
         p = poseStack.last();
         for (int k = 0; k < 14; k++) {
-            float t = (age * .25f + hash(seed + k * 7)) % 1;
+            float t = RenderHelper.rem(age * .25f + hash(seed + k * 7), 1);
             Vector3f horn = k % 2 == 0 ? arc[0] : arc[POINTS - 1];
             Vector3f head = new Vector3f(horn).sub(new Vector3f(f).mul(.3f + 1.6f * t)).add((hash(seed + k) - .5f) * t, -.3f * t * t, (hash(seed + k * 3) - .5f) * t);
             streak(sparks, p, eye, head, new Vector3f(head).add(new Vector3f(f).mul(.3f)), .06f, glow(FireMesh.core(tier), (1 - t) * alive), light);

@@ -2,6 +2,7 @@ package com.waylays.arcanes.client.render.boss;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.client.render.ritual.RitualMesh;
 import com.waylays.arcanes.client.render.water.WaterMesh;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -203,7 +204,7 @@ public final class SwordModel {
         VertexConsumer motes = BossMesh.light(buffer, BossMesh.MOTE);
         int seed = (int) (tip.x * 31 + tip.z * 17);
         for (int k = 0; k < 8; k++) {
-            float t = (Math.abs(tip.y * .7f + k * .37f + BossMesh.hash(seed + k) * 3)) % 1;
+            float t = RenderHelper.rem(Math.abs(tip.y * .7f + k * .37f + BossMesh.hash(seed + k) * 3), 1);
             Vector3f at = new Vector3f(dir).mul(-blade * BossMesh.hash(seed + k * 3)).add(tip).add(new Vector3f(flat).mul((BossMesh.hash(seed + k * 5) - .5f) * w * 3))
                     .add(0, t * 1.2f, 0);
             RitualMesh.billboard(motes, poseStack, view, at, .22f, 0, -1, BossMesh.glow(k % 2 == 0 ? 0xFFFFFF : color, Mth.sin(t * Mth.PI) * alpha), light);

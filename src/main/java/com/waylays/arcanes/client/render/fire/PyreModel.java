@@ -2,6 +2,7 @@ package com.waylays.arcanes.client.render.fire;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.client.render.water.WaterMesh;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
@@ -73,7 +74,7 @@ public final class PyreModel {
         // Tongues streaming up it in a whirl
         p = poseStack.last();
         for (int k = 0; k < 40; k++) {
-            float t = (age * .05f + hash(seed + k * 3)) % 1;
+            float t = RenderHelper.rem(age * .05f + hash(seed + k * 3), 1);
             float a = hash(seed + k * 5) * Mth.TWO_PI + spin * 2 + t * 5;
             float r = radius * (.3f + .8f * t) * (.6f + .5f * hash(seed + k * 7));
             float y = h * t;
@@ -84,7 +85,7 @@ public final class PyreModel {
         VertexConsumer smoke = WaterMesh.translucent(buffer, FireMesh.SMOKE);
         float soot = Math.max(0, 1 - tier * .3f);
         for (int k = 0; k < 10; k++) {
-            float t = (age * .02f + hash(seed + k * 11)) % 1;
+            float t = RenderHelper.rem(age * .02f + hash(seed + k * 11), 1);
             float a = hash(seed + k * 13) * Mth.TWO_PI + spin;
             puff(smoke, poseStack, view, Mth.cos(a) * radius * (.5f + t), h + 1 + 3 * t, Mth.sin(a) * radius * (.5f + t), radius * (1.4f + t), k, -1,
                     argb(0xC8C0BC, .35f * soot * Mth.sin(t * Mth.PI) * alive), light);
@@ -93,7 +94,7 @@ public final class PyreModel {
         VertexConsumer sparks = FireMesh.light(buffer, FireMesh.SPARK);
         p = poseStack.last();
         for (int k = 0; k < 60; k++) {
-            float t = (age * .06f + hash(seed + k * 17)) % 1;
+            float t = RenderHelper.rem(age * .06f + hash(seed + k * 17), 1);
             float a = hash(seed + k * 19) * Mth.TWO_PI + spin * 3 + t * 7;
             float r = radius * (.4f + 1.1f * t);
             Vector3f head = new Vector3f(Mth.cos(a) * r, h * 1.1f * t, Mth.sin(a) * r);

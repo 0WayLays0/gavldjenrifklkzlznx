@@ -2,6 +2,7 @@ package com.waylays.arcanes.client.render.fire;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.waylays.arcanes.client.render.RenderHelper;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
 import org.joml.Vector3f;
@@ -43,7 +44,7 @@ public final class FlameRingModel {
         PoseStack.Pose p = poseStack.last();
         for (int k = 0; k < 40; k++) {
             float a = hash(seed + k * 3) * Mth.TWO_PI;
-            float t = (age * .12f + hash(seed + k * 5)) % 1;
+            float t = RenderHelper.rem(age * .12f + hash(seed + k * 5), 1);
             float rr = radius + (hash(seed + k * 7) - .5f) * .6f;
             float hh = height * (.8f + 1.1f * hash(seed + k)) * (1 - t * .5f) * alive;
             fire.lick(Mth.cos(a) * rr, height * .4f * t, Mth.sin(a) * rr, hh * .6f, hh, 0, seed + 31 * (k), (1 - t) * alive);
@@ -53,7 +54,7 @@ public final class FlameRingModel {
         p = poseStack.last();
         for (int k = 0; k < 30; k++) {
             float a = hash(seed + k * 11) * Mth.TWO_PI;
-            float t = (age * .15f + hash(seed + k * 13)) % 1;
+            float t = RenderHelper.rem(age * .15f + hash(seed + k * 13), 1);
             float rr = radius + 1.4f * t;
             Vector3f head = new Vector3f(Mth.cos(a) * rr, .3f + 1.4f * t - 1.2f * t * t, Mth.sin(a) * rr);
             Vector3f tail = new Vector3f(Mth.cos(a) * (rr - .5f), head.y - .2f, Mth.sin(a) * (rr - .5f));

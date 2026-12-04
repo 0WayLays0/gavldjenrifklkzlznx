@@ -2,6 +2,7 @@ package com.waylays.arcanes.client.render.gem;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.client.render.boss.BossMesh;
 import com.waylays.arcanes.client.render.boss.Sculpt;
 import com.waylays.arcanes.client.render.lotus.LotusMesh;
@@ -69,7 +70,7 @@ public final class EmeraldModels {
             }
             VertexConsumer mote = BossMesh.light(buffer, BossMesh.MOTE);
             for (int i = 0; i < 8; i++) {
-                float t = (age * .04f + i / 8f) % 1;
+                float t = RenderHelper.rem(age * .04f + i / 8f, 1);
                 RitualMesh.billboard(mote, poseStack, view, new Vector3f(heart).lerp(to, t), .22f, 0, -1, BossMesh.glow(i % 2 == 0 ? LIGHT : 0xFFFFFF, .9f * k), light);
             }
         } else {

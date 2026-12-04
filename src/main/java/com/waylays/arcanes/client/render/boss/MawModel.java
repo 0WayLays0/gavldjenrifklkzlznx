@@ -3,6 +3,7 @@ package com.waylays.arcanes.client.render.boss;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.ArcanesOublies;
+import com.waylays.arcanes.client.render.RenderHelper;
 import net.minecraft.resources.ResourceLocation;
 import com.waylays.arcanes.client.render.ritual.RitualMesh;
 import com.waylays.arcanes.client.render.water.WaterMesh;
@@ -117,7 +118,7 @@ public final class MawModel {
         // Motes drawn down into it
         VertexConsumer motes = BossMesh.light(buffer, BossMesh.MOTE);
         for (int k = 0; k < 30 && gape > 0; k++) {
-            float t = (age * (.018f + .01f * BossMesh.hash(seed + k)) * (1 + urge) + BossMesh.hash(seed + k * 3)) % 1;
+            float t = RenderHelper.rem(age * (.018f + .01f * BossMesh.hash(seed + k)) * (1 + urge) + BossMesh.hash(seed + k * 3), 1);
             float a = BossMesh.hash(seed + k * 7) * Mth.TWO_PI + t * 3;
             float r = radius * (1.6f - 1.6f * t);
             Vector3f at = new Vector3f(Mth.cos(a) * r, .2f + 2.5f * (1 - t) * BossMesh.hash(seed + k * 11), Mth.sin(a) * r);

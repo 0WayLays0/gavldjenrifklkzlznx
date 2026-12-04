@@ -82,7 +82,7 @@ public class AmberPrisonRenderer extends EntityRenderer<AmberPrison> {
         // Drops running down it
         for (int k = 0; k < 5; k++) {
             float a = k * Mth.TWO_PI / 5 + WoodFx.hash(seed + k * 7);
-            float t = (age * .02f + WoodFx.hash(seed + k * 11)) % 1;
+            float t = RenderHelper.rem(age * .02f + WoodFx.hash(seed + k * 11), 1);
             float y = lift + ry * risen * (.9f - 1.8f * t);
             float yy = (y - lift) / Math.max(.01f, ry);
             float ring = Mth.sqrt(Math.max(0, 1 - yy * yy));

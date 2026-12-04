@@ -2,6 +2,7 @@ package com.waylays.arcanes.client.render.aurora;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.client.render.boss.BossMesh;
 import com.waylays.arcanes.client.render.gem.GemMesh;
 import com.waylays.arcanes.client.render.ritual.RitualMesh;
@@ -99,7 +100,7 @@ public final class AuroraModels {
             return;
         }
         float grow = BossMesh.ramp(age, 0, 6);
-        int hue = AuroraMesh.hue((index * .27f) % 1);
+        int hue = AuroraMesh.hue(RenderHelper.rem(index * .27f, 1));
         float speed = motion.length();
         Vector3f back = speed > .02f ? new Vector3f(motion).normalize().negate() : new Vector3f(0, -1, 0);
         Vector3f u = BossMesh.across(back), v = new Vector3f(u).cross(back).normalize();

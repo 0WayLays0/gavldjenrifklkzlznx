@@ -45,7 +45,7 @@ public class MendSceneRenderer extends EntityRenderer<MendScene> {
         if (since >= 0 && since < 20) {
             float t = since / 20f;
             for (int k = 0; k < 3; k++) {
-                float y = (t + k * .25f) % 1 * h * 1.1f;
+                float y = RenderHelper.rem(t + k * .25f, 1) * h * 1.1f;
                 ClockMesh.ring(poseStack.last(), buffer, y, w * .9f, w * 1.1f, k == 1 ? GOLD : MINT, (1 - t) * .9f, light);
             }
             ClockMesh.glow(poseStack, buffer, view, new Vector3f(0, h * .55f, 0), 2.4f * (1 + t), MINT, (1 - t) * .7f, light);

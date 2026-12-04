@@ -2,6 +2,7 @@ package com.waylays.arcanes.client.render.fire;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.client.render.water.WaterMesh;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
@@ -36,7 +37,7 @@ public final class BreathModel {
         FireMesh.Batch fire = new FireMesh.Batch(view, tier, age, light);
         PoseStack.Pose p = poseStack.last();
         for (int k = 0; k < 56; k++) {
-            float t = (age * .14f + hash(seed + k * 3)) % 1;
+            float t = RenderHelper.rem(age * .14f + hash(seed + k * 3), 1);
             float d = t * reach;
             float spread = .1f + .4f * d;
             float a = hash(seed + k * 5) * Mth.TWO_PI, r = Mth.sqrt(hash(seed + k * 7)) * spread;
@@ -51,7 +52,7 @@ public final class BreathModel {
         VertexConsumer smoke = WaterMesh.translucent(buffer, FireMesh.SMOKE);
         float soot = Math.max(0, 1 - tier * .2f);
         for (int k = 0; k < 6; k++) {
-            float t = (age * .05f + hash(seed + k * 13)) % 1;
+            float t = RenderHelper.rem(age * .05f + hash(seed + k * 13), 1);
             Vector3f c = new Vector3f(from).add(new Vector3f(dir).mul(reach * (.7f + .3f * t))).add(0, .6f + 1.5f * t, 0);
             puff(smoke, poseStack, view, c.x, c.y, c.z, 1.2f + 2 * t, k + age * .02f, -1, argb(0xC8C0BC, .35f * soot * Mth.sin(t * Mth.PI)), light);
         }
@@ -59,7 +60,7 @@ public final class BreathModel {
         VertexConsumer sparks = FireMesh.light(buffer, FireMesh.SPARK);
         p = poseStack.last();
         for (int k = 0; k < 24; k++) {
-            float t = (age * .2f + hash(seed + k * 17)) % 1;
+            float t = RenderHelper.rem(age * .2f + hash(seed + k * 17), 1);
             float d = t * reach * 1.1f;
             float a = hash(seed + k * 19) * Mth.TWO_PI, r = (.1f + .5f * d) * hash(seed + k * 23);
             Vector3f head = new Vector3f(from).add(new Vector3f(dir).mul(d)).add(new Vector3f(s1).mul(Mth.cos(a) * r)).add(new Vector3f(s2).mul(Mth.sin(a) * r));

@@ -2,6 +2,7 @@ package com.waylays.arcanes.client.render.lotus;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.client.render.boss.BossMesh;
 import com.waylays.arcanes.client.render.boss.Sculpt;
 import com.waylays.arcanes.client.render.ritual.RitualMesh;
@@ -122,7 +123,7 @@ public final class ThousandModel {
             float drift = BossMesh.ramp(age, BLOOM, BLOOM + 10) * (1 - BossMesh.ramp(age, RAIN_END, RAIN_END + 20));
             for (int k = 0; k < 40; k++) {
                 float h = BossMesh.hash(seed + k * 7);
-                float t = ((age - BLOOM) * (.012f + .01f * h) + h) % 1;
+                float t = RenderHelper.rem((age - BLOOM) * (.012f + .01f * h) + h, 1);
                 float a = BossMesh.hash(seed + k * 11) * Mth.TWO_PI + t * 3;
                 float d = radius * (.25f + .7f * BossMesh.hash(seed + k * 3));
                 Vector3f at = new Vector3f(Mth.cos(a) * d, HEIGHT + 3 - t * (HEIGHT + 3), Mth.sin(a) * d);

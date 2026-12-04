@@ -57,7 +57,7 @@ public class BlackHoleRenderer extends EntityRenderer<BlackHole> {
             float grow = Mth.clamp(age / BlackHole.GROW_TICKS, 0, 1);
             for (int k = 0; k < STREAKS; k++) {
                 float h = RuneRender.hash(k * 13 + 7);
-                float phase = (age * (.012f + .01f * h) + h) % 1;
+                float phase = RenderHelper.rem(age * (.012f + .01f * h) + h, 1);
                 Vec3 a = spiral(k, phase, range, r), b = spiral(k, Math.min(1, phase + .06f), range, r);
                 float fade = Mth.sin(phase * Mth.PI) * grow;
                 GlyphRender.beam(stroke, poseStack.last(), a, b, .1f + .1f * phase, RuneRender.additive(phase > .7f ? Cosmos.CREAM : Cosmos.AMBER, .55f * fade));

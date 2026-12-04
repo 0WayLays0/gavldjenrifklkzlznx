@@ -3,6 +3,7 @@ package com.waylays.arcanes.client.render.aurora;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.ArcanesOublies;
+import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.client.render.boss.BossMesh;
 import com.waylays.arcanes.client.render.boss.Sculpt;
 import com.waylays.arcanes.client.render.gem.GemMesh;
@@ -58,7 +59,7 @@ public final class AuroraMesh {
 
     /** The colour of a ribbon {@code t} along it (0 to 1), its hues running round as {@code time} goes. */
     public static int band(float t, float time) {
-        float k = (t + time * .01f) % 1;
+        float k = RenderHelper.rem(t + time * .01f, 1);
         return hue(k < .5f ? k * 2 : (1 - k) * 2);
     }
 

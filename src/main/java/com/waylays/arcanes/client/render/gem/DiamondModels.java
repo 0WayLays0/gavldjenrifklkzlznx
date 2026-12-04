@@ -2,6 +2,7 @@ package com.waylays.arcanes.client.render.gem;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.client.render.boss.BossMesh;
 import com.waylays.arcanes.client.render.ritual.RitualMesh;
 import com.waylays.arcanes.client.render.water.WaterMesh;
@@ -90,7 +91,7 @@ public final class DiamondModels {
             if (tw < -.2f) {
                 continue;
             }
-            int c = Mth.hsvToRgb((h * 5 + age * .01f) % 1, .45f, 1);
+            int c = Mth.hsvToRgb(RenderHelper.rem(h * 5 + age * .01f, 1), .45f, 1);
             RitualMesh.billboard(sparkle, poseStack, view, new Vector3f(Mth.cos(a) * rr, y, Mth.sin(a) * rr), .12f + .2f * Math.max(0, tw), age * .05f + i, -1,
                     BossMesh.glow(i % 4 == 0 ? 0xFFFFFF : c, .4f + .6f * Math.max(0, tw)), light);
         }

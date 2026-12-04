@@ -2,6 +2,7 @@ package com.waylays.arcanes.client.render.fire;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.waylays.arcanes.client.render.RenderHelper;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
 import org.joml.Vector3f;
@@ -93,7 +94,7 @@ public final class PhoenixModel {
         }
         // Flames shed off it, sparks in its wake
         for (int k = 0; k < 12; k++) {
-            float t = (age * .15f + hash(seed + k * 3)) % 1;
+            float t = RenderHelper.rem(age * .15f + hash(seed + k * 3), 1);
             Vector3f c = new Vector3f((hash(seed + k * 5) - .5f) * 5 * s, -.6f * t * s, -(.5f + 3.5f * t) * s);
             float h = .7f * (1 - t) * s;
             fire.lick(c.x, c.y - h * .4f, c.z, h * .7f, h, 0, seed + 31 * (k + 4), (1 - t) * alive);
@@ -101,7 +102,7 @@ public final class PhoenixModel {
         VertexConsumer sparks = FireMesh.light(buffer, FireMesh.SPARK);
         p = poseStack.last();
         for (int k = 0; k < 24; k++) {
-            float t = (age * .12f + hash(seed + k * 7)) % 1;
+            float t = RenderHelper.rem(age * .12f + hash(seed + k * 7), 1);
             Vector3f head = new Vector3f((hash(seed + k * 11) - .5f) * 6 * s, -1.5f * t * t * s, -(1 + 5 * t) * s);
             streak(sparks, p, eye, head, new Vector3f(head).add(0, .35f, .25f), .07f, glow(FireMesh.core(tier), (1 - t) * alive), light);
         }

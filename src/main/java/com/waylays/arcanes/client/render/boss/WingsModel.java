@@ -2,6 +2,7 @@ package com.waylays.arcanes.client.render.boss;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.client.render.ritual.RitualMesh;
 import com.waylays.arcanes.client.render.water.WaterMesh;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -57,7 +58,7 @@ public final class WingsModel {
             RitualMesh.billboard(glow, poseStack, view, new Vector3f(0, 2.45f, -.2f), 1.4f * unfold, 0, -1, BossMesh.glow(PALE, .6f * fade), light);
             VertexConsumer motes = BossMesh.light(buffer, BossMesh.MOTE);
             for (int k = 0; k < 20; k++) {
-                float t = (age * (.02f + .01f * BossMesh.hash(seed + k)) + BossMesh.hash(seed + k * 3)) % 1;
+                float t = RenderHelper.rem(age * (.02f + .01f * BossMesh.hash(seed + k)) + BossMesh.hash(seed + k * 3), 1);
                 float sd = k % 2 == 0 ? 1 : -1;
                 float x = sd * span * (.15f + .8f * BossMesh.hash(seed + k * 5));
                 Vector3f at = new Vector3f(x, .8f + 3.5f * BossMesh.hash(seed + k * 7) - 1.5f * t, -.6f - .4f * t);

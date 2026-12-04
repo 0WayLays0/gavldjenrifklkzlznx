@@ -73,7 +73,7 @@ public class ResetChargeRenderer extends EntityRenderer<ResetCharge> {
             poseStack.translate(0, .76f + (1 - sink) * .8f, 0);
             poseStack.mulPose(Axis.XP.rotationDegrees(-90));
             float back = progress * progress * 6;
-            CosmosRender.clock(poseStack, buffer, .27f, sink, -back, -back * 12, 1 - (age * .05f) % 1);
+            CosmosRender.clock(poseStack, buffer, .27f, sink, -back, -back * 12, 1 - RenderHelper.rem(age * .05f, 1));
             poseStack.popPose();
             // Its waist band and its light
             float blink = .5f + .5f * Mth.cos(age * (.3f + 1.2f * progress));

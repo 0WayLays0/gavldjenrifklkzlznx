@@ -2,6 +2,7 @@ package com.waylays.arcanes.client.render.fire;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.client.render.water.WaterMesh;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
@@ -38,7 +39,7 @@ public final class WispModel {
         }
         Vector3f back = new Vector3f(trail).normalize().negate();
         for (int k = 0; k < 7; k++) {
-            float t = (age * .2f + hash(seed + k * 3)) % 1;
+            float t = RenderHelper.rem(age * .2f + hash(seed + k * 3), 1);
             Vector3f c = new Vector3f(back).mul(t * 1.6f).add(0, .25f * t, 0);
             float h = .5f * (1 - t) + .1f;
             fire.lick(c.x, c.y - h * .4f, c.z, h * .7f, h, 0, seed + 31 * (k), (1 - t) * alive);
@@ -46,7 +47,7 @@ public final class WispModel {
         VertexConsumer sparks = FireMesh.light(buffer, FireMesh.SPARK);
         p = poseStack.last();
         for (int k = 0; k < 8; k++) {
-            float t = (age * .25f + hash(seed + k * 7)) % 1;
+            float t = RenderHelper.rem(age * .25f + hash(seed + k * 7), 1);
             Vector3f head = new Vector3f(back).mul(.2f + 1.8f * t).add((hash(seed + k) - .5f) * .5f * t, .3f * t, (hash(seed + k * 5) - .5f) * .5f * t);
             streak(sparks, p, eye, head, new Vector3f(head).add(new Vector3f(back).mul(.3f)), .05f, WaterMesh.glow(FireMesh.core(tier), (1 - t) * alive), light);
         }

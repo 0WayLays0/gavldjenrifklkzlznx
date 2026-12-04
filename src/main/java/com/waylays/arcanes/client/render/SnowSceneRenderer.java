@@ -129,7 +129,7 @@ public class SnowSceneRenderer extends EntityRenderer<SnowScene> {
         }
         for (int s = -1; s <= 1; s += 2) {
             for (int k = 0; k < 6; k++) {
-                float t = ((age * .12f + BossMesh.hash(seed + k * 3 + s)) % 1);
+                float t = (RenderHelper.rem(age * .12f + BossMesh.hash(seed + k * 3 + s), 1));
                 Vector3f at = new Vector3f(side).mul(s * (r * .9f + t * r * 1.6f)).add(new Vector3f(f).mul(r * .2f - t * r * .8f))
                         .add(0, r * .3f + 3.2f * r * t * (1 - t), 0);
                 RitualMesh.billboard(BossMesh.see(buffer, SNOW), poseStack, view, at, r * .18f * (1 - t * .5f), age * .2f + k, -1,
@@ -268,7 +268,7 @@ public class SnowSceneRenderer extends EntityRenderer<SnowScene> {
                 float a = h1 * Mth.TWO_PI + age * (.04f + .05f * h2);
                 float rr = R * .85f * Mth.sqrt(h2);
                 float top = Mth.sqrt(Math.max(0, R * R * .8f - rr * rr));
-                float fall = 1 - ((h3 + age * (.008f + .006f * h1)) % 1);
+                float fall = 1 - (RenderHelper.rem(h3 + age * (.008f + .006f * h1), 1));
                 Vector3f p = new Vector3f(Mth.cos(a) * rr, floor + .1f + fall * top, Mth.sin(a) * rr);
                 RitualMesh.billboard(flakes, poseStack, view, p, .14f + .12f * h3, age * .06f + k, -1, BossMesh.glow(WHITE, .9f * appear * fade), FULL);
             }

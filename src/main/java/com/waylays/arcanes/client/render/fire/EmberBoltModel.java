@@ -2,6 +2,7 @@ package com.waylays.arcanes.client.render.fire;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.client.render.water.WaterMesh;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
@@ -28,7 +29,7 @@ public final class EmberBoltModel {
         FireMesh.Batch fire = new FireMesh.Batch(view, tier, age, light);
         PoseStack.Pose p = poseStack.last();
         for (int k = 0; k < 14; k++) {
-            float t = (age * .25f + hash(seed + k * 3)) % 1;
+            float t = RenderHelper.rem(age * .25f + hash(seed + k * 3), 1);
             Vector3f at = new Vector3f(f).mul(-t * 1.8f * grow).add((hash(seed + k) - .5f) * .2f * t, (hash(seed + k * 5) - .5f) * .2f * t, (hash(seed + k * 7) - .5f) * .2f * t);
             float h = .75f * (1 - t) + .2f;
             fire.lick(at.x, at.y - h * .45f, at.z, h * .8f, h, 0, seed + 31 * (k), 1 - t * t);
@@ -42,7 +43,7 @@ public final class EmberBoltModel {
         VertexConsumer smoke = WaterMesh.translucent(buffer, FireMesh.SMOKE);
         float soot = Math.max(0, 1 - tier * .2f);
         for (int k = 0; k < 5; k++) {
-            float t = (age * .08f + hash(seed + k * 11)) % 1;
+            float t = RenderHelper.rem(age * .08f + hash(seed + k * 11), 1);
             Vector3f at = new Vector3f(f).mul(-(1.2f + 2.4f * t) * grow).add(0, .3f * t, 0);
             puff(smoke, poseStack, view, at.x, at.y, at.z, .5f + .8f * t, k + age * .03f, -1, argb(0xFFFFFF, .45f * soot * (1 - t)), light);
         }
@@ -50,7 +51,7 @@ public final class EmberBoltModel {
         VertexConsumer sparks = FireMesh.light(buffer, FireMesh.SPARK);
         p = poseStack.last();
         for (int k = 0; k < 12; k++) {
-            float t = (age * .2f + hash(seed + k * 13)) % 1;
+            float t = RenderHelper.rem(age * .2f + hash(seed + k * 13), 1);
             Vector3f side = new Vector3f((hash(seed + k * 17) - .5f), (hash(seed + k * 19) - .3f), (hash(seed + k * 23) - .5f)).mul(.9f * t);
             Vector3f head = new Vector3f(f).mul(-(.3f + 2 * t) * grow).add(side).add(0, -.4f * t * t, 0);
             Vector3f tail = new Vector3f(head).add(new Vector3f(f).mul(.35f));

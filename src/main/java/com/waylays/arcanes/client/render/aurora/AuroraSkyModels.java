@@ -2,6 +2,7 @@ package com.waylays.arcanes.client.render.aurora;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.client.render.boss.BossMesh;
 import com.waylays.arcanes.client.render.boss.Sculpt;
 import com.waylays.arcanes.client.render.gem.GemMesh;
@@ -68,7 +69,7 @@ public final class AuroraSkyModels {
         VertexConsumer star = BossMesh.light(buffer, GemMesh.SPARKLE);
         for (int i = 0; i < 40; i++) {
             float hh = BossMesh.hash(seed + i * 7);
-            float t = (hh + age * .01f) % 1;
+            float t = RenderHelper.rem(hh + age * .01f, 1);
             float a = BossMesh.hash(seed + i * 3) * Mth.TWO_PI + age * .2f + t * 4;
             float r = radius * (.35f + .75f * t) * k;
             RitualMesh.billboard(star, poseStack, view, new Vector3f(Mth.cos(a) * r, t * h, Mth.sin(a) * r), .35f, age * .1f, -1,
@@ -133,7 +134,7 @@ public final class AuroraSkyModels {
         for (int i = 0; i < n; i++) {
             float t = (float) i / (n - 1);
             w[i] = 2.2f * (1 - t * .8f) * (i == 0 ? .6f : 1);
-            col[i] = BossMesh.glow(AuroraMesh.hue((t * 1.4f + age * .01f) % 1), .95f * fade);
+            col[i] = BossMesh.glow(AuroraMesh.hue(RenderHelper.rem(t * 1.4f + age * .01f, 1)), .95f * fade);
         }
         com.waylays.arcanes.client.render.sand.SandMesh.ribbon(band, p, view.eye(), body, w, .5f, age * .03f, col, light);
         com.waylays.arcanes.client.render.sand.SandMesh.ribbon(band, p, view.eye(), body, scaled(w, .45f), .5f, age * .05f, white(n, .8f * fade), light);

@@ -2,6 +2,7 @@ package com.waylays.arcanes.client.render.sand;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.client.render.boss.BossMesh;
 import com.waylays.arcanes.client.render.ritual.RitualMesh;
 import com.waylays.arcanes.client.render.water.WaterMesh;
@@ -71,7 +72,7 @@ public final class SimoomModel {
         VertexConsumer stone = BossMesh.solid(buffer, SandMesh.SANDSTONE);
         p = poseStack.last();
         for (int k = 0; k < 12; k++) {
-            float t = (age * .012f + BossMesh.hash(seed + k)) % 1;
+            float t = RenderHelper.rem(age * .012f + BossMesh.hash(seed + k), 1);
             float y = height * .9f * t;
             float a = age * .3f + k * 2.3f + t * 6;
             float r = funnel(y, height, radius) * 1.05f;

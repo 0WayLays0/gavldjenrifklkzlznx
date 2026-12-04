@@ -3,6 +3,7 @@ package com.waylays.arcanes.client.render.sand;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.ArcanesOublies;
+import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.client.render.boss.BossMesh;
 import com.waylays.arcanes.client.render.water.WaterMesh;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -197,7 +198,7 @@ public final class SandMesh {
                               int seed, int light) {
         VertexConsumer motes = BossMesh.light(buffer, BossMesh.MOTE);
         for (int k = 0; k < count; k++) {
-            float t = (age * (.01f + .01f * BossMesh.hash(seed + k)) + BossMesh.hash(seed + k * 3)) % 1;
+            float t = RenderHelper.rem(age * (.01f + .01f * BossMesh.hash(seed + k)) + BossMesh.hash(seed + k * 3), 1);
             float a = BossMesh.hash(seed + k * 5) * Mth.TWO_PI + age * .03f;
             float r = radius * Mth.sqrt(BossMesh.hash(seed + k * 7));
             Vector3f at = new Vector3f(Mth.cos(a) * r, height * t, Mth.sin(a) * r);

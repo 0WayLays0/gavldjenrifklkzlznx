@@ -2,6 +2,7 @@ package com.waylays.arcanes.client.render.boss;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.client.render.ritual.RitualMesh;
 import com.waylays.arcanes.client.render.water.WaterMesh;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -81,7 +82,7 @@ public final class PrismModel {
                 RitualMesh.billboard(glow, poseStack, view, from, 2.6f, 0, -1, BossMesh.glow(colour, .8f * on), light);
                 VertexConsumer sparks = BossMesh.light(buffer, BossMesh.MOTE);
                 for (int j = 0; j < 8; j++) {
-                    float life = (age * .15f + BossMesh.hash(seed + k * 31 + j)) % 1;
+                    float life = RenderHelper.rem(age * .15f + BossMesh.hash(seed + k * 31 + j), 1);
                     float sa = BossMesh.hash(seed + j * 5 + k) * Mth.TWO_PI;
                     Vector3f v = new Vector3f(Mth.cos(sa) * .18f, .25f + .15f * BossMesh.hash(seed + j * 7), Mth.sin(sa) * .18f);
                     Vector3f at = WaterMesh.thrown(hit, v, life * 10, .05f);
@@ -98,7 +99,7 @@ public final class PrismModel {
         VertexConsumer motes = BossMesh.light(buffer, BossMesh.MOTE);
         float charge = first < 0 ? 1 : 1 - BossMesh.ramp(first, 0, 10);
         for (int k = 0; k < 24 && charge > 0; k++) {
-            float t = (age * (.03f + .015f * BossMesh.hash(seed + k)) + BossMesh.hash(seed + k * 3)) % 1;
+            float t = RenderHelper.rem(age * (.03f + .015f * BossMesh.hash(seed + k)) + BossMesh.hash(seed + k * 3), 1);
             float a = BossMesh.hash(seed + k * 7) * Mth.TWO_PI + t * 2.5f;
             float r = 6 * (1 - t);
             Vector3f at = new Vector3f(Mth.cos(a) * r, (BossMesh.hash(seed + k * 11) - .4f) * 5 * (1 - t), Mth.sin(a) * r).add(heart);

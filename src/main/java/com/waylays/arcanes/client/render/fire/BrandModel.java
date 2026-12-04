@@ -2,6 +2,7 @@ package com.waylays.arcanes.client.render.fire;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.waylays.arcanes.client.render.RenderHelper;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
 import org.joml.Vector3f;
@@ -47,7 +48,7 @@ public final class BrandModel {
             fire.lick(Mth.cos(a) * r, 0, Mth.sin(a) * r, .3f, .45f + .3f * fuse, 0, seed + 31 * (k), .9f);
         }
         for (int k = 0; k < 6; k++) {
-            float t = (age * .1f + hash(seed + k)) % 1;
+            float t = RenderHelper.rem(age * .1f + hash(seed + k), 1);
             float a = hash(seed + k * 3) * Mth.TWO_PI;
             float h = (.3f + .5f * fuse) * (1 - t * .5f);
             fire.lick(Mth.cos(a) * .35f, -tall + tall * t, Mth.sin(a) * .35f, h * .7f, h, 0, seed + 31 * (k + 3), fuse * (1 - t));

@@ -2,6 +2,7 @@ package com.waylays.arcanes.client.render.sand;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.client.render.boss.BossMesh;
 import com.waylays.arcanes.client.render.ritual.RitualMesh;
 import com.waylays.arcanes.client.render.water.WaterMesh;
@@ -66,14 +67,14 @@ public final class LensModel {
         RitualMesh.billboard(melt, poseStack, view, lens, R * 1.8f, 0, -1, BossMesh.glow(SandMesh.SUN, .45f * form * fade), light);
         VertexConsumer embers = BossMesh.light(buffer, BossMesh.MOTE);
         for (int k = 0; k < 12; k++) {
-            float t = (age * .04f + BossMesh.hash(seed + k)) % 1;
+            float t = RenderHelper.rem(age * .04f + BossMesh.hash(seed + k), 1);
             float a = BossMesh.hash(seed + k * 3) * Mth.TWO_PI;
             RitualMesh.billboard(embers, poseStack, view, new Vector3f(Mth.cos(a) * .6f * t, t * 2.5f, Mth.sin(a) * .6f * t), .2f, 0, -1,
                     BossMesh.glow(k % 2 == 0 ? 0xFFB040 : SandMesh.SUN, (1 - t) * burn), light);
         }
         VertexConsumer smoke = BossMesh.see(buffer, BossMesh.SMOKE);
         for (int k = 0; k < 4; k++) {
-            float t = (age * .03f + k / 4f) % 1;
+            float t = RenderHelper.rem(age * .03f + k / 4f, 1);
             SandMesh.cloud(smoke, poseStack, view, new Vector3f(.2f * Mth.sin(k + age * .05f), .5f + t * 3, .2f * Mth.cos(k)), .8f + 1.6f * t, k, 0x504030, .4f * (1 - t) * burn,
                     light);
         }

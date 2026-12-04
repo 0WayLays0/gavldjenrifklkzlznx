@@ -2,6 +2,7 @@ package com.waylays.arcanes.client.render.boss;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.client.render.fire.FireMesh;
 import com.waylays.arcanes.client.render.ritual.RitualMesh;
 import com.waylays.arcanes.client.render.water.WaterMesh;
@@ -93,7 +94,7 @@ public final class WheelModel {
             VertexConsumer sparks = BossMesh.light(buffer, BossMesh.MOTE);
             Vector3f contact = new Vector3f(fwd).mul(s);
             for (int k = 0; k < 18; k++) {
-                float life = (age * .09f + BossMesh.hash(seed + k * 3)) % 1;
+                float life = RenderHelper.rem(age * .09f + BossMesh.hash(seed + k * 3), 1);
                 float sideways = (BossMesh.hash(seed + k * 7) - .5f) * 1.6f;
                 Vector3f v = new Vector3f(fwd).mul(-.35f - .2f * BossMesh.hash(seed + k * 5)).add(0, .28f + .2f * BossMesh.hash(seed + k * 11), 0)
                         .add(new Vector3f(axis).mul(sideways * .2f));

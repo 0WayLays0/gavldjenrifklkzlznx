@@ -3,6 +3,7 @@ package com.waylays.arcanes.client.render.lotus;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.ArcanesOublies;
+import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.client.render.boss.BossMesh;
 import com.waylays.arcanes.client.render.boss.Sculpt;
 import com.waylays.arcanes.client.render.ritual.RitualMesh;
@@ -389,7 +390,7 @@ public final class LotusMesh {
         VertexConsumer g = BossMesh.light(buffer, BossMesh.MOTE);
         for (int k = 0; k < count; k++) {
             float h = BossMesh.hash(seed + k * 17);
-            float life = (age * (.012f + .01f * h) + h) % 1;
+            float life = RenderHelper.rem(age * (.012f + .01f * h) + h, 1);
             float a = BossMesh.hash(seed + k * 5) * Mth.TWO_PI + age * .01f * (h - .5f);
             float r = radius * (float) Math.sqrt(BossMesh.hash(seed + k * 29));
             Vector3f m = new Vector3f(at).add(Mth.cos(a) * r + .2f * Mth.sin(age * .05f + k), life * height, Mth.sin(a) * r);

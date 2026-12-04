@@ -3,6 +3,7 @@ package com.waylays.arcanes.client.render.clockwork;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.ArcanesOublies;
+import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.client.render.boss.BossMesh;
 import com.waylays.arcanes.client.render.boss.Sculpt;
 import com.waylays.arcanes.client.render.ritual.RitualMesh;
@@ -46,7 +47,7 @@ public final class ClockMesh {
         }
         VertexConsumer c = BossMesh.light(buffer, BossMesh.EMBER);
         for (int k = 0; k < count; k++) {
-            float t = (time * .08f + BossMesh.hash(seed + k * 7)) % 1;
+            float t = RenderHelper.rem(time * .08f + BossMesh.hash(seed + k * 7), 1);
             float a = BossMesh.hash(seed + k * 13) * Mth.TWO_PI, up = .3f + BossMesh.hash(seed + k * 17);
             Vector3f s = new Vector3f(Mth.cos(a) * spread * t, (up * t - t * t) * spread, Mth.sin(a) * spread * t).add(at);
             RitualMesh.billboard(c, poseStack, view, s, .12f + .1f * (1 - t), k, -1, BossMesh.glow(k % 3 == 0 ? 0xFFE0A0 : EMBER, alpha * (1 - t)), light);

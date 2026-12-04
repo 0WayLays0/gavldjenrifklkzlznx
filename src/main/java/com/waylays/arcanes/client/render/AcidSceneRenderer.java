@@ -311,7 +311,7 @@ public class AcidSceneRenderer extends EntityRenderer<AcidScene> {
                     rr * 1.15f, 32, 3, age * .004f, 0, BossMesh.argb(0xF4FFE0, .9f * close), BossMesh.argb(0xF4FFE0, 0), light, true);
             VertexConsumer streaks = BossMesh.light(buffer, WaterMesh.STREAK);
             for (int k = 0; k < 10; k++) {
-                float t = ((age * .04f + BossMesh.hash(seed + k * 9)) % 1);
+                float t = (RenderHelper.rem(age * .04f + BossMesh.hash(seed + k * 9), 1));
                 float a = BossMesh.hash(seed + k * 13) * Mth.TWO_PI;
                 float y = height * (1.05f - t * 1.05f);
                 float span = Mth.sqrt(Math.max(0, 1 - (y - centreY) * (y - centreY) / Math.max(.01f, (height * .5f + .3f) * (height * .5f + .3f))));
@@ -320,7 +320,7 @@ public class AcidSceneRenderer extends EntityRenderer<AcidScene> {
             }
             VertexConsumer skin = BossMesh.see(buffer, WaterMesh.BUBBLE);
             for (int k = 0; k < 18; k++) {
-                float t = ((age * .03f + BossMesh.hash(seed + k)) % 1);
+                float t = (RenderHelper.rem(age * .03f + BossMesh.hash(seed + k), 1));
                 float a = BossMesh.hash(seed + k * 3) * Mth.TWO_PI + age * .05f;
                 float rad = r * .75f * BossMesh.hash(seed + k * 5);
                 Vector3f at = new Vector3f(Mth.cos(a) * rad, height * t * 1.1f, Mth.sin(a) * rad);
@@ -418,7 +418,7 @@ public class AcidSceneRenderer extends EntityRenderer<AcidScene> {
             VertexConsumer streaks = BossMesh.light(buffer, WaterMesh.STREAK);
             for (int k = 0; k < 48; k++) {
                 float a = k * Mth.TWO_PI / 48 + BossMesh.hash(seed + k) * .2f;
-                float t = ((age * .15f + BossMesh.hash(seed + k * 3)) % 1);
+                float t = (RenderHelper.rem(age * .15f + BossMesh.hash(seed + k * 3), 1));
                 Vector3f origin = new Vector3f(Mth.cos(a) * front, h, Mth.sin(a) * front);
                 Vector3f vel = new Vector3f(Mth.cos(a) * .12f, .12f, Mth.sin(a) * .12f);
                 drop(streaks, poseStack, view, WaterMesh.thrown(origin, vel, t * 8, GRAVITY), WaterMesh.thrown(origin, vel, Math.max(0, t * 8 - 1.5f), GRAVITY), .08f,

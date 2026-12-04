@@ -3,6 +3,7 @@ package com.waylays.arcanes.client.render.gem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.ArcanesOublies;
+import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.client.render.boss.BossMesh;
 import com.waylays.arcanes.client.render.ritual.RitualMesh;
 import com.waylays.arcanes.client.render.water.WaterMesh;
@@ -218,7 +219,7 @@ public final class GemMesh {
             }
             int facet = i / 9;
             float shade = .5f + .5f * Math.abs(n.dot(LIGHT));
-            float phase = (time * .07f + BossMesh.hash(facet * 31 + cut.ordinal()) * 7) % 7;
+            float phase = RenderHelper.rem(time * .07f + BossMesh.hash(facet * 31 + cut.ordinal()) * 7, 7);
             float flash = phase < 1 ? Mth.sin(phase * Mth.PI) : 0;
             int r = (int) Mth.lerp(flash * .75f, r0 * shade, 255);
             int g = (int) Mth.lerp(flash * .75f, g0 * shade, 255);
@@ -243,7 +244,7 @@ public final class GemMesh {
                 continue;
             }
             float strength = (tw - .5f) / .5f;
-            int color = rainbow ? Mth.hsvToRgb((h * 3 + time * .01f) % 1, .55f, 1) : BossMesh.mix(rgb, 0xFFFFFF, .5f);
+            int color = rainbow ? Mth.hsvToRgb(RenderHelper.rem(h * 3 + time * .01f, 1), .55f, 1) : BossMesh.mix(rgb, 0xFFFFFF, .5f);
             Vector3f s = q.transform(new Vector3f(sparks[i] * size, sparks[i + 1] * size * stretch, sparks[i + 2] * size)).add(at);
             RitualMesh.billboard(c, poseStack, view, s, size * (.18f + .2f * strength), time * .05f + h * 3, -1, BossMesh.glow(color, strength), light);
         }

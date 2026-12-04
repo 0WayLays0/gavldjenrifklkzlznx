@@ -2,6 +2,7 @@ package com.waylays.arcanes.client.render.boss;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.client.render.ritual.RitualMesh;
 import com.waylays.arcanes.client.render.water.WaterMesh;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -93,7 +94,7 @@ public final class CannonModel {
         if (!fired) {
             VertexConsumer motes = BossMesh.light(buffer, BossMesh.MOTE);
             for (int k = 0; k < 20; k++) {
-                float t = (age * .05f + BossMesh.hash(k * 7)) % 1;
+                float t = RenderHelper.rem(age * .05f + BossMesh.hash(k * 7), 1);
                 float a = BossMesh.hash(k * 13) * Mth.TWO_PI + t * 3;
                 float rr = 5 * (1 - t);
                 Vector3f at = new Vector3f(centre).add(new Vector3f(u).mul(Mth.cos(a) * rr)).add(new Vector3f(v).mul(Mth.sin(a) * rr));
@@ -115,7 +116,7 @@ public final class CannonModel {
             // Rings of light racing down it
             VertexConsumer ring = BossMesh.light(buffer, BossMesh.RING);
             for (int k = 0; k < 12; k++) {
-                float t = (age * .1f + k / 12f) % 1;
+                float t = RenderHelper.rem(age * .1f + k / 12f, 1);
                 Vector3f at = new Vector3f(muzzle).lerp(to, t);
                 BossMesh.plate(ring, poseStack.last(), at, u, v, w * (1.9f + .9f * Mth.sin(t * Mth.PI)), BossMesh.glow(k % 2 == 0 ? 0xFFFFFF : CRIMSON, (1 - t) * end),
                         light);
@@ -137,11 +138,11 @@ public final class CannonModel {
             RitualMesh.billboard(impact, poseStack, view, to, w * 2.2f * throb, 0, -1, BossMesh.glow(0xFFFFFF, end), light);
             RitualMesh.billboard(impact, poseStack, view, muzzle, w * 1.5f * burst, 0, -1, BossMesh.glow(0xFFE0E0, .7f * end), light);
             VertexConsumer shock = BossMesh.light(buffer, BossMesh.RING);
-            float wave = (age * .12f) % 1;
+            float wave = RenderHelper.rem(age * .12f, 1);
             BossMesh.pool(shock, poseStack.last(), to.x, .1f, to.z, w * (2 + 6 * wave), 0, BossMesh.glow(CRIMSON, (1 - wave) * end), light);
             VertexConsumer sparks = BossMesh.light(buffer, BossMesh.MOTE);
             for (int k = 0; k < 24; k++) {
-                float life = (age * .12f + BossMesh.hash(k * 5)) % 1;
+                float life = RenderHelper.rem(age * .12f + BossMesh.hash(k * 5), 1);
                 float a = BossMesh.hash(k * 7) * Mth.TWO_PI;
                 Vector3f vel = new Vector3f(Mth.cos(a) * .35f, .4f + .4f * BossMesh.hash(k * 11), Mth.sin(a) * .35f);
                 Vector3f at = WaterMesh.thrown(to, vel, life * 14, .06f);

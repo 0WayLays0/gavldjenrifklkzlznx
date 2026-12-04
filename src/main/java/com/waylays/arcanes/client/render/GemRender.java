@@ -217,7 +217,7 @@ public final class GemRender {
             int facet = i / 9;
             float shade = .5f + .5f * Math.abs(nx * LIGHT.x() + ny * LIGHT.y() + nz * LIGHT.z());
             // A facet catches the light for a moment, each in its turn
-            float phase = (time * .07f + RuneRender.hash(facet * 31 + cut.ordinal()) * 7) % 7;
+            float phase = RenderHelper.rem(time * .07f + RuneRender.hash(facet * 31 + cut.ordinal()) * 7, 7);
             float flash = phase < 1 ? Mth.sin(phase * Mth.PI) : 0;
             int r = (int) Mth.lerp(flash * .75f, r0 * shade, 255);
             int g = (int) Mth.lerp(flash * .75f, g0 * shade, 255);
@@ -257,7 +257,7 @@ public final class GemRender {
                 continue;
             }
             float strength = (tw - .55f) / .45f;
-            int color = rainbow ? Mth.hsvToRgb((h * 3 + time * .01f) % 1, .55f, 1) : GlyphRender.whiten(rgb, .5f);
+            int color = rainbow ? Mth.hsvToRgb(RenderHelper.rem(h * 3 + time * .01f, 1), .55f, 1) : GlyphRender.whiten(rgb, .5f);
             poseStack.pushPose();
             poseStack.translate(sparks[i] * size, sparks[i + 1] * size, sparks[i + 2] * size);
             poseStack.mulPose(Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation());

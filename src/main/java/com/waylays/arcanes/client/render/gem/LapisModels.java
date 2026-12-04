@@ -3,6 +3,7 @@ package com.waylays.arcanes.client.render.gem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.ArcanesOublies;
+import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.client.render.boss.BellModel;
 import com.waylays.arcanes.client.render.boss.BossMesh;
 import com.waylays.arcanes.client.render.boss.Sculpt;
@@ -79,7 +80,7 @@ public final class LapisModels {
         GemMesh.ray(beam, p, view.eye(), new Vector3f(d).mul(-.3f), new Vector3f(d).mul(-4), GOLD, .4f, .7f * grow, age);
         VertexConsumer sparkle = BossMesh.light(buffer, GemMesh.SPARKLE);
         for (int k = 0; k < 9; k++) {
-            float t = (age * .25f + k / 9f) % 1;
+            float t = RenderHelper.rem(age * .25f + k / 9f, 1);
             Vector3f side = BossMesh.across(d).rotateAxis(k * 2.3f + age * .2f, d.x, d.y, d.z);
             Vector3f at = new Vector3f(d).mul(-.6f - t * 3.5f).add(side.mul(.2f + .5f * t));
             RitualMesh.billboard(sparkle, poseStack, view, at, .35f * (1 - t), age * .1f, -1, BossMesh.glow(k % 3 == 0 ? 0xFFFFFF : GOLD, 1 - t), light);

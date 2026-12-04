@@ -224,8 +224,8 @@ public class SmokeSceneRenderer extends EntityRenderer<SmokeScene> {
         // Wisps carried round it, forming, tearing and dispersing, each in its own time
         for (int k = 0; k < 30; k++) {
             float h1 = BossMesh.hash(seed + k), h2 = BossMesh.hash(seed + k * 3);
-            float t = (age * .025f + h1) % 1;
-            float y = H * ((h2 + age * .01f) % 1);
+            float t = RenderHelper.rem(age * .025f + h1, 1);
+            float y = H * (RenderHelper.rem(h2 + age * .01f, 1));
             float a = age * (.12f + .05f * h1) + k * 2.4f;
             float rr = R * (.3f + .65f * (y / H)) * shown;
             wisp(c, poseStack, view, new Vector3f(Mth.cos(a) * rr, y, Mth.sin(a) * rr), (1 + .6f * h2) * shown, a, k, t);
@@ -233,7 +233,7 @@ public class SmokeSceneRenderer extends EntityRenderer<SmokeScene> {
         // Its foot: a ring of smoke on the ground; its eye: a cyan flame, sparks and pink flecks
         for (int k = 0; k < 14; k++) {
             float a = k * Mth.TWO_PI / 14 - age * .08f;
-            wisp(c, poseStack, view, new Vector3f(Mth.cos(a) * R, .4f, Mth.sin(a) * R), 1.4f * shown, a, k, (age * .03f + k * .07f) % 1);
+            wisp(c, poseStack, view, new Vector3f(Mth.cos(a) * R, .4f, Mth.sin(a) * R), 1.4f * shown, a, k, RenderHelper.rem(age * .03f + k * .07f, 1));
         }
         sprite(c, poseStack, view, new Vector3f(0, 1.2f, 0), 2f * shown, 0, FLAME);
         for (int k = 0; k < 5; k++) {
@@ -294,7 +294,7 @@ public class SmokeSceneRenderer extends EntityRenderer<SmokeScene> {
             float a = k * 2.39996f + age * (.004f + .006f * h1) * (k % 2 == 0 ? 1 : -1);
             boolean rim = r > .82f;
             // The rim's billows tear away as they drift off, then roll in again; the rest only churn
-            float t = rim ? (age * (.012f + .008f * h3) + h2) % 1 : ((age * .008f + h3) % 1) * .5f;
+            float t = rim ? RenderHelper.rem(age * (.012f + .008f * h3) + h2, 1) : (RenderHelper.rem(age * .008f + h3, 1)) * .5f;
             t = Math.max(t, going * .999f);
             float drift = rim ? t * .9f : 0;
             float dome = 1 - r * r;
@@ -322,7 +322,7 @@ public class SmokeSceneRenderer extends EntityRenderer<SmokeScene> {
         if (speed > .02f && shown > .01f) {
             back.normalize();
             for (int i = 0; i < 8; i++) {
-                float t = (age * .05f + i / 8f) % 1;
+                float t = RenderHelper.rem(age * .05f + i / 8f, 1);
                 Vector3f p = new Vector3f(back).mul(reach * .8f + t * 3f * Math.min(1, speed * 6))
                         .add((BossMesh.hash(seed + i) - .5f) * reach, .4f + .8f * BossMesh.hash(seed + i * 3) + t * .5f, (BossMesh.hash(seed + i * 5) - .5f) * reach);
                 if (!own || p.y < 1) {

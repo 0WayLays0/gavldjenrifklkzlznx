@@ -2,6 +2,7 @@ package com.waylays.arcanes.client.render.gem;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.client.render.boss.BellModel;
 import com.waylays.arcanes.client.render.boss.BossMesh;
 import com.waylays.arcanes.client.render.boss.Sculpt;
@@ -234,7 +235,7 @@ public final class AmethystModels {
             d.normalize();
             Vector3f u = BossMesh.across(d), v = new Vector3f(u).cross(d).normalize();
             for (int i = 0; i < 4; i++) {
-                float f = (since * .25f + i * .25f) % 1;
+                float f = RenderHelper.rem(since * .25f + i * .25f, 1);
                 BossMesh.annulus(pulse, p, new Vector3f(from).add(new Vector3f(d).mul(l * f)), u, v, .2f, .45f, 20, 1, 0, 0, BossMesh.glow(LIGHT, 0),
                         BossMesh.glow(LIGHT, .8f * s), light, true);
             }

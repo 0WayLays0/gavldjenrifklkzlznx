@@ -6,7 +6,6 @@ import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.spells.bone.BoneFx;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.joml.Quaternionf;
@@ -32,12 +31,7 @@ public final class BoneRender {
     }
 
     private static void vertex(VertexConsumer c, PoseStack.Pose p, Vector3f pos, float u, float v, Vector3f n, int light, int argb) {
-        c.addVertex(p, pos.x, pos.y, pos.z)
-                .setColor((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, (argb >>> 24) & 0xFF)
-                .setUv(u, v)
-                .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(light)
-                .setNormal(p, n.x, n.y, n.z);
+        RenderHelper.vertex(c, p, pos.x, pos.y, pos.z, u, v, argb, light, n.x, n.y, n.z);
     }
 
     /** Two unit vectors at right angles to {@code d} (a unit vector) and to each other. */

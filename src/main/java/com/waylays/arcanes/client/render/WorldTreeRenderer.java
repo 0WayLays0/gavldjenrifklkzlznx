@@ -213,7 +213,7 @@ public class WorldTreeRenderer extends EntityRenderer<WorldTree> {
         RenderHelper.billboard(glow, poseStack.last(), 1.3f, RuneRender.additive(WoodFx.LIFE_CORE, .9f * beat * alive), GlyphRender.FULL);
         poseStack.popPose();
         for (int i = 0; i < 70; i++) {
-            float t = (WoodFx.hash(seed + i) + age * (.003f + .003f * WoodFx.hash(seed + i * 3))) % 1;
+            float t = RenderHelper.rem(WoodFx.hash(seed + i) + age * (.003f + .003f * WoodFx.hash(seed + i * 3)), 1);
             float a = WoodFx.hash(seed + i * 5) * Mth.TWO_PI + t * 3;
             float r = 2.5f + WoodFx.hash(seed + i * 7) * (WorldTree.CROWN - 2);
             billboard(poseStack, glow, spin, Mth.cos(a) * r, .5f + t * h * .9f, Mth.sin(a) * r, .2f,

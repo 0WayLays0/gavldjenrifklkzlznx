@@ -103,7 +103,7 @@ public class LavaSceneRenderer extends EntityRenderer<LavaScene> {
         VertexConsumer streaks = BossMesh.light(buffer, WaterMesh.STREAK);
         for (int k = 0; k < 16; k++) {
             float h1 = BossMesh.hash(seed + k), h2 = BossMesh.hash(seed + k * 3), h3 = BossMesh.hash(seed + k * 5);
-            float t = (age * (.035f + .02f * h2) + h1) % 1;
+            float t = RenderHelper.rem(age * (.035f + .02f * h2) + h1, 1);
             float a = h3 * Mth.TWO_PI, reach = r * (1.6f + 2.2f * h2), up = height * (.25f + .3f * h1);
             Vector3f p = new Vector3f(Mth.cos(a) * reach * t, up * (2.4f * t) - (height + up) * t * t, Mth.sin(a) * reach * t).add(top);
             if (p.y < base.y) {
@@ -287,7 +287,7 @@ public class LavaSceneRenderer extends EntityRenderer<LavaScene> {
         int shards = 8;
         for (int k = 0; k < shards; k++) {
             float a = age * .035f + k * Mth.TWO_PI / shards;
-            float y = .2f + .9f * ((k * .37f) % 1) + .08f * Mth.sin(age * .1f + k);
+            float y = .2f + .9f * (RenderHelper.rem(k * .37f, 1)) + .08f * Mth.sin(age * .1f + k);
             float rr = (.85f + .08f * Mth.sin(age * .05f + k)) * (2.2f - 1.2f * appear);
             Vector3f out = new Vector3f(Mth.cos(a), 0, Mth.sin(a));
             Vector3f dir = new Vector3f(out).mul(-.18f).add(new Vector3f(-Mth.sin(a), 0, Mth.cos(a)).mul(.2f * Mth.sin(k))).add(0, 1, 0).normalize();
@@ -299,7 +299,7 @@ public class LavaSceneRenderer extends EntityRenderer<LavaScene> {
             RitualMesh.crystal(BossMesh.light(buffer, BossMesh.SHEEN), poseStack.last(), base, dir, len * 1.04f, w * 1.1f, a * 2 + age * .02f,
                     BossMesh.glow(0xB890FF, .22f * shown), FULL);
             float b = -age * .05f + (k + .5f) * Mth.TWO_PI / shards;
-            Vector3f small = new Vector3f(Mth.cos(b) * rr * 1.15f, .5f + .7f * ((k * .61f) % 1), Mth.sin(b) * rr * 1.15f);
+            Vector3f small = new Vector3f(Mth.cos(b) * rr * 1.15f, .5f + .7f * (RenderHelper.rem(k * .61f, 1)), Mth.sin(b) * rr * 1.15f);
             Vector3f sd = new Vector3f(Mth.cos(age * .07f + k), 1, Mth.sin(age * .09f + k)).normalize();
             RitualMesh.crystal(stone, poseStack.last(), small, sd, .32f * shown, .08f * shown, b, BossMesh.argb(0xFFFFFF, 1), light);
             RitualMesh.crystal(veins, poseStack.last(), small, sd, .33f * shown, .085f * shown, b, BossMesh.glow(HOT, pulse * .8f * shown), FULL);
@@ -311,7 +311,7 @@ public class LavaSceneRenderer extends EntityRenderer<LavaScene> {
             float t = ((age + BossMesh.hash(seed + k * 5) * cycle) % cycle) / cycle;
             float a = age * .035f + k * Mth.TWO_PI / 8;
             float rr = (.85f + .08f * Mth.sin(age * .05f + k)) * (2.2f - 1.2f * appear);
-            float y0 = .2f + .9f * ((k * .37f) % 1);
+            float y0 = .2f + .9f * (RenderHelper.rem(k * .37f, 1));
             Vector3f p = new Vector3f(Mth.cos(a) * rr, y0 - t * t * (y0 + .1f), Mth.sin(a) * rr);
             RitualMesh.billboard(drips, poseStack, view, p, .12f, 0, -1, BossMesh.glow(HOT, (1 - t) * shown), FULL);
             WaterMesh.streak(BossMesh.light(buffer, WaterMesh.STREAK), poseStack.last(), view.eye(), p, new Vector3f(p).add(0, .25f + t * .3f, 0), .05f,
@@ -386,7 +386,7 @@ public class LavaSceneRenderer extends EntityRenderer<LavaScene> {
         // Bright threads of molten rock running down its surface
         VertexConsumer runs = BossMesh.light(buffer, BossMesh.GLOW);
         for (int k = 0; k < 16; k++) {
-            float t = (BossMesh.hash(seed + k * 23) + age * (.012f + .008f * BossMesh.hash(seed + k))) % 1;
+            float t = RenderHelper.rem(BossMesh.hash(seed + k * 23) + age * (.012f + .008f * BossMesh.hash(seed + k)), 1);
             if (t * e.getSize() > length) {
                 continue;
             }
@@ -405,7 +405,7 @@ public class LavaSceneRenderer extends EntityRenderer<LavaScene> {
         // Plates of crust drifting on it
         VertexConsumer stone = BossMesh.solid(buffer, CRUST);
         for (int k = 0; k < 12; k++) {
-            float t = (BossMesh.hash(seed + k) + age * .006f) % 1;
+            float t = RenderHelper.rem(BossMesh.hash(seed + k) + age * .006f, 1);
             if (t * e.getSize() > length - .3f) {
                 continue;
             }

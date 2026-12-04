@@ -14,6 +14,16 @@ public interface VertexConsumer {
 
     VertexConsumer setNormal(float x, float y, float z);
 
+    /** A whole vertex at once (Minecraft's buffers write it in one go; anything else takes it element by element). */
+    default void addVertex(float x, float y, float z, int color, float u, float v, int overlay, int light, float nx, float ny, float nz) {
+        addVertex(x, y, z);
+        setColor(color);
+        setUv(u, v);
+        setOverlay(overlay);
+        setLight(light);
+        setNormal(nx, ny, nz);
+    }
+
     default VertexConsumer addVertex(PoseStack.Pose pose, float x, float y, float z) {
         org.joml.Vector3f v = pose.pose().transformPosition(x, y, z, new org.joml.Vector3f());
         return addVertex(v.x, v.y, v.z);
@@ -41,7 +51,7 @@ public interface VertexConsumer {
     }
 
     default VertexConsumer setNormal(PoseStack.Pose pose, float x, float y, float z) {
-        org.joml.Vector3f n = pose.normal().transform(x, y, z, new org.joml.Vector3f());
+        org.joml.Vector3f n = pose.transformNormal(x, y, z, new org.joml.Vector3f());
         return setNormal(n.x, n.y, n.z);
     }
 }

@@ -2,6 +2,7 @@ package com.waylays.arcanes.client.render.lotus;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.client.render.boss.BossMesh;
 import com.waylays.arcanes.client.render.boss.Sculpt;
 import com.waylays.arcanes.client.render.sand.SandMesh;
@@ -40,7 +41,7 @@ public final class PetalStormModel {
             float r = (1.5f + band * 1.0f + h * .6f + .25f * Mth.sin(age * .05f + i)) * scale * (.55f + .45f * grow);
             float w = (.2f - band * .035f) * (1 + .3f * h2);
             float a = h * Mth.TWO_PI + age * w;
-            float climb = (h2 + age * (.008f + .006f * h3)) % 1;
+            float climb = RenderHelper.rem(h2 + age * (.008f + .006f * h3), 1);
             float y = .1f + climb * 3.4f;
             // Thinned out where they climb out of the top and drop in at the bottom
             float size = (.36f + .2f * h3) * k * Math.min(1, Math.min(climb * 6, (1 - climb) * 6));

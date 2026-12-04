@@ -2,6 +2,7 @@ package com.waylays.arcanes.client.render.sand;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.client.render.boss.BossMesh;
 import com.waylays.arcanes.client.render.ritual.RitualMesh;
 import com.waylays.arcanes.client.render.water.WaterMesh;
@@ -56,7 +57,7 @@ public final class LanceModel {
         // Its wake
         VertexConsumer dust = BossMesh.see(buffer, BossMesh.DUST);
         for (int k = 0; k < 6; k++) {
-            float t = (age * .3f + k / 6f) % 1;
+            float t = RenderHelper.rem(age * .3f + k / 6f, 1);
             Vector3f at = new Vector3f(f).mul(-1.6f - t * 3.2f).add(new Vector3f(s1).mul((BossMesh.hash(seed + k) - .5f) * .4f * t));
             SandMesh.cloud(dust, poseStack, view, at, .4f + 1.1f * t, k + age * .1f, k % 2 == 0 ? SandMesh.SAND : SandMesh.SAND_PALE, .55f * (1 - t), light);
         }

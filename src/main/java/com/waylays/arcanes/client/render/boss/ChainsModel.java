@@ -2,6 +2,7 @@ package com.waylays.arcanes.client.render.boss;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.client.render.fire.FireMesh;
 import com.waylays.arcanes.client.render.ritual.RitualMesh;
 import com.waylays.arcanes.client.render.water.WaterMesh;
@@ -125,7 +126,7 @@ public final class ChainsModel {
                 int[] col = new int[path.length];
                 for (int i = 0; i < path.length; i++) {
                     float t = (float) i / (path.length - 1);
-                    float pulse = Mth.clamp(1 - Math.abs(((age * .045f + k * .25f) % 1) - t) * 6, 0, 1);
+                    float pulse = Mth.clamp(1 - Math.abs((RenderHelper.rem(age * .045f + k * .25f, 1)) - t) * 6, 0, 1);
                     col[i] = BossMesh.glow(RED, (.4f + .6f * pulse) * (1 - shatter));
                 }
                 RitualMesh.thread(heat, p, view.eye(), path, .75f, col, light);

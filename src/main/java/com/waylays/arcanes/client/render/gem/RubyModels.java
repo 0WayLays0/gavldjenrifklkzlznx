@@ -2,6 +2,7 @@ package com.waylays.arcanes.client.render.gem;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.client.render.boss.BossMesh;
 import com.waylays.arcanes.client.render.boss.Sculpt;
 import com.waylays.arcanes.client.render.lotus.LotusMesh;
@@ -55,7 +56,7 @@ public final class RubyModels {
         GemMesh.ray(beam, p, view.eye(), new Vector3f(d).mul(-.6f), new Vector3f(d).mul(-3.2f), FIRE, .35f, .7f * grow, age);
         VertexConsumer ember = BossMesh.light(buffer, BossMesh.EMBER);
         for (int k = 0; k < 7; k++) {
-            float t = (age * .3f + k / 7f) % 1;
+            float t = RenderHelper.rem(age * .3f + k / 7f, 1);
             Vector3f side = BossMesh.across(d).rotateAxis(k * 2.4f + age * .3f, d.x, d.y, d.z);
             Vector3f at = new Vector3f(d).mul(-.8f - t * 2.5f).add(side.mul(.15f + .35f * t));
             RitualMesh.billboard(ember, poseStack, view, at, .25f * (1 - t), age * .2f + k, -1, BossMesh.glow(k % 2 == 0 ? FIRE : LIGHT, (1 - t)), light);
@@ -105,7 +106,7 @@ public final class RubyModels {
             VertexConsumer beam = BossMesh.light(buffer, BossMesh.BEAM);
             for (int k = 0; k < 10; k++) {
                 float a = k * Mth.TWO_PI / 10 + age * .05f;
-                float t = (age * .07f + k * .37f) % 1;
+                float t = RenderHelper.rem(age * .07f + k * .37f, 1);
                 Vector3f from = new Vector3f(Mth.cos(a) * 4.5f * (1 - t), .3f + 2 * t, Mth.sin(a) * 4.5f * (1 - t));
                 Vector3f to = new Vector3f(from).lerp(at, .25f);
                 RitualMesh.shaft(beam, p, view.eye(), from, to, .18f, BossMesh.glow(k % 2 == 0 ? RUBY : FIRE, .7f * Mth.sin(t * Mth.PI) * rise), light);
@@ -162,7 +163,7 @@ public final class RubyModels {
             GemMesh.ray(beam, p, view.eye(), at, new Vector3f(at).sub(new Vector3f(d).mul(6 + 8 * t)), FIRE, 1.5f, .9f, age);
             VertexConsumer ember = BossMesh.light(buffer, BossMesh.EMBER);
             for (int k = 0; k < 14; k++) {
-                float s = (age * .25f + k / 14f) % 1;
+                float s = RenderHelper.rem(age * .25f + k / 14f, 1);
                 Vector3f e = new Vector3f(at).sub(new Vector3f(d).mul(1.5f + s * 7)).add(BossMesh.across(d).rotateAxis(k * 2.2f, d.x, d.y, d.z).mul(.6f + s));
                 RitualMesh.billboard(ember, poseStack, view, e, .7f * (1 - s), k, -1, BossMesh.glow(k % 2 == 0 ? FIRE : LIGHT, 1 - s), light);
             }
@@ -206,7 +207,7 @@ public final class RubyModels {
         }
         VertexConsumer ember = BossMesh.light(buffer, BossMesh.EMBER);
         for (int k = 0; k < 20; k++) {
-            float s = (age * (.015f + .01f * BossMesh.hash(k)) + BossMesh.hash(k * 3)) % 1;
+            float s = RenderHelper.rem(age * (.015f + .01f * BossMesh.hash(k)) + BossMesh.hash(k * 3), 1);
             float a = BossMesh.hash(k * 5) * Mth.TWO_PI, d = radius * .8f * (float) Math.sqrt(BossMesh.hash(k * 9));
             RitualMesh.billboard(ember, poseStack, view, new Vector3f(Mth.cos(a) * d, .2f + s * 3, Mth.sin(a) * d), .3f, age * .1f + k, -1,
                     BossMesh.glow(k % 2 == 0 ? FIRE : LIGHT, Mth.sin(s * Mth.PI) * fade), light);

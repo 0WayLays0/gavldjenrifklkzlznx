@@ -131,7 +131,7 @@ public class GemCrownRenderer extends EntityRenderer<GemCrown> {
         if (fuse > .6f) {
             Vec3 top = new Vec3(0, GemCrown.FUSE_HEIGHT, 0);
             float form = Mth.clamp((fuse - .6f) / .4f, 0, 1);
-            int prism = Mth.hsvToRgb((age * .01f) % 1, .35f, 1);
+            int prism = Mth.hsvToRgb(RenderHelper.rem(age * .01f, 1), .35f, 1);
             if (struck < 0) {
                 poseStack.pushPose();
                 poseStack.translate(top.x, top.y, top.z);

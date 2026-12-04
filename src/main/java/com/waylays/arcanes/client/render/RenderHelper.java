@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 
 /**
  * Small vertex helpers for spell renderers (entity vertex format: position, color, uv, overlay, light, normal).
@@ -13,12 +14,24 @@ public final class RenderHelper {
 
     public static void vertex(VertexConsumer consumer, PoseStack.Pose pose, float x, float y, float z, float u, float v,
                               int argb, int light, float nx, float ny, float nz) {
-        consumer.addVertex(pose, x, y, z)
-                .setColor((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, (argb >>> 24) & 0xFF)
-                .setUv(u, v)
-                .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(light)
-                .setNormal(pose, nx, ny, nz);
+        // The position and normal Minecraft's addVertex(pose, ...) and setNormal(pose, ...) work out, handed over as one
+        // whole vertex: the game's buffers write that in one go instead of element by element (the same bytes)
+        Vector3f at = pose.pose().transformPosition(x, y, z, new Vector3f());
+        float px = at.x, py = at.y, pz = at.z;
+        Vector3f n = pose.transformNormal(nx, ny, nz, at);
+        consumer.addVertex(px, py, pz, argb, u, v, OverlayTexture.NO_OVERLAY, light, n.x, n.y, n.z);
+    }
+
+    /**
+     * {@code x % m}, bit for bit, without Java's slow float remainder: worked out in double (exact while {@code x} is
+     * under 2^24 across, checked on every such float for several {@code m}), the plain remainder past that.
+     */
+    public static float rem(float x, float m) {
+        if (Math.abs(x) < 16777216f) {
+            double d = x;
+            return (float) Math.copySign(d - m * (double) (long) (d / m), d);
+        }
+        return x % m;
     }
 
     /** Square in the XY plane centred on the origin, facing +Z. */

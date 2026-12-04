@@ -340,7 +340,7 @@ public class GaleSceneRenderer extends EntityRenderer<GaleScene> {
         ElementFx.groundRing(poseStack, buffer, .07f, r - .12f, r + .05f, WHITE, .5f * shown);
         // Waves of pressure running in from the rim to the middle, over and over: the air closing in
         for (int k = 0; k < 3; k++) {
-            float p = (age * .025f + k / 3f) % 1;
+            float p = RenderHelper.rem(age * .025f + k / 3f, 1);
             float rr = r * (1 - p);
             ElementFx.groundRing(poseStack, buffer, .08f, Math.max(0, rr - .45f), rr, LILAC, .8f * Mth.sin(Mth.PI * p) * shown);
         }
@@ -364,7 +364,7 @@ public class GaleSceneRenderer extends EntityRenderer<GaleScene> {
                 BossMesh.glow(LILAC, .35f * shown), BossMesh.glow(VIOLET, 0), FULL, true);
         ElementFx.groundRing(poseStack, buffer, lensY, r * .8f, r * .95f, VIOLET, .6f * shown);
         for (int k = 0; k < 4; k++) {
-            float p = (age * .03f + k / 4f) % 1;
+            float p = RenderHelper.rem(age * .03f + k / 4f, 1);
             float y = lensY * (1 - p * p);
             float a = Math.min(1, p * 6) * (1 - p) * shown;
             ElementFx.groundRing(poseStack, buffer, y, r * .9f - .3f, r * .9f, LILAC, .9f * a);
@@ -391,7 +391,7 @@ public class GaleSceneRenderer extends EntityRenderer<GaleScene> {
             poseStack.pushPose();
             poseStack.translate(at.x, at.y, at.z);
             for (int k = 0; k < 2; k++) {
-                float p = (age * .07f + k * .5f + held.getId() * .37f) % 1;
+                float p = RenderHelper.rem(age * .07f + k * .5f + held.getId() * .37f, 1);
                 float y = (h + .5f) * (1 - p * p);
                 ElementFx.groundRing(poseStack, buffer, y, w * (1 + .3f * p) - .12f, w * (1 + .3f * p), LILAC, Mth.sin(Mth.PI * p) * shown);
             }

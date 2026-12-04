@@ -2,6 +2,7 @@ package com.waylays.arcanes.client.render.sand;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.client.render.boss.BossMesh;
 import com.waylays.arcanes.client.render.ritual.RitualMesh;
 import com.waylays.arcanes.client.render.water.WaterMesh;
@@ -84,7 +85,7 @@ public final class SandfallModel {
         VertexConsumer dust = BossMesh.see(buffer, BossMesh.DUST);
         float crash = pour * (1 - stop);
         for (int k = 0; k < 12; k++) {
-            float t = (age * .05f + k / 12f) % 1;
+            float t = RenderHelper.rem(age * .05f + k / 12f, 1);
             float a = k * Mth.TWO_PI / 12 + BossMesh.hash(seed + k * 7);
             float r = radius * (.5f + .7f * t);
             SandMesh.cloud(dust, poseStack, view, new Vector3f(Mth.cos(a) * r, .3f + 1.6f * t, Mth.sin(a) * r), 1.4f + 2 * t, a + t, k % 3 == 0 ? SandMesh.SAND_PALE : SandMesh.SAND,

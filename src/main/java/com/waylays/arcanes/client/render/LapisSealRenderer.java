@@ -92,7 +92,7 @@ public class LapisSealRenderer extends EntityRenderer<LapisSeal> {
             }
             for (int i = 0; i < LapisSeal.TABLETS; i++) {
                 Vec3 t = seal.tablet(i, age).add(0, .75, 0);
-                float u = ((age * .05f + i * .25f) % 1);
+                float u = (RenderHelper.rem(age * .05f + i * .25f, 1));
                 GemRender.glow(poseStack, buffer, t.lerp(chest, u).add(0, -.25 * Mth.sin(u * Mth.PI), 0), Gem.LAPIS.light, .22f, .9f);
             }
             // The golden ring over its head

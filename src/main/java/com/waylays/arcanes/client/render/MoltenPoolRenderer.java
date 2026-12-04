@@ -51,7 +51,7 @@ public class MoltenPoolRenderer extends EntityRenderer<MoltenPool> {
             poseStack.popPose();
             // Bubbles of light rising and bursting on the surface
             for (int k = 0; k < 3; k++) {
-                float phase = (age * .05f + RuneRender.hash(seed * 7 + k)) % 1;
+                float phase = RenderHelper.rem(age * .05f + RuneRender.hash(seed * 7 + k), 1);
                 float a = RuneRender.hash(seed * 13 + k) * Mth.TWO_PI, r = RuneRender.hash(seed * 17 + k) * .7f * MoltenPool.RADIUS * spread;
                 GemRender.glow(poseStack, buffer, new Vec3(Mth.cos(a) * r, .1, Mth.sin(a) * r), GoldRender.PALE, .35f + phase * .3f,
                         heat * Mth.sin(phase * Mth.PI));

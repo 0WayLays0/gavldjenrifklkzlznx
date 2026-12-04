@@ -102,7 +102,7 @@ public final class ElementFx {
         }
         VertexConsumer c = BossMesh.see(buffer, texture);
         for (int k = 0; k < count; k++) {
-            float t = (age * rate + BossMesh.hash(seed + k * 7)) % 1;
+            float t = RenderHelper.rem(age * rate + BossMesh.hash(seed + k * 7), 1);
             float a = BossMesh.hash(seed + k * 13) * Mth.TWO_PI, out = spread * (.3f + .7f * BossMesh.hash(seed + k * 17));
             Vector3f p = new Vector3f(Mth.cos(a) * out * t, rise * t + (BossMesh.hash(seed + k * 19) - .5f) * size, Mth.sin(a) * out * t).add(at);
             float fade = Mth.sin(Mth.PI * t);

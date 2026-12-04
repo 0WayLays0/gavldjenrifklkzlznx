@@ -2,6 +2,7 @@ package com.waylays.arcanes.client.render.lotus;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.client.render.boss.BossMesh;
 import com.waylays.arcanes.client.render.ritual.RitualMesh;
 import com.waylays.arcanes.client.render.water.WaterMesh;
@@ -65,7 +66,7 @@ public final class LanternModel {
         // Sparks trailing beneath it
         VertexConsumer mote = BossMesh.light(buffer, BossMesh.MOTE);
         for (int k = 0; k < 6; k++) {
-            float t = ((age * .05f + k / 6f) % 1);
+            float t = (RenderHelper.rem(age * .05f + k / 6f, 1));
             Vector3f m = new Vector3f(at).add(.25f * Mth.sin(k * 2.3f + age * .1f), -t * 1.2f, .25f * Mth.cos(k * 1.7f + age * .1f));
             RitualMesh.billboard(mote, poseStack, view, m, .12f, 0, -1, BossMesh.glow(k % 2 == 0 ? 0xFFC060 : LotusMesh.PINK, (1 - t) * .8f * grow), light);
         }

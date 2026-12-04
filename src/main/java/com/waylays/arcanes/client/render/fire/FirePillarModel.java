@@ -2,6 +2,7 @@ package com.waylays.arcanes.client.render.fire;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.client.render.water.WaterMesh;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
@@ -61,7 +62,7 @@ public final class FirePillarModel {
             fire.lick(Mth.cos(a) * radius * .2f, 0, Mth.sin(a) * radius * .2f, radius * 1.5f, h * (.95f + .1f * k), 0, seed + 100 + k, alive);
         }
         for (int k = 0; k < 16; k++) {
-            float t = (age * .045f + hash(seed + k * 7)) % 1;
+            float t = RenderHelper.rem(age * .045f + hash(seed + k * 7), 1);
             float a = hash(seed + k * 11) * Mth.TWO_PI + age * .04f + t * 2;
             float rr = radius * (.25f + .45f * hash(seed + k * 13)) * (1 - .4f * t);
             float y = h * (.25f + .8f * t);
@@ -72,7 +73,7 @@ public final class FirePillarModel {
         VertexConsumer smoke = WaterMesh.translucent(buffer, FireMesh.SMOKE);
         float soot = Math.max(.15f, 1 - tier * .18f);
         for (int k = 0; k < 9; k++) {
-            float t = (age * .03f + hash(seed + k * 17)) % 1;
+            float t = RenderHelper.rem(age * .03f + hash(seed + k * 17), 1);
             float a = hash(seed + k * 19) * Mth.TWO_PI;
             puff(smoke, poseStack, view, Mth.cos(a) * radius * t, h + .3f + 2.4f * t, Mth.sin(a) * radius * t, radius * (1.6f + 2 * t), k + age * .02f, -1,
                     argb(0xC8C0BC, .3f * soot * Mth.sin(t * Mth.PI) * alive), light);
@@ -81,7 +82,7 @@ public final class FirePillarModel {
         VertexConsumer embers = FireMesh.light(buffer, FireMesh.EMBER);
         PoseStack.Pose p = poseStack.last();
         for (int k = 0; k < 30; k++) {
-            float t = (age * .06f + hash(seed + k * 23)) % 1;
+            float t = RenderHelper.rem(age * .06f + hash(seed + k * 23), 1);
             float a = hash(seed + k * 29) * Mth.TWO_PI + t * 3;
             float rr = radius * (.3f + 1.3f * t * hash(seed + k));
             Vector3f head = new Vector3f(Mth.cos(a) * rr, h * (.2f + 1.15f * t), Mth.sin(a) * rr);
