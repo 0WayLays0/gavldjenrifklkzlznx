@@ -27,10 +27,6 @@ import com.waylays.arcanes.client.render.boss.SwordModel;
 import com.waylays.arcanes.client.render.boss.ThornsModel;
 import com.waylays.arcanes.client.render.boss.WheelModel;
 import com.waylays.arcanes.client.render.boss.WingsModel;
-import com.waylays.arcanes.client.render.boss.BossVox;
-import com.waylays.arcanes.client.render.vox.Vox;
-import com.waylays.arcanes.client.render.vox.VoxMat;
-import com.waylays.arcanes.client.render.vox.VoxShape;
 import com.waylays.arcanes.client.render.water.WaterMesh;
 import com.waylays.arcanes.entity.boss.BossProp;
 import com.waylays.arcanes.entity.boss.BossTelegraph;
@@ -94,70 +90,51 @@ public class BossPropRenderer extends EntityRenderer<BossProp> {
         poseStack.translate(at.x - x, at.y - y, at.z - z);
     }
 
-    /** The meteor's rock: a ball of blackstone seven pixels across its radius, veined with magma and embers. */
-    private static final VoxShape ROCK = VoxShape.ball(7, (x, y, z) -> {
-        float n = BossMesh.hash(x * 73 + y * 151 + z * 37);
-        return n < .22f ? VoxMat.MAGMA : n < .3f ? VoxMat.EMBER : n < .38f ? VoxMat.OBSIDIAN : VoxMat.BLACKSTONE;
-    });
-    /** A falling star: a cross of light cubes, like a star drawn in pixels, turned in three dimensions. */
-    private static final VoxShape STAR_SHAPE = VoxShape.of(9, 9, 9, (x, y, z) -> {
-        int dx = Math.abs(x - 4), dy = Math.abs(y - 4), dz = Math.abs(z - 4);
-        int far = Math.max(dx, Math.max(dy, dz));
-        int axes = (dx > 0 ? 1 : 0) + (dy > 0 ? 1 : 0) + (dz > 0 ? 1 : 0);
-        if (far <= 1 && dx + dy + dz <= 2) {
-            return VoxMat.HEAT;
-        }
-        return axes == 1 && far <= 4 ? VoxMat.LIGHT : null;
-    }, 4.5f, 4.5f, 4.5f);
-
     private void meteor(BossProp prop, float partialTicks, float age, PoseStack poseStack, MultiBufferSource buffer) {
         float size = prop.getSize();
-        WaterMesh.View view = WaterViews.of(this.entityRenderDispatcher, prop, partialTicks);
-        Vox.Batch b = new Vox.Batch(LIGHT);
         poseStack.pushPose();
         toFall(prop, partialTicks, poseStack);
-        Vector3f fall = prop.getTo().subtract(prop.getFrom()).normalize().toVector3f();
-        Vector3f back = new Vector3f(fall).negate();
-        // Fire streaming up behind the fall, pixel flames round the rock
-        for (int k = 0; k < 10; k++) {
-            float a = k * Mth.TWO_PI / 10 + age * .05f;
-            Vector3f side = BossMesh.across(back).mul(Mth.cos(a) * size * .45f).add(new Vector3f(back).cross(BossMesh.across(back)).mul(Mth.sin(a) * size * .45f));
-            b.flameAlong(poseStack.last(), view, side, back, size * .7f, size * (1.6f + .8f * BossMesh.hash(k * 7 + prop.getId())), Vox.fireFrame(age, k),
-                    k % 3 == 0 ? 0xFFD080 : 0xFF6020);
-        }
-        BossVox.halo(b, poseStack.last(), view, new Vector3f(), size * 2.6f, 0xFF5020, .8f);
-        // Embers shed behind it
-        for (int k = 0; k < 12; k++) {
-            float t = (age * .12f + BossMesh.hash(prop.getId() + k * 3)) % 1;
-            Vector3f at = new Vector3f(back).mul(size * (.6f + 4 * t)).add(BossMesh.across(back).mul((BossMesh.hash(k * 5) - .5f) * size * (1 + t)));
-            BossVox.mote(b, poseStack.last(), at, size * .12f * (1 - t * .6f), Vox.lit(t < .3f ? 0xFFE0A0 : 0xFF5020, 1 - t));
-        }
-        // The rock, tumbling
+        // Halo of fire, trailing up behind the fall
+        poseStack.pushPose();
+        poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
+        BlastEffectRenderer.layer(buffer, BlastEffectRenderer.FIRE, poseStack, size * 2.6f, age * 9, BlastEffectRenderer.rgb(1f, .55f, .2f));
+        BlastEffectRenderer.layer(buffer, BlastEffectRenderer.FIRE, poseStack, size * 2f, -age * 13, BlastEffectRenderer.rgb(1f, .75f, .35f));
+        BlastEffectRenderer.layer(buffer, BlastEffectRenderer.CORE, poseStack, size * 1.4f, 0, BlastEffectRenderer.rgb(1f, .85f, .6f));
+        poseStack.popPose();
+        // The rock: a ball of dark stone split by glowing cracks, jagged chunks stuck to it, tumbling
         poseStack.mulPose(Axis.YP.rotationDegrees(age * 7));
         poseStack.mulPose(Axis.XP.rotationDegrees(age * 11));
-        b.shape(poseStack.last(), ROCK, size * .62f / 7, 0xFFFFFFFF, 0xFFA040);
+        VertexConsumer rock = buffer.getBuffer(RenderType.entityCutout(BossMesh.MOON));
+        BossMesh.sphere(rock, poseStack.last(), new Vector3f(), size * .62f, 12, 20, 0, 0, 1, 0xFF6A4A44, LIGHT);
+        for (int k = 0; k < 6; k++) {
+            poseStack.pushPose();
+            float a = k * 1.9f, b = k * 2.7f;
+            poseStack.translate(Mth.cos(a) * Mth.cos(b) * size * .5f, Mth.sin(b) * size * .5f, Mth.sin(a) * Mth.cos(b) * size * .5f);
+            poseStack.mulPose(Axis.ZP.rotationDegrees(k * 53));
+            float s = size * (.28f + .06f * (k % 3));
+            poseStack.scale(s, s * 1.3f, s);
+            Sculpt.gem(rock, poseStack.last(), 1, .8f, 1, 5, 0xFF5A3C38, LIGHT);
+            poseStack.popPose();
+        }
+        VertexConsumer cracks = buffer.getBuffer(RenderType.eyes(BossMesh.MOON_CRACKS));
+        BossMesh.sphere(cracks, poseStack.last(), new Vector3f(), size * .63f, 12, 20, 0, 0, 1, BossMesh.glow(0xFF7A30, 1), LIGHT);
         poseStack.popPose();
-        b.flush(buffer);
     }
 
     private void star(BossProp prop, float partialTicks, float age, PoseStack poseStack, MultiBufferSource buffer) {
         float size = prop.getSize();
         int color = prop.getStyle().rune;
-        WaterMesh.View view = WaterViews.of(this.entityRenderDispatcher, prop, partialTicks);
-        Vox.Batch b = new Vox.Batch(LIGHT);
         poseStack.pushPose();
         toFall(prop, partialTicks, poseStack);
-        // A beam of light streaking along the fall
-        Vector3f d = prop.getTo().subtract(prop.getFrom()).normalize().toVector3f();
-        Vector3f tail = new Vector3f(d).mul(-4 * size);
-        b.beam(poseStack.last(), tail, new Vector3f(), size * .7f, age * .2f, Vox.lit(color, .8f));
-        b.beam(poseStack.last(), new Vector3f(tail).mul(.6f), new Vector3f(), size * .3f, age * .3f, Vox.lit(0xFFFFFF, .8f));
-        BossVox.halo(b, poseStack.last(), view, new Vector3f(), size * 2.4f, color, 1);
-        poseStack.mulPose(Axis.YP.rotationDegrees(age * 20));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(35));
-        b.shape(poseStack.last(), STAR_SHAPE, size * .9f / 9, 0xFFFFFFFF, BossMesh.mix(color, 0xFFFFFF, .5f));
+        // Streak along the fall
+        Vec3 d = prop.getTo().subtract(prop.getFrom()).normalize();
+        Vec3 tail = d.scale(-4 * size);
+        VertexConsumer c = buffer.getBuffer(RenderType.eyes(BEAM));
+        RenderHelper.strand(c, poseStack.last(), Vec3.ZERO, tail, size * .7f, 4 * size, BossTelegraphRenderer.additive(color, .8f), LIGHT);
+        poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
+        BlastEffectRenderer.layer(buffer, BlastEffectRenderer.CORE, poseStack, size * 2.2f, age * 20, BossTelegraphRenderer.additive(color, 1));
+        BlastEffectRenderer.layer(buffer, BlastEffectRenderer.RING, poseStack, size * 1.4f, 0, BossTelegraphRenderer.additive(0xFFFFFF, .9f));
         poseStack.popPose();
-        b.flush(buffer);
     }
 
     /**
@@ -182,20 +159,20 @@ public class BossPropRenderer extends EntityRenderer<BossProp> {
         SwordModel.sword(poseStack, buffer, view, tip, dir, flat, thick, length * 1.3f, 0xFFD25A, Mth.clamp(fade, 0, 1), LIGHT);
     }
 
-    /** A pillar of light shooting up, then thinning out: a square beam, like a beacon's, and a ring of light at its foot. */
+    /** A pillar of light shooting up, then thinning out. */
     private void pillar(BossProp prop, float age, PoseStack poseStack, MultiBufferSource buffer) {
         float life = Mth.clamp(age / (prop.lingerTicks() + 1), 0, 1);
         float grow = Mth.clamp(age / 3f, 0, 1);
         float width = prop.getSize() * (1 - life * .7f);
         float height = 14 * grow;
-        int color = BossTelegraphRenderer.lighten(prop.getStyle().zone, .4f);
-        Vox.Batch b = new Vox.Batch(LIGHT);
-        PoseStack.Pose p = poseStack.last();
-        b.beam(p, new Vector3f(), new Vector3f(0, height, 0), width, -age * .15f, Vox.lit(color, 1 - life));
-        b.beam(p, new Vector3f(), new Vector3f(0, height * .8f, 0), width * .45f, -age * .25f, Vox.lit(0xFFFFFF, 1 - life));
-        BossVox.ring(b, p, 0, .1f, 0, width * (.6f + life), color, 1 - life);
-        BossVox.sparks(b, p, new Vector3f(), 8, width, age, 12, prop.getId(), color, 1 - life);
-        b.flush(buffer);
+        int color = BossTelegraphRenderer.additive(BossTelegraphRenderer.lighten(prop.getStyle().zone, .4f), 1 - life);
+        VertexConsumer c = buffer.getBuffer(RenderType.eyes(BEAM));
+        RenderHelper.strand(c, poseStack.last(), Vec3.ZERO, new Vec3(0, height, 0), width, 4, color, LIGHT);
+        RenderHelper.strand(c, poseStack.last(), Vec3.ZERO, new Vec3(0, height * .8, 0), width * .45f, 4, BossTelegraphRenderer.additive(0xFFFFFF, 1 - life), LIGHT);
+        poseStack.pushPose();
+        poseStack.translate(0, .1, 0);
+        RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(BlastEffectRenderer.RING)), poseStack.last(), width * (1.2f + life * 2), color, LIGHT);
+        poseStack.popPose();
     }
 
     /** The great attacks' scenery: each drawn by its own model, from where the prop stands. */

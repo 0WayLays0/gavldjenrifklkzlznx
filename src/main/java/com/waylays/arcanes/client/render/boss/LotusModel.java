@@ -1,58 +1,31 @@
 package com.waylays.arcanes.client.render.boss;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.waylays.arcanes.client.render.vox.Vox;
-import com.waylays.arcanes.client.render.vox.VoxMat;
-import com.waylays.arcanes.client.render.vox.VoxShape;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.waylays.arcanes.ArcanesOublies;
+import com.waylays.arcanes.client.render.ritual.RitualMesh;
+import com.waylays.arcanes.client.render.sand.SandMesh;
 import com.waylays.arcanes.client.render.water.WaterMesh;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import org.joml.Matrix3f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-import java.util.Map;
-
 /**
- * Crimson Lotus, in pixels: a lotus of crimson glass rises over the spot, three rings of pixel petals edged in gold,
- * floating on a ring of black obsidian leaves; in its heart a seed pod of gold, stamens round it, a light beating in it.
- * The heart bursts in a flash; then the six great outer petals break away and fling themselves out flat along their
- * wedges, their gilded edges burning as they slice; then the whole flower shatters into crimson motes.
+ * Crimson Lotus: a lotus of crimson glass rises over the spot, three rings of cupped petals edged in gold, floating on a
+ * ring of black obsidian leaves; in its heart a seed pod of gold, stamens round it, a light beating in it. The heart
+ * bursts in a flash; then the six great outer petals break away and fling themselves out flat along their wedges, their
+ * gilded edges burning as they slice; then the whole flower shatters into crimson motes.
  */
 public final class LotusModel {
+    private static final ResourceLocation GLASS = ArcanesOublies.id("textures/entity/boss/m_crimson_glass.png");
+    private static final ResourceLocation OBSIDIAN = ArcanesOublies.id("textures/entity/boss/m_obsidian.png");
+    private static final int PETAL_ROWS = 9, PETAL_COLS = 6;
     /** The flower floats this high over the ground. */
     private static final float FLOAT = 1.1f;
     /** How much bigger than its rings say the whole flower is drawn. */
     private static final float SIZE = 1.4f;
-    private static final float PX = 1 / 16f;
-    /** A petal, its root at the bottom, its tip at the top: glass (C) edged with gold (G). */
-    private static final String[] PETAL = {
-            "...G...",
-            "..GCG..",
-            ".GCCCG.",
-            ".GCCCG.",
-            "GCCCCCG",
-            "GCCCCCG",
-            "GCCCCCG",
-            ".GCCCG.",
-            ".GCCCG.",
-            "..GCG..",
-            "..GGG..",
-    };
-    private static final VoxShape GLASS = VoxShape.art(PETAL, Map.of('C', VoxMat.CRIMSON), 1, false);
-    private static final VoxShape RIM = VoxShape.art(PETAL, Map.of('G', VoxMat.GOLD), 1, false);
-    private static final VoxShape LEAF = VoxShape.art(new String[] {
-            ".X...X.",
-            "XXX.XXX",
-            "XXXXXXX",
-            "XXXXXXX",
-            "XXXXXXX",
-            ".XXXXX.",
-            ".XXXXX.",
-            "..XXX..",
-            "...X...",
-    }, Map.of('X', VoxMat.OBSIDIAN), 1, false);
-    private static final VoxShape POD = VoxShape.ball(4, (x, y, z) -> y >= 6 ? VoxMat.GOLD_ORNATE : VoxMat.GOLD);
 
     private LotusModel() {}
 
@@ -78,94 +51,156 @@ public final class LotusModel {
         float spin = age * .006f;
         float burst = hit >= 0 ? (float) Math.exp(-hit / 4) : 0;
         float heart = .55f + .25f * Mth.sin(age * .35f) + burst * 1.5f;
-        Vox.Batch b = new Vox.Batch(light);
-        PoseStack.Pose root = poseStack.last();
-        int white = 0xFFFFFFFF;
 
         // ---- the leaves it floats on (obsidian)
+        VertexConsumer stone = BossMesh.solid(buffer, OBSIDIAN);
+        poseStack.pushPose();
+        poseStack.translate(0, .15f, 0);
+        poseStack.scale(scale, scale, scale);
         for (int k = 0; k < 7; k++) {
             float a = base + k * Mth.TWO_PI / 7 + .2f;
             poseStack.pushPose();
-            poseStack.translate(0, .15f, 0);
-            poseStack.scale(scale, scale, scale);
             poseStack.mulPose(new Quaternionf().rotationY(-a).rotateX(-Mth.HALF_PI + .12f));
-            poseStack.scale(1, 1, .4f);
-            b.shape(poseStack.last(), LEAF, 3.3f / 9, 0xFF8A7A96);
+            Sculpt.slab(stone, poseStack.last(), LEAF, .14f, .05f, .5f, 0xFF8A7A96, 0xFF3A3040, light);
             poseStack.popPose();
         }
+        poseStack.popPose();
 
-        // ---- the glass petals edged with gold, a line of light down each
-        int vein = Vox.lit(zone, .35f + .25f * burst);
-        float edge = fling > 0 ? fling * (1 - BossMesh.ramp(hit, 14, 22)) : 0;
-        int seeThrough = Vox.argb(0xFFFFFF, Math.min(1, scale) * .8f);
-        for (int r = RINGS.length - 1; r >= 0; r--) {
+        // ---- the glass petals; the gold of their edges and of the heart
+        VertexConsumer glass = BossMesh.see(buffer, GLASS);
+        Petal[][] petals = new Petal[RINGS.length][];
+        for (int r = 0; r < RINGS.length; r++) {
             Ring ring = RINGS[r];
+            petals[r] = new Petal[ring.count];
             for (int k = 0; k < ring.count; k++) {
                 float a = base + spin * (r % 2 == 0 ? 1 : -1) + (k + ring.offset) * Mth.TWO_PI / ring.count;
-                float tilt = Mth.lerp(bloom, ring.closed, ring.open) + .2f;
-                Vector3f at = new Vector3f(Mth.sin(a) * .2f * (3 - r) * SIZE, FLOAT + .1f * r, Mth.cos(a) * .2f * (3 - r) * SIZE);
+                float tilt = Mth.lerp(bloom, ring.closed, ring.open);
+                Vector3f root = new Vector3f(Mth.sin(a) * .2f * (3 - r) * SIZE, FLOAT + .1f * r, Mth.cos(a) * .2f * (3 - r) * SIZE);
                 float slide = 0;
                 if (r == 0) {
                     // The great petals break away and lie flat out along their wedges
                     tilt = Mth.lerp(fling, tilt, Mth.HALF_PI + .02f);
                     slide = fling * (radius * .55f);
-                    at.y = Mth.lerp(fling, at.y, .25f);
+                    root.y = Mth.lerp(fling, root.y, .25f);
                 }
                 float big = r == 0 ? 1 + .45f * fling : 1;
-                float len = ring.length * scale * big;
-                Vector3f out = new Vector3f(Mth.sin(a), 0, Mth.cos(a));
-                at.add(new Vector3f(out).mul(slide));
-                Vector3f dir = new Vector3f(out).mul(Mth.sin(tilt)).add(0, Mth.cos(tilt), 0);
-                Vector3f side = new Vector3f(out.z, 0, -out.x);
-                poseStack.pushPose();
-                poseStack.translate(at.x, at.y, at.z);
-                poseStack.mulPose(new Matrix3f(side, dir, new Vector3f(side).cross(dir).normalize()).getNormalizedRotation(new Quaternionf()));
-                float cell = len / PETAL.length;
-                poseStack.scale(ring.width / ring.length * PETAL.length / 7 * 1.15f, 1, .35f);
-                PoseStack.Pose p = poseStack.last();
-                b.shape(p, RIM, cell, white);
-                b.shape(p, GLASS, cell, seeThrough);
-                b.glowBox(p, -cell * .5f, cell, -cell * .7f, cell * .5f, len * .85f, cell * .7f, VoxMat.LIGHT, cell, vein);
-                if (r == 0 && edge > .01f) {
-                    int burn = Vox.lit(zone, edge);
-                    for (int s = -1; s <= 1; s += 2) {
-                        b.glowBox(p, s * cell * 3.6f - cell * .5f, cell * 2, -cell, s * cell * 3.6f + cell * .5f, cell * 9, cell, VoxMat.LIGHT, cell, burn);
-                    }
-                }
-                poseStack.popPose();
+                Petal pt = petal(root, a, tilt, ring.length * scale * big, ring.width * scale * big, ring.cup * (1 - fling * (r == 0 ? .8f : 0)), slide);
+                petals[r][k] = pt;
+                int tint = BossMesh.argb(0xFFFFFF, Math.min(1, scale));
+                pt.draw(glass, poseStack.last(), tint, light);
             }
         }
-        // The seed pod and its stamens, a spark of light on each
-        poseStack.pushPose();
-        poseStack.translate(0, FLOAT + .2f, 0);
-        poseStack.scale(scale, scale * .75f, scale);
-        b.shape(poseStack.last(), POD, .15f, white);
-        poseStack.popPose();
+        VertexConsumer gold = BossMesh.solid(buffer, BellModel.GOLD);
+        for (Petal[] ring : petals) {
+            for (Petal pt : ring) {
+                pt.rim(gold, poseStack.last(), .035f * scale, light);
+            }
+        }
+        // The seed pod and its stamens
         poseStack.pushPose();
         poseStack.translate(0, FLOAT + .2f, 0);
         poseStack.scale(scale, scale, scale);
+        Sculpt.lathe(gold, poseStack.last(), new float[] {.15f, -.3f, .5f, -.12f, .62f, .15f, .6f, .32f, .46f, .42f, 0, .44f}, 20, 3, 1, 0xFFB08040, 0xFFFFFFFF,
+                light);
         for (int k = 0; k < 16; k++) {
             float a = k * Mth.TWO_PI / 16 + spin * 2;
-            Vector3f from = new Vector3f(Mth.sin(a) * .5f, .3f, Mth.cos(a) * .5f);
+            Vector3f from = new Vector3f(Mth.sin(a) * .55f, .3f, Mth.cos(a) * .55f);
             Vector3f to = new Vector3f(Mth.sin(a) * (.95f + .25f * bloom), .95f + .15f * (k % 3), Mth.cos(a) * (.95f + .25f * bloom));
-            BossVox.rod(b, poseStack, from, to, .05f, VoxMat.GOLD, PX, white);
-            b.cube(poseStack.last(), to.x, to.y, to.z, .1f, VoxMat.GOLD_ORNATE, PX, white);
+            Vector3f[] s = Sculpt.curve(from, new Vector3f(from).lerp(to, .5f).add(0, .25f, 0), to, 5);
+            Sculpt.sweep(gold, poseStack.last(), s, Sculpt.fill(.025f, 5), Sculpt.fill(.025f, 5), Sculpt.circle(5), false, null, 1, Sculpt.fill(0xFFFFFFFF, 5), true,
+                    light);
         }
         poseStack.popPose();
 
-        // ---- light: the heart, its burst, motes as it shatters
+        // ---- light: the heart, its burst, the burning edges of the flung petals, motes as it shatters
+        VertexConsumer beam = BossMesh.light(buffer, BossMesh.BEAM);
+        for (Petal[] ring : petals) {
+            for (Petal pt : ring) {
+                SandMesh.ribbon(beam, poseStack.last(), view.eye(), pt.spine, Sculpt.taper(.18f * scale, .02f, PETAL_ROWS + 1, 1), 1, 0,
+                        Sculpt.fill(BossMesh.glow(zone, .35f + .25f * burst), PETAL_ROWS + 1), light);
+            }
+        }
+        if (fling > 0 && gone < 1) {
+            float edge = fling * (1 - BossMesh.ramp(hit, 14, 22));
+            for (Petal pt : petals[0]) {
+                SandMesh.ribbon(beam, poseStack.last(), view.eye(), pt.left, Sculpt.fill(.4f, PETAL_ROWS + 1), 1, 0, Sculpt.fill(BossMesh.glow(zone, edge), PETAL_ROWS + 1),
+                        light);
+                SandMesh.ribbon(beam, poseStack.last(), view.eye(), pt.right, Sculpt.fill(.4f, PETAL_ROWS + 1), 1, 0, Sculpt.fill(BossMesh.glow(zone, edge), PETAL_ROWS + 1),
+                        light);
+            }
+        }
+        VertexConsumer glow = BossMesh.light(buffer, BossMesh.GLOW);
         Vector3f core = new Vector3f(0, FLOAT + .75f * scale, 0);
-        BossVox.halo(b, root, view, core, (1.6f + 5 * burst) * scale + 1, 0xFFFFFF, Math.min(1, heart * .6f));
-        BossVox.halo(b, root, view, core, (4 + 9 * burst) * scale, zone, Math.min(1, heart * .45f));
-        BossVox.pool(b, root, 0, .06f, 0, radius * .8f * scale, zone, .12f + .3f * burst);
+        RitualMesh.billboard(glow, poseStack, view, core, (1.6f + 5 * burst) * scale + 1, 0, -1, BossMesh.glow(0xFFFFFF, Math.min(1, heart * .6f)), light);
+        RitualMesh.billboard(glow, poseStack, view, core, (4 + 9 * burst) * scale, 0, -1, BossMesh.glow(zone, Math.min(1, heart * .5f)), light);
+        RitualMesh.billboard(glow, poseStack, view, new Vector3f(0, .3f, 0), radius * 1.6f * scale, 0, -1, BossMesh.glow(zone, .12f + .3f * burst), light);
         if (gone > 0) {
             for (int k = 0; k < 40; k++) {
                 float a = BossMesh.hash(seed + k) * Mth.TWO_PI;
                 float r = BossMesh.hash(seed + k * 3) * radius * .8f * (.4f + gone);
                 float y = FLOAT + BossMesh.hash(seed + k * 7) * 2 + gone * 2.5f;
-                BossVox.mote(b, root, new Vector3f(Mth.sin(a) * r, y, Mth.cos(a) * r), .22f, Vox.lit(k % 4 == 0 ? 0xFFFFFF : zone, 1 - gone));
+                RitualMesh.billboard(glow, poseStack, view, new Vector3f(Mth.sin(a) * r, y, Mth.cos(a) * r), .35f, 0, -1, BossMesh.glow(zone, 1 - gone), light);
             }
         }
-        b.flush(buffer);
+    }
+
+    /** A leaf of the pad, its stem at the origin, reaching out along +Y. */
+    private static final float[] LEAF = {0, 0, .55f, .5f, .9f, 1.4f, .95f, 2.2f, .7f, 2.9f, .2f, 3.3f, 0, 3.0f, -.2f, 3.3f, -.7f, 2.9f, -.95f, 2.2f, -.9f, 1.4f,
+            -.55f, .5f};
+
+    /** One petal's surface: its grid, the line down its middle, its two edges. */
+    private record Petal(Vector3f[][] grid, Vector3f[] spine, Vector3f[] left, Vector3f[] right) {
+        void draw(VertexConsumer c, PoseStack.Pose p, int tint, int light) {
+            for (int i = 0; i < PETAL_ROWS; i++) {
+                for (int j = 0; j < PETAL_COLS; j++) {
+                    Vector3f a = grid[i][j], b = grid[i][j + 1], d = grid[i + 1][j + 1], e = grid[i + 1][j];
+                    float u0 = (float) j / PETAL_COLS, u1 = (float) (j + 1) / PETAL_COLS, v0 = (float) i / PETAL_ROWS, v1 = (float) (i + 1) / PETAL_ROWS;
+                    BossMesh.quad2(c, p, a, b, d, e, u0, v0, u1, v0, u1, v1, u0, v1, tint, tint, light);
+                }
+            }
+        }
+
+        void rim(VertexConsumer c, PoseStack.Pose p, float r, int light) {
+            int n = left.length;
+            Vector3f[] edge = new Vector3f[2 * n - 1];
+            for (int i = 0; i < n; i++) {
+                edge[i] = left[n - 1 - i];
+                edge[n - 1 + i] = right[i];
+            }
+            Sculpt.sweep(c, p, edge, Sculpt.fill(r, edge.length), Sculpt.fill(r, edge.length), Sculpt.circle(5), false, null, 1, Sculpt.fill(0xFFFFFFFF, edge.length),
+                    false, light);
+        }
+    }
+
+    /**
+     * A petal from {@code root}, turned {@code a} round the flower, leaning {@code tilt} from upright, {@code len} long and
+     * {@code width} wide at its widest, its sides cupped up by {@code cup}; slid {@code slide} out along its way.
+     */
+    private static Petal petal(Vector3f root, float a, float tilt, float len, float width, float cup, float slide) {
+        Vector3f out = new Vector3f(Mth.sin(a), 0, Mth.cos(a));
+        Vector3f side = new Vector3f(out.z, 0, -out.x);
+        Vector3f start = new Vector3f(root).add(new Vector3f(out).mul(slide));
+        Vector3f[][] grid = new Vector3f[PETAL_ROWS + 1][PETAL_COLS + 1];
+        Vector3f[] spine = new Vector3f[PETAL_ROWS + 1], left = new Vector3f[PETAL_ROWS + 1], right = new Vector3f[PETAL_ROWS + 1];
+        Vector3f at = new Vector3f(start);
+        for (int i = 0; i <= PETAL_ROWS; i++) {
+            float v = (float) i / PETAL_ROWS;
+            // Leaning out more toward the tip
+            float t = tilt + v * .45f;
+            Vector3f dir = new Vector3f(out).mul(Mth.sin(t)).add(0, Mth.cos(t), 0);
+            Vector3f inward = new Vector3f(out).mul(-Mth.cos(t)).add(0, Mth.sin(t), 0);
+            if (i > 0) {
+                at.add(new Vector3f(dir).mul(len / PETAL_ROWS));
+            }
+            spine[i] = new Vector3f(at);
+            float w = width * .5f * (float) Math.pow(Math.max(0, Mth.sin(Mth.PI * Math.min(1f, (float) Math.pow(v, .75f)))), .8f) + (i == 0 ? width * .12f : 0);
+            for (int j = 0; j <= PETAL_COLS; j++) {
+                float u = (float) j / PETAL_COLS * 2 - 1;
+                grid[i][j] = new Vector3f(at).add(new Vector3f(side).mul(u * w)).add(new Vector3f(inward).mul(cup * u * u * w));
+            }
+            left[i] = grid[i][0];
+            right[i] = grid[i][PETAL_COLS];
+        }
+        return new Petal(grid, spine, left, right);
     }
 }

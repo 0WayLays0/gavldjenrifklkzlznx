@@ -1,109 +1,26 @@
 package com.waylays.arcanes.client.render.boss;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.waylays.arcanes.client.render.vox.Vox;
-import com.waylays.arcanes.client.render.vox.VoxMat;
-import com.waylays.arcanes.client.render.vox.VoxShape;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.waylays.arcanes.ArcanesOublies;
+import com.waylays.arcanes.client.render.ritual.RitualMesh;
 import com.waylays.arcanes.client.render.water.WaterMesh;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-import java.util.Map;
-
 /**
- * Clock of Fate, in blocks: the ground round the caster becomes the face of a great clock. A rim of gold blocks rises
- * round it, twelve pixel numerals of gold stand at the hours, the minutes marked in the ground and a ring of light
- * burning in it; a gear of gold turns under the caster's feet. Its minute hand, a long pixel blade of gold, ticks back
- * and forth while the warning runs, then sweeps the whole face round, each hour of ground burning as it passes over
- * it; the hour hand follows behind.
+ * Clock of Fate: the ground round the caster becomes the face of a great clock. A rim of gold rises round it, twelve
+ * numerals of gold stand at the hours, runes and the minutes burning in the ground; a gear turns under the caster's feet. Its minute hand, a long blade of gold, ticks back and forth while the warning runs, then sweeps
+ * the whole face round, each hour of ground burning as it passes over it; the hour hand follows behind.
  */
 public final class ClockModel {
+    private static final ResourceLocation GLOW = ArcanesOublies.id("textures/entity/boss/m_clock_glow.png");
     private static final String[] NUMERALS = {"XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI"};
-    private static final float PX = 1 / 16f;
-    private static final VoxShape[] NUMERAL = new VoxShape[12];
-    /** The minute hand, pointing along +X: a counterweight, a slim shaft, a pierced lozenge, a spear point. */
-    private static final String[] MINUTE = {
-            "............X...........",
-            "X..........XXX.....X....",
-            "XX........XX.XX....XXX..",
-            "XXXXXXXXXXX...XXXXXXXXXX",
-            "XX........XX.XX....XXX..",
-            "X..........XXX.....X....",
-            "............X...........",
-    };
-    /** The hour hand, broader and shorter. */
-    private static final String[] HOUR = {
-            ".........XX.....",
-            "X.......XXXX....",
-            "XX.....XX..XXX..",
-            "XXXXXXXX....XXXX",
-            "XX.....XX..XXX..",
-            "X.......XXXX....",
-            ".........XX.....",
-    };
-    private static final VoxShape MINUTE_HAND = VoxShape.art(MINUTE, Map.of('X', VoxMat.GOLD), 1, true);
-    private static final VoxShape HOUR_HAND = VoxShape.art(HOUR, Map.of('X', VoxMat.GOLD_ORNATE), 1, true);
-    static final int GEAR_R = 22;
-    /** The gear underfoot: eighteen teeth round a pierced wheel, its axle along Y. */
-    static final VoxShape GEAR = VoxShape.of(2 * GEAR_R + 1, 2, 2 * GEAR_R + 1, ClockModel::gearCell, GEAR_R + .5f, 1, GEAR_R + .5f);
-
-    static {
-        for (int h = 0; h < 12; h++) {
-            NUMERAL[h] = VoxShape.art(numeral(NUMERALS[h]), Map.of('X', VoxMat.GOLD), 1, false);
-        }
-    }
 
     private ClockModel() {}
-
-    /** A roman numeral in pixels, five tall, a serif bar along its top and its foot. */
-    private static String[] numeral(String text) {
-        StringBuilder[] rows = new StringBuilder[7];
-        for (int i = 0; i < 7; i++) {
-            rows[i] = new StringBuilder();
-        }
-        for (int c = 0; c < text.length(); c++) {
-            String[] g = switch (text.charAt(c)) {
-                case 'I' -> new String[] {"X", "X", "X", "X", "X"};
-                case 'V' -> new String[] {"X.X", "X.X", "X.X", "X.X", ".X."};
-                default -> new String[] {"X.X", "X.X", ".X.", "X.X", "X.X"};
-            };
-            for (int i = 0; i < 5; i++) {
-                rows[i + 1].append(c > 0 ? "." : "").append(g[i]);
-            }
-        }
-        int w = rows[1].length();
-        rows[0].append("X".repeat(w));
-        rows[6].append("X".repeat(w));
-        String[] out = new String[7];
-        for (int i = 0; i < 7; i++) {
-            out[i] = rows[i].toString();
-        }
-        return out;
-    }
-
-    private static VoxMat gearCell(int x, int y, int z) {
-        float dx = x - GEAR_R, dz = z - GEAR_R;
-        float d = Mth.sqrt(dx * dx + dz * dz);
-        float a = (float) Math.atan2(dz, dx);
-        float tooth = (a / Mth.TWO_PI * 18 % 1 + 1) % 1;
-        if (d < 18.5f && d >= 15) {
-            return VoxMat.GOLD;
-        }
-        if (d >= 18.5f && d < 22 && tooth < .5f) {
-            return VoxMat.GOLD;
-        }
-        if (d < 4) {
-            return d < 2 ? VoxMat.GOLD_ORNATE : VoxMat.GOLD;
-        }
-        if (d < 15) {
-            // Six spokes, the rest pierced
-            float s = (a / Mth.TWO_PI * 6 % 1 + 1) % 1;
-            return s < .12f || s > .88f ? VoxMat.GOLD : null;
-        }
-        return null;
-    }
 
     /** The minute hand's direction as a Minecraft yaw (degrees) {@code hit} ticks after the first hour burns. */
     private static float hand(float yaw0, float hit, int slices, int step) {
@@ -135,86 +52,155 @@ public final class ClockModel {
         float minute = hand(yaw0, hit, slices, step);
         float hour = yaw0 - 15 + (hit > 0 ? Math.min(hit, done) / done * 30 : 0);
         float lift = (k - 1) * 1.2f;
-        Vox.Batch b = new Vox.Batch(light);
-        PoseStack.Pose root = poseStack.last();
-        int white = 0xFFFFFFFF;
 
-        // ---- gold: the rim in blocks, the numerals, the minute marks
-        int n = 64;
-        for (int i = 0; i < n; i++) {
-            float yaw = yaw0 + i * 360f / n;
-            float half = (radius + .2f) * Mth.PI / n + .02f;
-            poseStack.pushPose();
-            poseStack.translate(0, lift, 0);
-            poseStack.mulPose(new Quaternionf().rotationY(-yaw * Mth.DEG_TO_RAD));
-            PoseStack.Pose p = poseStack.last();
-            b.box(p, -half, 0, radius - .05f, half, .42f, radius + .45f, VoxMat.GOLD, PX * 2, white);
-            b.box(p, -half * .9f, 0, radius - .65f, half * .9f, .14f, radius - .45f, VoxMat.GOLD, PX * 2, 0xFFE0C080);
-            poseStack.popPose();
-        }
+        // ---- gold: the rim, the numerals, the gear underfoot, the hands
+        VertexConsumer gold = BossMesh.solid(buffer, BellModel.GOLD);
+        poseStack.pushPose();
+        poseStack.translate(0, lift + .12f, 0);
+        Sculpt.torus(gold, poseStack.last(), radius + .2f, .22f, 96, 8, 0, Mth.TWO_PI, 24, 0xFFFFFFFF, light);
+        Sculpt.torus(gold, poseStack.last(), radius - .55f, .1f, 96, 6, 0, Mth.TWO_PI, 24, 0xFFE0C080, light);
         for (int h = 0; h < 12; h++) {
-            float yaw = yaw0 + h * 30;
-            Vector3f d = dir(yaw);
-            float r = radius - 1.6f;
-            poseStack.pushPose();
-            poseStack.translate(d.x * r, lift, d.z * r);
-            // Facing the middle, tilted back
-            poseStack.mulPose(new Quaternionf().rotationY(-(yaw + 180) * Mth.DEG_TO_RAD).rotateX(-.55f));
-            b.shape(poseStack.last(), NUMERAL[h], 1.4f / 7, white);
-            poseStack.popPose();
+            numeral(gold, poseStack, yaw0 + h * 30, radius - 1.6f, NUMERALS[h], light);
         }
+        // The minute marks between them
         for (int m = 0; m < 60; m++) {
             if (m % 5 == 0) {
                 continue;
             }
+            Vector3f d = dir(yaw0 + m * 6);
             poseStack.pushPose();
-            poseStack.translate(0, lift, 0);
+            poseStack.translate(d.x * (radius - .55f), .05f, d.z * (radius - .55f));
             poseStack.mulPose(new Quaternionf().rotationY(-(yaw0 + m * 6) * Mth.DEG_TO_RAD));
-            b.box(poseStack.last(), -.06f, 0, radius - 1.1f, .06f, .16f, radius - .65f, VoxMat.GOLD, PX, 0xFFE0C080);
+            Sculpt.block(gold, poseStack.last(), .12f, .16f, .5f, .02f, 1, 0xFFE0C080, light);
             poseStack.popPose();
         }
+        poseStack.popPose();
         // The gear under the caster's feet, turning
         poseStack.pushPose();
         poseStack.translate(0, lift + .1f, 0);
-        poseStack.mulPose(new Quaternionf().rotationY(age * .03f));
-        b.shape(poseStack.last(), GEAR, .1f, white);
+        poseStack.mulPose(new Quaternionf().rotationY(age * .03f).rotateX(-Mth.HALF_PI));
+        Sculpt.slab(gold, poseStack.last(), gear(2.2f, 1.85f, 18), .2f, .04f, .4f, 0xFFFFFFFF, 0xFFD0A050, light);
         poseStack.popPose();
-        // The hands: the hour hand, broad and short; the minute hand, a long blade; the cap over the pivot
-        hand(b, poseStack, HOUR_HAND, HOUR[0].length(), hour, lift + .75f, radius * .58f);
-        hand(b, poseStack, MINUTE_HAND, MINUTE[0].length(), minute, lift + .5f, radius * .96f);
-        b.box(root, -.5f, lift + .55f, -.5f, .5f, lift + .9f, .5f, VoxMat.GOLD, PX * 2, white);
-        b.box(root, -.3f, lift + .9f, -.3f, .3f, lift + 1.06f, .3f, VoxMat.GOLD_ORNATE, PX * 2, white);
+        // The hands: the hour hand, broad and short; the minute hand, a long blade
+        handBlade(gold, poseStack, hour, lift + .75f, radius * .58f, 1.4f, light);
+        handBlade(gold, poseStack, minute, lift + .5f, radius * .96f, 1.1f, light);
+        poseStack.pushPose();
+        poseStack.translate(0, lift + .9f, 0);
+        Sculpt.lathe(gold, poseStack.last(), new float[] {.45f, -.3f, .55f, -.15f, .5f, 0, .3f, .12f, 0, .16f}, 16, 2, 1, 0xFFFFFFFF, 0xFFFFFFFF, light);
+        poseStack.popPose();
 
-        // ---- light: rings burning in the ground, the edge of the blade, the hour burning under the hand
-        BossVox.ring(b, root, 0, .06f, 0, radius - .3f, zone, .75f * k);
-        BossVox.ring(b, root, 0, .07f, 0, radius - 2.6f, zone, .5f * k);
-        BossVox.ring(b, root, 0, .08f, 0, 2.6f, BossMesh.mix(zone, 0xFFFFFF, .4f), .6f * k);
+        // ---- light: the numerals' glow in the ground, the hour burning under the hand, the blade's edge
+        VertexConsumer face = BossMesh.light(buffer, GLOW);
+        poseStack.pushPose();
+        poseStack.translate(0, .06f, 0);
+        Sculpt.disc(face, poseStack.last(), 0, radius, 64, (180 - yaw0) * Mth.DEG_TO_RAD, BossMesh.glow(zone, .75f * k), light, false);
+        poseStack.popPose();
+        VertexConsumer beam = BossMesh.light(buffer, BossMesh.BEAM);
         Vector3f tip = dir(minute).mul(radius * .96f).add(0, lift + .55f, 0);
-        b.beam(root, new Vector3f(0, lift + .55f, 0), tip, .3f + (hit >= 0 && hit <= done ? .25f : 0), age * .05f, Vox.lit(zone, .6f * k));
+        RitualMesh.shaft(beam, poseStack.last(), view.eye(), new Vector3f(0, lift + .55f, 0), tip, .6f + (hit >= 0 && hit <= done ? .5f : 0),
+                BossMesh.glow(zone, .6f * k), light);
         if (hit >= 0 && hit <= done + 4) {
-            // A wake of light behind the sweeping hand, in slabs
+            VertexConsumer glow = BossMesh.light(buffer, BossMesh.GLOW);
+            // A wake of light behind the sweeping hand
             for (int i = 0; i < 10; i++) {
-                float a = minute - (i + .5f) * 4;
-                float chord = radius * 4 * Mth.DEG_TO_RAD * .5f + .03f;
-                poseStack.pushPose();
-                poseStack.mulPose(new Quaternionf().rotationY(-a * Mth.DEG_TO_RAD));
-                b.glowBox(poseStack.last(), -chord, .25f, 1.5f, chord, .33f, radius, VoxMat.LIGHT, .5f, Vox.lit(zone, .55f * (1 - i / 10f) * k));
-                poseStack.popPose();
+                float a0 = minute - i * 4, a1 = minute - (i + 1) * 4;
+                int c0 = BossMesh.glow(zone, .55f * (1 - i / 10f) * k), c1 = BossMesh.glow(zone, .55f * (1 - (i + 1) / 10f) * k);
+                Vector3f p0 = dir(a0), p1 = dir(a1);
+                BossMesh.quad2(glow, poseStack.last(), new Vector3f(p0).mul(1.5f).add(0, .3f, 0), new Vector3f(p0).mul(radius).add(0, .3f, 0),
+                        new Vector3f(p1).mul(radius).add(0, .3f, 0), new Vector3f(p1).mul(1.5f).add(0, .3f, 0), 0, .5f, 1, .5f, 1, .5f, 0, .5f, c0, c1, light);
             }
         }
-        b.flush(buffer);
     }
 
-    /** A hand of the clock pointing toward {@code yaw}, {@code len} long from its counterweight to its point, {@code y} over the ground. */
-    private static void hand(Vox.Batch b, PoseStack poseStack, VoxShape shape, int width, float yaw, float y, float len) {
-        float cell = len / width;
+    /** A gear's outline: {@code teeth} teeth between radius {@code inner} and {@code outer}. */
+    static float[] gear(float outer, float inner, int teeth) {
+        float[] s = new float[teeth * 8];
+        for (int t = 0; t < teeth; t++) {
+            float a = t * Mth.TWO_PI / teeth, w = Mth.TWO_PI / teeth;
+            float[] as = {a, a + w * .18f, a + w * .32f, a + w * .5f};
+            float[] rs = {inner, outer, outer, inner};
+            for (int j = 0; j < 4; j++) {
+                s[t * 8 + j * 2] = Mth.cos(as[j]) * rs[j];
+                s[t * 8 + j * 2 + 1] = Mth.sin(as[j]) * rs[j];
+            }
+        }
+        return s;
+    }
+
+    /** A hand of the clock pointing toward {@code yaw}, {@code len} long, {@code width} wide at its broadest, {@code y} over the ground. */
+    private static void handBlade(VertexConsumer c, PoseStack poseStack, float yaw, float y, float len, float width, int light) {
+        float w = width * .5f;
+        // From a counterweight behind the pivot, a slim shaft, a pierced lozenge, then a spear point
+        float[] outline = {-.12f * len, 0, -.1f * len, -w * .8f, -.03f * len, -w * .35f, .45f * len, -w * .3f, .55f * len, -w, .65f * len, -w * .3f,
+                .82f * len, -w * .45f, len, 0, .82f * len, w * .45f, .65f * len, w * .3f, .55f * len, w, .45f * len, w * .3f, -.03f * len, w * .35f, -.1f * len,
+                w * .8f};
         poseStack.pushPose();
         poseStack.translate(0, y, 0);
-        // The art lies along +X; turn it to point along the hand's way, flat on the ground, its pivot two pixels from its end
+        // The outline lies along +X; turn it to point along the hand's way, flat on the ground
         poseStack.mulPose(new Quaternionf().rotationY(-(yaw + 90) * Mth.DEG_TO_RAD).rotateX(-Mth.HALF_PI));
-        poseStack.translate((width / 2f - 2.5f) * cell, 0, 0);
-        poseStack.scale(1, 1, .4f);
-        b.shape(poseStack.last(), shape, cell, 0xFFFFFFFF);
+        Sculpt.slab(c, poseStack.last(), reverseIfClockwise(outline), .14f, .04f, .5f, 0xFFFFFFFF, 0xFFD0A050, light);
+        poseStack.popPose();
+    }
+
+    private static float[] reverseIfClockwise(float[] poly) {
+        float area = 0;
+        int m = poly.length / 2;
+        for (int i = 0; i < m; i++) {
+            int j = (i + 1) % m;
+            area += poly[2 * i] * poly[2 * j + 1] - poly[2 * j] * poly[2 * i + 1];
+        }
+        if (area >= 0) {
+            return poly;
+        }
+        float[] r = new float[poly.length];
+        for (int i = 0; i < m; i++) {
+            r[2 * i] = poly[2 * (m - 1 - i)];
+            r[2 * i + 1] = poly[2 * (m - 1 - i) + 1];
+        }
+        return r;
+    }
+
+    /** A numeral of gold standing at the hour toward {@code yaw}, {@code r} from the middle, leaning back to be read from it. */
+    private static void numeral(VertexConsumer c, PoseStack poseStack, float yaw, float r, String text, int light) {
+        Vector3f d = dir(yaw);
+        float h = .95f, stroke = .16f;
+        float width = 0;
+        for (char ch : text.toCharArray()) {
+            width += ch == 'I' ? .32f : .7f;
+        }
+        poseStack.pushPose();
+        poseStack.translate(d.x * r, 0, d.z * r);
+        // Facing the middle, tilted back
+        poseStack.mulPose(new Quaternionf().rotationY(-(yaw + 180) * Mth.DEG_TO_RAD).rotateX(-.55f));
+        float x = -width * .5f;
+        for (char ch : text.toCharArray()) {
+            if (ch == 'I') {
+                bar(c, poseStack, x + .12f, 0, x + .12f, h, stroke, light);
+                x += .32f;
+            } else if (ch == 'V') {
+                bar(c, poseStack, x, h, x + .3f, 0, stroke, light);
+                bar(c, poseStack, x + .3f, 0, x + .6f, h, stroke, light);
+                x += .7f;
+            } else {
+                bar(c, poseStack, x, h, x + .6f, 0, stroke, light);
+                bar(c, poseStack, x, 0, x + .6f, h, stroke, light);
+                x += .7f;
+            }
+        }
+        // Its serifs: a bar along the top and the bottom
+        bar(c, poseStack, -width * .5f - .08f, 0, width * .5f - .05f, 0, stroke * .7f, light);
+        bar(c, poseStack, -width * .5f - .08f, h, width * .5f - .05f, h, stroke * .7f, light);
+        poseStack.popPose();
+    }
+
+    /** A bar of gold from (x0, y0) to (x1, y1) in the pose's XY plane. */
+    private static void bar(VertexConsumer c, PoseStack poseStack, float x0, float y0, float x1, float y1, float w, int light) {
+        float dx = x1 - x0, dy = y1 - y0;
+        float len = Mth.sqrt(dx * dx + dy * dy);
+        poseStack.pushPose();
+        poseStack.translate((x0 + x1) * .5f, (y0 + y1) * .5f, 0);
+        poseStack.mulPose(new Quaternionf().rotationZ((float) Math.atan2(dy, dx)));
+        Sculpt.block(c, poseStack.last(), len + w, w, w, .03f, 1, 0xFFFFFFFF, light);
         poseStack.popPose();
     }
 }
