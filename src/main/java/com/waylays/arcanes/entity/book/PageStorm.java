@@ -84,7 +84,7 @@ public class PageStorm extends Entity implements AntiMagicSusceptible {
         super.tick();
         LivingEntity target = getTarget();
         if (target != null) {
-            follow(target, 0);
+            setPos(target.getX(), target.getY(), target.getZ());
         }
         if (level().isClientSide) {
             clientParticles(target);
