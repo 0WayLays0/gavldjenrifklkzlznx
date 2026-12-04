@@ -127,6 +127,21 @@ public final class WaterMesh {
         return Mth.lerp(fz, Mth.lerp(fy, a, b), Mth.lerp(fy, c, d));
     }
 
+    /**
+     * {@link #noise} at a whole {@code z} (a small one: under 2^24 across), bit for bit: its weight toward the next
+     * layer is then 0, and a lerp by 0 gives its start exactly (no lattice value or blend of them is ever -0), so that
+     * layer is not worked out.
+     */
+    public static float noiseLayer(float x, float y, int z) {
+        int x0 = Mth.floor(x), y0 = Mth.floor(y);
+        float fx = x - x0, fy = y - y0;
+        fx = fx * fx * (3 - 2 * fx);
+        fy = fy * fy * (3 - 2 * fy);
+        float a = Mth.lerp(fx, lattice(x0, y0, z), lattice(x0 + 1, y0, z));
+        float b = Mth.lerp(fx, lattice(x0, y0 + 1, z), lattice(x0 + 1, y0 + 1, z));
+        return Mth.lerp(fy, a, b);
+    }
+
     /** Two octaves of noise: big swells with ripples on them. */
     public static float turbulence(float x, float y, float z) {
         return noise(x, y, z) * .7f + noise(x * 2.3f + 17, y * 2.3f, z * 2.3f - 5) * .3f;

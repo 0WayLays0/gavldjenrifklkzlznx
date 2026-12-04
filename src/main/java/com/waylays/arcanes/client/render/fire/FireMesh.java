@@ -274,7 +274,7 @@ public final class FireMesh {
                     geo[at + 1] = side.y * across + cy;
                     geo[at + 2] = side.z * across + cz;
                     // How hot it is here: white at its foot and heart, cooling as it rises and out to its edges
-                    geo[o + HEAT + r * COLS + k] = Mth.clamp(HEAT_SHAPE[r * COLS + k] * (.92f + .16f * WaterMesh.noise(age * .25f, s0 + r, k)), 0, 1);
+                    geo[o + HEAT + r * COLS + k] = Mth.clamp(HEAT_SHAPE[r * COLS + k] * (.92f + .16f * WaterMesh.noiseLayer(age * .25f, s0 + r, k)), 0, 1);
                 }
                 geo[o + TV + r] = v * tall * .275f / Math.max(.25f, w) - scroll;
             }
