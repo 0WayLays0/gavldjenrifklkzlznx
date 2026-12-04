@@ -220,7 +220,7 @@ public class AuroraScene extends SpellEffectEntity {
     private void keepUp(ServerLevel level, int linger) {
         Entity follow = bound(level);
         if (follow != null && follow.isAlive()) {
-            setPos(follow.getX(), follow.getY(), follow.getZ());
+            follow(follow, 0);
         } else if (bound >= 0 && tickCount < getLife() - linger) {
             this.entityData.set(DATA_LIFE, tickCount + linger);
         }

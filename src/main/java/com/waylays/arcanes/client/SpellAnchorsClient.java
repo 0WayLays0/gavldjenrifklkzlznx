@@ -28,7 +28,7 @@ public final class SpellAnchorsClient {
     public static void anchor(SpellAnchors.Anchor anchor) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level != null && level.getEntity(anchor.effectId()) instanceof SpellEffectEntity effect) {
-            effect.setClientAnchor(anchor.anchorId(), anchor.rise());
+            effect.setClientAnchor(anchor);
             if (anchor.anchorId() >= 0) {
                 STUCK.add(effect);
                 effect.glueToAnchor();

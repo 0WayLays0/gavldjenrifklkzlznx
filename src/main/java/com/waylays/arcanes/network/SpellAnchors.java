@@ -22,16 +22,16 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 public final class SpellAnchors {
     private SpellAnchors() {}
 
-    /** Server: tells those who see {@code effect} that it now sticks to entity {@code anchorId} (-1: to nothing). */
-    public static void send(SpellEffectEntity effect, int anchorId, float rise) {
-        PacketDistributor.sendToPlayersTrackingEntity(effect, new Anchor(effect.getId(), anchorId, rise));
+    /** Server: tells those who see {@code effect} what it now sticks to (or that it sticks to nothing). */
+    public static void send(SpellEffectEntity effect) {
+        PacketDistributor.sendToPlayersTrackingEntity(effect, effect.anchorPacket());
     }
 
     /** A player who starts seeing an effect learns what it sticks to. */
     @SubscribeEvent
     public static void onStartTracking(PlayerEvent.StartTracking event) {
         if (event.getTarget() instanceof SpellEffectEntity effect && effect.getFollowedId() >= 0 && event.getEntity() instanceof ServerPlayer player) {
-            PacketDistributor.sendToPlayer(player, new Anchor(effect.getId(), effect.getFollowedId(), effect.getFollowedRise()));
+            PacketDistributor.sendToPlayer(player, effect.anchorPacket());
         }
     }
 
@@ -39,14 +39,21 @@ public final class SpellAnchors {
         registrar.playToClient(Anchor.TYPE, Anchor.STREAM_CODEC, (anchor, context) -> com.waylays.arcanes.client.SpellAnchorsClient.anchor(anchor));
     }
 
-    /** Effect {@code effectId} sticks to entity {@code anchorId} (-1: to nothing), {@code rise} blocks above its feet. */
-    public record Anchor(int effectId, int anchorId, float rise) implements CustomPacketPayload {
+    /**
+     * Effect {@code effectId} sticks to entity {@code anchorId} (-1: to nothing), {@code rise} blocks plus {@code share}
+     * of its height above its feet, {@code back} blocks behind it and {@code left} blocks to its left, as it faces.
+     */
+    public record Anchor(int effectId, int anchorId, float rise, float share, float back, float left) implements CustomPacketPayload {
         public static final Type<Anchor> TYPE = new Type<>(ArcanesOublies.id("spell_anchor"));
-        public static final StreamCodec<ByteBuf, Anchor> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT, Anchor::effectId,
-                ByteBufCodecs.VAR_INT, Anchor::anchorId,
-                ByteBufCodecs.FLOAT, Anchor::rise,
-                Anchor::new);
+        public static final StreamCodec<ByteBuf, Anchor> STREAM_CODEC = StreamCodec.of((buf, a) -> {
+            ByteBufCodecs.VAR_INT.encode(buf, a.effectId());
+            ByteBufCodecs.VAR_INT.encode(buf, a.anchorId());
+            buf.writeFloat(a.rise());
+            buf.writeFloat(a.share());
+            buf.writeFloat(a.back());
+            buf.writeFloat(a.left());
+        }, buf -> new Anchor(ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf), buf.readFloat(), buf.readFloat(), buf.readFloat(),
+                buf.readFloat()));
 
         @Override
         public Type<? extends CustomPacketPayload> type() {

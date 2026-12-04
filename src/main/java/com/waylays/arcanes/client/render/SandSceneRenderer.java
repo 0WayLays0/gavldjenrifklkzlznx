@@ -44,7 +44,7 @@ public class SandSceneRenderer extends EntityRenderer<SandScene> {
             case SERPENT -> SerpentModel.draw(poseStack, buffer, view, e.getDir(), age, e.getLife(), since, seed, light);
             case LENS -> LensModel.draw(poseStack, buffer, view, SandScene.LENS_HEIGHT, age, e.getLife(), seed, light);
             case SANDFALL -> SandfallModel.draw(poseStack, buffer, view, size, SandScene.SANDFALL_HEIGHT, age, e.getLife(), seed, light);
-            case DJINN -> DjinnModel.draw(poseStack, buffer, view, e.getDir(), age, e.getLife(), since, target, seed, light);
+            case DJINN -> DjinnModel.draw(poseStack, buffer, view, e.anchorFacing(partialTicks, e.getDir()), age, e.getLife(), since, target, seed, light);
             case SIMOOM -> SimoomModel.draw(poseStack, buffer, view, size, age, e.getLife(), since, target, seed, light);
         }
         super.render(e, entityYaw, partialTicks, poseStack, buffer, packedLight);

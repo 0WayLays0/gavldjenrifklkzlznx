@@ -60,6 +60,8 @@ public class SandScene extends SpellEffectEntity {
     /** The djinn looses a bolt of sand at the nearest foe this far off, every {@link #DJINN_EVERY} ticks. */
     public static final double DJINN_RANGE = 16;
     public static final int DJINN_EVERY = 30;
+    /** Where the djinn hovers: blocks behind its master and to its left (it is at the right). */
+    public static final float DJINN_BACK = 1.4f, DJINN_LEFT = -1.3f;
     /** The simoom crawls toward where its caster looks, this fast. */
     public static final double SIMOOM_SPEED = .16;
 
@@ -308,11 +310,8 @@ public class SandScene extends SpellEffectEntity {
             case DJINN -> {
                 Entity follow = bound >= 0 ? level.getEntity(bound) : null;
                 if (follow != null && follow.isAlive()) {
-                    // Hovering at its master's shoulder, a little behind
-                    float yaw = follow.getYRot() * Mth.DEG_TO_RAD;
-                    Vec3 back = new Vec3(Mth.sin(yaw), 0, -Mth.cos(yaw)).scale(1.4);
-                    Vec3 side = new Vec3(-Mth.cos(yaw), 0, -Mth.sin(yaw)).scale(1.3);
-                    setPos(follow.position().add(back).add(side));
+                    // Hovering at its master's right shoulder, a little behind
+                    follow(follow, 0, 0, DJINN_BACK, DJINN_LEFT);
                     // It faces the way its master looks
                     Vec3 look = follow.getLookAngle().multiply(1, 0, 1);
                     if (look.lengthSqr() > 1.0E-4) {

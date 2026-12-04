@@ -369,7 +369,7 @@ public class RingScene extends SpellEffectEntity {
             discard();
             return;
         }
-        setPos(lasher.position().add(0, lasher.getBbHeight() * .6, 0));
+        follow(lasher, 0, .6f, 0, 0);
         if (tickCount == 1) {
             sound(SoundEvents.CHAIN_BREAK, 1.2f, 1.2f);
             sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, .7f);
@@ -415,7 +415,7 @@ public class RingScene extends SpellEffectEntity {
             discard();
             return;
         }
-        setPos(bearer.position());
+        follow(bearer, 0);
         if (tickCount == 1) {
             sound(SoundEvents.CHAIN_PLACE, 1.4f, .7f);
             sound(SoundEvents.BEACON_ACTIVATE, .6f, 1.8f);
@@ -492,7 +492,7 @@ public class RingScene extends SpellEffectEntity {
         if (burst()) {
             return;
         }
-        setPos(flier.position());
+        follow(flier, 0);
         if (tickCount == 1) {
             sound(SoundEvents.CHAIN_BREAK, 1.2f, 1.4f);
             sound(SoundEvents.FIRECHARGE_USE, 1f, .8f);

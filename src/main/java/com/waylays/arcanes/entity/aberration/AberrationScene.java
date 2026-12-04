@@ -429,7 +429,7 @@ public class AberrationScene extends SpellEffectEntity {
             this.entityData.set(DATA_LIFE, Math.min(getLife(), tickCount + 10));
         }
         if (foe != null) {
-            setPos(foe.position());
+            follow(foe, 0);
         }
         if (tickCount == 1) {
             sound(SoundEvents.ELDER_GUARDIAN_CURSE, .6f, 1.6f);
@@ -521,7 +521,7 @@ public class AberrationScene extends SpellEffectEntity {
             discard();
             return;
         }
-        setPos(saint.position());
+        follow(saint, 0);
         if (tickCount == 1) {
             sound(SoundEvents.BEACON_ACTIVATE, 2f, .7f);
             sound(SoundEvents.TOTEM_USE, 1f, .8f);

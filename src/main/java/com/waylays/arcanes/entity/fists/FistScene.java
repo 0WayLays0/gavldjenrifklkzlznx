@@ -472,7 +472,7 @@ public class FistScene extends SpellEffectEntity {
             discard();
             return;
         }
-        setPos(bearer.position());
+        follow(bearer, 0);
         if (tickCount == 1) {
             sound(SoundEvents.ILLUSIONER_CAST_SPELL, 1, 1.2f);
             sound(SoundEvents.BEACON_ACTIVATE, .6f, 1.6f);

@@ -133,7 +133,7 @@ public class GlyphMarkVisual extends SpellEffectEntity {
         super.tick();
         Entity target = getTarget();
         if (target != null) {
-            follow(target, target.getBbHeight());
+            follow(target, 0, 1, 0, 0);
         }
         if (level().isClientSide) {
             return;

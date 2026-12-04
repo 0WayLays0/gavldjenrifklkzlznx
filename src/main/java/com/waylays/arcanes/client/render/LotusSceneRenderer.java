@@ -41,9 +41,9 @@ public class LotusSceneRenderer extends EntityRenderer<LotusScene> {
             case PETAL -> PetalModel.draw(poseStack, buffer, view, e.getDir(), age, e.isDone(), since, seed, light);
             case BUD -> BudModel.draw(poseStack, buffer, view, age, e.getLife(), size, seed, light);
             case POND -> PondModel.draw(poseStack, buffer, view, age, e.getLife(), size, seed, light);
-            case THRONE -> ThroneModel.draw(poseStack, buffer, view, e.getDir(), age, e.getLife(), since, target, seed, light);
+            case THRONE -> ThroneModel.draw(poseStack, buffer, view, e.anchorFacing(partialTicks, e.getDir()), age, e.getLife(), since, target, seed, light);
             case ROOTS -> RootsModel.draw(poseStack, buffer, view, age, e.getLife(), size, seed, light);
-            case POD -> PodModel.draw(poseStack, buffer, view, e.getDir(), age, e.getLife(), since, target, seed, light);
+            case POD -> PodModel.draw(poseStack, buffer, view, e.anchorFacing(partialTicks, e.getDir()), age, e.getLife(), since, target, seed, light);
             case MANDALA -> MandalaModel.draw(poseStack, buffer, view, age, e.getLife(), size, seed, light);
             case LANTERN -> LanternModel.draw(poseStack, buffer, view, age, e.getLife(), e.isDone(), since, e.getId() % 7, seed, light);
             case STORM -> PetalStormModel.draw(poseStack, buffer, view, age, e.getLife(), size, seed, light);

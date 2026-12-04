@@ -59,6 +59,8 @@ public class LotusScene extends SpellEffectEntity {
     /** The pod shoots a seed at the nearest enemy this far off, every {@link #POD_EVERY} ticks; it floats this high. */
     public static final double POD_RANGE = 16;
     public static final int POD_EVERY = 20;
+    /** Where the seed pod floats: blocks behind its master and to its left. */
+    public static final float POD_BACK = .6f, POD_LEFT = 1;
     public static final float POD_HEIGHT = 2.2f;
     /** The mandala is drawn by this tick; its three rings flare one after another, this many ticks apart. */
     public static final int MANDALA_DRAWN = 22, MANDALA_STEP = 10;
@@ -429,10 +431,7 @@ public class LotusScene extends SpellEffectEntity {
         Entity follow = bound >= 0 ? level.getEntity(bound) : null;
         if (follow != null && follow.isAlive()) {
             // Floating at its master's left shoulder, a little behind
-            float yaw = follow.getYRot() * Mth.DEG_TO_RAD;
-            Vec3 back = new Vec3(Mth.sin(yaw), 0, -Mth.cos(yaw)).scale(.6);
-            Vec3 side = new Vec3(Mth.cos(yaw), 0, Mth.sin(yaw)).scale(1.0);
-            setPos(follow.position().add(back).add(side));
+            follow(follow, 0, 0, POD_BACK, POD_LEFT);
             Vec3 look = follow.getLookAngle().multiply(1, 0, 1);
             if (look.lengthSqr() > 1.0E-4) {
                 this.entityData.set(DATA_DIR, look.normalize().toVector3f());

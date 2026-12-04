@@ -11,6 +11,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -63,12 +65,15 @@ public abstract class SpellEffectEntity extends Entity implements AntiMagicSusce
     private int lerpSteps;
     private double lerpX, lerpY, lerpZ;
     private float lerpYRot, lerpXRot;
-    /** Client: the entity it sticks to, by id (-1: none), and how far above that entity's feet. */
+    /**
+     * Client: the entity it sticks to, by id (-1: none), and where on it: {@code rise} blocks plus {@code share} of its
+     * height above its feet, {@code back} blocks behind it and {@code left} blocks to its left, as it faces.
+     */
     private int anchorId = -1;
-    private float anchorRise;
-    /** Server: the entity it followed last (-1: none), how far above its feet, and the tick it last did. */
+    private float anchorRise, anchorShare, anchorBack, anchorLeft;
+    /** Server: the entity it followed last (-1: none), where on it (as above), and the tick it last did. */
     private int followedId = -1;
-    private float followedRise;
+    private float followedRise, followedShare, followedBack, followedLeft;
     private int followedTick = -1;
 
     @Override
@@ -81,7 +86,7 @@ public abstract class SpellEffectEntity extends Entity implements AntiMagicSusce
         } else if (followedId >= 0 && tickCount - followedTick > 1) {
             // A tick went by without following: it lets go
             followedId = -1;
-            SpellAnchors.send(this, -1, 0);
+            SpellAnchors.send(this);
         }
     }
 
@@ -91,16 +96,40 @@ public abstract class SpellEffectEntity extends Entity implements AntiMagicSusce
      * shook and trailed behind its bearer).
      */
     protected void follow(Entity anchor, double rise) {
-        setPos(anchor.getX(), anchor.getY() + rise, anchor.getZ());
+        follow(anchor, rise, 0, 0, 0);
+    }
+
+    /**
+     * Server, every tick it follows {@code anchor}: as {@link #follow(Entity, double)}, {@code rise} blocks plus
+     * {@code share} of the entity's height above its feet, {@code back} blocks behind it and {@code left} blocks to its
+     * left, as it faces (at its shoulder, say), so that it turns with it.
+     */
+    protected void follow(Entity anchor, double rise, float share, float back, float left) {
+        double up = rise + share * (double) anchor.getBbHeight();
+        float yaw = anchor.getYRot() * Mth.DEG_TO_RAD;
+        setPos(anchor.getX() + aside(yaw, back, left, true), anchor.getY() + up, anchor.getZ() + aside(yaw, back, left, false));
         if (level().isClientSide) {
             return;
         }
         followedTick = tickCount;
-        if (anchor.getId() != followedId || Math.abs(rise - followedRise) > .01) {
+        if (anchor.getId() != followedId || Math.abs(rise - followedRise) > .01 || share != followedShare || back != followedBack || left != followedLeft) {
             followedId = anchor.getId();
             followedRise = (float) rise;
-            SpellAnchors.send(this, followedId, followedRise);
+            followedShare = share;
+            followedBack = back;
+            followedLeft = left;
+            SpellAnchors.send(this);
         }
+    }
+
+    /** How far along x ({@code x}) or z, {@code back} blocks behind and {@code left} blocks to the left of one facing {@code yaw} (radians). */
+    private static double aside(float yaw, float back, float left, boolean x) {
+        if (back == 0 && left == 0) {
+            return 0;
+        }
+        float sin = Mth.sin(yaw);
+        float cos = Mth.cos(yaw);
+        return x ? (double) sin * back + (double) cos * left : -(double) cos * back + (double) sin * left;
     }
 
     /** Server: the entity it follows (-1: none). */
@@ -108,32 +137,66 @@ public abstract class SpellEffectEntity extends Entity implements AntiMagicSusce
         return followedId;
     }
 
-    public float getFollowedRise() {
-        return followedRise;
+    /** Server: what the clients are told it sticks to. */
+    public SpellAnchors.Anchor anchorPacket() {
+        return new SpellAnchors.Anchor(getId(), followedId, followedRise, followedShare, followedBack, followedLeft);
     }
 
-    /** Client: it sticks to entity {@code id} (-1: to nothing), {@code rise} blocks above its feet. */
-    public void setClientAnchor(int id, float rise) {
-        this.anchorId = id;
-        this.anchorRise = rise;
+    /** Client: it sticks to the entity the server says (-1: to nothing), where on it as {@link #follow(Entity, double, float, float, float)}. */
+    public void setClientAnchor(SpellAnchors.Anchor anchor) {
+        this.anchorId = anchor.anchorId();
+        this.anchorRise = anchor.rise();
+        this.anchorShare = anchor.share();
+        this.anchorBack = anchor.back();
+        this.anchorLeft = anchor.left();
     }
 
-    /** Client: puts it back onto the entity it sticks to, where that entity is drawn; false if there is none here. */
-    public boolean glueToAnchor() {
+    /** Client: the entity it sticks to, if it sticks to one seen here. */
+    @Nullable
+    public Entity getClientAnchor() {
         if (anchorId < 0) {
-            return false;
+            return null;
         }
         Entity anchor = level().getEntity(anchorId);
-        if (anchor == null || anchor.isRemoved()) {
+        return anchor == null || anchor.isRemoved() ? null : anchor;
+    }
+
+    /**
+     * Client: which way the entity it sticks to looks, flat, as drawn this frame, for an effect the server turns that
+     * way every tick (sent twenty times a second, it turned in jerks); {@code otherwise} if it sticks to none here.
+     */
+    public Vector3f anchorFacing(float partialTicks, Vector3f otherwise) {
+        Entity anchor = getClientAnchor();
+        if (anchor != null) {
+            Vec3 look = anchor.getViewVector(partialTicks);
+            if (look.x * look.x + look.z * look.z > 1.0E-4) {
+                return new Vector3f((float) look.x, 0, (float) look.z).normalize();
+            }
+        }
+        return otherwise;
+    }
+
+    /**
+     * Client: puts it back onto the entity it sticks to, where that entity is drawn (its last place too, so that it is
+     * drawn moving and turning with it between ticks); false if there is none here.
+     */
+    public boolean glueToAnchor() {
+        Entity anchor = getClientAnchor();
+        if (anchor == null) {
             return false;
         }
-        setPos(anchor.getX(), anchor.getY() + anchorRise, anchor.getZ());
-        xo = anchor.xo;
-        yo = anchor.yo + anchorRise;
-        zo = anchor.zo;
-        xOld = anchor.xOld;
-        yOld = anchor.yOld + anchorRise;
-        zOld = anchor.zOld;
+        double up = anchorRise + anchorShare * (double) anchor.getBbHeight();
+        float yaw = anchor.getYRot() * Mth.DEG_TO_RAD;
+        float yawO = anchor.yRotO * Mth.DEG_TO_RAD;
+        setPos(anchor.getX() + aside(yaw, anchorBack, anchorLeft, true), anchor.getY() + up, anchor.getZ() + aside(yaw, anchorBack, anchorLeft, false));
+        double ox = aside(yawO, anchorBack, anchorLeft, true);
+        double oz = aside(yawO, anchorBack, anchorLeft, false);
+        xo = anchor.xo + ox;
+        yo = anchor.yo + up;
+        zo = anchor.zo + oz;
+        xOld = anchor.xOld + ox;
+        yOld = anchor.yOld + up;
+        zOld = anchor.zOld + oz;
         lerpSteps = 0;
         return true;
     }
