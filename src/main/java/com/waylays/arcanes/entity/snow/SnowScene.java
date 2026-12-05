@@ -258,6 +258,7 @@ public class SnowScene extends SpellEffectEntity {
             return;
         }
         Vec3 d = forward();
+        float t = Math.min(1, tickCount / (float) ROLL_TIME);
         float r = rollRadius(tickCount);
         this.entityData.set(DATA_SIZE, r);
         Vec3 next = position().add(d.scale(ROLL_SPEED));
