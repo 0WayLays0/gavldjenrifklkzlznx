@@ -622,6 +622,14 @@ la poussière et la brume de distorsion restent retirées.
   bloc ; un ennemi ou un prisme ne les arrête que là où le serveur l'a vu. Enfin, les pétales, les membres des boss et
   les rubans de sable jettent beaucoup moins de mémoire à chaque image (près de moitié moins pour les sorts du lotus),
   ce qui espace les pauses du ramasse-miettes de Java, sans rien changer à ce qui est dessiné.
+- **Sorts sans saccades, deuxième passe** : les particules des sorts suivent enfin le réglage « Particules » du joueur
+  (avant, elles venaient toutes quel que soit ce réglage : « Réduites » en montre maintenant deux sur trois, comme pour
+  les particules du jeu, et « Minimales » aucune). Les lueurs des sorts (halos, rayons, traînées, runes : environ un
+  sommet sur cinq dessinés) ne sont plus triées de la plus lointaine à la plus proche à chaque image : une lumière
+  ajoutée donne la même image dans n'importe quel ordre, et ce tri coûtait du temps et un objet par face à chaque image.
+  Le grappin du fouet de lianes tire le joueur depuis son propre jeu, à chaque tick, au lieu de recevoir sa vitesse du
+  serveur (elle arrivait par à-coups). La boule d'avalanche grossit et les tirets de l'orbite de la planète captive
+  tournent de façon continue d'une image à l'autre, au lieu d'avancer par sauts vingt fois par seconde.
 - **Sorts plus légers à dessiner, à l'identique** : les flammes (piliers, bûcher…) se calculent une seule fois pour
   leurs deux passes et se construisent 4 à 7 fois plus vite ; les modèles des boss (tores, tours, sphères, rubans) ne
   recalculent plus leurs sinus et cosinus à chaque sommet (2 à 4 fois plus vite) ; les gemmes dont les facettes
