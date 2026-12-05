@@ -248,13 +248,17 @@ public class SnowScene extends SpellEffectEntity {
 
     // ---------------------------------------------------------------- Avalanche Ball
 
+    /** How big the rolling ball has grown, {@code age} ticks after it set off (the drawing reads it between ticks). */
+    public static float rollRadius(float age) {
+        return Mth.lerp(Math.min(1, age / ROLL_TIME), ROLL_R0, ROLL_R1);
+    }
+
     private void roll() {
         if (hasBurst()) {
             return;
         }
         Vec3 d = forward();
-        float t = Math.min(1, tickCount / (float) ROLL_TIME);
-        float r = Mth.lerp(t, ROLL_R0, ROLL_R1);
+        float r = rollRadius(tickCount);
         this.entityData.set(DATA_SIZE, r);
         Vec3 next = position().add(d.scale(ROLL_SPEED));
         // Against a wall it bursts; up and down slopes it follows the ground

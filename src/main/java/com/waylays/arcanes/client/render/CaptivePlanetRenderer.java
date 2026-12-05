@@ -6,7 +6,6 @@ import com.mojang.math.Axis;
 import com.waylays.arcanes.entity.cosmos.CaptivePlanet;
 import com.waylays.arcanes.spells.cosmos.Cosmos;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -50,7 +49,7 @@ public class CaptivePlanetRenderer extends EntityRenderer<CaptivePlanet> {
         // The prisoner's tail of light
         List<Vec3> points = new ArrayList<>(planet.trail);
         if (points.size() > 1) {
-            VertexConsumer stroke = buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE));
+            VertexConsumer stroke = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE));
             float width = slung < 0 ? .45f : .8f;
             for (int k = 0; k + 1 < points.size(); k++) {
                 float t = 1 - (float) k / points.size();
@@ -64,12 +63,14 @@ public class CaptivePlanetRenderer extends EntityRenderer<CaptivePlanet> {
         }
         // The orbit, traced faintly
         if (slung < 0) {
-            VertexConsumer stroke = buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE));
+            VertexConsumer stroke = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE));
+            // The dashes run round as the orbit spins up, without the jump a phase of age times this tick's spin made
+            float run = CaptivePlanet.turned(age) * 10;
             int n = 64;
             for (int k = 0; k < n; k++) {
                 Vec3 a = planet.orbitPoint(k * Mth.TWO_PI / n, CaptivePlanet.ORBIT);
                 Vec3 b = planet.orbitPoint((k + 1) * Mth.TWO_PI / n, CaptivePlanet.ORBIT);
-                float dash = (k + age * planet.getSpin() * 10) % 4 < 2 ? 1 : .4f;
+                float dash = (k + run) % 4 < 2 ? 1 : .4f;
                 GlyphRender.beam(stroke, poseStack.last(), a, b, .08f, RuneRender.additive(AIR[kind], .35f * grow * dash));
             }
         }

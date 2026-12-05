@@ -90,7 +90,8 @@ public class SnowSceneRenderer extends EntityRenderer<SnowScene> {
     // ---------------------------------------------------------------- Avalanche Ball
 
     private void roll(SnowScene e, PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age, float pt, int seed, int light) {
-        float r = e.getSize() * 1.15f;
+        // Rolling, it grows smoothly frame by frame; burst, it keeps the size it burst at
+        float r = (e.hasBurst() ? e.getSize() : SnowScene.rollRadius(age)) * 1.15f;
         if (e.hasBurst()) {
             float t = e.sinceBurst(pt) / 24f;
             powder(poseStack, buffer, view, new Vector3f(0, r, 0), r * 1.3f, t, seed, light);

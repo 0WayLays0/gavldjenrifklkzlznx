@@ -122,6 +122,16 @@ public class CaptivePlanet extends SpellEffectEntity {
     }
 
     /** Radians per tick the target goes round. */
+    /**
+     * How far (radians) the orbit has turned {@code age} ticks in, spinning up as {@link #START_SPIN} +
+     * {@link #SPIN_UP} a tick to {@link #MAX_SPIN}: smooth from frame to frame, where the spin itself steps each tick.
+     */
+    public static float turned(float age) {
+        float full = (MAX_SPIN - START_SPIN) / SPIN_UP;
+        float a = Math.min(age, full);
+        return START_SPIN * a + SPIN_UP * a * a * .5f + MAX_SPIN * Math.max(0, age - full);
+    }
+
     public float getSpin() {
         return this.entityData.get(DATA_SPIN);
     }
