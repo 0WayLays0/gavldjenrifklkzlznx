@@ -46,7 +46,7 @@ public class FlyingStackRenderer extends EntityRenderer<FlyingStack> {
         poseStack.translate(0, -.02, 0);
         poseStack.mulPose(Axis.YP.rotation(age * .03f));
         int glow = (int) ((.55f + .25f * Mth.sin(age * .15f)) * 255);
-        RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(CIRCLE)), poseStack.last(), .95f, 0xFF000000 | (glow * 154 / 255 << 16) | (glow * 92 / 255 << 8) | glow, LightTexture.FULL_BRIGHT);
+        RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(CIRCLE)), poseStack.last(), .95f, 0xFF000000 | (glow * 154 / 255 << 16) | (glow * 92 / 255 << 8) | glow, LightTexture.FULL_BRIGHT);
         poseStack.popPose();
 
         poseStack.pushPose();

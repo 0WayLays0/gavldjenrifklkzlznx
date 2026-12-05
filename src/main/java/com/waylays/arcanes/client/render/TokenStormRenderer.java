@@ -5,7 +5,6 @@ import com.mojang.math.Axis;
 import com.waylays.arcanes.entity.token.TokenStorm;
 import com.waylays.arcanes.spells.token.TokenFx;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -53,7 +52,7 @@ public class TokenStormRenderer extends EntityRenderer<TokenStorm> {
             poseStack.popPose();
         }
         poseStack.translate(0, .05, 0);
-        RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(GlyphRender.RIPPLE)), poseStack.last(), TokenStorm.RADIUS * reach,
+        RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.RIPPLE)), poseStack.last(), TokenStorm.RADIUS * reach,
                 RuneRender.additive(TokenFx.CYAN, .45f * strength), GlyphRender.FULL);
         poseStack.popPose();
         super.render(storm, entityYaw, partialTicks, poseStack, buffer, packedLight);

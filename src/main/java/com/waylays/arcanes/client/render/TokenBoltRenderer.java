@@ -5,7 +5,6 @@ import com.mojang.math.Axis;
 import com.waylays.arcanes.entity.token.TokenBolt;
 import com.waylays.arcanes.spells.token.TokenFx;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -36,7 +35,7 @@ public class TokenBoltRenderer extends EntityRenderer<TokenBolt> {
         poseStack.popPose();
         if (motion.lengthSqr() > 1.0E-4) {
             Vec3 tail = motion.normalize().scale(-1.1 * bolt.getSize());
-            GlyphRender.beam(buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE)), poseStack.last(), Vec3.ZERO, tail, .28f * bolt.getSize(),
+            GlyphRender.beam(buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE)), poseStack.last(), Vec3.ZERO, tail, .28f * bolt.getSize(),
                     RuneRender.additive(TokenFx.CYAN, .6f));
         }
         TokenRender.glow(poseStack, buffer, this.entityRenderDispatcher, .38f * bolt.getSize(), .7f);

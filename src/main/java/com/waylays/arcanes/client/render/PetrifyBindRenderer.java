@@ -6,7 +6,6 @@ import com.waylays.arcanes.entity.rune.PetrifyBind;
 import com.waylays.arcanes.spells.rune.RuneFx;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -53,7 +52,7 @@ public class PetrifyBindRenderer extends EntityRenderer<PetrifyBind> {
         float r = width * .5f + .9f;
         RenderHelper.groundQuad(buffer.getBuffer(com.waylays.arcanes.client.render.SpellRenderTypes.veil(RuneRender.RING_CARVED)), poseStack.last(), r, RuneRender.alpha(0xFFFFFF, lit), packedLight);
         poseStack.translate(0, .01, 0);
-        RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RuneRender.RING_GLOW)), poseStack.last(), r, RuneRender.additive(RuneFx.GLOW, lit), FULL);
+        RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.RING_GLOW)), poseStack.last(), r, RuneRender.additive(RuneFx.GLOW, lit), FULL);
         poseStack.popPose();
         // The crust of stone
         float grow = Mth.clamp(age / PetrifyBind.GROW_TICKS, 0, 1);
@@ -74,7 +73,7 @@ public class PetrifyBindRenderer extends EntityRenderer<PetrifyBind> {
                 if (i % 2 == 0 && shatter < 0) {
                     // A crack of light running up the slab
                     poseStack.translate(0, h * .5f, .14f);
-                    RuneRender.glyph(buffer.getBuffer(RenderType.eyes(RuneRender.GLYPHS)), poseStack.last(), bind.getId() + i, Math.min(.36f, h * .7f),
+                    RuneRender.glyph(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.GLYPHS)), poseStack.last(), bind.getId() + i, Math.min(.36f, h * .7f),
                             RuneRender.additive(RuneFx.GLOW, .85f * grow), FULL);
                 }
                 poseStack.popPose();

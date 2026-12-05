@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.entity.bone.SpineWhip;
 import com.waylays.arcanes.spells.bone.BoneFx;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -50,7 +49,7 @@ public class SpineWhipRenderer extends EntityRenderer<SpineWhip> {
             BoneRender.spike(bone, pose, p[n - 1], new Vector3f(p[n]).add(new Vector3f(tipDir).mul(1.1f)), .17f, new Vector3f(0, .1f, 0), packedLight, BoneRender.WHITE);
         }
         // The marrow glowing along it (after the bone)
-        VertexConsumer stroke = buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE));
+        VertexConsumer stroke = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE));
         for (int i = 0; i < n; i++) {
             GlyphRender.beam(stroke, pose, new Vec3(p[i].x, p[i].y, p[i].z), new Vec3(p[i + 1].x, p[i + 1].y, p[i + 1].z), .12f,
                     RuneRender.additive(BoneFx.MARROW, .55f));

@@ -6,7 +6,6 @@ import com.mojang.math.Axis;
 import com.waylays.arcanes.entity.wall.BrickStorm;
 import com.waylays.arcanes.spells.wall.WallFx;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -57,7 +56,7 @@ public class BrickStormRenderer extends EntityRenderer<BrickStorm> {
             poseStack.popPose();
         }
         // Threads of embers from the heart of the vortex to its bricks (after the bricks: one buffer at a time)
-        VertexConsumer stroke = buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE));
+        VertexConsumer stroke = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE));
         for (int i = 0; i < BRICKS; i += 3) {
             GlyphRender.beam(stroke, poseStack.last(), heart, at[i], .06f, WallRender.ember(.5f, .35f * vortex));
         }

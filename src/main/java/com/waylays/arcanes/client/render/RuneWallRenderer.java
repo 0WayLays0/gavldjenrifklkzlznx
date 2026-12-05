@@ -7,7 +7,6 @@ import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.entity.boss.RuneWall;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -42,7 +41,7 @@ public class RuneWallRenderer extends EntityRenderer<RuneWall> {
         float pulse = .75f + .25f * Mth.sin(age * .2f);
         int color = BossTelegraphRenderer.additive(VIOLET, pulse * standing);
         float drift = age * .01f;
-        VertexConsumer c = buffer.getBuffer(RenderType.eyes(WALL));
+        VertexConsumer c = buffer.getBuffer(SpellRenderTypes.glow(WALL));
         PoseStack.Pose pose = poseStack.last();
         // The texture repeats about every 2 blocks round the ring
         float uPerSegment = Mth.TWO_PI * r / n / 2f;
@@ -70,7 +69,7 @@ public class RuneWallRenderer extends EntityRenderer<RuneWall> {
         // A bright seam on the ground
         poseStack.pushPose();
         poseStack.translate(0, .06, 0);
-        RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(BlastEffectRenderer.RING)), poseStack.last(), r * 1.08f, color, LIGHT);
+        RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(BlastEffectRenderer.RING)), poseStack.last(), r * 1.08f, color, LIGHT);
         poseStack.popPose();
         super.render(wall, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }

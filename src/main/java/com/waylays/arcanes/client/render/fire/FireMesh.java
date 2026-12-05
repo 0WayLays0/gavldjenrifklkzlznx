@@ -4,11 +4,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.client.render.RenderHelper;
+import com.waylays.arcanes.client.render.SpellRenderTypes;
 import com.waylays.arcanes.client.render.water.WaterMesh;
 import com.waylays.arcanes.spells.fire.HeatColors;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.joml.Quaternionf;
@@ -69,7 +69,7 @@ public final class FireMesh {
     private FireMesh() {}
 
     public static VertexConsumer light(MultiBufferSource buffer, ResourceLocation texture) {
-        return buffer.getBuffer(RenderType.eyes(texture));
+        return buffer.getBuffer(SpellRenderTypes.glow(texture));
     }
 
     /** A halo of {@code rgb} light {@code size} across at (x, y, z), {@code k} (0 to 1) how bright. */
@@ -216,7 +216,7 @@ public final class FireMesh {
                     emit(body, p, geo, o, argb, light);
                 }
             }
-            VertexConsumer glow = buffer.getBuffer(RenderType.eyes(NOISE));
+            VertexConsumer glow = buffer.getBuffer(SpellRenderTypes.glow(NOISE));
             p = poseStack.last();
             for (int i = 0; i < licks.size(); i++) {
                 if (shown[i]) {

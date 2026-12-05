@@ -5,7 +5,6 @@ import com.mojang.math.Axis;
 import com.waylays.arcanes.entity.cosmos.PrunedRemains;
 import com.waylays.arcanes.spells.cosmos.Cosmos;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -39,7 +38,7 @@ public class PrunedRemainsRenderer extends EntityRenderer<PrunedRemains> {
         poseStack.pushPose();
         poseStack.translate(0, .04, 0);
         poseStack.mulPose(Axis.YP.rotationDegrees(age * 6));
-        RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RuneRender.RING_GLOW)), poseStack.last(), (w + .8f) * (1 + age * .03f),
+        RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.RING_GLOW)), poseStack.last(), (w + .8f) * (1 + age * .03f),
                 RuneRender.additive(Cosmos.ORANGE, .8f * flare), GlyphRender.FULL);
         poseStack.popPose();
         super.render(remains, entityYaw, partialTicks, poseStack, buffer, packedLight);

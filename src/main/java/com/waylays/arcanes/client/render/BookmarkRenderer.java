@@ -45,7 +45,7 @@ public class BookmarkRenderer extends EntityRenderer<BookmarkMarker> {
         poseStack.pushPose();
         poseStack.translate(0, .04, 0);
         poseStack.mulPose(Axis.YP.rotationDegrees(age * 1.5f));
-        RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(CIRCLE)), poseStack.last(), .95f * size,
+        RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(CIRCLE)), poseStack.last(), .95f * size,
                 BlastEffectRenderer.rgb(.6f * glow, .36f * glow, glow), LightTexture.FULL_BRIGHT);
         poseStack.popPose();
 
@@ -56,7 +56,7 @@ public class BookmarkRenderer extends EntityRenderer<BookmarkMarker> {
         poseStack.scale(size, size, size);
         ribbon(buffer.getBuffer(RenderType.entityCutoutNoCull(RIBBON)), poseStack.last(), age, 0xFFFFFFFF, packedLight, false);
         int g = (int) (Mth.clamp(glow, 0f, 1f) * 255);
-        ribbon(buffer.getBuffer(RenderType.eyes(RIBBON_GLOW)), poseStack.last(), age, 0xFF000000 | g << 16 | g << 8 | g, LightTexture.FULL_BRIGHT, true);
+        ribbon(buffer.getBuffer(SpellRenderTypes.glow(RIBBON_GLOW)), poseStack.last(), age, 0xFF000000 | g << 16 | g << 8 | g, LightTexture.FULL_BRIGHT, true);
         poseStack.popPose();
         super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }

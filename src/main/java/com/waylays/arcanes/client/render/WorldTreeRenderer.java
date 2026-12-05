@@ -6,7 +6,6 @@ import com.mojang.math.Axis;
 import com.waylays.arcanes.entity.wood.WorldTree;
 import com.waylays.arcanes.spells.wood.WoodFx;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -202,7 +201,7 @@ public class WorldTreeRenderer extends EntityRenderer<WorldTree> {
         }
 
         // The heart glowing between the strands near its foot (dimming to amber as it dies), motes of life, its ground
-        VertexConsumer glow = buffer.getBuffer(RenderType.eyes(GlyphRender.GLOW));
+        VertexConsumer glow = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.GLOW));
         float beat = .7f + .3f * Mth.sin(age * .12f);
         int heart = GoldRender.lerp(WoodFx.LIFE, 0xE08A30, autumn);
         poseStack.pushPose();
@@ -222,7 +221,7 @@ public class WorldTreeRenderer extends EntityRenderer<WorldTree> {
         poseStack.pushPose();
         poseStack.translate(0, .07f + h * .45f * (1 - risen) + sink, 0);
         RenderHelper.groundQuad(glow, poseStack.last(), WorldTree.CROWN + 3, RuneRender.additive(WoodFx.LIFE, .3f * alive), GlyphRender.FULL);
-        VertexConsumer ring = buffer.getBuffer(RenderType.eyes(RuneRender.RING_GLOW));
+        VertexConsumer ring = buffer.getBuffer(SpellRenderTypes.glow(RuneRender.RING_GLOW));
         poseStack.mulPose(Axis.YP.rotation(age * .006f));
         RenderHelper.groundQuad(ring, poseStack.last(), WorldTree.CROWN + 3, RuneRender.additive(WoodFx.LIFE, .5f * alive), GlyphRender.FULL);
         poseStack.popPose();
@@ -231,13 +230,13 @@ public class WorldTreeRenderer extends EntityRenderer<WorldTree> {
         if (torn > 0) {
             poseStack.pushPose();
             poseStack.translate(0, .08f + h * .45f * (1 - risen), 0);
-            RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(GlyphRender.GLOW)), poseStack.last(), WorldTree.QUAKE, RuneRender.additive(WoodFx.LIFE_CORE, torn * .8f), GlyphRender.FULL);
+            RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.GLOW)), poseStack.last(), WorldTree.QUAKE, RuneRender.additive(WoodFx.LIFE_CORE, torn * .8f), GlyphRender.FULL);
             poseStack.popPose();
         }
         // A last breath of life rising from where it stood, and a ring running out over the ground
         float last = Mth.clamp((end - 68) / (WorldTree.WITHER - 68), 0, 1);
         if (last > 0) {
-            VertexConsumer motes = buffer.getBuffer(RenderType.eyes(GlyphRender.GLOW));
+            VertexConsumer motes = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.GLOW));
             float fade = Mth.sin(last * Mth.PI);
             for (int i = 0; i < 60; i++) {
                 float a = WoodFx.hash(seed + i * 17) * Mth.TWO_PI;
@@ -248,7 +247,7 @@ public class WorldTreeRenderer extends EntityRenderer<WorldTree> {
             }
             poseStack.pushPose();
             poseStack.translate(0, .09f + sink, 0);
-            RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RuneRender.RING_GLOW)), poseStack.last(), 2 + last * 14,
+            RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.RING_GLOW)), poseStack.last(), 2 + last * 14,
                     RuneRender.additive(WoodFx.LIFE_CORE, fade * .9f), GlyphRender.FULL);
             poseStack.popPose();
         }

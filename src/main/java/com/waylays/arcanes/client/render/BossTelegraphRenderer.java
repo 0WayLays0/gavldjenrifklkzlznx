@@ -75,14 +75,14 @@ public class BossTelegraphRenderer extends EntityRenderer<BossTelegraph> {
         float runeLight = fired ? fade : (.45f + .35f * p + .2f * pulse) * fade;
         int runeColor = additive(fired ? lighten(style.rune, .6f) : style.rune, runeLight);
         if (t.getShape() == BossTelegraph.Shape.LINE || t.getShape() == BossTelegraph.Shape.CONE) {
-            zone.surface(buffer.getBuffer(RenderType.eyes(CHEVRONS)), pose, 0, 1, Uv.CHEVRONS, runeColor, .06f, 0, time * (.06f + .25f * p));
+            zone.surface(buffer.getBuffer(SpellRenderTypes.glow(CHEVRONS)), pose, 0, 1, Uv.CHEVRONS, runeColor, .06f, 0, time * (.06f + .25f * p));
         } else {
             ResourceLocation circle = CIRCLES[Math.floorMod(t.getId(), CIRCLES.length)];
-            zone.surface(buffer.getBuffer(RenderType.eyes(circle)), pose, 0, 1, Uv.RUNES, runeColor, .06f, time * (1.2f + 6f * p * p) * Mth.DEG_TO_RAD, 0);
+            zone.surface(buffer.getBuffer(SpellRenderTypes.glow(circle)), pose, 0, 1, Uv.RUNES, runeColor, .06f, time * (1.2f + 6f * p * p) * Mth.DEG_TO_RAD, 0);
         }
         // The edge
         float edgeLight = fired ? fade : (.6f + .4f * pulse) * fade;
-        zone.edges(buffer.getBuffer(RenderType.eyes(EDGE)), pose, additive(lighten(style.zone, .25f + .5f * p), edgeLight), .075f);
+        zone.edges(buffer.getBuffer(SpellRenderTypes.glow(EDGE)), pose, additive(lighten(style.zone, .25f + .5f * p), edgeLight), .075f);
 
         if (!fired) {
             glyphs(t, zone, buffer, poseStack, time, style, fade);
@@ -95,7 +95,7 @@ public class BossTelegraphRenderer extends EntityRenderer<BossTelegraph> {
 
     /** Runic symbols rising from the zone and fading, a few at a time. */
     private void glyphs(BossTelegraph t, Zone zone, MultiBufferSource buffer, PoseStack poseStack, float time, BossTelegraph.Style style, float fade) {
-        VertexConsumer c = buffer.getBuffer(RenderType.eyes(GLYPHS));
+        VertexConsumer c = buffer.getBuffer(SpellRenderTypes.glow(GLYPHS));
         for (int i = 0; i < GLYPH_COUNT; i++) {
             float life = (time + i * GLYPH_LIFE / (float) GLYPH_COUNT) / GLYPH_LIFE;
             int cycle = (int) life;
@@ -126,7 +126,7 @@ public class BossTelegraphRenderer extends EntityRenderer<BossTelegraph> {
         poseStack.mulPose(Axis.YP.rotationDegrees(time * (1.5f + 4 * p)));
         // Seen from below: drawn on both faces
         PoseStack.Pose pose = poseStack.last();
-        VertexConsumer c = buffer.getBuffer(RenderType.eyes(SKY));
+        VertexConsumer c = buffer.getBuffer(SpellRenderTypes.glow(SKY));
         RenderHelper.groundQuad(c, pose, size, additive(style.rune, light), LIGHT);
         poseStack.mulPose(Axis.XP.rotationDegrees(180));
         RenderHelper.groundQuad(c, poseStack.last(), size, additive(style.rune, light), LIGHT);

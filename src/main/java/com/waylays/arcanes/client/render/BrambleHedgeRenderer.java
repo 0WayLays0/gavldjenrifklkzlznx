@@ -6,7 +6,6 @@ import com.mojang.math.Axis;
 import com.waylays.arcanes.entity.wood.BrambleHedge;
 import com.waylays.arcanes.spells.wood.WoodFx;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -71,7 +70,7 @@ public class BrambleHedgeRenderer extends EntityRenderer<BrambleHedge> {
         // The ground glowing where they broke out, fading as they settle
         float glow = Mth.clamp(1 - (age - 4) / 30, 0, 1) * .6f + .15f;
         float withered = Mth.clamp(1 - (age - hedge.getDuration()) / BrambleHedge.WITHER, 0, 1);
-        VertexConsumer light = buffer.getBuffer(RenderType.eyes(GlyphRender.GLOW));
+        VertexConsumer light = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.GLOW));
         if (hedge.getMode() == BrambleHedge.Mode.LINE) {
             int spots = Math.max(2, (int) (hedge.getSize() / 2));
             for (int i = 0; i < spots; i++) {

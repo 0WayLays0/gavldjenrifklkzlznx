@@ -8,7 +8,6 @@ import com.waylays.arcanes.registry.ModSchools;
 import com.waylays.arcanes.spells.glyph.GlyphElement;
 import com.waylays.arcanes.spells.glyph.GlyphStrokes;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -42,7 +41,7 @@ public class GlyphSealRenderer extends EntityRenderer<GlyphSeal> {
         poseStack.pushPose();
         poseStack.translate(feet.x, feet.y, feet.z);
         // The thread linking the glyphs
-        VertexConsumer thread = buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE));
+        VertexConsumer thread = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE));
         for (int i = 0; i < 6; i++) {
             float w = Math.min(seal.written(i, partialTicks), seal.written((i + 1) % 6, partialTicks));
             if (w > 0) {

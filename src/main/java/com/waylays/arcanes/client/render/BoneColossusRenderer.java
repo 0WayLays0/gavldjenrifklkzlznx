@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.entity.bone.BoneColossus;
 import com.waylays.arcanes.spells.bone.BoneFx;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -111,7 +110,7 @@ public class BoneColossusRenderer extends EntityRenderer<BoneColossus> {
         BoneRender.skull(poseStack, buffer, 3.1f, .15f + .55f * Math.max(roar, strike * .6f), light, risen);
         poseStack.popPose();
         // The ground glowing where a blow fell, and round its waist as it rises
-        VertexConsumer glow = buffer.getBuffer(RenderType.eyes(GlyphRender.GLOW));
+        VertexConsumer glow = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.GLOW));
         float struck = since >= BoneColossus.IMPACT ? Mth.clamp(1 - (since - BoneColossus.IMPACT) / 16, 0, 1) : 0;
         if (struck > 0) {
             poseStack.pushPose();

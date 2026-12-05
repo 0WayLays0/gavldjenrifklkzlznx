@@ -6,7 +6,6 @@ import com.mojang.math.Axis;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.spells.wall.WallFx;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
@@ -73,14 +72,14 @@ public final class WallRender {
         if (strength <= .01f) {
             return;
         }
-        VertexConsumer sigil = buffer.getBuffer(RenderType.eyes(SIGIL));
+        VertexConsumer sigil = buffer.getBuffer(SpellRenderTypes.glow(SIGIL));
         poseStack.pushPose();
         poseStack.translate(0, .04, 0);
         poseStack.mulPose(Axis.YP.rotationDegrees(spin));
         RenderHelper.groundQuad(sigil, poseStack.last(), radius, RuneRender.additive(WallFx.EMBER, strength), GlyphRender.FULL);
         poseStack.translate(0, .01, 0);
         poseStack.mulPose(Axis.YP.rotationDegrees(-spin * 2.3f));
-        RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RuneRender.RING_GLOW)), poseStack.last(), radius * 1.15f,
+        RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.RING_GLOW)), poseStack.last(), radius * 1.15f,
                 RuneRender.additive(WallFx.EMBER_CORE, strength * .35f), GlyphRender.FULL);
         poseStack.popPose();
     }

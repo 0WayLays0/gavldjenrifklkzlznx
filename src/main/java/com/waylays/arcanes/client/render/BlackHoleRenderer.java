@@ -6,7 +6,6 @@ import com.mojang.math.Axis;
 import com.waylays.arcanes.entity.cosmos.BlackHole;
 import com.waylays.arcanes.spells.cosmos.Cosmos;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -53,7 +52,7 @@ public class BlackHoleRenderer extends EntityRenderer<BlackHole> {
             GemRender.glow(poseStack, buffer, Vec3.ZERO, Cosmos.ORANGE, r * 7, .3f);
             GemRender.glow(poseStack, buffer, Vec3.ZERO, Cosmos.VIOLET, r * 14, .18f);
             // Light falling in
-            VertexConsumer stroke = buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE));
+            VertexConsumer stroke = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE));
             float grow = Mth.clamp(age / BlackHole.GROW_TICKS, 0, 1);
             for (int k = 0; k < STREAKS; k++) {
                 float h = RuneRender.hash(k * 13 + 7);
@@ -75,7 +74,7 @@ public class BlackHoleRenderer extends EntityRenderer<BlackHole> {
             GemRender.glow(poseStack, buffer, Vec3.ZERO, Cosmos.ORANGE, 8 + 16 * t, .7f * fade);
             CosmosRender.ring(poseStack, buffer, BlackHole.BURST_RADIUS * 2 * Math.min(1, t * 3) - 1.2f, BlackHole.BURST_RADIUS * 2 * Math.min(1, t * 3) + .6f, 0xFFD8A0, .7f * fade);
             // The two jets
-            VertexConsumer stroke = buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE));
+            VertexConsumer stroke = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE));
             float length = 30 * Math.min(1, t * 4);
             float width = 1.6f * fade;
             for (int side = -1; side <= 1; side += 2) {

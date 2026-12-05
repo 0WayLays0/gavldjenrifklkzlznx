@@ -6,7 +6,6 @@ import com.mojang.math.Axis;
 import com.waylays.arcanes.entity.wood.SeedPod;
 import com.waylays.arcanes.spells.wood.WoodFx;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -44,7 +43,7 @@ public class SeedPodRenderer extends EntityRenderer<SeedPod> {
             WoodRender.thorn(bark, p, base, tip, .04f, packedLight, WoodRender.THORN);
         }
         // The life glowing out of its seams
-        VertexConsumer glow = buffer.getBuffer(RenderType.eyes(GlyphRender.GLOW));
+        VertexConsumer glow = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.GLOW));
         float g = .55f + .3f * Mth.sin(age * .8f);
         for (int k = 0; k < 4; k++) {
             poseStack.pushPose();

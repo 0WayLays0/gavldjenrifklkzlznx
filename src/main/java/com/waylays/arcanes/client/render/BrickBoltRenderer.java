@@ -6,7 +6,6 @@ import com.mojang.math.Axis;
 import com.waylays.arcanes.entity.wall.BrickBolt;
 import com.waylays.arcanes.spells.wall.WallFx;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -35,7 +34,7 @@ public class BrickBoltRenderer extends EntityRenderer<BrickBolt> {
             boolean boulder = bolt.getKind() == BrickBolt.Kind.BOULDER;
             Vec3 back = motion.normalize().scale(-(boulder ? 7 : bolt.getKind() == BrickBolt.Kind.MORTAR ? 3 : 2.4));
             Vec3 mid = new Vec3(0, bolt.getBbHeight() * .5, 0);
-            VertexConsumer stroke = buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE));
+            VertexConsumer stroke = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE));
             GlyphRender.beam(stroke, poseStack.last(), mid, mid.add(back), boulder ? 1.5f : .45f, WallRender.ember(.4f, .7f));
             GlyphRender.beam(stroke, poseStack.last(), mid, mid.add(back.scale(.6)), boulder ? .7f : .18f, WallRender.ember(1, .9f));
         }
@@ -67,13 +66,13 @@ public class BrickBoltRenderer extends EntityRenderer<BrickBolt> {
                 float s = bolt.getKind() == BrickBolt.Kind.BOLT ? .62f : .6f;
                 RuneRender.block(WallFx.brick(seed), poseStack, buffer, packedLight, 0, -s * .5f, 0, s, s, s, 0, 0);
                 // The mortar after the brick: a buffer must not be written to again once another one has been asked for
-                outline(buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE)), poseStack, s, hovering ? .8f : 1);
+                outline(buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE)), poseStack, s, hovering ? .8f : 1);
             }
             case MORTAR -> {
                 for (int i = 0; i < 4; i++) {
                     RuneRender.block(WallFx.brick(seed + i), poseStack, buffer, packedLight, lumpX(i), lumpY(i), lumpZ(i), .55f, .55f, .55f, 0, 0);
                 }
-                VertexConsumer stroke = buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE));
+                VertexConsumer stroke = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE));
                 for (int i = 0; i < 4; i++) {
                     poseStack.pushPose();
                     poseStack.translate(lumpX(i), lumpY(i) + .275f, lumpZ(i));
@@ -88,7 +87,7 @@ public class BrickBoltRenderer extends EntityRenderer<BrickBolt> {
                     RuneRender.block(WallFx.brick(seed + i), poseStack, buffer, packedLight, x, y, z, .92f, .92f, .92f,
                             (RuneRender.hash(seed + i) - .5f) * 8, (RuneRender.hash(seed + i + 9) - .5f) * 8);
                 }
-                VertexConsumer stroke = buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE));
+                VertexConsumer stroke = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE));
                 for (int i = 0; i < 8; i++) {
                     poseStack.pushPose();
                     poseStack.translate((i & 1) * .9f - .45f, ((i >> 1) & 1) * .9f - .45f, (i >> 2) * .9f - .45f);

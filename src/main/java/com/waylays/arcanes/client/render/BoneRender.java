@@ -203,7 +203,7 @@ public final class BoneRender {
         blob(c, p, new Vector3f(0, .28f * s, .45f * s), new Vector3f(.055f * s, 0, 0), new Vector3f(0, .08f * s, 0), new Vector3f(0, 0, .05f * s), 6, 3, light, HOLLOW);
         // The eyes, glowing (after the bone: a buffer is not written to again once another has been asked for)
         if (glow > .01f) {
-            VertexConsumer eyes = buffer.getBuffer(RenderType.eyes(GlyphRender.GLOW));
+            VertexConsumer eyes = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.GLOW));
             for (int side = -1; side <= 1; side += 2) {
                 poseStack.pushPose();
                 poseStack.translate(side * .19f * s, .42f * s, .49f * s);

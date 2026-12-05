@@ -6,7 +6,6 @@ import com.mojang.math.Axis;
 import com.waylays.arcanes.entity.wood.AmberPrison;
 import com.waylays.arcanes.spells.wood.WoodFx;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -57,7 +56,7 @@ public class AmberPrisonRenderer extends EntityRenderer<AmberPrison> {
         WoodRender.leaf(leaf, poseStack.last(), .28f, 0xFFB86E2A, light);
         poseStack.popPose();
         // The warm light inside
-        VertexConsumer glow = buffer.getBuffer(RenderType.eyes(GlyphRender.GLOW));
+        VertexConsumer glow = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.GLOW));
         poseStack.pushPose();
         poseStack.translate(0, ry * risen, 0);
         poseStack.mulPose(Axis.YP.rotationDegrees(-prison.getYRot()));
@@ -96,7 +95,7 @@ public class AmberPrisonRenderer extends EntityRenderer<AmberPrison> {
         poseStack.popPose();
         // Glints on its facets
         if (set > .5f) {
-            VertexConsumer glint = buffer.getBuffer(RenderType.eyes(GlyphRender.GLOW));
+            VertexConsumer glint = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.GLOW));
             for (int k = 0; k < 5; k++) {
                 float a = WoodFx.hash(seed + k * 19) * Mth.TWO_PI;
                 float yy = (WoodFx.hash(seed + k * 19 + 1) - .3f) * 1.2f;
@@ -113,7 +112,7 @@ public class AmberPrisonRenderer extends EntityRenderer<AmberPrison> {
         // Pale cracks running over it before it bursts
         float cracked = prison.cracked(age);
         if (cracked > 0) {
-            VertexConsumer crack = buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE));
+            VertexConsumer crack = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE));
             for (int k = 0; k < 6; k++) {
                 float a0 = WoodFx.hash(seed + k * 13) * Mth.TWO_PI;
                 float b0 = (WoodFx.hash(seed + k * 13 + 1) - .5f) * 2;

@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.entity.wood.RootSnare;
 import com.waylays.arcanes.spells.wood.WoodFx;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -59,7 +58,7 @@ public class RootSnareRenderer extends EntityRenderer<RootSnare> {
                 WoodRender.thorn(bark, p, pts[i], new Vector3f(pts[i]).add(out).add(0, .08f, 0), .05f, packedLight, WoodRender.THORN);
             }
         }
-        VertexConsumer glow = buffer.getBuffer(RenderType.eyes(GlyphRender.GLOW));
+        VertexConsumer glow = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.GLOW));
         poseStack.pushPose();
         poseStack.translate(0, .05f, 0);
         RenderHelper.groundQuad(glow, poseStack.last(), w + 1.6f, RuneRender.additive(WoodFx.LIFE, .5f * grown), GlyphRender.FULL);

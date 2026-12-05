@@ -6,7 +6,6 @@ import com.mojang.math.Axis;
 import com.waylays.arcanes.ArcanesOublies;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -250,7 +249,7 @@ public final class GemRender {
      */
     public static void sparkles(PoseStack poseStack, MultiBufferSource buffer, Cut cut, int rgb, float size, float time, boolean rainbow, int seed) {
         float[] sparks = SPARKS[cut.ordinal()];
-        VertexConsumer consumer = buffer.getBuffer(RenderType.eyes(SPARKLE));
+        VertexConsumer consumer = buffer.getBuffer(SpellRenderTypes.glow(SPARKLE));
         for (int i = 0; i < sparks.length; i += 3) {
             float h = RuneRender.hash(seed + i * 7);
             float tw = Mth.sin(time * (.18f + .1f * h) + h * 40);
@@ -276,10 +275,10 @@ public final class GemRender {
         poseStack.pushPose();
         poseStack.translate(0, .045, 0);
         poseStack.mulPose(Axis.YP.rotationDegrees(spin));
-        RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(SIGIL)), poseStack.last(), radius, RuneRender.additive(rgb, strength), GlyphRender.FULL);
+        RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(SIGIL)), poseStack.last(), radius, RuneRender.additive(rgb, strength), GlyphRender.FULL);
         poseStack.translate(0, .01, 0);
         poseStack.mulPose(Axis.YP.rotationDegrees(-spin * 2.2f));
-        RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RuneRender.RING_GLOW)), poseStack.last(), radius * 1.12f,
+        RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.RING_GLOW)), poseStack.last(), radius * 1.12f,
                 RuneRender.additive(GlyphRender.whiten(rgb, .4f), strength * .35f), GlyphRender.FULL);
         poseStack.popPose();
     }
@@ -289,7 +288,7 @@ public final class GemRender {
      * a white core, {@code width} across, flickering a little.
      */
     public static void ray(PoseStack poseStack, MultiBufferSource buffer, Vec3 a, Vec3 b, int rgb, float width, float strength, float time) {
-        VertexConsumer stroke = buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE));
+        VertexConsumer stroke = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE));
         float flicker = 1 + .12f * Mth.sin(time * 1.7f) + .06f * Mth.sin(time * 4.3f);
         PoseStack.Pose pose = poseStack.last();
         GlyphRender.beam(stroke, pose, a, b, width * 1.9f * flicker, RuneRender.additive(rgb, strength * .35f));

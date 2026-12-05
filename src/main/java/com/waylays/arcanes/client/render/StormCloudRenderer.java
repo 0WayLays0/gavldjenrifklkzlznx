@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.waylays.arcanes.entity.ritual.StormCloud;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -33,7 +32,7 @@ public class StormCloudRenderer extends EntityRenderer<StormCloud> {
             poseStack.translate(0, StormCloud.HEIGHT - layer * .5f, 0);
             poseStack.mulPose(Axis.YP.rotationDegrees(age * (layer == 0 ? 1.2f : -.8f)));
             poseStack.mulPose(Axis.XP.rotationDegrees(180));
-            RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(GlyphRender.SWIRL)), poseStack.last(), storm.getSize() * (layer == 0 ? 1 : .6f),
+            RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.SWIRL)), poseStack.last(), storm.getSize() * (layer == 0 ? 1 : .6f),
                     RuneRender.additive(COLOR, flicker * strength * (layer == 0 ? .6f : .9f)), GlyphRender.FULL);
             poseStack.popPose();
         }

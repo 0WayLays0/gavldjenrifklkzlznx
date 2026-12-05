@@ -59,7 +59,7 @@ public class RubyRayRenderer extends EntityRenderer<RubyRay> {
         side = side.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : side.normalize();
         Vec3 up = side.cross(unit).normalize();
         double coil = Math.min(length, 6);
-        var stroke = buffer.getBuffer(net.minecraft.client.renderer.RenderType.eyes(GlyphRender.STROKE));
+        var stroke = buffer.getBuffer(net.minecraft.client.renderer.SpellRenderTypes.glow(GlyphRender.STROKE));
         for (int strand = 0; strand < 2; strand++) {
             Vec3 prev = null;
             for (int k = 0; k <= 24; k++) {

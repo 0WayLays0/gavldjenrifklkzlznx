@@ -103,7 +103,7 @@ public class GlyphZoneRenderer extends EntityRenderer<GlyphZone> {
         // Lightning lights up the storm clouds now and then
         float flash = reaction == GlyphReaction.THUNDERSTORM && Math.floorMod((int) age, 10) < 2 ? 1 : 0;
         float grow = Mth.clamp(age / GlyphZone.GROW_TICKS, 0, 1);
-        VertexConsumer consumer = buffer.getBuffer(RenderType.eyes(GlyphRender.SWIRL));
+        VertexConsumer consumer = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.SWIRL));
         PoseStack.Pose pose = poseStack.last();
         for (int layer = 0; layer < 3; layer++) {
             float bottom = r * (.25f + .12f * layer);

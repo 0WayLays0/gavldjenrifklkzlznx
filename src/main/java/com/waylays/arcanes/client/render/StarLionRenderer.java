@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.entity.cosmos.StarLion;
 import com.waylays.arcanes.spells.cosmos.Cosmos;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -85,7 +84,7 @@ public class StarLionRenderer extends EntityRenderer<StarLion> {
         float hurt = lion.hurtTime > 0 ? lion.hurtTime / 10f : 0;
         int lineColour = GoldRender.lerp(Cosmos.GOLD, 0xFF4030, hurt);
         float fade = lion.isAlive() ? 1 : .4f;
-        VertexConsumer stroke = buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE));
+        VertexConsumer stroke = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE));
         for (int[] line : LINES) {
             float shown = Math.min(arrived[line[0]], arrived[line[1]]);
             if (shown < 1) {

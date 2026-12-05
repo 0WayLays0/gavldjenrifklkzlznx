@@ -6,7 +6,6 @@ import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.entity.explosion.BlastEffect;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -38,7 +37,7 @@ public class BlastEffectRenderer extends EntityRenderer<BlastEffect> {
         poseStack.translate(0, .05, 0);
         poseStack.mulPose(Axis.YP.rotationDegrees(entity.getYRot()));
         int ringColor = style == BlastEffect.STYLE_FIRE ? rgb(.75f * fade, .3f * fade, fade) : rgb(fade, fade * .9f, fade);
-        RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RING)), poseStack.last(), size * (1 + 6 * grow), ringColor, LightTexture.FULL_BRIGHT);
+        RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RING)), poseStack.last(), size * (1 + 6 * grow), ringColor, LightTexture.FULL_BRIGHT);
         poseStack.popPose();
 
         poseStack.pushPose();
@@ -73,7 +72,7 @@ public class BlastEffectRenderer extends EntityRenderer<BlastEffect> {
         poseStack.pushPose();
         poseStack.mulPose(Axis.ZP.rotationDegrees(rollDegrees));
         poseStack.scale(size, size, size);
-        RenderHelper.billboard(buffer.getBuffer(RenderType.eyes(texture)), poseStack.last(), .5f, argb, LightTexture.FULL_BRIGHT);
+        RenderHelper.billboard(buffer.getBuffer(SpellRenderTypes.glow(texture)), poseStack.last(), .5f, argb, LightTexture.FULL_BRIGHT);
         poseStack.popPose();
     }
 

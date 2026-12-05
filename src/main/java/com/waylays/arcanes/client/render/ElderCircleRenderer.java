@@ -7,7 +7,6 @@ import com.waylays.arcanes.entity.rune.ElderCircle;
 import com.waylays.arcanes.spells.rune.RuneFx;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -50,10 +49,10 @@ public class ElderCircleRenderer extends EntityRenderer<ElderCircle> {
         poseStack.mulPose(Axis.YP.rotationDegrees(age * .3f));
         RenderHelper.groundQuad(buffer.getBuffer(com.waylays.arcanes.client.render.SpellRenderTypes.veil(RuneRender.RING_CARVED)), poseStack.last(), (r + 1.4f) * appear, RuneRender.alpha(0xFFFFFF, lit), packedLight);
         poseStack.translate(0, .01, 0);
-        RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RuneRender.RING_GLOW)), poseStack.last(), (r + 1.4f) * appear,
+        RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.RING_GLOW)), poseStack.last(), (r + 1.4f) * appear,
                 RuneRender.additive(RuneFx.GLOW, lit * (.55f + .45f * flash)), FULL);
         poseStack.mulPose(Axis.YP.rotationDegrees(-age * 1.1f));
-        RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RuneRender.RING_GLOW)), poseStack.last(), r * .55f * appear, RuneRender.additive(RuneFx.DEEP, lit), FULL);
+        RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.RING_GLOW)), poseStack.last(), r * .55f * appear, RuneRender.additive(RuneFx.DEEP, lit), FULL);
         poseStack.popPose();
 
         // The healing ring of each pulse
@@ -61,7 +60,7 @@ public class ElderCircleRenderer extends EntityRenderer<ElderCircle> {
             float t = since / 18;
             poseStack.pushPose();
             poseStack.translate(0, .06, 0);
-            RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RuneRender.PULSE)), poseStack.last(), r * (1 - (1 - t) * (1 - t)),
+            RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.PULSE)), poseStack.last(), r * (1 - (1 - t) * (1 - t)),
                     RuneRender.additive(RuneFx.MEND, (1 - t) * .9f), FULL);
             poseStack.popPose();
         }
@@ -92,7 +91,7 @@ public class ElderCircleRenderer extends EntityRenderer<ElderCircle> {
                 for (int k = 0; k < 3; k++) {
                     poseStack.pushPose();
                     poseStack.translate(0, .7f + k * 1.05f, (k == 2 ? .4f : k == 1 ? .5f : .575f) + .012f);
-                    RuneRender.glyph(buffer.getBuffer(RenderType.eyes(RuneRender.GLYPHS)), poseStack.last(), circle.getId() + i * 3 + k + side * 9,
+                    RuneRender.glyph(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.GLYPHS)), poseStack.last(), circle.getId() + i * 3 + k + side * 9,
                             .78f - k * .1f, color, FULL);
                     poseStack.popPose();
                 }
@@ -110,7 +109,7 @@ public class ElderCircleRenderer extends EntityRenderer<ElderCircle> {
                 if (circle.risen(i, partialTicks) < .95f || circle.risen((i + 1) % ElderCircle.STONES, partialTicks) < .95f) {
                     continue;
                 }
-                RenderHelper.strand(buffer.getBuffer(RenderType.eyes(RuneRender.ARC)), poseStack.last(), a, b, .22f, 3, RuneRender.additive(RuneFx.GLOW, band), FULL);
+                RenderHelper.strand(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.ARC)), poseStack.last(), a, b, .22f, 3, RuneRender.additive(RuneFx.GLOW, band), FULL);
             }
         }
 
@@ -129,7 +128,7 @@ public class ElderCircleRenderer extends EntityRenderer<ElderCircle> {
                 poseStack.pushPose();
                 poseStack.translate(to.x, to.y, to.z);
                 poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-                RenderHelper.billboard(buffer.getBuffer(RenderType.eyes(RuneRender.GLOW)), poseStack.last(), .7f, RuneRender.additive(RuneFx.SILVER, arcFade), FULL);
+                RenderHelper.billboard(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.GLOW)), poseStack.last(), .7f, RuneRender.additive(RuneFx.SILVER, arcFade), FULL);
                 poseStack.popPose();
             }
         }
@@ -151,7 +150,7 @@ public class ElderCircleRenderer extends EntityRenderer<ElderCircle> {
                     .add(side.scale((RuneRender.hash(seed + i * 7) - .5f) * 2 * wobble))
                     .add(up.scale((RuneRender.hash(seed + i * 13) - .5f) * 2 * wobble));
         }
-        VertexConsumer glow = buffer.getBuffer(RenderType.eyes(RuneRender.ARC));
+        VertexConsumer glow = buffer.getBuffer(SpellRenderTypes.glow(RuneRender.ARC));
         for (int i = 0; i < segments; i++) {
             RenderHelper.strand(glow, poseStack.last(), points[i], points[i + 1], .5f, 2, RuneRender.additive(RuneFx.DEEP, strength), FULL);
             RenderHelper.strand(glow, poseStack.last(), points[i], points[i + 1], .16f, 2, RuneRender.additive(RuneFx.SILVER, strength), FULL);

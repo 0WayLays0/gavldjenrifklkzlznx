@@ -6,7 +6,6 @@ import com.mojang.math.Axis;
 import com.waylays.arcanes.entity.wall.Citadel;
 import com.waylays.arcanes.spells.wall.WallFx;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -40,7 +39,7 @@ public class CitadelRenderer extends EntityRenderer<Citadel> {
             if (collapsed >= 0 && pass > 0) {
                 break;
             }
-            VertexConsumer stroke = pass == 1 ? buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE)) : null;
+            VertexConsumer stroke = pass == 1 ? buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE)) : null;
             for (int i = 0; i < Citadel.TOWERS; i++) {
                 Vec3 at = citadel.tower(i);
                 float risen = citadel.risen(i, partialTicks);

@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.entity.bone.Grasp;
 import com.waylays.arcanes.spells.bone.BoneFx;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -43,7 +42,7 @@ public class GraspRenderer extends EntityRenderer<Grasp> {
         poseStack.mulPose(com.mojang.math.Axis.XP.rotation(-.35f * (1 - curl)));
         BoneRender.hand(bone, poseStack.last(), s, curl, packedLight, BoneRender.WHITE);
         poseStack.popPose();
-        VertexConsumer glow = buffer.getBuffer(RenderType.eyes(GlyphRender.GLOW));
+        VertexConsumer glow = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.GLOW));
         float broke = Mth.clamp(1 - age / 25, 0, 1);
         float struck = age >= Grasp.IMPACT ? Mth.clamp(1 - (age - Grasp.IMPACT) / 18, 0, 1) : 0;
         if (broke > 0 || struck > 0) {

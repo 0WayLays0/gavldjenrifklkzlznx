@@ -203,10 +203,10 @@ public final class GoldRender {
         poseStack.pushPose();
         poseStack.translate(0, .045, 0);
         poseStack.mulPose(Axis.YP.rotationDegrees(spin));
-        RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(SIGIL)), poseStack.last(), radius, RuneRender.additive(GOLD, strength), GlyphRender.FULL);
+        RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(SIGIL)), poseStack.last(), radius, RuneRender.additive(GOLD, strength), GlyphRender.FULL);
         poseStack.translate(0, .01, 0);
         poseStack.mulPose(Axis.YP.rotationDegrees(-spin * 2.5f));
-        RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RuneRender.RING_GLOW)), poseStack.last(), radius * 1.1f,
+        RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.RING_GLOW)), poseStack.last(), radius * 1.1f,
                 RuneRender.additive(PALE, strength * .4f), GlyphRender.FULL);
         poseStack.popPose();
     }

@@ -142,7 +142,7 @@ public final class CosmosRender {
      * to the scene: white-hot inside, red outside, its streaks turning by {@code spin} (in turns).
      */
     public static void disk(PoseStack poseStack, MultiBufferSource buffer, float inner, float outer, float spin, int rgb, float strength) {
-        VertexConsumer consumer = buffer.getBuffer(RenderType.eyes(ACCRETION));
+        VertexConsumer consumer = buffer.getBuffer(SpellRenderTypes.glow(ACCRETION));
         PoseStack.Pose pose = poseStack.last();
         int argb = RuneRender.additive(rgb, strength);
         int n = 64;
@@ -196,7 +196,7 @@ public final class CosmosRender {
         poseStack.pushPose();
         poseStack.mulPose(Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation());
         poseStack.mulPose(Axis.ZP.rotationDegrees(spin));
-        RenderHelper.billboard(buffer.getBuffer(RenderType.eyes(GemRender.SPARKLE)), poseStack.last(), size * .5f, RuneRender.additive(rgb, strength), GlyphRender.FULL);
+        RenderHelper.billboard(buffer.getBuffer(SpellRenderTypes.glow(GemRender.SPARKLE)), poseStack.last(), size * .5f, RuneRender.additive(rgb, strength), GlyphRender.FULL);
         GlyphRender.halo(buffer, poseStack.last(), GlyphRender.GLOW, size * .32f, RuneRender.additive(rgb, strength * .6f));
         poseStack.popPose();
     }
@@ -213,7 +213,7 @@ public final class CosmosRender {
      * {@code tiles} times round), for skies and the depths of space: a starfield, a nebula.
      */
     public static void skySphere(PoseStack poseStack, MultiBufferSource buffer, ResourceLocation texture, float radius, int tiles, int rgb, float strength) {
-        VertexConsumer consumer = buffer.getBuffer(RenderType.eyes(texture));
+        VertexConsumer consumer = buffer.getBuffer(SpellRenderTypes.glow(texture));
         PoseStack.Pose pose = poseStack.last();
         int argb = RuneRender.additive(rgb, strength);
         for (int i = 0; i < LAT; i++) {
@@ -233,7 +233,7 @@ public final class CosmosRender {
      */
     public static void dome(PoseStack poseStack, MultiBufferSource buffer, ResourceLocation texture, float radius, float uTiles, float vTiles,
                             float drift, int argb) {
-        VertexConsumer consumer = buffer.getBuffer(RenderType.eyes(texture));
+        VertexConsumer consumer = buffer.getBuffer(SpellRenderTypes.glow(texture));
         PoseStack.Pose pose = poseStack.last();
         int lat = 10, lon = 32;
         for (int i = 0; i < lat; i++) {
@@ -273,7 +273,7 @@ public final class CosmosRender {
     public static void clock(PoseStack poseStack, MultiBufferSource buffer, float radius, float alpha, float hour, float minute, float second) {
         PoseStack.Pose pose = poseStack.last();
         RenderHelper.rect(buffer.getBuffer(com.waylays.arcanes.client.render.SpellRenderTypes.veil(CLOCK)), pose, radius * 2, radius * 2, RuneRender.alpha(0xFFFFFF, alpha), GlyphRender.FULL, true);
-        VertexConsumer stroke = buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE));
+        VertexConsumer stroke = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE));
         for (int side = -1; side <= 1; side += 2) {
             poseStack.pushPose();
             poseStack.translate(0, 0, side * radius * .02f);

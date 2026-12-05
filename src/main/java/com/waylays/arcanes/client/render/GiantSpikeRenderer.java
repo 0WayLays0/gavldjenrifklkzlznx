@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.entity.bone.GiantSpike;
 import com.waylays.arcanes.spells.bone.BoneFx;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -58,7 +57,7 @@ public class GiantSpikeRenderer extends EntityRenderer<GiantSpike> {
         // The glow on the cracking ground, flaring as it bursts
         float glowing = age < GiantSpike.TELEGRAPH ? age / GiantSpike.TELEGRAPH : Mth.clamp(1 - (age - GiantSpike.TELEGRAPH) / 20, 0, 1);
         if (glowing > 0) {
-            VertexConsumer glow = buffer.getBuffer(RenderType.eyes(GlyphRender.GLOW));
+            VertexConsumer glow = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.GLOW));
             poseStack.pushPose();
             poseStack.translate(0, .05f, 0);
             RenderHelper.groundQuad(glow, poseStack.last(), GiantSpike.RING * (.6f + .5f * glowing), RuneRender.additive(BoneFx.MARROW, glowing), GlyphRender.FULL);

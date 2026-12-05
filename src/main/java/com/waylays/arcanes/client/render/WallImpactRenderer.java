@@ -5,7 +5,6 @@ import com.mojang.math.Axis;
 import com.waylays.arcanes.entity.wall.WallImpact;
 import com.waylays.arcanes.spells.wall.WallFx;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -27,7 +26,7 @@ public class WallImpactRenderer extends EntityRenderer<WallImpact> {
         poseStack.pushPose();
         poseStack.translate(0, .06, 0);
         poseStack.mulPose(Axis.YP.rotationDegrees(impact.getYRot() + age * 2));
-        RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RuneRender.RING_GLOW)), poseStack.last(), size * (.3f + 1.1f * out),
+        RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.RING_GLOW)), poseStack.last(), size * (.3f + 1.1f * out),
                 WallRender.ember(1 - t, (1 - t) * .95f), GlyphRender.FULL);
         poseStack.popPose();
         WallRender.sigil(poseStack, buffer, size * .8f, (1 - t) * .6f, impact.getYRot());

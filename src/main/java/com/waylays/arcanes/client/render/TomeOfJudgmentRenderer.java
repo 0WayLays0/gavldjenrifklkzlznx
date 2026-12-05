@@ -6,7 +6,6 @@ import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.entity.book.TomeOfJudgment;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -61,7 +60,7 @@ public class TomeOfJudgmentRenderer extends EntityRenderer<TomeOfJudgment> {
             float hx = TomeOfJudgment.PAGE_WIDTH + .3f;
             float hz = TomeOfJudgment.PAGE_HEIGHT * .5f + .3f;
             int color = BlastEffectRenderer.rgb(f, f * (.45f + .4f * flare), f * (.3f + .5f * flare));
-            var consumer = buffer.getBuffer(RenderType.eyes(FRAME));
+            var consumer = buffer.getBuffer(SpellRenderTypes.glow(FRAME));
             var pose = poseStack.last();
             RenderHelper.vertex(consumer, pose, -hx, 0, -hz, 0, 0, color, LightTexture.FULL_BRIGHT, 0, 1, 0);
             RenderHelper.vertex(consumer, pose, -hx, 0, hz, 0, 1, color, LightTexture.FULL_BRIGHT, 0, 1, 0);

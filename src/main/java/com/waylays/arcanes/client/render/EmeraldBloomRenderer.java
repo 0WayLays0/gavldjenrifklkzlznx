@@ -5,7 +5,6 @@ import com.mojang.math.Axis;
 import com.waylays.arcanes.entity.gem.EmeraldBloom;
 import com.waylays.arcanes.spells.gem.Gem;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -64,7 +63,7 @@ public class EmeraldBloomRenderer extends EntityRenderer<EmeraldBloom> {
             if (t < 1) {
                 poseStack.pushPose();
                 poseStack.translate(0, .1, 0);
-                RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RuneRender.RING_GLOW)), poseStack.last(), EmeraldBloom.RANGE * t,
+                RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.RING_GLOW)), poseStack.last(), EmeraldBloom.RANGE * t,
                         RuneRender.additive(Gem.EMERALD.light, (1 - t) * .7f * open), GlyphRender.FULL);
                 poseStack.popPose();
             }

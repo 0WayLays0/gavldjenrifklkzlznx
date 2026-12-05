@@ -7,7 +7,6 @@ import com.waylays.arcanes.entity.rune.RuneSigil;
 import com.waylays.arcanes.spells.rune.RuneFx;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -63,10 +62,10 @@ public class RuneSigilRenderer extends EntityRenderer<RuneSigil> {
         // The grooves cut into the ground, lit by the world, then the same lines glowing
         RenderHelper.groundQuad(buffer.getBuffer(com.waylays.arcanes.client.render.SpellRenderTypes.veil(RuneRender.RING_CARVED)), poseStack.last(), r * 1.1f, RuneRender.alpha(0xFFFFFF, appear), light);
         poseStack.translate(0, .01, 0);
-        RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RuneRender.RING_GLOW)), poseStack.last(), r * 1.1f * appear, RuneRender.additive(RuneFx.GLOW, lit * breathe), FULL);
+        RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.RING_GLOW)), poseStack.last(), r * 1.1f * appear, RuneRender.additive(RuneFx.GLOW, lit * breathe), FULL);
         // A smaller ring of runes turning the other way
         poseStack.mulPose(Axis.YP.rotationDegrees(-age * 1.6f));
-        RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RuneRender.RING_GLOW)), poseStack.last(), r * .55f * appear, RuneRender.additive(RuneFx.DEEP, lit * .9f), FULL);
+        RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.RING_GLOW)), poseStack.last(), r * .55f * appear, RuneRender.additive(RuneFx.DEEP, lit * .9f), FULL);
         poseStack.popPose();
 
         // A curtain of light rising from the edge, its glow drifting up
@@ -82,9 +81,9 @@ public class RuneSigilRenderer extends EntityRenderer<RuneSigil> {
             poseStack.pushPose();
             poseStack.translate(Mth.cos(a) * r * .92f, .9f + .12f * Mth.sin(age * .1f + i), Mth.sin(a) * r * .92f);
             poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-            RuneRender.glyph(buffer.getBuffer(RenderType.eyes(RuneRender.GLYPHS)), poseStack.last(), sigil.getId() + i * 5, .55f,
+            RuneRender.glyph(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.GLYPHS)), poseStack.last(), sigil.getId() + i * 5, .55f,
                     RuneRender.additive(RuneFx.SILVER, lit * ignite * .95f), FULL);
-            RenderHelper.billboard(buffer.getBuffer(RenderType.eyes(RuneRender.GLOW)), poseStack.last(), .45f, RuneRender.additive(RuneFx.DEEP, lit * ignite * .6f), FULL);
+            RenderHelper.billboard(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.GLOW)), poseStack.last(), .45f, RuneRender.additive(RuneFx.DEEP, lit * ignite * .6f), FULL);
             poseStack.popPose();
         }
     }
@@ -92,7 +91,7 @@ public class RuneSigilRenderer extends EntityRenderer<RuneSigil> {
     /** A ring-shaped band of light seen from inside and out, fading out towards its top, its streaks drifting up. */
     private static void curtain(PoseStack poseStack, MultiBufferSource buffer, float radius, float height, float age, int color) {
         int n = Mth.clamp(Mth.ceil(Mth.TWO_PI * radius / .7f), 16, 72);
-        VertexConsumer c = buffer.getBuffer(RenderType.eyes(RuneRender.CURTAIN));
+        VertexConsumer c = buffer.getBuffer(SpellRenderTypes.glow(RuneRender.CURTAIN));
         PoseStack.Pose pose = poseStack.last();
         // Additive: black is invisible, so the top edge fades away
         int top = 0xFF000000;
@@ -146,7 +145,7 @@ public class RuneSigilRenderer extends EntityRenderer<RuneSigil> {
             RenderHelper.groundQuad(buffer.getBuffer(com.waylays.arcanes.client.render.SpellRenderTypes.veil(RuneRender.TILE)), poseStack.last(), half, RuneRender.alpha(0xFFFFFF, lit), light);
             poseStack.translate(0, .012, 0);
             poseStack.mulPose(Axis.XP.rotationDegrees(-90));
-            RuneRender.glyph(buffer.getBuffer(RenderType.eyes(RuneRender.GLYPHS)), poseStack.last(), sigil.getId() * 7 + k * 3, width * .55f * carved,
+            RuneRender.glyph(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.GLYPHS)), poseStack.last(), sigil.getId() * 7 + k * 3, width * .55f * carved,
                     RuneRender.additive(RuneFx.GLOW, glow), FULL);
             poseStack.popPose();
         }
@@ -192,7 +191,7 @@ public class RuneSigilRenderer extends EntityRenderer<RuneSigil> {
             RenderHelper.groundQuad(buffer.getBuffer(com.waylays.arcanes.client.render.SpellRenderTypes.veil(RuneRender.RING_CARVED)), poseStack.last(), r, RuneRender.alpha(0xFFFFFF, .7f * lit), light);
             poseStack.translate(0, .01, 0);
             float breathe = .18f + .14f * Mth.sin(age * .08f);
-            RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RuneRender.RING_GLOW)), poseStack.last(), r,
+            RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.RING_GLOW)), poseStack.last(), r,
                     RuneRender.additive(RuneFx.GLOW, lit * (.12f + armed * breathe)), FULL);
             poseStack.popPose();
             return;
@@ -201,7 +200,7 @@ public class RuneSigilRenderer extends EntityRenderer<RuneSigil> {
         // A flash of light spreading from the rune
         poseStack.pushPose();
         poseStack.translate(0, .04, 0);
-        RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RuneRender.PULSE)), poseStack.last(), r + burst * .25f, RuneRender.additive(RuneFx.GLOW, 1 - t), FULL);
+        RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.PULSE)), poseStack.last(), r + burst * .25f, RuneRender.additive(RuneFx.GLOW, 1 - t), FULL);
         poseStack.popPose();
         // Stone spikes thrust up out of the ground, then sink back
         float up = Mth.clamp(burst / 2.5f, 0, 1);

@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.entity.bone.BoneTempest;
 import com.waylays.arcanes.spells.bone.BoneFx;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -48,7 +47,7 @@ public class BoneTempestRenderer extends EntityRenderer<BoneTempest> {
                 BoneRender.bone(bone, p, new Vector3f(c).sub(d), new Vector3f(c).add(d), .09f, packedLight, BoneRender.WHITE);
             }
         }
-        VertexConsumer glow = buffer.getBuffer(RenderType.eyes(RuneRender.RING_GLOW));
+        VertexConsumer glow = buffer.getBuffer(SpellRenderTypes.glow(RuneRender.RING_GLOW));
         poseStack.pushPose();
         poseStack.translate(0, .06f, 0);
         poseStack.mulPose(com.mojang.math.Axis.YP.rotation(-age * .1f));

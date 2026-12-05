@@ -7,7 +7,6 @@ import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.entity.book.QuillStroke;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -48,7 +47,7 @@ public class QuillStrokeRenderer extends EntityRenderer<QuillStroke> {
             int alpha = (int) (255 * (1 - fade));
             strip(buffer.getBuffer(com.waylays.arcanes.client.render.SpellRenderTypes.veil(INK)), poseStack.last(), written, .03f, (alpha << 24) | 0xFFFFFF, packedLight);
             int r = (int) (255 * runes);
-            strip(buffer.getBuffer(RenderType.eyes(INK_RUNES)), poseStack.last(), written, .04f, 0xFF000000 | r << 16 | r << 8 | r, LightTexture.FULL_BRIGHT);
+            strip(buffer.getBuffer(SpellRenderTypes.glow(INK_RUNES)), poseStack.last(), written, .04f, 0xFF000000 | r << 16 | r << 8 | r, LightTexture.FULL_BRIGHT);
         }
 
         // The quill: nib on the line, feather leaning back, swaying as it writes, then lifting away
@@ -62,7 +61,7 @@ public class QuillStrokeRenderer extends EntityRenderer<QuillStroke> {
             float s = 1 - lift;
             int q = (int) (255 * (.9f + .1f * Mth.sin(age * .7f)) * s);
             int color = 0xFF000000 | q << 16 | q << 8 | q;
-            VertexConsumer quill = buffer.getBuffer(RenderType.eyes(QUILL));
+            VertexConsumer quill = buffer.getBuffer(SpellRenderTypes.glow(QUILL));
             // Two crossed planes so it reads from every side, nib at the origin
             for (int k = 0; k < 2; k++) {
                 poseStack.pushPose();
@@ -91,7 +90,7 @@ public class QuillStrokeRenderer extends EntityRenderer<QuillStroke> {
                 poseStack.translate(0, 0, Math.min(length, i * QuillStroke.PILLAR_SPACING));
                 poseStack.mulPose(Axis.YP.rotationDegrees(i * 37f + age * 3f));
                 // Asked for again each time: the ring below switches the buffer away
-                VertexConsumer pillar = buffer.getBuffer(RenderType.eyes(PILLAR));
+                VertexConsumer pillar = buffer.getBuffer(SpellRenderTypes.glow(PILLAR));
                 for (int k = 0; k < 2; k++) {
                     poseStack.pushPose();
                     poseStack.mulPose(Axis.YP.rotationDegrees(k * 90f));
@@ -100,7 +99,7 @@ public class QuillStrokeRenderer extends EntityRenderer<QuillStroke> {
                     poseStack.popPose();
                 }
                 poseStack.translate(0, .06f, 0);
-                RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(BlastEffectRenderer.RING)), poseStack.last(), .6f + rise * .9f,
+                RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(BlastEffectRenderer.RING)), poseStack.last(), .6f + rise * .9f,
                         BlastEffectRenderer.rgb(.6f * glow, .36f * glow, glow), LightTexture.FULL_BRIGHT);
                 poseStack.popPose();
             }

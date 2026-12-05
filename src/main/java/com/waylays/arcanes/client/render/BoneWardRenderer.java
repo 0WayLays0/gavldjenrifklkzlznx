@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.entity.bone.BoneWard;
 import com.waylays.arcanes.spells.bone.BoneFx;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -53,7 +52,7 @@ public class BoneWardRenderer extends EntityRenderer<BoneWard> {
             BoneRender.spike(bone, p, new Vector3f(.1f, .28f, .06f), new Vector3f(.2f, .42f, .6f), .065f, new Vector3f(0, .06f, 0), packedLight, BoneRender.WHITE);
             poseStack.popPose();
         }
-        VertexConsumer glow = buffer.getBuffer(RenderType.eyes(GlyphRender.GLOW));
+        VertexConsumer glow = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.GLOW));
         for (int i = 0; i < plates; i++) {
             poseStack.pushPose();
             poseStack.translate(where[i][0] * .85f, where[i][1], where[i][2] * .85f);

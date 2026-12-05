@@ -14,10 +14,12 @@ import java.util.Map;
  * every pixel it draws, faint or not: a veil, a ribbon, a bubble drawn first then hid all that lay behind it and was
  * drawn after (glows, the spell's other parts, a creature inside a bubble), which vanished. These draw the same, but
  * mark nothing: whatever is behind them still shows through. Their quads are sorted far to near before drawing.
+ * The spells' glows have their own type too, for the opposite reason: see {@link #glow}.
  */
 public abstract class SpellRenderTypes extends RenderType {
     private static final Map<ResourceLocation, RenderType> VEILS = new HashMap<>();
     private static final Map<ResourceLocation, RenderType> FLOOR_VEILS = new HashMap<>();
+    private static final Map<ResourceLocation, RenderType> GLOWS = new HashMap<>();
 
     private SpellRenderTypes(String name, VertexFormat format, VertexFormat.Mode mode, int size, boolean crumbling, boolean sort, Runnable setup,
                              Runnable clear) {
@@ -32,6 +34,22 @@ public abstract class SpellRenderTypes extends RenderType {
     /** See-through from the side its faces turn to only (things lying on the ground, a shell seen from outside), hiding nothing behind it. */
     public static RenderType veilCull(ResourceLocation texture) {
         return FLOOR_VEILS.computeIfAbsent(texture, t -> make(ArcanesOublies.MODID + "_veil_cull", t, CULL));
+    }
+
+    /**
+     * Light added onto what lies behind it: the game's own glow (its "eyes" type) in every way but one. The game sorts
+     * every quad of a glow far to near before each drawing, and makes an object for each to do it; but light added
+     * shows the same whatever order it is added in, so for the spells' glows (thousands of quads a frame for the larger
+     * ones) that was time and garbage for nothing, each frame. These are drawn as they come.
+     */
+    public static RenderType glow(ResourceLocation texture) {
+        return GLOWS.computeIfAbsent(texture, t -> create(ArcanesOublies.MODID + "_glow", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, false,
+                false, CompositeState.builder()
+                        .setShaderState(RENDERTYPE_EYES_SHADER)
+                        .setTextureState(new TextureStateShard(t, false, false))
+                        .setTransparencyState(ADDITIVE_TRANSPARENCY)
+                        .setWriteMaskState(COLOR_WRITE)
+                        .createCompositeState(false)));
     }
 
     private static RenderType make(String name, ResourceLocation texture, CullStateShard cull) {

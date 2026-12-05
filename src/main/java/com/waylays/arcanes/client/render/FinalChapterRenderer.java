@@ -7,7 +7,6 @@ import com.waylays.arcanes.entity.book.FinalChapter;
 import com.waylays.arcanes.spells.book.FinalChapterSpell;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -110,11 +109,11 @@ public class FinalChapterRenderer extends EntityRenderer<FinalChapter> {
         poseStack.translate(0, -entity.getHeight() + .05f, 0);
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(age * .6f));
-        RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(CIRCLE)), poseStack.last(), radius * strength, BlastEffectRenderer.rgb(.6f * strength, .36f * strength, strength), LightTexture.FULL_BRIGHT);
+        RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(CIRCLE)), poseStack.last(), radius * strength, BlastEffectRenderer.rgb(.6f * strength, .36f * strength, strength), LightTexture.FULL_BRIGHT);
         poseStack.popPose();
         poseStack.translate(0, .02f, 0);
         poseStack.mulPose(Axis.YP.rotationDegrees(-age * 1.1f));
-        RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(CIRCLE)), poseStack.last(), radius * .5f * strength, BlastEffectRenderer.rgb(strength, .84f * strength, .45f * strength), LightTexture.FULL_BRIGHT);
+        RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(CIRCLE)), poseStack.last(), radius * .5f * strength, BlastEffectRenderer.rgb(strength, .84f * strength, .45f * strength), LightTexture.FULL_BRIGHT);
         poseStack.popPose();
     }
 

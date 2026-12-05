@@ -59,7 +59,7 @@ public class InkWaveRenderer extends EntityRenderer<InkWave> {
                     poseStack.translate(0, .01f, 0);
                     poseStack.mulPose(Axis.YP.rotationDegrees(age * 2f));
                     int v = (int) (Mth.clamp(glow, 0f, 1f) * 255);
-                    RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RUNES)), poseStack.last(), size * .45f, 0xFF000000 | (v * 2 / 3 << 16) | (v / 3 << 8) | v, LightTexture.FULL_BRIGHT);
+                    RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RUNES)), poseStack.last(), size * .45f, 0xFF000000 | (v * 2 / 3 << 16) | (v / 3 << 8) | v, LightTexture.FULL_BRIGHT);
                 }
                 poseStack.popPose();
             }

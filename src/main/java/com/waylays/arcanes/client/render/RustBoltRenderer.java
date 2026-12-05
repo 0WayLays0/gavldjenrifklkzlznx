@@ -6,7 +6,6 @@ import com.waylays.arcanes.entity.verdigris.RustBolt;
 import com.waylays.arcanes.spells.verdigris.VerdigrisFx;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -31,7 +30,7 @@ public class RustBoltRenderer extends EntityRenderer<RustBolt> {
         RuneRender.block(VerdigrisRender.OXIDIZED, poseStack, buffer, light, -.12f, .02f, -.1f, .17f, .17f, .17f, -25, 40);
         poseStack.popPose();
         poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-        RenderHelper.billboard(buffer.getBuffer(RenderType.eyes(RuneRender.GLOW)), poseStack.last(), .55f,
+        RenderHelper.billboard(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.GLOW)), poseStack.last(), .55f,
                 RuneRender.additive(VerdigrisFx.RUST, .75f), LightTexture.FULL_BRIGHT);
         poseStack.popPose();
         super.render(bolt, entityYaw, partialTicks, poseStack, buffer, packedLight);

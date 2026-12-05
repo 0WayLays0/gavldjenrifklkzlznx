@@ -6,7 +6,6 @@ import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.entity.book.WordOfPower;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -55,7 +54,7 @@ public class WordOfPowerRenderer extends EntityRenderer<WordOfPower> {
             int glyph = entity.glyph(i);
             float u0 = (glyph % 4) * .25f;
             float v0 = (glyph / 4) * .5f;
-            RenderHelper.rectUv(buffer.getBuffer(RenderType.eyes(GLYPHS)), poseStack.last(), size, size, u0, v0, u0 + .25f, v0 + .5f,
+            RenderHelper.rectUv(buffer.getBuffer(SpellRenderTypes.glow(GLYPHS)), poseStack.last(), size, size, u0, v0, u0 + .25f, v0 + .5f,
                     BlastEffectRenderer.rgb(bright, bright * .92f, bright * .8f), LightTexture.FULL_BRIGHT, true);
             poseStack.popPose();
         }

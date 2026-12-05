@@ -102,7 +102,7 @@ public class OrigamiDragonRenderer extends EntityRenderer<OrigamiDragon> {
             emit(paper, pose, a, b, c, f.color(), light, k % 2 == 0);
         }
         if (shape > .9f) {
-            VertexConsumer glow = buffer.getBuffer(RenderType.eyes(EYE));
+            VertexConsumer glow = buffer.getBuffer(SpellRenderTypes.glow(EYE));
             // They light up once the head has folded
             float on = (shape - .9f) * 10;
             int color = 0xFF000000 | ((int) (on * 0xC9) << 16) | ((int) (on * 0xA0) << 8) | (int) (on * 0xFF);

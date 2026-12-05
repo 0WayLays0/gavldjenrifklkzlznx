@@ -6,7 +6,6 @@ import com.waylays.arcanes.entity.verdigris.AncientBell;
 import com.waylays.arcanes.spells.verdigris.VerdigrisFx;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -80,7 +79,7 @@ public class AncientBellRenderer extends EntityRenderer<AncientBell> {
             poseStack.translate(0, .05 + k * .01, 0);
             poseStack.mulPose(Axis.YP.rotationDegrees(since * 4 + k * 30));
             float half = 1 + (AncientBell.AROUND - .5f) * (1 - (1 - t) * (1 - t));
-            RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RuneRender.RING_GLOW)), poseStack.last(), half,
+            RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.RING_GLOW)), poseStack.last(), half,
                     RuneRender.additive(VerdigrisFx.VERDIGRIS, (1 - t) * (k == 0 ? .9f : .5f)), LightTexture.FULL_BRIGHT);
             poseStack.popPose();
         }
@@ -90,7 +89,7 @@ public class AncientBellRenderer extends EntityRenderer<AncientBell> {
             poseStack.pushPose();
             poseStack.translate(0, .04, 0);
             poseStack.mulPose(Axis.YP.rotationDegrees(bell.tickCount * 6 + partialTicks * 6));
-            RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RuneRender.RING_GLOW)), poseStack.last(), AncientBell.UNDER,
+            RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.RING_GLOW)), poseStack.last(), AncientBell.UNDER,
                     RuneRender.additive(VerdigrisFx.VERDIGRIS, .25f + .45f * t), LightTexture.FULL_BRIGHT);
             poseStack.popPose();
         }

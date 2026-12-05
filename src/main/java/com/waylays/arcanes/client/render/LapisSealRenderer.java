@@ -6,7 +6,6 @@ import com.mojang.math.Axis;
 import com.waylays.arcanes.entity.gem.LapisSeal;
 import com.waylays.arcanes.spells.gem.Gem;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -65,7 +64,7 @@ public class LapisSealRenderer extends EntityRenderer<LapisSeal> {
             return;
         }
         // Their runes
-        VertexConsumer glyphs = buffer.getBuffer(RenderType.eyes(RuneRender.GLYPHS));
+        VertexConsumer glyphs = buffer.getBuffer(SpellRenderTypes.glow(RuneRender.GLYPHS));
         float glow = risen * (.7f + .3f * Mth.sin(age * .2f));
         for (int i = 0; i < LapisSeal.TABLETS; i++) {
             Vec3 t = seal.tablet(i, age);
@@ -78,7 +77,7 @@ public class LapisSealRenderer extends EntityRenderer<LapisSeal> {
         }
         // The chains, once they have risen
         if (risen >= 1) {
-            VertexConsumer stroke = buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE));
+            VertexConsumer stroke = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE));
             for (int i = 0; i < LapisSeal.TABLETS; i++) {
                 Vec3 t = seal.tablet(i, age).add(0, .75, 0);
                 // A chain sags a little
@@ -99,7 +98,7 @@ public class LapisSealRenderer extends EntityRenderer<LapisSeal> {
             poseStack.pushPose();
             poseStack.translate(chest.x, headY, chest.z);
             poseStack.mulPose(Axis.YP.rotationDegrees(age * 3));
-            RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RuneRender.RING_GLOW)), poseStack.last(), .8f, RuneRender.additive(Gem.LAPIS.light, .8f), GlyphRender.FULL);
+            RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.RING_GLOW)), poseStack.last(), .8f, RuneRender.additive(Gem.LAPIS.light, .8f), GlyphRender.FULL);
             poseStack.popPose();
         }
         // The sigil under it

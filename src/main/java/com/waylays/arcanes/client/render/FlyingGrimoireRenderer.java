@@ -100,7 +100,7 @@ public class FlyingGrimoireRenderer extends EntityRenderer<FlyingGrimoire> {
             poseStack.translate(0, c1 + .003f, W * .62f);
             float blink = (age % 70) < 3 ? .1f : 1f;
             int g = (int) (255 * blink);
-            RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(EYES)), poseStack.last(), L * .32f, 0xFF000000 | g << 16 | g << 8 | g, LightTexture.FULL_BRIGHT);
+            RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(EYES)), poseStack.last(), L * .32f, 0xFF000000 | g << 16 | g << 8 | g, LightTexture.FULL_BRIGHT);
             poseStack.popPose();
         }
         poseStack.popPose();

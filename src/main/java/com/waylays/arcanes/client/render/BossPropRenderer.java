@@ -116,7 +116,7 @@ public class BossPropRenderer extends EntityRenderer<BossProp> {
             Sculpt.gem(rock, poseStack.last(), 1, .8f, 1, 5, 0xFF5A3C38, LIGHT);
             poseStack.popPose();
         }
-        VertexConsumer cracks = buffer.getBuffer(RenderType.eyes(BossMesh.MOON_CRACKS));
+        VertexConsumer cracks = buffer.getBuffer(SpellRenderTypes.glow(BossMesh.MOON_CRACKS));
         BossMesh.sphere(cracks, poseStack.last(), new Vector3f(), size * .63f, 12, 20, 0, 0, 1, BossMesh.glow(0xFF7A30, 1), LIGHT);
         poseStack.popPose();
     }
@@ -129,7 +129,7 @@ public class BossPropRenderer extends EntityRenderer<BossProp> {
         // Streak along the fall
         Vec3 d = prop.getTo().subtract(prop.getFrom()).normalize();
         Vec3 tail = d.scale(-4 * size);
-        VertexConsumer c = buffer.getBuffer(RenderType.eyes(BEAM));
+        VertexConsumer c = buffer.getBuffer(SpellRenderTypes.glow(BEAM));
         RenderHelper.strand(c, poseStack.last(), Vec3.ZERO, tail, size * .7f, 4 * size, BossTelegraphRenderer.additive(color, .8f), LIGHT);
         poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
         BlastEffectRenderer.layer(buffer, BlastEffectRenderer.CORE, poseStack, size * 2.2f, age * 20, BossTelegraphRenderer.additive(color, 1));
@@ -166,12 +166,12 @@ public class BossPropRenderer extends EntityRenderer<BossProp> {
         float width = prop.getSize() * (1 - life * .7f);
         float height = 14 * grow;
         int color = BossTelegraphRenderer.additive(BossTelegraphRenderer.lighten(prop.getStyle().zone, .4f), 1 - life);
-        VertexConsumer c = buffer.getBuffer(RenderType.eyes(BEAM));
+        VertexConsumer c = buffer.getBuffer(SpellRenderTypes.glow(BEAM));
         RenderHelper.strand(c, poseStack.last(), Vec3.ZERO, new Vec3(0, height, 0), width, 4, color, LIGHT);
         RenderHelper.strand(c, poseStack.last(), Vec3.ZERO, new Vec3(0, height * .8, 0), width * .45f, 4, BossTelegraphRenderer.additive(0xFFFFFF, 1 - life), LIGHT);
         poseStack.pushPose();
         poseStack.translate(0, .1, 0);
-        RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(BlastEffectRenderer.RING)), poseStack.last(), width * (1.2f + life * 2), color, LIGHT);
+        RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(BlastEffectRenderer.RING)), poseStack.last(), width * (1.2f + life * 2), color, LIGHT);
         poseStack.popPose();
     }
 

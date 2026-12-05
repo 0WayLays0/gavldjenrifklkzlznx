@@ -6,7 +6,6 @@ import com.waylays.arcanes.entity.rune.RuneShard;
 import com.waylays.arcanes.spells.rune.RuneFx;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -46,8 +45,8 @@ public class RuneShardRenderer extends EntityRenderer<RuneShard> {
         // Then its glow and rune, turned to the viewer
         poseStack.pushPose();
         poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-        RenderHelper.billboard(buffer.getBuffer(RenderType.eyes(RuneRender.GLOW)), poseStack.last(), .45f, RuneRender.additive(RuneFx.GLOW, .7f), FULL);
-        RuneRender.glyph(buffer.getBuffer(RenderType.eyes(RuneRender.GLYPHS)), poseStack.last(), shard.getId(), .38f, RuneRender.additive(RuneFx.SILVER, 1), FULL);
+        RenderHelper.billboard(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.GLOW)), poseStack.last(), .45f, RuneRender.additive(RuneFx.GLOW, .7f), FULL);
+        RuneRender.glyph(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.GLYPHS)), poseStack.last(), shard.getId(), .38f, RuneRender.additive(RuneFx.SILVER, 1), FULL);
         poseStack.popPose();
         poseStack.popPose();
         super.render(shard, entityYaw, partialTicks, poseStack, buffer, packedLight);

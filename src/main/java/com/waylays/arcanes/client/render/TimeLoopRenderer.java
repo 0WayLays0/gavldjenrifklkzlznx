@@ -6,7 +6,6 @@ import com.mojang.math.Axis;
 import com.waylays.arcanes.entity.cosmos.TimeLoop;
 import com.waylays.arcanes.spells.cosmos.Cosmos;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -55,7 +54,7 @@ public class TimeLoopRenderer extends EntityRenderer<TimeLoop> {
         poseStack.translate(0, target.getBbHeight() * .55f, 0);
         poseStack.mulPose(Axis.YP.rotationDegrees(age * 1.2f));
         poseStack.mulPose(Axis.XP.rotationDegrees(8 * Mth.sin(age * .05f)));
-        VertexConsumer stroke = buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE));
+        VertexConsumer stroke = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE));
         int gold = RuneRender.additive(Cosmos.GOLD, .9f * appear);
         int dim = RuneRender.additive(Cosmos.GOLD, .4f * appear);
         int n = 60;

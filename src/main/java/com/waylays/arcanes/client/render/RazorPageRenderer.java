@@ -6,7 +6,6 @@ import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.entity.book.RazorPage;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -37,7 +36,7 @@ public class RazorPageRenderer extends EntityRenderer<RazorPage> {
         poseStack.mulPose(Axis.ZP.rotationDegrees(age * 45f));
         PageStormRenderer.drawPage(buffer, poseStack, WIDTH, HEIGHT, packedLight, .9f);
         float pulse = .8f + .2f * Mth.sin(age * 1.3f);
-        RenderHelper.rect(buffer.getBuffer(RenderType.eyes(EDGE)), poseStack.last(), WIDTH * 1.18f, HEIGHT * 1.18f,
+        RenderHelper.rect(buffer.getBuffer(SpellRenderTypes.glow(EDGE)), poseStack.last(), WIDTH * 1.18f, HEIGHT * 1.18f,
                 BlastEffectRenderer.rgb(pulse, pulse * .86f, pulse * .55f), LightTexture.FULL_BRIGHT, true);
         poseStack.popPose();
         super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);

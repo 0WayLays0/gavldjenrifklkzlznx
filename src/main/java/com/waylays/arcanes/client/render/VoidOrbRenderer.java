@@ -6,7 +6,6 @@ import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.entity.boss.VoidOrb;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -40,7 +39,7 @@ public class VoidOrbRenderer extends EntityRenderer<VoidOrb> {
         poseStack.pushPose();
         poseStack.mulPose(Axis.XP.rotationDegrees(70));
         poseStack.mulPose(Axis.YP.rotationDegrees(age * 6));
-        RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(BossTelegraphRenderer.CIRCLES[2])), poseStack.last(), size * 1.25f,
+        RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(BossTelegraphRenderer.CIRCLES[2])), poseStack.last(), size * 1.25f,
                 BossTelegraphRenderer.additive(0xC070FF, .8f * open), LightTexture.FULL_BRIGHT);
         poseStack.popPose();
         poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());

@@ -6,7 +6,6 @@ import com.mojang.math.Axis;
 import com.waylays.arcanes.entity.cosmos.ResetCharge;
 import com.waylays.arcanes.spells.cosmos.Cosmos;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -77,7 +76,7 @@ public class ResetChargeRenderer extends EntityRenderer<ResetCharge> {
             poseStack.popPose();
             // Its waist band and its light
             float blink = .5f + .5f * Mth.cos(age * (.3f + 1.2f * progress));
-            VertexConsumer stroke = buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE));
+            VertexConsumer stroke = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE));
             band(stroke, poseStack, .41f, .46f, RuneRender.additive(Cosmos.ORANGE, .9f * sink));
             band(stroke, poseStack, .41f, .3f, RuneRender.additive(Cosmos.AMBER, .5f * sink));
             GemRender.glow(poseStack, buffer, new Vec3(0, 1.05, 0), Cosmos.ORANGE, .5f + .5f * progress, (.4f + .6f * blink) * sink);
@@ -86,7 +85,7 @@ public class ResetChargeRenderer extends EntityRenderer<ResetCharge> {
         // The ground: the TVA's rings, marked off in seconds
         float ground = after < 0 ? Mth.clamp(age / 10, 0, 1) : 1 - Mth.clamp(after / 10, 0, 1);
         if (ground > 0) {
-            VertexConsumer stroke = buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE));
+            VertexConsumer stroke = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE));
             dashed(stroke, poseStack, r, age * .004f, 72, RuneRender.additive(Cosmos.ORANGE, .6f * ground), .12f);
             dashed(stroke, poseStack, r * .5f, -age * .008f, 40, RuneRender.additive(Cosmos.AMBER, .4f * ground), .08f);
             // The countdown runs in to the device

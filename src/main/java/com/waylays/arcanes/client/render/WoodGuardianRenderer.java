@@ -6,7 +6,6 @@ import com.mojang.math.Axis;
 import com.waylays.arcanes.entity.wood.WoodGuardian;
 import com.waylays.arcanes.spells.wood.WoodFx;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -231,7 +230,7 @@ public class WoodGuardianRenderer extends EntityRenderer<WoodGuardian> {
         }
 
         // The glow: its eyes, its mouth, its heart between the strands
-        VertexConsumer glow = buffer.getBuffer(RenderType.eyes(GlyphRender.GLOW));
+        VertexConsumer glow = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.GLOW));
         float blink = (age % 90) < 3 ? .15f : 1;
         float beat = .75f + .25f * Mth.sin(age * .15f);
         for (int side = -1; side <= 1; side += 2) {

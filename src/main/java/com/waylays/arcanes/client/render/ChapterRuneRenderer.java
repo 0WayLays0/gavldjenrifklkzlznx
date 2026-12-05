@@ -6,7 +6,6 @@ import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.entity.book.ChapterRune;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -51,7 +50,7 @@ public class ChapterRuneRenderer extends EntityRenderer<ChapterRune> {
         poseStack.translate(0, .04, 0);
         poseStack.mulPose(Axis.YP.rotationDegrees(entity.getYRot() + age * (2 + charge * 10)));
         float ring = (target.getBbWidth() * .5f + .6f) * appear;
-        RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RING)), poseStack.last(), ring, BlastEffectRenderer.rgb(r * .8f, g * .8f, b * .8f), LightTexture.FULL_BRIGHT);
+        RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RING)), poseStack.last(), ring, BlastEffectRenderer.rgb(r * .8f, g * .8f, b * .8f), LightTexture.FULL_BRIGHT);
         poseStack.popPose();
 
         // Glyph over the head

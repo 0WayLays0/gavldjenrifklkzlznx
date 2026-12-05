@@ -6,7 +6,6 @@ import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.entity.gold.MoltenPool;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -46,7 +45,7 @@ public class MoltenPoolRenderer extends EntityRenderer<MoltenPool> {
             poseStack.pushPose();
             poseStack.translate(0, .075, 0);
             poseStack.mulPose(Axis.YP.rotationDegrees(pool.getYRot() + age * .5f));
-            RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(POOL)), poseStack.last(), MoltenPool.RADIUS * 1.1f * spread,
+            RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(POOL)), poseStack.last(), MoltenPool.RADIUS * 1.1f * spread,
                     RuneRender.additive(0xFFFFFF, heat * pulse), LightTexture.FULL_BRIGHT);
             poseStack.popPose();
             // Bubbles of light rising and bursting on the surface

@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.entity.cosmos.ZeroGravityField;
 import com.waylays.arcanes.spells.cosmos.Cosmos;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -60,7 +59,7 @@ public class ZeroGravityFieldRenderer extends EntityRenderer<ZeroGravityField> {
             }
         }
         // Rings on the ground and falling streaks
-        VertexConsumer stroke = buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE));
+        VertexConsumer stroke = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE));
         if (open > .01f) {
             ring(stroke, poseStack, r, .05f, age * .006f, 48, RuneRender.additive(Cosmos.ICE, .45f * open), .1f);
             ring(stroke, poseStack, r * .72f, .05f, -age * .009f, 36, RuneRender.additive(Cosmos.BLUE, .45f * open), .07f);

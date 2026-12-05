@@ -5,7 +5,6 @@ import com.mojang.math.Axis;
 import com.waylays.arcanes.entity.cosmos.CometCrater;
 import com.waylays.arcanes.spells.cosmos.Cosmos;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -29,14 +28,14 @@ public class CometCraterRenderer extends EntityRenderer<CometCrater> {
         poseStack.pushPose();
         poseStack.translate(0, .04, 0);
         poseStack.mulPose(Axis.YP.rotationDegrees(crater.getYRot()));
-        RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RuneRender.RING_GLOW)), poseStack.last(), r * 1.1f,
+        RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.RING_GLOW)), poseStack.last(), r * 1.1f,
                 RuneRender.additive(GoldRender.lerp(Cosmos.EMBER, Cosmos.ORANGE, heat), heat), GlyphRender.FULL);
         poseStack.translate(0, .01, 0);
         poseStack.mulPose(Axis.YP.rotationDegrees(40));
-        RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RuneRender.RING_GLOW)), poseStack.last(), r * .75f,
+        RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.RING_GLOW)), poseStack.last(), r * .75f,
                 RuneRender.additive(Cosmos.AMBER, heat * .7f), GlyphRender.FULL);
         poseStack.translate(0, .01, 0);
-        RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(GlyphRender.GLOW)), poseStack.last(), r * .55f,
+        RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.GLOW)), poseStack.last(), r * .55f,
                 RuneRender.additive(Cosmos.ICE, heat * .6f), GlyphRender.FULL);
         poseStack.popPose();
         super.render(crater, entityYaw, partialTicks, poseStack, buffer, packedLight);

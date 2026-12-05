@@ -6,7 +6,6 @@ import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.entity.explosion.RuinSigil;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -35,7 +34,7 @@ public class RuinSigilRenderer extends EntityRenderer<RuinSigil> {
         poseStack.translate(0, .03, 0);
         poseStack.mulPose(Axis.YP.rotationDegrees(entity.getYRot() + spin));
         int outer = lit ? BlastEffectRenderer.rgb(1f, .85f, .6f) : BlastEffectRenderer.rgb(glow, glow * .4f, glow * .12f);
-        RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(SIGIL)), poseStack.last(), size, outer, LightTexture.FULL_BRIGHT);
+        RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(SIGIL)), poseStack.last(), size, outer, LightTexture.FULL_BRIGHT);
         poseStack.popPose();
 
         // Inner counter-rotating ring, violet
@@ -43,7 +42,7 @@ public class RuinSigilRenderer extends EntityRenderer<RuinSigil> {
         poseStack.translate(0, .05, 0);
         poseStack.mulPose(Axis.YP.rotationDegrees(-entity.getYRot() - spin * 1.6f));
         float inner = glow * .8f;
-        RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(SIGIL)), poseStack.last(), size * .55f, BlastEffectRenderer.rgb(inner * .7f, inner * .25f, inner), LightTexture.FULL_BRIGHT);
+        RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(SIGIL)), poseStack.last(), size * .55f, BlastEffectRenderer.rgb(inner * .7f, inner * .25f, inner), LightTexture.FULL_BRIGHT);
         poseStack.popPose();
 
         if (lit) {

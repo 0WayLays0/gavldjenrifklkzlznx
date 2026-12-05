@@ -6,7 +6,6 @@ import com.mojang.math.Axis;
 import com.waylays.arcanes.entity.gem.LapisConstellation;
 import com.waylays.arcanes.spells.gem.Gem;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -48,7 +47,7 @@ public class LapisConstellationRenderer extends EntityRenderer<LapisConstellatio
             poseStack.popPose();
         }
         // The figure
-        VertexConsumer stroke = buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE));
+        VertexConsumer stroke = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE));
         Vec3 first = null, prev = null;
         for (Vec3 p : at) {
             if (p == null) {

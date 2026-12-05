@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.entity.wall.BrickQuake;
 import com.waylays.arcanes.spells.wall.WallFx;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -52,7 +51,7 @@ public class BrickQuakeRenderer extends EntityRenderer<BrickQuake> {
                 }
             }
         }
-        VertexConsumer glow = buffer.getBuffer(RenderType.eyes(RuneRender.RING_GLOW));
+        VertexConsumer glow = buffer.getBuffer(SpellRenderTypes.glow(RuneRender.RING_GLOW));
         for (int k = 0; k < BrickQuake.WAVES; k++) {
             float front = BrickQuake.front(k, age);
             if (front < .5f || front > radius + 2) {

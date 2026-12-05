@@ -6,7 +6,6 @@ import com.waylays.arcanes.entity.verdigris.AncientPillar;
 import com.waylays.arcanes.spells.verdigris.VerdigrisFx;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -98,7 +97,7 @@ public class AncientPillarRenderer extends EntityRenderer<AncientPillar> {
         poseStack.pushPose();
         poseStack.translate(0, 4.55f, 0);
         poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-        RenderHelper.billboard(buffer.getBuffer(RenderType.eyes(RuneRender.GLOW)), poseStack.last(), flash ? 1.4f : .6f,
+        RenderHelper.billboard(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.GLOW)), poseStack.last(), flash ? 1.4f : .6f,
                 RuneRender.additive(flash ? 0xDDFFF4 : VerdigrisFx.VERDIGRIS, glow), LightTexture.FULL_BRIGHT);
         poseStack.popPose();
     }

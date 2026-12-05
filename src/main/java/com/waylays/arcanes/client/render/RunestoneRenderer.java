@@ -6,7 +6,6 @@ import com.waylays.arcanes.entity.rune.Runestone;
 import com.waylays.arcanes.spells.rune.RuneFx;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -90,7 +89,7 @@ public class RunestoneRenderer extends EntityRenderer<Runestone> {
                 poseStack.pushPose();
                 poseStack.translate(0, (count == 1 ? 1.05f : .42f + k * .62f) * s, face);
                 float size = (count == 1 ? .42f : .5f - k * .07f) * s;
-                RuneRender.glyph(buffer.getBuffer(RenderType.eyes(RuneRender.GLYPHS)), poseStack.last(), seed * 3 + side * 5 + k, size, c, FULL);
+                RuneRender.glyph(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.GLYPHS)), poseStack.last(), seed * 3 + side * 5 + k, size, c, FULL);
                 poseStack.popPose();
             }
             poseStack.popPose();
@@ -106,21 +105,21 @@ public class RunestoneRenderer extends EntityRenderer<Runestone> {
             poseStack.pushPose();
             poseStack.translate(Mth.cos(a) * .75f, height + .35f + .1f * Mth.sin(age * .13f + i), Mth.sin(a) * .75f);
             poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-            RuneRender.glyph(buffer.getBuffer(RenderType.eyes(RuneRender.GLYPHS)), poseStack.last(), stone.getId() + 11 + i, .32f,
+            RuneRender.glyph(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.GLYPHS)), poseStack.last(), stone.getId() + 11 + i, .32f,
                     RuneRender.additive(RuneFx.MEND, .9f * fade), FULL);
-            RenderHelper.billboard(buffer.getBuffer(RenderType.eyes(RuneRender.GLOW)), poseStack.last(), .3f, RuneRender.additive(RuneFx.MEND, .5f * fade), FULL);
+            RenderHelper.billboard(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.GLOW)), poseStack.last(), .3f, RuneRender.additive(RuneFx.MEND, .5f * fade), FULL);
             poseStack.popPose();
         }
         poseStack.pushPose();
         poseStack.translate(0, .03, 0);
         poseStack.mulPose(Axis.YP.rotationDegrees(age * .8f));
-        RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RuneRender.RING_GLOW)), poseStack.last(), 1.5f, RuneRender.additive(RuneFx.MEND, .55f * fade), FULL);
+        RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.RING_GLOW)), poseStack.last(), 1.5f, RuneRender.additive(RuneFx.MEND, .55f * fade), FULL);
         float since = stone.sincePulse(partialTicks);
         if (since >= 0 && since < 16) {
             float t = since / 16;
             float r = Runestone.MENDING_RADIUS * (1 - (1 - t) * (1 - t));
             poseStack.translate(0, .01, 0);
-            RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RuneRender.PULSE)), poseStack.last(), r, RuneRender.additive(RuneFx.MEND, (1 - t) * .9f), FULL);
+            RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.PULSE)), poseStack.last(), r, RuneRender.additive(RuneFx.MEND, (1 - t) * .9f), FULL);
         }
         poseStack.popPose();
     }

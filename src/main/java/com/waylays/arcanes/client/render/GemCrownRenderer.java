@@ -6,7 +6,6 @@ import com.mojang.math.Axis;
 import com.waylays.arcanes.entity.gem.GemCrown;
 import com.waylays.arcanes.spells.gem.Gem;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -43,7 +42,7 @@ public class GemCrownRenderer extends EntityRenderer<GemCrown> {
         // The pentagram on the ground, and the ring round it
         int cycle = Gem.of((int) (age / 12) % 5).color;
         GemRender.sigil(poseStack, buffer, cycle, GemCrown.RADIUS + 2, .55f * ground, age * .3f);
-        VertexConsumer stroke = buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE));
+        VertexConsumer stroke = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE));
         for (int i = 0; i < 5; i++) {
             Vec3 a = new Vec3(at[i].x, .06, at[i].z);
             Vec3 b = new Vec3(at[(i + 2) % 5].x, .06, at[(i + 2) % 5].z);
@@ -90,11 +89,11 @@ public class GemCrownRenderer extends EntityRenderer<GemCrown> {
                     case LAPIS -> {
                         RuneRender.block(Blocks.LAPIS_BLOCK.defaultBlockState(), poseStack, buffer, GlyphRender.FULL, 0, -size * .7f, 0, size * .8f, size * 1.3f, size * .22f, 0, 0);
                         poseStack.translate(0, 0, size * .12f);
-                        RuneRender.glyph(buffer.getBuffer(RenderType.eyes(RuneRender.GLYPHS)), poseStack.last(), crown.getId() + 3, size * .6f,
+                        RuneRender.glyph(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.GLYPHS)), poseStack.last(), crown.getId() + 3, size * .6f,
                                 RuneRender.additive(g.light, .9f), GlyphRender.FULL);
                         poseStack.translate(0, 0, -size * .24f);
                         poseStack.mulPose(Axis.YP.rotationDegrees(180));
-                        RuneRender.glyph(buffer.getBuffer(RenderType.eyes(RuneRender.GLYPHS)), poseStack.last(), crown.getId() + 3, size * .6f,
+                        RuneRender.glyph(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.GLYPHS)), poseStack.last(), crown.getId() + 3, size * .6f,
                                 RuneRender.additive(g.light, .9f), GlyphRender.FULL);
                     }
                 }
@@ -122,7 +121,7 @@ public class GemCrownRenderer extends EntityRenderer<GemCrown> {
             if (ring >= 0 && ring < 12) {
                 poseStack.pushPose();
                 poseStack.translate(0, .15, 0);
-                RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RuneRender.RING_GLOW)), poseStack.last(), (GemCrown.RADIUS + 3) * ring / 12,
+                RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.RING_GLOW)), poseStack.last(), (GemCrown.RADIUS + 3) * ring / 12,
                         RuneRender.additive(Gem.AMETHYST.light, (1 - ring / 12) * .8f), GlyphRender.FULL);
                 poseStack.popPose();
             }

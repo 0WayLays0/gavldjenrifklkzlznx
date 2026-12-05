@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.waylays.arcanes.entity.ritual.RitualDome;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -34,7 +33,7 @@ public class RitualDomeRenderer extends EntityRenderer<RitualDome> {
         float r = dome.getSize();
         // It grows up from the ground: the lattice is shown up to this height of the dome (0 to 1)
         float rise = Mth.clamp(age / RitualDome.RISE, 0, 1);
-        VertexConsumer stroke = buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE));
+        VertexConsumer stroke = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE));
         PoseStack.Pose pose = poseStack.last();
         float spin = age * .15f * Mth.DEG_TO_RAD;
         for (int m = 0; m < MERIDIANS; m++) {
@@ -61,7 +60,7 @@ public class RitualDomeRenderer extends EntityRenderer<RitualDome> {
         poseStack.pushPose();
         poseStack.translate(0, .06, 0);
         poseStack.mulPose(Axis.YP.rotationDegrees(age * .5f));
-        RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RuneRender.RING_GLOW)), poseStack.last(), r, RuneRender.additive(COLOR, .45f * strength), GlyphRender.FULL);
+        RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.RING_GLOW)), poseStack.last(), r, RuneRender.additive(COLOR, .45f * strength), GlyphRender.FULL);
         poseStack.popPose();
         super.render(dome, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }

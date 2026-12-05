@@ -9,7 +9,6 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
@@ -49,7 +48,7 @@ public class CodexOutOfTimeRenderer extends BlockEntityWithoutLevelRenderer {
         poseStack.pushPose();
         poseStack.translate(10.56f / 16, 3.8f / 16, 8f / 16);
         poseStack.mulPose(Axis.YP.rotationDegrees(90));
-        VertexConsumer stroke = buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE));
+        VertexConsumer stroke = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE));
         float tick = (float) Math.floor(time / 20);
         float second = (tick + Math.min(1, (time % 20) / 3)) / 60f;
         hand(stroke, poseStack.last(), second * Mth.TWO_PI, 2.4f / 16, .22f / 16, RuneRender.additive(Cosmos.ORANGE, 1));

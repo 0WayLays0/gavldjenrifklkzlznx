@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.entity.cosmos.PocketMoon;
 import com.waylays.arcanes.spells.cosmos.Cosmos;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -42,7 +41,7 @@ public class PocketMoonRenderer extends EntityRenderer<PocketMoon> {
         float fade = Mth.clamp((moon.getLife() - age) / 10, 0, 1);
         float size = PocketMoon.SIZE * grow * fade;
         Vec3 origin = moon.getPosition(partialTicks);
-        VertexConsumer stroke = buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE));
+        VertexConsumer stroke = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE));
         // The orbit round its caster
         Entity caster = moon.getCaster();
         if (caster != null && moon.getState() == PocketMoon.State.ORBIT) {

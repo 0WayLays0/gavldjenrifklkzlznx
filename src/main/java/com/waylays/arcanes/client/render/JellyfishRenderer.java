@@ -6,7 +6,6 @@ import com.mojang.math.Axis;
 import com.waylays.arcanes.entity.water.Jellyfish;
 import com.waylays.arcanes.spells.water.WaterFx;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -87,12 +86,12 @@ public class JellyfishRenderer extends EntityRenderer<Jellyfish> {
             }
         }
         // A ring of light round its rim, its four hearts, a flash when it stings
-        VertexConsumer rim = buffer.getBuffer(RenderType.eyes(RuneRender.RING_GLOW));
+        VertexConsumer rim = buffer.getBuffer(SpellRenderTypes.glow(RuneRender.RING_GLOW));
         poseStack.pushPose();
         poseStack.translate(0, -.02f, 0);
         RenderHelper.groundQuad(rim, poseStack.last(), r * 1.15f, RuneRender.additive(hue, (.7f + .3f * pulse) * fade), GlyphRender.FULL);
         poseStack.popPose();
-        VertexConsumer glow = buffer.getBuffer(RenderType.eyes(GlyphRender.GLOW));
+        VertexConsumer glow = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.GLOW));
         Quaternionf camera = this.entityRenderDispatcher.cameraOrientation();
         for (int k = 0; k < 4; k++) {
             float a = k * Mth.HALF_PI + .4f;

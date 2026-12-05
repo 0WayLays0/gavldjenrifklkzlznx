@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.entity.bone.RibCage;
 import com.waylays.arcanes.spells.bone.BoneFx;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -66,7 +65,7 @@ public class RibCageRenderer extends EntityRenderer<RibCage> {
                 BoneRender.vertebra(bone, p, new Vector3f(0, h + .1f, z), new Vector3f(0, 0, 1), new Vector3f(0, 1, 0), .5f * s, packedLight, BoneRender.WHITE);
             }
         }
-        VertexConsumer glow = buffer.getBuffer(RenderType.eyes(GlyphRender.GLOW));
+        VertexConsumer glow = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.GLOW));
         float g = Math.max(closed * (1 - crumbled), snapped);
         RenderHelper.groundQuad(glow, poseStack.last(), w * 1.6f + .5f, RuneRender.additive(BoneFx.MARROW, .6f * g), GlyphRender.FULL);
         poseStack.popPose();

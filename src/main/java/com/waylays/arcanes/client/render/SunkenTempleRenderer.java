@@ -6,7 +6,6 @@ import com.waylays.arcanes.entity.verdigris.SunkenTemple;
 import com.waylays.arcanes.spells.verdigris.VerdigrisFx;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -103,11 +102,11 @@ public class SunkenTempleRenderer extends EntityRenderer<SunkenTemple> {
         poseStack.pushPose();
         poseStack.translate(0, .04, 0);
         poseStack.mulPose(Axis.YP.rotationDegrees(age * .7f));
-        RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RuneRender.RING_GLOW)), poseStack.last(), SunkenTemple.RADIUS - .4f,
+        RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.RING_GLOW)), poseStack.last(), SunkenTemple.RADIUS - .4f,
                 RuneRender.additive(VerdigrisFx.VERDIGRIS, strength), LightTexture.FULL_BRIGHT);
         poseStack.mulPose(Axis.YP.rotationDegrees(-age * 1.6f));
         poseStack.translate(0, .01, 0);
-        RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RuneRender.RING_GLOW)), poseStack.last(), SunkenTemple.RADIUS * .55f,
+        RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.RING_GLOW)), poseStack.last(), SunkenTemple.RADIUS * .55f,
                 RuneRender.additive(VerdigrisFx.MOSS, strength * .8f), LightTexture.FULL_BRIGHT);
         poseStack.popPose();
     }

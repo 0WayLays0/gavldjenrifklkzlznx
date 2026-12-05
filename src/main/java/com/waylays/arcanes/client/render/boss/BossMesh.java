@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.ArcanesOublies;
+import com.waylays.arcanes.client.render.SpellRenderTypes;
 import com.waylays.arcanes.client.render.water.WaterMesh;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -49,7 +50,7 @@ public final class BossMesh {
     private BossMesh() {}
 
     public static VertexConsumer light(MultiBufferSource buffer, ResourceLocation texture) {
-        return buffer.getBuffer(RenderType.eyes(texture));
+        return buffer.getBuffer(SpellRenderTypes.glow(texture));
     }
 
     /** See-through, hiding nothing behind it (the game's own see-through type hid what lay behind its faint parts). */

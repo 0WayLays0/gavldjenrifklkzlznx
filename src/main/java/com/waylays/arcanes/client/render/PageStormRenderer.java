@@ -73,7 +73,7 @@ public class PageStormRenderer extends EntityRenderer<PageStorm> {
         RenderHelper.rect(buffer.getBuffer(RenderType.entityCutoutNoCull(PAGE)), poseStack.last(), width, height, 0xFFFFFFFF, light, false);
         if (glow > 0) {
             int v = (int) (Mth.clamp(glow, 0f, 1f) * 255);
-            RenderHelper.rect(buffer.getBuffer(RenderType.eyes(PAGE_RUNES)), poseStack.last(), width, height, 0xFF000000 | (v << 16) | (v << 8) | v, LightTexture.FULL_BRIGHT, true);
+            RenderHelper.rect(buffer.getBuffer(SpellRenderTypes.glow(PAGE_RUNES)), poseStack.last(), width, height, 0xFF000000 | (v << 16) | (v << 8) | v, LightTexture.FULL_BRIGHT, true);
         }
     }
 

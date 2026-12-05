@@ -51,7 +51,7 @@ public class SilenceSealRenderer extends EntityRenderer<SilenceSeal> {
             poseStack.mulPose(Axis.ZP.rotationDegrees((1 - t) * 300f));
             float s = 1.3f * Mth.clamp(t * 3, 0f, 1f);
             RenderHelper.rect(buffer.getBuffer(RenderType.entityCutoutNoCull(WAX)), poseStack.last(), s, s, 0xFFFFFFFF, LightTexture.FULL_BRIGHT, false);
-            RenderHelper.rect(buffer.getBuffer(RenderType.eyes(GLYPH)), poseStack.last(), s, s, 0xFFFFFFFF, LightTexture.FULL_BRIGHT, true);
+            RenderHelper.rect(buffer.getBuffer(SpellRenderTypes.glow(GLYPH)), poseStack.last(), s, s, 0xFFFFFFFF, LightTexture.FULL_BRIGHT, true);
             poseStack.popPose();
         } else {
             float since = age - SilenceSeal.STAMP_TICK;
@@ -68,7 +68,7 @@ public class SilenceSealRenderer extends EntityRenderer<SilenceSeal> {
                 RenderHelper.rect(buffer.getBuffer(RenderType.entityCutoutNoCull(WAX)), poseStack.last(), s * (1 - broken), s * (1 - broken), 0xFFFFFFFF, LightTexture.FULL_BRIGHT, false);
             }
             float g = pulse * fade;
-            RenderHelper.rect(buffer.getBuffer(RenderType.eyes(GLYPH)), poseStack.last(), s * 1.1f, s * 1.1f, BlastEffectRenderer.rgb(g, g, g), LightTexture.FULL_BRIGHT, false);
+            RenderHelper.rect(buffer.getBuffer(SpellRenderTypes.glow(GLYPH)), poseStack.last(), s * 1.1f, s * 1.1f, BlastEffectRenderer.rgb(g, g, g), LightTexture.FULL_BRIGHT, false);
             poseStack.popPose();
             // Ring of runes around the head
             poseStack.pushPose();
@@ -76,10 +76,10 @@ public class SilenceSealRenderer extends EntityRenderer<SilenceSeal> {
             poseStack.mulPose(Axis.YP.rotationDegrees(age * 4f));
             float r = (target.getBbWidth() * .5f + .45f) * (since < 4 ? since / 4f : 1) * (1 + broken * 1.5f);
             int ring = BlastEffectRenderer.rgb(.6f * g, .36f * g, g);
-            RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RING)), poseStack.last(), r, ring, LightTexture.FULL_BRIGHT);
+            RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RING)), poseStack.last(), r, ring, LightTexture.FULL_BRIGHT);
             // Seen from below too
             poseStack.mulPose(Axis.XP.rotationDegrees(180f));
-            RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RING)), poseStack.last(), r, ring, LightTexture.FULL_BRIGHT);
+            RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RING)), poseStack.last(), r, ring, LightTexture.FULL_BRIGHT);
             poseStack.popPose();
         }
         poseStack.popPose();

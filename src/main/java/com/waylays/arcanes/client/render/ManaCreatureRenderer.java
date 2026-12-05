@@ -49,7 +49,7 @@ public class ManaCreatureRenderer<T extends Mob, M extends EntityModel<T>> exten
 
     /** The additive pass that lights the creature from within. */
     static <E extends Mob, N extends EntityModel<E>> EyesLayer<E, N> glowLayer(RenderLayerParent<E, N> parent, ResourceLocation glow) {
-        RenderType type = RenderType.eyes(glow);
+        RenderType type = SpellRenderTypes.glow(glow);
         return new EyesLayer<>(parent) {
             @Override
             public RenderType renderType() {

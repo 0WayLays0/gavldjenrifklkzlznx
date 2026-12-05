@@ -6,7 +6,6 @@ import com.mojang.math.Axis;
 import com.waylays.arcanes.entity.token.TokenHand;
 import com.waylays.arcanes.spells.token.TokenFx;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -120,7 +119,7 @@ public class TokenHandRenderer extends EntityRenderer<TokenHand> {
         // Threads of light along the fingers and round the palm, once it has formed
         float threads = formed * fade;
         if (threads > 0) {
-            VertexConsumer consumer = buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE));
+            VertexConsumer consumer = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE));
             int c = RuneRender.additive(TokenFx.CYAN, .55f * threads);
             for (int finger = 0; finger < 4; finger++) {
                 Vec3 prev = new Vec3((finger - 1.5) * STEP, 0, .6);

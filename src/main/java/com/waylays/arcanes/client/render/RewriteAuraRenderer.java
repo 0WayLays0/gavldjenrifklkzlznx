@@ -7,7 +7,6 @@ import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.entity.book.RewriteAura;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -39,7 +38,7 @@ public class RewriteAuraRenderer extends EntityRenderer<RewriteAura> {
         Vec3 selfPos = entity.getPosition(partialTicks);
         poseStack.pushPose();
         poseStack.translate(targetPos.x - selfPos.x, targetPos.y - selfPos.y, targetPos.z - selfPos.z);
-        VertexConsumer consumer = buffer.getBuffer(RenderType.eyes(SCRIPT));
+        VertexConsumer consumer = buffer.getBuffer(SpellRenderTypes.glow(SCRIPT));
         for (int i = 0; i < BANDS; i++) {
             float t = Mth.clamp((age - i * 5) / (RewriteAura.LIFETIME - 10), 0f, 1f);
             if (t <= 0 || t >= 1) {

@@ -5,7 +5,6 @@ import com.mojang.math.Axis;
 import com.waylays.arcanes.entity.gem.AmethystResonance;
 import com.waylays.arcanes.spells.gem.Gem;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -76,10 +75,10 @@ public class AmethystResonanceRenderer extends EntityRenderer<AmethystResonance>
             poseStack.pushPose();
             poseStack.translate(0, .08 + .02 * k, 0);
             poseStack.mulPose(Axis.YP.rotationDegrees(age * 2));
-            RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RuneRender.RING_GLOW)), poseStack.last(), r,
+            RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.RING_GLOW)), poseStack.last(), r,
                     RuneRender.additive(Gem.AMETHYST.light, (1 - t) * .9f), GlyphRender.FULL);
             poseStack.translate(0, .9 * (1 - t), 0);
-            RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RuneRender.RING_GLOW)), poseStack.last(), r * .97f,
+            RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.RING_GLOW)), poseStack.last(), r * .97f,
                     RuneRender.additive(Gem.AMETHYST.color, (1 - t) * .5f), GlyphRender.FULL);
             poseStack.popPose();
         }

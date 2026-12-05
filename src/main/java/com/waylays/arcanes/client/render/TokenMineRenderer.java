@@ -5,7 +5,6 @@ import com.mojang.math.Axis;
 import com.waylays.arcanes.entity.token.TokenMine;
 import com.waylays.arcanes.spells.token.TokenFx;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -30,7 +29,7 @@ public class TokenMineRenderer extends EntityRenderer<TokenMine> {
             float blink = Math.max(0, 1 - Mth.positiveModulo(age, 20) / 8);
             poseStack.pushPose();
             poseStack.translate(0, .06, 0);
-            RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(GlyphRender.GLOW)), poseStack.last(), .5f + .3f * blink,
+            RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.GLOW)), poseStack.last(), .5f + .3f * blink,
                     RuneRender.additive(TokenFx.CYAN, .3f + .6f * blink), GlyphRender.FULL);
             poseStack.popPose();
         }

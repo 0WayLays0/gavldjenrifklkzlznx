@@ -7,7 +7,6 @@ import com.waylays.arcanes.entity.gold.AurumBladeEntity;
 import com.waylays.arcanes.spells.gem.Gem;
 import com.waylays.arcanes.spells.gold.AurumBladeSpell;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -150,7 +149,7 @@ public class AurumBladeRenderer extends EntityRenderer<AurumBladeEntity> {
         float t = since / 8;
         poseStack.pushPose();
         poseStack.translate(0, .06, 0);
-        RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RuneRender.RING_GLOW)), poseStack.last(), reach * (.2f + .8f * t),
+        RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.RING_GLOW)), poseStack.last(), reach * (.2f + .8f * t),
                 RuneRender.additive(GoldRender.PALE, (1 - t) * .9f), GlyphRender.FULL);
         poseStack.popPose();
     }

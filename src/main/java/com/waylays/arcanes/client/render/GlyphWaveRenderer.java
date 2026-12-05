@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.entity.glyph.GlyphWave;
 import com.waylays.arcanes.spells.glyph.GlyphElement;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -35,16 +34,16 @@ public class GlyphWaveRenderer extends EntityRenderer<GlyphWave> {
         float grow = Mth.clamp(age / 4, 0, 1);
         PoseStack.Pose pose = poseStack.last();
         if (element == GlyphElement.GALE) {
-            VertexConsumer wind = buffer.getBuffer(RenderType.eyes(GlyphRender.SWIRL));
+            VertexConsumer wind = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.SWIRL));
             for (int k = 0; k < 3; k++) {
                 float y = .3f + k * .65f;
                 float rr = r - k * .35f;
                 band(wind, pose, wave, rr, y, y + .5f, rr + .2f, age * .12f + k * .3f, RuneRender.additive(element.color, .75f * strength * grow));
             }
-            VertexConsumer core = buffer.getBuffer(RenderType.eyes(GlyphRender.WAVE));
+            VertexConsumer core = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.WAVE));
             band(core, pose, wave, r, 0, 2f * grow, r + .3f, age * .05f, RuneRender.additive(element.core, .35f * strength));
         } else {
-            VertexConsumer water = buffer.getBuffer(RenderType.eyes(GlyphRender.WAVE));
+            VertexConsumer water = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.WAVE));
             float height = 1.7f * grow * (.6f + .4f * strength);
             // The wall, its crest leaning forward as it rolls, and the swell behind it
             band(water, pose, wave, r, 0, height, r + .6f, age * .04f, RuneRender.additive(element.color, .9f * strength));

@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.waylays.arcanes.entity.ritual.Meteor;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -31,7 +30,7 @@ public class MeteorRenderer extends EntityRenderer<Meteor> {
         float s = meteor.getSize();
         if (age < Meteor.FALL) {
             Vec3 at = Meteor.FROM.scale(1 - meteor.fallen(partialTicks));
-            VertexConsumer stroke = buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE));
+            VertexConsumer stroke = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE));
             Vec3 back = Meteor.FROM.normalize();
             GlyphRender.beam(stroke, poseStack.last(), at, at.add(back.scale(14)), s * 1.4f, RuneRender.additive(FIRE, .6f));
             GlyphRender.beam(stroke, poseStack.last(), at, at.add(back.scale(8)), s * .7f, RuneRender.additive(0xFFE0A0, .8f));
@@ -58,9 +57,9 @@ public class MeteorRenderer extends EntityRenderer<Meteor> {
             poseStack.pushPose();
             poseStack.translate(0, .05, 0);
             poseStack.mulPose(Axis.YP.rotationDegrees(age));
-            RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(RuneRender.RING_GLOW)), poseStack.last(), Meteor.RADIUS * (1.2f - .2f * cool),
+            RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.RING_GLOW)), poseStack.last(), Meteor.RADIUS * (1.2f - .2f * cool),
                     RuneRender.additive(FIRE, cool * .9f), GlyphRender.FULL);
-            RenderHelper.groundQuad(buffer.getBuffer(RenderType.eyes(GlyphRender.GLOW)), poseStack.last(), Meteor.RADIUS * .6f,
+            RenderHelper.groundQuad(buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.GLOW)), poseStack.last(), Meteor.RADIUS * .6f,
                     RuneRender.additive(0xFFB040, cool), GlyphRender.FULL);
             poseStack.popPose();
         }

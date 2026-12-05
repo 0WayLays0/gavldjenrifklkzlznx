@@ -6,7 +6,6 @@ import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.entity.book.AegisPages;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -54,7 +53,7 @@ public class AegisPagesRenderer extends EntityRenderer<AegisPages> {
             poseStack.scale(appear, appear, appear);
             PageStormRenderer.drawPage(buffer, poseStack, w, h, packedLight, .8f + .2f * Mth.sin(age * .25f + i));
             float edge = .55f + .2f * Mth.sin(age * .4f + i * 2);
-            RenderHelper.rect(buffer.getBuffer(RenderType.eyes(EDGE)), poseStack.last(), w * 1.16f, h * 1.16f,
+            RenderHelper.rect(buffer.getBuffer(SpellRenderTypes.glow(EDGE)), poseStack.last(), w * 1.16f, h * 1.16f,
                     BlastEffectRenderer.rgb(edge, edge * .84f, edge * .5f), LightTexture.FULL_BRIGHT, true);
             poseStack.popPose();
         }

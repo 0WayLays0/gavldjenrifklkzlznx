@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.entity.cosmos.RiddenComet;
 import com.waylays.arcanes.spells.cosmos.Cosmos;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -46,7 +45,7 @@ public class RiddenCometRenderer extends EntityRenderer<RiddenComet> {
         int ion = GoldRender.lerp(Cosmos.BLUE, Cosmos.EMBER, burn);
         int dust = GoldRender.lerp(Cosmos.CREAM, Cosmos.AMBER, burn);
         // The ion tail: straight back, long and blue
-        VertexConsumer stroke = buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE));
+        VertexConsumer stroke = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE));
         int n = 14;
         for (int k = 0; k < n; k++) {
             float t0 = (float) k / n, t1 = (float) (k + 1) / n;

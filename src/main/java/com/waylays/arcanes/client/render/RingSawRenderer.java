@@ -6,7 +6,6 @@ import com.mojang.math.Axis;
 import com.waylays.arcanes.entity.wood.RingSaw;
 import com.waylays.arcanes.spells.wood.WoodFx;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -53,12 +52,12 @@ public class RingSawRenderer extends EntityRenderer<RingSaw> {
         WoodRender.disc(end, p, new Vector3f(0, half, 0), new Vector3f(0, 0, 1), new Vector3f(1, 0, 0), r * .99f, 20, light, BoneRender.WHITE);
         WoodRender.disc(end, p, new Vector3f(0, -half, 0), new Vector3f(1, 0, 0), new Vector3f(0, 0, 1), r * .99f, 20, light, BoneRender.WHITE);
         // A green blur of its speed, its heart glowing
-        VertexConsumer ring = buffer.getBuffer(RenderType.eyes(RuneRender.RING_GLOW));
+        VertexConsumer ring = buffer.getBuffer(SpellRenderTypes.glow(RuneRender.RING_GLOW));
         poseStack.pushPose();
         poseStack.translate(0, .01f, 0);
         RenderHelper.groundQuad(ring, poseStack.last(), r + .45f, RuneRender.additive(WoodFx.LIFE, .45f), GlyphRender.FULL);
         poseStack.popPose();
-        VertexConsumer glow = buffer.getBuffer(RenderType.eyes(GlyphRender.GLOW));
+        VertexConsumer glow = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.GLOW));
         for (float y : new float[]{half + .01f, -half - .01f}) {
             poseStack.pushPose();
             poseStack.translate(0, y, 0);

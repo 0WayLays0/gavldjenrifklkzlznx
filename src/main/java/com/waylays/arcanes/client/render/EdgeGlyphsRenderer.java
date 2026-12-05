@@ -5,7 +5,6 @@ import com.waylays.arcanes.entity.rune.EdgeGlyphs;
 import com.waylays.arcanes.spells.rune.RuneFx;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -43,8 +42,8 @@ public class EdgeGlyphsRenderer extends EntityRenderer<EdgeGlyphs> {
             poseStack.pushPose();
             poseStack.translate(p.x, p.y, p.z);
             poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-            RenderHelper.billboard(buffer.getBuffer(RenderType.eyes(RuneRender.GLOW)), poseStack.last(), .16f, RuneRender.additive(RuneFx.DEEP, .7f * appear), FULL);
-            RuneRender.glyph(buffer.getBuffer(RenderType.eyes(RuneRender.GLYPHS)), poseStack.last(), glyphs.getId() + i * 4, .2f,
+            RenderHelper.billboard(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.GLOW)), poseStack.last(), .16f, RuneRender.additive(RuneFx.DEEP, .7f * appear), FULL);
+            RuneRender.glyph(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.GLYPHS)), poseStack.last(), glyphs.getId() + i * 4, .2f,
                     RuneRender.additive(RuneFx.SILVER, (.75f + .25f * Mth.sin(age * .3f + i)) * appear), FULL);
             poseStack.popPose();
         }

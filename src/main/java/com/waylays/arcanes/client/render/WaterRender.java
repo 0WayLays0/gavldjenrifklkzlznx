@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.ArcanesOublies;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.joml.Quaternionf;
@@ -52,7 +51,7 @@ public final class WaterRender {
 
     /** Additive light (caustics, glows): its colour fades it. */
     public static VertexConsumer light(MultiBufferSource buffer, ResourceLocation texture) {
-        return buffer.getBuffer(RenderType.eyes(texture));
+        return buffer.getBuffer(SpellRenderTypes.glow(texture));
     }
 
     /**

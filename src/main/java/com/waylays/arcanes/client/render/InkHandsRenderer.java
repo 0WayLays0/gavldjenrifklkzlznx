@@ -72,7 +72,7 @@ public class InkHandsRenderer extends EntityRenderer<InkHands> {
             float w = .75f * (1 - .08f * squeeze);
             RenderHelper.rect(buffer.getBuffer(RenderType.entityCutoutNoCull(HAND)), poseStack.last(), w, handHeight, 0xFFFFFFFF, packedLight, false);
             poseStack.translate(0, 0, .004f);
-            RenderHelper.rect(buffer.getBuffer(RenderType.eyes(HAND_GLOW)), poseStack.last(), w, handHeight, glowColor, LightTexture.FULL_BRIGHT, true);
+            RenderHelper.rect(buffer.getBuffer(SpellRenderTypes.glow(HAND_GLOW)), poseStack.last(), w, handHeight, glowColor, LightTexture.FULL_BRIGHT, true);
             poseStack.popPose();
         }
         poseStack.popPose();

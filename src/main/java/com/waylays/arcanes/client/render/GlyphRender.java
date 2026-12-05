@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.ArcanesOublies;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -53,7 +52,7 @@ public final class GlyphRender {
         float[] tip = null;
         int glow = RuneRender.additive(color, strength * .85f);
         int hot = RuneRender.additive(core, strength);
-        VertexConsumer consumer = buffer.getBuffer(RenderType.eyes(STROKE));
+        VertexConsumer consumer = buffer.getBuffer(SpellRenderTypes.glow(STROKE));
         // Glow and core in one pass over the strokes: both use the stroke texture
         float left = budget;
         for (float[][] stroke : strokes) {
@@ -76,7 +75,7 @@ public final class GlyphRender {
             }
         }
         // Round off the ends of the strokes, and light the pen tip
-        consumer = buffer.getBuffer(RenderType.eyes(GLOW));
+        consumer = buffer.getBuffer(SpellRenderTypes.glow(GLOW));
         left = budget;
         for (float[][] stroke : strokes) {
             if (left <= 0) {
@@ -142,7 +141,7 @@ public final class GlyphRender {
 
     /** A round glow in the XY plane at the origin. */
     public static void halo(MultiBufferSource buffer, PoseStack.Pose pose, ResourceLocation texture, float r, int argb) {
-        dot(buffer.getBuffer(RenderType.eyes(texture)), pose, 0, 0, r, argb);
+        dot(buffer.getBuffer(SpellRenderTypes.glow(texture)), pose, 0, 0, r, argb);
     }
 
     /** A jagged bolt from {@code from} to {@code to}: a white core in a glow of {@code color}; its kinks follow {@code seed}. */
@@ -166,7 +165,7 @@ public final class GlyphRender {
                     .add(side.scale((RuneRender.hash(seed + i * 7) - .5f) * 2 * wobble))
                     .add(up.scale((RuneRender.hash(seed + i * 13) - .5f) * 2 * wobble));
         }
-        VertexConsumer consumer = buffer.getBuffer(RenderType.eyes(STROKE));
+        VertexConsumer consumer = buffer.getBuffer(SpellRenderTypes.glow(STROKE));
         int glow = RuneRender.additive(color, strength);
         int hot = RuneRender.additive(core, strength);
         for (int i = 0; i < segments; i++) {

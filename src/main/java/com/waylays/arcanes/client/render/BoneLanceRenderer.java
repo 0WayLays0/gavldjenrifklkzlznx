@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.entity.bone.BoneLance;
 import com.waylays.arcanes.spells.bone.BoneFx;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -56,7 +55,7 @@ public class BoneLanceRenderer extends EntityRenderer<BoneLance> {
             float bow = (BoneFx.hash(seed) - .5f) * .2f;
             BoneRender.spike(bone, p, tail, tip, .1f, new Vector3f(0, bow, 0), packedLight, BoneRender.WHITE);
         }
-        VertexConsumer stroke = buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE));
+        VertexConsumer stroke = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE));
         Vec3 a = new Vec3(tail.x, tail.y, tail.z);
         Vec3 back = a.subtract(dir.scale(big ? 2.2 : 1));
         GlyphRender.beam(stroke, p, a, back, big ? .32f : .14f, RuneRender.additive(BoneFx.MARROW, .7f));

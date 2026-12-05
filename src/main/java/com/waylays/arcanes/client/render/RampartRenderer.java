@@ -7,7 +7,6 @@ import com.waylays.arcanes.entity.wall.Rampart;
 import com.waylays.arcanes.spells.wall.WallFx;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -80,7 +79,7 @@ public class RampartRenderer extends EntityRenderer<Rampart> {
             return;
         }
         // Standing blocks: their mortar glows, flaring as each lands, and dies down at the end
-        VertexConsumer stroke = buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE));
+        VertexConsumer stroke = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE));
         float fade = Mth.clamp((life - age) / 20, 0, 1);
         for (Rampart.Cell c : cells) {
             float landed = age - c.delay() - Rampart.CELL_RISE;
@@ -94,7 +93,7 @@ public class RampartRenderer extends EntityRenderer<Rampart> {
                     WallRender.ember(.4f + .6f * flare, Math.min(1, pulse + flare) * fade));
         }
         // Runes burning on the outer face of some blocks
-        VertexConsumer glyphs = buffer.getBuffer(RenderType.eyes(RuneRender.GLYPHS));
+        VertexConsumer glyphs = buffer.getBuffer(SpellRenderTypes.glow(RuneRender.GLYPHS));
         for (Rampart.Cell c : cells) {
             float landed = age - c.delay() - Rampart.CELL_RISE;
             int seed = (int) foot.offset(c.dx(), c.dy(), c.dz()).asLong();

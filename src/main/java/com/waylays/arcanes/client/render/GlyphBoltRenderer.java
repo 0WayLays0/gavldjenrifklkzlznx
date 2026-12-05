@@ -6,7 +6,6 @@ import com.waylays.arcanes.entity.glyph.GlyphBolt;
 import com.waylays.arcanes.spells.glyph.GlyphElement;
 import com.waylays.arcanes.spells.glyph.GlyphStrokes;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -48,9 +47,9 @@ public class GlyphBoltRenderer extends EntityRenderer<GlyphBolt> {
         Vec3 motion = bolt.getDeltaMovement();
         if (motion.lengthSqr() > 1.0E-4) {
             Vec3 tail = motion.normalize().scale(-(element == GlyphElement.FROST ? 1.6 : 1.1) * s);
-            GlyphRender.beam(buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE)), poseStack.last(), Vec3.ZERO, tail, .5f * s,
+            GlyphRender.beam(buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE)), poseStack.last(), Vec3.ZERO, tail, .5f * s,
                     RuneRender.additive(element.color, .7f));
-            GlyphRender.beam(buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE)), poseStack.last(), Vec3.ZERO, tail.scale(.6), .16f * s,
+            GlyphRender.beam(buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE)), poseStack.last(), Vec3.ZERO, tail.scale(.6), .16f * s,
                     RuneRender.additive(element.core, .9f));
         }
         poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());

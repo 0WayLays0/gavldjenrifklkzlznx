@@ -6,7 +6,6 @@ import com.waylays.arcanes.entity.rune.RuneBulwark;
 import com.waylays.arcanes.spells.rune.RuneFx;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -48,9 +47,9 @@ public class RuneBulwarkRenderer extends EntityRenderer<RuneBulwark> {
             poseStack.pushPose();
             poseStack.mulPose(Axis.YP.rotationDegrees(side * 180));
             poseStack.translate(0, .8f, DEPTH * .5f + .012f);
-            RuneRender.glyph(buffer.getBuffer(RenderType.eyes(RuneRender.GLYPHS)), poseStack.last(), wall.getId() * 3 + side, .9f, color, FULL);
+            RuneRender.glyph(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.GLYPHS)), poseStack.last(), wall.getId() * 3 + side, .9f, color, FULL);
             poseStack.translate(0, .95f, -.03f);
-            RuneRender.glyph(buffer.getBuffer(RenderType.eyes(RuneRender.GLYPHS)), poseStack.last(), wall.getId() * 3 + side + 7, .5f, color, FULL);
+            RuneRender.glyph(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.GLYPHS)), poseStack.last(), wall.getId() * 3 + side + 7, .5f, color, FULL);
             poseStack.popPose();
         }
         poseStack.popPose();

@@ -6,7 +6,6 @@ import com.mojang.math.Axis;
 import com.waylays.arcanes.entity.wall.WallPiece;
 import com.waylays.arcanes.spells.wall.WallFx;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -57,7 +56,7 @@ public class WallPieceRenderer extends EntityRenderer<WallPiece> {
         // Two passes, the bricks then their mortar: a buffer must not be written to again once another one has been
         // asked for (asking for it sends the first off)
         for (int pass = 0; pass < 2; pass++) {
-            VertexConsumer stroke = pass == 1 && shattered < 0 ? buffer.getBuffer(RenderType.eyes(GlyphRender.STROKE)) : null;
+            VertexConsumer stroke = pass == 1 && shattered < 0 ? buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE)) : null;
             for (int c = 0; c < columns; c++) {
                 float x = -width * .5f + cell * (c + .5f);
                 for (int r = 0; r <= rows; r++) {
