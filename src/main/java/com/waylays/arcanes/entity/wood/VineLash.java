@@ -11,6 +11,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -33,7 +34,8 @@ import javax.annotation.Nullable;
  * <li>GRAPPLE: it hooks a block looked at with a claw of roots and hauls the caster to it (no fall damage after).</li>
  * <li>MISS: it cracks out to its full length and back, tearing what is in its way.</li>
  * </ul>
- * Both sides draw it from its age and the synced ends; the server pulls.
+ * Both sides draw it from its age and the synced ends; the server pulls, save a player hauled to their hook: their
+ * own game hauls them (see VineGrappleClient), told by the server when it hooks and when it lets go.
  */
 public class VineLash extends SpellEffectEntity {
     public enum Mode { ENEMY, GRAPPLE, MISS }
@@ -185,28 +187,57 @@ public class VineLash extends SpellEffectEntity {
         }
     }
 
+    /** From the middle of {@code body} to the hook at {@code anchor}. */
+    public static Vec3 toAnchor(Entity body, Vec3 anchor) {
+        return anchor.subtract(body.position().add(0, body.getBbHeight() * .5, 0));
+    }
+
+    /** Whether one hauled is close enough to the hook ({@code to}: from them to it) to be let go. */
+    public static boolean arrived(Vec3 to) {
+        return to.length() < 1.8;
+    }
+
+    /** The speed one hauled to the hook ({@code to}: from them to it) is given, this tick. */
+    public static Vec3 haul(Vec3 to) {
+        return to.normalize().scale(Math.min(1.45, .5 + to.length() * .12)).add(0, .06, 0);
+    }
+
+    /** The speed of one let go by the vine, from the speed they had: a last little hop up. */
+    public static Vec3 hop(Vec3 speed) {
+        return speed.scale(.5).add(0, .35, 0);
+    }
+
     /** It hooks the block and hauls the caster to it. */
     private void grapple(ServerLevel level, LivingEntity caster) {
         Vec3 anchor = anchor();
+        // A player's own game hauls them, told when the vine hooks and when it lets go
+        ServerPlayer player = caster instanceof ServerPlayer p ? p : null;
         if (tickCount == REACH) {
             WoodFx.chips(level, anchor, 14, .3);
             WoodFx.sprout(level, anchor, 1.2f);
+            if (player != null) {
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new com.waylays.arcanes.network.GrapplePacket((float) anchor.x,
+                        (float) anchor.y, (float) anchor.z, letGo() - REACH));
+            }
         }
         if (tickCount >= REACH && tickCount < letGo()) {
-            Vec3 to = anchor.subtract(caster.position().add(0, caster.getBbHeight() * .5, 0));
-            if (to.length() < 1.8) {
+            Vec3 to = toAnchor(caster, anchor);
+            if (arrived(to)) {
                 this.entityData.set(DATA_LET_GO, tickCount);
-            } else {
-                Vec3 pull = to.normalize().scale(Math.min(1.45, .5 + to.length() * .12));
-                caster.setDeltaMovement(pull.add(0, .06, 0));
+            } else if (player == null) {
+                caster.setDeltaMovement(haul(to));
                 caster.hurtMarked = true;
             }
             caster.fallDistance = 0;
         }
         if (tickCount == letGo()) {
             // A last little hop up and a soft landing
-            caster.setDeltaMovement(caster.getDeltaMovement().scale(.5).add(0, .35, 0));
-            caster.hurtMarked = true;
+            if (player != null) {
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new com.waylays.arcanes.network.GrapplePacket(0, 0, 0, 0));
+            } else {
+                caster.setDeltaMovement(hop(caster.getDeltaMovement()));
+                caster.hurtMarked = true;
+            }
             caster.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 30, 0, false, false));
             caster.fallDistance = 0;
             WoodFx.sound(level, caster.position(), SoundEvents.VINE_BREAK, 1.2f, .7f);

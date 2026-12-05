@@ -21,6 +21,7 @@ public final class ArcanesNetwork {
         registrar.playToClient(GoldCoatPacket.TYPE, GoldCoatPacket.STREAM_CODEC, GoldCoatPacket::handle);
         registrar.playToClient(GaleDashPacket.TYPE, GaleDashPacket.STREAM_CODEC, GaleDashPacket::handle);
         registrar.playToClient(LaunchPacket.TYPE, LaunchPacket.STREAM_CODEC, LaunchPacket::handle);
+        registrar.playToClient(GrapplePacket.TYPE, GrapplePacket.STREAM_CODEC, GrapplePacket::handle);
         registrar.playToServer(AltarRitualPacket.TYPE, AltarRitualPacket.STREAM_CODEC, AltarRitualPacket::handle);
         MusicPackets.register(registrar);
         SpellParticles.register(registrar);
