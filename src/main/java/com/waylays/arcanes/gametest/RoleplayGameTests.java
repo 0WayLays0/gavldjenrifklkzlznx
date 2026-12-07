@@ -12,12 +12,41 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  * Server-side checks of the role play and the game masters' tools (once part of Époque RP): a zone trigger goes off
  * for a player in survival, not in creative; every sound /horreur plays exists; every voice of /voix stays a clean,
  * audible voice (and the deep one is lower); a character's name is kept and shown; a colour filter put on a screen
- * (/ecran) is kept, read and taken off.
+ * (/ecran) is kept, read and taken off; a character's sheet (/ficheedit) keeps its points.
  */
 @GameTestHolder(ArcanesOublies.MODID)
 @PrefixGameTestTemplate(false)
 public final class RoleplayGameTests {
     private RoleplayGameTests() {}
+
+    /**
+     * A character's sheet (/ficheedit, /fiche): points added and taken off line by line, kept within its bounds, saved
+     * and read back the same; a sheet back to nothing is no longer kept.
+     */
+    @GameTest(template = "platform")
+    public static void aCharacterSheetKeepsItsPoints(GameTestHelper helper) {
+        net.minecraft.server.MinecraftServer server = helper.getLevel().getServer();
+        com.waylays.arcanes.rp.sheet.Fiches.Data data = com.waylays.arcanes.rp.sheet.Fiches.data(server);
+        java.util.UUID id = java.util.UUID.randomUUID();
+        int forge = com.waylays.arcanes.rp.sheet.Fiches.index("forge"), purete = com.waylays.arcanes.rp.sheet.Fiches.index("purete");
+        helper.assertTrue(forge > 0 && purete > forge, "the sheet's lines are missing");
+        data.add(id, forge, 1);
+        data.add(id, forge, 1);
+        data.add(id, 0, -1);
+        data.add(id, purete, 5000);
+        int[] sheet = data.get(id);
+        helper.assertTrue(sheet[forge] == 2 && sheet[0] == -1 && sheet[purete] == com.waylays.arcanes.rp.sheet.Fiches.MAX,
+                "the sheet's points are wrong: " + java.util.Arrays.toString(sheet));
+        net.minecraft.nbt.CompoundTag saved = data.save(new net.minecraft.nbt.CompoundTag(), server.registryAccess());
+        helper.assertTrue(java.util.Arrays.equals(com.waylays.arcanes.rp.sheet.Fiches.Data.load(saved, server.registryAccess()).get(id), sheet),
+                "the sheet was not read back as it was saved");
+        data.add(id, forge, -2);
+        data.add(id, 0, 1);
+        data.add(id, purete, -com.waylays.arcanes.rp.sheet.Fiches.MAX);
+        helper.assertTrue(!data.save(new net.minecraft.nbt.CompoundTag(), server.registryAccess()).getCompound("Sheets").contains(id.toString()),
+                "a sheet back to nothing is still kept");
+        helper.succeed();
+    }
 
     /**
      * Carrying: the one lifted is in the carrier's arms; the carrier's right click (the packet rp/carry/client/CarryInput

@@ -612,6 +612,14 @@ qu'elle soulève en nuages en roulant, le mur de nuages tourbillonnants et le pl
 la poussière et la brume de distorsion restent retirées.
 
 **Nouveautés (1.16.7)** :
+- **Fiche de personnage, « Avantages des Rolls »** : `/ficheedit pseudo` (staff) ouvre la fiche d'un joueur, même hors
+  ligne s'il est déjà venu sur le serveur. La ligne Commun en haut, puis trois colonnes : Roll Métier (Forge, Alchimie,
+  Science, Médicinal, Menuisier, Artisanat, Cuisine), Roll Compétence (Force, Vitesse, Agilité, Constitution,
+  Résistance, Intelligence, Régénération) et Roll Magie (Quantité, Puissance, Pureté). Chaque ligne a un bouton +1, un
+  bouton -1 et son total (de -999 à +999). Chaque clic est enregistré tout de suite dans le monde, et la fiche se met à
+  jour chez ceux qui l'ont ouverte. `/fiche` montre sa propre fiche, sans boutons ; `/fiche pseudo` montre celle d'un
+  autre (staff seulement, ou soi-même). Les points sont seulement notés : `/roll` ne les ajoute pas, c'est au staff de
+  les compter dans les jets.
 - **Sorts sans saccades** : les textures des sorts sont chargées pendant l'écran de chargement du jeu (avant, chacune
   était lue sur le disque et envoyée à la carte graphique la première fois qu'un sort l'affichait, et l'image se
   figeait un instant au premier lancer de chaque sort). Les effets qui accompagnent quelqu'un (djinn de sable et cosse

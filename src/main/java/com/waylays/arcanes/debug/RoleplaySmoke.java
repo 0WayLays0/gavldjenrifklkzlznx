@@ -11,6 +11,8 @@ import com.waylays.arcanes.rp.horror.WallWriting;
 import com.waylays.arcanes.rp.horror.client.HorrorClient;
 import com.waylays.arcanes.rp.screen.client.ScreenFilterClient;
 import com.waylays.arcanes.rp.screen.client.BlindScreen;
+import com.waylays.arcanes.rp.sheet.Fiches;
+import com.waylays.arcanes.rp.sheet.client.FicheScreen;
 import com.waylays.arcanes.rp.size.Body;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
@@ -30,7 +32,8 @@ import java.util.function.Consumer;
  * The client test's part for the role play and the game masters' tools (once part of Époque RP): a character's name,
  * an action and a roll in the chat; the tools of fear on oneself (a whisper, blood, fog, fear, a narration);
  * words written on a wall; a colour filter on the screen (/ecran: black and white, sepia, off), then blind (an anvil
- * and the cane light the outlines up), then /ecran stop; a size of 100 cm (the hitbox with it); the weapons' workshop on a sword with chance effects; health set by /hp. One step every few ticks.
+ * and the cane light the outlines up), then /ecran stop; a size of 100 cm (the hitbox with it); the weapons' workshop on a sword with chance effects; health set by /hp;
+ * the character's sheet (/ficheedit: its +1 and -1 kept and shown; /fiche: shown as kept). One step every few ticks.
  */
 final class RoleplaySmoke {
     private static final int TICKS_PER_STEP = 12;
@@ -204,6 +207,33 @@ final class RoleplaySmoke {
                 Body.setHealth(p, 20);
                 p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             });
+        });
+        // The character's sheet: /ficheedit opens it with its buttons, each press is kept and shown; /fiche shows it as kept
+        int forge = Fiches.index("forge"), purete = Fiches.index("purete");
+        STEPS.add(mc -> command(mc, "ficheedit " + mc.player.getGameProfile().getName()));
+        STEPS.add(mc -> {
+            if (!(mc.screen instanceof FicheScreen sheet) || !sheet.editing()) {
+                fail.accept("/ficheedit did not open the sheet with its buttons (" + mc.screen + ")");
+                return;
+            }
+            sheet.press(forge, 1);
+            sheet.press(forge, 1);
+            sheet.press(0, -1);
+            sheet.press(purete, 3);
+        });
+        STEPS.add(mc -> {
+            if (!(mc.screen instanceof FicheScreen sheet) || sheet.value(forge) != 2 || sheet.value(0) != -1 || sheet.value(purete) != 3) {
+                fail.accept("the sheet's presses were not kept and shown (" + mc.screen + ")");
+            }
+            ClientSmokeTest.shot(mc, "fiche", "ficheedit");
+            command(mc, "fiche");
+        });
+        STEPS.add(mc -> {
+            if (!(mc.screen instanceof FicheScreen sheet) || sheet.editing() || sheet.value(forge) != 2) {
+                fail.accept("/fiche did not show the sheet as kept (" + mc.screen + ")");
+            }
+            ClientSmokeTest.shot(mc, "fiche", "fiche");
+            mc.setScreen(null);
         });
     }
 }

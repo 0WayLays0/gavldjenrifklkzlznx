@@ -85,5 +85,6 @@ public final class RpEvents {
         com.waylays.arcanes.rp.warp.Warps.register(event.getDispatcher());
         com.waylays.arcanes.rp.warp.Back.register(event.getDispatcher());
         com.waylays.arcanes.rp.admin.AdminCommands.register(event.getDispatcher());
+        com.waylays.arcanes.rp.sheet.Fiches.register(event.getDispatcher());
     }
 }

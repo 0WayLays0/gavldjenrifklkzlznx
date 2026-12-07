@@ -251,7 +251,7 @@ public final class RpCommands {
     private static int help(CommandContext<CommandSourceStack> c) {
         c.getSource().sendSuccess(() -> Component.translatable(RpConfig.get(RpConfig.CHAT_IS_SPEECH, false) ? "rp.arcanes_oublies.help.chat_speech"
                 : "rp.arcanes_oublies.help.chat").withStyle(ChatFormatting.GRAY), false);
-        for (String line : new String[] {"setname", "me", "roll", "try", "chuchoter", "crier", "hrp", "local", "global", "voir", "pseudos", "warp", "warplist"}) {
+        for (String line : new String[] {"setname", "me", "roll", "try", "chuchoter", "crier", "hrp", "local", "global", "voir", "pseudos", "fiche", "ficheedit", "warp", "warplist"}) {
             c.getSource().sendSuccess(() -> Component.empty().append(RpService.colored("/" + line + " ", RpService.NAME))
                     .append(Component.translatable("rp.arcanes_oublies.help." + line).withStyle(ChatFormatting.GRAY)), false);
         }
