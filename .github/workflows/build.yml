@@ -187,6 +187,10 @@ jobs:
             head -n 150 "$f" | cut -c1-300
             echo "::endgroup::"
           done
+          # How evenly each spell's effects moved, and what drawing them cost (debug/JerkMeter)
+          echo "::group::[Jerk] lines"
+          { grep -hE '\[Jerk(Top)?\]' "$LOG" || true; } | sed -E 's/.*(\[Jerk(Top)?\])/\1/' | cut -c1-400 | head -n 800
+          echo "::endgroup::"
           echo "::group::Screenshots (base64 JPEG)"
           { grep -h '\[SmokeShot\]' "$LOG" || true; } | sed 's/.*\[SmokeShot\] /SHOT /'
           echo "::endgroup::"
@@ -270,6 +274,10 @@ jobs:
             head -n 150 "$f" | cut -c1-300
             echo "::endgroup::"
           done
+          # How evenly each spell's effects moved, and what drawing them cost (debug/JerkMeter)
+          echo "::group::[Jerk] lines"
+          { grep -hE '\[Jerk(Top)?\]' "$LOG" || true; } | sed -E 's/.*(\[Jerk(Top)?\])/\1/' | cut -c1-400 | head -n 800
+          echo "::endgroup::"
           echo "::group::Screenshots (base64 JPEG)"
           { grep -h '\[SmokeShot\]' "$LOG" || true; } | sed 's/.*\[SmokeShot\] /SHOT /'
           echo "::endgroup::"
