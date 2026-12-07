@@ -35,6 +35,10 @@ neoForge {
             if (project.hasProperty('arcanes.shots')) {
                 systemProperty 'arcanes.shots', project.property('arcanes.shots').toString()
             }
+            // A flight recording of the casts written to this file (debug/FlightRecording), e.g. -Parcanes.jfr=/tmp/casts.jfr
+            if (project.hasProperty('arcanes.jfr')) {
+                systemProperty 'arcanes.jfr', project.property('arcanes.jfr').toString()
+            }
             // What the addon does with Epic Fight shown and photographed instead of the spells (with -Parcanes.epicnpc=true for Epic Fight)
             if (project.hasProperty('arcanes.epicfight')) {
                 systemProperty 'arcanes.epicfight', 'true'

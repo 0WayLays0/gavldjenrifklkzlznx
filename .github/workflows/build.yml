@@ -161,7 +161,7 @@ jobs:
           set +e
           # Spells photographed into the log (see ClientSmokeTest), for a look at how they render
           SHOTS="school:boss,fiche"
-          timeout --kill-after=30s 2040 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient -Parcanes.autotest=true "-Parcanes.shots=$SHOTS" --console=plain > client.log 2>&1
+          timeout --kill-after=30s 2040 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient -Parcanes.autotest=true "-Parcanes.shots=$SHOTS" "-Parcanes.jfr=$GITHUB_WORKSPACE/casts.jfr" --console=plain > client.log 2>&1
           code=$?
           set -e
           echo "CLIENT_EXIT=$code" >> "$GITHUB_ENV"
@@ -190,6 +190,10 @@ jobs:
           # How evenly each spell's effects moved, and what drawing them cost (debug/JerkMeter)
           echo "::group::[Jerk] lines"
           { grep -hE '\[Jerk(Top)?\]' "$LOG" || true; } | sed -E 's/.*(\[Jerk(Top)?\])/\1/' | cut -c1-400 | head -n 800
+          echo "::endgroup::"
+          # Which lines allocate and take the time in game while the spells are cast (debug/FlightRecording)
+          echo "::group::[Alloc] flight recording of the casts"
+          if [ -f casts.jfr ]; then java tools/ci/JfrAlloc.java casts.jfr 2>&1 | grep -v '^Picked up' | cut -c1-300 | head -n 400 || true; else echo "no casts.jfr"; fi
           echo "::endgroup::"
           echo "::group::Screenshots (base64 JPEG)"
           { grep -h '\[SmokeShot\]' "$LOG" || true; } | sed 's/.*\[SmokeShot\] /SHOT /'

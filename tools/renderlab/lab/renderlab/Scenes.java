@@ -40,7 +40,6 @@ import com.waylays.arcanes.client.render.sand.*;
 import com.waylays.arcanes.client.render.lotus.*;
 import com.waylays.arcanes.client.render.gem.*;
 import com.waylays.arcanes.client.render.aurora.*;
-import com.waylays.arcanes.client.render.clockwork.*;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import net.minecraft.util.Mth;

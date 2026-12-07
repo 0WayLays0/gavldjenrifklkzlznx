@@ -51,6 +51,8 @@ public final class JerkMeter {
     /** A spell's thing is reported once it has this many jerky ticks and this share of its moving ones. */
     private static final int MIN_JERKY = 3;
     private static final double MIN_SHARE = .15;
+    /** Where to write a flight recording of the casts ({@link FlightRecording}), if asked for. */
+    private static final String RECORDING = ENABLED ? System.getProperty("arcanes.jfr") : null;
     private static final com.sun.management.ThreadMXBean THREADS = ENABLED && ManagementFactory.getThreadMXBean() instanceof com.sun.management.ThreadMXBean t
             && t.isThreadAllocatedMemorySupported() && t.isThreadAllocatedMemoryEnabled() ? t : null;
 
@@ -102,6 +104,13 @@ public final class JerkMeter {
         if (spell != null) {
             judge();
         }
+        if (RECORDING != null) {
+            try {
+                FlightRecording.spell(name);
+            } catch (LinkageError e) {
+                log("[Jerk] no flight recording: {}", e.toString());
+            }
+        }
         spell = name;
         frameMs.clear();
         allocated = 0;
@@ -121,6 +130,13 @@ public final class JerkMeter {
         if (spell != null) {
             judge();
             spell = null;
+        }
+        if (RECORDING != null) {
+            try {
+                FlightRecording.write(RECORDING);
+            } catch (LinkageError e) {
+                log("[Jerk] no flight recording: {}", e.toString());
+            }
         }
         rows.sort((a, b) -> Double.compare(b.share() * Math.min(1, b.jerky / 8.0), a.share() * Math.min(1, a.jerky / 8.0)));
         log("[JerkTop] {} spell things moved in jerks", rows.size());
