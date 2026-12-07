@@ -39,7 +39,10 @@ public final class EpicNpcServerCheck {
     private static Husk target;
     private static float full;
     private static int tick = -1;
-    /** A blow on the husk that was not Epic Fight's and still went through. */
+    /**
+     * A blow of the NPC's on the husk that was not Epic Fight's and still went through (a blow from anyone else, such
+     * as a mob of Iron's that wandered in and cast at it, is no concern of the check).
+     */
     private static String plainBlow;
     /** The tick the husk last took a blow from the NPC, and a second blow landed right after one (the stray blow). */
     private static int lastLanded = -100;
@@ -152,7 +155,7 @@ public final class EpicNpcServerCheck {
             ArcanesOublies.LOGGER.info("[EpicNpcCheck] tick {}: blow {} ({}) from {} / {} for {}, dropped: {}", tick, source.getClass().getName(),
                     source.getMsgId(), source.getEntity() == null ? null : source.getEntity().getType(),
                     source.getDirectEntity() == null ? null : source.getDirectEntity().getType(), event.getAmount(), event.isCanceled());
-            if (tick <= 80 && !event.isCanceled() && !(source instanceof yesman.epicfight.world.damagesource.EpicFightDamageSource)) {
+            if (tick <= 80 && !event.isCanceled() && source.getEntity() == npc && !(source instanceof yesman.epicfight.world.damagesource.EpicFightDamageSource)) {
                 plainBlow = source.getMsgId() + " at tick " + tick;
             }
         }
