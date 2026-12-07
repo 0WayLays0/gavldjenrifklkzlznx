@@ -41,7 +41,7 @@ public class SandSceneRenderer extends EntityRenderer<SandScene> {
             case GRASP -> GraspModel.draw(poseStack, buffer, view, age, e.getLife(), size, SandScene.GRASP_RISE, SandScene.GRASP_CRUSH, seed, light);
             case VEIL -> VeilModel.draw(poseStack, buffer, view, size, age, e.getLife(), since, target, seed, light);
             case HOURGLASS -> HourglassModel.draw(poseStack, buffer, view, size, SandScene.HOURGLASS_HEIGHT, age, e.getLife(), 12, seed, light);
-            case SERPENT -> SerpentModel.draw(poseStack, buffer, view, e.getDir(), age, e.getLife(), since, seed, light);
+            case SERPENT -> SerpentModel.draw(poseStack, buffer, view, e.getDir(partialTicks), age, e.getLife(), since, seed, light);
             case LENS -> LensModel.draw(poseStack, buffer, view, SandScene.LENS_HEIGHT, age, e.getLife(), seed, light);
             case SANDFALL -> SandfallModel.draw(poseStack, buffer, view, size, SandScene.SANDFALL_HEIGHT, age, e.getLife(), seed, light);
             case DJINN -> DjinnModel.draw(poseStack, buffer, view, e.anchorFacing(partialTicks, e.getDir()), age, e.getLife(), since, target, seed, light);

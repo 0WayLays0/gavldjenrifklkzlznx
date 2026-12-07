@@ -100,6 +100,8 @@ public class GemScene extends SpellEffectEntity {
     private static final EntityDataAccessor<Integer> DATA_STRUCK = SynchedEntityData.defineId(GemScene.class, EntityDataSerializers.INT);
     /** A shard or a star that has stopped (and bursts there). */
     private static final EntityDataAccessor<Boolean> DATA_DONE = SynchedEntityData.defineId(GemScene.class, EntityDataSerializers.BOOLEAN);
+    /** The one a lifeline heals, by id (-1: none), so that clients draw its beam to where they draw it. */
+    private static final EntityDataAccessor<Integer> DATA_PATIENT = SynchedEntityData.defineId(GemScene.class, EntityDataSerializers.INT);
 
     @Nullable
     private String spellId;
@@ -109,6 +111,8 @@ public class GemScene extends SpellEffectEntity {
     private final Set<Integer> hit = new HashSet<>();
     private int strikes;
     private float dealt;
+    /** Client: the way it faces, eased (a star turns a little every tick). */
+    private final com.waylays.arcanes.entity.EasedVector shownDir = new com.waylays.arcanes.entity.EasedVector();
 
     public GemScene(EntityType<? extends GemScene> entityType, Level level) {
         super(entityType, level);
@@ -140,6 +144,7 @@ public class GemScene extends SpellEffectEntity {
     /** The one a lifeline heals. */
     public GemScene heal(LivingEntity e) {
         this.patient = e.getId();
+        this.entityData.set(DATA_PATIENT, e.getId());
         return this;
     }
 
@@ -152,6 +157,7 @@ public class GemScene extends SpellEffectEntity {
         builder.define(DATA_TARGET, new Vector3f());
         builder.define(DATA_STRUCK, -1000);
         builder.define(DATA_DONE, false);
+        builder.define(DATA_PATIENT, -1);
     }
 
     public Kind getKind() {
@@ -169,6 +175,23 @@ public class GemScene extends SpellEffectEntity {
 
     public Vector3f getDir() {
         return new Vector3f(this.entityData.get(DATA_DIR));
+    }
+
+    /** Client: the way it faces, as drawn this frame (eased between the server's turns). */
+    public Vector3f getDir(float partialTicks) {
+        return shownDir.at(partialTicks, getDir());
+    }
+
+    /**
+     * Client: where a lifeline's beam ends, from it, as drawn this frame: on its patient where the patient is drawn, if
+     * seen here (the place the server sends each tick came unevenly, and the beam's end shook); else as the server said.
+     */
+    public Vector3f lifelineTo(float partialTicks) {
+        Entity p = level().getEntity(this.entityData.get(DATA_PATIENT));
+        if (p == null || p.isRemoved()) {
+            return getTarget();
+        }
+        return p.getPosition(partialTicks).add(0, p.getBbHeight() * .55, 0).subtract(getPosition(partialTicks)).toVector3f();
     }
 
     public Vector3f getTarget() {
@@ -277,6 +300,7 @@ public class GemScene extends SpellEffectEntity {
     public void tick() {
         super.tick();
         if (level().isClientSide) {
+            shownDir.tick(this.entityData.get(DATA_DIR));
             return;
         }
         ServerLevel level = (ServerLevel) level();

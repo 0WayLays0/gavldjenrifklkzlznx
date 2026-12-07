@@ -60,6 +60,8 @@ public class SnowScene extends SpellEffectEntity {
     public static final int GLOBE_TIME = 90;
     /** Frost Glide: the glide (ticks), the ribbon's length and how long it stays. */
     public static final int GLIDE_TIME = 10, TRAIL_TIME = 140;
+    /** Frost Glide's speed along the ground, blocks a tick. */
+    private static final double GLIDE_SPEED = 1.05;
     public static final float TRAIL_LENGTH = 10;
     /** Hoarfrost Crown: how long it lasts, how often it shoots, how far. */
     public static final int CROWN_TIME = 300, CROWN_EVERY = 30;
@@ -358,8 +360,17 @@ public class SnowScene extends SpellEffectEntity {
         Vec3 d = forward();
         Entity caster = getOwner();
         if (tickCount <= GLIDE_TIME && caster instanceof LivingEntity c && c.isAlive()) {
-            c.setDeltaMovement(d.x * 1.05, Math.min(c.getDeltaMovement().y, .05), d.z * 1.05);
-            c.hurtMarked = true;
+            // A player's own game carries them (a speed set here every tick came late and unevenly: the glide shook);
+            // a creature is moved here
+            if (c instanceof net.minecraft.server.level.ServerPlayer sp) {
+                if (tickCount == 1) {
+                    net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, new com.waylays.arcanes.network.GaleDashPacket((float) d.x, 0,
+                            (float) d.z, (float) GLIDE_SPEED, GLIDE_TIME, true));
+                }
+            } else {
+                c.setDeltaMovement(d.x * GLIDE_SPEED, Math.min(c.getDeltaMovement().y, .05), d.z * GLIDE_SPEED);
+                c.hurtMarked = true;
+            }
             c.resetFallDistance();
             if (tickCount % 2 == 0) {
                 SpellUtil.particles(level(), ParticleTypes.SNOWFLAKE, c.getX(), c.getY() + .2, c.getZ(), 6, .3, .1, .3, .05);

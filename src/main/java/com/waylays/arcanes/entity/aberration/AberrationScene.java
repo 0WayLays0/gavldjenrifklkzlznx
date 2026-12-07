@@ -323,7 +323,7 @@ public class AberrationScene extends SpellEffectEntity {
             sound(SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f, .6f);
             if (runner instanceof ServerPlayer sp) {
                 net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, new com.waylays.arcanes.network.GaleDashPacket((float) d.x, (float) d.y,
-                        (float) d.z, CORRIDOR_REACH / CORRIDOR_TIME, CORRIDOR_TIME));
+                        (float) d.z, CORRIDOR_REACH / CORRIDOR_TIME, CORRIDOR_TIME, false));
             }
         }
         if (tickCount <= last) {

@@ -80,11 +80,16 @@ public class AuroraScene extends SpellEffectEntity {
     private static final EntityDataAccessor<Vector3f> DATA_TARGET = SynchedEntityData.defineId(AuroraScene.class, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Integer> DATA_STRUCK = SynchedEntityData.defineId(AuroraScene.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_DONE = SynchedEntityData.defineId(AuroraScene.class, EntityDataSerializers.BOOLEAN);
+    /** What it follows, by id (-1: none), so that clients draw a glide's wake to where they draw its rider. */
+    private static final EntityDataAccessor<Integer> DATA_BOUND = SynchedEntityData.defineId(AuroraScene.class, EntityDataSerializers.INT);
 
     @Nullable
     private String spellId;
     private int bound = -1;
     private int index;
+    /** Client: where a glide's wake ends once its rider has gone on (it no longer follows). */
+    @Nullable
+    private Vector3f glideEnd;
     private final Set<Integer> hit = new HashSet<>();
     private int strikes;
 
@@ -111,6 +116,7 @@ public class AuroraScene extends SpellEffectEntity {
 
     public AuroraScene follow(@Nullable Entity e) {
         this.bound = e == null ? -1 : e.getId();
+        this.entityData.set(DATA_BOUND, this.bound);
         return this;
     }
 
@@ -128,6 +134,7 @@ public class AuroraScene extends SpellEffectEntity {
         builder.define(DATA_TARGET, new Vector3f());
         builder.define(DATA_STRUCK, -1000);
         builder.define(DATA_DONE, false);
+        builder.define(DATA_BOUND, -1);
     }
 
     public Kind getKind() {
@@ -149,6 +156,22 @@ public class AuroraScene extends SpellEffectEntity {
 
     public Vector3f getTarget() {
         return new Vector3f(this.entityData.get(DATA_TARGET));
+    }
+
+    /**
+     * Client: where a glide's wake ends, from it, as drawn this frame: at its rider where the rider is drawn, while it
+     * glides (the place the server sends each tick came unevenly and the wake's head jumped behind the rider), then
+     * where the rider was when it ended; as the server said if the rider is not seen here.
+     */
+    public Vector3f glideTo(float partialTicks) {
+        if (glideEnd != null) {
+            return new Vector3f(glideEnd);
+        }
+        Entity rider = level().getEntity(this.entityData.get(DATA_BOUND));
+        if (rider == null || rider.isRemoved()) {
+            return getTarget();
+        }
+        return rider.getPosition(partialTicks).subtract(getPosition(partialTicks)).toVector3f();
     }
 
     public boolean isDone() {
@@ -245,6 +268,9 @@ public class AuroraScene extends SpellEffectEntity {
     public void tick() {
         super.tick();
         if (level().isClientSide) {
+            if (glideEnd == null && tickCount > GLIDE_TICKS && getKind() == Kind.GLIDE) {
+                glideEnd = glideTo(1);
+            }
             return;
         }
         ServerLevel level = (ServerLevel) level();

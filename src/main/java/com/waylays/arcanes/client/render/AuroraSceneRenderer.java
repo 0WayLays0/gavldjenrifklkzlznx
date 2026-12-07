@@ -34,7 +34,7 @@ public class AuroraSceneRenderer extends EntityRenderer<AuroraScene> {
             case WISP -> AuroraModels.wisp(poseStack, buffer, view, new Vector3f((float) (e.getX() - e.xo), (float) (e.getY() - e.yo), (float) (e.getZ() - e.zo)), age,
                     e.isDone(), since, e.getId() % 5, seed, light);
             case CURTAIN -> AuroraModels.curtain(poseStack, buffer, view, e.getDir(), age, e.getLife(), size, AuroraScene.CURTAIN_HEIGHT, seed, light);
-            case GLIDE -> AuroraModels.glide(poseStack, buffer, view, e.getTarget(), age, e.getLife(), AuroraScene.GLIDE_TICKS, seed, light);
+            case GLIDE -> AuroraModels.glide(poseStack, buffer, view, e.glideTo(partialTicks), age, e.getLife(), AuroraScene.GLIDE_TICKS, seed, light);
             case MANTLE -> AuroraModels.mantle(poseStack, buffer, view, age, e.getLife(), size, seed, light);
             case BLESSING -> AuroraModels.blessing(poseStack, buffer, view, age, e.getLife(), size, AuroraScene.BLESSING_LAND, seed, light);
             case SPIRAL -> AuroraSkyModels.spiral(poseStack, buffer, view, age, e.getLife(), size, seed, light);

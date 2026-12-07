@@ -77,6 +77,8 @@ public class SandScene extends SpellEffectEntity {
     private String spellId;
     /** What it follows or holds (a veil or a djinn its caster, a hand its victim). */
     private int bound = -1;
+    /** Client: the way it faces, eased (a serpent turns a little every tick). */
+    private final com.waylays.arcanes.entity.EasedVector shownDir = new com.waylays.arcanes.entity.EasedVector();
     private int bites;
     private int lastBite = -1000;
 
@@ -134,6 +136,11 @@ public class SandScene extends SpellEffectEntity {
         return new Vector3f(this.entityData.get(DATA_DIR));
     }
 
+    /** Client: the way it faces, as drawn this frame (eased between the server's turns: a serpent turns a little every tick). */
+    public Vector3f getDir(float partialTicks) {
+        return shownDir.at(partialTicks, getDir());
+    }
+
     public Vector3f getTarget() {
         return new Vector3f(this.entityData.get(DATA_TARGET));
     }
@@ -184,6 +191,7 @@ public class SandScene extends SpellEffectEntity {
     public void tick() {
         super.tick();
         if (level().isClientSide) {
+            shownDir.tick(this.entityData.get(DATA_DIR));
             return;
         }
         ServerLevel level = (ServerLevel) level();

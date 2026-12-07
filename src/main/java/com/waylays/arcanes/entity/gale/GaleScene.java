@@ -355,7 +355,7 @@ public class GaleScene extends SpellEffectEntity {
             sound(SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), .9f, 1.5f);
             if (dasher instanceof net.minecraft.server.level.ServerPlayer sp) {
                 net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, new com.waylays.arcanes.network.GaleDashPacket((float) d.x, (float) d.y,
-                        (float) d.z, DASH_REACH / DASH_TIME, DASH_TIME));
+                        (float) d.z, DASH_REACH / DASH_TIME, DASH_TIME, false));
             }
         }
         if (tickCount <= last) {
