@@ -96,21 +96,24 @@ public class FicheScreen extends Screen {
         throw new IllegalArgumentException("no line " + stat);
     }
 
-    // The parts of a line, from its column's left: the name, +1, -1, then the points (right-aligned)
+    // The parts of a line, from its column's left: the name, +1, -1, then the points (right-aligned); narrow buttons,
+    // so that the longest names (Régénération) still fit in a window as small as 1280 by 720
+    private static final int BUTTON_W = 15;
+
     private int valueRight() {
-        return colW - 5;
+        return colW - 4;
     }
 
     private int minusX() {
-        return colW - 48;
+        return valueRight() - 22 - BUTTON_W;
     }
 
     private int plusX() {
-        return colW - 68;
+        return minusX() - 1 - BUTTON_W;
     }
 
     private int labelWidth() {
-        return (edit ? plusX() - 3 : valueRight() - 26) - 5;
+        return (edit ? plusX() - 2 : valueRight() - 26) - 5;
     }
 
     @Override
@@ -126,8 +129,8 @@ public class FicheScreen extends Screen {
         for (int i = 0; i < Fiches.STATS.length; i++) {
             int stat = i;
             int[] at = place(i);
-            addRenderableWidget(new Flat(at[0] + plusX(), at[1] + 1, 18, 13, Component.literal("+1"), b -> press(stat, 1), GREEN));
-            addRenderableWidget(new Flat(at[0] + minusX(), at[1] + 1, 18, 13, Component.literal("-1"), b -> press(stat, -1), RED));
+            addRenderableWidget(new Flat(at[0] + plusX(), at[1] + 1, BUTTON_W, 13, Component.literal("+1"), b -> press(stat, 1), GREEN));
+            addRenderableWidget(new Flat(at[0] + minusX(), at[1] + 1, BUTTON_W, 13, Component.literal("-1"), b -> press(stat, -1), RED));
         }
     }
 
