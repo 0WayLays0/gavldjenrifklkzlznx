@@ -12,6 +12,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Vector3f;
 
 import java.lang.management.GarbageCollectorMXBean;
@@ -34,7 +35,8 @@ import java.util.Map;
  * the ticks either side; one that stops, then moves twice as far (word from the server coming unevenly, used as it
  * comes) is counted jerky on that tick.</li>
  * <li>Drawing: each frame's time, what the game's thread allocated in it (garbage that, piling up, makes the collector
- * stop the game), and the collector's pauses.</li>
+ * stop the game), split by where it was allocated (the ticks, each stage of drawing the world, the rest), the most
+ * particles and addon entities seen, and the collector's pauses.</li>
  * </ul>
  * One {@code [Jerk]} line per spell, then the worst of all ({@code [JerkTop]}) when the run ends.
  */
@@ -49,7 +51,7 @@ public final class JerkMeter {
     /** A spell's thing is reported once it has this many jerky ticks and this share of its moving ones. */
     private static final int MIN_JERKY = 3;
     private static final double MIN_SHARE = .15;
-    private static final com.sun.management.ThreadMXBean THREADS = ManagementFactory.getThreadMXBean() instanceof com.sun.management.ThreadMXBean t
+    private static final com.sun.management.ThreadMXBean THREADS = ENABLED && ManagementFactory.getThreadMXBean() instanceof com.sun.management.ThreadMXBean t
             && t.isThreadAllocatedMemorySupported() && t.isThreadAllocatedMemoryEnabled() ? t : null;
 
     /** One thing followed: an entity's place, or one of its synced values. */
@@ -75,7 +77,7 @@ public final class JerkMeter {
         }
     }
 
-    private record Cost(String spell, int frames, double medianMs, double maxMs, int hitches, double kbPerFrame, long gcs, long gcMs) {}
+    private record Cost(String spell, int frames, double medianMs, double maxMs, int hitches, double kbPerFrame, long gcs, long gcMs, String where) {}
 
     private static final Map<String, Track> tracks = new HashMap<>();
     private static final List<Row> rows = new ArrayList<>();
@@ -88,6 +90,10 @@ public final class JerkMeter {
     private static long allocated;
     private static int allocFrames;
     private static long gcCount0, gcTime0;
+    /** Bytes allocated by where (the ticks, a stage of drawing, the rest) during the spell, and the moment's marks. */
+    private static final Map<String, Long> where = new LinkedHashMap<>();
+    private static long tickBytes = -1, stageBytes = -1;
+    private static int mostParticles, mostEntities;
 
     private JerkMeter() {}
 
@@ -102,6 +108,9 @@ public final class JerkMeter {
         allocFrames = 0;
         gcCount0 = gcCount();
         gcTime0 = gcTime();
+        where.clear();
+        mostParticles = 0;
+        mostEntities = 0;
         for (Track t : tracks.values()) {
             t.steps.clear();
         }
@@ -119,8 +128,8 @@ public final class JerkMeter {
                 Math.round(r.share() * 100), r.what, r.spell));
         List<Cost> byAlloc = new ArrayList<>(costs);
         byAlloc.sort((a, b) -> Double.compare(b.kbPerFrame, a.kbPerFrame));
-        byAlloc.stream().limit(25).forEach(c -> log("[JerkTop] alloc {} KB/frame in {} ({} frames, median {} ms)",
-                Math.round(c.kbPerFrame), c.spell, c.frames, Math.round(c.medianMs)));
+        byAlloc.stream().limit(40).forEach(c -> log("[JerkTop] alloc {} KB/frame in {} ({} frames, median {} ms):{}",
+                Math.round(c.kbPerFrame), c.spell, c.frames, Math.round(c.medianMs), c.where));
         List<Cost> byHitch = new ArrayList<>(costs);
         byHitch.sort((a, b) -> Double.compare(b.maxMs / Math.max(1, b.medianMs), a.maxMs / Math.max(1, a.medianMs)));
         byHitch.stream().limit(25).forEach(c -> log("[JerkTop] hitch max {} ms vs median {} ms ({} slow frames, {} GC / {} ms) in {}",
@@ -134,17 +143,35 @@ public final class JerkMeter {
     }
 
     @SubscribeEvent
+    public static void beforeTick(ClientTickEvent.Pre event) {
+        tickBytes = ENABLED && spell != null && THREADS != null ? THREADS.getCurrentThreadAllocatedBytes() : -1;
+    }
+
+    @SubscribeEvent
     public static void onTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (!ENABLED || spell == null || mc.level == null || mc.player == null) {
             return;
         }
+        if (tickBytes >= 0 && THREADS != null) {
+            where.merge("tick", THREADS.getCurrentThreadAllocatedBytes() - tickBytes, Long::sum);
+            tickBytes = -1;
+        }
         tick++;
+        try {
+            mostParticles = Math.max(mostParticles, Integer.parseInt(mc.particleEngine.countParticles().trim()));
+        } catch (NumberFormatException ignored) {
+            // Not a plain number in this version: not counted
+        }
+        int entities = 0;
         for (Entity e : mc.level.entitiesForRendering()) {
             ResourceLocation type = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
             boolean ours = type.getNamespace().equals(ArcanesOublies.MODID);
             if (!ours && e != mc.player) {
                 continue;
+            }
+            if (ours) {
+                entities++;
             }
             String name = e == mc.player ? "player" : type.getPath();
             Vec3 p = e.position();
@@ -162,6 +189,29 @@ public final class JerkMeter {
                 }
             }
         }
+        mostEntities = Math.max(mostEntities, entities);
+    }
+
+    /** Each stage of drawing the world: what was allocated since the stage before (since the frame began, for the first). */
+    @SubscribeEvent
+    public static void onStage(RenderLevelStageEvent event) {
+        if (!ENABLED || spell == null || THREADS == null || stageBytes < 0) {
+            return;
+        }
+        long now = THREADS.getCurrentThreadAllocatedBytes();
+        String stage = String.valueOf(event.getStage());
+        where.merge(stage.substring(stage.lastIndexOf(':') + 1), now - stageBytes, Long::sum);
+        stageBytes = now;
+    }
+
+    @SubscribeEvent
+    public static void afterFrame(RenderFrameEvent.Post event) {
+        if (!ENABLED || spell == null || THREADS == null || stageBytes < 0) {
+            return;
+        }
+        long now = THREADS.getCurrentThreadAllocatedBytes();
+        where.merge("hud", now - stageBytes, Long::sum);
+        stageBytes = -1;
     }
 
     private static void follow(String key, String what, double[] now) {
@@ -196,6 +246,7 @@ public final class JerkMeter {
         }
         lastFrame = now;
         lastAllocated = bytes;
+        stageBytes = bytes;
     }
 
     private static void judge() {
@@ -231,10 +282,24 @@ public final class JerkMeter {
         double max = ms.length == 0 ? 0 : ms[ms.length - 1];
         int hitches = (int) Arrays.stream(ms).filter(m -> m > Math.max(median * 2.5, median + 30)).count();
         double kb = allocFrames == 0 ? 0 : allocated / 1024.0 / allocFrames;
-        Cost cost = new Cost(spell, ms.length, median, max, hitches, kb, gcCount() - gcCount0, gcTime() - gcTime0);
+        // Where it was allocated, KB a frame (what no stage covers: the frame's start, the server's word handled)
+        StringBuilder at = new StringBuilder();
+        long covered = 0;
+        for (Map.Entry<String, Long> w : where.entrySet()) {
+            covered += w.getValue();
+            long k = allocFrames == 0 ? 0 : Math.round(w.getValue() / 1024.0 / allocFrames);
+            if (k >= 5) {
+                at.append(' ').append(w.getKey()).append(' ').append(k);
+            }
+        }
+        if (allocFrames > 0) {
+            at.append(" rest ").append(Math.round((allocated - covered) / 1024.0 / allocFrames));
+        }
+        at.append("; most particles ").append(mostParticles).append(", addon entities ").append(mostEntities);
+        Cost cost = new Cost(spell, ms.length, median, max, hitches, kb, gcCount() - gcCount0, gcTime() - gcTime0, at.toString());
         costs.add(cost);
-        log("[Jerk] {}: {} frames, median {} ms, max {} ms, {} slow, {} KB/frame, {} GC / {} ms{}", spell, cost.frames,
-                Math.round(median), Math.round(max), hitches, Math.round(kb), cost.gcs, cost.gcMs, bad.length() == 0 ? " | smooth" : bad);
+        log("[Jerk] {}: {} frames, median {} ms, max {} ms, {} slow, {} KB/frame, {} GC / {} ms{} | KB/frame by where:{}", spell, cost.frames,
+                Math.round(median), Math.round(max), hitches, Math.round(kb), cost.gcs, cost.gcMs, bad.length() == 0 ? " | smooth" : bad, at);
     }
 
     private static long gcCount() {

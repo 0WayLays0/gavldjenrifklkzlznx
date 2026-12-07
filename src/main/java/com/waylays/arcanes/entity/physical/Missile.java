@@ -173,7 +173,60 @@ public class Missile extends AbstractArrow {
                 return;
             }
         }
+        double x0 = getX(), y0 = getY(), z0 = getZ();
         super.tick();
+        if (level().isClientSide && lerpSteps > 0) {
+            if (inGround || isRemoved()) {
+                lerpSteps = 0;
+                return;
+            }
+            // Where the server last had it has flown on meanwhile as this one did: close a share of the gap left
+            lerpX += getX() - x0;
+            lerpY += getY() - y0;
+            lerpZ += getZ() - z0;
+            double f = 1.0 / lerpSteps;
+            setPos(getX() + (lerpX - getX()) * f, getY() + (lerpY - getY()) * f, getZ() + (lerpZ - getZ()) * f);
+            lerpSteps--;
+        }
+    }
+
+    /** Further than this, a position from the server is jumped to at once. */
+    private static final double SNAP_DISTANCE = 8;
+    /** Client: where the server last had it (carried along as it flies), and the ticks left to close the gap. */
+    private int lerpSteps;
+    private double lerpX, lerpY, lerpZ;
+
+    /**
+     * Client: the missile flies on its own here, and a position from the server (sent every tick, for the guided ones)
+     * only corrects it, over a few ticks. Jumping to each, as vanilla's arrows do, made it stutter: they come unevenly.
+     */
+    @Override
+    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
+        setRot(yRot, xRot);
+        if (steps <= 0 || inGround || distanceToSqr(x, y, z) > SNAP_DISTANCE * SNAP_DISTANCE) {
+            lerpSteps = 0;
+            setPos(x, y, z);
+            return;
+        }
+        lerpX = x;
+        lerpY = y;
+        lerpZ = z;
+        lerpSteps = steps;
+    }
+
+    @Override
+    public double lerpTargetX() {
+        return lerpSteps > 0 ? lerpX : getX();
+    }
+
+    @Override
+    public double lerpTargetY() {
+        return lerpSteps > 0 ? lerpY : getY();
+    }
+
+    @Override
+    public double lerpTargetZ() {
+        return lerpSteps > 0 ? lerpZ : getZ();
     }
 
     @Override
