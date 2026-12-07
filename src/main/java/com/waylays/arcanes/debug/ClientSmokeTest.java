@@ -283,6 +283,7 @@ public final class ClientSmokeTest {
         if (spellIndex < spells.size() && ticks % TICKS_PER_SPELL == 1) {
             AbstractSpell spell = spells.get(spellIndex++).get();
             String name = spell.getSpellId().substring(spell.getSpellId().indexOf(':') + 1);
+            JerkMeter.spell(name);
             String school = "school:" + spell.getSchoolType().getId().getPath();
             shotName = SHOTS.stream().anyMatch(s -> s.endsWith("*") ? name.startsWith(s.substring(0, s.length() - 1)) : s.equals(name) || s.equals(school))
                     ? name : null;
@@ -1399,6 +1400,7 @@ public final class ClientSmokeTest {
 
     private static void finish(Minecraft mc) {
         stage = Stage.DONE;
+        JerkMeter.report();
         // Every body animation the fighting moves use must have loaded (a missing one would leave the move unanimated)
         for (var animation : java.util.stream.Stream.concat(PhysicalAnimations.ALL.stream(), BossAnimations.ALL.stream()).toList()) {
             animation.getForPlayer().ifPresent(id -> {
