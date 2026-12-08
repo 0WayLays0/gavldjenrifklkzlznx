@@ -152,19 +152,26 @@ public final class RitualMesh {
 
     /** A square of light (or a sigil, {@code index} 0 to 15, or -1 for the whole texture) facing the camera. */
     public static void billboard(VertexConsumer c, PoseStack poseStack, View view, Vector3f at, float size, float spin, int index, int argb, int light) {
-        poseStack.pushPose();
-        poseStack.translate(at.x, at.y, at.z);
-        poseStack.mulPose(view.camera());
-        poseStack.mulPose(com.mojang.math.Axis.ZP.rotation(spin));
-        PoseStack.Pose p = poseStack.last();
+        // The same steps as pushing a pose and turning it, worked on a pose kept for it: a pushed pose is a new pose and
+        // two new matrices, and squares of light are drawn by the thousand a frame
+        PoseStack work = BILLBOARD.get();
+        PoseStack.Pose from = poseStack.last(), p = work.last();
+        p.pose().set(from.pose());
+        p.normal().set(from.normal());
+        p.trustedNormals = from.trustedNormals;
+        work.translate(at.x, at.y, at.z);
+        work.mulPose(view.camera());
+        work.mulPose(com.mojang.math.Axis.ZP.rotation(spin));
         float h = size * .5f;
         float u0 = index < 0 ? 0 : (index % 4) * .25f, v0 = index < 0 ? 0 : (index / 4) * .25f, d = index < 0 ? 1 : .25f;
         RenderHelper.vertex(c, p, -h, -h, 0, u0, v0 + d, argb, light, 0, 1, 0);
         RenderHelper.vertex(c, p, h, -h, 0, u0 + d, v0 + d, argb, light, 0, 1, 0);
         RenderHelper.vertex(c, p, h, h, 0, u0 + d, v0, argb, light, 0, 1, 0);
         RenderHelper.vertex(c, p, -h, h, 0, u0, v0, argb, light, 0, 1, 0);
-        poseStack.popPose();
     }
+
+    /** The pose each thread works its squares of light out on (only ever its first, set afresh for each). */
+    private static final ThreadLocal<PoseStack> BILLBOARD = ThreadLocal.withInitial(PoseStack::new);
 
     /** A shaft of light from {@code a} to {@code b}, {@code width} wide, turned to face {@code eye}. */
     public static void shaft(VertexConsumer c, PoseStack.Pose p, Vector3f eye, Vector3f a, Vector3f b, float width, int argb, int light) {
