@@ -47,6 +47,8 @@ public final class JfrAlloc {
         casts.sort(Comparator.comparing(Cast::start));
 
         Map<String, Sum> threads = new HashMap<>(), phases = new HashMap<>(), lines = new HashMap<>(), server = new HashMap<>();
+        // A thread's first sample weighs all it allocated before the recording began: left out
+        java.util.Set<Long> sampled = new java.util.HashSet<>();
         Map<String, Sum> spells = new HashMap<>();
         Map<String, Map<String, Sum>> spellLines = new HashMap<>();
         Map<String, Sum> cpu = new HashMap<>();
@@ -59,8 +61,12 @@ public final class JfrAlloc {
                 String type = e.getEventType().getName();
                 switch (type) {
                     case "jdk.ObjectAllocationSample" -> {
+                        RecordedThread t = e.getThread("eventThread");
+                        if (t != null && sampled.add(t.getJavaThreadId())) {
+                            continue;
+                        }
                         double w = e.getLong("weight");
-                        String thread = name(e.getThread("eventThread"));
+                        String thread = name(t);
                         total += w;
                         add(threads, thread, w);
                         RecordedStackTrace stack = e.getStackTrace();
@@ -199,12 +205,22 @@ public final class JfrAlloc {
         if (addon != null) {
             return addon;
         }
+        // None of the addon's code: the first frames outside the JDK and the libraries, callers after (to tell who asks)
+        StringBuilder chain = new StringBuilder();
+        int kept = 0;
         for (RecordedFrame f : stack.getFrames()) {
             String type = f.getMethod().getType().getName();
             if (!type.startsWith("java.") && !type.startsWith("jdk.") && !type.startsWith("sun.") && !type.startsWith("org.joml.")
                     && !type.startsWith("it.unimi.") && !type.startsWith("com.google.")) {
-                return "~" + type + "." + f.getMethod().getName() + ":" + f.getLineNumber();
+                chain.append(kept == 0 ? "~" : " < ").append(kept == 0 ? type : type.substring(type.lastIndexOf('.') + 1))
+                        .append('.').append(f.getMethod().getName()).append(':').append(f.getLineNumber());
+                if (++kept == 4) {
+                    break;
+                }
             }
+        }
+        if (kept > 0) {
+            return chain.toString();
         }
         List<RecordedFrame> frames = stack.getFrames();
         return frames.isEmpty() ? "?" : "~" + frames.get(0).getMethod().getType().getName() + "." + frames.get(0).getMethod().getName();

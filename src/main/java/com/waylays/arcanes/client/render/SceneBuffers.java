@@ -5,6 +5,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 
 import java.util.Arrays;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -18,6 +19,8 @@ import java.util.Map;
  */
 public final class SceneBuffers implements MultiBufferSource {
     private static SceneBuffers spare;
+    /** Which render types are solid (render thread only; render types are made once and kept, so this stays small). */
+    private static final Map<RenderType, Boolean> SOLID = new IdentityHashMap<>();
 
     private final Map<RenderType, Recorder> recorders = new LinkedHashMap<>();
     private boolean inUse;
@@ -65,10 +68,18 @@ public final class SceneBuffers implements MultiBufferSource {
         }
     }
 
-    /** Whether {@code type} draws solid (the game's cutout and solid entity types). */
+    /**
+     * Whether {@code type} draws solid (the game's cutout and solid entity types), worked out once per render type: its
+     * name is a long text made anew on each call, twice a frame for each render type a spell draws with.
+     */
     private static boolean solid(RenderType type) {
-        String name = type.toString();
-        return name.contains("entity_cutout") || name.contains("entity_solid");
+        Boolean known = SOLID.get(type);
+        if (known == null) {
+            String name = type.toString();
+            known = name.contains("entity_cutout") || name.contains("entity_solid");
+            SOLID.put(type, known);
+        }
+        return known;
     }
 
     /** Records vertices as they are written (already transformed by the caller's pose), to write them out later. */

@@ -4,6 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
@@ -15,16 +17,69 @@ public final class RenderHelper {
     public static void vertex(VertexConsumer consumer, PoseStack.Pose pose, float x, float y, float z, float u, float v,
                               int argb, int light, float nx, float ny, float nz) {
         // The position and normal Minecraft's addVertex(pose, ...) and setNormal(pose, ...) work out, handed over as one
-        // whole vertex: the game's buffers write that in one go instead of element by element (the same bytes)
-        Vector3f at = pose.pose().transformPosition(x, y, z, new Vector3f());
-        float px = at.x, py = at.y, pz = at.z;
-        Vector3f n = pose.transformNormal(nx, ny, nz, at);
-        consumer.addVertex(px, py, pz, argb, u, v, OverlayTexture.NO_OVERLAY, light, n.x, n.y, n.z);
+        // whole vertex: the game's buffers write that in one go instead of element by element (the same bytes). Worked
+        // out as plain numbers, JOML's sums in JOML's order (the same bits): the vector the game makes for each vertex
+        // was, in game, a good quarter of the garbage made while spells are drawn (what makes the collector pause it)
+        Matrix4f m = pose.pose();
+        float px = fma(m.m00(), x, fma(m.m10(), y, fma(m.m20(), z, m.m30())));
+        float py = fma(m.m01(), x, fma(m.m11(), y, fma(m.m21(), z, m.m31())));
+        float pz = fma(m.m02(), x, fma(m.m12(), y, fma(m.m22(), z, m.m32())));
+        Matrix3f n = pose.normal();
+        float tx = fma(n.m00(), nx, fma(n.m10(), ny, n.m20() * nz));
+        float ty = fma(n.m01(), nx, fma(n.m11(), ny, n.m21() * nz));
+        float tz = fma(n.m02(), nx, fma(n.m12(), ny, n.m22() * nz));
+        if (!pose.trustedNormals) {
+            float s = org.joml.Math.invsqrt(fma(tx, tx, fma(ty, ty, tz * tz)));
+            tx *= s;
+            ty *= s;
+            tz *= s;
+        }
+        consumer.addVertex(px, py, pz, argb, u, v, OverlayTexture.NO_OVERLAY, light, tx, ty, tz);
+    }
+
+    private static float fma(float a, float b, float c) {
+        return org.joml.Math.fma(a, b, c);
+    }
+
+    /**
+     * A flat face: corners {@code a}, {@code b} in {@code argbA}, {@code d}, {@code e} in {@code argbB}, sharing the
+     * normal {@code (nx, ny, nz)}, carried through the pose once for all four (the same vertices as four {@link #vertex}
+     * calls give, bit for bit, with no vector made for it).
+     */
+    public static void face(VertexConsumer consumer, PoseStack.Pose pose, Vector3f a, Vector3f b, Vector3f d, Vector3f e, float ua, float va, float ub,
+                            float vb, float ud, float vd, float ue, float ve, int argbA, int argbB, int light, float nx, float ny, float nz) {
+        Matrix3f n = pose.normal();
+        float tx = fma(n.m00(), nx, fma(n.m10(), ny, n.m20() * nz));
+        float ty = fma(n.m01(), nx, fma(n.m11(), ny, n.m21() * nz));
+        float tz = fma(n.m02(), nx, fma(n.m12(), ny, n.m22() * nz));
+        if (!pose.trustedNormals) {
+            float s = org.joml.Math.invsqrt(fma(tx, tx, fma(ty, ty, tz * tz)));
+            tx *= s;
+            ty *= s;
+            tz *= s;
+        }
+        Matrix4f m = pose.pose();
+        corner(consumer, m, a.x, a.y, a.z, ua, va, argbA, light, tx, ty, tz);
+        corner(consumer, m, b.x, b.y, b.z, ub, vb, argbA, light, tx, ty, tz);
+        corner(consumer, m, d.x, d.y, d.z, ud, vd, argbB, light, tx, ty, tz);
+        corner(consumer, m, e.x, e.y, e.z, ue, ve, argbB, light, tx, ty, tz);
+    }
+
+    /** One vertex at {@code (x, y, z)} carried through {@code m}, its normal {@code (tx, ty, tz)} already carried through. */
+    private static void corner(VertexConsumer consumer, Matrix4f m, float x, float y, float z, float u, float v, int argb, int light, float tx, float ty,
+                               float tz) {
+        consumer.addVertex(fma(m.m00(), x, fma(m.m10(), y, fma(m.m20(), z, m.m30()))), fma(m.m01(), x, fma(m.m11(), y, fma(m.m21(), z, m.m31()))),
+                fma(m.m02(), x, fma(m.m12(), y, fma(m.m22(), z, m.m32()))), argb, u, v, OverlayTexture.NO_OVERLAY, light, tx, ty, tz);
     }
 
     /** Normal {@code (nx, ny, nz)} carried through {@code pose}, as {@link #vertex} does it, for {@link #vertexTurned}. */
     public static Vector3f turned(PoseStack.Pose pose, float nx, float ny, float nz) {
         return pose.transformNormal(nx, ny, nz, new Vector3f());
+    }
+
+    /** {@link #turned} worked out in {@code dest} (one vector for all the faces of a shape, not one each). */
+    public static Vector3f turned(PoseStack.Pose pose, float nx, float ny, float nz, Vector3f dest) {
+        return pose.transformNormal(nx, ny, nz, dest);
     }
 
     /**
@@ -33,8 +88,7 @@ public final class RenderHelper {
      */
     public static void vertexTurned(VertexConsumer consumer, PoseStack.Pose pose, float x, float y, float z, float u, float v,
                                     int argb, int light, Vector3f turned) {
-        Vector3f at = pose.pose().transformPosition(x, y, z, new Vector3f());
-        consumer.addVertex(at.x, at.y, at.z, argb, u, v, OverlayTexture.NO_OVERLAY, light, turned.x, turned.y, turned.z);
+        corner(consumer, pose.pose(), x, y, z, u, v, argb, light, turned.x, turned.y, turned.z);
     }
 
     /**

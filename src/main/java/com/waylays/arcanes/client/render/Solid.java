@@ -87,6 +87,7 @@ public final class Solid {
      */
     public static void draw(VertexConsumer consumer, PoseStack.Pose pose, float[] shape, int rgb, int alpha, float time, float shine, int light) {
         int r0 = (rgb >> 16) & 0xFF, g0 = (rgb >> 8) & 0xFF, b0 = rgb & 0xFF;
+        Vector3f t = new Vector3f();
         for (int i = 0; i < shape.length; i += 9) {
             float ux = shape[i + 3] - shape[i], uy = shape[i + 4] - shape[i + 1], uz = shape[i + 5] - shape[i + 2];
             float vx = shape[i + 6] - shape[i], vy = shape[i + 7] - shape[i + 1], vz = shape[i + 8] - shape[i + 2];
@@ -109,7 +110,7 @@ public final class Solid {
             int g = Mth.clamp((int) Mth.lerp(flash * .7f, g0 * shade, 255), 0, 255);
             int b = Mth.clamp((int) Mth.lerp(flash * .7f, b0 * shade, 255), 0, 255);
             int argb = alpha << 24 | r << 16 | g << 8 | b;
-            Vector3f t = RenderHelper.turned(pose, nx, ny, nz);
+            RenderHelper.turned(pose, nx, ny, nz, t);
             RenderHelper.vertexTurned(consumer, pose, shape[i], shape[i + 1], shape[i + 2], 0, 0, argb, light, t);
             RenderHelper.vertexTurned(consumer, pose, shape[i + 3], shape[i + 4], shape[i + 5], 1, 0, argb, light, t);
             RenderHelper.vertexTurned(consumer, pose, shape[i + 6], shape[i + 7], shape[i + 8], .5f, 1, argb, light, t);

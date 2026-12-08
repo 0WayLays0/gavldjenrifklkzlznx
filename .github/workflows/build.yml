@@ -193,7 +193,7 @@ jobs:
           echo "::endgroup::"
           # Which lines allocate and take the time in game while the spells are cast (debug/FlightRecording)
           echo "::group::[Alloc] flight recording of the casts"
-          if [ -f casts.jfr ]; then java tools/ci/JfrAlloc.java casts.jfr 2>&1 | grep -v '^Picked up' | cut -c1-300 | head -n 400 || true; else echo "no casts.jfr"; fi
+          if [ -f casts.jfr ]; then java tools/ci/JfrAlloc.java casts.jfr 2>&1 | grep -v '^Picked up' | cut -c1-400 | head -n 400 || true; else echo "no casts.jfr"; fi
           echo "::endgroup::"
           echo "::group::Screenshots (base64 JPEG)"
           { grep -h '\[SmokeShot\]' "$LOG" || true; } | sed 's/.*\[SmokeShot\] /SHOT /'

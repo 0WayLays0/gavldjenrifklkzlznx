@@ -75,6 +75,8 @@ public class PoseStack {
     public static final class Pose {
         final Matrix4f pose;
         final Matrix3f normal;
+        /** As in the game (made public by the addon's access transformer): false once the normals need normalizing. */
+        public boolean trustedNormals = true;
 
         Pose(Matrix4f pose, Matrix3f normal) {
             this.pose = pose;
@@ -90,7 +92,8 @@ public class PoseStack {
         }
 
         public org.joml.Vector3f transformNormal(float x, float y, float z, org.joml.Vector3f dest) {
-            return normal.transform(x, y, z, dest);
+            org.joml.Vector3f v = normal.transform(x, y, z, dest);
+            return trustedNormals ? v : v.normalize();
         }
 
         public Pose copy() {

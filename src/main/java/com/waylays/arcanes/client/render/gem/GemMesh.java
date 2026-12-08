@@ -202,18 +202,20 @@ public final class GemMesh {
         float[] tris = MESH[cut.ordinal()];
         int a = (int) (Mth.clamp(alpha, 0, 1) * 255);
         int r0 = (rgb >> 16) & 0xFF, g0 = (rgb >> 8) & 0xFF, b0 = rgb & 0xFF;
-        Vector3f[] v = new Vector3f[3];
+        // Working vectors for all the facets (a gem is drawn every frame: new ones per facet were only garbage)
+        Vector3f[] v = {new Vector3f(), new Vector3f(), new Vector3f()};
+        Vector3f n = new Vector3f(), side = new Vector3f(), mid = new Vector3f(), t = new Vector3f();
         for (int i = 0; i < tris.length; i += 9) {
             for (int k = 0; k < 3; k++) {
-                v[k] = q.transform(new Vector3f(tris[i + 3 * k] * size, tris[i + 3 * k + 1] * size * stretch, tris[i + 3 * k + 2] * size)).add(at);
+                q.transform(v[k].set(tris[i + 3 * k] * size, tris[i + 3 * k + 1] * size * stretch, tris[i + 3 * k + 2] * size)).add(at);
             }
-            Vector3f n = new Vector3f(v[1]).sub(v[0]).cross(new Vector3f(v[2]).sub(v[0]));
+            n.set(v[1]).sub(v[0]).cross(side.set(v[2]).sub(v[0]));
             if (n.lengthSquared() < 1.0E-12f) {
                 continue;
             }
             n.normalize();
             // Outward
-            Vector3f mid = new Vector3f(v[0]).add(v[1]).add(v[2]).div(3).sub(at);
+            mid.set(v[0]).add(v[1]).add(v[2]).div(3).sub(at);
             if (n.dot(mid) < 0) {
                 n.negate();
             }
@@ -225,7 +227,7 @@ public final class GemMesh {
             int g = (int) Mth.lerp(flash * .75f, g0 * shade, 255);
             int b = (int) Mth.lerp(flash * .75f, b0 * shade, 255);
             int argb = a << 24 | Mth.clamp(r, 0, 255) << 16 | Mth.clamp(g, 0, 255) << 8 | Mth.clamp(b, 0, 255);
-            Vector3f t = RenderHelper.turned(p, n.x, n.y, n.z);
+            RenderHelper.turned(p, n.x, n.y, n.z, t);
             RenderHelper.vertexTurned(c, p, v[0].x, v[0].y, v[0].z, 0, 0, argb, light, t);
             RenderHelper.vertexTurned(c, p, v[1].x, v[1].y, v[1].z, 1, 0, argb, light, t);
             RenderHelper.vertexTurned(c, p, v[2].x, v[2].y, v[2].z, .5f, 1, argb, light, t);

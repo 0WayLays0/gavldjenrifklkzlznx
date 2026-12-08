@@ -179,29 +179,57 @@ public final class GlyphRender {
      * seen from both sides, so it reads from every angle.
      */
     public static void beam(VertexConsumer consumer, PoseStack.Pose pose, Vec3 a, Vec3 b, float width, int argb) {
-        Vec3 dir = b.subtract(a);
-        double len = dir.length();
+        // Vec3's sums (subtract, scale, cross, normalize, add) written out as plain numbers, in the same order (the same
+        // bits): a strand is drawn for every stroke of every bolt, line of light and outline, every frame, and its
+        // fifteen or so vectors were garbage the game had to stop and sweep
+        double dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+        double len = Math.sqrt(dx * dx + dy * dy + dz * dz);
         if (len < 1.0E-4) {
             return;
         }
-        dir = dir.scale(1 / len);
-        Vec3 side = dir.cross(new Vec3(0, 1, 0));
-        side = side.lengthSqr() < 1.0E-6 ? new Vec3(1, 0, 0) : side.normalize();
-        Vec3 side2 = dir.cross(side).normalize();
-        // Stretched a little at both ends, so the segments of a bolt overlap at their joints
-        Vec3 ext = dir.scale(width * .25);
-        Vec3 a2 = a.subtract(ext), b2 = b.add(ext);
-        for (Vec3 off : new Vec3[]{side.scale(width * .5), side2.scale(width * .5)}) {
-            quad(consumer, pose, a2.subtract(off), a2.add(off), b2.add(off), b2.subtract(off), argb);
-            quad(consumer, pose, b2.subtract(off), b2.add(off), a2.add(off), a2.subtract(off), argb);
+        double k = 1 / len;
+        dx = dx * k;
+        dy = dy * k;
+        dz = dz * k;
+        // Across it: dir x (0, 1, 0), or +X straight up or down; then square to both
+        double sx = dy * 0 - dz * 1, sy = dz * 0 - dx * 0, sz = dx * 1 - dy * 0;
+        if (sx * sx + sy * sy + sz * sz < 1.0E-6) {
+            sx = 1;
+            sy = 0;
+            sz = 0;
+        } else {
+            double l = Math.sqrt(sx * sx + sy * sy + sz * sz);
+            sx = sx / l;
+            sy = sy / l;
+            sz = sz / l;
         }
+        // dir x side, both of length 1 and square to each other: of length 1 (Vec3.normalize keeps it whole)
+        double tx = dy * sz - dz * sy, ty = dz * sx - dx * sz, tz = dx * sy - dy * sx;
+        double l2 = Math.sqrt(tx * tx + ty * ty + tz * tz);
+        tx = tx / l2;
+        ty = ty / l2;
+        tz = tz / l2;
+        // Stretched a little at both ends, so the segments of a bolt overlap at their joints
+        double ext = width * .25, half = width * .5;
+        double ex = dx * ext, ey = dy * ext, ez = dz * ext;
+        double ax = a.x - ex, ay = a.y - ey, az = a.z - ez, bx = b.x + ex, by = b.y + ey, bz = b.z + ez;
+        ribbon(consumer, pose, ax, ay, az, bx, by, bz, sx * half, sy * half, sz * half, argb);
+        ribbon(consumer, pose, ax, ay, az, bx, by, bz, tx * half, ty * half, tz * half, argb);
     }
 
-    private static void quad(VertexConsumer consumer, PoseStack.Pose pose, Vec3 p0, Vec3 p1, Vec3 p2, Vec3 p3, int argb) {
-        RenderHelper.vertex(consumer, pose, (float) p0.x, (float) p0.y, (float) p0.z, 0, 0, argb, FULL, 0, 1, 0);
-        RenderHelper.vertex(consumer, pose, (float) p1.x, (float) p1.y, (float) p1.z, 1, 0, argb, FULL, 0, 1, 0);
-        RenderHelper.vertex(consumer, pose, (float) p2.x, (float) p2.y, (float) p2.z, 1, 1, argb, FULL, 0, 1, 0);
-        RenderHelper.vertex(consumer, pose, (float) p3.x, (float) p3.y, (float) p3.z, 0, 1, argb, FULL, 0, 1, 0);
+    /** One ribbon of {@link #beam}, from {@code a} to {@code b}, {@code o} either side, seen from both sides. */
+    private static void ribbon(VertexConsumer consumer, PoseStack.Pose pose, double ax, double ay, double az, double bx, double by, double bz,
+                               double ox, double oy, double oz, int argb) {
+        quad(consumer, pose, ax - ox, ay - oy, az - oz, ax + ox, ay + oy, az + oz, bx + ox, by + oy, bz + oz, bx - ox, by - oy, bz - oz, argb);
+        quad(consumer, pose, bx - ox, by - oy, bz - oz, bx + ox, by + oy, bz + oz, ax + ox, ay + oy, az + oz, ax - ox, ay - oy, az - oz, argb);
+    }
+
+    private static void quad(VertexConsumer consumer, PoseStack.Pose pose, double x0, double y0, double z0, double x1, double y1, double z1,
+                             double x2, double y2, double z2, double x3, double y3, double z3, int argb) {
+        RenderHelper.vertex(consumer, pose, (float) x0, (float) y0, (float) z0, 0, 0, argb, FULL, 0, 1, 0);
+        RenderHelper.vertex(consumer, pose, (float) x1, (float) y1, (float) z1, 1, 0, argb, FULL, 0, 1, 0);
+        RenderHelper.vertex(consumer, pose, (float) x2, (float) y2, (float) z2, 1, 1, argb, FULL, 0, 1, 0);
+        RenderHelper.vertex(consumer, pose, (float) x3, (float) y3, (float) z3, 0, 1, argb, FULL, 0, 1, 0);
     }
 
     /** A colour lifted towards white by {@code t} (0 to 1). */

@@ -233,11 +233,7 @@ public final class BossMesh {
     public static void quad(VertexConsumer c, PoseStack.Pose p, Vector3f a, Vector3f b, Vector3f d, Vector3f e, float ua, float va, float ub, float vb, float ud,
                             float vd, float ue, float ve, int argbA, int argbB, int light, Vector3f n) {
         // A flat face: its normal is carried through the pose once for its four corners
-        Vector3f t = RenderHelper.turned(p, n.x, n.y, n.z);
-        RenderHelper.vertexTurned(c, p, a.x, a.y, a.z, ua, va, argbA, light, t);
-        RenderHelper.vertexTurned(c, p, b.x, b.y, b.z, ub, vb, argbA, light, t);
-        RenderHelper.vertexTurned(c, p, d.x, d.y, d.z, ud, vd, argbB, light, t);
-        RenderHelper.vertexTurned(c, p, e.x, e.y, e.z, ue, ve, argbB, light, t);
+        RenderHelper.face(c, p, a, b, d, e, ua, va, ub, vb, ud, vd, ue, ve, argbA, argbB, light, n.x, n.y, n.z);
     }
 
     /** A quad seen from both sides (for light, which is culled): once, then the other way round. */
@@ -252,11 +248,7 @@ public final class BossMesh {
         Vector3f n = work.set(b).sub(a).cross(e.x - a.x, e.y - a.y, e.z - a.z);
         n = n.lengthSquared() < 1.0E-12f ? UP : n.normalize();
         quad(c, p, a, b, d, e, ua, va, ub, vb, ud, vd, ue, ve, argbA, argbB, light, n);
-        Vector3f t = RenderHelper.turned(p, -n.x, -n.y, -n.z);
-        RenderHelper.vertexTurned(c, p, e.x, e.y, e.z, ue, ve, argbB, light, t);
-        RenderHelper.vertexTurned(c, p, d.x, d.y, d.z, ud, vd, argbB, light, t);
-        RenderHelper.vertexTurned(c, p, b.x, b.y, b.z, ub, vb, argbA, light, t);
-        RenderHelper.vertexTurned(c, p, a.x, a.y, a.z, ua, va, argbA, light, t);
+        RenderHelper.face(c, p, e, d, b, a, ue, ve, ud, vd, ub, vb, ua, va, argbB, argbA, light, -n.x, -n.y, -n.z);
     }
 
     /** A glow lying on the ground at {@code (x, y, z)}, {@code size} across, facing up (seen from above). */
