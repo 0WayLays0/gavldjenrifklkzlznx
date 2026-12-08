@@ -37,6 +37,18 @@ public class LotusSceneRenderer extends EntityRenderer<LotusScene> {
         float size = e.getSize();
         float since = e.sinceStruck(partialTicks);
         Vector3f target = since < 40 ? e.getTarget() : null;
+        // Its petals are lent for the drawing, and handed back after (LotusMesh.openScene)
+        LotusMesh.openScene();
+        try {
+            draw(e, poseStack, buffer, view, age, size, since, target, partialTicks, seed, light);
+        } finally {
+            LotusMesh.closeScene();
+        }
+        super.render(e, entityYaw, partialTicks, poseStack, buffer, packedLight);
+    }
+
+    private static void draw(LotusScene e, PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age, float size, float since,
+                             Vector3f target, float partialTicks, int seed, int light) {
         switch (e.getKind()) {
             case PETAL -> PetalModel.draw(poseStack, buffer, view, e.getDir(), age, e.isDone(), since, seed, light);
             case BUD -> BudModel.draw(poseStack, buffer, view, age, e.getLife(), size, seed, light);
@@ -49,7 +61,6 @@ public class LotusSceneRenderer extends EntityRenderer<LotusScene> {
             case STORM -> PetalStormModel.draw(poseStack, buffer, view, age, e.getLife(), size, seed, light);
             case THOUSAND -> ThousandModel.draw(poseStack, buffer, view, age, e.getLife(), size, since, target, seed, light);
         }
-        super.render(e, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }
 
     @Override

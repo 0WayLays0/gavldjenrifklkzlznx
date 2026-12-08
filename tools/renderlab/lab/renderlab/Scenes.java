@@ -67,7 +67,17 @@ public final class Scenes {
         }
     }
 
+    /** One scene at {@code age}: its petals lent for the drawing, as the game's renderer does (LotusMesh.openScene). */
     public static void draw(String scene, float age, Ctx ctx) {
+        LotusMesh.openScene();
+        try {
+            scene(scene, age, ctx);
+        } finally {
+            LotusMesh.closeScene();
+        }
+    }
+
+    private static void scene(String scene, float age, Ctx ctx) {
         int tier = 0;
         if (scene.contains(":")) {
             tier = Integer.parseInt(scene.substring(scene.indexOf(':') + 1));

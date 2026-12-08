@@ -150,31 +150,50 @@ public final class Sculpt {
         if (n < 2 || m < 3) {
             return;
         }
-        Vector3f[] xs = new Vector3f[n], ys = new Vector3f[n], ts = new Vector3f[n];
-        float[] v = new float[n];
+        // Its working space is kept from one sweep to the next (it is thrown away at every sweep otherwise, and sweeps are
+        // drawn by the hundred a frame); a sweep drawn while another is (none is) works in its own
+        Work w = WORK.get();
+        if (w.busy) {
+            w = new Work();
+        }
+        w.busy = true;
+        try {
+            sweep(c, p, path, sx, sy, sec, sharp, hint, vScale, argb, caps, light, n, m, w.fit(n, m));
+        } finally {
+            w.busy = false;
+        }
+    }
+
+    private static void sweep(VertexConsumer c, PoseStack.Pose p, Vector3f[] path, float[] sx, float[] sy, float[] sec, boolean sharp, Vector3f hint,
+                              float vScale, int[] argb, boolean caps, int light, int n, int m, Work w) {
+        Vector3f[] xs = w.xs, ys = w.ys, ts = w.ts;
+        float[] v = w.v;
         Vector3f side = null;
         for (int i = 0; i < n; i++) {
-            Vector3f t = new Vector3f(path[Math.min(n - 1, i + 1)]).sub(path[Math.max(0, i - 1)]);
+            Vector3f t = ts[i].set(path[Math.min(n - 1, i + 1)]).sub(path[Math.max(0, i - 1)]);
             if (t.lengthSquared() < 1.0E-12f) {
-                t = i > 0 ? new Vector3f(ts[i - 1]) : new Vector3f(0, 1, 0);
+                if (i > 0) {
+                    t.set(ts[i - 1]);
+                } else {
+                    t.set(0, 1, 0);
+                }
             }
             t.normalize();
             if (side == null) {
-                side = hint != null ? new Vector3f(hint) : BossMesh.across(t);
+                side = hint != null ? w.side.set(hint) : w.side.set(BossMesh.across(t));
             }
             float along = side.dot(t);
-            side = new Vector3f(side).sub(t.x * along, t.y * along, t.z * along);
+            side.sub(t.x * along, t.y * along, t.z * along);
             if (side.lengthSquared() < 1.0E-8f) {
-                side = BossMesh.across(t);
+                side.set(BossMesh.across(t));
             }
             side.normalize();
-            ts[i] = t;
-            xs[i] = new Vector3f(side);
-            ys[i] = new Vector3f(t).cross(side).normalize();
+            xs[i].set(side);
+            ys[i].set(t).cross(side).normalize();
             v[i] = i == 0 ? 0 : v[i - 1] + path[i].distance(path[i - 1]) * vScale;
         }
         // The section's edge normals (out of each edge) and its corners' (smoothed)
-        float[] ex = new float[m], ey = new float[m];
+        float[] ex = w.ex, ey = w.ey;
         for (int k = 0; k < m; k++) {
             int k1 = (k + 1) % m;
             float dx = sec[2 * k1] - sec[2 * k], dy = sec[2 * k1 + 1] - sec[2 * k + 1];
@@ -182,47 +201,96 @@ public final class Sculpt {
             ex[k] = l < 1.0E-6f ? 0 : dy / l;
             ey[k] = l < 1.0E-6f ? 1 : -dx / l;
         }
-        // Each point of the swept section and the normal of each edge (sharp) or corner (smooth) there, worked out once
-        // (neighbouring quads share them) and kept as numbers, three to a point: point k of ring i at 3 * (i * m + k)
-        float[] nrm = new float[2 * m];
+        // The normal of each edge (sharp) or corner (smooth, the two edges' meeting there), as numbers in pairs
+        float[] nrm = w.nrm;
         for (int k = 0; k < m; k++) {
-            float[] e = sharp ? new float[] {ex[k], ey[k]} : corner(ex, ey, k, m);
-            nrm[2 * k] = e[0];
-            nrm[2 * k + 1] = e[1];
-        }
-        float[] pts = new float[3 * n * m], dirs = new float[3 * n * m];
-        Vector3f work = new Vector3f();
-        for (int i = 0; i < n; i++) {
-            for (int k = 0; k < m; k++) {
-                int o = 3 * (i * m + k);
-                keep(pts, o, at(path, xs, ys, sx, sy, sec, i, k, work));
-                keep(dirs, o, dir(xs, ys, sx, sy, i, nrm[2 * k], nrm[2 * k + 1], work));
+            float x = ex[k], y = ey[k];
+            if (!sharp) {
+                int j = (k + m - 1) % m;
+                float cx = ex[k] + ex[j], cy = ey[k] + ey[j];
+                float l = Mth.sqrt(cx * cx + cy * cy);
+                if (!(l < 1.0E-6f)) {
+                    x = cx / l;
+                    y = cy / l;
+                }
             }
+            nrm[2 * k] = x;
+            nrm[2 * k + 1] = y;
         }
+        // Each ring of the swept section (its points, and the normals there) worked out once, as numbers three to a
+        // point (neighbouring quads share them): only the ring being drawn from and the next are kept, not all of them
+        float[] pts0 = w.pts0, dirs0 = w.dirs0, pts1 = w.pts1, dirs1 = w.dirs1;
+        ring(path, xs, ys, sx, sy, sec, nrm, m, 0, pts0, dirs0, w.work);
         for (int i = 0; i + 1 < n; i++) {
-            int r0 = 3 * i * m, r1 = 3 * (i + 1) * m;
+            ring(path, xs, ys, sx, sy, sec, nrm, m, i + 1, pts1, dirs1, w.work);
             for (int k = 0; k < m; k++) {
                 int k1 = (k + 1) % m;
                 // A sharp section's quad takes its own edge's normal at both its sides; a smooth one each corner's
                 int kb = sharp ? k : k1;
                 float u0 = (float) k / m, u1 = (float) (k + 1) / m;
-                put(c, p, pts, r0 + 3 * k, dirs, r0 + 3 * k, u0, v[i], argb[i], light);
-                put(c, p, pts, r0 + 3 * k1, dirs, r0 + 3 * kb, u1, v[i], argb[i], light);
-                put(c, p, pts, r1 + 3 * k1, dirs, r1 + 3 * kb, u1, v[i + 1], argb[i + 1], light);
-                put(c, p, pts, r1 + 3 * k, dirs, r1 + 3 * k, u0, v[i + 1], argb[i + 1], light);
+                put(c, p, pts0, 3 * k, dirs0, 3 * k, u0, v[i], argb[i], light);
+                put(c, p, pts0, 3 * k1, dirs0, 3 * kb, u1, v[i], argb[i], light);
+                put(c, p, pts1, 3 * k1, dirs1, 3 * kb, u1, v[i + 1], argb[i + 1], light);
+                put(c, p, pts1, 3 * k, dirs1, 3 * k, u0, v[i + 1], argb[i + 1], light);
             }
+            float[] swap = pts0;
+            pts0 = pts1;
+            pts1 = swap;
+            swap = dirs0;
+            dirs0 = dirs1;
+            dirs1 = swap;
         }
         if (caps) {
-            cap(c, p, path, xs, ys, sx, sy, sec, 0, new Vector3f(ts[0]).negate(), argb[0], light, true);
-            cap(c, p, path, xs, ys, sx, sy, sec, n - 1, ts[n - 1], argb[n - 1], light, false);
+            cap(c, p, path, xs, ys, sx, sy, sec, 0, w.end.set(ts[0]).negate(), argb[0], light, true, w);
+            cap(c, p, path, xs, ys, sx, sy, sec, n - 1, ts[n - 1], argb[n - 1], light, false, w);
         }
     }
 
-    private static float[] corner(float[] ex, float[] ey, int k, int m) {
-        int j = (k + m - 1) % m;
-        float x = ex[k] + ex[j], y = ey[k] + ey[j];
-        float l = Mth.sqrt(x * x + y * y);
-        return l < 1.0E-6f ? new float[] {ex[k], ey[k]} : new float[] {x / l, y / l};
+    private static final ThreadLocal<Work> WORK = ThreadLocal.withInitial(Work::new);
+
+    /** A sweep's working space: its path's frames and lengths, its section's normals, two rings, a few points. */
+    private static final class Work {
+        boolean busy;
+        Vector3f[] xs = {}, ys = {}, ts = {};
+        float[] v = {}, ex = {}, ey = {}, nrm = {}, pts0 = {}, dirs0 = {}, pts1 = {}, dirs1 = {};
+        final Vector3f side = new Vector3f(), work = new Vector3f(), end = new Vector3f(), a = new Vector3f(), b = new Vector3f(), d = new Vector3f();
+
+        /** Room for a path of {@code n} points and a section of {@code m}. */
+        Work fit(int n, int m) {
+            if (xs.length < n) {
+                xs = vectors(n);
+                ys = vectors(n);
+                ts = vectors(n);
+                v = new float[n];
+            }
+            if (ex.length < m) {
+                ex = new float[m];
+                ey = new float[m];
+                nrm = new float[2 * m];
+                pts0 = new float[3 * m];
+                dirs0 = new float[3 * m];
+                pts1 = new float[3 * m];
+                dirs1 = new float[3 * m];
+            }
+            return this;
+        }
+
+        private static Vector3f[] vectors(int n) {
+            Vector3f[] out = new Vector3f[n];
+            for (int i = 0; i < n; i++) {
+                out[i] = new Vector3f();
+            }
+            return out;
+        }
+    }
+
+    /** Ring {@code i} of a sweep: each point of the section there into {@code pts}, its normal into {@code dirs}. */
+    private static void ring(Vector3f[] path, Vector3f[] xs, Vector3f[] ys, float[] sx, float[] sy, float[] sec, float[] nrm, int m, int i, float[] pts,
+                             float[] dirs, Vector3f work) {
+        for (int k = 0; k < m; k++) {
+            keep(pts, 3 * k, at(path, xs, ys, sx, sy, sec, i, k, work));
+            keep(dirs, 3 * k, dir(xs, ys, sx, sy, i, nrm[2 * k], nrm[2 * k + 1], work));
+        }
     }
 
     /** {@code v} written into {@code into} from {@code o}. */
@@ -235,10 +303,6 @@ public final class Sculpt {
     /** A corner at {@code pts[o..o+2]}, its normal {@code dirs[d..d+2]}. */
     private static void put(VertexConsumer c, PoseStack.Pose p, float[] pts, int o, float[] dirs, int d, float u, float v, int argb, int light) {
         RenderHelper.vertex(c, p, pts[o], pts[o + 1], pts[o + 2], u, v, argb, light, dirs[d], dirs[d + 1], dirs[d + 2]);
-    }
-
-    private static Vector3f at(Vector3f[] path, Vector3f[] xs, Vector3f[] ys, float[] sx, float[] sy, float[] sec, int i, int k) {
-        return at(path, xs, ys, sx, sy, sec, i, k, new Vector3f());
     }
 
     /** Point {@code k} of the section at path point {@code i}, worked out in {@code dest}. */
@@ -258,14 +322,14 @@ public final class Sculpt {
     }
 
     private static void cap(VertexConsumer c, PoseStack.Pose p, Vector3f[] path, Vector3f[] xs, Vector3f[] ys, float[] sx, float[] sy, float[] sec, int i,
-                            Vector3f n, int argb, int light, boolean reverse) {
+                            Vector3f n, int argb, int light, boolean reverse, Work w) {
         int m = sec.length / 2;
         if (sx[i] < 1.0E-4f && sy[i] < 1.0E-4f) {
             return;
         }
         for (int k = 1; k + 1 < m; k++) {
             int a = 0, b = reverse ? k + 1 : k, d = reverse ? k : k + 1;
-            Vector3f pa = at(path, xs, ys, sx, sy, sec, i, a), pb = at(path, xs, ys, sx, sy, sec, i, b), pd = at(path, xs, ys, sx, sy, sec, i, d);
+            Vector3f pa = at(path, xs, ys, sx, sy, sec, i, a, w.a), pb = at(path, xs, ys, sx, sy, sec, i, b, w.b), pd = at(path, xs, ys, sx, sy, sec, i, d, w.d);
             put(c, p, pa, sec[2 * a] * .5f + .5f, sec[2 * a + 1] * .5f + .5f, argb, light, n);
             put(c, p, pb, sec[2 * b] * .5f + .5f, sec[2 * b + 1] * .5f + .5f, argb, light, n);
             put(c, p, pd, sec[2 * d] * .5f + .5f, sec[2 * d + 1] * .5f + .5f, argb, light, n);

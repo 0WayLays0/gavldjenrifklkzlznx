@@ -100,8 +100,8 @@ public final class LotusMesh {
         }
 
         /**
-         * This petal scaled by {@code scale}, turned by {@code q}, then moved to {@code at}: in place (a petal is made
-         * anew for each time it is drawn, and copying it every frame only made garbage), and returned.
+         * This petal scaled by {@code scale}, turned by {@code q}, then moved to {@code at}: in place (a petal is worked
+         * out anew for each time it is drawn, and copying it every frame only made garbage), and returned.
          */
         public Petal placed(Quaternionf q, Vector3f at, float scale) {
             int rows = grid.length - 1, cols = grid[0].length - 1;
@@ -129,9 +129,11 @@ public final class LotusMesh {
 
     /** {@link #petal} with a grid of {@code rows} by {@code cols} (fewer for the small petals of a storm). */
     public static Petal petal(float len, float width, float tilt, float cup, float curl, int rows, int cols) {
-        Vector3f[][] grid = new Vector3f[rows + 1][cols + 1];
-        Vector3f[] spine = new Vector3f[rows + 1], left = new Vector3f[rows + 1], right = new Vector3f[rows + 1];
-        Vector3f at = new Vector3f();
+        Petal out = LENT.get().take(rows, cols);
+        Vector3f[][] grid = out.grid;
+        Vector3f[] spine = out.spine, left = out.left, right = out.right;
+        // Where the spine has risen to (the same sums, in the same order, a Vector3f did)
+        float ax = 0, ay = 0, az = 0;
         for (int i = 0; i <= rows; i++) {
             float v = (float) i / rows;
             float t = tilt + curl * v * v;
@@ -139,21 +141,109 @@ public final class LotusMesh {
             float cos = Mth.cos(t), sin = Mth.sin(t);
             if (i > 0) {
                 float step = len / rows;
-                at.add(0f * step, cos * step, sin * step);
+                ax = ax + 0f * step;
+                ay = ay + cos * step;
+                az = az + sin * step;
             }
-            spine[i] = new Vector3f(at);
+            spine[i].set(ax, ay, az);
             float s = (float) Math.pow(Math.max(0, Mth.sin(Mth.PI * (float) Math.pow(v, .85f))), .75f);
             float w = width * .5f * (s + .2f * (1 - v) * (1 - v) * (1 - v));
             // The spine stands a little proud of the cupped sides: a keel down its back
             for (int j = 0; j <= cols; j++) {
                 float u = (float) j / cols * 2 - 1;
                 float in = cup * u * u * w;
-                grid[i][j] = new Vector3f(at).add(u * w, 0, 0).add(0f * in, sin * in, -cos * in);
+                grid[i][j].set(ax, ay, az).add(u * w, 0, 0).add(0f * in, sin * in, -cos * in);
             }
             left[i] = grid[i][0];
             right[i] = grid[i][cols];
         }
-        return new Petal(grid, spine, left, right);
+        return out;
+    }
+
+    /** A petal of {@code rows} by {@code cols}, its points all new (their values are set by {@link #petal}). */
+    private static Petal blank(int rows, int cols) {
+        Vector3f[][] grid = new Vector3f[rows + 1][cols + 1];
+        Vector3f[] spine = new Vector3f[rows + 1];
+        for (int i = 0; i <= rows; i++) {
+            for (int j = 0; j <= cols; j++) {
+                grid[i][j] = new Vector3f();
+            }
+            spine[i] = new Vector3f();
+        }
+        return new Petal(grid, spine, new Vector3f[rows + 1], new Vector3f[rows + 1]);
+    }
+
+    // ---------------------------------------------------------------- petals lent while a scene is drawn
+
+    /**
+     * A great lotus is dozens of petals a frame, each 63 points and more, made anew every time it is drawn: in game that
+     * was the first garbage of the lotus spells, and garbage piling up is what the collector stops the game to clear (a
+     * judder). So while a scene is drawn (between {@link #openScene} and {@link #closeScene}, which its renderer calls)
+     * its petals are lent from a shelf, and all handed back when it is done: no petal is kept past the drawing of its
+     * scene, so the next scene, and the next frame, can use them again. Within a scene every petal asked for is its own
+     * (none is lent twice), so a scene can hold as many as it likes. Outside a scene a petal is made fresh, as before.
+     * Each thread has its own shelf (only the render thread draws).
+     */
+    public static void openScene() {
+        LENT.get().depth++;
+    }
+
+    /** The end of a scene's drawing: its petals go back on the shelf. */
+    public static void closeScene() {
+        Lender l = LENT.get();
+        if (l.depth > 0 && --l.depth == 0) {
+            for (int i = 0; i < l.shelves.size(); i++) {
+                l.shelves.get(i).used = 0;
+            }
+        }
+    }
+
+    private static final ThreadLocal<Lender> LENT = ThreadLocal.withInitial(Lender::new);
+
+    /** One shape of petal on the shelf: those made so far, and how many of them are lent. */
+    private static final class Shelf {
+        final int rows, cols;
+        final List<Petal> petals = new ArrayList<>();
+        int used;
+
+        Shelf(int rows, int cols) {
+            this.rows = rows;
+            this.cols = cols;
+        }
+    }
+
+    private static final class Lender {
+        /** More petals of one shape than this in a single scene are made fresh, not kept (the shelf stays bounded). */
+        static final int MOST = 1024;
+        final List<Shelf> shelves = new ArrayList<>();
+        int depth;
+
+        Petal take(int rows, int cols) {
+            if (depth == 0) {
+                return blank(rows, cols);
+            }
+            Shelf shelf = null;
+            // (counted, not iterated: an iterator is garbage too)
+            for (int i = 0; i < shelves.size() && shelf == null; i++) {
+                Shelf s = shelves.get(i);
+                if (s.rows == rows && s.cols == cols) {
+                    shelf = s;
+                }
+            }
+            if (shelf == null) {
+                shelf = new Shelf(rows, cols);
+                shelves.add(shelf);
+            }
+            if (shelf.used < shelf.petals.size()) {
+                return shelf.petals.get(shelf.used++);
+            }
+            Petal p = blank(rows, cols);
+            if (shelf.petals.size() < MOST) {
+                shelf.petals.add(p);
+                shelf.used++;
+            }
+            return p;
+        }
     }
 
     /** The turn that carries a petal's +Y onto {@code y} and leans its +Z as near {@code z} as it can. */
@@ -202,7 +292,11 @@ public final class LotusMesh {
      * turned {@code spin} radians, each petal stirring a little with {@code age}.
      */
     public static List<Petal> petals(Ring[] rings, float open, float spin, float age, int seed) {
-        List<Petal> out = new ArrayList<>();
+        int count = 0;
+        for (Ring ring : rings) {
+            count += ring.count;
+        }
+        List<Petal> out = new ArrayList<>(count);
         for (int r = 0; r < rings.length; r++) {
             Ring ring = rings[r];
             // The outer rings open first, the inner ones after

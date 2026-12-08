@@ -107,29 +107,42 @@ public final class SandMesh {
         if (n < 2) {
             return;
         }
-        Vector3f[] left = new Vector3f[n], right = new Vector3f[n];
-        float[] v = new float[n];
-        for (int i = 0; i < n; i++) {
-            Vector3f tan = new Vector3f(pts[Math.min(n - 1, i + 1)]).sub(pts[Math.max(0, i - 1)]);
-            Vector3f at = pts[i];
-            Vector3f across = new Vector3f(tan).cross(eye.x - at.x, eye.y - at.y, eye.z - at.z);
-            if (across.lengthSquared() < 1.0E-10f) {
-                across = BossMesh.across(tan.lengthSquared() < 1.0E-10f ? new Vector3f(0, 1, 0) : new Vector3f(tan).normalize());
-            }
-            across.normalize().mul(widths[i] * .5f);
-            left[i] = new Vector3f(pts[i]).sub(across);
-            right[i] = new Vector3f(pts[i]).add(across);
-            v[i] = i == 0 ? 0 : v[i - 1] + pts[i].distance(pts[i - 1]) * tile;
-        }
-        Vector3f nrm = new Vector3f();
+        // Each point's two edges are worked out as they are reached (its quads need only it and the next): four
+        // vectors for the whole ribbon, where every point used to make four of its own
+        Vector3f tan = new Vector3f(), across = new Vector3f(), nrm = new Vector3f();
+        Vector3f left0 = new Vector3f(), right0 = new Vector3f(), left1 = new Vector3f(), right1 = new Vector3f();
+        edges(pts, 0, eye, widths, tan, across, left0, right0);
+        float v0 = 0;
         for (int i = 0; i + 1 < n; i++) {
+            edges(pts, i + 1, eye, widths, tan, across, left1, right1);
+            float v1 = v0 + pts[i + 1].distance(pts[i]) * tile;
             nrm.set(eye).sub(pts[i]).normalize();
             // Wound to face the eye
-            WaterMesh.put(c, p, left[i], 0, v[i] - flow, argb[i], light, nrm);
-            WaterMesh.put(c, p, right[i], 1, v[i] - flow, argb[i], light, nrm);
-            WaterMesh.put(c, p, right[i + 1], 1, v[i + 1] - flow, argb[i + 1], light, nrm);
-            WaterMesh.put(c, p, left[i + 1], 0, v[i + 1] - flow, argb[i + 1], light, nrm);
+            WaterMesh.put(c, p, left0, 0, v0 - flow, argb[i], light, nrm);
+            WaterMesh.put(c, p, right0, 1, v0 - flow, argb[i], light, nrm);
+            WaterMesh.put(c, p, right1, 1, v1 - flow, argb[i + 1], light, nrm);
+            WaterMesh.put(c, p, left1, 0, v1 - flow, argb[i + 1], light, nrm);
+            Vector3f l = left0, r = right0;
+            left0 = left1;
+            right0 = right1;
+            left1 = l;
+            right1 = r;
+            v0 = v1;
         }
+    }
+
+    /** A ribbon's edges at point {@code i}: {@code left} and {@code right}, half its width either side, square to the eye. */
+    private static void edges(Vector3f[] pts, int i, Vector3f eye, float[] widths, Vector3f tan, Vector3f across, Vector3f left, Vector3f right) {
+        int n = pts.length;
+        tan.set(pts[Math.min(n - 1, i + 1)]).sub(pts[Math.max(0, i - 1)]);
+        Vector3f at = pts[i];
+        across.set(tan).cross(eye.x - at.x, eye.y - at.y, eye.z - at.z);
+        if (across.lengthSquared() < 1.0E-10f) {
+            across.set(BossMesh.across(tan.lengthSquared() < 1.0E-10f ? new Vector3f(0, 1, 0) : new Vector3f(tan).normalize()));
+        }
+        across.normalize().mul(widths[i] * .5f);
+        left.set(pts[i]).sub(across);
+        right.set(pts[i]).add(across);
     }
 
     /**
