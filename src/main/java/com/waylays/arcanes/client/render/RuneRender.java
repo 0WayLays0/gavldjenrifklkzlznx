@@ -61,8 +61,9 @@ public final class RuneRender {
         // the stone, which write no depth); asking for the runes' buffer next sends the stone off first
         BlockRenderDispatcher blocks = Minecraft.getInstance().getBlockRenderer();
         BakedModel model = blocks.getBlockModel(state);
-        blocks.getModelRenderer().renderModel(poseStack.last(), buffer.getBuffer(RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS)),
-                state, model, 1, 1, 1, light, OverlayTexture.NO_OVERLAY);
+        // Drawn as the game draws it, without its garbage (ModelDraw)
+        ModelDraw.draw(poseStack.last(), buffer.getBuffer(RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS)), state, model, 1, 1, 1, light,
+                OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
     }
 

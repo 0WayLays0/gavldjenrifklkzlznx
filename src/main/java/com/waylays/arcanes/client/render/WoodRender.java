@@ -74,7 +74,7 @@ public final class WoodRender {
         poseStack.scale(sx, sy, sz);
         poseStack.translate(-.5, 0, -.5);
         var blocks = net.minecraft.client.Minecraft.getInstance().getBlockRenderer();
-        blocks.getModelRenderer().renderModel(poseStack.last(),
+        ModelDraw.draw(poseStack.last(),
                 buffer.getBuffer(RenderType.entityCutoutNoCull(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS)), state, blocks.getBlockModel(state),
                 ((rgb >> 16) & 0xFF) / 255f, ((rgb >> 8) & 0xFF) / 255f, (rgb & 0xFF) / 255f, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
@@ -195,23 +195,32 @@ public final class WoodRender {
 
     /** A box {@code 2hx} x {@code 2hy} x {@code 2hz} round the origin, the whole texture on each face. */
     public static void box(VertexConsumer c, PoseStack.Pose p, float hx, float hy, float hz, int light, int argb) {
-        float[][] faces = {
-                {1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
-        for (float[] n : faces) {
-            Vector3f nn = new Vector3f(n[0], n[1], n[2]);
-            Vector3f u = Math.abs(n[1]) > .5f ? new Vector3f(1, 0, 0) : new Vector3f(0, 1, 0);
-            Vector3f v = new Vector3f(nn).cross(u);
-            Vector3f half = new Vector3f(hx, hy, hz);
-            Vector3f centre = new Vector3f(nn).mul(half);
-            Vector3f du = new Vector3f(u).mul(half), dv = new Vector3f(v).mul(half);
-            Vector3f[] q = {
-                    new Vector3f(centre).sub(du).sub(dv), new Vector3f(centre).add(du).sub(dv),
-                    new Vector3f(centre).add(du).add(dv), new Vector3f(centre).sub(du).add(dv)};
-            float[][] uv = {{0, 1}, {1, 1}, {1, 0}, {0, 0}};
-            for (int i = 0; i < 4; i++) {
-                RenderHelper.vertex(c, p, q[i].x, q[i].y, q[i].z, uv[i][0], uv[i][1], argb, light, nn.x, nn.y, nn.z);
+        // Eight vectors for the whole box, worked out face after face (each face used to make a dozen of its own)
+        Vector3f nn = new Vector3f(), u = new Vector3f(), v = new Vector3f(), half = new Vector3f(hx, hy, hz), centre = new Vector3f(), du = new Vector3f(),
+                dv = new Vector3f(), q = new Vector3f();
+        for (float[] n : BOX_FACES) {
+            nn.set(n[0], n[1], n[2]);
+            if (Math.abs(n[1]) > .5f) {
+                u.set(1, 0, 0);
+            } else {
+                u.set(0, 1, 0);
             }
+            v.set(nn).cross(u);
+            centre.set(nn).mul(half);
+            du.set(u).mul(half);
+            dv.set(v).mul(half);
+            boxCorner(c, p, q.set(centre).sub(du).sub(dv), 0, 1, argb, light, nn);
+            boxCorner(c, p, q.set(centre).add(du).sub(dv), 1, 1, argb, light, nn);
+            boxCorner(c, p, q.set(centre).add(du).add(dv), 1, 0, argb, light, nn);
+            boxCorner(c, p, q.set(centre).sub(du).add(dv), 0, 0, argb, light, nn);
         }
+    }
+
+    /** A box's six faces, by the way each faces. */
+    private static final float[][] BOX_FACES = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
+
+    private static void boxCorner(VertexConsumer c, PoseStack.Pose p, Vector3f q, float u, float v, int argb, int light, Vector3f n) {
+        RenderHelper.vertex(c, p, q.x, q.y, q.z, u, v, argb, light, n.x, n.y, n.z);
     }
 
     /**

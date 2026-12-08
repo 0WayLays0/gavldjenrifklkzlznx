@@ -413,6 +413,9 @@ public final class Sculpt {
             face(c, p, inner, i, k, j, -h, uvScale, argb, light, back, true);
         }
         float hb = h - b;
+        // Its edges worked out in the same eight vectors, one after another (each edge used to make sixteen of its own)
+        Vector3f out = new Vector3f(), o0 = new Vector3f(), o1 = new Vector3f(), i0 = new Vector3f(), i1 = new Vector3f(), nf = new Vector3f(),
+                nk = new Vector3f(), at = new Vector3f();
         for (int k = 0; k < m; k++) {
             int k1 = (k + 1) % m;
             float dx = outline[2 * k1] - outline[2 * k], dy = outline[2 * k1 + 1] - outline[2 * k + 1];
@@ -420,38 +423,45 @@ public final class Sculpt {
             if (l < 1.0E-6f) {
                 continue;
             }
-            Vector3f out = new Vector3f(dy / l, -dx / l, 0);
-            Vector3f o0 = new Vector3f(outline[2 * k], outline[2 * k + 1], 0), o1 = new Vector3f(outline[2 * k1], outline[2 * k1 + 1], 0);
+            out.set(dy / l, -dx / l, 0);
+            o0.set(outline[2 * k], outline[2 * k + 1], 0);
+            o1.set(outline[2 * k1], outline[2 * k1 + 1], 0);
             float u0 = 0, u1 = l * uvScale;
             // The rim
-            Vector3f a = new Vector3f(o0).add(0, 0, hb), bb = new Vector3f(o0).add(0, 0, -hb), d = new Vector3f(o1).add(0, 0, -hb), e = new Vector3f(o1).add(0, 0, hb);
-            put(c, p, a, u0, 0, rim, light, out);
-            put(c, p, bb, u0, depth * uvScale, rim, light, out);
-            put(c, p, d, u1, depth * uvScale, rim, light, out);
-            put(c, p, e, u1, 0, rim, light, out);
+            put(c, p, at.set(o0).add(0, 0, hb), u0, 0, rim, light, out);
+            put(c, p, at.set(o0).add(0, 0, -hb), u0, depth * uvScale, rim, light, out);
+            put(c, p, at.set(o1).add(0, 0, -hb), u1, depth * uvScale, rim, light, out);
+            put(c, p, at.set(o1).add(0, 0, hb), u1, 0, rim, light, out);
             if (b > 0) {
-                Vector3f i0 = new Vector3f(inner[2 * k], inner[2 * k + 1], 0), i1 = new Vector3f(inner[2 * k1], inner[2 * k1 + 1], 0);
-                Vector3f nf = new Vector3f(out).add(0, 0, 1).normalize(), nk = new Vector3f(out).add(0, 0, -1).normalize();
+                i0.set(inner[2 * k], inner[2 * k + 1], 0);
+                i1.set(inner[2 * k1], inner[2 * k1 + 1], 0);
+                nf.set(out).add(0, 0, 1).normalize();
+                nk.set(out).add(0, 0, -1).normalize();
                 // The bevel to the front face, then to the back
-                put(c, p, new Vector3f(i0).add(0, 0, h), u0, 0, argb, light, nf);
-                put(c, p, new Vector3f(o0).add(0, 0, hb), u0, b * uvScale, argb, light, nf);
-                put(c, p, new Vector3f(o1).add(0, 0, hb), u1, b * uvScale, argb, light, nf);
-                put(c, p, new Vector3f(i1).add(0, 0, h), u1, 0, argb, light, nf);
-                put(c, p, new Vector3f(o0).add(0, 0, -hb), u0, b * uvScale, argb, light, nk);
-                put(c, p, new Vector3f(i0).add(0, 0, -h), u0, 0, argb, light, nk);
-                put(c, p, new Vector3f(i1).add(0, 0, -h), u1, 0, argb, light, nk);
-                put(c, p, new Vector3f(o1).add(0, 0, -hb), u1, b * uvScale, argb, light, nk);
+                put(c, p, at.set(i0).add(0, 0, h), u0, 0, argb, light, nf);
+                put(c, p, at.set(o0).add(0, 0, hb), u0, b * uvScale, argb, light, nf);
+                put(c, p, at.set(o1).add(0, 0, hb), u1, b * uvScale, argb, light, nf);
+                put(c, p, at.set(i1).add(0, 0, h), u1, 0, argb, light, nf);
+                put(c, p, at.set(o0).add(0, 0, -hb), u0, b * uvScale, argb, light, nk);
+                put(c, p, at.set(i0).add(0, 0, -h), u0, 0, argb, light, nk);
+                put(c, p, at.set(i1).add(0, 0, -h), u1, 0, argb, light, nk);
+                put(c, p, at.set(o1).add(0, 0, -hb), u1, b * uvScale, argb, light, nk);
             }
         }
     }
 
     private static void face(VertexConsumer c, PoseStack.Pose p, float[] poly, int i, int j, int k, float z, float uv, int argb, int light, Vector3f n,
                              boolean mirror) {
-        int[] idx = {i, j, k, k};
-        for (int q : idx) {
-            float x = poly[2 * q], y = poly[2 * q + 1];
-            put(c, p, new Vector3f(x, y, z), (mirror ? -x : x) * uv, -y * uv, argb, light, n);
-        }
+        // Its corners i, j, k, and k again (a triangle drawn as a quad)
+        corner(c, p, poly, i, z, uv, argb, light, n, mirror);
+        corner(c, p, poly, j, z, uv, argb, light, n, mirror);
+        corner(c, p, poly, k, z, uv, argb, light, n, mirror);
+        corner(c, p, poly, k, z, uv, argb, light, n, mirror);
+    }
+
+    private static void corner(VertexConsumer c, PoseStack.Pose p, float[] poly, int q, float z, float uv, int argb, int light, Vector3f n, boolean mirror) {
+        float x = poly[2 * q], y = poly[2 * q + 1];
+        RenderHelper.vertex(c, p, x, y, z, (mirror ? -x : x) * uv, -y * uv, argb, light, n.x, n.y, n.z);
     }
 
     /** The outline moved in by {@code d} along its edges' normals (corners mitred, not too far). */
@@ -460,17 +470,18 @@ public final class Sculpt {
         float[] out = new float[poly.length];
         for (int k = 0; k < m; k++) {
             int j = (k + m - 1) % m, k1 = (k + 1) % m;
-            float[] n0 = edgeIn(poly, j, k), n1 = edgeIn(poly, k, k1);
-            float bx = n0[0] + n1[0], by = n0[1] + n1[1];
+            // The two edges' inward normals at this corner (as numbers, not two arrays a corner)
+            float n0x = edgeInX(poly, j, k), n0y = edgeInY(poly, j, k), n1x = edgeInX(poly, k, k1), n1y = edgeInY(poly, k, k1);
+            float bx = n0x + n1x, by = n0y + n1y;
             float bl = Mth.sqrt(bx * bx + by * by);
             if (bl < 1.0E-5f) {
-                bx = n1[0];
-                by = n1[1];
+                bx = n1x;
+                by = n1y;
                 bl = 1;
             }
             bx /= bl;
             by /= bl;
-            float cos = bx * n1[0] + by * n1[1];
+            float cos = bx * n1x + by * n1y;
             float reach = d / Math.max(cos, .35f);
             out[2 * k] = poly[2 * k] + bx * reach;
             out[2 * k + 1] = poly[2 * k + 1] + by * reach;
@@ -478,10 +489,17 @@ public final class Sculpt {
         return out;
     }
 
-    private static float[] edgeIn(float[] poly, int a, int b) {
+    /** The inward normal of the edge from corner {@code a} to {@code b}: its x, then its y (0, 0 for an edge of no length). */
+    private static float edgeInX(float[] poly, int a, int b) {
         float dx = poly[2 * b] - poly[2 * a], dy = poly[2 * b + 1] - poly[2 * a + 1];
         float l = Mth.sqrt(dx * dx + dy * dy);
-        return l < 1.0E-6f ? new float[] {0, 0} : new float[] {-dy / l, dx / l};
+        return l < 1.0E-6f ? 0 : -dy / l;
+    }
+
+    private static float edgeInY(float[] poly, int a, int b) {
+        float dx = poly[2 * b] - poly[2 * a], dy = poly[2 * b + 1] - poly[2 * a + 1];
+        float l = Mth.sqrt(dx * dx + dy * dy);
+        return l < 1.0E-6f ? 0 : dx / l;
     }
 
     /** The outline (a counter-clockwise loop) cut into triangles by clipping ears; a list of corner indices, three by three. */

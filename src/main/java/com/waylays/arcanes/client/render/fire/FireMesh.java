@@ -118,7 +118,11 @@ public final class FireMesh {
         private final int tier;
         private final float age;
         private final int light;
-        private final java.util.List<float[]> licks = new java.util.ArrayList<>();
+        /** Its flames, {@link #LICK} numbers each (where, which way, how wide and tall, how strong, its seed, its lean). */
+        private float[] licks = new float[0];
+        private int count;
+        /** Room for {@link #shape}'s working out (a few vectors, kept for the batch rather than made for every flame). */
+        private final Vector3f base = new Vector3f(), axis = new Vector3f(), middle = new Vector3f(), side = new Vector3f(), toEye = new Vector3f();
 
         public Batch(WaterMesh.View view, int tier, float age, int light) {
             this.view = view;
@@ -130,15 +134,33 @@ public final class FireMesh {
         /** An upright flame at (x, y, z), {@code w} wide, {@code h} tall, its tip pushed {@code lean} blocks sideways; {@code alpha} 0 to 1. */
         public void lick(float x, float y, float z, float w, float h, float lean, int seed, float alpha) {
             if (alpha > .01f && h > .01f) {
-                licks.add(new float[] {x, y, z, 0, 1, 0, w, h, alpha, seed, lean});
+                add(x, y, z, 0, 1, 0, w, h, alpha, seed, lean);
             }
         }
 
         /** A flame streaming along {@code dir} (unit) from {@code at}. */
         public void lickAlong(Vector3f at, Vector3f dir, float w, float h, int seed, float alpha) {
             if (alpha > .01f && h > .01f) {
-                licks.add(new float[] {at.x, at.y, at.z, dir.x, dir.y, dir.z, w, h, alpha, seed, 0});
+                add(at.x, at.y, at.z, dir.x, dir.y, dir.z, w, h, alpha, seed, 0);
             }
+        }
+
+        private void add(float x, float y, float z, float dx, float dy, float dz, float w, float h, float alpha, float seed, float lean) {
+            if ((count + 1) * LICK > licks.length) {
+                licks = java.util.Arrays.copyOf(licks, Math.max(8 * LICK, licks.length * 2));
+            }
+            int o = count++ * LICK;
+            licks[o] = x;
+            licks[o + 1] = y;
+            licks[o + 2] = z;
+            licks[o + 3] = dx;
+            licks[o + 4] = dy;
+            licks[o + 5] = dz;
+            licks[o + 6] = w;
+            licks[o + 7] = h;
+            licks[o + 8] = alpha;
+            licks[o + 9] = seed;
+            licks[o + 10] = lean;
         }
 
         /**
@@ -185,24 +207,26 @@ public final class FireMesh {
         }
 
         public boolean isEmpty() {
-            return licks.isEmpty();
+            return count == 0;
         }
 
         /** Draws them all: their bodies first, then their light (call it once the model has drawn everything else). */
         public void flush(MultiBufferSource buffer, PoseStack poseStack) {
-            if (licks.isEmpty()) {
+            if (count == 0) {
                 return;
             }
-            // Each flame's mesh and heat are worked out once, then drawn twice from them
-            float[] geo = new float[licks.size() * STRIDE];
-            boolean[] shown = new boolean[licks.size()];
-            for (int i = 0; i < licks.size(); i++) {
-                shown[i] = shape(licks.get(i), geo, i * STRIDE);
+            // Each flame's mesh and heat are worked out once, then drawn twice from them: into room kept from one flush
+            // to the next (a flame's working out is a hundred and forty numbers, and there are dozens a frame)
+            Room room = ROOM.get().fit(count);
+            float[] geo = room.geo;
+            boolean[] shown = room.shown;
+            for (int i = 0; i < count; i++) {
+                shown[i] = shape(licks, i * LICK, geo, i * STRIDE);
             }
             VertexConsumer body = buffer.getBuffer(com.waylays.arcanes.client.render.SpellRenderTypes.veil(BODY));
             PoseStack.Pose p = poseStack.last();
-            int[] argb = new int[ROWS * COLS];
-            for (int i = 0; i < licks.size(); i++) {
+            int[] argb = room.argb;
+            for (int i = 0; i < count; i++) {
                 if (shown[i]) {
                     int o = i * STRIDE;
                     float alpha = geo[o + ALPHA];
@@ -218,7 +242,7 @@ public final class FireMesh {
             }
             VertexConsumer glow = buffer.getBuffer(SpellRenderTypes.glow(NOISE));
             p = poseStack.last();
-            for (int i = 0; i < licks.size(); i++) {
+            for (int i = 0; i < count; i++) {
                 if (shown[i]) {
                     int o = i * STRIDE;
                     float alpha = geo[o + ALPHA];
@@ -238,18 +262,18 @@ public final class FireMesh {
          * Works out flame {@code l}'s mesh into {@code geo} from {@code o}: its points, how far its filaments have
          * scrolled up each row, how hot each point is, how strong it is; false if it is too faint to draw.
          */
-        private boolean shape(float[] l, float[] geo, int o) {
-            Vector3f base = new Vector3f(l[0], l[1], l[2]);
-            Vector3f axis = new Vector3f(l[3], l[4], l[5]);
-            float w = l[6], h = l[7], alpha = l[8], lean = l[10];
+        private boolean shape(float[] l, int f, float[] geo, int o) {
+            Vector3f base = this.base.set(l[f], l[f + 1], l[f + 2]);
+            Vector3f axis = this.axis.set(l[f + 3], l[f + 4], l[f + 5]);
+            float w = l[f + 6], h = l[f + 7], alpha = l[f + 8], lean = l[f + 10];
             // A flame right against the eye (the caster inside a pyre, a corona) fades away instead of filling the view
-            Vector3f middle = new Vector3f(axis).mul(h * .4f).add(base);
+            Vector3f middle = this.middle.set(axis).mul(h * .4f).add(base);
             alpha *= Mth.clamp((middle.distance(view.eye()) - 1.2f - w * .5f) / 3, 0, 1);
             if (alpha <= .01f) {
                 return false;
             }
-            int seed = (int) l[9];
-            Vector3f side = new Vector3f(axis).cross(new Vector3f(view.eye()).sub(base));
+            int seed = (int) l[f + 9];
+            Vector3f side = this.side.set(axis).cross(toEye.set(view.eye()).sub(base));
             if (side.lengthSquared() < 1.0E-8f) {
                 side.set(1, 0, 0);
             }
@@ -322,6 +346,26 @@ public final class FireMesh {
     /** Embers flying from a fire: hot points streaking along their way (added). */
     public static void ember(VertexConsumer c, PoseStack.Pose p, Vector3f eye, Vector3f head, Vector3f tail, float size, int rgb, float k, int light) {
         WaterMesh.streak(c, p, eye, head, tail, size, WaterMesh.glow(rgb, k), light);
+    }
+
+    /** What a flame is kept as in a batch: eleven numbers. */
+    private static final int LICK = 11;
+
+    private static final ThreadLocal<Room> ROOM = ThreadLocal.withInitial(Room::new);
+
+    /** A flush's working out, kept from one flush to the next (on each thread; a flush draws, it never flushes another). */
+    private static final class Room {
+        float[] geo = new float[0];
+        boolean[] shown = new boolean[0];
+        final int[] argb = new int[ROWS * COLS];
+
+        Room fit(int licks) {
+            if (shown.length < licks) {
+                geo = new float[licks * STRIDE];
+                shown = new boolean[licks];
+            }
+            return this;
+        }
     }
 
     /** Quaternion turning the pose to face the eye (for flat things that face the viewer). */

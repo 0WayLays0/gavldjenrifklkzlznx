@@ -6,7 +6,6 @@ import com.waylays.arcanes.spells.token.TokenFx;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -44,9 +43,8 @@ public final class TokenRender {
         poseStack.scale(k, k, k);
         poseStack.translate(-.5, -MODEL_MIDDLE_Y, -.5);
         // Its own render type, sent off before any glow drawn over it (see RuneRender#block)
-        BlockRenderDispatcher blocks = Minecraft.getInstance().getBlockRenderer();
-        blocks.getModelRenderer().renderModel(poseStack.last(), buffer.getBuffer(RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS)),
-                null, model, r, g, b, light, OverlayTexture.NO_OVERLAY);
+        ModelDraw.draw(poseStack.last(), buffer.getBuffer(RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS)), null, model, r, g, b, light,
+                OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
     }
 

@@ -106,34 +106,75 @@ public final class BossMesh {
      */
     public static void horn(VertexConsumer c, PoseStack.Pose p, Vector3f base, Vector3f dir, Vector3f bend, float len, float r, int sides, int segs, int root,
                             int tip, int light) {
-        Vector3f[][] ring = new Vector3f[segs + 1][sides + 1];
-        Vector3f[][] nrm = new Vector3f[segs + 1][sides + 1];
+        // Two rings at a time (the one drawn from and the next), kept as numbers, and seven vectors to work them out
+        // in: a horn used to make three vectors for every point of it
         Vector3f s1 = across(dir);
-        for (int i = 0; i <= segs; i++) {
-            float t = (float) i / segs;
-            Vector3f at = new Vector3f(dir).mul(len * t).add(new Vector3f(bend).mul(len * t * t)).add(base);
-            Vector3f tan = new Vector3f(dir).add(new Vector3f(bend).mul(2 * t)).normalize();
-            Vector3f a = new Vector3f(s1).sub(new Vector3f(tan).mul(s1.dot(tan))).normalize();
-            Vector3f b = new Vector3f(tan).cross(a).normalize();
-            float rad = r * (float) Math.pow(1 - t, .85f);
-            for (int s = 0; s <= sides; s++) {
-                float ang = s * Mth.TWO_PI / sides;
-                Vector3f out = new Vector3f(a).mul(Mth.cos(ang)).add(new Vector3f(b).mul(Mth.sin(ang)));
-                ring[i][s] = new Vector3f(out).mul(rad).add(at);
-                nrm[i][s] = out;
-            }
-        }
+        HornWork w = new HornWork(sides);
+        w.ring(0, segs, sides, s1, base, dir, bend, len, r, w.pts0, w.nrm0);
         for (int i = 0; i < segs; i++) {
+            w.ring(i + 1, segs, sides, s1, base, dir, bend, len, r, w.pts1, w.nrm1);
             float t0 = (float) i / segs, t1 = (float) (i + 1) / segs;
             // The root's colour only near the root: most of a horn is the colour of its point
             int c0 = blend(root, tip, 1 - (1 - t0) * (1 - t0) * (1 - t0)), c1 = blend(root, tip, 1 - (1 - t1) * (1 - t1) * (1 - t1));
             for (int s = 0; s < sides; s++) {
                 float u0 = (float) s / sides, u1 = (float) (s + 1) / sides;
-                WaterMesh.put(c, p, ring[i][s], u0, 1 - t0, c0, light, nrm[i][s]);
-                WaterMesh.put(c, p, ring[i][s + 1], u1, 1 - t0, c0, light, nrm[i][s + 1]);
-                WaterMesh.put(c, p, ring[i + 1][s + 1], u1, 1 - t1, c1, light, nrm[i + 1][s + 1]);
-                WaterMesh.put(c, p, ring[i + 1][s], u0, 1 - t1, c1, light, nrm[i + 1][s]);
+                corner(c, p, w.pts0, w.nrm0, s, u0, 1 - t0, c0, light);
+                corner(c, p, w.pts0, w.nrm0, s + 1, u1, 1 - t0, c0, light);
+                corner(c, p, w.pts1, w.nrm1, s + 1, u1, 1 - t1, c1, light);
+                corner(c, p, w.pts1, w.nrm1, s, u0, 1 - t1, c1, light);
             }
+            w.swap();
+        }
+    }
+
+    /** Point {@code s} of a ring kept as numbers, with its normal. */
+    private static void corner(VertexConsumer c, PoseStack.Pose p, float[] pts, float[] nrm, int s, float u, float v, int argb, int light) {
+        int o = 3 * s;
+        RenderHelper.vertex(c, p, pts[o], pts[o + 1], pts[o + 2], u, v, argb, light, nrm[o], nrm[o + 1], nrm[o + 2]);
+    }
+
+    /** A horn's working space: two rings of points and normals, and the vectors each ring is worked out in. */
+    private static final class HornWork {
+        float[] pts0, nrm0, pts1, nrm1;
+        final Vector3f at = new Vector3f(), tan = new Vector3f(), a = new Vector3f(), b = new Vector3f(), out = new Vector3f(), pos = new Vector3f(),
+                tmp = new Vector3f();
+
+        HornWork(int sides) {
+            pts0 = new float[3 * (sides + 1)];
+            nrm0 = new float[3 * (sides + 1)];
+            pts1 = new float[3 * (sides + 1)];
+            nrm1 = new float[3 * (sides + 1)];
+        }
+
+        /** Ring {@code i} of {@code segs}: its points into {@code pts}, their normals into {@code nrm}. */
+        void ring(int i, int segs, int sides, Vector3f s1, Vector3f base, Vector3f dir, Vector3f bend, float len, float r, float[] pts, float[] nrm) {
+            float t = (float) i / segs;
+            at.set(dir).mul(len * t).add(tmp.set(bend).mul(len * t * t)).add(base);
+            tan.set(dir).add(tmp.set(bend).mul(2 * t)).normalize();
+            a.set(s1).sub(tmp.set(tan).mul(s1.dot(tan))).normalize();
+            b.set(tan).cross(a).normalize();
+            float rad = r * (float) Math.pow(1 - t, .85f);
+            for (int s = 0; s <= sides; s++) {
+                float ang = s * Mth.TWO_PI / sides;
+                out.set(a).mul(Mth.cos(ang)).add(tmp.set(b).mul(Mth.sin(ang)));
+                pos.set(out).mul(rad).add(at);
+                int o = 3 * s;
+                pts[o] = pos.x;
+                pts[o + 1] = pos.y;
+                pts[o + 2] = pos.z;
+                nrm[o] = out.x;
+                nrm[o + 1] = out.y;
+                nrm[o + 2] = out.z;
+            }
+        }
+
+        void swap() {
+            float[] t = pts0;
+            pts0 = pts1;
+            pts1 = t;
+            t = nrm0;
+            nrm0 = nrm1;
+            nrm1 = t;
         }
     }
 

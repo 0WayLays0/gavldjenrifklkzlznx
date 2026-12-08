@@ -72,7 +72,7 @@ public final class VerdigrisRender {
         poseStack.translate(-.5, 0, -.5);
         BlockRenderDispatcher blocks = Minecraft.getInstance().getBlockRenderer();
         BakedModel model = blocks.getBlockModel(state);
-        blocks.getModelRenderer().renderModel(poseStack.last(), buffer.getBuffer(RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS)),
+        ModelDraw.draw(poseStack.last(), buffer.getBuffer(RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS)),
                 state, model, ((rgb >> 16) & 0xFF) / 255f, ((rgb >> 8) & 0xFF) / 255f, (rgb & 0xFF) / 255f, light, OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
     }

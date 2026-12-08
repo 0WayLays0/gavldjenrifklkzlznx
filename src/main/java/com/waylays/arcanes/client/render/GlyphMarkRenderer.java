@@ -105,7 +105,7 @@ public class GlyphMarkRenderer extends EntityRenderer<GlyphMarkVisual> {
         poseStack.scale(w, h, w);
         poseStack.translate(-.5, 0, -.5);
         BlockRenderDispatcher blocks = Minecraft.getInstance().getBlockRenderer();
-        blocks.getModelRenderer().renderModel(poseStack.last(), buffer.getBuffer(RenderType.entityTranslucent(TextureAtlas.LOCATION_BLOCKS)),
+        ModelDraw.draw(poseStack.last(), buffer.getBuffer(RenderType.entityTranslucent(TextureAtlas.LOCATION_BLOCKS)),
                 ICE, blocks.getBlockModel(ICE), 1, 1, 1, light, OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
     }

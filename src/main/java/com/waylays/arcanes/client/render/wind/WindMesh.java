@@ -71,25 +71,31 @@ public final class WindMesh {
     private static void strip(VertexConsumer c, PoseStack.Pose p, Vector3f eye, Vector3f[] pts, float width, int rgb, float alpha) {
         int argb = WaterMesh.argb(rgb, alpha);
         int n = pts.length;
-        Vector3f prevSide = null;
+        // Five vectors for the whole line (each stretch of it used to make seven): this stretch's side and the last's
+        // take turns
+        Vector3f d = new Vector3f(), toEye = new Vector3f(), at = new Vector3f(), side = new Vector3f(), prevSide = new Vector3f();
+        boolean first = true;
         for (int i = 0; i + 1 < n; i++) {
             Vector3f a = pts[i], b = pts[i + 1];
-            Vector3f d = new Vector3f(b).sub(a);
+            d.set(b).sub(a);
             if (d.lengthSquared() < 1.0E-10f) {
                 continue;
             }
-            Vector3f side = new Vector3f(d).cross(new Vector3f(eye).sub(a));
+            side.set(d).cross(toEye.set(eye).sub(a));
             if (side.lengthSquared() < 1.0E-10f) {
                 side.set(0, 1, 0);
             }
             side.normalize().mul(width * .5f);
-            Vector3f sa = prevSide != null ? prevSide : side;
+            Vector3f sa = first ? side : prevSide;
             float u0 = (float) i / (n - 1), u1 = (float) (i + 1) / (n - 1);
-            put(c, p, new Vector3f(a).sub(sa), u0, 1, argb);
-            put(c, p, new Vector3f(a).add(sa), u0, 0, argb);
-            put(c, p, new Vector3f(b).add(side), u1, 0, argb);
-            put(c, p, new Vector3f(b).sub(side), u1, 1, argb);
+            put(c, p, at.set(a).sub(sa), u0, 1, argb);
+            put(c, p, at.set(a).add(sa), u0, 0, argb);
+            put(c, p, at.set(b).add(side), u1, 0, argb);
+            put(c, p, at.set(b).sub(side), u1, 1, argb);
+            Vector3f t = prevSide;
             prevSide = side;
+            side = t;
+            first = false;
         }
     }
 
