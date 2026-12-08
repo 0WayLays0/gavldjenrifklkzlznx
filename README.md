@@ -647,7 +647,13 @@ la poussière et la brume de distorsion restent retirées.
   jetée pendant les sorts : un petit vecteur créé pour chaque sommet dessiné, environ un quart de toute la mémoire jetée
   par le jeu pendant un sort. Les sommets se calculent maintenant en nombres, sans objet (de même pour les traits de
   lumière, les gemmes et les faces des boss) : moins de pauses du ramasse-miettes de Java, ces à-coups qu'on voit même
-  avec beaucoup d'images par seconde. Chaque sommet dessiné est le même qu'avant, au bit près.
+  avec beaucoup d'images par seconde. Chaque sommet dessiné est le même qu'avant, au bit près. Les lignes suivantes de
+  cet enregistrement ont suivi : les pétales de lotus (des dizaines par image, chacun de 63 points et plus) sont prêtés
+  le temps de dessiner leur scène puis rendus, au lieu d'être refaits à chaque image ; les formes balayées (étamines,
+  colonnes, tentacules), les rubans, les flammes, les cornes, les dalles et les traits de vent réutilisent leur espace
+  de calcul ; les blocs que posent les sorts (briques, jetons, feuilles, glace) sont dessinés comme le jeu les dessine,
+  sans ses tableaux jetés à chaque face. Au labo de rendu, sur ses 103 scènes : 58 % de mémoire jetée en moins et 16 à
+  19 % de temps en moins, chaque sommet toujours identique au bit près.
 - **Sorts plus légers à dessiner, à l'identique** : les flammes (piliers, bûcher…) se calculent une seule fois pour
   leurs deux passes et se construisent 4 à 7 fois plus vite ; les modèles des boss (tores, tours, sphères, rubans) ne
   recalculent plus leurs sinus et cosinus à chaque sommet (2 à 4 fois plus vite) ; les gemmes dont les facettes
