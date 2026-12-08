@@ -22,10 +22,13 @@ public final class MaidenModel {
 
     private MaidenModel() {}
 
+    /** The casket's profile: heights up it, and its half width at each (made once, not at every point of its skin). */
+    private static final float[] WIDTH_AT = {0, .5f, 1.2f, 1.7f, 2.2f, 2.6f, 2.75f, 2.9f, 3.2f, 3.5f, 3.7f};
+    private static final float[] WIDTHS = {.55f, .6f, .66f, .62f, .74f, .86f, .84f, .45f, .47f, .36f, 0};
+
     /** Half the casket's width at height {@code y}. */
     private static float width(float y) {
-        float[] ys = {0, .5f, 1.2f, 1.7f, 2.2f, 2.6f, 2.75f, 2.9f, 3.2f, 3.5f, 3.7f};
-        float[] ws = {.55f, .6f, .66f, .62f, .74f, .86f, .84f, .45f, .47f, .36f, 0};
+        float[] ys = WIDTH_AT, ws = WIDTHS;
         for (int i = 0; i + 1 < ys.length; i++) {
             if (y <= ys[i + 1]) {
                 return Mth.lerp((y - ys[i]) / (ys[i + 1] - ys[i]), ws[i], ws[i + 1]);
