@@ -638,6 +638,16 @@ la poussière et la brume de distorsion restent retirées.
   Le grappin du fouet de lianes tire le joueur depuis son propre jeu, à chaque tick, au lieu de recevoir sa vitesse du
   serveur (elle arrivait par à-coups). La boule d'avalanche grossit et les tirets de l'orbite de la planète captive
   tournent de façon continue d'une image à l'autre, au lieu d'avancer par sauts vingt fois par seconde.
+- **Sorts sans saccades, troisième passe** : la Glissade de givre est portée par le jeu du joueur lui-même, à chaque
+  tick, comme le grappin (sa vitesse arrivait du serveur par à-coups). La traînée de l'aurore, le fil de vie et le miroir
+  des gemmes sont dessinés sur ce qu'ils suivent tel qu'on le voit à l'image près, et les directions des étoiles et du
+  serpent de sable glissent d'une valeur à la suivante au lieu de sauter. Les missiles physiques volent seuls dans le
+  jeu du joueur et le serveur ne fait que corriger leur trajet en douceur (comme les autres projectiles). Enfin, un
+  enregistrement du jeu pendant le test en CI (où il alloue, ligne par ligne) a montré la plus grosse source de mémoire
+  jetée pendant les sorts : un petit vecteur créé pour chaque sommet dessiné, environ un quart de toute la mémoire jetée
+  par le jeu pendant un sort. Les sommets se calculent maintenant en nombres, sans objet (de même pour les traits de
+  lumière, les gemmes et les faces des boss) : moins de pauses du ramasse-miettes de Java, ces à-coups qu'on voit même
+  avec beaucoup d'images par seconde. Chaque sommet dessiné est le même qu'avant, au bit près.
 - **Sorts plus légers à dessiner, à l'identique** : les flammes (piliers, bûcher…) se calculent une seule fois pour
   leurs deux passes et se construisent 4 à 7 fois plus vite ; les modèles des boss (tores, tours, sphères, rubans) ne
   recalculent plus leurs sinus et cosinus à chaque sommet (2 à 4 fois plus vite) ; les gemmes dont les facettes
