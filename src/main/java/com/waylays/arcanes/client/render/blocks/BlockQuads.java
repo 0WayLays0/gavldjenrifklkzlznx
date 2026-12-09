@@ -103,7 +103,13 @@ public final class BlockQuads {
             int color = -1;
             if (quad.isTinted()) {
                 tinted[q] = true;
-                color = colors.getColor(state, null, null, quad.getTintIndex());
+                try {
+                    // Its colour away from any world (a ground block's is read again where it stands)
+                    color = colors.getColor(state, null, null, quad.getTintIndex());
+                } catch (RuntimeException e) {
+                    // A modded block whose colour needs a world and a position: drawn untinted
+                    color = -1;
+                }
             }
             tint[q] = color == -1 ? 0xFFFFFFFF : 0xFF000000 | color;
             side[q] = (byte) (int) sides.get(q);
