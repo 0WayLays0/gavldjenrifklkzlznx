@@ -154,14 +154,18 @@ public final class RitualMesh {
     public static void billboard(VertexConsumer c, PoseStack poseStack, View view, Vector3f at, float size, float spin, int index, int argb, int light) {
         // The same steps as pushing a pose and turning it, worked on a pose kept for it: a pushed pose is a new pose and
         // two new matrices, and squares of light are drawn by the thousand a frame
-        PoseStack work = BILLBOARD.get();
+        Billboard b = BILLBOARD.get();
+        PoseStack work = b.poses;
         PoseStack.Pose from = poseStack.last(), p = work.last();
         p.pose().set(from.pose());
         p.normal().set(from.normal());
         p.trustedNormals = from.trustedNormals;
         work.translate(at.x, at.y, at.z);
         work.mulPose(view.camera());
-        work.mulPose(com.mojang.math.Axis.ZP.rotation(spin));
+        if (spin != 0) {
+            // Its turn in a quaternion kept for it (a new one each square, before); none to turn by for most
+            work.mulPose(b.spin.rotationZ(spin));
+        }
         float h = size * .5f;
         float u0 = index < 0 ? 0 : (index % 4) * .25f, v0 = index < 0 ? 0 : (index / 4) * .25f, d = index < 0 ? 1 : .25f;
         RenderHelper.vertex(c, p, -h, -h, 0, u0, v0 + d, argb, light, 0, 1, 0);
@@ -170,42 +174,62 @@ public final class RitualMesh {
         RenderHelper.vertex(c, p, -h, h, 0, u0, v0, argb, light, 0, 1, 0);
     }
 
-    /** The pose each thread works its squares of light out on (only ever its first, set afresh for each). */
-    private static final ThreadLocal<PoseStack> BILLBOARD = ThreadLocal.withInitial(PoseStack::new);
+    /** The pose each thread works its squares of light out on (only ever its first, set afresh for each), and its turn. */
+    private static final ThreadLocal<Billboard> BILLBOARD = ThreadLocal.withInitial(Billboard::new);
+
+    private static final class Billboard {
+        final PoseStack poses = new PoseStack();
+        final org.joml.Quaternionf spin = new org.joml.Quaternionf();
+    }
 
     /** A shaft of light from {@code a} to {@code b}, {@code width} wide, turned to face {@code eye}. */
     public static void shaft(VertexConsumer c, PoseStack.Pose p, Vector3f eye, Vector3f a, Vector3f b, float width, int argb, int light) {
-        Vector3f d = new Vector3f(b).sub(a);
-        if (d.lengthSquared() < 1.0E-8f) {
+        // As numbers: a shaft used to make nine vectors
+        float dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+        float d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 < 1.0E-8f) {
             return;
         }
-        Vector3f mid = new Vector3f(a).add(b).mul(.5f);
-        Vector3f side = new Vector3f(d).cross(new Vector3f(eye).sub(mid));
-        if (side.lengthSquared() < 1.0E-10f) {
-            side.set(1, 0, 0);
+        float ex = eye.x - (a.x + b.x) * .5f, ey = eye.y - (a.y + b.y) * .5f, ez = eye.z - (a.z + b.z) * .5f;
+        float sx = dy * ez - dz * ey, sy = dz * ex - dx * ez, sz = dx * ey - dy * ex;
+        float s2 = sx * sx + sy * sy + sz * sz;
+        if (s2 < 1.0E-10f) {
+            sx = 1;
+            sy = 0;
+            sz = 0;
+            s2 = 1;
         }
-        side.normalize().mul(width * .5f);
-        float len = d.length();
-        put(c, p, new Vector3f(a).sub(side), 0, 0, argb, light, UP);
-        put(c, p, new Vector3f(a).add(side), 1, 0, argb, light, UP);
-        put(c, p, new Vector3f(b).add(side), 1, len * .25f, argb, light, UP);
-        put(c, p, new Vector3f(b).sub(side), 0, len * .25f, argb, light, UP);
+        float k = org.joml.Math.invsqrt(s2) * width * .5f;
+        sx *= k;
+        sy *= k;
+        sz *= k;
+        float v = Mth.sqrt(d2) * .25f;
+        RenderHelper.vertex(c, p, a.x - sx, a.y - sy, a.z - sz, 0, 0, argb, light, 0, 1, 0);
+        RenderHelper.vertex(c, p, a.x + sx, a.y + sy, a.z + sz, 1, 0, argb, light, 0, 1, 0);
+        RenderHelper.vertex(c, p, b.x + sx, b.y + sy, b.z + sz, 1, v, argb, light, 0, 1, 0);
+        RenderHelper.vertex(c, p, b.x - sx, b.y - sy, b.z - sz, 0, v, argb, light, 0, 1, 0);
     }
 
     /** A thread of light through {@code pts} (a curve), {@code width} wide, facing {@code eye}. */
     public static void thread(VertexConsumer c, PoseStack.Pose p, Vector3f eye, Vector3f[] pts, float width, int[] argb, int light) {
+        // As numbers: each stretch used to make seven vectors
         for (int i = 0; i + 1 < pts.length; i++) {
             Vector3f a = pts[i], b = pts[i + 1];
-            Vector3f d = new Vector3f(b).sub(a);
-            Vector3f side = new Vector3f(d).cross(new Vector3f(eye).sub(a));
-            if (side.lengthSquared() < 1.0E-10f) {
+            float dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+            float ex = eye.x - a.x, ey = eye.y - a.y, ez = eye.z - a.z;
+            float sx = dy * ez - dz * ey, sy = dz * ex - dx * ez, sz = dx * ey - dy * ex;
+            float s2 = sx * sx + sy * sy + sz * sz;
+            if (s2 < 1.0E-10f) {
                 continue;
             }
-            side.normalize().mul(width * .5f);
-            put(c, p, new Vector3f(a).sub(side), 0, 0, argb[i], light, UP);
-            put(c, p, new Vector3f(a).add(side), 1, 0, argb[i], light, UP);
-            put(c, p, new Vector3f(b).add(side), 1, 1, argb[i + 1], light, UP);
-            put(c, p, new Vector3f(b).sub(side), 0, 1, argb[i + 1], light, UP);
+            float k = org.joml.Math.invsqrt(s2) * width * .5f;
+            sx *= k;
+            sy *= k;
+            sz *= k;
+            RenderHelper.vertex(c, p, a.x - sx, a.y - sy, a.z - sz, 0, 0, argb[i], light, 0, 1, 0);
+            RenderHelper.vertex(c, p, a.x + sx, a.y + sy, a.z + sz, 1, 0, argb[i], light, 0, 1, 0);
+            RenderHelper.vertex(c, p, b.x + sx, b.y + sy, b.z + sz, 1, 1, argb[i + 1], light, 0, 1, 0);
+            RenderHelper.vertex(c, p, b.x - sx, b.y - sy, b.z - sz, 0, 1, argb[i + 1], light, 0, 1, 0);
         }
     }
 

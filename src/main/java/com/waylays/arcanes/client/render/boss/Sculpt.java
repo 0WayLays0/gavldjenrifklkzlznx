@@ -7,8 +7,6 @@ import com.waylays.arcanes.client.render.water.WaterMesh;
 import net.minecraft.util.Mth;
 import org.joml.Vector3f;
 
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * The sculptor's tools the Boss models are made with, each drawing in the pose's own space (place and turn a part with
@@ -22,6 +20,18 @@ import java.util.List;
 public final class Sculpt {
     /** Over a turn sharper than this (cosine between the faces' normals), an edge is kept sharp rather than smoothed. */
     private static final float CREASE = .72f;
+    private static final Vector3f FRONT = new Vector3f(0, 0, 1);
+    private static final Vector3f BACK = new Vector3f(0, 0, -1);
+    private static final Vector3f FACE_UP = new Vector3f(0, 1, 0);
+    private static final Vector3f FACE_DOWN = new Vector3f(0, -1, 0);
+    // Working space kept from one shape to the next (they are drawn by the hundred a frame, on the thread that draws,
+    // one at a time): a shape used to make its arrays and vectors afresh each time, thrown away a moment later
+    private static float[] latheSr = new float[16], latheSy = new float[16], latheLen = new float[16], ringCos = new float[33], ringSin = new float[33],
+            tubeCos = new float[17], tubeSin = new float[17], insetWork = new float[64];
+    private static int[] earLeft = new int[32], earTris = new int[96];
+    private static final Vector3f OUT = new Vector3f(), O0 = new Vector3f(), O1 = new Vector3f(), I0 = new Vector3f(), I1 = new Vector3f(),
+            NF = new Vector3f(), NK = new Vector3f(), AT = new Vector3f();
+    private static final float[][] CIRCLES = new float[33][];
 
     private Sculpt() {}
 
@@ -31,28 +41,53 @@ public final class Sculpt {
         WaterMesh.put(c, p, at, u, v, argb, light, n);
     }
 
-    private static Vector3f normal(Vector3f a, Vector3f b, Vector3f d) {
-        Vector3f n = new Vector3f(b).sub(a).cross(new Vector3f(d).sub(a));
-        return n.lengthSquared() < 1.0E-14f ? new Vector3f(0, 1, 0) : n.normalize();
-    }
-
     /** A triangle (counter-clockwise from its front), drawn as a quad with its last corner twice. */
     public static void tri(VertexConsumer c, PoseStack.Pose p, Vector3f a, Vector3f b, Vector3f d, float ua, float va, float ub, float vb, float ud, float vd,
                            int argb, int light) {
-        Vector3f n = normal(a, b, d);
-        put(c, p, a, ua, va, argb, light, n);
-        put(c, p, b, ub, vb, argb, light, n);
-        put(c, p, d, ud, vd, argb, light, n);
-        put(c, p, d, ud, vd, argb, light, n);
+        tri(c, p, a.x, a.y, a.z, b.x, b.y, b.z, d.x, d.y, d.z, ua, va, ub, vb, ud, vd, argb, light);
+    }
+
+    /** {@link #tri} from its corners' coordinates: its normal worked out as numbers. */
+    private static void tri(VertexConsumer c, PoseStack.Pose p, float ax, float ay, float az, float bx, float by, float bz, float dx, float dy, float dz,
+                            float ua, float va, float ub, float vb, float ud, float vd, int argb, int light) {
+        float ex = bx - ax, ey = by - ay, ez = bz - az, fx = dx - ax, fy = dy - ay, fz = dz - az;
+        float nx = ey * fz - ez * fy, ny = ez * fx - ex * fz, nz = ex * fy - ey * fx;
+        float l2 = nx * nx + ny * ny + nz * nz;
+        if (l2 < 1.0E-14f) {
+            nx = 0;
+            ny = 1;
+            nz = 0;
+        } else {
+            float k = org.joml.Math.invsqrt(l2);
+            nx *= k;
+            ny *= k;
+            nz *= k;
+        }
+        RenderHelper.vertex(c, p, ax, ay, az, ua, va, argb, light, nx, ny, nz);
+        RenderHelper.vertex(c, p, bx, by, bz, ub, vb, argb, light, nx, ny, nz);
+        RenderHelper.vertex(c, p, dx, dy, dz, ud, vd, argb, light, nx, ny, nz);
+        RenderHelper.vertex(c, p, dx, dy, dz, ud, vd, argb, light, nx, ny, nz);
     }
 
     /** A flat quad (counter-clockwise from its front), its texture square laid from its first corner. */
     public static void quad(VertexConsumer c, PoseStack.Pose p, Vector3f a, Vector3f b, Vector3f d, Vector3f e, int argb, int light) {
-        Vector3f n = normal(a, b, d);
-        put(c, p, a, 0, 1, argb, light, n);
-        put(c, p, b, 1, 1, argb, light, n);
-        put(c, p, d, 1, 0, argb, light, n);
-        put(c, p, e, 0, 0, argb, light, n);
+        float ex = b.x - a.x, ey = b.y - a.y, ez = b.z - a.z, fx = d.x - a.x, fy = d.y - a.y, fz = d.z - a.z;
+        float nx = ey * fz - ez * fy, ny = ez * fx - ex * fz, nz = ex * fy - ey * fx;
+        float l2 = nx * nx + ny * ny + nz * nz;
+        if (l2 < 1.0E-14f) {
+            nx = 0;
+            ny = 1;
+            nz = 0;
+        } else {
+            float k = org.joml.Math.invsqrt(l2);
+            nx *= k;
+            ny *= k;
+            nz *= k;
+        }
+        RenderHelper.vertex(c, p, a.x, a.y, a.z, 0, 1, argb, light, nx, ny, nz);
+        RenderHelper.vertex(c, p, b.x, b.y, b.z, 1, 1, argb, light, nx, ny, nz);
+        RenderHelper.vertex(c, p, d.x, d.y, d.z, 1, 0, argb, light, nx, ny, nz);
+        RenderHelper.vertex(c, p, e.x, e.y, e.z, 0, 0, argb, light, nx, ny, nz);
     }
 
     // ---------------------------------------------------------------- the lathe
@@ -74,8 +109,9 @@ public final class Sculpt {
             return;
         }
         // Each stretch's normal in the profile's plane (out along r, up along y), and the length along it so far
-        float[] sr = new float[n - 1], sy = new float[n - 1];
-        float[] len = new float[n];
+        float[] sr = latheSr = room(latheSr, n), sy = latheSy = room(latheSy, n);
+        float[] len = latheLen = room(latheLen, n);
+        len[0] = 0;
         for (int i = 0; i + 1 < n; i++) {
             float dr = prof[2 * i + 2] - prof[2 * i], dy = prof[2 * i + 3] - prof[2 * i + 1];
             float l = Mth.sqrt(dr * dr + dy * dy);
@@ -85,7 +121,7 @@ public final class Sculpt {
         }
         float total = Math.max(len[n - 1], 1.0E-4f);
         // The angles round are the same for every stretch: their sines and cosines are worked out once
-        float[] cos = new float[segs + 1], sin = new float[segs + 1];
+        float[] cos = ringCos = room(ringCos, segs + 1), sin = ringSin = room(ringSin, segs + 1);
         for (int s = 0; s <= segs; s++) {
             float t = Mth.lerp((float) s / segs, a0, a1);
             cos[s] = Mth.cos(t);
@@ -93,34 +129,66 @@ public final class Sculpt {
         }
         for (int i = 0; i + 1 < n; i++) {
             // The normal at each end of this stretch: shared with the next stretch over a gentle turn
-            float[] na = endNormal(sr, sy, i, i - 1), nb = endNormal(sr, sy, i, i + 1);
+            float nar = endR(sr, sy, n - 1, i, i - 1), nay = endY(sr, sy, n - 1, i, i - 1);
+            float nbr = endR(sr, sy, n - 1, i, i + 1), nby = endY(sr, sy, n - 1, i, i + 1);
             int ca = BossMesh.blend(from, to, len[i] / total), cb = BossMesh.blend(from, to, len[i + 1] / total);
             float r0 = prof[2 * i], y0 = prof[2 * i + 1], r1 = prof[2 * i + 2], y1 = prof[2 * i + 3];
             float v0 = len[i] * vScale, v1 = len[i + 1] * vScale;
             for (int s = 0; s < segs; s++) {
                 float u0 = (float) s / segs * wrap, u1 = (float) (s + 1) / segs * wrap;
                 float c0 = cos[s], s0 = sin[s], c1 = cos[s + 1], s1 = sin[s + 1];
-                RenderHelper.vertex(c, p, c0 * r0, y0, s0 * r0, u0, v0, ca, light, c0 * na[0], na[1], s0 * na[0]);
-                RenderHelper.vertex(c, p, c0 * r1, y1, s0 * r1, u0, v1, cb, light, c0 * nb[0], nb[1], s0 * nb[0]);
-                RenderHelper.vertex(c, p, c1 * r1, y1, s1 * r1, u1, v1, cb, light, c1 * nb[0], nb[1], s1 * nb[0]);
-                RenderHelper.vertex(c, p, c1 * r0, y0, s1 * r0, u1, v0, ca, light, c1 * na[0], na[1], s1 * na[0]);
+                RenderHelper.vertex(c, p, c0 * r0, y0, s0 * r0, u0, v0, ca, light, c0 * nar, nay, s0 * nar);
+                RenderHelper.vertex(c, p, c0 * r1, y1, s0 * r1, u0, v1, cb, light, c0 * nbr, nby, s0 * nbr);
+                RenderHelper.vertex(c, p, c1 * r1, y1, s1 * r1, u1, v1, cb, light, c1 * nbr, nby, s1 * nbr);
+                RenderHelper.vertex(c, p, c1 * r0, y0, s1 * r0, u1, v0, ca, light, c1 * nar, nay, s1 * nar);
             }
         }
     }
 
-    private static float[] endNormal(float[] sr, float[] sy, int i, int j) {
-        if (j < 0 || j >= sr.length || sr[i] * sr[j] + sy[i] * sy[j] < CREASE) {
-            return new float[] {sr[i], sy[i]};
+    /** The r of the normal at stretch {@code i}'s end it shares with stretch {@code j} (of {@code count}): shared over a gentle turn. */
+    private static float endR(float[] sr, float[] sy, int count, int i, int j) {
+        if (j < 0 || j >= count || sr[i] * sr[j] + sy[i] * sy[j] < CREASE) {
+            return sr[i];
         }
         float r = sr[i] + sr[j], y = sy[i] + sy[j];
-        float l = Mth.sqrt(r * r + y * y);
-        return new float[] {r / l, y / l};
+        return r / Mth.sqrt(r * r + y * y);
+    }
+
+    /** The y of that normal. */
+    private static float endY(float[] sr, float[] sy, int count, int i, int j) {
+        if (j < 0 || j >= count || sr[i] * sr[j] + sy[i] * sy[j] < CREASE) {
+            return sy[i];
+        }
+        float r = sr[i] + sr[j], y = sy[i] + sy[j];
+        return y / Mth.sqrt(r * r + y * y);
+    }
+
+    private static float[] room(float[] a, int n) {
+        return a.length >= n ? a : new float[Math.max(n, a.length * 2)];
+    }
+
+    private static int[] room(int[] a, int n) {
+        return a.length >= n ? a : new int[Math.max(n, a.length * 2)];
     }
 
     // ---------------------------------------------------------------- the sweep
 
-    /** A loop of {x, y} pairs round a circle, {@code n} points, counter-clockwise. */
+    /**
+     * A loop of {x, y} pairs round a circle, {@code n} points, counter-clockwise. Up to 32 points it is made once and
+     * shared: read it, never change it.
+     */
     public static float[] circle(int n) {
+        if (n >= 0 && n < CIRCLES.length) {
+            float[] kept = CIRCLES[n];
+            if (kept == null) {
+                kept = CIRCLES[n] = makeCircle(n);
+            }
+            return kept;
+        }
+        return makeCircle(n);
+    }
+
+    private static float[] makeCircle(int n) {
         float[] s = new float[2 * n];
         for (int k = 0; k < n; k++) {
             float a = k * Mth.TWO_PI / n;
@@ -180,12 +248,12 @@ public final class Sculpt {
             }
             t.normalize();
             if (side == null) {
-                side = hint != null ? w.side.set(hint) : w.side.set(BossMesh.across(t));
+                side = hint != null ? w.side.set(hint) : BossMesh.across(t, w.side);
             }
             float along = side.dot(t);
             side.sub(t.x * along, t.y * along, t.z * along);
             if (side.lengthSquared() < 1.0E-8f) {
-                side.set(BossMesh.across(t));
+                BossMesh.across(t, side);
             }
             side.normalize();
             xs[i].set(side);
@@ -365,7 +433,8 @@ public final class Sculpt {
         Vector3f[] pts = new Vector3f[n];
         for (int i = 0; i < n; i++) {
             float t = (float) i / (n - 1), s = 1 - t;
-            pts[i] = new Vector3f(a).mul(s * s).add(new Vector3f(mid).mul(2 * s * t)).add(new Vector3f(b).mul(t * t));
+            float ka = s * s, km = 2 * s * t, kb = t * t;
+            pts[i] = new Vector3f(a.x * ka + mid.x * km + b.x * kb, a.y * ka + mid.y * km + b.y * kb, a.z * ka + mid.z * km + b.z * kb);
         }
         return pts;
     }
@@ -375,7 +444,9 @@ public final class Sculpt {
         Vector3f[] pts = new Vector3f[n];
         for (int i = 0; i < n; i++) {
             float t = (float) i / (n - 1), s = 1 - t;
-            pts[i] = new Vector3f(a).mul(s * s * s).add(new Vector3f(c1).mul(3 * s * s * t)).add(new Vector3f(c2).mul(3 * s * t * t)).add(new Vector3f(b).mul(t * t * t));
+            float ka = s * s * s, k1 = 3 * s * s * t, k2 = 3 * s * t * t, kb = t * t * t;
+            pts[i] = new Vector3f(a.x * ka + c1.x * k1 + c2.x * k2 + b.x * kb, a.y * ka + c1.y * k1 + c2.y * k2 + b.y * kb,
+                    a.z * ka + c1.z * k1 + c2.z * k2 + b.z * kb);
         }
         return pts;
     }
@@ -404,18 +475,21 @@ public final class Sculpt {
         }
         float h = depth * .5f;
         float b = Math.min(bevel, h * .9f);
-        float[] inner = b > 0 ? inset(outline, b) : outline;
-        int[] tris = triangulate(inner);
-        Vector3f front = new Vector3f(0, 0, 1), back = new Vector3f(0, 0, -1);
-        for (int t = 0; t + 2 < tris.length; t += 3) {
+        float[] inner = outline;
+        if (b > 0) {
+            inner = insetWork = room(insetWork, outline.length);
+            inset(outline, b, inner);
+        }
+        int count = triangulate(inner, m);
+        int[] tris = earTris;
+        for (int t = 0; t + 2 < count; t += 3) {
             int i = tris[t], j = tris[t + 1], k = tris[t + 2];
-            face(c, p, inner, i, j, k, h, uvScale, argb, light, front, false);
-            face(c, p, inner, i, k, j, -h, uvScale, argb, light, back, true);
+            face(c, p, inner, i, j, k, h, uvScale, argb, light, FRONT, false);
+            face(c, p, inner, i, k, j, -h, uvScale, argb, light, BACK, true);
         }
         float hb = h - b;
         // Its edges worked out in the same eight vectors, one after another (each edge used to make sixteen of its own)
-        Vector3f out = new Vector3f(), o0 = new Vector3f(), o1 = new Vector3f(), i0 = new Vector3f(), i1 = new Vector3f(), nf = new Vector3f(),
-                nk = new Vector3f(), at = new Vector3f();
+        Vector3f out = OUT, o0 = O0, o1 = O1, i0 = I0, i1 = I1, nf = NF, nk = NK, at = AT;
         for (int k = 0; k < m; k++) {
             int k1 = (k + 1) % m;
             float dx = outline[2 * k1] - outline[2 * k], dy = outline[2 * k1 + 1] - outline[2 * k + 1];
@@ -466,8 +540,14 @@ public final class Sculpt {
 
     /** The outline moved in by {@code d} along its edges' normals (corners mitred, not too far). */
     public static float[] inset(float[] poly, float d) {
-        int m = poly.length / 2;
         float[] out = new float[poly.length];
+        inset(poly, d, out);
+        return out;
+    }
+
+    /** {@link #inset} into {@code out} (as long as the outline at least). */
+    private static void inset(float[] poly, float d, float[] out) {
+        int m = poly.length / 2;
         for (int k = 0; k < m; k++) {
             int j = (k + m - 1) % m, k1 = (k + 1) % m;
             // The two edges' inward normals at this corner (as numbers, not two arrays a corner)
@@ -486,7 +566,6 @@ public final class Sculpt {
             out[2 * k] = poly[2 * k] + bx * reach;
             out[2 * k + 1] = poly[2 * k + 1] + by * reach;
         }
-        return out;
     }
 
     /** The inward normal of the edge from corner {@code a} to {@code b}: its x, then its y (0, 0 for an edge of no length). */
@@ -504,32 +583,43 @@ public final class Sculpt {
 
     /** The outline (a counter-clockwise loop) cut into triangles by clipping ears; a list of corner indices, three by three. */
     public static int[] triangulate(float[] poly) {
-        int m = poly.length / 2;
-        List<Integer> left = new ArrayList<>();
+        int count = triangulate(poly, poly.length / 2);
+        return java.util.Arrays.copyOf(earTris, count);
+    }
+
+    /**
+     * {@link #triangulate} of the first {@code m} corners of {@code poly}, into {@link #earTris}; how many indices it
+     * holds. The corners left are kept as numbers in a row (they used to be a list of boxed numbers, made each time).
+     */
+    private static int triangulate(float[] poly, int m) {
+        int[] left = earLeft = room(earLeft, m);
+        int[] tris = earTris = room(earTris, 3 * Math.max(1, m));
+        int size = m, count = 0;
         for (int k = 0; k < m; k++) {
-            left.add(k);
+            left[k] = k;
         }
-        List<Integer> tris = new ArrayList<>();
         int guard = 0;
-        while (left.size() > 3 && guard++ < m * m) {
+        while (size > 3 && guard++ < m * m) {
             boolean cut = false;
-            for (int q = 0; q < left.size(); q++) {
-                int a = left.get((q + left.size() - 1) % left.size()), b = left.get(q), d = left.get((q + 1) % left.size());
+            for (int q = 0; q < size; q++) {
+                int a = left[(q + size - 1) % size], b = left[q], d = left[(q + 1) % size];
                 if (cross(poly, a, b, d) <= 1.0E-7f) {
                     continue;
                 }
                 boolean empty = true;
-                for (int r : left) {
+                for (int x = 0; x < size; x++) {
+                    int r = left[x];
                     if (r != a && r != b && r != d && inside(poly, r, a, b, d)) {
                         empty = false;
                         break;
                     }
                 }
                 if (empty) {
-                    tris.add(a);
-                    tris.add(b);
-                    tris.add(d);
-                    left.remove(q);
+                    tris[count++] = a;
+                    tris[count++] = b;
+                    tris[count++] = d;
+                    System.arraycopy(left, q + 1, left, q, size - q - 1);
+                    size--;
                     cut = true;
                     break;
                 }
@@ -538,19 +628,15 @@ public final class Sculpt {
                 break;
             }
         }
-        if (left.size() >= 3) {
+        if (size >= 3) {
             // What is left (if the outline was not quite simple), as a fan
-            for (int q = 1; q + 1 < left.size(); q++) {
-                tris.add(left.get(0));
-                tris.add(left.get(q));
-                tris.add(left.get(q + 1));
+            for (int q = 1; q + 1 < size; q++) {
+                tris[count++] = left[0];
+                tris[count++] = left[q];
+                tris[count++] = left[q + 1];
             }
         }
-        int[] out = new int[tris.size()];
-        for (int i = 0; i < out.length; i++) {
-            out[i] = tris.get(i);
-        }
-        return out;
+        return count;
     }
 
     private static float cross(float[] poly, int a, int b, int d) {
@@ -577,8 +663,19 @@ public final class Sculpt {
 
     /** A plate {@code w} by {@code h} by {@code d} round the origin, every edge bevelled {@code bevel}: an armour plate, a brick, a tile. */
     public static void block(VertexConsumer c, PoseStack.Pose p, float w, float h, float d, float bevel, float uvScale, int argb, int light) {
-        slab(c, p, rect(w, h, bevel), d, bevel, uvScale, argb, argb, light);
+        // Its outline worked out in a row kept for it (a plate is drawn by the dozen a frame)
+        float x = w * .5f, y = h * .5f, cut = bevel;
+        float[] o = cut <= 0 ? RECT4 : RECT8;
+        if (cut <= 0) {
+            o[0] = -x; o[1] = -y; o[2] = x; o[3] = -y; o[4] = x; o[5] = y; o[6] = -x; o[7] = y;
+        } else {
+            o[0] = -x + cut; o[1] = -y; o[2] = x - cut; o[3] = -y; o[4] = x; o[5] = -y + cut; o[6] = x; o[7] = y - cut;
+            o[8] = x - cut; o[9] = y; o[10] = -x + cut; o[11] = y; o[12] = -x; o[13] = y - cut; o[14] = -x; o[15] = -y + cut;
+        }
+        slab(c, p, o, d, bevel, uvScale, argb, argb, light);
     }
+
+    private static final float[] RECT4 = new float[8], RECT8 = new float[16];
 
     // ---------------------------------------------------------------- rings, gems, discs
 
@@ -589,7 +686,8 @@ public final class Sculpt {
     public static void torus(VertexConsumer c, PoseStack.Pose p, float big, float small, int segs, int sides, float a0, float a1, float wrap, int argb,
                              int light) {
         // The angles round each way are shared by neighbouring quads: their sines and cosines are worked out once
-        float[] ct = new float[segs + 1], st = new float[segs + 1], cb = new float[sides + 1], sb = new float[sides + 1];
+        float[] ct = ringCos = room(ringCos, segs + 1), st = ringSin = room(ringSin, segs + 1);
+        float[] cb = tubeCos = room(tubeCos, sides + 1), sb = tubeSin = room(tubeSin, sides + 1);
         for (int s = 0; s <= segs; s++) {
             float t = Mth.lerp((float) s / segs, a0, a1);
             ct[s] = Mth.cos(t);
@@ -625,17 +723,18 @@ public final class Sculpt {
         float tr = r * .58f;
         for (int k = 0; k < facets; k++) {
             float a0 = k * Mth.TWO_PI / facets, a1 = (k + 1) * Mth.TWO_PI / facets, am = (a0 + a1) * .5f;
-            Vector3f g0 = new Vector3f(Mth.cos(a0) * r, 0, Mth.sin(a0) * r), g1 = new Vector3f(Mth.cos(a1) * r, 0, Mth.sin(a1) * r);
-            Vector3f t0 = new Vector3f(Mth.cos(a0) * tr, crown, Mth.sin(a0) * tr), t1 = new Vector3f(Mth.cos(a1) * tr, crown, Mth.sin(a1) * tr);
-            Vector3f top = new Vector3f(0, crown, 0), point = new Vector3f(0, -pavilion, 0);
-            Vector3f mid = new Vector3f(Mth.cos(am) * r * .82f, crown * .45f, Mth.sin(am) * r * .82f);
+            float c0 = Mth.cos(a0), s0 = Mth.sin(a0), c1 = Mth.cos(a1), s1 = Mth.sin(a1);
+            // The girdle's corners (g), the table's (t), the crown's middle (m), as numbers
+            float g0x = c0 * r, g0z = s0 * r, g1x = c1 * r, g1z = s1 * r;
+            float t0x = c0 * tr, t0z = s0 * tr, t1x = c1 * tr, t1z = s1 * tr;
+            float mx = Mth.cos(am) * r * .82f, my = crown * .45f, mz = Mth.sin(am) * r * .82f;
             // The crown in two facets, the table, the pavilion
-            tri(c, p, g0, mid, g1, 0, 1, .5f, .5f, 1, 1, argb, light);
-            tri(c, p, g0, t0, mid, 0, 1, 0, 0, .5f, .5f, argb, light);
-            tri(c, p, mid, t1, g1, .5f, .5f, 1, 0, 1, 1, argb, light);
-            tri(c, p, mid, t0, t1, .5f, .5f, 0, 0, 1, 0, argb, light);
-            tri(c, p, top, t1, t0, .5f, .5f, 1, 0, 0, 0, argb, light);
-            tri(c, p, g0, g1, point, 0, 0, 1, 0, .5f, 1, argb, light);
+            tri(c, p, g0x, 0, g0z, mx, my, mz, g1x, 0, g1z, 0, 1, .5f, .5f, 1, 1, argb, light);
+            tri(c, p, g0x, 0, g0z, t0x, crown, t0z, mx, my, mz, 0, 1, 0, 0, .5f, .5f, argb, light);
+            tri(c, p, mx, my, mz, t1x, crown, t1z, g1x, 0, g1z, .5f, .5f, 1, 0, 1, 1, argb, light);
+            tri(c, p, mx, my, mz, t0x, crown, t0z, t1x, crown, t1z, .5f, .5f, 0, 0, 1, 0, argb, light);
+            tri(c, p, 0, crown, 0, t1x, crown, t1z, t0x, crown, t0z, .5f, .5f, 1, 0, 0, 0, argb, light);
+            tri(c, p, g0x, 0, g0z, g1x, 0, g1z, 0, -pavilion, 0, 0, 0, 1, 0, .5f, 1, argb, light);
         }
     }
 
@@ -644,29 +743,29 @@ public final class Sculpt {
      * radius {@code r1} (its middle at the texture's middle), turned {@code turn}; seen from both sides if {@code both}.
      */
     public static void disc(VertexConsumer c, PoseStack.Pose p, float r0, float r1, int segs, float turn, int argb, int light, boolean both) {
-        Vector3f up = new Vector3f(0, 1, 0), down = new Vector3f(0, -1, 0);
+        float cs = Mth.cos(turn), sn = Mth.sin(turn);
         for (int s = 0; s < segs; s++) {
             float a0 = s * Mth.TWO_PI / segs, a1 = (s + 1) * Mth.TWO_PI / segs;
-            Vector3f i0 = new Vector3f(Mth.cos(a0) * r0, 0, Mth.sin(a0) * r0), i1 = new Vector3f(Mth.cos(a1) * r0, 0, Mth.sin(a1) * r0);
-            Vector3f o0 = new Vector3f(Mth.cos(a0) * r1, 0, Mth.sin(a0) * r1), o1 = new Vector3f(Mth.cos(a1) * r1, 0, Mth.sin(a1) * r1);
-            float[] ui0 = flat(i0, r1, turn), ui1 = flat(i1, r1, turn), uo0 = flat(o0, r1, turn), uo1 = flat(o1, r1, turn);
+            float c0 = Mth.cos(a0), s0 = Mth.sin(a0), c1 = Mth.cos(a1), s1 = Mth.sin(a1);
+            float i0x = c0 * r0, i0z = s0 * r0, i1x = c1 * r0, i1z = s1 * r0;
+            float o0x = c0 * r1, o0z = s0 * r1, o1x = c1 * r1, o1z = s1 * r1;
             // Wound to face up (round from +X toward +Z, which seen from above is counter-clockwise)
-            put(c, p, i0, ui0[0], ui0[1], argb, light, up);
-            put(c, p, i1, ui1[0], ui1[1], argb, light, up);
-            put(c, p, o1, uo1[0], uo1[1], argb, light, up);
-            put(c, p, o0, uo0[0], uo0[1], argb, light, up);
+            flat(c, p, i0x, i0z, r1, cs, sn, argb, light, FACE_UP);
+            flat(c, p, i1x, i1z, r1, cs, sn, argb, light, FACE_UP);
+            flat(c, p, o1x, o1z, r1, cs, sn, argb, light, FACE_UP);
+            flat(c, p, o0x, o0z, r1, cs, sn, argb, light, FACE_UP);
             if (both) {
-                put(c, p, o0, uo0[0], uo0[1], argb, light, down);
-                put(c, p, o1, uo1[0], uo1[1], argb, light, down);
-                put(c, p, i1, ui1[0], ui1[1], argb, light, down);
-                put(c, p, i0, ui0[0], ui0[1], argb, light, down);
+                flat(c, p, o0x, o0z, r1, cs, sn, argb, light, FACE_DOWN);
+                flat(c, p, o1x, o1z, r1, cs, sn, argb, light, FACE_DOWN);
+                flat(c, p, i1x, i1z, r1, cs, sn, argb, light, FACE_DOWN);
+                flat(c, p, i0x, i0z, r1, cs, sn, argb, light, FACE_DOWN);
             }
         }
     }
 
-    private static float[] flat(Vector3f v, float r, float turn) {
-        float cs = Mth.cos(turn), sn = Mth.sin(turn);
-        float x = v.x * cs - v.z * sn, z = v.x * sn + v.z * cs;
-        return new float[] {x / (2 * r) + .5f, z / (2 * r) + .5f};
+    /** A corner of a disc lying flat at ({@code x}, 0, {@code z}), its texture laid flat over the disc of radius {@code r}, turned. */
+    private static void flat(VertexConsumer c, PoseStack.Pose p, float x, float z, float r, float cs, float sn, int argb, int light, Vector3f n) {
+        float tx = x * cs - z * sn, tz = x * sn + z * cs;
+        RenderHelper.vertex(c, p, x, 0, z, tx / (2 * r) + .5f, tz / (2 * r) + .5f, argb, light, n.x, n.y, n.z);
     }
 }

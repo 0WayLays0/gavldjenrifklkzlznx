@@ -96,8 +96,12 @@ public final class BossMesh {
 
     /** A unit vector square to {@code d}. */
     public static Vector3f across(Vector3f d) {
-        Vector3f s = Math.abs(d.y) < .95f ? new Vector3f(d).cross(UP) : new Vector3f(d).cross(1, 0, 0);
-        return s.normalize();
+        return across(d, new Vector3f());
+    }
+
+    /** {@link #across} worked out in {@code dest}. */
+    public static Vector3f across(Vector3f d, Vector3f dest) {
+        return (Math.abs(d.y) < .95f ? dest.set(d).cross(UP) : dest.set(d).cross(1, 0, 0)).normalize();
     }
 
     /**
@@ -109,9 +113,10 @@ public final class BossMesh {
     public static void horn(VertexConsumer c, PoseStack.Pose p, Vector3f base, Vector3f dir, Vector3f bend, float len, float r, int sides, int segs, int root,
                             int tip, int light) {
         // Two rings at a time (the one drawn from and the next), kept as numbers, and seven vectors to work them out
-        // in: a horn used to make three vectors for every point of it
-        Vector3f s1 = across(dir);
-        HornWork w = new HornWork(sides);
+        // in, all kept from one horn to the next (a horn used to make three vectors for every point of it, then its own
+        // working space each time; horns are drawn by the hundred a frame, one at a time, on the thread that draws)
+        HornWork w = HORN.fit(sides);
+        Vector3f s1 = across(dir, w.s1);
         w.ring(0, segs, sides, s1, base, dir, bend, len, r, w.pts0, w.nrm0);
         for (int i = 0; i < segs; i++) {
             w.ring(i + 1, segs, sides, s1, base, dir, bend, len, r, w.pts1, w.nrm1);
@@ -135,17 +140,24 @@ public final class BossMesh {
         RenderHelper.vertex(c, p, pts[o], pts[o + 1], pts[o + 2], u, v, argb, light, nrm[o], nrm[o + 1], nrm[o + 2]);
     }
 
+    private static final HornWork HORN = new HornWork();
+
     /** A horn's working space: two rings of points and normals, and the vectors each ring is worked out in. */
     private static final class HornWork {
-        float[] pts0, nrm0, pts1, nrm1;
+        float[] pts0 = {}, nrm0 = {}, pts1 = {}, nrm1 = {};
         final Vector3f at = new Vector3f(), tan = new Vector3f(), a = new Vector3f(), b = new Vector3f(), out = new Vector3f(), pos = new Vector3f(),
-                tmp = new Vector3f();
+                tmp = new Vector3f(), s1 = new Vector3f();
 
-        HornWork(int sides) {
-            pts0 = new float[3 * (sides + 1)];
-            nrm0 = new float[3 * (sides + 1)];
-            pts1 = new float[3 * (sides + 1)];
-            nrm1 = new float[3 * (sides + 1)];
+        /** Room for rings of {@code sides}. */
+        HornWork fit(int sides) {
+            int n = 3 * (sides + 1);
+            if (pts0.length < n) {
+                pts0 = new float[n];
+                nrm0 = new float[n];
+                pts1 = new float[n];
+                nrm1 = new float[n];
+            }
+            return this;
         }
 
         /** Ring {@code i} of {@code segs}: its points into {@code pts}, their normals into {@code nrm}. */
@@ -193,9 +205,19 @@ public final class BossMesh {
      */
     public static void sphere(VertexConsumer c, PoseStack.Pose p, Vector3f centre, float r, int rings, int segs, float turn, float lat0, float lat1, int argb,
                               int light) {
-        // Neighbouring quads share their corners: the sines and cosines of each latitude and longitude are worked out once
-        float[] lat = new float[rings + 1], sth = new float[rings + 1], cth = new float[rings + 1];
-        float[] lon = new float[segs + 1], cph = new float[segs + 1], sph = new float[segs + 1];
+        // Neighbouring quads share their corners: the sines and cosines of each latitude and longitude are worked out once,
+        // in rows kept from one sphere to the next
+        if (sLat.length < rings + 1) {
+            sLat = new float[rings + 1];
+            sSth = new float[rings + 1];
+            sCth = new float[rings + 1];
+        }
+        if (sLon.length < segs + 1) {
+            sLon = new float[segs + 1];
+            sCph = new float[segs + 1];
+            sSph = new float[segs + 1];
+        }
+        float[] lat = sLat, sth = sSth, cth = sCth, lon = sLon, cph = sCph, sph = sSph;
         for (int i = 0; i <= rings; i++) {
             lat[i] = Mth.lerp((float) i / rings, lat0, lat1);
             float th = lat[i] * Mth.PI;
@@ -218,6 +240,8 @@ public final class BossMesh {
         }
     }
 
+    private static float[] sLat = new float[17], sSth = new float[17], sCth = new float[17], sLon = new float[33], sCph = new float[33], sSph = new float[33];
+
     private static void corner(VertexConsumer c, PoseStack.Pose p, Vector3f centre, float r, float[] lat, float[] sth, float[] cth, float[] lon, float[] cph,
                                float[] sph, int i, int s, float turn, int argb, int light) {
         float nx = sth[i] * cph[s], ny = cth[i], nz = sth[i] * sph[s];
@@ -232,41 +256,57 @@ public final class BossMesh {
      */
     public static void annulus(VertexConsumer c, PoseStack.Pose p, Vector3f centre, Vector3f u, Vector3f v, float r0, float r1, int segs, float tiles,
                                float turn, float flow, int in, int out, int light, boolean both) {
-        Vector3f n = new Vector3f(u).cross(v).normalize();
-        Vector3f back = new Vector3f(n).negate();
+        // Worked out as numbers (each corner used to be three new vectors, four corners a quad)
+        float nx = u.y * v.z - u.z * v.y, ny = u.z * v.x - u.x * v.z, nz = u.x * v.y - u.y * v.x;
+        float k = org.joml.Math.invsqrt(nx * nx + ny * ny + nz * nz);
+        nx *= k;
+        ny *= k;
+        nz *= k;
         for (int s = 0; s < segs; s++) {
             float a0 = s * Mth.TWO_PI / segs + turn, a1 = (s + 1) * Mth.TWO_PI / segs + turn;
-            Vector3f i0 = point(centre, u, v, r0, a0), o0 = point(centre, u, v, r1, a0);
-            Vector3f o1 = point(centre, u, v, r1, a1), i1 = point(centre, u, v, r0, a1);
+            float c0 = Mth.cos(a0), s0 = Mth.sin(a0), c1 = Mth.cos(a1), s1 = Mth.sin(a1);
             float tu0 = (float) s / segs * tiles, tu1 = (float) (s + 1) / segs * tiles;
-            WaterMesh.put(c, p, i0, tu0, -flow, in, light, n);
-            WaterMesh.put(c, p, o0, tu0, 1 - flow, out, light, n);
-            WaterMesh.put(c, p, o1, tu1, 1 - flow, out, light, n);
-            WaterMesh.put(c, p, i1, tu1, -flow, in, light, n);
+            ring(c, p, centre, u, v, r0, c0, s0, tu0, -flow, in, light, nx, ny, nz);
+            ring(c, p, centre, u, v, r1, c0, s0, tu0, 1 - flow, out, light, nx, ny, nz);
+            ring(c, p, centre, u, v, r1, c1, s1, tu1, 1 - flow, out, light, nx, ny, nz);
+            ring(c, p, centre, u, v, r0, c1, s1, tu1, -flow, in, light, nx, ny, nz);
             if (both) {
-                WaterMesh.put(c, p, i1, tu1, -flow, in, light, back);
-                WaterMesh.put(c, p, o1, tu1, 1 - flow, out, light, back);
-                WaterMesh.put(c, p, o0, tu0, 1 - flow, out, light, back);
-                WaterMesh.put(c, p, i0, tu0, -flow, in, light, back);
+                ring(c, p, centre, u, v, r0, c1, s1, tu1, -flow, in, light, -nx, -ny, -nz);
+                ring(c, p, centre, u, v, r1, c1, s1, tu1, 1 - flow, out, light, -nx, -ny, -nz);
+                ring(c, p, centre, u, v, r1, c0, s0, tu0, 1 - flow, out, light, -nx, -ny, -nz);
+                ring(c, p, centre, u, v, r0, c0, s0, tu0, -flow, in, light, -nx, -ny, -nz);
             }
         }
     }
 
-    private static Vector3f point(Vector3f centre, Vector3f u, Vector3f v, float r, float a) {
-        return new Vector3f(u).mul(Mth.cos(a) * r).add(new Vector3f(v).mul(Mth.sin(a) * r)).add(centre);
+    /** A corner of an annulus: {@code r} out from {@code centre} at the angle whose cosine and sine are given, in the plane of {@code u} and {@code v}. */
+    private static void ring(VertexConsumer c, PoseStack.Pose p, Vector3f centre, Vector3f u, Vector3f v, float r, float cos, float sin, float tu, float tv,
+                             int argb, int light, float nx, float ny, float nz) {
+        float a = cos * r, b = sin * r;
+        RenderHelper.vertex(c, p, u.x * a + v.x * b + centre.x, u.y * a + v.y * b + centre.y, u.z * a + v.z * b + centre.z, tu, tv, argb, light, nx, ny, nz);
     }
 
     /** A square of the whole texture in the plane of {@code u} and {@code v} round {@code centre}, {@code size} across, both faces. */
     public static void plate(VertexConsumer c, PoseStack.Pose p, Vector3f centre, Vector3f u, Vector3f v, float size, int argb, int light) {
         float h = size * .5f;
-        Vector3f a = new Vector3f(centre).sub(new Vector3f(u).mul(h)).sub(new Vector3f(v).mul(h));
-        Vector3f b = new Vector3f(centre).add(new Vector3f(u).mul(h)).sub(new Vector3f(v).mul(h));
-        Vector3f d = new Vector3f(centre).add(new Vector3f(u).mul(h)).add(new Vector3f(v).mul(h));
-        Vector3f e = new Vector3f(centre).sub(new Vector3f(u).mul(h)).add(new Vector3f(v).mul(h));
-        Vector3f n = new Vector3f(u).cross(v).normalize();
-        quad(c, p, a, b, d, e, 0, 1, 1, 1, 1, 0, 0, 0, argb, argb, light, n);
-        Vector3f back = new Vector3f(n).negate();
-        quad(c, p, e, d, b, a, 0, 0, 1, 0, 1, 1, 0, 1, argb, argb, light, back);
+        float ux = u.x * h, uy = u.y * h, uz = u.z * h, vx = v.x * h, vy = v.y * h, vz = v.z * h;
+        float nx = u.y * v.z - u.z * v.y, ny = u.z * v.x - u.x * v.z, nz = u.x * v.y - u.y * v.x;
+        float k = org.joml.Math.invsqrt(nx * nx + ny * ny + nz * nz);
+        nx *= k;
+        ny *= k;
+        nz *= k;
+        float ax = centre.x - ux - vx, ay = centre.y - uy - vy, az = centre.z - uz - vz;
+        float bx = centre.x + ux - vx, by = centre.y + uy - vy, bz = centre.z + uz - vz;
+        float dx = centre.x + ux + vx, dy = centre.y + uy + vy, dz = centre.z + uz + vz;
+        float ex = centre.x - ux + vx, ey = centre.y - uy + vy, ez = centre.z - uz + vz;
+        RenderHelper.vertex(c, p, ax, ay, az, 0, 1, argb, light, nx, ny, nz);
+        RenderHelper.vertex(c, p, bx, by, bz, 1, 1, argb, light, nx, ny, nz);
+        RenderHelper.vertex(c, p, dx, dy, dz, 1, 0, argb, light, nx, ny, nz);
+        RenderHelper.vertex(c, p, ex, ey, ez, 0, 0, argb, light, nx, ny, nz);
+        RenderHelper.vertex(c, p, ex, ey, ez, 0, 0, argb, light, -nx, -ny, -nz);
+        RenderHelper.vertex(c, p, dx, dy, dz, 1, 0, argb, light, -nx, -ny, -nz);
+        RenderHelper.vertex(c, p, bx, by, bz, 1, 1, argb, light, -nx, -ny, -nz);
+        RenderHelper.vertex(c, p, ax, ay, az, 0, 1, argb, light, -nx, -ny, -nz);
     }
 
     /**
@@ -282,8 +322,10 @@ public final class BossMesh {
     /** A quad seen from both sides (for light, which is culled): once, then the other way round. */
     public static void quad2(VertexConsumer c, PoseStack.Pose p, Vector3f a, Vector3f b, Vector3f d, Vector3f e, float ua, float va, float ub, float vb, float ud,
                              float vd, float ue, float ve, int argbA, int argbB, int light) {
-        quad2(c, p, a, b, d, e, ua, va, ub, vb, ud, vd, ue, ve, argbA, argbB, light, new Vector3f());
+        quad2(c, p, a, b, d, e, ua, va, ub, vb, ud, vd, ue, ve, argbA, argbB, light, QUAD2);
     }
+
+    private static final Vector3f QUAD2 = new Vector3f();
 
     /** {@link #quad2} working its normal out in {@code work} (one vector for a whole grid of quads, not one each). */
     public static void quad2(VertexConsumer c, PoseStack.Pose p, Vector3f a, Vector3f b, Vector3f d, Vector3f e, float ua, float va, float ub, float vb, float ud,
@@ -298,11 +340,10 @@ public final class BossMesh {
     public static void pool(VertexConsumer c, PoseStack.Pose p, float x, float y, float z, float size, float spin, int argb, int light) {
         float h = size * .5f;
         float cs = Mth.cos(spin) * h, sn = Mth.sin(spin) * h;
-        Vector3f n = UP;
-        WaterMesh.put(c, p, new Vector3f(x - cs + sn, y, z - sn - cs), 0, 0, argb, light, n);
-        WaterMesh.put(c, p, new Vector3f(x - cs - sn, y, z - sn + cs), 0, 1, argb, light, n);
-        WaterMesh.put(c, p, new Vector3f(x + cs - sn, y, z + sn + cs), 1, 1, argb, light, n);
-        WaterMesh.put(c, p, new Vector3f(x + cs + sn, y, z + sn - cs), 1, 0, argb, light, n);
+        RenderHelper.vertex(c, p, x - cs + sn, y, z - sn - cs, 0, 0, argb, light, 0, 1, 0);
+        RenderHelper.vertex(c, p, x - cs - sn, y, z - sn + cs, 0, 1, argb, light, 0, 1, 0);
+        RenderHelper.vertex(c, p, x + cs - sn, y, z + sn + cs, 1, 1, argb, light, 0, 1, 0);
+        RenderHelper.vertex(c, p, x + cs + sn, y, z + sn - cs, 1, 0, argb, light, 0, 1, 0);
     }
 
     /** A jagged line from {@code a} to {@code b}: {@code n} points, each pushed aside up to {@code rough} of the length (none at the ends). */
@@ -327,12 +368,17 @@ public final class BossMesh {
      */
     public static void faced(VertexConsumer c, PoseStack.Pose p, Vector3f a, Vector3f b, Vector3f d, Vector3f e, float[] uv, int ca, int cb, int cd, int ce,
                              int light, Vector3f out) {
-        Vector3f n = new Vector3f(b).sub(a).cross(new Vector3f(d).sub(a));
+        // Its normal worked out in a vector kept for it (two new ones a quad, before)
+        Vector3f n = FACED.set(b).sub(a).cross(d.x - a.x, d.y - a.y, d.z - a.z);
         if (n.lengthSquared() < 1.0E-14f) {
-            n = new Vector3f(d).sub(b).cross(new Vector3f(e).sub(b));
+            n.set(d).sub(b).cross(e.x - b.x, e.y - b.y, e.z - b.z);
         }
         boolean flip = n.dot(out) < 0;
-        n = n.lengthSquared() < 1.0E-14f ? new Vector3f(out) : n.normalize();
+        if (n.lengthSquared() < 1.0E-14f) {
+            n.set(out);
+        } else {
+            n.normalize();
+        }
         if (flip) {
             n.negate();
             WaterMesh.put(c, p, a, uv[0], uv[1], ca, light, n);
@@ -348,19 +394,26 @@ public final class BossMesh {
     }
 
 
+    private static final Vector3f FACED = new Vector3f();
+
     /** A box round {@code centre}, its half-extents along three axes. */
     public static void box(VertexConsumer c, PoseStack.Pose p, Vector3f centre, Vector3f hx, Vector3f hy, Vector3f hz, int argb, int light) {
-        Vector3f[] k = new Vector3f[8];
+        // Its corners and each face's middle worked out in vectors kept for them (fourteen new ones a box, before)
+        Vector3f[] k = BOX;
         for (int i = 0; i < 8; i++) {
-            k[i] = new Vector3f(centre).add(new Vector3f(hx).mul((i & 1) == 0 ? -1 : 1)).add(new Vector3f(hy).mul((i & 2) == 0 ? -1 : 1))
-                    .add(new Vector3f(hz).mul((i & 4) == 0 ? -1 : 1));
+            float sx = (i & 1) == 0 ? -1 : 1, sy = (i & 2) == 0 ? -1 : 1, sz = (i & 4) == 0 ? -1 : 1;
+            k[i].set(centre).add(hx.x * sx, hx.y * sx, hx.z * sx).add(hy.x * sy, hy.y * sy, hy.z * sy).add(hz.x * sz, hz.y * sz, hz.z * sz);
         }
-        int[][] faces = {{0, 4, 6, 2}, {5, 1, 3, 7}, {4, 5, 7, 6}, {1, 0, 2, 3}, {2, 6, 7, 3}, {0, 1, 5, 4}};
-        float[] uv = {0, 1, 1, 1, 1, 0, 0, 0};
-        for (int[] q : faces) {
-            Vector3f mid = new Vector3f(k[q[0]]).add(k[q[1]]).add(k[q[2]]).add(k[q[3]]).mul(.25f);
-            faced(c, p, k[q[0]], k[q[1]], k[q[2]], k[q[3]], uv, argb, argb, argb, argb, light, mid.sub(centre));
+        for (int[] q : BOX_FACES) {
+            Vector3f mid = BOX_MID.set(k[q[0]]).add(k[q[1]]).add(k[q[2]]).add(k[q[3]]).mul(.25f);
+            faced(c, p, k[q[0]], k[q[1]], k[q[2]], k[q[3]], BOX_UV, argb, argb, argb, argb, light, mid.sub(centre));
         }
     }
+
+    private static final Vector3f[] BOX = {new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f(),
+            new Vector3f()};
+    private static final Vector3f BOX_MID = new Vector3f();
+    private static final int[][] BOX_FACES = {{0, 4, 6, 2}, {5, 1, 3, 7}, {4, 5, 7, 6}, {1, 0, 2, 3}, {2, 6, 7, 3}, {0, 1, 5, 4}};
+    private static final float[] BOX_UV = {0, 1, 1, 1, 1, 0, 0, 0};
 
 }

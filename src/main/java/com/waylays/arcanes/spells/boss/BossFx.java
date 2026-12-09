@@ -8,8 +8,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Shared effects of Boss Magic. Everything it shows is built of blocks on the client (its warning zones and its scenes),
- * with no particles: what the server adds is sound and the screen shaking.
+ * Shared effects of Boss Magic. Everything it shows is drawn on the client (its warning zones and its models), with no
+ * particles: what the server adds is sound and the screen shaking.
  */
 public final class BossFx {
     private BossFx() {}

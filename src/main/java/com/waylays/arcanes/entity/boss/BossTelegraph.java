@@ -28,15 +28,15 @@ import java.util.List;
 import javax.annotation.Nullable;
 
 /**
- * The warning before a Boss Magic attack: a zone built on the ground in blocks (a circle, a ring, a line or a cone),
- * filling with the attack's glowing block until the attack lands. It is shown for {@link #warningTicks()} (3.5 s by
+ * The warning before a Boss Magic attack: a zone drawn on the ground (a circle, a ring, a line or a cone) under a
+ * turning circle of runes, filling up until the attack lands. It is shown for {@link #warningTicks()} (3.5 s by
  * default, set in the server config) so whoever stands in it can see the danger and get out; only those still inside
  * when it lands are hit. Then the spell that drew it ({@link BossAttack}) strikes, and the zone flashes and fades.
  *
  * <p>Position: the centre of a circle, ring or cone, the start of a line. Yaw: the direction of a line or a cone.
  */
 public class BossTelegraph extends SpellEffectEntity {
-    /** Ticks the zone stays on after the attack: its flash, the ground heaving under it, its tiles fading. */
+    /** Ticks the zone stays on after the attack: its flash and fading, and the ground heaving under it. */
     public static final int LINGER_TICKS = 26;
     /** How high above the drawn zone an attack still hits (and how far below). */
     public static final double DEFAULT_REACH_UP = 4;

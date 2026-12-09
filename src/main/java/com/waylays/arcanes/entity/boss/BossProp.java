@@ -153,10 +153,9 @@ public class BossProp extends Entity {
 
     public int lingerTicks() {
         return switch (getKind()) {
-            // Burst into their blocks on landing (see their scenes)
-            case METEOR, STAR -> 19;
-            case BLADE -> 26;
-            case PILLAR -> 22;
+            case METEOR, STAR -> 2;
+            case BLADE -> 14;
+            case PILLAR -> 14;
             // As long as each model's aftermath lasts (see its model)
             case SWORD -> 18;
             case WHEEL -> 14;
