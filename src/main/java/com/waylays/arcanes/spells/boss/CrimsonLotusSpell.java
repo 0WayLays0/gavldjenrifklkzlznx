@@ -2,20 +2,17 @@ package com.waylays.arcanes.spells.boss;
 
 import com.waylays.arcanes.entity.boss.BossProp;
 import com.waylays.arcanes.entity.boss.BossTelegraph;
-import com.waylays.arcanes.spells.SpellUtil;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.spells.AutoSpellConfig;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.Utils;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -91,10 +88,6 @@ public class CrimsonLotusSpell extends BossSpell {
             }
         }
         Vec3 at = heart ? c : c.add(t.forward().scale(RADIUS * .6));
-        SpellUtil.farParticles(level, BossFx.dust(t.getStyle().zone, 1.6f), at.x, at.y + .5, at.z, heart ? 40 : 14, heart ? 1.2 : 1.6, .5, heart ? 1.2 : 1.6, .05);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.HOSTILE, heart ? 2.5f : 1.2f, heart ? .6f : 1.1f);
-        if (heart) {
-            BossFx.shockwave(level, c, HEART * 2.4f, t.getStyle().zone);
-        }
     }
 }

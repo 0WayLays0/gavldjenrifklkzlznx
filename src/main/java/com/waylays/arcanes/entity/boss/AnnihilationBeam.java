@@ -3,11 +3,9 @@ package com.waylays.arcanes.entity.boss;
 import com.waylays.arcanes.entity.SpellEffectEntity;
 import com.waylays.arcanes.registry.ModEntities;
 import com.waylays.arcanes.spells.SpellUtil;
-import com.waylays.arcanes.spells.boss.BossFx;
 import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.damage.DamageSources;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -101,16 +99,6 @@ public class AnnihilationBeam extends SpellEffectEntity {
         super.tick();
         float firing = firing(0);
         if (!(level() instanceof ServerLevel level)) {
-            if (firing < 0) {
-                // Energy drawn into the circle
-                Vec3 c = position().add(0, HEIGHT, 0);
-                double a = random.nextDouble() * Math.PI * 2;
-                double r = 2.5 + random.nextDouble();
-                Vec3 side = new Vec3(forward().z, 0, -forward().x);
-                Vec3 from = c.add(side.scale(Math.cos(a) * r)).add(0, Math.sin(a) * r, 0);
-                Vec3 v = c.subtract(from).scale(.12);
-                level().addParticle(ParticleTypes.END_ROD, from.x, from.y, from.z, v.x, v.y, v.z);
-            }
             return;
         }
         if (firing == 0) {
@@ -156,10 +144,6 @@ public class AnnihilationBeam extends SpellEffectEntity {
             }
             e.invulnerableTime = 0;
             DamageSources.applyDamage(e, damage, SpellUtil.damageSource(spell, this, getOwner()));
-        }
-        for (float d = 1; d < length; d += 1.5f) {
-            Vec3 p = position().add(f.scale(d)).add(0, HEIGHT, 0);
-            SpellUtil.farParticles(level, BossFx.dust(0xFF4050, 1.6f), p.x, p.y, p.z, 1, .25, .25, .25, 0);
         }
     }
 

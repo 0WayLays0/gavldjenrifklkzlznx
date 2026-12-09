@@ -9,7 +9,6 @@ import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.CastType;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.Utils;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
@@ -80,11 +79,6 @@ public class FallenMoonSpell extends BossSpell {
     }
 
     @Override
-    public void onServerCastTick(Level level, int spellLevel, LivingEntity entity, @org.jetbrains.annotations.Nullable MagicData playerMagicData) {
-        SpellUtil.farParticles(level, ParticleTypes.END_ROD, entity.getX(), entity.getY() + 2.4, entity.getZ(), 2, .6, .3, .6, .02);
-    }
-
-    @Override
     public void onCast(Level level, int spellLevel, LivingEntity entity, CastSource castSource, MagicData playerMagicData) {
         if (level instanceof ServerLevel) {
             Vec3 c = aimedGround(level, entity, RANGE);
@@ -111,9 +105,7 @@ public class FallenMoonSpell extends BossSpell {
                     knockAway(target, c, 1.2, 1.1);
                 }
             }
-            BossFx.impact(level, c, RADIUS * .5f, t.getStyle().zone, SoundEvents.GENERIC_EXPLODE.value());
-            SpellUtil.farParticles(level, ParticleTypes.EXPLOSION_EMITTER, c.x, c.y + 3, c.z, 4, RADIUS * .3, 1, RADIUS * .3, 0);
-            SpellUtil.farParticles(level, ParticleTypes.LAVA, c.x, c.y + 1, c.z, 40, RADIUS * .4, .5, RADIUS * .4, 0);
+            BossFx.impact(level, c, RADIUS * .5f, SoundEvents.GENERIC_EXPLODE.value());
             level.playSound(null, c.x, c.y, c.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.HOSTILE, 5f, .4f);
             level.playSound(null, c.x, c.y, c.z, SoundEvents.WITHER_BREAK_BLOCK, SoundSource.HOSTILE, 4f, .5f);
             SpellUtil.cameraShake(level, c, 60, BLAST_RADIUS * 2.5f);
@@ -123,7 +115,6 @@ public class FallenMoonSpell extends BossSpell {
                     knockAway(target, c, 1.4, .5);
                 }
             }
-            BossFx.shockwave(level, c, BLAST_RADIUS * 2.2f, t.getStyle().rune);
             level.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 3f, .4f);
         }
     }

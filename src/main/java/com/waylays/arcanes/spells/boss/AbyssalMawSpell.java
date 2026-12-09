@@ -9,14 +9,12 @@ import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.CastType;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.Utils;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -100,9 +98,6 @@ public class AbyssalMawSpell extends BossSpell {
                 target.hurtMarked = true;
             }
         }
-        SpellUtil.farParticles(level, ParticleTypes.REVERSE_PORTAL, c.x, c.y + 1, c.z, 80, RADIUS * .4, .8, RADIUS * .4, .1);
-        SpellUtil.farParticles(level, BossFx.dust(0x7A2ACC, 2f), c.x, c.y + .6, c.z, 40, RADIUS * .3, .4, RADIUS * .3, .05);
-        BossFx.shockwave(level, c, RADIUS * 2.4f, t.getStyle().rune);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.EVOKER_FANGS_ATTACK, SoundSource.HOSTILE, 3f, .5f);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 2f, .6f);
         SpellUtil.cameraShake(level, c, 16, RADIUS * 3);

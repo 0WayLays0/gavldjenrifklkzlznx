@@ -8,14 +8,12 @@ import io.redspace.ironsspellbooks.api.spells.AutoSpellConfig;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.Utils;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -91,8 +89,6 @@ public class BellOfDoomSpell extends BossSpell {
                 knockAway(target, c, .9, .4);
             }
         }
-        BossFx.shockwave(level, c, t.getSize() * 2.1f, t.getStyle().zone);
-        SpellUtil.farParticles(level, BossFx.dust(t.getStyle().zone, 1.6f), c.x, c.y + .4, c.z, 40, t.getSize() * .6, .2, t.getSize() * .6, .02);
         level.playSound(null, c.x, c.y + 7, c.z, SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 4f, .5f);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.2f, .5f);
         SpellUtil.cameraShake(level, c, 8, t.getSize() + 6);

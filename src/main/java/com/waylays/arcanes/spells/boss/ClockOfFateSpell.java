@@ -2,20 +2,17 @@ package com.waylays.arcanes.spells.boss;
 
 import com.waylays.arcanes.entity.boss.BossProp;
 import com.waylays.arcanes.entity.boss.BossTelegraph;
-import com.waylays.arcanes.spells.SpellUtil;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.spells.AutoSpellConfig;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.Utils;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -89,9 +86,6 @@ public class ClockOfFateSpell extends BossSpell {
                 knockAway(target, c, .4, .25);
             }
         }
-        Vec3 mid = c.add(t.forward().scale(RADIUS * .6));
-        SpellUtil.farParticles(level, ParticleTypes.END_ROD, mid.x, mid.y + .3, mid.z, 16, RADIUS * .25, .2, RADIUS * .25, .03);
-        SpellUtil.farParticles(level, ParticleTypes.FLAME, mid.x, mid.y + .2, mid.z, 10, RADIUS * .25, .1, RADIUS * .25, .02);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.HOSTILE, 1.4f, .5f + t.getFireTick() % 12 * .05f);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.FIRECHARGE_USE, SoundSource.HOSTILE, .8f, .7f);
     }

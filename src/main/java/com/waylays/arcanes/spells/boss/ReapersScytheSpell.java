@@ -2,20 +2,17 @@ package com.waylays.arcanes.spells.boss;
 
 import com.waylays.arcanes.entity.boss.BossProp;
 import com.waylays.arcanes.entity.boss.BossTelegraph;
-import com.waylays.arcanes.spells.SpellUtil;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.spells.AutoSpellConfig;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.Utils;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -81,10 +78,6 @@ public class ReapersScytheSpell extends BossSpell {
                 knockAway(target, c, .7, .3);
             }
         }
-        Vec3 f = t.forward();
-        Vec3 mid = c.add(f.scale(RADIUS * .55));
-        SpellUtil.farParticles(level, ParticleTypes.SOUL, mid.x, mid.y + .6, mid.z, 30, RADIUS * .4, .4, RADIUS * .4, .03);
-        SpellUtil.farParticles(level, ParticleTypes.SWEEP_ATTACK, mid.x, mid.y + 1, mid.z, 6, RADIUS * .35, .2, RADIUS * .35, 0);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 3f, .5f);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.WITHER_SHOOT, SoundSource.HOSTILE, 1.2f, .6f);
     }

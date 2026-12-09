@@ -9,7 +9,6 @@ import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.CastType;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.Utils;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -84,15 +83,6 @@ public class LastJudgmentSpell extends BossSpell {
 
     /** While it is cast, the sky over the caster darkens with embers rising toward it. */
     @Override
-    public void onServerCastTick(Level level, int spellLevel, LivingEntity entity, @Nullable MagicData playerMagicData) {
-        float a = entity.tickCount * .4f;
-        for (int i = 0; i < 6; i++) {
-            float b = a + i * Mth.TWO_PI / 6;
-            SpellUtil.farParticles(level, BossFx.dust(0xFF2438, 1.5f), entity.getX() + Mth.cos(b) * 2, entity.getY() + (entity.tickCount % 20) * .25, entity.getZ() + Mth.sin(b) * 2, 1, 0, 0, 0, 0);
-        }
-    }
-
-    @Override
     public void onCast(Level level, int spellLevel, LivingEntity entity, CastSource castSource, MagicData playerMagicData) {
         Vec3 c = feet(entity);
         float damage = getDamage(spellLevel, entity);
@@ -160,9 +150,8 @@ public class LastJudgmentSpell extends BossSpell {
                     target.igniteForSeconds(2);
                     knockAway(target, c, .7, .4);
                 }
-                BossFx.impact(level, c, t.getSize(), t.getStyle().zone, SoundEvents.DRAGON_FIREBALL_EXPLODE);
+                BossFx.impact(level, c, t.getSize(), SoundEvents.DRAGON_FIREBALL_EXPLODE);
             }
-            case "shelter" -> SpellUtil.farParticles(level, ParticleTypes.END_ROD, c.x, c.y + .5, c.z, 25, .6, 1.5, .6, .05);
             case "judgment" -> judgment(t, level, c);
             default -> {
             }
@@ -197,8 +186,7 @@ public class LastJudgmentSpell extends BossSpell {
             Vec3 p = SpellUtil.groundAt(level, c.add(Mth.cos(a) * r, 0, Mth.sin(a) * r), 6, 1);
             BossProp.spawn(level, BossProp.Kind.PILLAR, BossTelegraph.Style.CRIMSON, 1.6f, now(level), now(level), p, p);
         }
-        BossFx.impact(level, c, t.getSize() * .6f, t.getStyle().zone, SoundEvents.LIGHTNING_BOLT_THUNDER);
-        BossFx.shockwave(level, c, t.getSize() * 2.4f, t.getStyle().rune);
+        BossFx.impact(level, c, t.getSize() * .6f, SoundEvents.LIGHTNING_BOLT_THUNDER);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.WITHER_DEATH, SoundSource.HOSTILE, 2f, .6f);
         SpellUtil.cameraShake(level, c, 40, t.getSize() * 2.5f);
     }

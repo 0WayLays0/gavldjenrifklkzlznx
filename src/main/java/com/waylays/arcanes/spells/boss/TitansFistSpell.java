@@ -8,14 +8,12 @@ import io.redspace.ironsspellbooks.api.spells.AutoSpellConfig;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.Utils;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -89,9 +87,6 @@ public class TitansFistSpell extends BossSpell {
                 }
             }
         }
-        BossFx.shockwave(level, c, t.getSize() * 2.1f, t.getStyle().zone);
-        SpellUtil.farParticles(level, ParticleTypes.EXPLOSION, c.x, c.y + .5, c.z, fist ? 6 : 3, t.getSize() * .4, .3, t.getSize() * .4, 0);
-        SpellUtil.farParticles(level, BossFx.dust(0x9A7A5A, 2.2f), c.x, c.y + .4, c.z, 40, t.getSize() * .7, .3, t.getSize() * .7, .05);
         level.playSound(null, c.x, c.y, c.z, fist ? SoundEvents.ANVIL_LAND : SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 3f, fist ? .4f : .6f);
         SpellUtil.cameraShake(level, c, fist ? 20 : 10, t.getSize() + 10);
     }

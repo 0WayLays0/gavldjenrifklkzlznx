@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.client.render.RenderHelper;
-import com.waylays.arcanes.client.render.boss.BellModel;
 import com.waylays.arcanes.client.render.boss.BossMesh;
 import com.waylays.arcanes.client.render.boss.Sculpt;
 import com.waylays.arcanes.client.render.lotus.LotusMesh;
@@ -109,7 +108,7 @@ public final class LapisModels {
         poseStack.mulPose(new Quaternionf().rotationY(spin));
         Sculpt.disc(BossMesh.see(buffer, LAPIS), poseStack.last(), 0, r, 48, 0, BossMesh.argb(0x8AA0E0, .92f), light, true);
         // Its rim of gold
-        Sculpt.torus(BossMesh.solid(buffer, BellModel.GOLD), poseStack.last(), r, .14f * open, 64, 6, 0, Mth.TWO_PI, 12, 0xFFFFFFFF, light);
+        Sculpt.torus(BossMesh.solid(buffer, BossMesh.GOLD_CHASED), poseStack.last(), r, .14f * open, 64, 6, 0, Mth.TWO_PI, 12, 0xFFFFFFFF, light);
         poseStack.popPose();
         // A ring of golden runes turning round it, and its constellation
         VertexConsumer runes = BossMesh.light(buffer, BossMesh.RUNES);
@@ -212,7 +211,7 @@ public final class LapisModels {
             edge[i] = new Vector3f(TABLET[2 * i], TABLET[2 * i + 1], 0);
         }
         edge[edge.length - 1] = new Vector3f(edge[0]);
-        Sculpt.sweep(BossMesh.solid(buffer, BellModel.GOLD), poseStack.last(), edge, Sculpt.fill(.06f, edge.length), Sculpt.fill(.1f, edge.length), Sculpt.circle(6),
+        Sculpt.sweep(BossMesh.solid(buffer, BossMesh.GOLD_CHASED), poseStack.last(), edge, Sculpt.fill(.06f, edge.length), Sculpt.fill(.1f, edge.length), Sculpt.circle(6),
                 false, new Vector3f(0, 0, 1), 2, Sculpt.fill(0xFFFFFFFF, edge.length), false, light);
         // Golden runes burning on both its faces, a sheen sliding over them
         VertexConsumer sig = BossMesh.light(buffer, RitualMesh.SIGILS_GLOW);

@@ -8,7 +8,6 @@ import io.redspace.ironsspellbooks.api.spells.AutoSpellConfig;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.Utils;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
@@ -96,7 +95,6 @@ public class CrossOfLightSpell extends BossSpell {
         for (float d = 0; d <= t.getSize(); d += 2.5f) {
             Vec3 p = SpellUtil.groundAt(level, t.position().add(f.scale(d)), 4, 1);
             BossProp.spawn(level, BossProp.Kind.PILLAR, t.getStyle(), t.getSize2() * .7f, now(level), now(level), p, p);
-            SpellUtil.farParticles(level, ParticleTypes.END_ROD, p.x, p.y + 1, p.z, 4, .4, 1.2, .4, .05);
         }
         Vec3 c = t.center();
         level.playSound(null, c.x, c.y, c.z, SoundEvents.BEACON_DEACTIVATE, SoundSource.HOSTILE, 3f, 1.6f);

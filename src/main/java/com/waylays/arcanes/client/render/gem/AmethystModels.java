@@ -3,7 +3,6 @@ package com.waylays.arcanes.client.render.gem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.client.render.RenderHelper;
-import com.waylays.arcanes.client.render.boss.BellModel;
 import com.waylays.arcanes.client.render.boss.BossMesh;
 import com.waylays.arcanes.client.render.boss.Sculpt;
 import com.waylays.arcanes.client.render.ritual.RitualMesh;
@@ -185,7 +184,7 @@ public final class AmethystModels {
         poseStack.translate(top.x, top.y, top.z);
         poseStack.mulPose(new Quaternionf().rotationY(age * .02f));
         poseStack.scale(k, k, k);
-        Sculpt.torus(BossMesh.solid(buffer, BellModel.GOLD), poseStack.last(), .62f, .05f, 40, 6, 0, Mth.TWO_PI, 8, 0xFFFFFFFF, light);
+        Sculpt.torus(BossMesh.solid(buffer, BossMesh.GOLD_CHASED), poseStack.last(), .62f, .05f, 40, 6, 0, Mth.TWO_PI, 8, 0xFFFFFFFF, light);
         poseStack.popPose();
         // The crystals hanging from it on their threads, swaying, swinging hard when they ring
         int n = 8;
@@ -199,7 +198,7 @@ public final class AmethystModels {
             Vector3f d = new Vector3f(Mth.sin(swing) * Mth.cos(a + 1.5f), -Mth.cos(swing), Mth.sin(swing) * Mth.sin(a + 1.5f));
             tip[i] = new Vector3f(hang[i]).add(new Vector3f(d).mul(len[i] * k));
         }
-        VertexConsumer thread = BossMesh.solid(buffer, BellModel.IRON);
+        VertexConsumer thread = BossMesh.solid(buffer, BossMesh.IRON_PLATE);
         for (int i = 0; i < n; i++) {
             Sculpt.sweep(thread, p, new Vector3f[] {hang[i], tip[i]}, Sculpt.fill(.008f, 2), Sculpt.fill(.008f, 2), Sculpt.circle(4), false, null, 1,
                     Sculpt.fill(0xFFDDE0F0, 2), false, light);

@@ -77,7 +77,6 @@ public class RunePrisonSpell extends BossSpell {
             knockAway(target, c, d < RADIUS ? -.8 : .8, .3);
         }
         RuneWall.spawn(level, t.getLivingOwner(), this, c, RADIUS, duration(t.getSpellLevel()), t.getDamage() * .6f);
-        BossFx.shockwave(level, c, RADIUS * 2.1f, t.getStyle().rune);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.EVOKER_PREPARE_ATTACK, SoundSource.HOSTILE, 3f, .5f);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.END_PORTAL_FRAME_FILL, SoundSource.HOSTILE, 3f, .6f);
     }

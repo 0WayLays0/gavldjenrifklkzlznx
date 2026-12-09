@@ -6,7 +6,6 @@ import com.waylays.arcanes.spells.SpellUtil;
 import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.damage.DamageSources;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -118,7 +117,6 @@ public class RuneWall extends SpellEffectEntity {
             if (spell != null && (last == null || now - last >= HIT_COOLDOWN)) {
                 lastHit.put(e.getUUID(), (long) now);
                 DamageSources.applyDamage(e, damage, SpellUtil.damageSource(spell, this, getOwner()));
-                SpellUtil.farParticles(level, ParticleTypes.ENCHANTED_HIT, e.getX(), e.getY() + e.getBbHeight() * .5, e.getZ(), 10, .3, .3, .3, .2);
                 level.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.SHULKER_BULLET_HIT, SoundSource.HOSTILE, 1.2f, .6f);
             }
         }

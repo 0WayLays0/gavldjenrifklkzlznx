@@ -7,14 +7,12 @@ import io.redspace.ironsspellbooks.api.spells.AutoSpellConfig;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.Utils;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -61,10 +59,10 @@ public class TripleNovaSpell extends BossSpell {
         Vec3 c = feet(entity);
         float damage = getDamage(spellLevel, entity);
         BossTelegraph.circle(level, entity, this, spellLevel, c, RADII[0])
-                .style(BossTelegraph.Style.CRIMSON).damage(damage).part("nova").spawn();
+                .style(BossTelegraph.Style.CRIMSON).flames().damage(damage).part("nova").spawn();
         for (int i = 1; i < RADII.length; i++) {
             BossTelegraph.ring(level, entity, this, spellLevel, c, RADII[i - 1], RADII[i])
-                    .style(i % 2 == 1 ? BossTelegraph.Style.EARTH : BossTelegraph.Style.CRIMSON).delayed(STEP * i).damage(damage).part("nova").spawn();
+                    .style(i % 2 == 1 ? BossTelegraph.Style.EARTH : BossTelegraph.Style.CRIMSON).delayed(STEP * i).flames().damage(damage).part("nova").spawn();
         }
         super.onCast(level, spellLevel, entity, castSource, playerMagicData);
     }
@@ -77,20 +75,8 @@ public class TripleNovaSpell extends BossSpell {
             target.igniteForSeconds(2);
             knockAway(target, c, .8, .45);
         }
-        // A wall of fire erupting all over the burst ring
-        float inner = t.getShape() == BossTelegraph.Shape.RING ? t.getSize2() : 0;
+        // The wall of fire erupting all over the burst ring is drawn by its zone (flames())
         float outer = t.getSize();
-        int n = (int) (outer * outer * .9f) + 6;
-        for (int i = 0; i < n; i++) {
-            float a = level.random.nextFloat() * Mth.TWO_PI;
-            float r = Mth.sqrt(Mth.lerp(level.random.nextFloat(), inner * inner, outer * outer));
-            Vec3 p = SpellUtil.groundAt(level, c.add(Mth.cos(a) * r, 0, Mth.sin(a) * r), 4, 1);
-            SpellUtil.farParticles(level, ParticleTypes.FLAME, p.x, p.y + .2, p.z, 3, .2, .6, .2, .08);
-            if (i % 3 == 0) {
-                SpellUtil.farParticles(level, ParticleTypes.LAVA, p.x, p.y + .2, p.z, 1, .1, .1, .1, 0);
-            }
-        }
-        BossFx.shockwave(level, c, outer * 2.1f, t.getStyle().zone);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 2.5f, .7f + outer * .02f);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.BLAZE_SHOOT, SoundSource.HOSTILE, 2f, .5f);
         SpellUtil.cameraShake(level, c, 10, outer + 6);

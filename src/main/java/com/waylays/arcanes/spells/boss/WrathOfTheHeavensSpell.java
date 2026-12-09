@@ -9,7 +9,6 @@ import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.CastType;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.Utils;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
@@ -78,11 +77,6 @@ public class WrathOfTheHeavensSpell extends BossSpell {
     }
 
     @Override
-    public void onServerCastTick(Level level, int spellLevel, LivingEntity entity, @org.jetbrains.annotations.Nullable MagicData playerMagicData) {
-        SpellUtil.farParticles(level, ParticleTypes.ELECTRIC_SPARK, entity.getX(), entity.getY() + 2.3, entity.getZ(), 3, .5, .3, .5, .1);
-    }
-
-    @Override
     public void onCast(Level level, int spellLevel, LivingEntity entity, CastSource castSource, MagicData playerMagicData) {
         if (level instanceof ServerLevel server) {
             Vec3 c = feet(entity);
@@ -125,9 +119,6 @@ public class WrathOfTheHeavensSpell extends BossSpell {
                 knockAway(target, c, .4, .3);
             }
         }
-        SpellUtil.farParticles(level, ParticleTypes.ELECTRIC_SPARK, c.x, c.y + .5, c.z, 40, .6, .8, .6, .4);
-        SpellUtil.farParticles(level, ParticleTypes.END_ROD, c.x, c.y + .5, c.z, 10, .3, .5, .3, .15);
-        BossFx.shockwave(level, c, t.getSize() * 2.2f, t.getStyle().rune);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.HOSTILE, 2.5f, .9f);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.HOSTILE, 1.6f, 1.2f);
         SpellUtil.cameraShake(level, c, 6, 10);

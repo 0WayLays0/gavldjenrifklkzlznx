@@ -7,13 +7,11 @@ import io.redspace.ironsspellbooks.api.spells.AutoSpellConfig;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.Utils;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -91,19 +89,12 @@ public class CrushingMeteorSpell extends BossSpell {
                 }
                 knockAway(target, c, .9, .5);
             }
-            BossFx.impact(level, c, t.getSize(), t.getStyle().zone, SoundEvents.DRAGON_FIREBALL_EXPLODE);
-            // Debris thrown up from the crater
-            for (int i = 0; i < 24; i++) {
-                float a = level.random.nextFloat() * Mth.TWO_PI;
-                float r = level.random.nextFloat() * t.getSize();
-                Utils.createTremorBlock(level, BlockPos.containing(c.x + Mth.cos(a) * r, c.y - .5, c.z + Mth.sin(a) * r), .3f + level.random.nextFloat() * .4f);
-            }
+            BossFx.impact(level, c, t.getSize(), SoundEvents.DRAGON_FIREBALL_EXPLODE);
         } else {
             for (LivingEntity target : t.targetsInside()) {
                 t.strike(target, t.getDamage());
                 knockAway(target, c, 1.2, .35);
             }
-            BossFx.shockwave(level, c, (t.getSize()) * 2.4f, t.getStyle().rune);
             level.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE.value(), net.minecraft.sounds.SoundSource.HOSTILE, 2f, .8f);
         }
     }

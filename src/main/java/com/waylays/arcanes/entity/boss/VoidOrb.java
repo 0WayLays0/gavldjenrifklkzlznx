@@ -6,7 +6,6 @@ import com.waylays.arcanes.spells.SpellUtil;
 import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.damage.DamageSources;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -99,11 +98,6 @@ public class VoidOrb extends SpellEffectEntity {
         super.tick();
         setPos(positionAt(0));
         if (!(level() instanceof ServerLevel level)) {
-            for (int i = 0; i < 2; i++) {
-                Vec3 p = position().add((random.nextDouble() - .5) * 5, (random.nextDouble() - .5) * 5, (random.nextDouble() - .5) * 5);
-                Vec3 v = position().subtract(p).scale(.1);
-                level().addParticle(ParticleTypes.REVERSE_PORTAL, p.x, p.y, p.z, v.x, v.y, v.z);
-            }
             return;
         }
         AbstractSpell spell = spellId == null ? null : SpellRegistry.getSpell(spellId);

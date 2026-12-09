@@ -9,14 +9,12 @@ import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.CastType;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.Utils;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -75,15 +73,6 @@ public class EclipseSpell extends BossSpell {
     }
 
     @Override
-    public void onServerCastTick(Level level, int spellLevel, LivingEntity entity, @org.jetbrains.annotations.Nullable MagicData playerMagicData) {
-        float a = entity.tickCount * .3f;
-        for (int i = 0; i < 4; i++) {
-            float b = a + i * Mth.HALF_PI;
-            SpellUtil.farParticles(level, BossFx.dust(0x9A3CFF, 1.4f), entity.getX() + Mth.cos(b) * 1.6, entity.getY() + 2.2, entity.getZ() + Mth.sin(b) * 1.6, 1, 0, 0, 0, 0);
-        }
-    }
-
-    @Override
     public void onCast(Level level, int spellLevel, LivingEntity entity, CastSource castSource, MagicData playerMagicData) {
         if (level instanceof ServerLevel) {
             Vec3 c = feet(entity);
@@ -111,15 +100,6 @@ public class EclipseSpell extends BossSpell {
                 knockAway(target, c, .4, .35);
             }
         }
-        float r = t.getShape() == BossTelegraph.Shape.RING ? (t.getSize() + t.getSize2()) * .5f : t.getSize() * .5f;
-        int n = (int) (r * 3) + 8;
-        for (int i = 0; i < n; i++) {
-            float a = i * Mth.TWO_PI / n;
-            Vec3 p = SpellUtil.groundAt(level, c.add(Mth.cos(a) * r, 0, Mth.sin(a) * r), 5, 1);
-            SpellUtil.farParticles(level, ParticleTypes.SOUL_FIRE_FLAME, p.x, p.y + .3, p.z, 2, .3, .4, .3, .03);
-            SpellUtil.farParticles(level, BossFx.dust(0x5A1A9A, 1.6f), p.x, p.y + .6, p.z, 2, .3, .4, .3, .02);
-        }
-        BossFx.shockwave(level, c, t.getSize() * 2.2f, t.getStyle().rune);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.HOSTILE, 2.5f, .6f + .15f * t.getSize2() / RADIUS);
         SpellUtil.cameraShake(level, c, 14, RADIUS + 6);
     }

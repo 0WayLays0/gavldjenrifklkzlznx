@@ -31,6 +31,8 @@ public final class BossMesh {
     public static final ResourceLocation RUNES = ArcanesOublies.id("textures/entity/boss/rune_circle_0.png");
     public static final ResourceLocation RUNES_VOID = ArcanesOublies.id("textures/entity/boss/rune_circle_2.png");
     public static final ResourceLocation EDGE = ArcanesOublies.id("textures/entity/boss/edge.png");
+    public static final ResourceLocation GOLD_CHASED = ArcanesOublies.id("textures/entity/boss/m_gold_chased.png");
+    public static final ResourceLocation IRON_PLATE = ArcanesOublies.id("textures/entity/boss/m_iron_plate.png");
     // Borrowed from the other schools
     public static final ResourceLocation GLOW = ArcanesOublies.id("textures/entity/ritual/glow.png");
     public static final ResourceLocation MOTE = ArcanesOublies.id("textures/entity/ritual/mote.png");

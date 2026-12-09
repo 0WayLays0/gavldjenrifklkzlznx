@@ -9,7 +9,6 @@ import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.CastType;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.Utils;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
@@ -118,11 +117,8 @@ public class PentacleOfThornsSpell extends BossSpell {
                 Vec3 to = c.add(Mth.cos(a) * HEART * 1.2, 0, Mth.sin(a) * HEART * 1.2);
                 BossProp.scene(level, BossProp.Kind.THORNS, BossTelegraph.Style.CRIMSON, 1.6f, now - GLOW, now, c, c, to, 0, 0);
             }
-            BossFx.impact(level, c, HEART, t.getStyle().zone, SoundEvents.EVOKER_FANGS_ATTACK);
+            BossFx.impact(level, c, HEART, SoundEvents.EVOKER_FANGS_ATTACK);
         } else {
-            Vec3 f = t.forward();
-            SpellUtil.farParticles(level, BossFx.dust(t.getStyle().zone, 2f), c.x, c.y + .8, c.z, 40, f.x * t.getSize() * .4 + .6, .5, f.z * t.getSize() * .4 + .6, .05);
-            SpellUtil.farParticles(level, ParticleTypes.CRIMSON_SPORE, c.x, c.y + .5, c.z, 30, f.x * t.getSize() * .4 + .6, .5, f.z * t.getSize() * .4 + .6, .02);
             level.playSound(null, c.x, c.y, c.z, SoundEvents.EVOKER_FANGS_ATTACK, SoundSource.HOSTILE, 2.5f, .7f);
             level.playSound(null, c.x, c.y, c.z, SoundEvents.POINTED_DRIPSTONE_LAND, SoundSource.HOSTILE, 2.5f, .5f);
             SpellUtil.cameraShake(level, c, 8, 10);

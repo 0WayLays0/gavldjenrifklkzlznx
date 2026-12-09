@@ -5,7 +5,6 @@ import com.waylays.arcanes.entity.SpellEffectEntity;
 import com.waylays.arcanes.registry.ModEntities;
 import com.waylays.arcanes.spells.SpellUtil;
 import com.waylays.arcanes.spells.boss.BossAttack;
-import com.waylays.arcanes.spells.boss.BossFx;
 import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.damage.DamageSources;
@@ -29,16 +28,16 @@ import java.util.List;
 import javax.annotation.Nullable;
 
 /**
- * The warning before a Boss Magic attack: a zone drawn on the ground (a circle, a ring, a line or a cone) under a
- * turning circle of runes, filling up until the attack lands. It is shown for {@link #warningTicks()} (3.5 s by
+ * The warning before a Boss Magic attack: a zone built on the ground in blocks (a circle, a ring, a line or a cone),
+ * filling with the attack's glowing block until the attack lands. It is shown for {@link #warningTicks()} (3.5 s by
  * default, set in the server config) so whoever stands in it can see the danger and get out; only those still inside
  * when it lands are hit. Then the spell that drew it ({@link BossAttack}) strikes, and the zone flashes and fades.
  *
  * <p>Position: the centre of a circle, ring or cone, the start of a line. Yaw: the direction of a line or a cone.
  */
 public class BossTelegraph extends SpellEffectEntity {
-    /** Ticks the zone stays on after the attack, flashing and fading. */
-    public static final int LINGER_TICKS = 12;
+    /** Ticks the zone stays on after the attack: its flash, the ground heaving under it, its tiles fading. */
+    public static final int LINGER_TICKS = 26;
     /** How high above the drawn zone an attack still hits (and how far below). */
     public static final double DEFAULT_REACH_UP = 4;
     public static final double REACH_DOWN = 1.5;
@@ -80,6 +79,10 @@ public class BossTelegraph extends SpellEffectEntity {
     private static final EntityDataAccessor<Integer> DATA_FIRE = SynchedEntityData.defineId(BossTelegraph.class, EntityDataSerializers.INT);
     /** Height of a great rune circle drawn in the sky above the zone (0: none). */
     private static final EntityDataAccessor<Float> DATA_SKY = SynchedEntityData.defineId(BossTelegraph.class, EntityDataSerializers.FLOAT);
+    /** No wave runs through the ground when it lands: its attack does not strike the ground (a beam, an orb rolling by), or its spell throws the ground's blocks itself. */
+    private static final EntityDataAccessor<Boolean> DATA_QUIET = SynchedEntityData.defineId(BossTelegraph.class, EntityDataSerializers.BOOLEAN);
+    /** Its attack is fire: flames leap up from the zone's ground as the blow races over it. */
+    private static final EntityDataAccessor<Boolean> DATA_FLAMES = SynchedEntityData.defineId(BossTelegraph.class, EntityDataSerializers.BOOLEAN);
 
     @Nullable
     private String spellId;
@@ -153,6 +156,21 @@ public class BossTelegraph extends SpellEffectEntity {
         return this;
     }
 
+    /**
+     * The ground does not heave when it lands: its attack does not strike the ground (a beam, an orb rolling by), or its
+     * spell throws the ground's blocks up itself.
+     */
+    public BossTelegraph quiet() {
+        this.entityData.set(DATA_QUIET, true);
+        return this;
+    }
+
+    /** Its attack is fire: when it lands, flames leap up all over the zone behind the ground's heave, then die down. */
+    public BossTelegraph flames() {
+        this.entityData.set(DATA_FLAMES, true);
+        return this;
+    }
+
     public BossTelegraph damage(float damage) {
         this.damage = damage;
         return this;
@@ -193,6 +211,8 @@ public class BossTelegraph extends SpellEffectEntity {
         builder.define(DATA_START, 0);
         builder.define(DATA_FIRE, 0);
         builder.define(DATA_SKY, 0f);
+        builder.define(DATA_QUIET, false);
+        builder.define(DATA_FLAMES, false);
     }
 
     public Shape getShape() {
@@ -222,6 +242,14 @@ public class BossTelegraph extends SpellEffectEntity {
 
     public float getSkyHeight() {
         return this.entityData.get(DATA_SKY);
+    }
+
+    public boolean isQuiet() {
+        return this.entityData.get(DATA_QUIET);
+    }
+
+    public boolean hasFlames() {
+        return this.entityData.get(DATA_FLAMES);
     }
 
     public String getPart() {
@@ -346,10 +374,6 @@ public class BossTelegraph extends SpellEffectEntity {
             if (left == 20) {
                 Vec3 c = center();
                 level.playSound(null, c.x, c.y, c.z, SoundEvents.BEACON_POWER_SELECT, SoundSource.HOSTILE, 1.5f, getStyle() == Style.SAFE ? 1.8f : .7f);
-            }
-            // The last second: the edge pulses with particles, in case the drawing is hidden by grass or snow
-            if (left <= 20 && left % 4 == 0) {
-                BossFx.outline(level, this);
             }
             if (left <= 0) {
                 fired = true;

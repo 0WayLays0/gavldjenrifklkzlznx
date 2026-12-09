@@ -8,14 +8,12 @@ import io.redspace.ironsspellbooks.api.spells.AutoSpellConfig;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.Utils;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -94,9 +92,6 @@ public class PendulumSpell extends BossSpell {
                 knockAway(target, c, .6, .35);
             }
         }
-        Vec3 f = t.forward();
-        SpellUtil.farParticles(level, ParticleTypes.SWEEP_ATTACK, c.x, c.y + 1, c.z, 8, f.x * LENGTH * .35, .3, f.z * LENGTH * .35, 0);
-        SpellUtil.farParticles(level, ParticleTypes.CRIT, c.x, c.y + 1, c.z, 30, f.x * LENGTH * .35, .5, f.z * LENGTH * .35, .3);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 3f, .5f);
         level.playSound(null, c.x, c.y + 6, c.z, SoundEvents.CHAIN_BREAK, SoundSource.HOSTILE, 1.5f, .5f);
     }

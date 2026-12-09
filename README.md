@@ -179,53 +179,59 @@ d'Iron's, comme pour tous les sorts.
 
 ### Magie de Boss
 
-Des attaques dignes d'un boss final de RPG. Chacune est **annoncée** : dès le lancement, la zone menacée est dessinée
-au sol (cercle, anneau, ligne ou cône) sous des cercles de runes qui tournent, épouse le relief bloc par bloc, se
-remplit comme un compte à rebours jusqu'à l'impact, son bord pulse de plus en plus vite et des symboles s'en élèvent ;
-les attaques venues d'en haut ont en plus un grand cercle runique dans le ciel. La dernière seconde, des étincelles
-soulignent le bord (lisible même dans l'herbe haute) et un son monte. **3,5 s** séparent l'apparition d'une zone de
-son impact (réglable) ; seuls ceux qui sont **encore dans la zone** au moment de l'impact sont touchés, sortir à temps
-suffit. Le lanceur et ses alliés ne sont jamais touchés, et le lanceur peut bouger pendant que l'attaque se prépare.
-Plusieurs attaques ont plusieurs temps (impact puis onde de choc, coup puis éruption, trois anneaux l'un après
-l'autre), chaque temps ayant sa propre zone et son propre compte à rebours.
+Des attaques dignes d'un boss final de RPG, **entièrement faites de blocs de Minecraft**, sans aucune particule : les
+zones d'alerte, les décors (météores, lames, cloche, horloge, lune…) et leurs éclats sont de vrais blocs du jeu
+(verre teinté, or, quartz, pierre noire, magma, feu, cuivre, laine…) assemblés en grand et animés. Le terrain n'est
+jamais modifié : ce que l'on voit bouger, ce sont des copies des blocs, qui disparaissent ensuite.
+
+Chaque attaque est **annoncée** : dès le lancement, chaque bloc de sol de la zone menacée (cercle, anneau, ligne ou
+cône) est pavé d'une dalle de verre teinté qui épouse le relief, et la zone se remplit du bloc lumineux de l'attaque
+(redstone, or, obsidienne pleureuse, magma, diamant) depuis son cœur, comme un compte à rebours jusqu'à l'impact ; son
+bord est un muret de blocs qui clignote de plus en plus vite et un son monte. Les attaques venues d'en haut ont en plus
+un grand anneau de blocs qui tourne dans le ciel au-dessus de la zone. À l'impact, la zone s'illumine et le sol se
+soulève : ses blocs bondissent en une vague qui part du point d'impact, quelques-uns arrachés et projetés. **3,5 s**
+séparent l'apparition d'une zone de son impact (réglable) ; seuls ceux qui sont **encore dans la zone** au moment de
+l'impact sont touchés, sortir à temps suffit. Le lanceur et ses alliés ne sont jamais touchés, et le lanceur peut
+bouger pendant que l'attaque se prépare. Plusieurs attaques ont plusieurs temps (impact puis onde de choc, coup puis
+éruption, trois anneaux l'un après l'autre), chaque temps ayant sa propre zone et son propre compte à rebours.
 
 | Sort | Effet |
 |---|---|
-| **Météore Écrasant** (Crushing Meteor) | Un cercle de runes s'ouvre dans le ciel au-dessus de la cible et marque le sol ; un météore en flammes s'y écrase (gros dégâts, brûlure, recul), puis une onde de choc part en anneau autour du cratère une seconde plus tard. |
-| **Lame du Jugement** (Judgment Blade) | Une lame de lumière géante se dresse sur une longue bande marquée devant le lanceur (18 à 26 blocs) et s'abat dessus ; la bande jaillit en piliers de lumière une seconde après. |
-| **Rayon d'Anéantissement** (Annihilation Beam) | Un cercle de runes se dresse debout devant le lanceur et se charge, puis un rayon d'énergie balaie la bande marquée (28 à 32 blocs) pendant 2 s. |
-| **Nova Triple** (Triple Nova) | Trois zones de feu autour du lanceur : le disque central explose, puis un anneau, puis un anneau plus large (13 blocs), l'un après l'autre. |
-| **Pendule du bourreau** (Pendulum of Doom) | Un pendule géant à lame d'acier en croissant pend d'un cercle de runes au-dessus d'une bande de 20 blocs et la traverse trois fois. |
-| **Faille Sismique** (Seismic Rift) | Une faille se marque depuis les pieds du lanceur et s'ouvre tronçon par tronçon en projetant en l'air ceux qui s'y trouvent : le danger avance le long de la ligne. |
-| **Orbe du Néant** (Void Orb) | Une énorme sphère de ténèbres roule lentement sur un chemin marqué (la toucher blesse, s'en approcher attire) ; au bout, elle s'effondre en aspirant tout autour, puis explose. |
-| **Croix de Lumière** (Cross of Light) | Une grande croix de lumière se marque autour de la cible et jaillit en piliers, puis une seconde croix tournée d'un huitième de tour. |
-| **Prison Runique** (Rune Prison) | Un anneau se marque autour de la cible, puis un mur de runes s'y dresse 10 à 16 s : quiconque n'est pas du camp du lanceur et tente de le franchir est blessé et repoussé. |
-| **Jugement Dernier** (Last Judgment, ultime) | Un cercle de runes géant s'ouvre dans le ciel ; toute l'arène autour du lanceur (15 blocs) est condamnée, sauf trois petits refuges verts. Cinq météores tombent pendant le compte à rebours, puis le jugement frappe tout ce qui est hors des refuges. |
+| **Météore Écrasant** (Crushing Meteor) | Un anneau de blocs tourne dans le ciel au-dessus de la cible et le sol est marqué ; un météore de basalte, de pierre noire et de magma, traînant des blocs en feu, s'y écrase et éclate en blocs (gros dégâts, brûlure, recul), puis une onde de choc part en anneau autour du cratère une seconde plus tard. |
+| **Lame du Jugement** (Judgment Blade) | Une épée géante de quartz, d'or et de glowstone, aussi longue que la bande marquée devant le lanceur (18 à 26 blocs), se construit en l'air, plane, puis s'abat sur la bande et éclate en blocs ; la bande jaillit en piliers de lumière (verre et blocs lumineux) une seconde après. |
+| **Rayon d'Anéantissement** (Annihilation Beam) | Un canon de blocs se dresse devant le lanceur : trois anneaux de pierre noire cloutés d'or tournent autour d'un cœur de redstone et de verre rouge, et un cercle de lampes de redstone s'allume à mesure qu'il se charge ; puis un rayon de verre rouge et de redstone balaie la bande marquée (28 à 32 blocs) pendant 2 s, parcouru d'anneaux de lumière, en laissant une traînée de magma. |
+| **Nova Triple** (Triple Nova) | Trois zones de feu autour du lanceur : le disque central explose, puis un anneau, puis un anneau plus large (13 blocs), l'un après l'autre ; à chaque fois le sol se soulève et un mur de blocs de feu jaillit sur toute la zone avant de retomber. |
+| **Pendule du bourreau** (Pendulum of Doom) | Un pendule géant (une lame en croissant de deepslate bordée de fer, au bout d'une longue chaîne) pend d'un engrenage d'or haut au-dessus d'une bande de 20 blocs ; tiré à un bout, il tremble, puis traverse la bande trois fois et remonte dans le ciel. |
+| **Faille Sismique** (Seismic Rift) | Une faille se marque depuis les pieds du lanceur et s'ouvre tronçon par tronçon : les blocs du sol jaillissent en l'air et projettent ceux qui s'y trouvent ; le danger avance le long de la ligne. |
+| **Orbe du Néant** (Void Orb) | Une énorme sphère d'obsidienne, d'obsidienne pleureuse et de béton noir, ceinte d'anneaux de verre violet et d'améthyste, roule lentement sur un chemin marqué (la toucher blesse, s'en approcher attire) ; au bout, elle s'effondre en aspirant tout autour, puis explose. |
+| **Croix de Lumière** (Cross of Light) | Une grande croix se marque autour de la cible et jaillit en piliers de lumière, puis une seconde croix tournée d'un huitième de tour. |
+| **Prison Runique** (Rune Prison) | Un anneau se marque autour de la cible, puis un mur d'obsidienne et de verre violet, rythmé de piliers d'obsidienne pleureuse coiffés d'or, s'y dresse 10 à 16 s : quiconque n'est pas du camp du lanceur et tente de le franchir est blessé et repoussé. |
+| **Jugement Dernier** (Last Judgment, ultime) | Un grand anneau de blocs tourne dans le ciel ; toute l'arène autour du lanceur (15 blocs) est condamnée, sauf trois petits refuges verts. Cinq météores tombent pendant le compte à rebours, puis le jugement frappe tout ce qui est hors des refuges et des piliers rouges jaillissent partout. |
 
-Les **grandes attaques**, dix de plus, plus fortes (épiques et légendaires), chacune avec son propre décor en 3D :
+Les **grandes attaques**, dix de plus, plus fortes (épiques et légendaires), chacune avec son propre décor de blocs :
 
 | Sort | Effet |
 |---|---|
-| **Mille Lames** (Thousand Blades) | Une couronne d'épées de lumière se forme au-dessus du lanceur ; de petits cercles se marquent en cascade sur les ennemis autour de la cible puis partout autour (14 à 22 épées) ; chaque épée s'élève, se retourne et plonge dans son cercle, reste plantée un instant puis se brise en lumière. |
-| **Roue du Bourreau** (Executioner's Wheel) | Une grande roue de fer noir hérissée de lames ardentes se forme devant le lanceur et tourne de plus en plus vite, puis dévale une bande de 26 blocs en traçant un sillon de feu ; la bande est marquée en quatre parties qui frappent quand la roue passe dessus (brûlure, projection sur le côté). |
-| **Gueule des Abysses** (Abyssal Maw) | Le sol s'ouvre sous la cible en une gueule de nuit violette, deux rangées de crocs se dressent autour et elle attire doucement ce qui est proche ; à la fin de l'alerte elle mord : dégâts, ralentissement et flétrissement. |
-| **Prisme Divin** (Divine Prism) | Un grand cristal flotte au-dessus du lanceur ; douze lignes se marquent autour de lui comme les heures d'une horloge et un rayon de chaque couleur de l'arc-en-ciel balaie chacune à son tour, tout autour. Il faut se tenir entre les lignes. |
-| **Chaînes des Damnés** (Chains of the Damned) | Des chaînes noires jaillissent de portes de runes autour des 3 à 5 ennemis les plus proches et enchaînent leur place (très ralenti tant qu'on y reste) ; à la fin, les chaînes se brisent et une colonne de feu infernal s'élève. |
-| **Pentacle d'Épines** (Pentacle of Thorns) | Une étoile à cinq branches se marque trait après trait autour de la cible ; d'énormes épines rouge sang jaillissent le long de chaque trait, puis le cœur de l'étoile éclate. Les espaces entre les traits sont sûrs. |
-| **Ailes du Séraphin** (Seraph's Wings, légendaire) | Deux grandes ailes de lumière dorée se déploient là où se tient le lanceur pendant qu'un large éventail de sol est marqué devant lui (16 blocs) ; elles battent une fois et une tempête de plumes de lumière balaie l'éventail, projetant et soulevant tout ce qu'elle touche. |
-| **Glas funèbre** (Bell of Doom, épique) | Une grande cloche de bronze sonne trois fois au-dessus du lanceur ; chaque coup envoie un anneau marqué sur le sol, plus large à chaque fois (jusqu'à 13,5 blocs) : frappe, recul et ralentissement. |
-| **Damier infernal** (Infernal Checkerboard, épique) | Un damier de 5 × 5 cases autour du point visé : les cases d'une couleur s'embrasent en colonnes de feu, puis les autres. |
-| **Poing du titan** (Titan's Fist, épique) | Un gantelet colossal de fer et d'or plonge du ciel sur le point visé (4 blocs), puis le sol tremble en deux anneaux plus larges et plus faibles. |
-| **Colonnes renversées** (Toppling Columns, rare) | Cinq colonnes de temple en marbre, hautes de 18 blocs, sortent de terre devant le lanceur ; l'une après l'autre, du milieu vers l'extérieur, elles se fissurent et s'écrasent le long de leur bande. |
-| **Faux de la Faucheuse** (Reaper's Scythe, épique) | Une faux spectrale fauche la moitié devant le lanceur, puis la moitié derrière (9 blocs) ; ceux qu'elle touche se flétrissent. |
-| **Vierges de fer** (Iron Maidens, épique) | Un cercueil de fer noir hérissé de pointes sort de terre autour de chacun des trois ennemis les plus proches ; ses portes claquent à la fin de l'alerte : retenu et saigné. |
-| **Spectres royaux** (Spectral Kings, épique) | Quatre rois fantômes aux quatre vents autour de la cible chargent l'un après l'autre à travers elle, le long de quatre bandes marquées. |
-| **Horloge du destin** (Clock of Fate, rare) | Le sol autour du lanceur devient le cadran d'une horloge géante (11 blocs) ; sa grande aiguille d'or balaie le cadran et chaque heure brûle quand elle passe dessus. |
-| **Lotus écarlate** (Crimson Lotus, rare) | Un lotus de verre écarlate éclot sur le point visé : son cœur éclate, puis ses six pétales s'ouvrent et tranchent six parts de sol. |
-| **Effondrement** (Collapse, légendaire) | Une sphère noire attire tout dans 12 blocs pendant 2 s, s'effondre sur son cœur (4 blocs) puis explose vers l'extérieur. |
-| **Colère des Cieux** (Wrath of the Heavens, légendaire) | Une tempête se forme au-dessus du lanceur (roue de nuages sombres autour d'un œil lumineux) et lance 10 à 14 éclairs, chacun marqué là où se tient sa cible quand il est appelé : il faut rester en mouvement. |
-| **Éclipse** (Eclipse, légendaire) | Un soleil s'allume dans le ciel et un disque noir glisse devant lui ; à la totalité, sa couronne s'embrase et l'arène autour du lanceur (15,5 blocs) est frappée en trois anneaux de feu noir, du centre vers l'extérieur, chacun un peu après le précédent (ténèbres et faiblesse). Il faut passer dans un anneau qui a déjà brûlé. |
-| **Lune Déchue** (Fallen Moon, ultime) | Une lune apparaît haut au-dessus de la cible et tombe lentement puis de plus en plus vite en s'embrasant (6 s d'alerte) ; elle écrase tout sur 14 blocs, puis le souffle frappe jusqu'à 22 blocs autour du cratère. |
+| **Mille Lames** (Thousand Blades) | Une couronne d'épées de quartz et d'or se forme au-dessus du lanceur ; de petits cercles se marquent en cascade sur les ennemis autour de la cible puis partout autour (14 à 22 épées) ; chaque épée s'élève, se retourne et plonge dans son cercle, reste plantée un instant puis s'effrite. |
+| **Roue du Bourreau** (Executioner's Wheel) | Une grande roue de pierre noire veinée de magma, aux rayons de fer et au moyeu d'or, hérissée de huit lames de fer à pointe de redstone, se forme devant le lanceur et tourne de plus en plus vite, puis dévale une bande de 26 blocs en laissant un sillon de feu et éclate en blocs au bout ; la bande est marquée en quatre parties qui frappent quand la roue passe dessus (brûlure, projection sur le côté). |
+| **Gueule des Abysses** (Abyssal Maw) | Le sol s'ouvre sous la cible en une gorge noire bordée d'obsidienne pleureuse ; trois rangées de crocs de pierre noire, d'os et de calcite se dressent autour pendant que des rochers y sont aspirés en spirale, et elle attire doucement ce qui est proche ; à la fin de l'alerte elle mord : dégâts, ralentissement et flétrissement. |
+| **Prisme Divin** (Divine Prism) | Un grand cristal de lanterne aquatique, de diamant et de verre flotte au-dessus du lanceur, entouré d'un anneau de blocs de verre aux couleurs de l'arc-en-ciel ; douze lignes se marquent autour de lui comme les heures d'une horloge et un rayon de verre de chaque couleur balaie chacune à son tour, tout autour. Il faut se tenir entre les lignes. |
+| **Chaînes des Damnés** (Chains of the Damned) | Autour de chacun des 3 à 5 ennemis les plus proches, des poteaux de pierre noire et de briques du Nether rouges, coiffés d'or et de redstone, se dressent et tendent des chaînes vers sa place, enchaînée (très ralenti tant qu'on y reste) ; à la fin, les chaînes se brisent, leurs maillons volent et une colonne de feu infernal s'élève sur un disque de magma. |
+| **Pentacle d'Épines** (Pentacle of Thorns) | Une étoile à cinq branches se marque trait après trait autour de la cible ; le sol se fend de redstone le long de chaque trait et d'énormes épines de verrues du Nether, de briques du Nether rouges et de redstone en jaillissent, puis le cœur de l'étoile éclate. Les espaces entre les traits sont sûrs. |
+| **Ailes du Séraphin** (Seraph's Wings, légendaire) | Trois paires d'ailes lumineuses d'or, de quartz et de verre blanc et jaune se déploient là où se tient le lanceur, sous un halo de glowstone, pendant qu'un large éventail de sol est marqué devant lui (16 blocs) ; elles battent une fois et une volée de plumes de blocs balaie l'éventail, projetant et soulevant tout ce qu'elle touche. |
+| **Glas funèbre** (Bell of Doom, épique) | Une grande cloche de cuivre (neuf, terni et vert-de-gris) cerclée et couronnée d'or pend d'une poutre par des chaînes au-dessus du lanceur et sonne trois fois ; à chaque coup, un anneau de blocs d'or et de glowstone tombe de sa lèvre et file sur le sol, et un anneau marqué frappe, plus large à chaque fois (jusqu'à 13,5 blocs) : frappe, recul et ralentissement. |
+| **Damier infernal** (Infernal Checkerboard, épique) | Un damier de 5 × 5 cases de 3 × 3 blocs sort du sol autour du point visé, cerné d'or et gardé par deux tours de pierre noire à brasier ; les cases d'une couleur s'embrasent (magma et feu), puis les autres (obsidienne pleureuse et feu des âmes). |
+| **Poing du titan** (Titan's Fist, épique) | Un poing colossal de fer, d'or et de netherite, l'avant-bras de pierre noire veiné de magma, plonge du ciel sur le point visé (4 blocs) en ouvrant des fissures de magma et en projetant des rochers, puis le sol tremble en deux anneaux plus larges et plus faibles. |
+| **Colonnes renversées** (Toppling Columns, rare) | Cinq colonnes de temple en quartz, hautes de 18 blocs, sortent de terre devant le lanceur ; l'une après l'autre, du milieu vers l'extérieur, elles se fissurent de lumière, s'écrasent le long de leur bande et s'effritent dans une pluie de rochers. |
+| **Faux de la Faucheuse** (Reaper's Scythe, épique) | La Faucheuse se dresse au-dessus du lanceur (dix blocs de robe de laine noire et d'os), sa faux tendue au ras du sol ; elle fauche la moitié devant le lanceur, puis la moitié derrière (9 blocs), et s'effrite ; ceux qu'elle touche se flétrissent. |
+| **Vierges de fer** (Iron Maidens, épique) | Un cercueil de pierre noire cerclé d'or, aux portes hérissées de pointes, sort de terre autour de chacun des trois ennemis les plus proches ; ses portes claquent à la fin de l'alerte (retenu et saigné) et de la redstone en suinte. |
+| **Spectres royaux** (Spectral Kings, épique) | Quatre rois fantômes de blocs translucides (armure de pierre noire et d'or, manteau violet) aux quatre vents autour de la cible s'agenouillent puis chargent l'un après l'autre à travers elle, le long de quatre bandes marquées. |
+| **Horloge du destin** (Clock of Fate, rare) | Une horloge géante sort du sol autour du lanceur (11 blocs) : un cercle d'or et de pierre noire dorée, douze bornes de quartz coiffées de glowstone ; sa grande aiguille d'or balaie le cadran et chaque heure brûle quand elle passe dessus. |
+| **Lotus écarlate** (Crimson Lotus, rare) | Un lotus de verre rouge veiné de redstone et bordé d'or éclot sur le point visé autour d'un cœur de redstone qui bat de plus en plus vite : le cœur éclate, puis ses pétales s'ouvrent et tranchent six parts de sol, et le lotus s'effrite. |
+| **Effondrement** (Collapse, légendaire) | Un disque de verre violet et magenta tournoie autour d'une boule de béton noir et attire tout dans 12 blocs pendant 2 s, des rochers y plongeant en spirale ; il s'effondre sur son cœur (4 blocs) en un point de lumière, puis explose en une coquille d'éclats de verre, d'améthyste et d'obsidienne pleureuse. |
+| **Colère des Cieux** (Wrath of the Heavens, légendaire) | Une tempête de laine grise et noire se forme au-dessus du lanceur (trois bras de nuages autour d'un œil de verre bleu clair, traversés de lueurs) et lance 10 à 14 éclairs de verre bleu clair et de lanterne aquatique, chacun marqué là où se tient sa cible quand il est appelé : il faut rester en mouvement. |
+| **Éclipse** (Eclipse, légendaire) | Un soleil de champilumière et de glowstone, couronné de rayons de verre violet, s'allume dans le ciel et un disque de béton noir glisse devant lui ; à la totalité, l'arène autour du lanceur (15,5 blocs) est frappée en trois anneaux de feu des âmes, du centre vers l'extérieur, chacun un peu après le précédent (ténèbres et faiblesse). Il faut passer dans un anneau qui a déjà brûlé. |
+| **Lune Déchue** (Fallen Moon, ultime) | Une lune de calcite, de diorite et d'andésite criblée de cratères apparaît haut au-dessus de la cible et tombe lentement puis de plus en plus vite, ses blocs virant au magma par-dessous (6 s d'alerte) ; elle écrase tout sur 14 blocs en éclatant en blocs, puis le souffle frappe jusqu'à 22 blocs autour du cratère. |
 
 Livre : **Codex du Tyran** (cuir rouge sang, cercle de runes ardent sur la couverture, ferrures noires et dorées).
 Focus de l'école : étoile du Nether. Le lanceur a ses propres animations (bras levés vers le ciel, lame abattue,
@@ -825,7 +831,7 @@ dessins originaux. Livre : **Codex of Aberration** ; focus : verre teinté, vitr
 
 Sept sorts de **mains géantes d'esprit de jade**, hérissées de cristaux, la paume, le poignet et l'avant-bras **bandés
 de lin**, qui jaillissent de **portails violets tourbillonnants**, avec des **cercles de runes** de jade au sol (d'après les deux images de référence données : formes,
-modèles et couleurs originaux). Différents du Poing du Titan de la Magie de Boss (gantelet de fer). Livre : **Codex of
+modèles et couleurs originaux). Différents du Poing du Titan de la Magie de Boss (poing de blocs de fer et d'or). Livre : **Codex of
 the Spirit Fists** ; focus : émeraude, éclat d'améthyste, perle de l'Ender. Aucune invocation.
 
 | Sort | Effet |

@@ -8,14 +8,12 @@ import io.redspace.ironsspellbooks.api.spells.AutoSpellConfig;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.Utils;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -92,8 +90,6 @@ public class IronMaidensSpell extends BossSpell {
                 target.hurtMarked = true;
             }
         }
-        SpellUtil.farParticles(level, BossFx.dust(t.getStyle().zone, 1.4f), c.x, c.y + 1.5, c.z, 40, .6, 1.2, .6, .02);
-        SpellUtil.farParticles(level, ParticleTypes.CRIT, c.x, c.y + 1.5, c.z, 30, .5, 1, .5, .3);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.IRON_DOOR_CLOSE, SoundSource.HOSTILE, 2.5f, .5f);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.5f, .6f);
         SpellUtil.cameraShake(level, c, 8, 10);

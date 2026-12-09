@@ -8,15 +8,12 @@ import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.Utils;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -73,7 +70,7 @@ public class SeismicRiftSpell extends BossSpell {
             for (int k = 0; k < segments(spellLevel); k++) {
                 Vec3 at = origin.add(dir.scale(k * SEGMENT));
                 BossScheduler.after(server, k * SPREAD, l -> BossTelegraph.line(l, entity, this, spellLevel, SpellUtil.groundAt(l, at, 5, 1), yaw, SEGMENT, WIDTH)
-                        .style(BossTelegraph.Style.EARTH).damage(damage).part("rift").spawn());
+                        .style(BossTelegraph.Style.EARTH).quiet().damage(damage).part("rift").spawn());
             }
             SpellUtil.cameraShake(level, origin, 10, 8);
         }
@@ -89,19 +86,15 @@ public class SeismicRiftSpell extends BossSpell {
         }
         Vec3 f = t.forward();
         Vec3 side = new Vec3(f.z, 0, -f.x);
-        // The ground bursts up in blocks
+        // The ground bursts up in blocks (thrown by the server: its zone is quiet so the client's heave does not double them)
         for (float a = 0; a <= t.getSize(); a += 1) {
             for (float s = -t.getSize2() * .5f + .5f; s < t.getSize2() * .5f; s += 1) {
                 Vec3 p = t.position().add(f.scale(a)).add(side.scale(s));
                 BlockPos below = BlockPos.containing(p.x, t.getY() - .5, p.z);
                 Utils.createTremorBlock(level, below, .35f + level.random.nextFloat() * .35f);
-                if (level.random.nextInt(3) == 0) {
-                    SpellUtil.farParticles(level, new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(below)), p.x, t.getY() + .2, p.z, 6, .3, .2, .3, .15);
-                }
             }
         }
         Vec3 c = t.center();
-        SpellUtil.farParticles(level, ParticleTypes.CAMPFIRE_COSY_SMOKE, c.x, c.y + .3, c.z, 4, .8, .2, .8, .02);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 1.2f, .6f + level.random.nextFloat() * .2f);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.DRIPSTONE_BLOCK_BREAK, SoundSource.HOSTILE, 2f, .5f);
         SpellUtil.cameraShake(level, c, 6, 6);

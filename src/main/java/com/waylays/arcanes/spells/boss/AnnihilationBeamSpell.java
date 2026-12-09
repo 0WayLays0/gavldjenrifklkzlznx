@@ -62,7 +62,7 @@ public class AnnihilationBeamSpell extends BossSpell {
         Vec3 start = feet(entity).add(direction(yaw).scale(.8));
         float length = length(spellLevel);
         BossTelegraph warning = BossTelegraph.line(level, entity, this, spellLevel, start, yaw, length, WIDTH)
-                .style(BossTelegraph.Style.CRIMSON).part("beam").spawn();
+                .style(BossTelegraph.Style.CRIMSON).quiet().part("beam").spawn();
         AnnihilationBeam.spawn(level, entity, this, start, yaw, length, WIDTH, warning.getFireTick(), getDamage(spellLevel, entity));
         super.onCast(level, spellLevel, entity, castSource, playerMagicData);
     }

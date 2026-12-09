@@ -8,14 +8,12 @@ import io.redspace.ironsspellbooks.api.spells.AutoSpellConfig;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.Utils;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -82,7 +80,6 @@ public class TopplingColumnsSpell extends BossSpell {
 
     @Override
     public void onTelegraphFire(BossTelegraph t, ServerLevel level) {
-        Vec3 f = t.forward();
         for (LivingEntity target : t.targetsInside()) {
             if (t.strike(target, t.getDamage())) {
                 target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 2));
@@ -91,8 +88,6 @@ public class TopplingColumnsSpell extends BossSpell {
             }
         }
         Vec3 c = t.center();
-        SpellUtil.farParticles(level, ParticleTypes.CLOUD, c.x, c.y + .6, c.z, 30, f.x * LENGTH * .3 + .3, .4, f.z * LENGTH * .3 + .3, .04);
-        SpellUtil.farParticles(level, BossFx.dust(t.getStyle().zone, 1.4f), c.x, c.y + .3, c.z, 20, f.x * LENGTH * .3 + .3, .2, f.z * LENGTH * .3 + .3, .02);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.4f, .6f);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.STONE_BREAK, SoundSource.HOSTILE, 2f, .5f);
         SpellUtil.cameraShake(level, c, 6, 10);

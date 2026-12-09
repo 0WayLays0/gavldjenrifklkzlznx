@@ -2,7 +2,6 @@ package com.waylays.arcanes.entity.boss;
 
 import com.waylays.arcanes.registry.ModEntities;
 import com.waylays.arcanes.spells.boss.DivinePrismSpell;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -154,9 +153,10 @@ public class BossProp extends Entity {
 
     public int lingerTicks() {
         return switch (getKind()) {
-            case METEOR, STAR -> 2;
-            case BLADE -> 14;
-            case PILLAR -> 14;
+            // Burst into their blocks on landing (see their scenes)
+            case METEOR, STAR -> 19;
+            case BLADE -> 26;
+            case PILLAR -> 22;
             // As long as each model's aftermath lasts (see its model)
             case SWORD -> 18;
             case WHEEL -> 14;
@@ -189,9 +189,6 @@ public class BossProp extends Entity {
         }
         float age = age(0);
         if (level().isClientSide) {
-            if (age >= 0 && sinceArrival(0) < 0) {
-                trail(kind);
-            }
             return;
         }
         if (age == 0) {
@@ -204,22 +201,6 @@ public class BossProp extends Entity {
         }
         if (sinceArrival(0) > lingerTicks() || tickCount > 1200) {
             discard();
-        }
-    }
-
-    private void trail(Kind kind) {
-        switch (kind) {
-            case METEOR -> {
-                float s = getSize() * .4f;
-                for (int i = 0; i < 4; i++) {
-                    level().addParticle(ParticleTypes.FLAME, getX() + (random.nextDouble() - .5) * s, getY() + (random.nextDouble() - .5) * s, getZ() + (random.nextDouble() - .5) * s, 0, .05, 0);
-                }
-                level().addParticle(ParticleTypes.LARGE_SMOKE, getX(), getY() + s, getZ(), 0, .1, 0);
-                level().addParticle(ParticleTypes.LAVA, getX(), getY(), getZ(), 0, 0, 0);
-            }
-            case STAR -> level().addParticle(ParticleTypes.END_ROD, getX(), getY() + .5, getZ(), 0, .05, 0);
-            default -> {
-            }
         }
     }
 
