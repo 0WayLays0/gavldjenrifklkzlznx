@@ -186,14 +186,15 @@ jamais modifié : ce que l'on voit bouger, ce sont des copies des blocs, qui dis
 
 Chaque attaque est **annoncée** : dès le lancement, chaque bloc de sol de la zone menacée (cercle, anneau, ligne ou
 cône) est pavé d'une dalle de verre teinté qui épouse le relief, et la zone se remplit du bloc lumineux de l'attaque
-(redstone, or, obsidienne pleureuse, magma, diamant) depuis son cœur, comme un compte à rebours jusqu'à l'impact ; son
-bord est un muret de blocs qui clignote de plus en plus vite et un son monte. Les attaques venues d'en haut ont en plus
-un grand anneau de blocs qui tourne dans le ciel au-dessus de la zone. À l'impact, la zone s'illumine et le sol se
-soulève : ses blocs bondissent en une vague qui part du point d'impact, quelques-uns arrachés et projetés. **3,5 s**
-séparent l'apparition d'une zone de son impact (réglable) ; seuls ceux qui sont **encore dans la zone** au moment de
-l'impact sont touchés, sortir à temps suffit. Le lanceur et ses alliés ne sont jamais touchés, et le lanceur peut
-bouger pendant que l'attaque se prépare. Plusieurs attaques ont plusieurs temps (impact puis onde de choc, coup puis
-éruption, trois anneaux l'un après l'autre), chaque temps ayant sa propre zone et son propre compte à rebours.
+(redstone, or, obsidienne pleureuse, magma, diamant) depuis son cœur, comme un compte à rebours jusqu'à l'impact ;
+son bord est un muret de blocs qui clignote de plus en plus vite et un son monte. Les attaques venues d'en haut ont
+en plus un grand anneau de blocs qui tourne dans le ciel au-dessus de la zone. À l'impact, la zone s'illumine et, si
+le coup frappe le sol (pas pour un rayon ou un orbe qui passe), le sol se soulève : ses blocs bondissent en une vague
+qui part du point d'impact, quelques-uns arrachés et projetés. **3,5 s** séparent l'apparition d'une zone de son
+impact (réglable) ; seuls ceux qui sont **encore dans la zone** au moment de l'impact sont touchés, sortir à temps
+suffit. Le lanceur et ses alliés ne sont jamais touchés, et le lanceur peut bouger pendant que l'attaque se prépare.
+Plusieurs attaques ont plusieurs temps (impact puis onde de choc, coup puis éruption, trois anneaux l'un après
+l'autre), chaque temps ayant sa propre zone et son propre compte à rebours.
 
 | Sort | Effet |
 |---|---|
