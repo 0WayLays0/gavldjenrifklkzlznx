@@ -242,7 +242,9 @@ public class BossTelegraphRenderer extends EntityRenderer<BossTelegraph> {
         private final float size;
         private final float size2;
         private final float yaw;
-        private int scannedAt = Integer.MIN_VALUE;
+        /** Whether the ground under it was read yet (a sentinel tick would overflow in the "read a second ago" test). */
+        private boolean scanned;
+        private int scannedAt;
         final int n;
         final int[] x;
         final int[] z;
@@ -322,7 +324,7 @@ public class BossTelegraphRenderer extends EntityRenderer<BossTelegraph> {
                 c = new Cells(t);
                 t.clientGround = c;
             }
-            if (t.tickCount - c.scannedAt > 20 || t.tickCount < c.scannedAt) {
+            if (!c.scanned || t.tickCount - c.scannedAt > 20 || t.tickCount < c.scannedAt) {
                 c.scan(t);
             }
             return c;
@@ -357,6 +359,7 @@ public class BossTelegraphRenderer extends EntityRenderer<BossTelegraph> {
 
         /** The ground under each column: the top of the first solid block (or liquid) going down from just above the zone. */
         private void scan(BossTelegraph t) {
+            scanned = true;
             scannedAt = t.tickCount;
             BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
             int top = Mth.floor(t.getY()) + 2;
