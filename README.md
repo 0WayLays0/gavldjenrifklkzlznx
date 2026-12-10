@@ -193,10 +193,10 @@ l'impact sont touchés, sortir à temps suffit. Le lanceur et ses alliés ne son
 bouger pendant que l'attaque se prépare. Plusieurs attaques ont plusieurs temps (impact puis onde de choc, coup puis
 éruption, trois anneaux l'un après l'autre), chaque temps ayant sa propre zone et son propre compte à rebours.
 
-Dessinée **sans ralentir le jeu** : le maillage d'une zone et le relief sous elle sont calculés une fois puis gardés
+Dessinée **bien plus légère que l'ancienne version en 3D** : le maillage d'une zone et le relief sous elle sont calculés une fois puis gardés
 (le sol est relu par petits morceaux, un passage par seconde, pour suivre les blocs cassés), les rangées à plat d'une
-zone sont dessinées d'un seul morceau, et les modèles ne jettent presque plus de mémoire à chaque image (moins de
-pauses du ramasse-miettes de Java). La garde dorée des épées des Mille Lames est calculée une seule fois puis
+zone sont dessinées d'un seul morceau, et les modèles jettent beaucoup moins de mémoire à chaque image (jusqu'à
+quatre fois moins pour les Mille Lames), donc moins de pauses du ramasse-miettes de Java. La garde dorée des épées des Mille Lames est calculée une seule fois puis
 réutilisée pour chaque épée, en entier de près et allégée de loin, là où ses biseaux et ses facettes ne se voient
 pas, et ses parties transparentes sont triées sans rien jeter.
 
