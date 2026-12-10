@@ -31,6 +31,11 @@ public final class ZoneOutlines {
 
     private ZoneOutlines() {}
 
+    /** The zones being shown now (empty when none, or when the server has not said anything for a while). */
+    public static List<Triggers.Outline> shown() {
+        return System.currentTimeMillis() > until ? List.of() : boxes;
+    }
+
     public static void set(Triggers.Outlines packet) {
         boxes = List.copyOf(packet.boxes());
         until = System.currentTimeMillis() + KEEP_MS;

@@ -262,6 +262,41 @@ public final class MusicRelay {
         PacketDistributor.sendToPlayer(player, new MusicPackets.UpGot(u.hash(), theirs && !stored.complete()));
     }
 
+    /**
+     * Sends a whole file the server already has (a zone trigger's music, kept with the world: rp/triggers/TriggerMusic)
+     * down to a player the way the players' own music goes: kept a while in the same store, passed on a piece at a time,
+     * no faster than the config's rate. Whoever was waiting for that file to come up from a player gets it too.
+     */
+    public static void serve(ServerPlayer player, String hash, byte[] file) {
+        if (!HASH.matcher(hash).matches() || file.length == 0 || file.length > MusicPackets.MAX_FILE) {
+            return;
+        }
+        Stored stored = STORED.get(hash);
+        if (stored == null || !stored.complete()) {
+            int total = Math.max(1, (file.length + MusicPackets.UP_CHUNK - 1) / MusicPackets.UP_CHUNK);
+            Stored whole = new Stored(total);
+            for (int i = 0; i < total; i++) {
+                int from = i * MusicPackets.UP_CHUNK;
+                whole.pieces[i] = java.util.Arrays.copyOfRange(file, from, Math.min(file.length, from + MusicPackets.UP_CHUNK));
+            }
+            whole.received = total;
+            if (stored != null) {
+                // It was being sent up by a player playing it: no need any more, and those waiting get it now
+                whole.waiting.addAll(stored.waiting);
+            }
+            UPLOADER.remove(hash);
+            STORED.put(hash, whole);
+            for (UUID id : whole.waiting) {
+                queue(id, hash);
+            }
+            whole.waiting.clear();
+            trim();
+            stored = whole;
+        }
+        stored.lastUsed = now();
+        queue(player.getUUID(), hash);
+    }
+
     /** A player got a piece passed on to them: another may go. */
     public static void got(ServerPlayer player, String hash) {
         Downloads d = DOWN.get(player.getUUID());

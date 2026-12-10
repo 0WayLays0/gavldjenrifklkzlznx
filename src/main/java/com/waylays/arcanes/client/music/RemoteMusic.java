@@ -196,8 +196,22 @@ public final class RemoteMusic {
         }
     }
 
+    /** A whole file had here (checked against its hash), or null: the zone triggers' music is played from these too. */
+    @Nullable
+    public static byte[] file(String hash) {
+        return FILES.get(hash);
+    }
+
+    /** Keeps a file this player has whole already (a trigger's music they sent up themselves), so it is not asked for. */
+    public static void keep(String hash, byte[] data) {
+        if (data.length > 0 && data.length <= MusicPackets.MAX_FILE) {
+            FILES.put(hash, data);
+            trim();
+        }
+    }
+
     /** What kind of file it is, by its first bytes. */
-    static String ext(byte[] d) {
+    public static String ext(byte[] d) {
         if (d.length > 4 && d[0] == 'O' && d[1] == 'g' && d[2] == 'g' && d[3] == 'S') {
             return "ogg";
         }
