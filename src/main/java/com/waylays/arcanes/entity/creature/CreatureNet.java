@@ -98,7 +98,7 @@ public final class CreatureNet {
         public static Open now() {
             List<String> ids = new ArrayList<>();
             JsonObject all = new JsonObject();
-            for (EntityType<?> t : kinds()) {
+            for (EntityType<?> t : CreatureNet.kinds()) {
                 ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(t);
                 ids.add(id.toString());
                 all.add(id.toString(), CreatureProfiles.json(id));
