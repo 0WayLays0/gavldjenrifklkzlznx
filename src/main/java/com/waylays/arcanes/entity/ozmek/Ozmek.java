@@ -107,6 +107,12 @@ public class Ozmek extends Monster {
     private int phaseTicks;
     private int seenPhaseAt;
     private boolean fallStarted;
+    /**
+     * How it is moving, seen on the client, smoothed (for the model to choose its steps and swing its ponytail, skirt and
+     * feathers): ahead (positive) or back, to its left (positive) or right, up or down, and how much in the air; with
+     * last tick's values, to draw between ticks.
+     */
+    private float ahead, aside, rise, air, oAhead, oAside, oRise, oAir;
 
     public Ozmek(EntityType<? extends Ozmek> type, Level level) {
         super(type, level);
@@ -421,6 +427,7 @@ public class Ozmek extends Monster {
     public void tick() {
         super.tick();
         if (level().isClientSide) {
+            trackMotion();
             if (isDeadOrDying()) {
                 if (!fallStarted) {
                     fallStarted = true;
@@ -431,6 +438,42 @@ public class Ozmek extends Monster {
                 state(Clip.IDLE).startIfStopped(tickCount);
             }
         }
+    }
+
+    private void trackMotion() {
+        oAhead = ahead;
+        oAside = aside;
+        oRise = rise;
+        oAir = air;
+        double dx = getX() - xo, dy = getY() - yo, dz = getZ() - zo;
+        float yaw = yBodyRot * Mth.DEG_TO_RAD;
+        // Facing (-sin, cos); its left (cos, sin)
+        float forward = (float) (-Mth.sin(yaw) * dx + Mth.cos(yaw) * dz);
+        float left = (float) (Mth.cos(yaw) * dx + Mth.sin(yaw) * dz);
+        ahead += (forward * 4 - ahead) * .3f;
+        aside += (left * 4 - aside) * .3f;
+        rise += ((float) dy * 4 - rise) * .3f;
+        air += ((!onGround() && getMove() == Move.NONE ? 1 : 0) - air) * .25f;
+    }
+
+    /** Smoothed motion ahead (per tick, times 4), between the last two ticks. */
+    public float ahead(float partial) {
+        return Mth.lerp(partial, oAhead, ahead);
+    }
+
+    /** Smoothed motion to its left (per tick, times 4). */
+    public float aside(float partial) {
+        return Mth.lerp(partial, oAside, aside);
+    }
+
+    /** Smoothed motion up (per tick, times 4). */
+    public float rise(float partial) {
+        return Mth.lerp(partial, oRise, rise);
+    }
+
+    /** How much it is in the air, not in a move (0 to 1). */
+    public float inAir(float partial) {
+        return Mth.lerp(partial, oAir, air);
     }
 
     @Override

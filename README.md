@@ -944,8 +944,12 @@ récupération ; un coup reçu pendant une préparation l'annule.
 | Salto arrière (Evade) | quand on le serre | un saut périlleux arrière de 6 blocs, plus souvent quand il est blessé |
 | Glissade (Dash) | 4,5 à 10 blocs | il fond sur sa proie |
 
-Animations : garde, marche, course (queue de cheval au vent), une préparation et un coup pour chaque attaque, sursaut
-quand il est touché, chute sur le dos à la mort (il reste allongé 1,7 s).
+Animations : garde (relâchée quand il sprinte), marche (hanches qui roulent, buste qui tourne à l'opposé, tête
+stable), marche arrière, pas chassés à gauche et à droite (quand il tourne autour de sa proie), course, pose en l'air
+(saut, chute), et le jeu choisit et mélange tout seul ces pas selon la direction où il bouge. Une préparation et un
+coup pour chaque attaque, sursaut quand il est touché, chute sur le dos à la mort (il reste allongé 1,7 s). Sa queue
+de cheval, sa jupe, ses plumes et ses oreilles suivent ses mouvements (elles traînent derrière quand il avance,
+partent sur le côté quand il esquive, se soulèvent quand il tombe, et sont projetées dans les saltos et la pirouette).
 
 ### Téléphones (mod à part)
 

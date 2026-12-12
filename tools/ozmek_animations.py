@@ -670,6 +670,62 @@ def air(upper, hips_rot=(0, 0, 0), lift=0.0, legs=None):
 
 # @@CLIPS@@
 
+def walk_tracks(c, way):
+    """A walk (way 1) or a walk backward (way -1): the legs, the bob and roll of the hips, the counter-turn of the body,
+    the level head, the swing of the skirt, the feathers and the ponytail."""
+    sw, kn = (24, 30) if way > 0 else (16, 22)
+    t = (0, .25, .5, .75, 1.0)
+    c.track("left_leg", "rot", [(0, (way * sw, 0, -2), CAT), (.5, (-way * sw, 0, -2), CAT), (1.0, (way * sw, 0, -2), CAT)])
+    c.track("right_leg", "rot", [(0, (-way * sw, 0, 2), CAT), (.5, (way * sw, 0, 2), CAT), (1.0, (-way * sw, 0, 2), CAT)])
+    c.track("left_shin", "rot", [(0, (4, 0, 0), CAT), (.25, (kn, 0, 0), CAT), (.5, (2, 0, 0), CAT), (1.0, (4, 0, 0), CAT)])
+    c.track("right_shin", "rot", [(0, (2, 0, 0), CAT), (.5, (4, 0, 0), CAT), (.75, (kn, 0, 0), CAT), (1.0, (2, 0, 0), CAT)])
+    c.track("hips", "pos", [(x, (0, y, 0), CAT) for x, y in zip(t, (.3, -.7, .3, -.7, .3))])
+    c.track("hips", "rot", [(0, (0, 6, 3), CAT), (.5, (0, -6, -3), CAT), (1.0, (0, 6, 3), CAT)])
+    c.track("torso", "rot", [(0, (-4 if way < 0 else 2, -9, -2), CAT), (.5, (-4 if way < 0 else 2, 9, 2), CAT), (1.0, (-4 if way < 0 else 2, -9, -2), CAT)])
+    c.track("head", "rot", [(0, (0, 3, -1), CAT), (.5, (0, -3, 1), CAT), (1.0, (0, 3, -1), CAT)])
+    c.track("hair_tail", "rot", [(0, (8, 0, 6), CAT), (.25, (4, 0, 0), CAT), (.5, (8, 0, -6), CAT), (.75, (4, 0, 0), CAT), (1.0, (8, 0, 6), CAT)])
+    c.track("skirt_front", "rot", [(0, (-6, 0, 3), CAT), (.5, (-6, 0, -3), CAT), (1.0, (-6, 0, 3), CAT)])
+    c.track("skirt_back", "rot", [(0, (6, 0, -3), CAT), (.5, (6, 0, 3), CAT), (1.0, (6, 0, -3), CAT)])
+    c.track("feathers", "rot", [(0, (10, 0, 6), CAT), (.25, (4, 0, 2), CAT), (.5, (-6, 0, 6), CAT), (.75, (4, 0, 2), CAT), (1.0, (10, 0, 6), CAT)])
+    c.track("left_ear", "rot", [(x, (0, 0, z), CAT) for x, z in zip(t, (3, -3, 3, -3, 3))])
+    c.track("right_ear", "rot", [(x, (0, 0, z), CAT) for x, z in zip(t, (-3, 3, -3, 3, -3))])
+
+
+def strafe_clip():
+    """Side-stepping to its left on guard: the left foot reaches out, the right slides in after it, the body low and
+    side on, the ponytail and the skirt swinging the other way."""
+    c = Clip("STRAFE_LEFT", 1.0, loop=True, doc="Side-stepping to its left on guard, the trailing foot sliding in after the lead.")
+    c.track("left_leg", "rot", [(0, (0, 0, -4), CAT), (.25, (-8, 0, -22), CAT), (.5, (0, 0, -10), CAT), (.75, (2, 0, -4), CAT), (1.0, (0, 0, -4), CAT)])
+    c.track("left_shin", "rot", [(0, (2, 0, 0), CAT), (.2, (22, 0, 10), CAT), (.5, (4, 0, 4), CAT), (1.0, (2, 0, 0), CAT)])
+    c.track("right_leg", "rot", [(0, (0, 0, 10), CAT), (.25, (0, 0, 4), CAT), (.5, (0, 0, 2), CAT), (.75, (-6, 0, -12), CAT), (1.0, (0, 0, 10), CAT)])
+    c.track("right_shin", "rot", [(0, (4, 0, -2), CAT), (.6, (4, 0, 0), CAT), (.75, (24, 0, -8), CAT), (1.0, (4, 0, -2), CAT)])
+    c.track("hips", "pos", [(0, (0, .4, 0), CAT), (.25, (.6, -.5, 0), CAT), (.5, (0, .4, 0), CAT), (.75, (-.4, -.3, 0), CAT), (1.0, (0, .4, 0), CAT)])
+    c.track("hips", "rot", [(0, (0, 0, -3), CAT), (.5, (0, 0, 3), CAT), (1.0, (0, 0, -3), CAT)])
+    c.track("torso", "rot", [(0, (4, 6, 4), CAT), (.5, (4, 6, -2), CAT), (1.0, (4, 6, 4), CAT)])
+    c.track("head", "rot", [(0, (0, -6, -4), CAT), (.5, (0, -6, 2), CAT), (1.0, (0, -6, -4), CAT)])
+    c.track("hair_tail", "rot", [(0, (6, 0, -14), CAT), (.5, (6, 0, -6), CAT), (1.0, (6, 0, -14), CAT)])
+    c.track("skirt_front", "rot", [(0, (-4, 0, -8), CAT), (.5, (-4, 0, -3), CAT), (1.0, (-4, 0, -8), CAT)])
+    c.track("skirt_back", "rot", [(0, (4, 0, 8), CAT), (.5, (4, 0, 3), CAT), (1.0, (4, 0, 8), CAT)])
+    c.track("feathers", "rot", [(0, (0, 0, 14), CAT), (.5, (0, 0, 6), CAT), (1.0, (0, 0, 14), CAT)])
+    return c
+
+
+def mirrored(c, name, doc):
+    """The same clip for the other side: left and right swapped, every turn and roll the other way."""
+    m = Clip(name, c.length, loop=c.loop, doc=doc)
+    for (part, ch), frames in c.tracks.items():
+        other = part.replace("left_", "@").replace("right_", "left_").replace("@", "right_")
+        flipped = []
+        for t, v, i in frames:
+            if ch == "rot":
+                v = (v[0], -v[1], -v[2])
+            elif ch == "pos":
+                v = (-v[0], v[1], v[2])
+            flipped.append((t, v, i))
+        m.track(other, ch, flipped)
+    return m
+
+
 def clips():
     out = {}
     G = stance(0, GUARD)
@@ -683,15 +739,24 @@ def clips():
     c.track("hair_tail", "rot", [(0, (0, 0, 0), CAT), (1.0, (4, 0, 3), CAT), (2.0, (0, 0, 0), CAT)])
     out[c.name] = c
 
-    c = Clip("WALK", 1.0, loop=True, doc="A light, springy stride, the guard kept loose.")
-    sw, kn = 24, 30
-    c.track("left_leg", "rot", [(0, (sw, 0, 0), CAT), (.5, (-sw, 0, 0), CAT), (1.0, (sw, 0, 0), CAT)])
-    c.track("right_leg", "rot", [(0, (-sw, 0, 0), CAT), (.5, (sw, 0, 0), CAT), (1.0, (-sw, 0, 0), CAT)])
-    c.track("left_shin", "rot", [(0, (4, 0, 0), CAT), (.25, (kn, 0, 0), CAT), (.5, (2, 0, 0), CAT), (1.0, (4, 0, 0), CAT)])
-    c.track("right_shin", "rot", [(0, (2, 0, 0), CAT), (.5, (4, 0, 0), CAT), (.75, (kn, 0, 0), CAT), (1.0, (2, 0, 0), CAT)])
-    c.track("hips", "pos", [(0, (0, .3, 0), CAT), (.25, (0, -.6, 0), CAT), (.5, (0, .3, 0), CAT), (.75, (0, -.6, 0), CAT), (1.0, (0, .3, 0), CAT)])
-    c.track("torso", "rot", [(0, (0, -5, 0), CAT), (.5, (0, 5, 0), CAT), (1.0, (0, -5, 0), CAT)])
-    c.track("hair_tail", "rot", [(0, (6, 0, 4), CAT), (.5, (6, 0, -4), CAT), (1.0, (6, 0, 4), CAT)])
+    c = Clip("WALK", 1.0, loop=True, doc="A light, springy stride: the hips roll over each step, the body turns against them, the head stays level, the skirt and the feathers swing.")
+    walk_tracks(c, 1)
+    out[c.name] = c
+
+    c = Clip("WALK_BACK", 1.0, loop=True, doc="Backing away on guard: short steps behind it, leaning back a little.")
+    walk_tracks(c, -1)
+    out[c.name] = c
+
+    c = strafe_clip()
+    out[c.name] = c
+    m = mirrored(c, "STRAFE_RIGHT", "Side-stepping to its right on guard, the trailing foot sliding in after the lead.")
+    out[m.name] = m
+
+    c = Clip("AIR", 1.0, loop=True, doc="In the air (a jump, a fall): knees drawn up, arms out for balance, the ponytail lifting.")
+    for part, v in (("left_leg", (-34, 0, -8)), ("left_shin", (46, 0, 0)), ("right_leg", (-18, 0, 8)), ("right_shin", (30, 0, 0)),
+                    ("left_arm", (-20, 0, -40)), ("right_arm", (-20, 0, 40)), ("torso", (6, 0, 0)), ("head", (-8, 0, 0)),
+                    ("hair_tail", (-30, 0, 0)), ("skirt_front", (-20, 0, 0)), ("skirt_back", (22, 0, 0))):
+        c.track(part, "rot", [(0, v, CAT), (.5, tuple(x * 1.08 for x in v), CAT), (1.0, v, CAT)])
     out[c.name] = c
 
     c = Clip("RUN", 0.6, loop=True, doc="Sprinting low, the arms pumping, the ponytail streaming out behind.")
@@ -708,6 +773,12 @@ def clips():
     c.track("left_forearm", "rot", [(0, (-70, 0, 0), CAT), (.3, (-40, 0, 0), CAT), (.6, (-70, 0, 0), CAT)])
     c.track("right_forearm", "rot", [(0, (-40, 0, 0), CAT), (.3, (-70, 0, 0), CAT), (.6, (-40, 0, 0), CAT)])
     c.track("hair_tail", "rot", [(0, (40, 0, 6), CAT), (.3, (46, 0, -6), CAT), (.6, (40, 0, 6), CAT)])
+    c.track("skirt_front", "rot", [(0, (-26, 0, 0), CAT), (.15, (-14, 0, 0), CAT), (.3, (-26, 0, 0), CAT), (.45, (-14, 0, 0), CAT), (.6, (-26, 0, 0), CAT)])
+    c.track("skirt_back", "rot", [(0, (30, 0, 0), CAT), (.15, (20, 0, 0), CAT), (.3, (30, 0, 0), CAT), (.45, (20, 0, 0), CAT), (.6, (30, 0, 0), CAT)])
+    c.track("feathers", "rot", [(0, (30, 0, 10), CAT), (.3, (40, 0, 4), CAT), (.6, (30, 0, 10), CAT)])
+    c.track("hips", "rot", [(0, (0, 8, -4), CAT), (.3, (0, -8, 4), CAT), (.6, (0, 8, -4), CAT)])
+    c.track("left_ear", "rot", [(0, (0, -14, 6), CAT), (.15, (0, -18, 10), CAT), (.3, (0, -14, 6), CAT), (.45, (0, -18, 10), CAT), (.6, (0, -14, 6), CAT)])
+    c.track("right_ear", "rot", [(0, (0, 14, -6), CAT), (.15, (0, 18, -10), CAT), (.3, (0, 14, -6), CAT), (.45, (0, 18, -10), CAT), (.6, (0, 14, -6), CAT)])
     out[c.name] = c
 
     # ------------------------------------------------------------------ JAB: a straight right
@@ -754,6 +825,8 @@ def clips():
     c.key(.36, air(spin_up, (0, -270, 0), 1.8, kick), LIN)
     c.key(.48, air(GUARD, (0, -360, 0), .6, {}), LIN)
     c.key(.6, merged(GUARD, {"hips": {"rot": V(0, -360, 0)}}))
+    # The ponytail flung out by the turn, catching up after it
+    c.track("hair_tail", "rot", [(0, (0, 0, 0), CAT), (.15, (30, 0, 50), CAT), (.36, (34, 0, 60), CAT), (.5, (10, 0, -20), CAT), (.6, (0, 0, 0), CAT)])
     out[c.name] = c
 
     # ------------------------------------------------------------------ FLIP: a forward somersault into a heel drop
@@ -771,6 +844,9 @@ def clips():
     landed = stance(2.6, g(torso=(30, 0, 0), head=(-20, 0, 0), left_arm=(20, 0, -40), right_arm=(20, 0, 40)), pitch=14)
     for t, k in ((.6, 0), (.65, .25), (.7, .5), (.75, .75), (.8, 1)):
         c.key(t, merged(solve(_between(landed, G, k)), {"hips": {"rot": V(360, 0, 0)}}))
+    # The ponytail trailing the turn over, whipping down with the heel, settling after
+    c.track("hair_tail", "rot", [(0, (0, 0, 0), CAT), (.1, (-40, 0, 0), CAT), (.3, (-60, 0, 0), CAT), (.5, (-20, 0, 0), CAT),
+                                 (.6, (50, 0, 0), CAT), (.68, (-10, 0, 0), CAT), (.8, (0, 0, 0), CAT)])
     out[c.name] = c
 
     # ------------------------------------------------------------------ BACKFLIP: away from its prey
@@ -784,6 +860,8 @@ def clips():
     landed = stance(2.2, FLIP_LOADED, pitch=12)
     for t, k in ((.5, 0), (.53, .3), (.565, .65), (.6, 1)):
         c.key(t, merged(solve(_between(landed, G, k)), {"hips": {"rot": V(-360, 0, 0)}}))
+    c.track("hair_tail", "rot", [(0, (0, 0, 0), CAT), (.12, (50, 0, 0), CAT), (.3, (70, 0, 0), CAT), (.45, (20, 0, 0), CAT),
+                                 (.52, (-30, 0, 0), CAT), (.6, (0, 0, 0), CAT)])
     out[c.name] = c
 
     # ------------------------------------------------------------------ DASH: a low glide forward
@@ -793,6 +871,7 @@ def clips():
                                                "right_leg": {"rot": V(40, 0, 0)}, "right_shin": {"rot": V(20, 0, 0)}})
     c = Clip("DASH", .4, doc="A low glide forward, the arms streaming back.")
     c.key(0, solve(loaded)).key(.12, glide).key(.28, glide).key(.4, GUARD)
+    c.track("hair_tail", "rot", [(0, (0, 0, 0), CAT), (.12, (70, 0, 0), CAT), (.28, (74, 0, 4), CAT), (.4, (0, 0, 0), CAT)])
     out[c.name] = c
 
     # ------------------------------------------------------------------ HURT, DEATH
@@ -835,7 +914,8 @@ WALK_SPEED, WALK_SCALE = 3.0, 2.5
 RUN_SPEED, RUN_SCALE = 2.0, 2.0
 
 MOVES = ["JAB", "FLURRY", "HEAVY", "SPIN", "FLIP", "BACKFLIP", "DASH"]
-ORDER = ["IDLE", "WALK", "RUN"] + [c for m in MOVES for c in ("PREPARE_" + m, m)] + ["HURT", "DEATH"]
+LOOPS = ["IDLE", "WALK", "RUN", "WALK_BACK", "STRAFE_LEFT", "STRAFE_RIGHT", "AIR"]
+ORDER = LOOPS + [c for m in MOVES for c in ("PREPARE_" + m, m)] + ["HURT", "DEATH"]
 PAIRS = [("PREPARE_" + m, m) for m in MOVES]
 
 
@@ -953,7 +1033,7 @@ def check(all_clips):
         for (part, ch) in all_clips[name].channels():
             if part in ("hips", "left_leg", "right_leg", "left_shin", "right_shin"):
                 problems.append(f"{name} moves {part}, which would lift the feet off the ground under another clip")
-    for name in [n for n in ORDER if n not in ("IDLE", "WALK", "RUN", "HURT")]:
+    for name in [n for n in ORDER if n not in LOOPS and n != "HURT"]:
         c = all_clips[name]
         for k in range(int(c.length / .025) + 1):
             t = min(c.length, k * .025)
