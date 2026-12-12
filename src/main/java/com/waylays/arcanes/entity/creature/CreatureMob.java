@@ -127,6 +127,7 @@ public abstract class CreatureMob extends Monster {
     private boolean namedByProfile;
     // Client: the clip playing for the phase, when the phase began, the motion seen, the guard, a forced preview clip
     private int seenPhaseAt;
+    private Phase seenPhase = Phase.NONE;
     private boolean fallStarted;
     private float ahead, aside, rise, air, guard, oAhead, oAside, oRise, oAir, oGuard;
     @Nullable
@@ -154,6 +155,26 @@ public abstract class CreatureMob extends Monster {
     /** How long a dead one lies before it goes (its fall's length). */
     protected int deathTicks() {
         return 20;
+    }
+
+    /** A move begins (its wind-up). */
+    protected void onStart(MoveDef move, LivingEntity target) {}
+
+    /** Each tick of a wind-up (1 is the tick after it began). */
+    protected void onPrepareTick(MoveDef move, int tick, LivingEntity target) {}
+
+    /** Whether its idle keeps playing under its moves (its moves' clips were made to lie over it). */
+    protected boolean idleUnderMoves() {
+        return false;
+    }
+
+    /** Whether the clip of a blow plays on into the recovery (its clips end at rest during the recovery). */
+    protected boolean blowRunsIntoRecovery() {
+        return false;
+    }
+
+    public final boolean keepsIdle() {
+        return idleUnderMoves();
     }
 
     /** The first tick of a blow. */
@@ -314,6 +335,7 @@ public abstract class CreatureMob extends Monster {
         getNavigation().stop();
         setRunning(false);
         face(target);
+        onStart(m, target);
         return true;
     }
 
@@ -424,7 +446,12 @@ public abstract class CreatureMob extends Monster {
             case PREPARE -> {
                 if (!there && !spell) {
                     breakOff();
-                } else if (phaseTicks >= phaseLength()) {
+                    return;
+                }
+                if (m != null && !spell) {
+                    onPrepareTick(m, phaseTicks, target);
+                }
+                if (phaseTicks >= phaseLength()) {
                     if (spell) {
                         int length = castSpell != null && castSpell.getCastType() == CastType.CONTINUOUS
                                 ? Mth.clamp(castSpell.getCastTime(casting.level()), 10, 100) : 4;
@@ -517,6 +544,11 @@ public abstract class CreatureMob extends Monster {
     private static java.util.Optional<Holder<MobEffect>> effect(String id) {
         ResourceLocation rl = ResourceLocation.tryParse(id);
         return rl == null ? java.util.Optional.empty() : BuiltInRegistries.MOB_EFFECT.getHolder(rl).map(h -> (Holder<MobEffect>) h);
+    }
+
+    /** Its own chance to dodge, by design (whatever its profile says). */
+    public final double ownDodge() {
+        return baseDodge();
     }
 
     /** Its chance to dodge now (its profile's, else its own). */
@@ -734,17 +766,26 @@ public abstract class CreatureMob extends Monster {
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
         if (level().isClientSide && (MOVE.equals(key) || PHASE.equals(key))) {
-            seenPhaseAt = tickCount;
+            Phase phase = getPhase();
+            Phase before = seenPhase;
+            if (phase != before || MOVE.equals(key)) {
+                seenPhaseAt = tickCount;
+            }
+            seenPhase = phase;
+            if (phase == Phase.RECOVER && before == Phase.EXECUTE && blowRunsIntoRecovery()) {
+                // The blow's clip plays on, back to rest
+                return;
+            }
             for (Map.Entry<String, AnimationState> e : states.entrySet()) {
                 String k = e.getKey();
-                if (!k.equals("HURT") && !k.equals("DEATH") && !k.equals("DODGE")) {
+                if (!k.equals("HURT") && !k.equals("DEATH") && !k.equals("DODGE") && !(k.equals("IDLE") && keepsIdle())) {
                     e.getValue().stop();
                 }
             }
             String clip = phaseClip();
             if (clip != null) {
                 state(clip).start(tickCount);
-            } else if (isAlive()) {
+            } else if (isAlive() && !keepsIdle()) {
                 state("IDLE").start(tickCount);
             }
         }
@@ -778,7 +819,7 @@ public abstract class CreatureMob extends Monster {
                     states.values().forEach(AnimationState::stop);
                     state("DEATH").start(tickCount);
                 }
-            } else if (!busy() || getPhase() == Phase.RECOVER) {
+            } else if (keepsIdle() || !busy() || getPhase() == Phase.RECOVER) {
                 state("IDLE").startIfStopped(tickCount);
             }
         } else {

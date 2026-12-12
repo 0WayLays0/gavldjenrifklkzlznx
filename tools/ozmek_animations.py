@@ -973,12 +973,17 @@ def java(all_clips):
         lines[-1] += "\n            .build();\n    }"
         blocks.append("\n".join(lines))
     body = "\n\n".join(blocks)
+    puts = "\n".join(f'        m.put("{n}", {n});' for n in ORDER)
     return f"""package com.waylays.arcanes.client.model;
 
 import net.minecraft.client.animation.AnimationChannel;
 import net.minecraft.client.animation.AnimationDefinition;
 import net.minecraft.client.animation.Keyframe;
 import net.minecraft.client.animation.KeyframeAnimations;
+
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * Ozmek's keyframe animations, each an offset from the rest pose of GoblinMesh: the idle (always laid over the
@@ -997,6 +1002,15 @@ public final class OzmekAnimations {{
     private OzmekAnimations() {{}}
 
 {body}
+
+    /** Every clip by name, in order (the model plays them by name; the /creature viewer lists them). */
+    public static final Map<String, AnimationDefinition> ALL = all();
+
+    private static Map<String, AnimationDefinition> all() {{
+        Map<String, AnimationDefinition> m = new LinkedHashMap<>();
+{puts}
+        return Collections.unmodifiableMap(m);
+    }}
 }}
 """
 

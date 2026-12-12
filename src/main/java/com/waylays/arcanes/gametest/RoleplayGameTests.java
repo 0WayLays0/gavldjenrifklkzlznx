@@ -335,7 +335,7 @@ public final class RoleplayGameTests {
         helper.assertTrue(root.getChild("peur").getChild("jauge") == null, "/peur jauge should be gone");
         for (String gm : new String[] {"narration", "narrationalone", "narrationchat", "narrationchatalone", "horreur", "peur", "ecrire",
                 "declencheur", "voix", "ecran", "arme", "vitesse", "hp", "voir", "pseudos", "invsee", "repair", "back", "warp", "warplist", "warpgrp",
-                "setwarp", "delwarp", "meule", "piege", "marchesurleau"}) {
+                "setwarp", "delwarp", "meule", "piege", "marchesurleau", "creature"}) {
             com.mojang.brigadier.tree.CommandNode<net.minecraft.commands.CommandSourceStack> n = root.getChild(gm);
             helper.assertTrue(n != null, "/" + gm + " is missing");
             helper.assertTrue(!n.canUse(player), "/" + gm + " is open to a player who is not an operator");

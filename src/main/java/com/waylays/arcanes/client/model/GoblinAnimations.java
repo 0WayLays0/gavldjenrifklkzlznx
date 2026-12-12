@@ -5,6 +5,10 @@ import net.minecraft.client.animation.AnimationDefinition;
 import net.minecraft.client.animation.Keyframe;
 import net.minecraft.client.animation.KeyframeAnimations;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 /**
  * The goblin's keyframe animations, each an offset from the rest pose of GoblinMesh: the idle (always laid over the
  * rest), the walk and the run (weighted by its speed), the wind-up and the blow of each move (each wind-up ends on the
@@ -2929,5 +2933,32 @@ public final class GoblinAnimations {
                     new Keyframe(1.34F, KeyframeAnimations.degreeVec(-30F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
                     new Keyframe(1.5F, KeyframeAnimations.degreeVec(-30F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM)))
             .build();
+    }
+
+    /** Every clip by name, in order (the model plays them by name; the /creature viewer lists them). The plain strike's blow is "STRIKE". */
+    public static final Map<String, AnimationDefinition> ALL = all();
+
+    private static Map<String, AnimationDefinition> all() {
+        Map<String, AnimationDefinition> m = new LinkedHashMap<>();
+        m.put("IDLE", IDLE);
+        m.put("WALK", WALK);
+        m.put("RUN", RUN);
+        m.put("PREPARE_STRIKE", PREPARE_STRIKE);
+        m.put("STRIKE", ATTACK);
+        m.put("PREPARE_STABS", PREPARE_STABS);
+        m.put("STABS", STABS);
+        m.put("PREPARE_THROW", PREPARE_THROW);
+        m.put("THROW", THROW);
+        m.put("PREPARE_FAN", PREPARE_FAN);
+        m.put("FAN", FAN);
+        m.put("PREPARE_PIN", PREPARE_PIN);
+        m.put("PIN", PIN);
+        m.put("PREPARE_FLANK", PREPARE_FLANK);
+        m.put("FLANK", FLANK);
+        m.put("PREPARE_EVADE", PREPARE_EVADE);
+        m.put("EVADE", EVADE);
+        m.put("HURT", HURT);
+        m.put("DEATH", DEATH);
+        return Collections.unmodifiableMap(m);
     }
 }

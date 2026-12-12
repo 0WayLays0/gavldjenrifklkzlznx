@@ -60,6 +60,7 @@ public abstract class CreatureModel<T extends CreatureMob> extends HierarchicalM
     @Override
     public void setupAnim(T mob, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         root().getAllParts().forEach(ModelPart::resetPose);
+        shown(mob);
         String preview = mob.previewClip();
         if (preview != null) {
             AnimationDefinition def = clips.get(preview);
@@ -83,7 +84,8 @@ public abstract class CreatureModel<T extends CreatureMob> extends HierarchicalM
         boolean free = !mob.busy() || mob.getPhase() == CreatureMob.Phase.RECOVER;
         float guard = free ? (clips.containsKey("CALM") ? mob.guard(partial) : 1) : 1;
         float run = 0;
-        if (free) {
+        // A creature whose idle lies under its moves keeps its steps under them too
+        if (free || mob.keepsIdle()) {
             float stepping = Math.min(limbSwingAmount * walkScale, 1) * (1 - air);
             float back = Math.max(0, -ahead), fore = Math.max(0, ahead), side = Math.abs(aside);
             float sum = back + fore + side + 1.0E-4f;
@@ -112,7 +114,7 @@ public abstract class CreatureModel<T extends CreatureMob> extends HierarchicalM
             if (name.equals("IDLE")) {
                 state.updateTime(ageInTicks, 1);
                 if (state.isStarted()) {
-                    play(name, state.getAccumulatedTime(), guard * (1 - run * .8f));
+                    play(name, state.getAccumulatedTime(), mob.keepsIdle() ? 1 : guard * (1 - run * .8f));
                 }
                 continue;
             }
@@ -130,4 +132,7 @@ public abstract class CreatureModel<T extends CreatureMob> extends HierarchicalM
 
     /** What hangs and flaps follows how it moves (ahead, aside, up: smoothed, per tick times 4). Small. */
     protected void follow(T mob, float ahead, float aside, float rise, float age) {}
+
+    /** Which parts show now (a knife drawn for a throw...), every frame, in the /creature viewer too. */
+    protected void shown(T mob) {}
 }

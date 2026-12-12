@@ -253,7 +253,7 @@ public final class ClientSmokeTest {
                     mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
                     stage = Stage.EPIC_FIGHT;
                     ticks = 0;
-                } else if (!EPIC_FIGHT && creativeTab(mc) && musicPlayer(mc) && spellEditor(mc) && metiers(mc) && roleplay(mc)
+                } else if (!EPIC_FIGHT && creativeTab(mc) && musicPlayer(mc) && spellEditor(mc) && creatureEditor(mc) && metiers(mc) && roleplay(mc)
                         && goblins(mc) && ticks >= SETTLE_TICKS) {
                     mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
                     stage = Stage.CASTING;
@@ -1047,6 +1047,77 @@ public final class ClientSmokeTest {
             editorStep = 5;
         }
         return editorStep > 4;
+    }
+
+    private static int creatureStep;
+    private static int creatureTick;
+
+    /**
+     * The creature editor: {@code /creature} opens it with every creature listed and the animations of the first; then
+     * each creature, each tab and a move's clip are shown in turn (photographed with {@code creature} in
+     * {@code arcanes.shots}), so every part of it is drawn once with the creature turning in its viewer. Returns whether
+     * it is done.
+     */
+    private static boolean creatureEditor(Minecraft mc) {
+        if (creatureStep > 20) {
+            return true;
+        }
+        try {
+            if (creatureStep == 0) {
+                mc.player.connection.sendCommand("creature");
+                creatureTick = ticks;
+                creatureStep = 1;
+                return false;
+            }
+            if (!(mc.screen instanceof com.waylays.arcanes.client.creature.CreatureScreen screen)) {
+                if (ticks - creatureTick > 100) {
+                    failures.incrementAndGet();
+                    ArcanesOublies.LOGGER.error("[SmokeTest] FAIL /creature did not open the creature editor");
+                    creatureStep = 21;
+                }
+                return false;
+            }
+            if (ticks - creatureTick < 12) {
+                return false;
+            }
+            creatureTick = ticks;
+            // Step 1: the list; 2 to 7: the Fighter's six tabs; 8 to 11: each creature with a blow's clip
+            String[][] shown = {{"0", "0", "IDLE"}, {"0", "1", "THRUST"}, {"0", "2", "SWEEP"}, {"0", "3", "SLAM"}, {"0", "4", "LUNGE"},
+                    {"0", "5", "RUNE_SPEARS"}, {"1", "1", "NOVA"}, {"1", "0", "WHIRL"}, {"2", "1", "FLIP"}, {"3", "1", "FAN"}, {"0", "0", "DEATH"}};
+            int k = creatureStep - 1;
+            if (k == 0) {
+                log("creature editor: open, {} creatures listed, {} animations for the first", screen.kindCount(), screen.clipCount());
+                if (screen.kindCount() < 4 || screen.clipCount() < 15) {
+                    failures.incrementAndGet();
+                    ArcanesOublies.LOGGER.error("[SmokeTest] FAIL the creature editor lists {} creatures and {} animations", screen.kindCount(), screen.clipCount());
+                }
+            }
+            if (k < shown.length) {
+                if (k > 0) {
+                    screenshot(mc, "creature_" + k + "_" + shown[k - 1][2].toLowerCase(java.util.Locale.ROOT), "creature");
+                }
+                screen.show(Integer.parseInt(shown[k][0]), Integer.parseInt(shown[k][1]), shown[k][2]);
+                creatureStep++;
+                return false;
+            }
+            screenshot(mc, "creature_last", "creature");
+            mc.setScreen(null);
+            creatureStep = 21;
+        } catch (Throwable t) {
+            failures.incrementAndGet();
+            StackTraceElement where = java.util.Arrays.stream(t.getStackTrace()).filter(f -> f.getClassName().startsWith("com.waylays.")).findFirst().orElse(null);
+            ArcanesOublies.LOGGER.error("[SmokeTest] FAIL the creature editor: {}{}", t, where != null ? " at " + where : "", t);
+            mc.setScreen(null);
+            creatureStep = 21;
+        }
+        return creatureStep > 20;
+    }
+
+    /** A screenshot into the log when {@code what} is in {@code arcanes.shots}. */
+    private static void screenshot(Minecraft mc, String name, String what) {
+        if (SHOTS.contains(what)) {
+            screenshot(mc, name);
+        }
     }
 
     private static int metierStep;

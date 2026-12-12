@@ -925,12 +925,18 @@ def java(all_clips):
         lines[-1] += "\n            .build();\n    }"
         blocks.append("\n".join(lines))
     body = "\n\n".join(blocks)
+    # The clips by the names the creature plays them by: a move's blow is named after the move
+    puts = "\n".join(f'        m.put("{ {"ATTACK": "STRIKE"}.get(n, n)}", {n});' for n in ORDER)
     return f"""package com.waylays.arcanes.client.model;
 
 import net.minecraft.client.animation.AnimationChannel;
 import net.minecraft.client.animation.AnimationDefinition;
 import net.minecraft.client.animation.Keyframe;
 import net.minecraft.client.animation.KeyframeAnimations;
+
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * The goblin's keyframe animations, each an offset from the rest pose of GoblinMesh: the idle (always laid over the
@@ -949,6 +955,15 @@ public final class GoblinAnimations {{
     private GoblinAnimations() {{}}
 
 {body}
+
+    /** Every clip by name, in order (the model plays them by name; the /creature viewer lists them). The plain strike's blow is "STRIKE". */
+    public static final Map<String, AnimationDefinition> ALL = all();
+
+    private static Map<String, AnimationDefinition> all() {{
+        Map<String, AnimationDefinition> m = new LinkedHashMap<>();
+{puts}
+        return Collections.unmodifiableMap(m);
+    }}
 }}
 """
 

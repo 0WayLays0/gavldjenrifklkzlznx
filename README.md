@@ -957,7 +957,7 @@ partent sur le côté quand il esquive, se soulèvent quand il tombe, et sont pr
 
 Deux créatures d'ombre violette, dessins originaux inspirés des images de référence fournies (rien n'est copié). Elles
 **n'apparaissent pas dans le monde** : seulement avec leur œuf (onglet créatif du mod). Elles attaquent les joueurs à
-vue (réglable dans `/creature`). Les deux sont **lentes**, **solides** et **esquivent souvent** : un coup qui les vise
+vue (réglable dans `/creature`, comme tout le reste). Les deux sont **lentes**, **solides** et **esquivent souvent** : un coup qui les vise
 ne trouve souvent qu'une traînée d'ombre, car elles glissent d'un ou deux pas sur le côté. Leur armure encaisse les
 coups pendant leurs préparations (un coup reçu ne les interrompt pas). Les Umbrelins se battent ensemble : leurs coups
 ne se touchent pas entre eux.
@@ -991,6 +991,37 @@ Protecteur), marche arrière, pas de côté, course, pose en l'air, une prépara
 pose d'incantation (s'ils lancent des sorts réglés dans `/creature`), l'esquive, un sursaut, et la mort (le Combattant
 tombe à genoux puis face contre terre ; le Protecteur s'effondre dans sa robe). Cape, tabards et robe suivent leurs
 mouvements ; leurs flammes, runes et lames brillent dans le noir.
+
+### /creature : l'éditeur des créatures (staff)
+
+`/creature` (ou `/créature`, réservé aux opérateurs) ouvre un éditeur pour les créatures du mod : **Gobelin, Ozmek,
+Umbrelin Combattant, Umbrelin Protecteur**. Les réglages valent pour **toutes les créatures de l'espèce, tout de
+suite** (et celles qui apparaîtront ensuite) ; ils sont enregistrés dans `config/arcanes_oublies/creatures.json` sur
+le serveur. « Par défaut » rend à l'espèce sa conception d'origine.
+
+- **À gauche** : la liste des créatures, puis **toutes les animations** de celle choisie (garde, au calme, marche,
+  marche arrière, pas de côté, course, en l'air, chaque préparation et chaque attaque, incantation, esquive, touché,
+  mort). Cliquer une animation la joue en boucle dans l'aperçu.
+- **Au milieu** : la créature en 3D qui joue l'animation choisie (glisser pour la tourner, molette pour zoomer).
+- **Stats** : vie, armure, robustesse, vitesse, dégâts, recul infligé, résistance au recul, distance de détection,
+  taille ; esquive (%) ; hostilité (par défaut, attaque à vue, se défend seulement, ne se bat jamais) ; mode de
+  combat ; nom affiché. Une case vide garde la valeur d'origine (affichée en gris).
+- **Attaques** : chaque attaque peut être **coupée**, et on règle sa recharge, sa préparation et sa récupération (en
+  secondes), la distance où elle sert (min et max, en blocs) et sa fréquence (poids).
+- **Sorts** : n'importe quel sort d'Iron's Spells (ceux du mod compris), avec son niveau, son **rôle** (attaque,
+  défense, déplacement, soutien), sa recharge et sa portée. L'IA choisit quand lancer chaque sort : soutien quand elle
+  est blessée, défense quand on la frappe ou la serre, attaque sur sa proie à portée et en vue, déplacement pour se
+  rapprocher ; sinon elle utilise ses propres attaques. Un sort fait pour les joueurs qui ne marche pas sur une
+  créature est simplement abandonné.
+- **Effets** : les effets laissés par ses coups (durée, niveau, chance) et des effets permanents.
+- **Équipement** : ce qu'elle tient et porte (main droite, main gauche, tête, torse, jambes, pieds), le nombre et la
+  chance de le lâcher ; le bouton ✋ prend l'objet que vous tenez.
+- **Butin** : des objets lâchés à la mort (min, max, chance), en plus du butin normal ou à sa place.
+
+**Mode « Mob normal »** : la créature n'utilise plus ses attaques ni ses animations d'attaque ; elle se bat au corps à
+corps comme un monstre ordinaire, avec l'objet qu'elle tient. Limites : les modèles des créatures ne dessinent pas les
+objets tenus, et **les attaques d'Epic Fight ne s'appliquent pas à ces créatures** (Epic Fight ne sait pas animer
+leurs modèles sur mesure). Ce mode ne les rend donc pas compatibles avec les armes d'Epic Fight.
 
 ### Téléphones (mod à part)
 

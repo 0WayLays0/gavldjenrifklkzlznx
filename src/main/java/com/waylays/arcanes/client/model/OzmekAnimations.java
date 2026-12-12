@@ -5,6 +5,10 @@ import net.minecraft.client.animation.AnimationDefinition;
 import net.minecraft.client.animation.Keyframe;
 import net.minecraft.client.animation.KeyframeAnimations;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 /**
  * Ozmek's keyframe animations, each an offset from the rest pose of GoblinMesh: the idle (always laid over the
  * rest), the walk and the run (weighted by its speed), the wind-up and the blow of each move (each wind-up ends on the
@@ -2412,5 +2416,38 @@ public final class OzmekAnimations {
                     new Keyframe(1.4F, KeyframeAnimations.degreeVec(-26F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
                     new Keyframe(1.6F, KeyframeAnimations.degreeVec(-26F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM)))
             .build();
+    }
+
+    /** Every clip by name, in order (the model plays them by name; the /creature viewer lists them). */
+    public static final Map<String, AnimationDefinition> ALL = all();
+
+    private static Map<String, AnimationDefinition> all() {
+        Map<String, AnimationDefinition> m = new LinkedHashMap<>();
+        m.put("IDLE", IDLE);
+        m.put("CALM", CALM);
+        m.put("CALM_ARMS", CALM_ARMS);
+        m.put("WALK", WALK);
+        m.put("RUN", RUN);
+        m.put("WALK_BACK", WALK_BACK);
+        m.put("STRAFE_LEFT", STRAFE_LEFT);
+        m.put("STRAFE_RIGHT", STRAFE_RIGHT);
+        m.put("AIR", AIR);
+        m.put("PREPARE_JAB", PREPARE_JAB);
+        m.put("JAB", JAB);
+        m.put("PREPARE_FLURRY", PREPARE_FLURRY);
+        m.put("FLURRY", FLURRY);
+        m.put("PREPARE_HEAVY", PREPARE_HEAVY);
+        m.put("HEAVY", HEAVY);
+        m.put("PREPARE_SPIN", PREPARE_SPIN);
+        m.put("SPIN", SPIN);
+        m.put("PREPARE_FLIP", PREPARE_FLIP);
+        m.put("FLIP", FLIP);
+        m.put("PREPARE_BACKFLIP", PREPARE_BACKFLIP);
+        m.put("BACKFLIP", BACKFLIP);
+        m.put("PREPARE_DASH", PREPARE_DASH);
+        m.put("DASH", DASH);
+        m.put("HURT", HURT);
+        m.put("DEATH", DEATH);
+        return Collections.unmodifiableMap(m);
     }
 }

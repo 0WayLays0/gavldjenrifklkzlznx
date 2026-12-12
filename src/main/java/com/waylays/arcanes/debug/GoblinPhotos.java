@@ -140,7 +140,7 @@ final class GoblinPhotos {
                 fail.accept("the goblin is not on the client");
                 return;
             }
-            if (!goblin.state(Goblin.Clip.IDLE).isStarted()) {
+            if (!goblin.state("IDLE").isStarted()) {
                 fail.accept("the goblin's idle does not play");
             }
             ClientSmokeTest.shot(mc, "goblin", "goblin_idle");
@@ -157,7 +157,7 @@ final class GoblinPhotos {
         }));
         add(14, mc -> {
             Goblin goblin = seen(mc);
-            if (goblin == null || !goblin.state(Goblin.Clip.DEATH).isStarted()) {
+            if (goblin == null || !goblin.state("DEATH").isStarted()) {
                 fail.accept("the dead goblin's fall does not play (" + (goblin == null ? "gone" : "not started") + ")");
             }
             ClientSmokeTest.shot(mc, "goblin", "goblin_death_1");
@@ -193,7 +193,7 @@ final class GoblinPhotos {
                         + (goblin == null ? "gone" : goblin.getMove() + " " + goblin.getPhase()) + ")");
                 return;
             }
-            Goblin.Clip clip = Goblin.Clip.valueOf("PREPARE_" + move.name());
+            String clip = "PREPARE_" + move.name();
             if (!goblin.state(clip).isStarted()) {
                 fail.accept("the wind-up clip of " + move + " does not play");
             }
@@ -207,7 +207,7 @@ final class GoblinPhotos {
         });
         add(6, mc -> {
             Goblin goblin = seen(mc);
-            Goblin.Clip clip = move == Goblin.Move.STRIKE ? Goblin.Clip.ATTACK : Goblin.Clip.valueOf(move.name());
+            String clip = move.name();
             if (goblin == null || !goblin.state(clip).isStarted()) {
                 fail.accept("the blow's clip of " + move + " does not play");
             }
