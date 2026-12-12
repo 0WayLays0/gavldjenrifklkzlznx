@@ -386,6 +386,7 @@ public final class ClientSetup {
                 context -> new ManaCreatureRenderer<>(context, new ManaSheepModel(context.bakeLayer(ManaSheepModel.LAYER)), .5f, 1f, true));
 
         event.registerEntityRenderer(ModEntities.GOBLIN.get(), GoblinRenderer::new);
+        event.registerEntityRenderer(ModEntities.OZMEK.get(), com.waylays.arcanes.client.render.OzmekRenderer::new);
     }
 
     /** The gold of Gold magic can cover any body: every living thing's renderer, and the players', draw it. */
@@ -445,6 +446,7 @@ public final class ClientSetup {
         event.registerLayerDefinition(ManaGorillaModel.LAYER, ManaGorillaModel::createBodyLayer);
         event.registerLayerDefinition(ManaSheepModel.LAYER, ManaSheepModel::createBodyLayer);
         event.registerLayerDefinition(GoblinMesh.LAYER, GoblinMesh::createBodyLayer);
+        event.registerLayerDefinition(com.waylays.arcanes.client.model.OzmekMesh.LAYER, com.waylays.arcanes.client.model.OzmekMesh::createBodyLayer);
     }
 
     @SubscribeEvent

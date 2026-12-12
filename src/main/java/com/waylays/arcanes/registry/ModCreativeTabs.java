@@ -109,6 +109,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.MEDICAL_TABLE.get());
                 output.accept(ModItems.CANE.get());
                 output.accept(ModItems.GOBLIN_SPAWN_EGG.get());
+                output.accept(ModItems.OZMEK_SPAWN_EGG.get());
                 com.waylays.arcanes.piege.Pieges.TRAP_ITEMS.values().forEach(trap -> output.accept(trap.get()));
                 for (Section section : SECTIONS) {
                     section.books().forEach(book -> output.accept(book.get()));

@@ -675,6 +675,11 @@ public final class ModEntities {
             EntityType.Builder.<com.waylays.arcanes.entity.goblin.Goblin>of(com.waylays.arcanes.entity.goblin.Goblin::new, MobCategory.MONSTER)
                     .sized(.6f, 1.35f).eyeHeight(1.12f).clientTrackingRange(10));
 
+    /** Ozmek: a tall tribal brawler fighting barehanded, from its egg only (it does not spawn in the world). */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.ozmek.Ozmek>> OZMEK = register("ozmek",
+            EntityType.Builder.<com.waylays.arcanes.entity.ozmek.Ozmek>of(com.waylays.arcanes.entity.ozmek.Ozmek::new, MobCategory.MONSTER)
+                    .sized(.65f, 2.1f).eyeHeight(1.85f).clientTrackingRange(10));
+
     public static final DeferredHolder<EntityType<?>, EntityType<StoneColossus>> STONE_COLOSSUS = register("stone_colossus",
             EntityType.Builder.<StoneColossus>of(StoneColossus::new, MobCategory.MISC).sized(2.6f, 6.2f).clientTrackingRange(16).fireImmune());
 
@@ -792,6 +797,7 @@ public final class ModEntities {
     public static void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(GOLDEN_SENTINEL.get(), GoldenSentinel.createAttributes().build());
         event.put(GOBLIN.get(), com.waylays.arcanes.entity.goblin.Goblin.createAttributes().build());
+        event.put(OZMEK.get(), com.waylays.arcanes.entity.ozmek.Ozmek.createAttributes().build());
         event.put(STONE_COLOSSUS.get(), StoneColossus.createAttributes().build());
         event.put(FLYING_GRIMOIRE.get(), FlyingGrimoire.createAttributes().build());
         event.put(FLYING_STACK.get(), FlyingStack.createAttributes().build());

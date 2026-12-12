@@ -119,6 +119,9 @@ public final class ModItems {
     /** The goblin's egg: mossy green with a leather-brown speckle. */
     public static final DeferredHolder<Item, Item> GOBLIN_SPAWN_EGG = ITEMS.register("goblin_spawn_egg",
             () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.GOBLIN, 0x5C7A2E, 0x7A4E2C, new Item.Properties()));
+    /** Ozmek's egg: blue with white war paint. */
+    public static final DeferredHolder<Item, Item> OZMEK_SPAWN_EGG = ITEMS.register("ozmek_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.OZMEK, 0x4A6698, 0xE4EAF2, new Item.Properties()));
 
     /** Ritual Chalk: chooses a group ritual and draws its circle on the ground (32 circles). */
     public static final DeferredHolder<Item, Item> RITUAL_CHALK = ITEMS.register("ritual_chalk",

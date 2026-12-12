@@ -923,6 +923,30 @@ course penchée, une préparation et un coup pour chaque attaque, sursaut quand 
 quand il meurt (il reste allongé 1,5 s avant de disparaître). Sons : des sons de Minecraft rejoués plus aigus
 (bavardage, cris, ricanement, grognement, couteau qu'on dégaine), avec sous-titres.
 
+### Créature : Ozmek
+
+Un grand guerrier tribal à la peau bleue (2,1 blocs), peintures de guerre blanches, longues oreilles pointues,
+cheveux noirs en bataille et queue de cheval, collier d'os à crocs, jupe noire bordée de fourrure, poignets et tibias
+bandés, pieds nus. Dessin original, inspiré des images de référence fournies (rien n'est copié). Il **n'apparaît pas
+dans le monde** : seulement avec son œuf (onglet créatif du mod), pour le jeu de rôle. Il attaque les joueurs.
+
+34 points de vie, 4 d'armure, rapide (0,33), 4 de dégâts. Il se bat à mains nues, toujours en garde (poings levés), et
+tourne autour de sa proie entre deux attaques. Chaque attaque a une préparation visible, le coup, puis une
+récupération ; un coup reçu pendant une préparation l'annule.
+
+| Attaque | Distance | Ce qu'elle fait |
+| --- | --- | --- |
+| Direct | contact | un direct du droit rapide |
+| Enchaînement (Punch Flurry) | contact | sept coups de poing gauche-droite puis un uppercut |
+| Coup puissant (Punch) | contact | un crochet armé de loin |
+| Pirouette | contact | il tourne sur un pied, la jambe balaie **tout autour de lui** et repousse (plus souvent s'il est encerclé) |
+| Salto | 2,5 à 8 blocs | il bondit en salto avant et **retombe talon en avant** sur sa proie |
+| Salto arrière (Evade) | quand on le serre | un saut périlleux arrière de 6 blocs, plus souvent quand il est blessé |
+| Glissade (Dash) | 4,5 à 10 blocs | il fond sur sa proie |
+
+Animations : garde, marche, course (queue de cheval au vent), une préparation et un coup pour chaque attaque, sursaut
+quand il est touché, chute sur le dos à la mort (il reste allongé 1,7 s).
+
 ### Téléphones (mod à part)
 
 Les téléphones ne font plus partie d'Arcanes Oubliés : ils sont dans le mod séparé **Téléphones d'Époque & RP**
