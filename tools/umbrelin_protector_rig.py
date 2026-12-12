@@ -74,12 +74,12 @@ SKELETON = {
     "head": dict(parent="torso", pivot=(0, -12, -.5), rot=(-.08, 0, 0)),
     "left_flame": dict(parent="torso", pivot=(5, -12, .5), rot=(0, 0, -.25)),
     "right_flame": dict(parent="torso", pivot=(-5, -12, .5), rot=(0, 0, .25)),
-    "left_arm": dict(parent="torso", pivot=(6, -10.5, 0), rot=(-.15, 0, -.45)),
-    "left_forearm": dict(parent="left_arm", pivot=(0, 7, 0), rot=(-.4, 0, .25)),
-    "left_blade": dict(parent="left_forearm", pivot=(1.6, 2, 0), rot=(0, 0, 0)),
-    "right_arm": dict(parent="torso", pivot=(-6, -10.5, 0), rot=(-.15, 0, .45)),
-    "right_forearm": dict(parent="right_arm", pivot=(0, 7, 0), rot=(-.4, 0, -.25)),
-    "right_blade": dict(parent="right_forearm", pivot=(-1.6, 2, 0), rot=(0, 0, 0)),
+    "left_arm": dict(parent="torso", pivot=(5.6, -10.5, 0), rot=(-.18, 0, -.2)),
+    "left_forearm": dict(parent="left_arm", pivot=(0, 6.5, 0), rot=(-.55, 0, .12)),
+    "left_blade": dict(parent="left_forearm", pivot=(1.3, 1.5, 0), rot=(0, 0, .12)),
+    "right_arm": dict(parent="torso", pivot=(-5.6, -10.5, 0), rot=(-.18, 0, .2)),
+    "right_forearm": dict(parent="right_arm", pivot=(0, 6.5, 0), rot=(-.55, 0, -.12)),
+    "right_blade": dict(parent="right_forearm", pivot=(-1.3, 1.5, 0), rot=(0, 0, -.12)),
 }
 
 #: Parts the model hides unless a move shows them (a knife or a fan of knives drawn from the bandolier).

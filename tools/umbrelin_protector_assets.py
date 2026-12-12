@@ -148,18 +148,15 @@ def paint_flame(salt):
 
 
 def paint_flesh(face, p, s, t):
-    """An arm of glowing violet flesh, a bright vein running down it, strips of cloth bound round it."""
-    x, y, z = _cell(p)
-    if y % 4 == 1 and face in ("front", "back", "left", "right"):
-        return STRAP
+    """A forearm of glowing violet flesh, a bright vein down its front."""
     if face in ("front", "left") and abs(s - .5) < .2:
         return glow(VEIN)
     return glow(FLESH) if face not in ("back", "bottom") else glow(MASK_DIM)
 
 
 def paint_claw(face, p, s, t):
-    x, y, z = _cell(p)
-    return glow(VEIN) if y >= 7 else glow(FLESH)
+    """A long finger ending in a claw: violet flesh, its tip pale."""
+    return glow(FLAME_HI) if t > .66 and face != "top" else glow(FLESH)
 
 
 MASK_DIM = (84, 44, 150)
@@ -240,10 +237,18 @@ def _mirrored(cubes):
 _FLAME = [_c((-2, -8, -1), (4, 8, 1), paint_flame(1), "flame_a"),
           _c((-1.5, -10, .2), (3, 10, 1), paint_flame(2), "flame_b"),
           _c((-2.5, -6, .9), (4, 6, 1), paint_flame(3), "flame_c")]
-_ARM = [_c((-1.5, -1, -1.5), (3, 8, 3), paint_flesh, "upper_arm"),
-        _c((-2.2, -2, -2.2), (4, 3, 4), rag(5, 2), "shoulder_rag")]
-_FORE = [_c((-1.5, 0, -1.5), (3, 7, 3), paint_flesh, "forearm"),
-         _c((-1.8, 6.5, -1.8), (3, 3, 3), paint_claw, "claw")]
+# The arm: a sleeve of black rags to the elbow, the forearm bare violet flesh with one strip bound round it, a long
+# hand of three clawed fingers and a thumb
+_ARM = [_c((-1.2, -1, -1.2), (2, 7, 2), paint_flesh, "upper_arm"),
+        _c((-2, -2, -2), (4, 8, 4), rag(5, .55), "sleeve"),
+        _c((-2.3, -2.4, -2.3), (4, 3, 4), rag(6, 2), "shoulder_rag", grow=.3)]
+_FORE = [_c((-1, 0, -1), (2, 6, 2), paint_flesh, "forearm"),
+         _c((-1.2, 2, -1.2), (2, 1, 2), paint_bind, "wrist_strap", grow=.2),
+         _c((-1.3, 5.6, -1.3), (3, 2, 2), paint_flesh, "palm"),
+         _c((-1.4, 7.4, -1.6), (1, 3, 1), paint_claw, "finger"),
+         _c((-.2, 7.6, -1.7), (1, 4, 1), paint_claw, "finger_long"),
+         _c((1, 7.4, -1.6), (1, 3, 1), paint_claw, "finger"),
+         _c((-1.6, 6.4, -.2), (1, 2, 1), paint_claw, "thumb")]
 # The blade: a thin plane along the outside of the forearm, curving out past the hand
 _BLADE = ([_c((-.6, -1.2, -1.2), (2, 3, 2), paint_bind, "bind")]
           + [_c((dx, -2 + k * 2.4, -.5), (w, 3, 1), paint_seg, f"seg{k}")
