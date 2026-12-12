@@ -166,15 +166,7 @@ MASK_DIM = (84, 44, 150)
 
 
 def paint_mask(face, p, s, t):
-    """Inside the hood: darkness, two eyes burning white-violet, a faint violet glow below them."""
-    x, y, z = _cell(p)
-    if face != "front":
-        return VOID
-    # Centred on the face (x = 0): two eyes of two texels each, the inner one brighter
-    if y == -5 and x in (-2, -1, 1, 2):
-        return glow(FLAME_HI) if x in (-1, 1) else glow(VEIN)
-    if y == -4 and x in (-1, 1):
-        return glow(MASK_DIM)
+    """Inside the hood: darkness, nothing else."""
     return VOID
 
 
