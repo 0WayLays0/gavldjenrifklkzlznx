@@ -74,8 +74,8 @@ def plate(face, p, salt=0, seam_every=0):
     return _jit(c, 5, x, y, z, salt)
 
 
-ROBE = (22, 20, 30)
-ROBE_HI = (52, 46, 64)
+ROBE = (34, 30, 44)
+ROBE_HI = (50, 44, 64)
 FLESH = (128, 70, 214)
 VEIN = (226, 176, 255)
 STRAP = (66, 60, 70)
@@ -94,7 +94,7 @@ def rag(salt, ragged=.7):
             return None
         if face == "top":
             return ROBE
-        return _jit(ROBE_HI if (x + z + salt) % 4 == 0 else ROBE, 6, x, y, z, salt)
+        return ROBE_HI if (x + z + salt) % 5 == 0 else ROBE
     return paint
 
 
@@ -111,7 +111,7 @@ def paint_torso(face, p, s, t):
 
 def paint_wrap(face, p, s, t):
     x, y, z = _cell(p)
-    return _jit(STRAP if (x + y + z) % 3 else (90, 84, 96), 5, x, y, z)
+    return STRAP
 
 
 def paint_hood(face, p, s, t):
@@ -126,12 +126,12 @@ def paint_hood(face, p, s, t):
             return VOID
     if face == "bottom":
         return VOID
-    return _jit(ROBE_HI if _hash(x, y, z, 21) > .8 else ROBE, 6, x, y, z)
+    return ROBE
 
 
 def paint_hood_tip(face, p, s, t):
     x, y, z = _cell(p)
-    return _jit(ROBE, 6, x, y, z)
+    return ROBE
 
 
 def paint_flame(salt):
@@ -151,7 +151,7 @@ def paint_flesh(face, p, s, t):
     """An arm of glowing violet flesh, veins brighter, strips of cloth bound round it here and there."""
     x, y, z = _cell(p)
     if y % 4 == 1 and face in ("front", "back", "left", "right"):
-        return _jit(STRAP, 5, x, y, z)
+        return STRAP
     if (x * 3 + y + z * 2) % 5 == 0:
         return glow(VEIN)
     return glow(FLESH)
@@ -260,6 +260,7 @@ def pack():
 
 
 def paint_texture():
+    from clean_paint import bevel
     img = np.zeros((TEX, TEX, 4), np.uint8)
     lit = np.zeros((TEX, TEX, 4), np.uint8)
     done = set()
@@ -272,8 +273,10 @@ def paint_texture():
                 u0, v0, u1, v1 = f["rect"]
                 if u1 - u0 < .5 or v1 - v0 < .5:
                     continue
-                for v in range(int(round(v0)), int(round(v1))):
-                    for u in range(int(round(u0)), int(round(u1))):
+                us = list(range(int(round(u0)), int(round(u1))))
+                vs = list(range(int(round(v0)), int(round(v1))))
+                for v in vs:
+                    for u in us:
                         s = (u + .5 - f["uv0"][0]) / f["du"][0]
                         t = (v + .5 - f["uv0"][1]) / f["dv"][1]
                         col = c["paint"](f["name"], f["o"] + s * f["es"] + t * f["et"], s, t)
@@ -283,8 +286,10 @@ def paint_texture():
                             img[v, u] = (*col[:3], 255)
                             lit[v, u] = (*col[:3], 255)
                         else:
-                            tt = t if f["name"] in ("front", "back", "left", "right") else .3
-                            img[v, u] = (*shade(col[:3], f["name"], tt), 255)
+                            w, h = len(us), len(vs)
+                            i = min(w - 1, int(s * w)) if f["name"] not in ("top", "bottom") else min(w - 1, int(s * w))
+                            j = min(h - 1, int(t * h))
+                            img[v, u] = (*bevel(col[:3], f["name"], i, j, w, h), 255)
     return Image.fromarray(img, "RGBA"), Image.fromarray(lit, "RGBA")
 
 

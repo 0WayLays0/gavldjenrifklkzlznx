@@ -22,7 +22,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import umbrelin_fighter_rig as rig  # noqa: E402
-from goblin_assets import _hash, _mix, _jit, _cell, _f, _var, _footprint  # noqa: E402
+from goblin_assets import _hash, _mix, _jit, _cell, _f, _var, _footprint  # noqa: F401  # noqa: E402
 
 ROOT = os.path.dirname(HERE)
 ASSETS = os.path.join(ROOT, "src/main/resources/assets/arcanes_oublies")
@@ -31,19 +31,20 @@ CLASS = "UmbrelinFighterMesh"
 JAVA_OUT = os.path.join(ROOT, f"src/main/java/com/waylays/arcanes/client/model/{CLASS}.java")
 TEX = 128
 
-ARMOR = (34, 32, 44)
-ARMOR_HI = (84, 80, 104)
-ARMOR_DK = (16, 14, 22)
+ARMOR = (62, 58, 78)
+ARMOR_DK = (34, 31, 44)
+MAIL = (40, 37, 50)
+CLOTH = (30, 20, 44)
+CLOTH_HI = (58, 38, 86)
 SEAM = (176, 92, 255)
 RUNE = (226, 176, 255)
-CLOTH = (34, 20, 46)
-CLOTH_HI = (62, 40, 84)
 FLAME = (172, 90, 255)
 FLAME_HI = (236, 196, 255)
-HAFT = (40, 30, 46)
-BLADE = (58, 46, 78)
+HAFT = (44, 34, 52)
+HAFT_BAND = (92, 84, 110)
+BLADE = (70, 58, 96)
 
-GLOW = set()  # colours that burn (drawn again in the glow texture)
+GLOW = set()  # colours that burn (drawn again in the glow texture, not shaded)
 
 
 def glow(c):
@@ -51,122 +52,91 @@ def glow(c):
     return c
 
 
-def shade(c, face, t, k=1.0):
-    if face == "top":
-        return _mix(c, (255, 255, 255), .12 * k)
-    if face == "bottom":
-        return _mix(c, (0, 0, 0), .35 * k)
-    c = _mix(c, (255, 255, 255), max(0, .18 - t * .5) * k) if t < .35 else _mix(c, (0, 0, 0), (t - .35) * .45 * k)
-    return _mix(c, (0, 0, 0), .12 * k) if face == "back" else c
-
-
-def plate(face, p, salt=0, seam_every=0):
-    """Black plate: hammered, its edges catching the light, a seam of violet fire every few texels if asked."""
-    x, y, z = _cell(p)
-    if seam_every and face in ("front", "back", "left", "right") and y % seam_every == 0:
-        return glow(SEAM)
-    c = ARMOR_HI if face == "top" else ARMOR_DK if face == "bottom" else ARMOR
-    h = _hash(x, y, z, salt)
-    if h > .9:
-        c = _mix(c, ARMOR_HI, .5)
-    elif h < .08:
-        c = ARMOR_DK
-    return _jit(c, 5, x, y, z, salt)
-
-
 # ------------------------------------------------------------------------------------------------- painters
+# Each gives the flat colour of a texel (or None for a hole); clean_paint.bevel lights it.
+
+
+def flat(c):
+    def paint(face, p, s, t):
+        return c
+    return paint
+
 
 def paint_cuirass(face, p, s, t):
+    """Black plate round a dark gambeson that shows down the chest, a rune burning on it."""
     x, y, z = _cell(p)
     if face == "front":
-        if x in (-1, 0) and -12 <= y <= -2 and y % 3 != 0:
-            return glow(SEAM)  # a burning seam down the breastbone
-        if y in (-7,) and abs(x + .5) > 1.5:
-            return glow(SEAM)
-    if face == "back" and y in (-10, -6):
-        return glow(SEAM)
-    return plate(face, p, 1)
-
-
-def paint_chest_plate(face, p, s, t):
-    x, y, z = _cell(p)
-    if face == "front" and (x + y) % 5 == 0:
-        return ARMOR_HI
-    return plate(face, p, 2)
-
-
-def paint_pelvis(face, p, s, t):
-    x, y, z = _cell(p)
-    if y == -1 and face in ("front", "back", "left", "right"):
-        return glow(SEAM) if x in (-1, 0) and face == "front" else _jit((60, 50, 70), 5, x, z)
-    return plate(face, p, 3)
+        if -2 <= x <= 1 and -11 <= y <= -2:
+            # The rune: a stem, two arms, two roots
+            rune = (x in (-1, 0) and -11 <= y <= -3) or (y == -9 and x in (-2, 1)) or (y == -6 and x in (-2, 1)) or (y == -3 and x in (-2, 1))
+            return glow(RUNE) if rune else MAIL
+    return ARMOR_DK
 
 
 def paint_cloth(salt):
     def paint(face, p, s, t):
         x, y, z = _cell(p)
-        if face in ("front", "back", "left", "right") and t > .72 and _hash(x, z, salt, int(t * 12)) < (t - .72) * 2.6:
+        if face in ("front", "back", "left", "right") and t > .7 and _hash(x, z, salt) < (t - .7) * 3.2:
             return None
         if face == "bottom" and _hash(x, z, salt) < .6:
             return None
-        if face == "front" and x == 0 and y % 4 == 1 and t < .7:
-            return glow(RUNE)  # a rune sewn down the middle
-        return _jit(CLOTH_HI if (x + z + salt) % 4 == 0 else CLOTH, 6, x, y, z, salt)
+        if face == "front" and x == 0 and y % 3 == 1 and t < .65:
+            return glow(SEAM)
+        return CLOTH_HI if t < .15 else CLOTH
     return paint
 
 
 def paint_helm(face, p, s, t):
-    x, y, z = _cell(p)
-    if face == "front" and y == -4 and -3 <= x <= 2:
-        return glow(RUNE)  # the visor slit, burning
-    if face == "front" and y in (-3, -2) and x in (-1, 0):
-        return ARMOR_DK  # breathing holes
-    return plate(face, p, 4)
+    return ARMOR
 
 
-def paint_spike(face, p, s, t):
+def paint_visor_glow(face, p, s, t):
+    """Behind the grille: violet fire, brightest at the eyes."""
     x, y, z = _cell(p)
-    return ARMOR_HI if face in ("front", "left") else ARMOR
+    if face == "front":
+        return glow(RUNE) if y == -6 else glow(SEAM)
+    return ARMOR_DK
+
+
+def paint_bar(face, p, s, t):
+    return ARMOR
+
+
+def paint_lame(face, p, s, t):
+    return ARMOR
+
+
+def paint_dark(face, p, s, t):
+    return ARMOR_DK
+
+
+def paint_mail(face, p, s, t):
+    return MAIL
 
 
 def paint_flame(salt):
-    """A tongue of violet fire: cut out of its box, white at its heart."""
     def paint(face, p, s, t):
         x, y, z = _cell(p)
         if face in ("top", "bottom"):
             return None
         u = s if face in ("front", "left") else 1 - s
-        # Narrower toward the top (t = 0), flickering at its edges
         half = .15 + .35 * t
-        if abs(u - .5) > half or _hash(x, y, salt) < .1:
+        if abs(u - .5) > half:
             return None
         return glow(FLAME_HI) if abs(u - .5) < half * .4 and t > .4 else glow(FLAME)
     return paint
 
 
-def paint_pauldron(face, p, s, t):
-    x, y, z = _cell(p)
-    if face in ("front", "back", "left", "right") and y == -1:
-        return glow(SEAM)
-    return plate(face, p, 5)
-
-
-def paint_limb(face, p, s, t):
-    return plate(face, p, 6)
-
-
 def paint_gauntlet(face, p, s, t):
     x, y, z = _cell(p)
-    if face in ("front", "back", "left", "right") and y == 2:
+    if face in ("front", "back", "left", "right") and y == 3:
         return glow(SEAM)
-    return plate(face, p, 7)
+    return ARMOR
 
 
 def paint_haft(face, p, s, t):
     x, y, z = _cell(p)
-    if z % 5 == 0:
-        return glow(SEAM) if z < -4 else (70, 60, 80)  # bands
-    return _jit(HAFT, 5, z)
+    return HAFT_BAND if z % 6 == 0 else HAFT
 
 
 # The glaive's blade, seen from the side: column 0 is its point (z = -24), row 0 its cutting edge (y = -3.5)
@@ -181,7 +151,6 @@ BLADE_SHAPE = [
 
 
 def paint_blade(face, p, s, t):
-    x, y, z = _cell(p)
     col = min(7, max(0, int(math.floor(p[2] + 24 + 1e-6))))
     row = min(5, max(0, int(math.floor(p[1] + 3.5 + 1e-6))))
     if face == "top":
@@ -191,27 +160,32 @@ def paint_blade(face, p, s, t):
     if BLADE_SHAPE[row][col] != "1":
         return None
     if face in ("left", "right"):
-        if row == 0 or (row > 0 and BLADE_SHAPE[row - 1][col] != "1") or col == 0 or BLADE_SHAPE[row][col - 1] != "1":
-            return glow(RUNE)  # the edge, burning
+        if row == 0 or BLADE_SHAPE[row - 1][col] != "1" or col == 0 or BLADE_SHAPE[row][col - 1] != "1":
+            return glow(RUNE)
         if row == 3 and col % 2 == 1:
-            return glow(SEAM)  # a line of runes along the blade
-        return _jit(BLADE, 5, y, z)
+            return glow(SEAM)
+        return BLADE
     return glow(SEAM)
 
 
 def paint_guard(face, p, s, t):
-    return glow(RUNE) if face in ("left", "right") else ARMOR_HI
+    return ARMOR
 
 
-def paint_greave(face, p, s, t):
+def paint_steel(face, p, s, t):
+    """The blade's flat: dark violet steel, the cutting edge (its lowest y) burning."""
     x, y, z = _cell(p)
-    if face == "front" and y == 1:
-        return glow(SEAM)
-    return plate(face, p, 8)
+    if face == "top":
+        return glow(RUNE)
+    return BLADE
 
 
-def paint_sabaton(face, p, s, t):
-    return plate(face, p, 9)
+def paint_ridge(face, p, s, t):
+    return glow(SEAM)
+
+
+def paint_edge(face, p, s, t):
+    return glow(RUNE)
 
 
 # ------------------------------------------------------------------------------------------------- cubes
@@ -231,46 +205,79 @@ def _foot_y():
 
 FOOT_Y = _foot_y()
 
-_ARM = [_c((-2, -1, -2), (4, 7, 4), paint_limb, "upper_arm"),
-        _c((-3, -2.6, -3), (6, 4, 6), paint_pauldron, "pauldron"),
-        _c((1.6, -4.4, -.5), (1, 3, 1), paint_spike, "pauldron_spike"),
-        _c((.2, -4, -1.8), (1, 2, 1), paint_spike, "pauldron_spike2")]
-_FORE = [_c((-2, 0, -2), (4, 6, 4), paint_gauntlet, "forearm", grow=.2),
-         _c((-2.2, 5, -2.4), (4, 2, 4), paint_limb, "fist")]
-_LEG = [_c((-2.2, 0, -2.2), (4, 8, 4), paint_limb, "thigh", grow=.2),
-        _c((-2.4, 6, -3.2), (5, 3, 1), paint_greave, "knee")]
-_SHIN = [_c((-2.2, 0, -2.2), (4, 6, 4), paint_greave, "greave", grow=.2),
-         _c((-2.4, FOOT_Y, -4.2), (5, 2, 6), paint_sabaton, "sabaton")]
+# The shoulder: three lames, each lower one wider and further out, a spike on top
+_ARM = [_c((-1.8, -1, -1.8), (4, 7, 4), paint_mail, "upper_arm"),
+        _c((-2.6, -3.2, -3), (6, 2, 6), paint_lame, "pauldron1"),
+        _c((-2.2, -1.4, -3.2), (7, 2, 6), paint_lame, "pauldron2", grow=.05),
+        _c((-1.6, .4, -3.2), (7, 2, 6), paint_lame, "pauldron3", grow=.1),
+        _c((2.6, -6.2, -.5), (1, 3, 1), paint_bar, "spike1"),
+        _c((.6, -5.4, -1.8), (1, 2, 1), paint_bar, "spike2"),
+        _c((-2.2, 4.6, -2.4), (4, 2, 5), paint_lame, "elbow")]
+_FORE = [_c((-2, 0, -2), (4, 6, 4), paint_gauntlet, "forearm"),
+         _c((-2.4, 0, -2.4), (5, 2, 5), paint_lame, "cuff"),
+         _c((-2.2, 5, -2.2), (4, 2, 4), paint_lame, "fist")]
+_LEG = [_c((-2.2, 0, -2.2), (4, 8, 4), paint_mail, "thigh"),
+        _c((-2.5, 1, -2.8), (5, 2, 1), paint_lame, "tasset1"),
+        _c((-2.5, 3.2, -2.8), (5, 2, 1), paint_lame, "tasset2"),
+        _c((-2.6, 6.4, -3.2), (5, 3, 2), paint_lame, "knee")]
+_SHIN = [_c((-2.2, 0, -2.2), (4, 6, 4), paint_dark, "greave"),
+         _c((-2.5, 1, -2.5), (5, 1, 5), paint_lame, "band1"),
+         _c((-2.5, 3.4, -2.5), (5, 1, 5), paint_lame, "band2"),
+         _c((-2.4, FOOT_Y, -4.2), (5, 2, 6), paint_lame, "sabaton")]
 _FLAME = [_c((-1.5, -7, -1), (3, 7, 1), paint_flame(1), "flame_a"),
-          _c((-1, -9, .2), (2, 9, 1), paint_flame(2), "flame_b"),
-          _c((-2.2, -5, .8), (3, 5, 1), paint_flame(3), "flame_c")]
+          _c((-1, -9, .2), (2, 9, 1), paint_flame(2), "flame_b")]
+# Ribs of plate down each side of the chest
+_RIBS = [_c((-4.6, -11.6 + k * 2.3, -2.7), (3, 1, 2), paint_lame, f"rib{k}") for k in range(4)]
 
 CUBES = {
     "root": [],
-    "hips": [_c((-4.5, -1, -2.5), (9, 3, 5), paint_pelvis, "pelvis")],
-    "tabard_front": [_c((-3, 0, -.5), (6, 10, 1), paint_cloth(1), "tabard_front")],
-    "tabard_back": [_c((-3.5, 0, -.5), (7, 11, 1), paint_cloth(2), "tabard_back")],
-    "torso": [_c((-4.5, -13, -2.5), (9, 13, 5), paint_cuirass, "cuirass"),
-              _c((-4, -12.5, -3.2), (8, 6, 1), paint_chest_plate, "chest_plate"),
-              _c((-3.5, -6, -3), (7, 2, 1), paint_chest_plate, "belly_plate"),
-              _c((-3, -14, -2), (6, 2, 4), paint_limb, "gorget")],
-    "cape": [_c((-5, 0, -.5), (10, 18, 1), paint_cloth(3), "cape"),
-             _c((-5.6, 0, .6), (3, 15, 1), paint_cloth(4), "cape_strip_l"),
-             _c((2.6, 0, .6), (3, 16, 1), paint_cloth(5), "cape_strip_r")],
+    "hips": [_c((-4.5, -1, -2.5), (9, 3, 5), paint_dark, "pelvis"),
+             _c((-4.8, -1.2, -2.9), (10, 2, 6), paint_lame, "fauld1"),
+             _c((-5.1, .6, -3.1), (10, 2, 6), paint_lame, "fauld2", grow=.15)],
+    "tabard_front": [_c((-3, 0, -.5), (6, 11, 1), paint_cloth(1), "tabard_front")],
+    "tabard_back": [_c((-3.5, 0, -.5), (7, 12, 1), paint_cloth(2), "tabard_back")],
+    "torso": [_c((-4, -13, -2), (8, 13, 4), paint_cuirass, "cuirass"),
+              _c((-4.6, -13.2, -2.8), (9, 3, 6), paint_lame, "collar"),
+              _c((-3, -14.4, -1.8), (6, 2, 4), paint_dark, "gorget")]
+             + _RIBS + _mirrored(_RIBS),
+    "cape": [_c((-5, 0, -.5), (10, 19, 1), paint_cloth(3), "cape"),
+             _c((-5.8, 1, .7), (4, 16, 1), paint_cloth(4), "cape_l"),
+             _c((1.8, 1, .7), (4, 17, 1), paint_cloth(5), "cape_r")],
+    # The helm: a domed plate, a jutting face plate with a grille of bars in relief and violet fire behind it, cheek
+    # guards, a band round the brow, a crown of spires (the two in front tallest) and a ridge from front to back
     "head": [_c((-4, -9, -4), (8, 9, 8), paint_helm, "helm"),
-             _c((-3.6, -6, -4.8), (7, 5, 1), paint_helm, "visor")]
-            + [_c((x, -11.5 - (1 if abs(x + .5) < 1.5 else 0), -1), (1, 3, 1), paint_spike, f"crown{i}")
-               for i, x in enumerate((-3.5, -1.5, 0, 1.5, 3))],
+             _c((-3.5, -7.5, -4.6), (7, 6, 1), paint_visor_glow, "visor_glow"),
+             _c((-4.4, -8.6, -4.6), (9, 1, 1), paint_lame, "brow"),
+             _c((-4.4, -1.6, -4.7), (9, 2, 1), paint_lame, "chin"),
+             _c((-4.5, -9.6, -4.5), (9, 1, 9), paint_lame, "crown_band"),
+             _c((-.5, -10.4, -4.2), (1, 1, 8), paint_lame, "crest")]
+            + [_c((x, -7.5, -5.4), (1, 6, 1), paint_bar, f"grille{i}") for i, x in enumerate((-3.5, -2, -.5, 1, 2.5))]
+            + [_c((-4.6, -6, -4.4), (1, 5, 3), paint_lame, "cheek"), _c((3.6, -6, -4.4), (1, 5, 3), paint_lame, "cheek", mirror=True)]
+            + [_c((x, -9.6 - h, z), (w, h, 1), paint_bar, f"spire{i}")
+               for i, (x, z, w, h) in enumerate(((-2.5, -4.5, 2, 6), (.5, -4.5, 2, 6), (-4.5, -4.5, 1, 4), (3.5, -4.5, 1, 4),
+                                                  (-4.5, -1, 1, 3), (3.5, -1, 1, 3), (-4.5, 2.5, 1, 4), (3.5, 2.5, 1, 4),
+                                                  (-1.5, 3.5, 3, 3)))]
+            + [_c((x, -16.6, -4.5), (1, 1, 1), paint_bar, f"spire_tip{i}") for i, x in enumerate((-2, 1))],
     "left_flame": _FLAME,
     "right_flame": _mirrored(_FLAME),
     "left_arm": _ARM,
     "left_forearm": _FORE,
     "right_arm": _mirrored(_ARM),
     "right_forearm": _mirrored(_FORE),
+    # The glaive: a long haft banded in steel, a collar, a guard with two horns, then a heavy blade in three pieces
+    # narrowing to a point that curves toward its edge, a burning ridge down its middle and a burning edge
     "glaive": [_c((-.5, -.5, -16), (1, 1, 25), paint_haft, "haft"),
-               _c((-.6, -3.5, -24), (1, 6, 8), paint_blade, "blade"),
-               _c((-.6, -4, -16.6), (1, 8, 1), paint_guard, "guard"),
-               _c((-.6, 2.5, -18), (1, 2, 1), paint_guard, "back_spike")],
+               _c((-1, -1, -17), (2, 2, 2), paint_lame, "collar"),
+               _c((-.6, -3.5, -18), (1, 7, 1), paint_guard, "guard"),
+               _c((-.6, -4.5, -19), (1, 1, 1), paint_guard, "horn"),
+               _c((-.6, 2.5, -19), (1, 1, 1), paint_guard, "horn"),
+               _c((-.5, -3, -22), (1, 5, 4), paint_steel, "blade1"),
+               _c((-.5, -3.4, -26), (1, 4, 4), paint_steel, "blade2"),
+               _c((-.5, -3.6, -28), (1, 3, 2), paint_steel, "blade3"),
+               _c((-.5, -3.6, -29), (1, 1, 1), paint_steel, "point"),
+               _c((-.5, -1.2, -27), (1, 1, 9), paint_ridge, "ridge", grow=.22),
+               # The cutting edge, burning, along the blade's outer side
+               _c((-.5, -4, -28.4), (1, 1, 10), paint_edge, "edge", grow=.05)],
     "left_leg": _LEG,
     "left_shin": _SHIN,
     "right_leg": _mirrored(_LEG),
@@ -300,6 +307,7 @@ def pack():
 
 
 def paint_texture():
+    from clean_paint import bevel
     img = np.zeros((TEX, TEX, 4), np.uint8)
     lit = np.zeros((TEX, TEX, 4), np.uint8)
     done = set()
@@ -312,8 +320,10 @@ def paint_texture():
                 u0, v0, u1, v1 = f["rect"]
                 if u1 - u0 < .5 or v1 - v0 < .5:
                     continue
-                for v in range(int(round(v0)), int(round(v1))):
-                    for u in range(int(round(u0)), int(round(u1))):
+                us = list(range(int(round(u0)), int(round(u1))))
+                vs = list(range(int(round(v0)), int(round(v1))))
+                for v in vs:
+                    for u in us:
                         s = (u + .5 - f["uv0"][0]) / f["du"][0]
                         t = (v + .5 - f["uv0"][1]) / f["dv"][1]
                         col = c["paint"](f["name"], f["o"] + s * f["es"] + t * f["et"], s, t)
@@ -323,8 +333,10 @@ def paint_texture():
                             img[v, u] = (*col[:3], 255)
                             lit[v, u] = (*col[:3], 255)
                         else:
-                            tt = t if f["name"] in ("front", "back", "left", "right") else .3
-                            img[v, u] = (*shade(col[:3], f["name"], tt), 255)
+                            w, h = len(us), len(vs)
+                            i = min(w - 1, int(s * w)) if f["name"] not in ("top", "bottom") else min(w - 1, int(s * w))
+                            j = min(h - 1, int(t * h))
+                            img[v, u] = (*bevel(col[:3], f["name"], i, j, w, h), 255)
     return Image.fromarray(img, "RGBA"), Image.fromarray(lit, "RGBA")
 
 

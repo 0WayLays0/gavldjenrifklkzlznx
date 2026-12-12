@@ -21,7 +21,12 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import ozmek_rig as rig  # noqa: E402
-from goblin_assets import _hash, _mix, _jit, _cell, _f, _var, _footprint  # noqa: E402
+from goblin_assets import _hash, _mix, _cell, _f, _var, _footprint  # noqa: E402
+
+
+def _jit(c, amount, *key):
+    """No speckle: the flat colour (clean_paint lights it)."""
+    return tuple(c[:3])
 
 ROOT = os.path.dirname(HERE)
 ASSETS = os.path.join(ROOT, "src/main/resources/assets/arcanes_oublies")
@@ -483,6 +488,7 @@ def pack():
 
 
 def paint_texture():
+    from clean_paint import bevel
     img = np.zeros((TEX, TEX, 4), np.uint8)
     done = set()
     for lst in CUBES.values():
@@ -500,8 +506,9 @@ def paint_texture():
                         t = (v + .5 - f["uv0"][1]) / f["dv"][1]
                         col = c["paint"](f["name"], f["o"] + s * f["es"] + t * f["et"], s, t)
                         if col is not None:
-                            tt = t if f["name"] in ("front", "back", "left", "right") else .3
-                            img[v, u] = (*shade(col[:3], f["name"], tt, c.get("shade", 1.0)), 255)
+                            w, h = int(round(u1 - u0)), int(round(v1 - v0))
+                            i, j = min(w - 1, int(s * w)), min(h - 1, int(t * h))
+                            img[v, u] = (*bevel(col[:3], f["name"], i, j, w, h), 255)
     return Image.fromarray(img, "RGBA")
 
 
