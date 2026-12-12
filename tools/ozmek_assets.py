@@ -409,6 +409,13 @@ def hair_strands():
         k += 1
     # A thin layer over the skull, so no skin shows between the locks
     out.append(_c((-4, -8, -4), (8, 2, 8), paint_strand(99), "scalp", grow=.25))
+    # A rounded, tousled top: layers getting smaller toward the crown, and a few low tufts sticking out at the edges
+    out.append(_c((-3.6, -9, -3.4), (7, 1, 7), paint_strand(98), "crown1"))
+    out.append(_c((-2.6, -9.8, -2.2), (5, 1, 5), paint_strand(97), "crown2"))
+    out.append(_c((-1.4, -10.4, -1), (3, 1, 3), paint_strand(96), "crown3"))
+    for x, y, z, w, d in ((-4.4, -8.9, -2.5, 2, 1), (2.6, -8.9, -1.5, 2, 1), (-3, -9.6, 2.6, 2, 1), (1.2, -9.5, 3.2, 2, 1),
+                          (-.6, -9.6, -4.1, 2, 1), (3.1, -9.2, 1.6, 1, 2), (-4.3, -9.2, 1, 1, 2), (-.2, -10.7, 1.4, 1, 2)):
+        lock((x, y, z), (w, 1, d))
     # The fringe: ragged locks of 2 to 4 over the brow
     for x, h in ((-4.2, 4), (-3.1, 3), (-2, 2), (-.9, 3), (.2, 2), (1.3, 4), (2.4, 3), (3.4, 4)):
         lock((x, -8.1, -4.6 - (k % 2) * .3), (1, h, 1))
