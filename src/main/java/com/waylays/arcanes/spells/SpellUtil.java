@@ -137,6 +137,10 @@ public final class SpellUtil {
         if (caster instanceof com.waylays.arcanes.entity.goblin.Goblin && other instanceof com.waylays.arcanes.entity.goblin.Goblin) {
             return true;
         }
+        // So do the Umbrelins
+        if (caster instanceof com.waylays.arcanes.entity.umbrelin.UmbrelinMob && other instanceof com.waylays.arcanes.entity.umbrelin.UmbrelinMob) {
+            return true;
+        }
         if (other instanceof OwnedSummon summon && caster.getUUID().equals(summon.getSummonerUUID())) {
             return true;
         }

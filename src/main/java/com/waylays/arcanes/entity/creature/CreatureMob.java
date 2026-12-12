@@ -175,6 +175,11 @@ public abstract class CreatureMob extends Monster {
     /** It dodged a blow: how it gets out of the way (a sidestep, a blink...), server side. */
     protected void onDodge(DamageSource source) {}
 
+    /** Whether a blow landing during its wind-up breaks the move off (a heavy armoured one shrugs it off). */
+    protected boolean staggers() {
+        return true;
+    }
+
     /** The gap it likes to keep from its prey between moves. */
     public double preferredGap() {
         return 1.5;
@@ -535,7 +540,7 @@ public abstract class CreatureMob extends Monster {
             return false;
         }
         boolean hurt = super.hurt(source, amount);
-        if (hurt && !level().isClientSide && getPhase() == Phase.PREPARE && isAlive()) {
+        if (hurt && !level().isClientSide && getPhase() == Phase.PREPARE && isAlive() && staggers()) {
             breakOff();
         }
         return hurt;

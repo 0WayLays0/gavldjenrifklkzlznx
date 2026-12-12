@@ -953,6 +953,45 @@ coup pour chaque attaque, sursaut quand il est touché, chute sur le dos à la m
 de cheval, sa jupe, ses plumes et ses oreilles suivent ses mouvements (elles traînent derrière quand il avance,
 partent sur le côté quand il esquive, se soulèvent quand il tombe, et sont projetées dans les saltos et la pirouette).
 
+### Créatures : les Umbrelins
+
+Deux créatures d'ombre violette, dessins originaux inspirés des images de référence fournies (rien n'est copié). Elles
+**n'apparaissent pas dans le monde** : seulement avec leur œuf (onglet créatif du mod). Elles attaquent les joueurs à
+vue (réglable dans `/creature`). Les deux sont **lentes**, **solides** et **esquivent souvent** : un coup qui les vise
+ne trouve souvent qu'une traînée d'ombre, car elles glissent d'un ou deux pas sur le côté. Leur armure encaisse les
+coups pendant leurs préparations (un coup reçu ne les interrompt pas). Les Umbrelins se battent ensemble : leurs coups
+ne se touchent pas entre eux.
+
+**Umbrelin Combattant** : un chevalier d'ombre en armure noire à lames superposées, casque à grille et couronne de
+pointes, cape et tabards en lambeaux, flammes violettes aux épaules, avec une longue glaive à lame lumineuse.
+70 points de vie, 12 d'armure (4 de robustesse), lent (0,2), 7 de dégâts, 35 % d'esquive.
+
+| Attaque | Distance | Ce qu'elle fait |
+| --- | --- | --- |
+| Estoc | contact (3 blocs) | un coup de glaive droit devant |
+| Fauche | contact | un large balayage de la lame devant lui (touche tout ce qui est devant) |
+| Fracas | contact | la glaive abattue sur le sol : choc qui soulève ce qui se trouve là |
+| Bond | 3 à 8 blocs | un long bond vers sa proie, glaive en avant |
+| Lances runiques | 3 à 10 blocs | la hampe frappée au sol fait jaillir une ligne de lances de runes vers sa proie |
+
+**Umbrelin Protecteur** : un spectre encapuchonné qui flotte au-dessus du sol (pas de dégâts de chute), une lame de
+flamme violette en croissant le long de chaque avant-bras, des mains à griffes. **Plus fort que le Combattant** :
+110 points de vie, 14 d'armure (6 de robustesse), lent (0,18), 9 de dégâts, 45 % d'esquive.
+
+| Attaque | Distance | Ce qu'elle fait |
+| --- | --- | --- |
+| Moisson | contact | les deux lames abattues en croix devant lui |
+| Tourbillon | contact | il tourne deux fois sur lui-même, lames tendues (touche **tout autour**) |
+| Étreinte | 3 à 12 blocs | une main d'ombre saisit sa proie à distance (lenteur) et la **tire vers lui** |
+| Rempart | quand il est blessé ou frappé | un bouclier d'ombre (absorption, résistance) sur lui et les Umbrelins proches |
+| Nova | contact (4,5 blocs) | une explosion de flammes violettes tout autour (repousse, faiblesse) |
+
+Animations (images clés) : garde, posture au calme hors combat, marche lourde (le Combattant) ou glissade penchée (le
+Protecteur), marche arrière, pas de côté, course, pose en l'air, une préparation et un coup pour chaque attaque, une
+pose d'incantation (s'ils lancent des sorts réglés dans `/creature`), l'esquive, un sursaut, et la mort (le Combattant
+tombe à genoux puis face contre terre ; le Protecteur s'effondre dans sa robe). Cape, tabards et robe suivent leurs
+mouvements ; leurs flammes, runes et lames brillent dans le noir.
+
 ### Téléphones (mod à part)
 
 Les téléphones ne font plus partie d'Arcanes Oubliés : ils sont dans le mod séparé **Téléphones d'Époque & RP**

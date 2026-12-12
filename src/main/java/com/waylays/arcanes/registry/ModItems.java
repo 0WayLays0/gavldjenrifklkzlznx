@@ -122,6 +122,11 @@ public final class ModItems {
     /** Ozmek's egg: blue with white war paint. */
     public static final DeferredHolder<Item, Item> OZMEK_SPAWN_EGG = ITEMS.register("ozmek_spawn_egg",
             () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.OZMEK, 0x4A6698, 0xE4EAF2, new Item.Properties()));
+    /** The Umbrelins' eggs: black plate or robe with violet flame. */
+    public static final DeferredHolder<Item, Item> UMBRELIN_FIGHTER_SPAWN_EGG = ITEMS.register("umbrelin_fighter_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.UMBRELIN_FIGHTER, 0x2E2A3C, 0xB05CFF, new Item.Properties()));
+    public static final DeferredHolder<Item, Item> UMBRELIN_PROTECTOR_SPAWN_EGG = ITEMS.register("umbrelin_protector_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.UMBRELIN_PROTECTOR, 0x1A1424, 0xE2B0FF, new Item.Properties()));
 
     /** Ritual Chalk: chooses a group ritual and draws its circle on the ground (32 circles). */
     public static final DeferredHolder<Item, Item> RITUAL_CHALK = ITEMS.register("ritual_chalk",

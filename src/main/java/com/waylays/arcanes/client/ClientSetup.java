@@ -387,6 +387,8 @@ public final class ClientSetup {
 
         event.registerEntityRenderer(ModEntities.GOBLIN.get(), GoblinRenderer::new);
         event.registerEntityRenderer(ModEntities.OZMEK.get(), com.waylays.arcanes.client.render.OzmekRenderer::new);
+        event.registerEntityRenderer(ModEntities.UMBRELIN_FIGHTER.get(), com.waylays.arcanes.client.render.UmbrelinRenderer::fighter);
+        event.registerEntityRenderer(ModEntities.UMBRELIN_PROTECTOR.get(), com.waylays.arcanes.client.render.UmbrelinRenderer::protector);
     }
 
     /** The gold of Gold magic can cover any body: every living thing's renderer, and the players', draw it. */
@@ -447,6 +449,8 @@ public final class ClientSetup {
         event.registerLayerDefinition(ManaSheepModel.LAYER, ManaSheepModel::createBodyLayer);
         event.registerLayerDefinition(GoblinMesh.LAYER, GoblinMesh::createBodyLayer);
         event.registerLayerDefinition(com.waylays.arcanes.client.model.OzmekMesh.LAYER, com.waylays.arcanes.client.model.OzmekMesh::createBodyLayer);
+        event.registerLayerDefinition(com.waylays.arcanes.client.model.UmbrelinFighterMesh.LAYER, com.waylays.arcanes.client.model.UmbrelinFighterMesh::createBodyLayer);
+        event.registerLayerDefinition(com.waylays.arcanes.client.model.UmbrelinProtectorMesh.LAYER, com.waylays.arcanes.client.model.UmbrelinProtectorMesh::createBodyLayer);
     }
 
     @SubscribeEvent
