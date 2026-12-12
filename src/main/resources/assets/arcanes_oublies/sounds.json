@@ -162,5 +162,80 @@
         "pitch": 2.0
       }
     ]
+  },
+  "ozmek.ambient": {
+    "subtitle": "subtitles.arcanes_oublies.ozmek.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.pillager.ambient",
+        "type": "event",
+        "pitch": 1.15
+      },
+      {
+        "name": "minecraft:entity.vindicator.ambient",
+        "type": "event",
+        "pitch": 1.25
+      }
+    ]
+  },
+  "ozmek.hurt": {
+    "subtitle": "subtitles.arcanes_oublies.ozmek.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.pillager.hurt",
+        "type": "event",
+        "pitch": 1.15
+      },
+      {
+        "name": "minecraft:entity.vindicator.hurt",
+        "type": "event",
+        "pitch": 1.2
+      }
+    ]
+  },
+  "ozmek.death": {
+    "subtitle": "subtitles.arcanes_oublies.ozmek.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.pillager.death",
+        "type": "event",
+        "pitch": 1.1
+      },
+      {
+        "name": "minecraft:entity.vindicator.death",
+        "type": "event",
+        "pitch": 1.15
+      }
+    ]
+  },
+  "ozmek.shout": {
+    "subtitle": "subtitles.arcanes_oublies.ozmek.shout",
+    "sounds": [
+      {
+        "name": "minecraft:entity.vindicator.celebrate",
+        "type": "event",
+        "pitch": 1.3
+      },
+      {
+        "name": "minecraft:entity.pillager.celebrate",
+        "type": "event",
+        "pitch": 1.25
+      }
+    ]
+  },
+  "ozmek.whoosh": {
+    "subtitle": "subtitles.arcanes_oublies.ozmek.whoosh",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.attack.sweep",
+        "type": "event",
+        "pitch": 1.5
+      },
+      {
+        "name": "minecraft:item.trident.throw",
+        "type": "event",
+        "pitch": 1.6
+      }
+    ]
   }
 }
