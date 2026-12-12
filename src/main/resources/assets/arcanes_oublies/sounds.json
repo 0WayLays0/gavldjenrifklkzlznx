@@ -67,5 +67,100 @@
         "name": "arcanes_oublies:coeur_peur"
       }
     ]
+  },
+  "goblin.ambient": {
+    "subtitle": "subtitles.arcanes_oublies.goblin.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.vindicator.ambient",
+        "type": "event",
+        "pitch": 1.55
+      },
+      {
+        "name": "minecraft:entity.witch.ambient",
+        "type": "event",
+        "pitch": 1.45
+      },
+      {
+        "name": "minecraft:entity.piglin.ambient",
+        "type": "event",
+        "pitch": 1.6
+      }
+    ]
+  },
+  "goblin.hurt": {
+    "subtitle": "subtitles.arcanes_oublies.goblin.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.vindicator.hurt",
+        "type": "event",
+        "pitch": 1.6
+      },
+      {
+        "name": "minecraft:entity.piglin.hurt",
+        "type": "event",
+        "pitch": 1.55
+      }
+    ]
+  },
+  "goblin.death": {
+    "subtitle": "subtitles.arcanes_oublies.goblin.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.vindicator.death",
+        "type": "event",
+        "pitch": 1.5
+      },
+      {
+        "name": "minecraft:entity.piglin.death",
+        "type": "event",
+        "pitch": 1.45
+      }
+    ]
+  },
+  "goblin.cackle": {
+    "subtitle": "subtitles.arcanes_oublies.goblin.cackle",
+    "sounds": [
+      {
+        "name": "minecraft:entity.witch.celebrate",
+        "type": "event",
+        "pitch": 1.5
+      },
+      {
+        "name": "minecraft:entity.vindicator.celebrate",
+        "type": "event",
+        "pitch": 1.65
+      }
+    ]
+  },
+  "goblin.snarl": {
+    "subtitle": "subtitles.arcanes_oublies.goblin.snarl",
+    "sounds": [
+      {
+        "name": "minecraft:entity.piglin.angry",
+        "type": "event",
+        "pitch": 1.5
+      },
+      {
+        "name": "minecraft:entity.vindicator.ambient",
+        "type": "event",
+        "pitch": 1.25
+      }
+    ]
+  },
+  "goblin.draw": {
+    "subtitle": "subtitles.arcanes_oublies.goblin.draw",
+    "sounds": [
+      {
+        "name": "minecraft:item.armor.equip_chain",
+        "type": "event",
+        "pitch": 1.7
+      },
+      {
+        "name": "minecraft:entity.player.attack.sweep",
+        "type": "event",
+        "pitch": 2.0
+      }
+    ]
   }
 }

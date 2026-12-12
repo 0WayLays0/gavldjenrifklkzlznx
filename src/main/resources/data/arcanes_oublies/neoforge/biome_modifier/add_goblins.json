@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#arcanes_oublies:has_goblins",
+  "spawners": {
+    "type": "arcanes_oublies:goblin",
+    "weight": 40,
+    "minCount": 1,
+    "maxCount": 3
+  }
+}

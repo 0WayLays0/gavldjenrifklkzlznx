@@ -206,6 +206,7 @@ import net.minecraft.world.entity.MobCategory;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -669,6 +670,11 @@ public final class ModEntities {
             EntityType.Builder.<RitualPortal>of(RitualPortal::new, MobCategory.MISC).sized(1.4f, 2.8f).clientTrackingRange(12).updateInterval(40).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<AmethystBridge>> AMETHYST_BRIDGE = register("amethyst_bridge",
             EntityType.Builder.<AmethystBridge>of(AmethystBridge::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(20).updateInterval(20).fireImmune());
+    /** A goblin: a small hunched skirmisher with a dagger and throwing knives, spawning in forests and swamps at night. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.goblin.Goblin>> GOBLIN = register("goblin",
+            EntityType.Builder.<com.waylays.arcanes.entity.goblin.Goblin>of(com.waylays.arcanes.entity.goblin.Goblin::new, MobCategory.MONSTER)
+                    .sized(.6f, 1.35f).eyeHeight(1.12f).clientTrackingRange(10));
+
     public static final DeferredHolder<EntityType<?>, EntityType<StoneColossus>> STONE_COLOSSUS = register("stone_colossus",
             EntityType.Builder.<StoneColossus>of(StoneColossus::new, MobCategory.MISC).sized(2.6f, 6.2f).clientTrackingRange(16).fireImmune());
 
@@ -774,9 +780,18 @@ public final class ModEntities {
         return ENTITIES.register(name, () -> builder.build(ArcanesOublies.id(name).toString()));
     }
 
+    /** Goblins spawn as monsters do: on the ground, in the dark (the biomes are in neoforge/biome_modifier/add_goblins.json). */
+    @SubscribeEvent
+    public static void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
+        event.register(GOBLIN.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, net.minecraft.world.entity.monster.Monster::checkMonsterSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+    }
+
     @SubscribeEvent
     public static void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(GOLDEN_SENTINEL.get(), GoldenSentinel.createAttributes().build());
+        event.put(GOBLIN.get(), com.waylays.arcanes.entity.goblin.Goblin.createAttributes().build());
         event.put(STONE_COLOSSUS.get(), StoneColossus.createAttributes().build());
         event.put(FLYING_GRIMOIRE.get(), FlyingGrimoire.createAttributes().build());
         event.put(FLYING_STACK.get(), FlyingStack.createAttributes().build());

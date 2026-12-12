@@ -85,7 +85,8 @@ import javax.imageio.ImageIO;
  * A watchdog halts the JVM (exit code 3) if the whole run takes too long.
  * With {@code -Darcanes.shots=a,b,prefix_*,school:x} the casts of those spells are also photographed a few times, each picture
  * logged as base64 JPEG lines {@code [SmokeShot] name part/parts data}, so CI shows what they look like
- * ({@code world_tree_end} also photographs a World Tree's end, after the last spell).
+ * ({@code world_tree_end} also photographs a World Tree's end, after the last spell). With {@code goblin}, a goblin is
+ * photographed before the spells (see {@link GoblinPhotos}).
  */
 @EventBusSubscriber(modid = ArcanesOublies.MODID, value = Dist.CLIENT)
 public final class ClientSmokeTest {
@@ -253,7 +254,7 @@ public final class ClientSmokeTest {
                     stage = Stage.EPIC_FIGHT;
                     ticks = 0;
                 } else if (!EPIC_FIGHT && creativeTab(mc) && musicPlayer(mc) && spellEditor(mc) && metiers(mc) && roleplay(mc)
-                        && ticks >= SETTLE_TICKS) {
+                        && goblins(mc) && ticks >= SETTLE_TICKS) {
                     mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
                     stage = Stage.CASTING;
                     ticks = 0;
@@ -952,6 +953,13 @@ public final class ClientSmokeTest {
     /** The role play and the game masters' tools (see {@link RoleplaySmoke}). */
     private static boolean roleplay(Minecraft mc) {
         return RoleplaySmoke.run(mc, ticks, msg -> {
+            failures.incrementAndGet();
+            ArcanesOublies.LOGGER.error("[SmokeTest] FAIL {}", msg);
+        });
+    }
+
+    private static boolean goblins(Minecraft mc) {
+        return GoblinPhotos.run(mc, ticks, msg -> {
             failures.incrementAndGet();
             ArcanesOublies.LOGGER.error("[SmokeTest] FAIL {}", msg);
         });

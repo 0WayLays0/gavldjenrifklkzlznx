@@ -1,6 +1,7 @@
 package com.waylays.arcanes.client;
 
 import com.waylays.arcanes.ArcanesOublies;
+import com.waylays.arcanes.client.model.GoblinMesh;
 import com.waylays.arcanes.client.model.ManaCrowModel;
 import com.waylays.arcanes.client.model.ManaWolfModel;
 import com.waylays.arcanes.client.model.ManaKangarooModel;
@@ -67,6 +68,7 @@ import com.waylays.arcanes.client.render.AmethystResonanceRenderer;
 import com.waylays.arcanes.client.render.AmethystGeodeRenderer;
 import com.waylays.arcanes.client.render.EmeraldBloomRenderer;
 import com.waylays.arcanes.client.render.GemCrownRenderer;
+import com.waylays.arcanes.client.render.GoblinRenderer;
 import com.waylays.arcanes.client.render.GoldBoltRenderer;
 import com.waylays.arcanes.client.render.GoldCoinsRenderer;
 import com.waylays.arcanes.client.render.GoldSigilRenderer;
@@ -382,6 +384,8 @@ public final class ClientSetup {
                 context -> new ManaCreatureRenderer<>(context, new ManaGorillaModel(context.bakeLayer(ManaGorillaModel.LAYER)), .8f, 1.15f, true));
         event.registerEntityRenderer(ModEntities.MANA_SHEEP.get(),
                 context -> new ManaCreatureRenderer<>(context, new ManaSheepModel(context.bakeLayer(ManaSheepModel.LAYER)), .5f, 1f, true));
+
+        event.registerEntityRenderer(ModEntities.GOBLIN.get(), GoblinRenderer::new);
     }
 
     /** The gold of Gold magic can cover any body: every living thing's renderer, and the players', draw it. */
@@ -440,6 +444,7 @@ public final class ClientSetup {
         event.registerLayerDefinition(ManaGoatModel.LAYER, ManaGoatModel::createBodyLayer);
         event.registerLayerDefinition(ManaGorillaModel.LAYER, ManaGorillaModel::createBodyLayer);
         event.registerLayerDefinition(ManaSheepModel.LAYER, ManaSheepModel::createBodyLayer);
+        event.registerLayerDefinition(GoblinMesh.LAYER, GoblinMesh::createBodyLayer);
     }
 
     @SubscribeEvent

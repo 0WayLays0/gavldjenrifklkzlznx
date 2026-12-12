@@ -133,6 +133,10 @@ public final class SpellUtil {
         if (other == caster) {
             return true;
         }
+        // Goblins fight together: their knives and blows go through one another
+        if (caster instanceof com.waylays.arcanes.entity.goblin.Goblin && other instanceof com.waylays.arcanes.entity.goblin.Goblin) {
+            return true;
+        }
         if (other instanceof OwnedSummon summon && caster.getUUID().equals(summon.getSummonerUUID())) {
             return true;
         }

@@ -9,6 +9,7 @@ Called by gen_assets.py (run that one). Needs ffmpeg (libmp3lame, libvorbis) for
 original, drawn and synthesized here.
 """
 import math
+import json
 import os
 import subprocess
 import tempfile
@@ -395,7 +396,12 @@ def sounds():
     _encode(music_noel.noel_des_arcanes(), 2, "music/noel_des_arcanes.mp3", ["-c:a", "libmp3lame", "-b:a", "128k"])
     silence = np.zeros((int(.25 * RATE), 1), np.int16)
     _encode(silence, 1, "sounds/music/silence.ogg", ["-c:a", "libvorbis", "-q:a", "0"])
+    # The other events in sounds.json (the heartbeat of fear, the goblin's voice) stay as they are
+    path = os.path.join(g.ROOT, "sounds.json")
     events = {}
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            events = json.load(f)
     for r in RANGES:
         events[f"music_player.r{r}"] = {"sounds": [{"name": "arcanes_oublies:music/silence", "stream": True, "attenuation_distance": r}]}
     events["music_player.self"] = {"sounds": [{"name": "arcanes_oublies:music/silence", "stream": True}]}

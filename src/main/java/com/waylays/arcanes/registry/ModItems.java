@@ -116,6 +116,9 @@ public final class ModItems {
 
     /** A white cane (see CaneItem): its tap, right click, lights a blind player's surroundings (/ecran ... aveugle). */
     public static final DeferredHolder<Item, Item> CANE = ITEMS.register("cane", () -> new com.waylays.arcanes.item.CaneItem(new Item.Properties().stacksTo(1)));
+    /** The goblin's egg: mossy green with a leather-brown speckle. */
+    public static final DeferredHolder<Item, Item> GOBLIN_SPAWN_EGG = ITEMS.register("goblin_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.GOBLIN, 0x5C7A2E, 0x7A4E2C, new Item.Properties()));
 
     /** Ritual Chalk: chooses a group ritual and draws its circle on the ground (32 circles). */
     public static final DeferredHolder<Item, Item> RITUAL_CHALK = ITEMS.register("ritual_chalk",

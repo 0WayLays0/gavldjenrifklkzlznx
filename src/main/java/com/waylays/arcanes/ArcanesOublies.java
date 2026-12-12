@@ -8,6 +8,7 @@ import com.waylays.arcanes.registry.ModEffects;
 import com.waylays.arcanes.registry.ModEntities;
 import com.waylays.arcanes.registry.ModBlocks;
 import com.waylays.arcanes.registry.ModItems;
+import com.waylays.arcanes.registry.ModSounds;
 import com.waylays.arcanes.registry.ModSchools;
 import com.waylays.arcanes.registry.ModSpells;
 import net.minecraft.resources.ResourceLocation;
@@ -36,6 +37,7 @@ public class ArcanesOublies {
         ModItems.ITEMS.register(modBus);
         ModEntities.ENTITIES.register(modBus);
         ModEffects.EFFECTS.register(modBus);
+        ModSounds.SOUNDS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
         // The traps (/piege)
         com.waylays.arcanes.piege.Pieges.register(modBus);

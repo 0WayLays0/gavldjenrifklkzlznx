@@ -890,6 +890,39 @@ le piège une fois posé et revient avec lui quand on le casse ; il s'affiche so
 `/piege special <feu|gel|foudre|recul> [chance] [puissance] [secondes]`, `/piege vider`. Les fléchettes de la gargouille
 portent les effets réglés dessus ; l'évent à gaz les met dans son nuage.
 
+### Créature : le Gobelin
+
+Un monstre au dessin original (ni repris d'un autre jeu ni d'un autre mod) : petit (1,35 bloc), voûté, peau olive
+mousseuse, yeux ambre qui luisent dans le noir, très longues oreilles, nez crochu et deux petites défenses, gilet de cuir
+avec une bandoulière de couteaux de lancer, pagne usé, avant-bras bandés, dague ébréchée dans la main droite. 22 points
+de vie, 2 d'armure, rapide. Il apparaît la nuit (ou dans le noir) en petits groupes de 1 à 3 dans les forêts, les taïgas
+et les marais, et attaque les joueurs, les villageois et les golems de fer. Œuf d'apparition dans l'onglet créatif du
+mod ; butin : pépites de fer, cuir, et parfois une émeraude.
+
+C'est un tirailleur : il ne reste jamais planté devant sa proie. Quand un coup de dague est prêt, il fonce ; quand
+seuls ses couteaux le sont, il garde ses distances et lance ; quand rien n'est prêt, il recule et tourne autour. Chaque
+attaque a une **préparation visible** (on voit venir le coup), le coup, puis un temps de **récupération** (une
+ouverture), et son propre temps de recharge. **Un coup reçu pendant une préparation l'interrompt.** Ses attaques
+réutilisent les techniques physiques des joueurs :
+
+| Attaque | Distance | Ce qu'elle fait |
+| --- | --- | --- |
+| Coup de dague | au contact | un coup rapide (dégâts d'attaque du gobelin) |
+| Estocades (Dagger Stabs) | au contact | trois coups de dague, le dernier à la gorge, qui font saigner |
+| Lancer de couteau (Knife Throw) | 4 à 16 blocs | un couteau tiré par-dessus l'épaule, qui fait saigner |
+| Éventail (Knife Fan) | 3 à 10 blocs | cinq couteaux en éventail sur 60° |
+| Couteau clouant (Knife Pin) | 4 à 12 blocs | lancé bas à la main, il cloue la cible sur place (surtout contre une proie qui court) |
+| Contournement (Dagger Flank) | 2 à 5 blocs | il file derrière sa proie et la poignarde dans le dos (bonus et saignement) |
+| Esquive (Evade) | quand on le serre | un bond de 6 blocs en arrière, plus souvent quand il est blessé |
+
+En difficulté Difficile, ses techniques passent au niveau 2. Les couteaux et les coups d'un gobelin traversent les
+autres gobelins sans les blesser ; frapper un gobelin alerte ceux d'à côté.
+
+Animations (images clés) : repos (respiration, oreilles qui tressaillent, mâchoire qui claque), marche dandinante,
+course penchée, une préparation et un coup pour chaque attaque, sursaut quand il est touché, et une chute sur le dos
+quand il meurt (il reste allongé 1,5 s avant de disparaître). Sons : des sons de Minecraft rejoués plus aigus
+(bavardage, cris, ricanement, grognement, couteau qu'on dégaine), avec sous-titres.
+
 ### Téléphones (mod à part)
 
 Les téléphones ne font plus partie d'Arcanes Oubliés : ils sont dans le mod séparé **Téléphones d'Époque & RP**
