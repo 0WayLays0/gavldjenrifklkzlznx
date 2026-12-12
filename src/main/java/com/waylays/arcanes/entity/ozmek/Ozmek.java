@@ -27,7 +27,6 @@ import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
-import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -40,7 +39,8 @@ import java.util.Map;
 
 /**
  * Ozmek: a tall, lean, blue-skinned tribal brawler who fights barehanded and moves like an acrobat. It comes from its
- * spawn egg only (it does not spawn in the world) and attacks players. Each of its moves goes through a wind-up, its
+ * spawn egg only (it does not spawn in the world). It is at ease until someone strikes it: then it raises its guard and
+ * fights back (and those near it of its kind with it), and lowers it again a while after the fight is over. Each of its moves goes through a wind-up, its
  * blow and a recovery, then waits its own cooldown; a blow landing during a wind-up breaks it off. Some blows are the
  * physical skills players use (a flurry of punches, a heavy punch, a back flip that is the evade, a dash); the jab, the
  * pirouette kick (all round it) and the somersault that comes down heel first on its prey are its own. OzmekFightGoal
@@ -95,6 +95,10 @@ public class Ozmek extends Monster {
     private static final EntityDataAccessor<Byte> MOVE = SynchedEntityData.defineId(Ozmek.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> PHASE = SynchedEntityData.defineId(Ozmek.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> RUNNING = SynchedEntityData.defineId(Ozmek.class, EntityDataSerializers.BOOLEAN);
+    /** Whether it is fighting (its guard up), synced. */
+    private static final EntityDataAccessor<Boolean> FIGHTING = SynchedEntityData.defineId(Ozmek.class, EntityDataSerializers.BOOLEAN);
+    /** How long after its last fight (its prey gone, no blow taken) it lowers its guard. */
+    private static final int CALM_AFTER = 160;
 
     private final Map<Clip, AnimationState> states = new EnumMap<>(Clip.class);
     private final int[] cooldowns = new int[Move.values().length];
@@ -112,7 +116,7 @@ public class Ozmek extends Monster {
      * feathers): ahead (positive) or back, to its left (positive) or right, up or down, and how much in the air; with
      * last tick's values, to draw between ticks.
      */
-    private float ahead, aside, rise, air, oAhead, oAside, oRise, oAir;
+    private float ahead, aside, rise, air, guard, oAhead, oAside, oRise, oAir, oGuard;
 
     public Ozmek(EntityType<? extends Ozmek> type, Level level) {
         super(type, level);
@@ -139,6 +143,7 @@ public class Ozmek extends Monster {
         builder.define(MOVE, (byte) 0);
         builder.define(PHASE, (byte) 0);
         builder.define(RUNNING, false);
+        builder.define(FIGHTING, false);
     }
 
     @Override
@@ -148,8 +153,8 @@ public class Ozmek extends Monster {
         goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, .8));
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 10));
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
-        targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        // At ease until struck: then it fights whoever struck it, and calls those of its kind near it
+        targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
     }
 
     // ---------------------------------------------------------------- what the client and the tests read
@@ -172,6 +177,11 @@ public class Ozmek extends Monster {
 
     public int ticksInPhase() {
         return level().isClientSide ? tickCount - seenPhaseAt : phaseTicks;
+    }
+
+    /** Whether its guard is up (it is fighting, or was a moment ago). */
+    public boolean isFighting() {
+        return entityData.get(FIGHTING);
     }
 
     public boolean isRunning() {
@@ -202,6 +212,7 @@ public class Ozmek extends Monster {
             return false;
         }
         prey = target;
+        entityData.set(FIGHTING, true);
         cooldowns[move.ordinal()] = spec(move).cooldown();
         entityData.set(MOVE, (byte) move.ordinal());
         setPhase(Phase.PREPARE);
@@ -227,6 +238,12 @@ public class Ozmek extends Monster {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        LivingEntity foe = getTarget();
+        boolean fighting = foe != null && foe.isAlive() || getMove() != Move.NONE
+                || getLastHurtByMob() != null && tickCount - getLastHurtByMobTimestamp() < CALM_AFTER;
+        if (fighting != isFighting()) {
+            entityData.set(FIGHTING, fighting);
+        }
         for (int i = 0; i < cooldowns.length; i++) {
             if (cooldowns[i] > 0) {
                 cooldowns[i]--;
@@ -445,6 +462,9 @@ public class Ozmek extends Monster {
         oAside = aside;
         oRise = rise;
         oAir = air;
+        oGuard = guard;
+        // The guard goes up quickly when struck, and comes down slowly
+        guard += ((isFighting() ? 1 : 0) - guard) * (isFighting() ? .3f : .08f);
         double dx = getX() - xo, dy = getY() - yo, dz = getZ() - zo;
         float yaw = yBodyRot * Mth.DEG_TO_RAD;
         // Facing (-sin, cos); its left (cos, sin)
@@ -469,6 +489,11 @@ public class Ozmek extends Monster {
     /** Smoothed motion up (per tick, times 4). */
     public float rise(float partial) {
         return Mth.lerp(partial, oRise, rise);
+    }
+
+    /** How far its guard is up (0 at ease, 1 on guard). */
+    public float guard(float partial) {
+        return Mth.lerp(partial, oGuard, guard);
     }
 
     /** How much it is in the air, not in a move (0 to 1). */

@@ -27,11 +27,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * A mana fox: lithe and very fast, it darts after what its summoner fights and its bite leaves the prey bleeding.
+ * A mana fox: lithe and very fast, it darts after what its summoner fights and bites.
  */
 public class ManaFox extends ManaSummon {
-    /** How long a bite bleeds. */
-    public static final int BLEED_TICKS = 80;
 
     public ManaFox(EntityType<? extends ManaFox> entityType, Level level) {
         super(entityType, level);
@@ -60,12 +58,11 @@ public class ManaFox extends ManaSummon {
         this.goalSelector.addGoal(5, new RandomLookAroundGoal(this));
     }
 
-    /** Its bite opens a wound that bleeds for a while. */
+    /** Its bite. */
     @Override
     public boolean doHurtTarget(Entity target) {
         boolean hit = super.doHurtTarget(target);
         if (hit && target instanceof LivingEntity prey) {
-            prey.addEffect(new MobEffectInstance(ModEffects.BLEEDING, BLEED_TICKS, 0, false, true, true));
             SpellUtil.particles(level(), ErrethysFx.PALE_DUST, prey.getX(), prey.getY() + prey.getBbHeight() * .6, prey.getZ(), 6, .2, .2, .2, .02);
         }
         return hit;

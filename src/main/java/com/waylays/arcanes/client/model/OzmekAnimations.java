@@ -57,6 +57,85 @@ public final class OzmekAnimations {
             .build();
     }
 
+    /** At ease (out of a fight): standing loose, arms hanging, breathing slowly, the weight shifting, a look round. */
+    public static final AnimationDefinition CALM = calmClip();
+
+    private static AnimationDefinition calmClip() {
+        return AnimationDefinition.Builder.withLength(4F).looping()
+            .addAnimation("left_arm", new AnimationChannel(AnimationChannel.Targets.ROTATION,
+                    new Keyframe(0F, KeyframeAnimations.degreeVec(-4F, 0F, 9F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(1.2F, KeyframeAnimations.degreeVec(-5F, 0F, 9.5F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(2.2F, KeyframeAnimations.degreeVec(-6F, 0F, 10F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(3.2F, KeyframeAnimations.degreeVec(-4.6F, 0F, 9.3F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(4F, KeyframeAnimations.degreeVec(-4F, 0F, 9F), AnimationChannel.Interpolations.CATMULLROM)))
+            .addAnimation("right_arm", new AnimationChannel(AnimationChannel.Targets.ROTATION,
+                    new Keyframe(0F, KeyframeAnimations.degreeVec(6F, 0F, -9F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(1.2F, KeyframeAnimations.degreeVec(5F, 0F, -9.5F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(2.2F, KeyframeAnimations.degreeVec(4F, 0F, -10F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(3.2F, KeyframeAnimations.degreeVec(5.4F, 0F, -9.3F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(4F, KeyframeAnimations.degreeVec(6F, 0F, -9F), AnimationChannel.Interpolations.CATMULLROM)))
+            .addAnimation("left_forearm", new AnimationChannel(AnimationChannel.Targets.ROTATION,
+                    new Keyframe(0F, KeyframeAnimations.degreeVec(8F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(1.2F, KeyframeAnimations.degreeVec(6.5F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(2.2F, KeyframeAnimations.degreeVec(5F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(3.2F, KeyframeAnimations.degreeVec(7.1F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(4F, KeyframeAnimations.degreeVec(8F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM)))
+            .addAnimation("right_forearm", new AnimationChannel(AnimationChannel.Targets.ROTATION,
+                    new Keyframe(0F, KeyframeAnimations.degreeVec(6F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(1.2F, KeyframeAnimations.degreeVec(4.5F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(2.2F, KeyframeAnimations.degreeVec(3F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(3.2F, KeyframeAnimations.degreeVec(5.1F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(4F, KeyframeAnimations.degreeVec(6F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM)))
+            .addAnimation("torso", new AnimationChannel(AnimationChannel.Targets.ROTATION,
+                    new Keyframe(0F, KeyframeAnimations.degreeVec(-3F, -4F, 0F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(1.2F, KeyframeAnimations.degreeVec(-2.25F, -2.5F, 0F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(2.2F, KeyframeAnimations.degreeVec(-1.5F, -1F, 0F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(3.2F, KeyframeAnimations.degreeVec(-2.55F, -3.1F, 0F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(4F, KeyframeAnimations.degreeVec(-3F, -4F, 0F), AnimationChannel.Interpolations.CATMULLROM)))
+            .addAnimation("head", new AnimationChannel(AnimationChannel.Targets.ROTATION,
+                    new Keyframe(0F, KeyframeAnimations.degreeVec(4F, 6F, 0F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(1.2F, KeyframeAnimations.degreeVec(3F, -2F, 1F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(2.2F, KeyframeAnimations.degreeVec(2F, -10F, 2F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(3.2F, KeyframeAnimations.degreeVec(3.4F, 1.2F, 0.6F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(4F, KeyframeAnimations.degreeVec(4F, 6F, 0F), AnimationChannel.Interpolations.CATMULLROM)))
+            .addAnimation("hair_tail", new AnimationChannel(AnimationChannel.Targets.ROTATION,
+                    new Keyframe(0F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(2F, KeyframeAnimations.degreeVec(3F, 0F, -3F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(4F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM)))
+            .addAnimation("left_ear", new AnimationChannel(AnimationChannel.Targets.ROTATION,
+                    new Keyframe(0F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.LINEAR),
+                    new Keyframe(2.9F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.LINEAR),
+                    new Keyframe(3F, KeyframeAnimations.degreeVec(0F, 0F, -10F), AnimationChannel.Interpolations.LINEAR),
+                    new Keyframe(3.12F, KeyframeAnimations.degreeVec(0F, 0F, 2F), AnimationChannel.Interpolations.LINEAR),
+                    new Keyframe(3.25F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.LINEAR),
+                    new Keyframe(4F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.LINEAR)))
+            .build();
+    }
+
+    /** Walking at ease: the arms swinging against the legs (played with the walk, out of a fight). */
+    public static final AnimationDefinition CALM_ARMS = calmArmsClip();
+
+    private static AnimationDefinition calmArmsClip() {
+        return AnimationDefinition.Builder.withLength(1F).looping()
+            .addAnimation("left_arm", new AnimationChannel(AnimationChannel.Targets.ROTATION,
+                    new Keyframe(0F, KeyframeAnimations.degreeVec(-20F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(0.5F, KeyframeAnimations.degreeVec(18F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(1F, KeyframeAnimations.degreeVec(-20F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM)))
+            .addAnimation("right_arm", new AnimationChannel(AnimationChannel.Targets.ROTATION,
+                    new Keyframe(0F, KeyframeAnimations.degreeVec(18F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(0.5F, KeyframeAnimations.degreeVec(-20F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(1F, KeyframeAnimations.degreeVec(18F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM)))
+            .addAnimation("left_forearm", new AnimationChannel(AnimationChannel.Targets.ROTATION,
+                    new Keyframe(0F, KeyframeAnimations.degreeVec(-14F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(0.5F, KeyframeAnimations.degreeVec(-4F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(1F, KeyframeAnimations.degreeVec(-14F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM)))
+            .addAnimation("right_forearm", new AnimationChannel(AnimationChannel.Targets.ROTATION,
+                    new Keyframe(0F, KeyframeAnimations.degreeVec(-4F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(0.5F, KeyframeAnimations.degreeVec(-14F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
+                    new Keyframe(1F, KeyframeAnimations.degreeVec(-4F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM)))
+            .build();
+    }
+
     /** A light, springy stride: the hips roll over each step, the body turns against them, the head stays level, the skirt and the feathers swing. */
     public static final AnimationDefinition WALK = walkClip();
 

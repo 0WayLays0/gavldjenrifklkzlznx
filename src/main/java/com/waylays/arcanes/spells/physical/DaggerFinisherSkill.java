@@ -24,7 +24,7 @@ import java.util.List;
 /**
  * Dagger 3, Coup de Grâce: the dagger turned point down in the fist and driven into the nearest enemy in front (2.8
  * blocks). It finishes off the wounded: far more against one under a third of its health, more against one already
- * bleeding, pinned or slowed. The point goes in on tick 6.
+ * pinned or slowed. The point goes in on tick 6.
  */
 @AutoSpellConfig
 public class DaggerFinisherSkill extends PhysicalSkill {
@@ -33,7 +33,7 @@ public class DaggerFinisherSkill extends PhysicalSkill {
     /** Below this share of its health, an enemy takes {@link #EXECUTE} times the blow. */
     public static final float LOW_HEALTH = .35f;
     public static final float EXECUTE = 2.5f;
-    /** Against a bleeding, pinned or slowed enemy. */
+    /** Against a pinned or slowed enemy. */
     public static final float WOUNDED = 1.6f;
 
     public DaggerFinisherSkill() {
@@ -83,7 +83,7 @@ public class DaggerFinisherSkill extends PhysicalSkill {
         if (target.getHealth() < target.getMaxHealth() * LOW_HEALTH) {
             return EXECUTE;
         }
-        if (target.hasEffect(ModEffects.BLEEDING) || target.hasEffect(ModEffects.PINNED) || target.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)) {
+        if (target.hasEffect(ModEffects.PINNED) || target.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)) {
             return WOUNDED;
         }
         return 1;

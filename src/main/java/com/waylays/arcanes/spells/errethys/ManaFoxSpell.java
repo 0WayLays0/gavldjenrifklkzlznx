@@ -14,7 +14,7 @@ import net.minecraft.world.entity.LivingEntity;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Mana Fox: a very fast fox of sky-blue mana whose bite leaves its prey bleeding. */
+/** Mana Fox: a very fast fox of sky-blue mana that darts at its summoner's foes. */
 @AutoSpellConfig
 public class ManaFoxSpell extends ManaSummonSpell {
     public ManaFoxSpell() {
@@ -34,7 +34,6 @@ public class ManaFoxSpell extends ManaSummonSpell {
     @Override
     public List<MutableComponent> getUniqueInfo(int spellLevel, LivingEntity caster) {
         List<MutableComponent> info = new ArrayList<>(super.getUniqueInfo(spellLevel, caster));
-        info.add(Component.translatable("ui.arcanes_oublies.bite_bleeds", Utils.timeFromTicks(ManaFox.BLEED_TICKS, 1)));
         return info;
     }
 

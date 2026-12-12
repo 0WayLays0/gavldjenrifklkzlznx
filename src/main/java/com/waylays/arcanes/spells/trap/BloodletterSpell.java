@@ -26,7 +26,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Bloodletter: a ring of iron spikes hidden on the ground; the first enemy to step in bleeds. */
+/** Bloodletter: a ring of iron spikes hidden on the ground; the first enemy to step in is wounded, weakened and slowed. */
 @AutoSpellConfig
 public class BloodletterSpell extends TrapSpell {
     public BloodletterSpell() {

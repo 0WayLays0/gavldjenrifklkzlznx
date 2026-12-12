@@ -156,8 +156,8 @@ public final class WeaponGameTests {
         Witch caster = caster(helper, 4.5, 1.5);
         IronGolem golem = golem(helper, 4.5, 3.5);
         helper.assertTrue(DaggerFinisherSkill.multiplier(golem) == 1, "a golem at full health counts as wounded");
-        golem.addEffect(new MobEffectInstance(ModEffects.BLEEDING, 200));
-        helper.assertTrue(DaggerFinisherSkill.multiplier(golem) == DaggerFinisherSkill.WOUNDED, "a bleeding golem does not count as wounded");
+        golem.addEffect(new MobEffectInstance(ModEffects.PINNED, 200));
+        helper.assertTrue(DaggerFinisherSkill.multiplier(golem) == DaggerFinisherSkill.WOUNDED, "a pinned golem does not count as wounded");
         golem.removeAllEffects();
         golem.setHealth(golem.getMaxHealth() * .3f);
         helper.assertTrue(DaggerFinisherSkill.multiplier(golem) == DaggerFinisherSkill.EXECUTE, "a golem at 30% health is not finished off");
@@ -488,13 +488,12 @@ public final class WeaponGameTests {
     // ---------------------------------------------------------------- throwing knives
 
     @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "weapons_knife", timeoutTicks = 40)
-    public static void preciseThrowLeavesItBleeding(GameTestHelper helper) {
+    public static void preciseThrowHits(GameTestHelper helper) {
         Witch thrower = caster(helper, 4.5, .5);
         IronGolem golem = golem(helper, 4.5, 4.5);
         cast(helper, ModSpells.KNIFE_THROW, thrower);
         helper.runAfterDelay(KnifeThrowSkill.THROW_TICK + 6, () -> {
             helper.assertTrue(hurt(golem), "the knife missed");
-            helper.assertTrue(golem.hasEffect(ModEffects.BLEEDING), "the knife left no bleeding");
             helper.succeed();
         });
     }

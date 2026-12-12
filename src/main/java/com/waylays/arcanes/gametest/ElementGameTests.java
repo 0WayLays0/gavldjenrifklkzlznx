@@ -237,7 +237,7 @@ public final class ElementGameTests {
         // A volley thrown from the corner toward the far one (yaw -45: south-east)
         PlantScene seeds = PlantScene.spawn(helper.getLevel(), caster, ModSpells.SEED_VOLLEY.get(), PlantScene.Kind.SEEDS, at(helper, 3, 3), -45, PlantScene.SEEDS_TIME, 5);
         helper.runAfterDelay(PlantScene.SEED_BURST + 3, () -> {
-            helper.assertTrue(pierced.hasEffect(ModEffects.BLEEDING), "the bloom's thorns did not make the enemy bleed");
+            helper.assertTrue(pierced.getHealth() < pierced.getMaxHealth(), "the bloom's thorns did not hurt the enemy");
             helper.assertTrue(sneezing.hasEffect(MobEffects.WEAKNESS) && caster.getHealth() > hurt && pollen.healed() > 0,
                     "the pollen did not weaken the enemy and heal its caster");
             helper.assertTrue(seeds.strikes() > 0 && poisoned.hasEffect(MobEffects.POISON), "the seeds' spores did not poison");

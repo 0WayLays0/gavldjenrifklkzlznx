@@ -33,7 +33,7 @@ import java.util.Set;
 /**
  * Server-side checks run by CI for the goblin: a monster with the attributes it was given; each of its moves, forced
  * with {@link Goblin#startMove}, goes through its wind-up, its blow and its recovery on time and back to rest (never
- * stuck), and does what it is for (the stabs leave the golem bleeding, the knives fly true, the pin pins, the flank
+ * stuck), and does what it is for (the stabs hurt the golem, the knives fly true, the pin pins, the flank
  * gets behind, the evade leaps far back); a blow during a wind-up breaks it off; one goblin's knives fly through
  * another unharmed; left to itself with a foe, a goblin fights with more than one move; and a dead goblin lies a moment,
  * for its fall to play, then goes. Goblins without free will only move when told; victims are iron golems without free
@@ -302,8 +302,6 @@ public final class GoblinGameTests {
         helper.succeedWhen(() -> {
             stabs.assertPlayedOut();
             helper.assertTrue(hurt(golem), "the stabs did no damage");
-            MobEffectInstance bleeding = golem.getEffect(ModEffects.BLEEDING);
-            helper.assertTrue(bleeding != null, "the stabs left no bleeding");
             helper.assertTrue(goblin.cooldown(Goblin.Move.STABS) > 0, "the stabs can be used again at once");
             helper.assertTrue(!goblin.startMove(Goblin.Move.STABS, golem), "the goblin stabbed again before its cooldown ran out");
         });
@@ -322,7 +320,6 @@ public final class GoblinGameTests {
             helper.assertTrue(goblin.getZ() > golem.getZ() + .5, "the goblin did not get behind the golem (at z " + goblin.getZ() + ", the golem at "
                     + golem.getZ() + ")");
             helper.assertTrue(hurt(golem), "the backstab missed");
-            helper.assertTrue(golem.hasEffect(ModEffects.BLEEDING), "the backstab left no bleeding");
         });
     }
 
@@ -359,7 +356,6 @@ public final class GoblinGameTests {
         helper.succeedWhen(() -> {
             thrown.assertPlayedOut();
             helper.assertTrue(hurt(golem), "the knife missed the golem 8 blocks away");
-            helper.assertTrue(golem.hasEffect(ModEffects.BLEEDING), "the knife left no bleeding");
         });
     }
 

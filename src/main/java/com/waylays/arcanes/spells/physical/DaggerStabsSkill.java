@@ -20,7 +20,7 @@ import java.util.List;
 
 /**
  * Dagger 1, Quick Stabs: three short stabs from the hip at the nearest enemy in front (2.6 blocks), to the belly, the
- * chest, then a step in and one to the throat. Each one leaves it bleeding; the third deepens the wound.
+ * chest, then a step in and one to the throat. The third goes deeper and hits harder.
  */
 @AutoSpellConfig
 public class DaggerStabsSkill extends PhysicalSkill {
@@ -40,8 +40,7 @@ public class DaggerStabsSkill extends PhysicalSkill {
     public List<MutableComponent> getUniqueInfo(int spellLevel, LivingEntity caster) {
         return List.of(
                 Component.translatable("ui.arcanes_oublies.stabs", STABS.length, damageLine(getStrength(spellLevel, caster) * .35f)),
-                weaponLine(.5f),
-                Component.translatable("ui.arcanes_oublies.bleeding", Utils.timeFromTicks(getBleedTicks(spellLevel), 1))
+                weaponLine(.5f)
         );
     }
 
@@ -62,8 +61,8 @@ public class DaggerStabsSkill extends PhysicalSkill {
                     return;
                 }
                 LivingEntity target = targets.get(0);
-                if (Combat.hit(this, fighter, target, blow(spellLevel, fighter, target, .35f, .5f), 0)) {
-                    target.addEffect(new MobEffectInstance(ModEffects.BLEEDING, getBleedTicks(spellLevel), deep ? 1 : 0, false, true, true));
+                // The third goes deeper: it hits harder
+                if (Combat.hit(this, fighter, target, blow(spellLevel, fighter, target, deep ? .5f : .35f, .5f), 0)) {
                     level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, .9f, 1.4f);
                 }
             });
@@ -71,8 +70,4 @@ public class DaggerStabsSkill extends PhysicalSkill {
         super.onCast(level, spellLevel, entity, castSource, playerMagicData);
     }
 
-    /** 4 s, +1 s per level. */
-    public int getBleedTicks(int spellLevel) {
-        return 60 + spellLevel * 20;
-    }
 }

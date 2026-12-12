@@ -86,7 +86,7 @@ public final class VerdigrisGameTests {
         helper.succeed();
     }
 
-    /** The spikes burst out under the husk four blocks ahead and leave it bleeding. */
+    /** The spikes burst out under the husk four blocks ahead and hurt it. */
     @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "verdigris_spikes", timeoutTicks = 60)
     public static void copperSpikesImpale(GameTestHelper helper) {
         Witch caster = caster(helper, 4.5, 1.5);
@@ -94,7 +94,6 @@ public final class VerdigrisGameTests {
         cast(helper, ModSpells.COPPER_SPIKES, caster);
         helper.succeedWhen(() -> {
             helper.assertTrue(hurt(husk), "the spikes did not hit the husk");
-            helper.assertTrue(husk.hasEffect(ModEffects.BLEEDING), "the husk is not bleeding");
         });
     }
 

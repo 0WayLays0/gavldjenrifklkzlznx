@@ -32,7 +32,7 @@ import java.util.List;
 
 /**
  * The Bone Blade: a blade of bone grown out of the caster's elbow (Elbow Blade). It cuts harder the higher the spell's
- * level, reaches a little further than a sword, and leaves its victims bleeding. It is only lent: it crumbles away
+ * level, reaches a little further than a sword. It is only lent: it crumbles away
  * when its time is up, wherever it is, and cannot be thrown down (a dropped one crumbles at once).
  */
 public class BoneBladeItem extends SwordItem {
@@ -97,7 +97,6 @@ public class BoneBladeItem extends SwordItem {
 
     @Override
     public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        target.addEffect(new MobEffectInstance(ModEffects.BLEEDING, 60, spellLevel(stack) / 3), attacker);
         if (target.level() instanceof ServerLevel server) {
             BoneFx.marrow(server, target.getBoundingBox().getCenter(), 6, .3);
         }
@@ -122,7 +121,6 @@ public class BoneBladeItem extends SwordItem {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item." + ArcanesOublies.MODID + ".bone_blade.bleeds").withStyle(ChatFormatting.DARK_RED));
         Level level = context.level();
         if (level != null) {
             long left = Math.max(0, expiresAt(stack) - level.getGameTime());

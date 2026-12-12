@@ -13,8 +13,9 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * Ozmek, played with keyframes (OzmekAnimations): its guard (the idle, stopped while a move plays: every move starts
- * from the guard and ends on it, and loosened as it breaks into a run); its steps chosen by the way it moves (a stride
+ * Ozmek, played with keyframes (OzmekAnimations): at ease out of a fight (standing loose, its arms swinging as it
+ * walks), its guard once it fights (the idle, raised over a moment when it is struck and lowered slowly after; stopped
+ * while a move plays: every move starts from the guard and ends on it, and loosened as it breaks into a run); its steps chosen by the way it moves (a stride
  * ahead, steps backward, a side-step to either side, mixed by how much of each), its sprint, its pose in the air; the
  * wind-up and the blow of whichever move it is making, a flinch when hurt, and its fall when it dies. On top, its
  * ponytail, skirt, feathers and ears follow how it moves (they trail behind, swing aside, lift as it falls).
@@ -94,6 +95,7 @@ public class OzmekModel extends HierarchicalModel<Ozmek> {
         float partial = Mth.clamp(ageInTicks - ozmek.tickCount, 0, 1);
         float ahead = ozmek.ahead(partial), aside = ozmek.aside(partial), rise = ozmek.rise(partial), air = ozmek.inAir(partial);
         boolean free = ozmek.getMove() == Ozmek.Move.NONE || ozmek.getPhase() == Ozmek.Phase.RECOVER;
+        float guard = free ? ozmek.guard(partial) : 1;
         float run = 0;
         if (free) {
             float stepping = Math.min(limbSwingAmount * OzmekAnimations.WALK_SCALE, 1) * (1 - air);
@@ -105,10 +107,12 @@ public class OzmekModel extends HierarchicalModel<Ozmek> {
             } else {
                 long ms = (long) (limbSwing * 50 * OzmekAnimations.WALK_SPEED);
                 play(OzmekAnimations.WALK, ms, stepping * fore / sum);
+                play(OzmekAnimations.CALM_ARMS, ms, stepping * (1 - guard) * (fore + back) / sum);
                 play(OzmekAnimations.WALK_BACK, ms, stepping * back / sum);
                 play(aside > 0 ? OzmekAnimations.STRAFE_LEFT : OzmekAnimations.STRAFE_RIGHT, ms, stepping * side / sum);
             }
             play(OzmekAnimations.AIR, (long) (ageInTicks * 50), air);
+            play(OzmekAnimations.CALM, (long) (ageInTicks * 50), 1 - guard);
         }
         for (Map.Entry<Ozmek.Clip, AnimationDefinition> clip : CLIPS.entrySet()) {
             Ozmek.Clip key = clip.getKey();
@@ -120,7 +124,7 @@ public class OzmekModel extends HierarchicalModel<Ozmek> {
                 AnimationState idle = ozmek.state(key);
                 idle.updateTime(ageInTicks, 1);
                 if (idle.isStarted()) {
-                    play(clip.getValue(), idle.getAccumulatedTime(), 1 - run * .8f);
+                    play(clip.getValue(), idle.getAccumulatedTime(), guard * (1 - run * .8f));
                 }
                 continue;
             }

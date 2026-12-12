@@ -364,9 +364,9 @@ public final class ErrethysGameTests {
     }
 
     @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "errethys_fox", timeoutTicks = 300)
-    public static void manaFoxBleeds(GameTestHelper helper) {
+    public static void manaFoxBites(GameTestHelper helper) {
         Vindicator[] foe = new Vindicator[1];
-        fight(helper, ModSpells.MANA_FOX, () -> helper.assertTrue(foe[0].hasEffect(ModEffects.BLEEDING), "the fox's bite did not bleed"), foe, false);
+        fight(helper, ModSpells.MANA_FOX, () -> helper.assertTrue(foe[0].getHealth() < foe[0].getMaxHealth(), "the fox's bite did no harm"), foe, false);
     }
 
     /** The salamander's bite or breath sets its prey on fire, and fire does not hurt it. */

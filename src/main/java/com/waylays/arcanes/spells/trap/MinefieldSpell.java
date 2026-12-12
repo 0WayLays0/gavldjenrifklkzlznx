@@ -26,7 +26,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Minefield: seven mines scattered round the place the caster points at, each laying its own curse: poison, slowness, weakness, withering, blindness, bleeding, sundered armour. */
+/** Minefield: seven mines scattered round the place the caster points at, each laying its own curse: poison, slowness, weakness, withering, blindness, hunger, sundered armour. */
 @AutoSpellConfig
 public class MinefieldSpell extends TrapSpell {
     public MinefieldSpell() {

@@ -37,8 +37,7 @@ public class CopperSpikesSpell extends VerdigrisSpell {
     public List<MutableComponent> getUniqueInfo(int spellLevel, LivingEntity caster) {
         return List.of(
                 Component.translatable("ui.irons_spellbooks.damage", Utils.stringTruncation(getPower(spellLevel, caster), 1)),
-                Component.translatable("ui.irons_spellbooks.distance", Utils.stringTruncation(1.6 + rows(spellLevel) * CopperSpikes.SPACING, 1)),
-                Component.translatable("ui.arcanes_oublies.bleeding", Utils.timeFromTicks(CopperSpikes.BLEED_TICKS, 1)));
+                Component.translatable("ui.irons_spellbooks.distance", Utils.stringTruncation(1.6 + rows(spellLevel) * CopperSpikes.SPACING, 1)));
     }
 
     @Override

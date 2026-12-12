@@ -145,9 +145,9 @@ projectiles qu'on ne peut pas ramasser et qui ne touchent jamais les alliés. Co
 | **Épée 1 : Coupe Montante** (Sword 1: Rising Cut) | Une taille de bas en haut qui soulève les ennemis d'environ un bloc et demi. |
 | **Épée 2 : Fente** (Sword 2: Lunge) | Une fente d'escrime : la jambe avant part, le corps descend et l'estoc traverse toute la ligne (3,5 blocs). |
 | **Épée 3 : Désarmement** (Sword 3: Disarm) | Lie et arrache l'arme de l'ennemi en face : une créature la perd quelques secondes (rien n'est perdu), un joueur perd sa prise (Faiblesse, bouclier écarté, objet en main inutilisable). |
-| **Dague 1 : Estocs Rapides** (Dagger 1: Quick Stabs) | Trois estocs courts depuis la hanche sur l'ennemi le plus proche ; il saigne, et le troisième creuse la blessure (Saignement II). |
-| **Dague 2 : Contournement** (Dagger 2: Flank) | Un bond autour de l'ennemi en face (5 blocs) pour finir dans son dos (ou sur son flanc), puis un coup : dans le dos, x1,75 et saignement. |
-| **Dague 3 : Coup de Grâce** (Dagger 3: Coup de Grâce) | Dague retournée, enfoncée de haut en bas : x2,5 contre un ennemi à moins d'un tiers de sa vie, x1,6 s'il saigne, est cloué ou ralenti. |
+| **Dague 1 : Estocs Rapides** (Dagger 1: Quick Stabs) | Trois estocs courts depuis la hanche sur l'ennemi le plus proche ; le troisième va plus loin et frappe plus fort. |
+| **Dague 2 : Contournement** (Dagger 2: Flank) | Un bond autour de l'ennemi en face (5 blocs) pour finir dans son dos (ou sur son flanc), puis un coup : dans le dos, x1,75. |
+| **Dague 3 : Coup de Grâce** (Dagger 3: Coup de Grâce) | Dague retournée, enfoncée de haut en bas : x2,5 contre un ennemi à moins d'un tiers de sa vie, x1,6 s'il est cloué ou ralenti. |
 | **Marteau 1 : Coup Sonné** (Hammer 1: Concussive Blow) | Un coup à plat à la tête : l'ennemi pivote d'un demi-tour (la vue d'un joueur tourne de 180°), étourdi (nausée) et ralenti. |
 | **Marteau 2 : Séisme** (Hammer 2: Earthshaker) | Le marteau abattu au sol : l'onde blesse, soulève et ralentit tous ceux qui sont au sol à 4 blocs autour de l'impact. |
 | **Marteau 3 : Bélier** (Hammer 3: Battering Ram) | Le marteau enfoncé droit devant : l'ennemi est projeté plusieurs blocs en arrière, second coup s'il percute un mur. |
@@ -166,7 +166,7 @@ projectiles qu'on ne peut pas ramasser et qui ne touchent jamais les alliés. Co
 | **Arbalète 1 : Carreau Perforant** (Crossbow 1: Piercing Bolt) | Un carreau très rapide qui traverse 3 ennemis et touche un quatrième (plus avec Perforation). |
 | **Arbalète 2 : Rafale de Carreaux** (Crossbow 2: Bolt Burst) | Trois carreaux à un cinquième de seconde d'intervalle, chacun là où tu vises. |
 | **Arbalète 3 : Harpon** (Crossbow 3: Harpoon) | Un carreau barbelé sur une corde de ~24 blocs : ramène l'ennemi à tes pieds, ou te tire jusqu'au mur touché. |
-| **Couteaux 1 : Lancer Précis** (Throwing Knives 1: Precise Throw) | Un couteau rapide et droit qui fait saigner ; x1,5 à 8 blocs ou plus. |
+| **Couteaux 1 : Lancer Précis** (Throwing Knives 1: Precise Throw) | Un couteau rapide et droit ; x1,5 à 8 blocs ou plus. |
 | **Couteaux 2 : Éventail de Lames** (Throwing Knives 2: Fan of Knives) | Cinq couteaux en éventail de 60 degrés. |
 | **Couteaux 3 : Clouage** (Throwing Knives 3: Pinning Throw) | Un couteau dans le pied : impossible de marcher ou de sauter pendant 2,4 à 4 secondes (Cloué). |
 
@@ -229,7 +229,7 @@ Les **grandes attaques**, dix de plus, plus fortes (épiques et légendaires), c
 | **Poing du titan** (Titan's Fist, épique) | Un gantelet colossal de plaques noircies, bordé et riveté d'or, plonge d'un cercle de runes dans le ciel sur le point visé (4 blocs), les runes de son dos brûlant de plus en plus fort ; le sol se fend en fissures ardentes et des rochers volent, puis il tremble en deux anneaux plus larges et plus faibles. |
 | **Colonnes renversées** (Toppling Columns, rare) | Cinq colonnes de temple en marbre veiné, hautes de 18 blocs, sortent de terre devant le lanceur ; l'une après l'autre, du milieu vers l'extérieur, elles se fissurent de lumière, basculent et s'écrasent le long de leur bande, leurs tambours se détachant et roulant dans la poussière. |
 | **Faux de la Faucheuse** (Reaper's Scythe, épique) | La Faucheuse elle-même s'élève au-dessus du lanceur (huit blocs de robe noire en lambeaux, un crâne aux yeux ardents dans l'ombre de son capuchon) et fauche de sa grande faux la moitié devant le lanceur, puis la moitié derrière (9 blocs), avant de se dissoudre en fumée ; ceux qu'elle touche se flétrissent. |
-| **Vierges de fer** (Iron Maidens, épique) | Un cercueil de fer noir cerclé et riveté d'or, au visage de fer couronné de pointes, sort de terre autour de chacun des trois ennemis les plus proches, ses portes hérissées de pointes ouvertes sur une lueur rouge ; elles claquent à la fin de l'alerte : retenu et saigné. |
+| **Vierges de fer** (Iron Maidens, épique) | Un cercueil de fer noir cerclé et riveté d'or, au visage de fer couronné de pointes, sort de terre autour de chacun des trois ennemis les plus proches, ses portes hérissées de pointes ouvertes sur une lueur rouge ; elles claquent à la fin de l'alerte : retenu et flétri. |
 | **Spectres royaux** (Spectral Kings, épique) | Quatre rois morts en armure pâle, agenouillés sur leur épée, la couronne d'or sur la tête, se dressent aux quatre vents autour de la cible puis chargent l'un après l'autre à travers elle en un éclair, le long de quatre bandes marquées, laissant un sillage de feu spectral. |
 | **Horloge du destin** (Clock of Fate, rare) | Le sol autour du lanceur devient le cadran d'une horloge géante (11 blocs), cerclé d'or, douze chiffres d'or dressés aux heures ; sa grande aiguille d'or balaie le cadran et chaque heure brûle quand elle passe dessus. |
 | **Lotus écarlate** (Crimson Lotus, rare) | Un lotus de verre écarlate bordé d'or, flottant sur des feuilles d'obsidienne, éclot sur le point visé : son cœur éclate, puis ses six grands pétales s'ouvrent et tranchent six parts de sol, et la fleur se brise en éclats écarlates. |
@@ -348,7 +348,7 @@ l'échelle, pas de textures inventées.
 
 | Sort | Effet |
 |---|---|
-| **Pics de Cuivre** (Copper Spikes) | Tu frappes le sol : un coin de pics de cuivre jaillit devant toi, rangée après rangée (8 à 14 blocs), empale et projette en l'air les ennemis, qui saignent 3 s. |
+| **Pics de Cuivre** (Copper Spikes) | Tu frappes le sol : un coin de pics de cuivre jaillit devant toi, rangée après rangée (8 à 14 blocs), empale et projette en l'air les ennemis. |
 | **Pilier Antique** (Ancient Pillar) | Un pilier moussu jaillit sous l'ennemi visé (ou là où tu vises, jusqu'à 20 blocs) et le projette haut. |
 | **Mur Basculant** (Toppling Wall) | Un pan de rempart crénelé (5 blocs de large, 3,5 de haut) surgit devant toi, vacille et s'abat vers l'avant : il écrase et ralentit fort tout ce qui est dessous. |
 | **Rouille** (Rust) | Un caillot de rouille : la cible perd 15 % d'armure et de robustesse par niveau (10 à 18 s) et ses pièces d'armure s'usent toutes les 2 s. |
@@ -517,7 +517,7 @@ allonge les malédictions.
 |---|---|
 | **Collet de ronces** (Bramble Snare, commun) | Poison et lenteur. |
 | **Glyphe de faiblesse** (Hex Glyph, commun) | Faiblesse II et coups ralentis. |
-| **Saigneur** (Bloodletter, peu commun) | Saignement. |
+| **Saigneur** (Bloodletter, peu commun) | Des pointes qui blessent, affaiblissent et ralentissent. |
 | **Mine de suie** (Soot Mine, peu commun) | Un nuage noir : cécité et marque lumineuse sur tous les ennemis proches (3,5 blocs). |
 | **Mâchoire de rouille** (Rust Jaw, rare) | Rouille et armure brisée. |
 | **Piège à écho** (Echo Trap, rare) | Se déclenche 5 fois, sur chaque ennemi qui passe ; à chaque reprise du même ennemi, lenteur et faiblesse montent d'un cran (jusqu'à III). |
@@ -559,7 +559,7 @@ poudre d'os, bloc de mousse, azalée fleurie, sporophore.
 
 | Sort | Effet |
 |---|---|
-| **Floraison d'épines** (Thorn Bloom, commun) | Un bouton sort du sol, s'ouvre en grande fleur et projette ses épines tout autour : saignement. |
+| **Floraison d'épines** (Thorn Bloom, commun) | Un bouton sort du sol, s'ouvre en grande fleur et projette ses épines tout autour. |
 | **Nuage de pollen** (Pollen Cloud, peu commun) | Un nuage de pollen doré : les ennemis éternuent, titubent et faiblissent ; vous et vos alliés dedans êtes soignés. |
 | **Salve de graines** (Seed Volley, peu commun) | Un éventail de graines qui se plantent, germent en vesses-de-loup et éclatent en spores empoisonnées. |
 | **Photosynthèse** (Photosynthesis, rare) | Un rayon de soleil tombe sur vous : vous et vos alliés proches êtes soignés chaque seconde, deux fois plus à ciel ouvert le jour. |
@@ -908,11 +908,11 @@ réutilisent les techniques physiques des joueurs :
 | Attaque | Distance | Ce qu'elle fait |
 | --- | --- | --- |
 | Coup de dague | au contact | un coup rapide (dégâts d'attaque du gobelin) |
-| Estocades (Dagger Stabs) | au contact | trois coups de dague, le dernier à la gorge, qui font saigner |
-| Lancer de couteau (Knife Throw) | 4 à 16 blocs | un couteau tiré par-dessus l'épaule, qui fait saigner |
+| Estocades (Dagger Stabs) | au contact | trois coups de dague, le dernier à la gorge, plus fort |
+| Lancer de couteau (Knife Throw) | 4 à 16 blocs | un couteau tiré par-dessus l'épaule |
 | Éventail (Knife Fan) | 3 à 10 blocs | cinq couteaux en éventail sur 60° |
 | Couteau clouant (Knife Pin) | 4 à 12 blocs | lancé bas à la main, il cloue la cible sur place (surtout contre une proie qui court) |
-| Contournement (Dagger Flank) | 2 à 5 blocs | il file derrière sa proie et la poignarde dans le dos (bonus et saignement) |
+| Contournement (Dagger Flank) | 2 à 5 blocs | il file derrière sa proie et la poignarde dans le dos (bonus de dégâts) |
 | Esquive (Evade) | quand on le serre | un bond de 6 blocs en arrière, plus souvent quand il est blessé |
 
 En difficulté Difficile, ses techniques passent au niveau 2. Les couteaux et les coups d'un gobelin traversent les
@@ -928,9 +928,11 @@ quand il meurt (il reste allongé 1,5 s avant de disparaître). Sons : des sons 
 Un grand guerrier tribal à la peau bleue (2,1 blocs), peintures de guerre blanches, longues oreilles pointues,
 cheveux noirs en bataille et queue de cheval, collier d'os à crocs, jupe noire bordée de fourrure, poignets et tibias
 bandés, pieds nus. Dessin original, inspiré des images de référence fournies (rien n'est copié). Il **n'apparaît pas
-dans le monde** : seulement avec son œuf (onglet créatif du mod), pour le jeu de rôle. Il attaque les joueurs.
+dans le monde** : seulement avec son œuf (onglet créatif du mod), pour le jeu de rôle. Il est **calme** (debout
+détendu, les bras le long du corps) tant qu'on ne le frappe pas ; frappé, il **lève sa garde** et se défend (les Ozmek
+autour viennent aussi), puis la rabaisse un moment après la fin du combat.
 
-34 points de vie, 4 d'armure, rapide (0,33), 4 de dégâts. Il se bat à mains nues, toujours en garde (poings levés), et
+34 points de vie, 4 d'armure, rapide (0,33), 4 de dégâts. Il se bat à mains nues, en garde (poings levés), et
 tourne autour de sa proie entre deux attaques. Chaque attaque a une préparation visible, le coup, puis une
 récupération ; un coup reçu pendant une préparation l'annule.
 

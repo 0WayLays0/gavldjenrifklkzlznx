@@ -20,7 +20,7 @@ import java.util.List;
 
 /**
  * Throwing Knives 1, Precise Throw: one knife flicked overhand where the fighter aims, fast and straight. It leaves
- * the struck bleeding, and from far away (8 blocks or more) it finds a weak spot and hits harder. Thrown on tick 5.
+ * its mark, and from far away (8 blocks or more) it finds a weak spot and hits harder. Thrown on tick 5.
  */
 @AutoSpellConfig
 public class KnifeThrowSkill extends PhysicalSkill implements MissileSkill {
@@ -41,8 +41,7 @@ public class KnifeThrowSkill extends PhysicalSkill implements MissileSkill {
     @Override
     public List<MutableComponent> getUniqueInfo(int spellLevel, LivingEntity caster) {
         return List.of(damageLine(getStrength(spellLevel, caster)), weaponLine(.3f),
-                Component.translatable("ui.arcanes_oublies.long_throw", Utils.stringTruncation(LONG_THROW_BONUS, 1), Utils.stringTruncation(LONG_THROW, 0)),
-                Component.translatable("ui.arcanes_oublies.bleeding", Utils.timeFromTicks(60, 1)));
+                Component.translatable("ui.arcanes_oublies.long_throw", Utils.stringTruncation(LONG_THROW_BONUS, 1), Utils.stringTruncation(LONG_THROW, 0)));
     }
 
     @Override
@@ -64,7 +63,6 @@ public class KnifeThrowSkill extends PhysicalSkill implements MissileSkill {
     public void onMissileHit(Missile missile, LivingEntity target) {
         boolean far = missile.getOwner() != null && missile.getOwner().distanceTo(target) >= LONG_THROW;
         if (missile.strike(target, missile.getDamage() * (far ? LONG_THROW_BONUS : 1), .1)) {
-            target.addEffect(new MobEffectInstance(ModEffects.BLEEDING, 60, 0, false, true, true));
             missile.level().playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, .8f, far ? 1.2f : 1.5f);
         }
     }

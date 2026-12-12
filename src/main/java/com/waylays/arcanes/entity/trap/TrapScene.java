@@ -33,7 +33,7 @@ import java.util.Map;
 /**
  * A trap of Trap Magic, drawn on the ground where the caster aimed: faint while it waits, it springs on the first enemy
  * to step in and lays its curses on them. No trap stuns, roots or holds: they only weaken (poison, slowness, weakness,
- * bleeding, rust, withering, blindness...). Some act longer: the echo trap springs again and again, each time harder;
+ * rust, withering, blindness...). Some act longer: the echo trap springs again and again, each time harder;
  * the plague carrier passes its sickness on; the leech feeds its caster; the cursed web lays a new curse every two
  * seconds on all inside it.
  */
@@ -172,7 +172,7 @@ public class TrapScene extends SpellEffectEntity {
                 curse(e, MobEffects.GLOWING, seconds * 2, 0);
                 curse(e, MobEffects.BLINDNESS, seconds * .6f, 0);
             }
-            case 5 -> curse(e, ModEffects.BLEEDING, seconds, 0);
+            case 5 -> curse(e, MobEffects.HUNGER, seconds, 1);
             default -> curse(e, ModEffects.SUNDERED, seconds, 0);
         }
     }
@@ -246,7 +246,9 @@ public class TrapScene extends SpellEffectEntity {
             }
             case BLEED -> {
                 spring(e);
-                curse(e, ModEffects.BLEEDING, 8, 0);
+                // The spikes bite deep: a wound, the leg weakened and slowed a while
+                curse(e, MobEffects.WEAKNESS, 8, 0);
+                curse(e, MobEffects.MOVEMENT_SLOWDOWN, 4, 1);
                 sound(SoundEvents.TRIDENT_HIT, 1, .7f);
                 end(30);
             }

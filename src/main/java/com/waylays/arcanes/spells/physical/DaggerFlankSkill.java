@@ -29,7 +29,7 @@ import java.util.List;
 
 /**
  * Dagger 2, Flank: the fighter darts around the enemy they face (up to 5 blocks away) and ends up behind it, or at its
- * side if there is no room behind, then stabs. From behind the stab deals much more and leaves it bleeding.
+ * side if there is no room behind, then stabs. From behind the stab deals much more.
  */
 @AutoSpellConfig
 public class DaggerFlankSkill extends PhysicalSkill {
@@ -113,7 +113,6 @@ public class DaggerFlankSkill extends PhysicalSkill {
                 Vec3 c = prey.getBoundingBox().getCenter();
                 SpellUtil.particles(level, ParticleTypes.CRIT, c.x, c.y, c.z, 16, .3, .4, .3, .5);
                 level.playSound(null, c.x, c.y, c.z, SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.3f, .9f);
-                prey.addEffect(new MobEffectInstance(ModEffects.BLEEDING, 80, 0, false, true, true));
             }
             level.playSound(null, prey.getX(), prey.getY(), prey.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1f, 1.3f);
         }

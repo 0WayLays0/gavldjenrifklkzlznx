@@ -739,6 +739,25 @@ def clips():
     c.track("hair_tail", "rot", [(0, (0, 0, 0), CAT), (1.0, (4, 0, 3), CAT), (2.0, (0, 0, 0), CAT)])
     out[c.name] = c
 
+    c = Clip("CALM", 4.0, loop=True, doc="At ease (out of a fight): standing loose, arms hanging, breathing slowly, the weight shifting, a look round.")
+    calm = pose(left_arm=(-4, 0, 9), right_arm=(6, 0, -9), left_forearm=(8, 0, 0), right_forearm=(6, 0, 0), torso=(-3, -4, 0), head=(4, 6, 0))
+    for part, v in calm.items():
+        r = np.array(v["rot"])
+        drift = {"torso": (1.5, 3, 0), "head": (-2, -16, 2), "left_arm": (-2, 0, 1), "right_arm": (-2, 0, -1),
+                 "left_forearm": (-3, 0, 0), "right_forearm": (-3, 0, 0)}.get(part, (0, 0, 0))
+        c.track(part, "rot", [(0, tuple(r), CAT), (1.2, tuple(r + np.array(drift) * .5), CAT), (2.2, tuple(r + drift), CAT),
+                              (3.2, tuple(r + np.array(drift) * .3), CAT), (4.0, tuple(r), CAT)])
+    c.track("hair_tail", "rot", [(0, (0, 0, 0), CAT), (2.0, (3, 0, -3), CAT), (4.0, (0, 0, 0), CAT)])
+    c.track("left_ear", "rot", [(0, (0, 0, 0), LIN), (2.9, (0, 0, 0), LIN), (3.0, (0, 0, -10), LIN), (3.12, (0, 0, 2), LIN), (3.25, (0, 0, 0), LIN), (4.0, (0, 0, 0), LIN)])
+    out[c.name] = c
+
+    c = Clip("CALM_ARMS", 1.0, loop=True, doc="Walking at ease: the arms swinging against the legs (played with the walk, out of a fight).")
+    c.track("left_arm", "rot", [(0, (-20, 0, 0), CAT), (.5, (18, 0, 0), CAT), (1.0, (-20, 0, 0), CAT)])
+    c.track("right_arm", "rot", [(0, (18, 0, 0), CAT), (.5, (-20, 0, 0), CAT), (1.0, (18, 0, 0), CAT)])
+    c.track("left_forearm", "rot", [(0, (-14, 0, 0), CAT), (.5, (-4, 0, 0), CAT), (1.0, (-14, 0, 0), CAT)])
+    c.track("right_forearm", "rot", [(0, (-4, 0, 0), CAT), (.5, (-14, 0, 0), CAT), (1.0, (-4, 0, 0), CAT)])
+    out[c.name] = c
+
     c = Clip("WALK", 1.0, loop=True, doc="A light, springy stride: the hips roll over each step, the body turns against them, the head stays level, the skirt and the feathers swing.")
     walk_tracks(c, 1)
     out[c.name] = c
@@ -914,7 +933,7 @@ WALK_SPEED, WALK_SCALE = 3.0, 2.5
 RUN_SPEED, RUN_SCALE = 2.0, 2.0
 
 MOVES = ["JAB", "FLURRY", "HEAVY", "SPIN", "FLIP", "BACKFLIP", "DASH"]
-LOOPS = ["IDLE", "WALK", "RUN", "WALK_BACK", "STRAFE_LEFT", "STRAFE_RIGHT", "AIR"]
+LOOPS = ["IDLE", "CALM", "CALM_ARMS", "WALK", "RUN", "WALK_BACK", "STRAFE_LEFT", "STRAFE_RIGHT", "AIR"]
 ORDER = LOOPS + [c for m in MOVES for c in ("PREPARE_" + m, m)] + ["HURT", "DEATH"]
 PAIRS = [("PREPARE_" + m, m) for m in MOVES]
 

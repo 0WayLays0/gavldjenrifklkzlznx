@@ -231,7 +231,6 @@ public class PlantScene extends SpellEffectEntity {
             sound(SoundEvents.SWEET_BERRY_BUSH_BREAK, 2, .6f);
             for (LivingEntity e : enemies(getSize(), position().add(0, .8, 0))) {
                 hurt(e, power * .9f);
-                effect(e, ModEffects.BLEEDING, 80, 0);
             }
             SpellUtil.particles(level(), ParticleTypes.CHERRY_LEAVES, getX(), getY() + 1, getZ(), 30, getSize() * .4, .4, getSize() * .4, .05);
         }

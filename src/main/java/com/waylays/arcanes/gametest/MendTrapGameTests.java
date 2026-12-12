@@ -160,7 +160,7 @@ public final class MendTrapGameTests {
         helper.runAfterDelay(TrapScene.ARM + 4, () -> {
             helper.assertTrue(a.hasEffect(MobEffects.POISON) && a.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "the snare did not poison and slow");
             helper.assertTrue(b.hasEffect(ModEffects.RUSTED) && b.hasEffect(ModEffects.SUNDERED), "the rust jaw did not rust and sunder");
-            helper.assertTrue(c.hasEffect(ModEffects.BLEEDING), "the bloodletter did not bleed");
+            helper.assertTrue(c.hasEffect(MobEffects.WEAKNESS) && c.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "the bloodletter did not weaken and slow");
             helper.assertTrue(caster.getActiveEffects().isEmpty(), "a trap cursed its caster");
             for (LivingEntity e : new LivingEntity[] {a, b, c}) {
                 helper.assertTrue(!e.hasEffect(ModEffects.ENTANGLED) && !e.hasEffect(ModEffects.PINNED) && !e.hasEffect(MobEffects.LEVITATION),

@@ -28,7 +28,7 @@ import java.util.List;
 
 /**
  * Copper Spikes: a wedge of jagged copper spikes bursting out of the ground ahead of the caster, row after row, each
- * a little further; they impale what stands over them (hurt, thrown up, bleeding), stand a moment and sink back.
+ * a little further; they impale what stands over them (hurt, thrown up), stand a moment and sink back.
  */
 public class CopperSpikes extends SpellEffectEntity {
     /** A spike: where it stands (relative to the origin, on the ground), its row, how tall, how it leans (degrees about X and Z). */
@@ -39,7 +39,6 @@ public class CopperSpikes extends SpellEffectEntity {
     public static final int HOLD = 30;
     public static final int SINK = 10;
     public static final float SPACING = 1.1f;
-    public static final int BLEED_TICKS = 60;
 
     private static final EntityDataAccessor<Integer> DATA_ROWS = SynchedEntityData.defineId(CopperSpikes.class, EntityDataSerializers.INT);
 
@@ -150,7 +149,6 @@ public class CopperSpikes extends SpellEffectEntity {
                 double resist = 1 - Mth.clamp(e.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1);
                 e.setDeltaMovement(e.getDeltaMovement().multiply(.5, 0, .5).add(0, .65 * resist, 0));
                 e.hurtMarked = true;
-                e.addEffect(new MobEffectInstance(ModEffects.BLEEDING, BLEED_TICKS, 0));
             }
         }
         VerdigrisFx.rise(level, position().add(new Vec3(-Mth.sin(getYRot() * Mth.DEG_TO_RAD), 0, Mth.cos(getYRot() * Mth.DEG_TO_RAD)).scale(1.6 + row * SPACING)), .6f);

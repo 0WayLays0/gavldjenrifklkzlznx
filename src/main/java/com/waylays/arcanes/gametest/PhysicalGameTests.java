@@ -46,7 +46,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 /**
  * Server-side checks run by CI for Physical Prowess, the fighting moves: wiring into Iron's (and plain physical
  * damage that armor reduces), who each blow reaches, how far the dash and the leap go, what the weapon moves add
- * (slowing, lifting, bleeding, getting behind), and that the Seal of Silence does not stop them. Casters are no-AI
+ * (slowing, lifting, getting behind), and that the Seal of Silence does not stop them. Casters are no-AI
  * witches facing +Z; the dash and the leap are tried on armor stands, which move under their own weight. Moves that
  * reach past the platform run in batches of their own.
  */
@@ -241,15 +241,12 @@ public final class PhysicalGameTests {
     }
 
     @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "physical_dagger", timeoutTicks = 40)
-    public static void quickStabsLeaveItBleeding(GameTestHelper helper) {
+    public static void quickStabsHit(GameTestHelper helper) {
         Witch caster = helper.spawnWithNoFreeWill(EntityType.WITCH, new Vec3(4.5, 2, 1.5));
         IronGolem golem = helper.spawnWithNoFreeWill(EntityType.IRON_GOLEM, new Vec3(4.5, 2, 3.5));
         cast(helper, ModSpells.DAGGER_STABS, caster);
         int last = DaggerStabsSkill.STABS[DaggerStabsSkill.STABS.length - 1];
         helper.runAfterDelay(last + 2, () -> {
-            MobEffectInstance bleeding = golem.getEffect(ModEffects.BLEEDING);
-            helper.assertTrue(bleeding != null, "the stabs left no bleeding");
-            helper.assertTrue(bleeding.getAmplifier() == 1, "the third stab did not deepen the wound");
             helper.assertTrue(hurt(golem), "the stabs did no damage");
             helper.succeed();
         });
@@ -268,7 +265,6 @@ public final class PhysicalGameTests {
         helper.assertTrue(caster.getZ() > golem.getZ(), "the fighter did not get behind the golem");
         helper.runAfterDelay(6, () -> {
             helper.assertTrue(hurt(golem), "the backstab missed");
-            helper.assertTrue(golem.hasEffect(ModEffects.BLEEDING), "the backstab left no bleeding");
             helper.succeed();
         });
     }
