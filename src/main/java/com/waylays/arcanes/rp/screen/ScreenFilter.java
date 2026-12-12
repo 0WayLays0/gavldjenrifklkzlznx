@@ -39,7 +39,9 @@ import java.util.Locale;
  * A game master's colour filter over players' screens (/ecran): black and white, sepia, a tint, night, a negative,
  * darker, washed out, more vivid, or a colour of one's own; or blind ({@link Look#AVEUGLE}): all black, but every sound
  * sends out a wave that lights up the outlines of what is around a moment (rp/screen/client/BlindScreen), a cane
- * (item/CaneItem) tapping to sound out the place ({@link #tap}). As strong as asked, for a while or until it is taken off
+ * (item/CaneItem) tapping to sound out the place ({@link #tap}); or seeing body heat ({@link Look#CHALEUR}): the world in
+ * cold blues, every living creature glowing with its warmth as on a thermal camera (rp/screen/client/ThermalScreen), and
+ * the same warmth seen by the blind ({@link Look#CHALEUR_AVEUGLE}). As strong as asked, for a while or until it is taken off
  * ("aucun" or "stop"; "/ecran stop" for oneself). The server remembers it with the player (it comes back after a
  * reconnection or a death) and sends it to their game, which draws it through the screen's own shader under the
  * hotbar and the chat (rp/screen/client/ScreenFilterClient).
@@ -73,8 +75,22 @@ public final class ScreenFilter {
         SATURE("sature", 1.9f, 0, 0xFFFFFF, 0xFFFFFF, 0, 1, 1.12f, 0),
         /** Blind: all black, the outlines that sounds light up drawn in its colour (see BlindScreen). */
         AVEUGLE("aveugle", 1, 0, 0xA8E8FF, 0xFFFFFF, 0, 1, 1, 0),
+        /** Body heat: the world in cold, dark blues, the living glowing with their warmth over it (see ThermalScreen). */
+        CHALEUR("chaleur", 0, 1, 0x3A5CD8, 0xFFFFFF, 0, .62f, 1.3f, .55f),
+        /** Blind, but the warmth of the living shows through the black: the blind screen, outlines in a cold blue, and the heat over it. */
+        CHALEUR_AVEUGLE("chaleur_aveugle", 1, 0, 0x7C8CFF, 0xFFFFFF, 0, 1, 1, 0),
         /** A colour given with it (RRGGBB). */
         COULEUR("couleur", .35f, .7f, 0xFFFFFF, 0xFFFFFF, 0, 1, 1, .15f);
+
+        /** Whether this look makes the player blind (black, sounds drawing the outlines, the cane): aveugle and chaleur_aveugle. */
+        public boolean blind() {
+            return this == AVEUGLE || this == CHALEUR_AVEUGLE;
+        }
+
+        /** Whether this look shows the warmth of the living: chaleur and chaleur_aveugle. */
+        public boolean heat() {
+            return this == CHALEUR || this == CHALEUR_AVEUGLE;
+        }
 
         /** How many numbers {@link #settings} gives. */
         public static final int SETTINGS = 12;
@@ -238,6 +254,8 @@ public final class ScreenFilter {
                 .append(Component.translatable("rp.arcanes_oublies.screen.help_color").withStyle(ChatFormatting.GRAY)), false);
         c.getSource().sendSuccess(() -> Component.literal("/ecran <joueurs> aveugle [force] [secondes] ").withStyle(ChatFormatting.DARK_AQUA)
                 .append(Component.translatable("rp.arcanes_oublies.screen.help_blind").withStyle(ChatFormatting.GRAY)), false);
+        c.getSource().sendSuccess(() -> Component.literal("/ecran <joueurs> chaleur|chaleur_aveugle [force] [secondes] ").withStyle(ChatFormatting.DARK_AQUA)
+                .append(Component.translatable("rp.arcanes_oublies.screen.help_heat").withStyle(ChatFormatting.GRAY)), false);
         c.getSource().sendSuccess(() -> Component.literal("/ecran <joueurs> " + STOP + " ").withStyle(ChatFormatting.DARK_AQUA)
                 .append(Component.translatable("rp.arcanes_oublies.screen.help_none").withStyle(ChatFormatting.GRAY)), false);
         String looks = String.join(", ", Arrays.stream(Look.values()).filter(l -> l != Look.COULEUR).map(l -> l.id).toList());
@@ -279,8 +297,9 @@ public final class ScreenFilter {
             t.putLong("until", seconds > 0 ? now(p) + seconds * 20L : -1);
             p.getPersistentData().put(KEY, t);
             PacketDistributor.sendToPlayer(p, new Set(look.id, rgb & 0xFFFFFF, force, seconds * 20));
-            if (look == Look.AVEUGLE) {
-                p.displayClientMessage(Component.translatable("rp.arcanes_oublies.screen.blind_hint")
+            String hint = look == Look.AVEUGLE ? "blind_hint" : look == Look.CHALEUR_AVEUGLE ? "heat_blind_hint" : look == Look.CHALEUR ? "heat_hint" : null;
+            if (hint != null) {
+                p.displayClientMessage(Component.translatable("rp.arcanes_oublies.screen." + hint)
                         .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), true);
             }
         }

@@ -623,6 +623,13 @@ qu'elle soulève en nuages en roulant, le mur de nuages tourbillonnants et le pl
 la poussière et la brume de distorsion restent retirées.
 
 **Nouveautés (1.16.7)** :
+- **`/ecran <joueurs> chaleur`** : la chaleur des corps, comme une caméra thermique. Le monde devient bleu sombre et
+  froid, et chaque être vivant brille de sa chaleur : rouge et orange, plus chaud au torse qu'aux pieds et à la tête ;
+  les morts-vivants restent froids (violet sombre), les créatures de feu (blaze, arpenteur, ce qui brûle) sont presque
+  blanches. **`/ecran <joueurs> chaleur_aveugle`** : l'écran aveugle (les sons dessinent les contours, la canne marche)
+  et seule la chaleur des vivants se voit dans le noir. Les murs cachent la chaleur ; jusqu'à 64 créatures à 48 blocs.
+  Seul le mode graphique « Détaillés » est testé ; en « Fabuleux » ou avec des shaders (Iris/Oculus), le rendu peut
+  différer.
 - **Fiche de personnage, « Avantages des Rolls »** : `/ficheedit pseudo` (staff) ouvre la fiche d'un joueur, même hors
   ligne s'il est déjà venu sur le serveur. La ligne Commun en haut, puis trois colonnes : Roll Métier (Forge, Alchimie,
   Science, Médicinal, Menuisier, Artisanat, Cuisine), Roll Compétence (Force, Vitesse, Agilité, Constitution,
@@ -1234,7 +1241,9 @@ restent normaux. Il apparaît et disparaît en fondu (environ une seconde), et p
 | `/ecran <joueurs> <filtre> [force] [secondes]` | Filtres : `noir_et_blanc`, `sepia` (vieux souvenir), `rouge` (rage, sang), `bleu`, `vert`, `violet`, `or` (lumière dorée), `nuit` (sombre et bleuté, bords assombris), `negatif`, `sombre`, `delave` (couleurs fanées), `sature` (couleurs vives). Force de 1 à 100 (100 par défaut). Sans durée, le filtre reste jusqu'à `/ecran <joueurs> aucun`, même après une reconnexion ou une mort ; avec une durée en secondes, il s'en va tout seul. |
 | `/ecran <joueurs> couleur <RRGGBB> [force] [secondes]` | Une teinte au choix, en hexadécimal : `FF8800` (orange), `3366FF` (bleu), `00FFAA` (vert d'eau)… |
 | `/ecran <joueurs> aveugle [force] [secondes]` | **Écran aveugle** : le monde devient tout noir. Chaque son (pas, coups, cris, portes, un bloc qui tombe…) envoie une **onde** qui part de l'endroit du son ; là où elle passe, les **contours** s'allument un instant en traits bleu pâle (les arêtes des blocs, la silhouette des créatures et des joueurs), puis retombent dans le noir. Ses propres pas éclairent un peu autour de ses pieds, un mob qui grogne se trahit, ce qui ne fait pas de bruit reste invisible. La **Canne blanche** (un objet : onglet créatif, ou `/give <joueur> arcanes_oublies:cane`) : **clic droit** = un **coup de canne** au sol, entendu par ceux autour, qui envoie une onde bien plus loin (une fois par seconde). La main n'est plus dessinée ; la barre d'action et le chat restent visibles, et F1 n'enlève pas l'effet. La musique, la pluie, l'ambiance et les sons des menus n'envoient pas d'onde. |
-| `/ecran <joueurs> stop` (ou `aucun`) | Rend l'écran normal (filtre de couleur ou écran aveugle). |
+| `/ecran <joueurs> chaleur [force] [secondes]` | **Chaleur corporelle** (vision thermique) : le monde passe en bleus sombres et froids, et chaque être vivant à moins de 48 blocs brille de sa chaleur, en couleurs de caméra thermique (violet, rouge, orange, jaune, blanc) : le torse plus chaud que les pieds et la tête, une petite respiration. Les morts-vivants sont froids (à peine une ombre violette), les créatures de feu ou en flammes presque blanches, les joueurs un peu plus chauds que les animaux. Plus une créature est loin, plus elle est sombre. Les murs cachent la chaleur ; l'ombre et le nom des créatures ne sont pas dessinés, la main non plus. |
+| `/ecran <joueurs> chaleur_aveugle [force] [secondes]` | **Aveugle + chaleur** : l'écran aveugle ci-dessus (noir, les sons dessinent les contours en bleu froid, la canne marche), et la chaleur des êtres vivants se voit dans le noir. |
+| `/ecran <joueurs> stop` (ou `aucun`) | Rend l'écran normal (filtre de couleur, écran aveugle ou chaleur). |
 | `/ecran stop` | Rend son propre écran normal. |
 | `/ecran` | Rappel de la commande et la liste des filtres. |
 

@@ -11,6 +11,7 @@ import com.waylays.arcanes.rp.horror.WallWriting;
 import com.waylays.arcanes.rp.horror.client.HorrorClient;
 import com.waylays.arcanes.rp.screen.client.ScreenFilterClient;
 import com.waylays.arcanes.rp.screen.client.BlindScreen;
+import com.waylays.arcanes.rp.screen.client.ThermalScreen;
 import com.waylays.arcanes.rp.sheet.Fiches;
 import com.waylays.arcanes.rp.sheet.client.FicheScreen;
 import com.waylays.arcanes.rp.size.Body;
@@ -32,11 +33,14 @@ import java.util.function.Consumer;
  * The client test's part for the role play and the game masters' tools (once part of Époque RP): a character's name,
  * an action and a roll in the chat; the tools of fear on oneself (a whisper, blood, fog, fear, a narration);
  * words written on a wall; a colour filter on the screen (/ecran: black and white, sepia, off), then blind (an anvil
- * and the cane light the outlines up), then /ecran stop; a size of 100 cm (the hitbox with it); the weapons' workshop on a sword with chance effects; health set by /hp;
+ * and the cane light the outlines up), then /ecran stop; body heat (/ecran chaleur, then chaleur_aveugle, four creatures in
+ * front: warm, cold, burning), then /ecran stop; a size of 100 cm (the hitbox with it); the weapons' workshop on a sword with chance effects; health set by /hp;
  * the character's sheet (/ficheedit: its +1 and -1 kept and shown; /fiche: shown as kept). One step every few ticks.
  */
 final class RoleplaySmoke {
     private static final int TICKS_PER_STEP = 12;
+    /** The creatures summoned to be seen by their heat (/ecran chaleur), sent away after. */
+    private static final String HEAT_TAG = "arcanes_heat_smoke";
     private static final List<Consumer<Minecraft>> STEPS = new ArrayList<>();
     private static int step = -1;
     private static int lastTick;
@@ -178,6 +182,52 @@ final class RoleplaySmoke {
             if (BlindScreen.shown() > .4f) {
                 fail.accept("/ecran stop did not give the sight back (" + BlindScreen.shown() + ")");
             }
+            // Body heat: four creatures standing still in front (warm-blooded, a villager and a pig; cold, a husk; burning, a strider)
+            server(mc, p -> {
+                Vec3 ahead = Vec3.directionFromRotation(0, p.getYRot());
+                Vec3 right = new Vec3(-ahead.z, 0, ahead.x);
+                net.minecraft.world.entity.EntityType<?>[] types = {net.minecraft.world.entity.EntityType.VILLAGER,
+                        net.minecraft.world.entity.EntityType.HUSK, net.minecraft.world.entity.EntityType.STRIDER,
+                        net.minecraft.world.entity.EntityType.PIG};
+                for (int i = 0; i < types.length; i++) {
+                    if (types[i].create(p.level()) instanceof net.minecraft.world.entity.Mob mob) {
+                        Vec3 at = p.position().add(ahead.scale(2.4)).add(right.scale(-1.8 + i * 1.2));
+                        mob.moveTo(at.x, p.getY(), at.z, p.getYRot() + 180, 0);
+                        mob.setNoAi(true);
+                        mob.setPersistenceRequired();
+                        mob.addTag(HEAT_TAG);
+                        p.level().addFreshEntity(mob);
+                    }
+                }
+            });
+            command(mc, "ecran @s chaleur");
+        });
+        STEPS.add(mc -> {
+            if (ThermalScreen.shown() < .5f || !ThermalScreen.working() || ThermalScreen.bodies() < 3) {
+                fail.accept("/ecran chaleur does not show the warm bodies (" + ThermalScreen.shown() + ", working: " + ThermalScreen.working()
+                        + ", bodies: " + ThermalScreen.bodies() + ")");
+            }
+            ClientSmokeTest.shot(mc, "ecran", "ecran_chaleur");
+            command(mc, "ecran @s chaleur_aveugle");
+        });
+        STEPS.add(mc -> {
+            if (BlindScreen.shown() < .5f || ThermalScreen.shown() < .5f || ThermalScreen.bodies() < 3) {
+                fail.accept("/ecran chaleur_aveugle is not blind with the warm bodies (blind " + BlindScreen.shown() + ", heat " + ThermalScreen.shown()
+                        + ", bodies: " + ThermalScreen.bodies() + ")");
+            }
+            mc.level.playSound(mc.player, mc.player.getX() + 3, mc.player.getY(), mc.player.getZ() + 1, net.minecraft.sounds.SoundEvents.ANVIL_LAND,
+                    net.minecraft.sounds.SoundSource.BLOCKS, 1, 1);
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "ecran", "ecran_chaleur_aveugle");
+            command(mc, "ecran stop");
+        });
+        STEPS.add(mc -> {
+            if (BlindScreen.shown() > .4f || ThermalScreen.shown() > .4f) {
+                fail.accept("/ecran stop did not take the heat off (blind " + BlindScreen.shown() + ", heat " + ThermalScreen.shown() + ")");
+            }
+            server(mc, p -> p.serverLevel().getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(net.minecraft.world.entity.Mob.class),
+                    m -> m.getTags().contains(HEAT_TAG)).forEach(net.minecraft.world.entity.Entity::discard));
         });
         STEPS.add(mc -> {
             if (!RpService.closesEyes("/me ferme lentement... non: Il ferme les yeux") || RpService.closesEyes("ferme la porte")) {

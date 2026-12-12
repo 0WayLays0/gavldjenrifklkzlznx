@@ -2,7 +2,8 @@
 """The game masters' colour filter over a player's screen (/ecran): the screen's own shader, which turns the picture to
 black and white, sepia, a tint, a night, a negative... (rp/screen/ScreenFilter and rp/screen/client/ScreenFilterClient
 set its numbers; each look is a few of them); the blind screen (/ecran ... aveugle), all black but for the outlines
-that sounds light up (rp/screen/client/BlindScreen); and the white cane whose taps sound out the place (item/CaneItem).
+that sounds light up (rp/screen/client/BlindScreen); the white cane whose taps sound out the place (item/CaneItem);
+and the plain white the warmth of the living is drawn with when seeing body heat (rp/screen/client/ThermalScreen).
 
 Called by gen_assets.py (run that one, or this file alone).
 """
@@ -265,8 +266,17 @@ CANE_MODEL = {
 }
 
 
+# ------------------------------------------------------------------------------------------------- body heat
+
+def heat_white():
+    """Plain white: the creatures' shapes drawn again in it, their colour that of their heat (ThermalScreen)."""
+    from PIL import Image
+    return Image.new("RGBA", (16, 16), (255, 255, 255, 255))
+
+
 def main():
     g.save(cane_texture(), "textures/item/cane.png")
+    g.save(heat_white(), "textures/misc/heat_white.png")
     g.write_json("models/item/cane.json", CANE_MODEL)
     g.write_json("shaders/post/screen_filter.json", SHADER_POST)
     g.write_json("shaders/program/screen_filter.json", SHADER_PROGRAM)

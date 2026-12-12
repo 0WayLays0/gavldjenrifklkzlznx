@@ -15,14 +15,15 @@ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 
 /**
  * The colour filter a game master put on this player's screen (/ecran), drawn through the screen's own shader
- * ({@code shaders/post/screen_filter.json}) under the hotbar and the chat, which stay as they are. It fades in and
+ * ({@code shaders/post/screen_filter.json}) under the hotbar and the chat, which stay as they are. Being blind is drawn
+ * by BlindScreen, seeing body heat by ThermalScreen (both, for chaleur_aveugle). It fades in and
  * out over about a second, and from one look into the next. If the shader cannot be loaded, the game goes on without
  * it.
  */
 @EventBusSubscriber(modid = ArcanesOublies.MODID, value = Dist.CLIENT)
 public final class ScreenFilterClient {
     /** The shader's numbers for a look, in the order of {@link ScreenFilter.Look#settings}. */
-    private static final String[] UNIFORMS = {"Saturation", "Colorize", "ColorR", "ColorG", "ColorB", "MulR", "MulG", "MulB", "Invert",
+    static final String[] UNIFORMS = {"Saturation", "Colorize", "ColorR", "ColorG", "ColorB", "MulR", "MulG", "MulB", "Invert",
             "Brightness", "Contrast", "Vignette"};
     /** How quickly the filter eases to what is asked, each tick. */
     private static final float EASE = .12f;
@@ -44,17 +45,31 @@ public final class ScreenFilterClient {
             wantAmount = 0;
             remaining = -1;
             BlindScreen.off();
+            ThermalScreen.off();
             return;
         }
         float strength = Math.max(0, Math.min(100, p.force())) / 100f;
-        if (look == ScreenFilter.Look.AVEUGLE) {
-            // Blind: drawn by BlindScreen; a colour on the screen fades away
+        if (look.blind()) {
+            // Blind: drawn by BlindScreen (with the warmth of the living over it, for chaleur_aveugle); a colour on the screen fades away
             float[] blind = new float[ScreenFilter.Look.SETTINGS];
             look.settings(p.rgb(), blind);
             BlindScreen.set(strength, blind[2], blind[3], blind[4]);
+            if (look.heat()) {
+                ThermalScreen.set(strength, null);
+            } else {
+                ThermalScreen.off();
+            }
+            wantAmount = 0;
+        } else if (look.heat()) {
+            // Body heat: the cold world and the warm bodies both drawn by ThermalScreen, under the hand and the hotbar
+            BlindScreen.off();
+            float[] cold = new float[ScreenFilter.Look.SETTINGS];
+            look.settings(p.rgb(), cold);
+            ThermalScreen.set(strength, cold);
             wantAmount = 0;
         } else {
             BlindScreen.off();
+            ThermalScreen.off();
             look.settings(p.rgb(), want);
             if (amount < .01f) {
                 // Nothing on the screen yet: the new look from the start, only its strength fades in
@@ -86,6 +101,7 @@ public final class ScreenFilterClient {
             wantAmount = 0;
             remaining = -1;
             BlindScreen.off();
+            ThermalScreen.off();
         }
         amount += (wantAmount - amount) * EASE;
         if (Math.abs(wantAmount - amount) < .002f) {
