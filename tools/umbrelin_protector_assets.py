@@ -148,18 +148,65 @@ def paint_flame(salt):
 
 
 def paint_flesh(face, p, s, t):
-    """An arm of glowing violet flesh, veins brighter, strips of cloth bound round it here and there."""
+    """An arm of glowing violet flesh, a bright vein running down it, strips of cloth bound round it."""
     x, y, z = _cell(p)
     if y % 4 == 1 and face in ("front", "back", "left", "right"):
         return STRAP
-    if (x * 3 + y + z * 2) % 5 == 0:
+    if face in ("front", "left") and abs(s - .5) < .2:
         return glow(VEIN)
-    return glow(FLESH)
+    return glow(FLESH) if face not in ("back", "bottom") else glow(MASK_DIM)
 
 
 def paint_claw(face, p, s, t):
     x, y, z = _cell(p)
     return glow(VEIN) if y >= 7 else glow(FLESH)
+
+
+MASK_DIM = (84, 44, 150)
+
+
+def paint_mask(face, p, s, t):
+    """Inside the hood: darkness, two eyes burning white-violet, a faint violet glow below them."""
+    x, y, z = _cell(p)
+    if face != "front":
+        return VOID
+    if y == -5 and x in (-3, -2, 1, 2):
+        return glow(FLAME_HI) if x in (-2, 1) else glow(VEIN)
+    if y == -4 and x in (-2, 1):
+        return glow(MASK_DIM)
+    return VOID
+
+
+def paint_rim(face, p, s, t):
+    return ROBE_HI
+
+
+def paint_cowl(face, p, s, t):
+    """The hood itself, open in front where the face is (the darkness and the eyes set back inside)."""
+    x, y, z = _cell(p)
+    if face == "front" and -3 <= x <= 2 and -7 <= y <= -2:
+        return None
+    return ROBE
+
+
+def paint_hood_dark(face, p, s, t):
+    return ROBE
+
+
+def paint_seg(face, p, s, t):
+    """A piece of an arm blade: violet light, paler toward its outer edge (+x), which is white-hot; the spine darker."""
+    if face == "left":
+        return glow(FLAME_HI)
+    if face == "right":
+        return glow(MASK_DIM)
+    if face in ("front", "back"):
+        u = s if face == "front" else 1 - s
+        return glow(VEIN) if u > .66 else glow(FLAME)
+    return glow(FLAME)
+
+
+def paint_bind(face, p, s, t):
+    return STRAP
 
 
 # The blade seen from its flat side: column 0 at the elbow end (y = -3), row 0 on its outer edge (x far from the arm)
@@ -205,7 +252,10 @@ _ARM = [_c((-1.5, -1, -1.5), (3, 8, 3), paint_flesh, "upper_arm"),
 _FORE = [_c((-1.5, 0, -1.5), (3, 7, 3), paint_flesh, "forearm"),
          _c((-1.8, 6.5, -1.8), (3, 3, 3), paint_claw, "claw")]
 # The blade: a thin plane along the outside of the forearm, curving out past the hand
-_BLADE = [_c((0, -3, -.5), (5, 15, 1), paint_blade, "blade")]
+_BLADE = ([_c((-.6, -1.2, -1.2), (2, 3, 2), paint_bind, "bind")]
+          + [_c((dx, -2 + k * 2.4, -.5), (w, 3, 1), paint_seg, f"seg{k}")
+             for k, (dx, w) in enumerate(((0, 2), (.3, 3), (.8, 4), (1.4, 4), (2.0, 4), (2.6, 3), (3.0, 2), (3.1, 1)))]
+          + [_c((-.2, 0, -.5), (1, 9, 1), paint_bind, "spine", grow=.15)])
 
 CUBES = {
     "root": [],
@@ -224,9 +274,21 @@ CUBES = {
               _c((-4.6, -12.4, -3), (9, 4, 6), rag(10, 2), "mantle"),
               _c((-3, -11, -3.2), (2, 9, 1), paint_wrap, "strap_l"),
               _c((-4, -5, -3.1), (8, 1, 1), paint_wrap, "strap_belt")],
-    "head": [_c((-4.5, -9, -4.5), (9, 9, 9), paint_hood, "hood"),
-             _c((-3, -10.5, -2), (6, 2, 6), paint_hood_tip, "hood_top"),
-             _c((-2, -8, 4.2), (4, 6, 2), paint_hood_tip, "hood_back")],
+    # The hood: a deep cowl, a thick rim framing the face, a peak leaning forward over it, folds down the back and the
+    # sides; inside, a mask of cracked violet crystal set back in the dark
+    # The hood: a deep cowl rounded over the top, its tip falling down behind; a thick rim framing the face; folds down
+    # the back and the sides; inside, darkness and two burning eyes, set back
+    "head": [_c((-4.5, -9, -4.5), (9, 9, 9), paint_cowl, "hood"),
+             _c((-3.5, -7.5, -2.5), (7, 7, 1), paint_mask, "mask"),
+             _c((-3.6, -9.8, -3.8), (7, 1, 8), paint_hood_dark, "hood_round"),
+             _c((-4.9, -9.4, -5.3), (10, 2, 1), paint_rim, "rim_top"),
+             _c((-4.9, -7.4, -5.3), (2, 8, 1), paint_rim, "rim_side"),
+             _c((2.9, -7.4, -5.3), (2, 8, 1), paint_rim, "rim_side", mirror=True),
+             _c((-2.5, -8.6, 4.2), (5, 5, 2), paint_hood_dark, "tip"),
+             _c((-1.5, -4.6, 5.4), (3, 4, 1), paint_hood_dark, "tip_end"),
+             _c((-4, -4, 4.2), (8, 7, 1), rag(31, .55), "drape_back"),
+             _c((-5.2, -5, -2.5), (1, 8, 6), rag(32, .6), "drape_side"),
+             _c((4.2, -5, -2.5), (1, 8, 6), rag(32, .6), "drape_side", mirror=True)],
     "left_flame": _FLAME,
     "right_flame": _mirrored(_FLAME),
     "left_arm": _ARM,
