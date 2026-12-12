@@ -363,10 +363,9 @@ CUBES = {
               _c((-2.4, -10.4, -2.9), (1, 2, 1), paint_fang, "fang"),
               _c((1.4, -10.4, -2.9), (1, 2, 1), paint_fang, "fang", mirror=True)],
     "head": [_c((-4, -8, -4), (8, 8, 8), paint_head, "head"),
-             _c((-4, -8, -4), (8, 3, 8), paint_hair_cap, "hair_cap", grow=.5),
              _c((-1, -4, -4.8), (2, 2, 1), paint_nose, "nose"),
              _c((-3, -1.2, -4.3), (6, 1, 1), paint_jaw, "jaw")]
-            + [_c(o, sz, paint_hair_tuft, f"spike{k}") for k, (o, sz) in enumerate(_SPIKES)],
+            ,
     "left_ear": _EAR,
     "right_ear": _mirrored(_EAR),
     "hair_tail": [_c((-1, -.6, -1), (2, 1, 2), paint_tie, "tie", grow=.3),
@@ -386,20 +385,57 @@ CUBES = {
 
 
 
+def paint_strand(salt):
+    """One lock of hair: a glint near its root, darker toward its tip, the tip thinned out."""
+    def paint(face, p, s, t):
+        x, y, z = _cell(p)
+        if face in ("front", "back", "left", "right") and t > .75 and _hash(x, z, salt) < .5:
+            return None
+        if face == "bottom":
+            return HAIR
+        c = HAIR_HI if (t < .3 and (x + z + salt) % 2 == 0) or face == "top" else HAIR
+        return _jit(_mix(c, (12, 12, 18), t * .4), 5, x, y, z, salt)
+    return paint
+
+
+def hair_strands():
+    """Locks one or two texels wide, of different lengths, all round the head: spiking up and back from the crown,
+    falling over the brow in a ragged fringe, down the temples and over the nape; each a little proud of the last."""
+    out, k = [], 0
+
+    def lock(o, sz):
+        nonlocal k
+        out.append(_c(o, sz, paint_strand(k), f"strand{k}"))
+        k += 1
+    # A thin layer over the skull, so no skin shows between the locks
+    out.append(_c((-4, -8, -4), (8, 2, 8), paint_strand(99), "scalp", grow=.25))
+    # The fringe: ragged locks of 2 to 4 over the brow
+    for x, h in ((-4.2, 4), (-3.1, 3), (-2, 2), (-.9, 3), (.2, 2), (1.3, 4), (2.4, 3), (3.4, 4)):
+        lock((x, -8.1, -4.6 - (k % 2) * .3), (1, h, 1))
+    # Down the temples and over the ears' roots
+    for z, h in ((-3.4, 5), (-2.2, 6), (-1, 5), (.2, 6), (1.4, 5), (2.6, 4)):
+        lock((-4.7, -8, z), (1, h, 1))
+        lock((3.7, -8, z), (1, h, 1))
+    # Over the nape, the longest
+    for x, h in ((-3.8, 6), (-2.6, 7), (-1.4, 8), (-.2, 7), (1, 8), (2.2, 7), (3.2, 6)):
+        lock((x, -8, 4.1 + (k % 2) * .3), (1, h, 1))
+    return out
+
+
 def _add_relief():
     """Layers that hang and overlap, each a little in front of or behind the last: the locks of the fringe and the
     ponytail, the strips of the skirt and its fur, the loose ends of the bindings, a strap across the chest."""
     hair, hair2, cloth, fur, wrap = HAIR, HAIR_HI, CLOTH, FUR, WRAP
-    CUBES["head"] += [
-        _c((-4.6, -6, -4.6), (2, 4, 1), strip(hair, hair2, 1), "lock_l"),
-        _c((2.6, -6, -4.6), (2, 3, 1), strip(hair, hair2, 2), "lock_r"),
-        _c((-4.8, -6.5, -2), (1, 6, 4), strip(hair, hair2, 3), "side_l"),
-        _c((3.8, -6.5, -2), (1, 6, 4), strip(hair, hair2, 4), "side_r"),
-        _c((-3.5, -4, 4.3), (7, 6, 1), strip(hair, hair2, 5), "nape"),
-    ]
+    CUBES["head"] += hair_strands()
+    for i in range(11):
+        wide = i in (1, 2, 5, 8, 9)
+        CUBES[f"hair_lock{i}"] = [
+            _c((-1 if wide else -.5, -(6 + i % 3), -.5), (2 if wide else 1, 6 + i % 3, 1), paint_strand(80 + i), f"lock{i}"),
+            _c((-.5, -(8 + i % 3), -.2), (1, 2, 1), paint_strand(90 + i), f"lock_tip{i}")]
     CUBES["hair_tail"] += [
-        _c((-2.5, 3, 1.6), (5, 8, 1), strip(hair, hair2, 6), "tail_fall"),
-        _c((-1.5, 6, -2.6), (3, 6, 1), strip(hair, hair2, 7), "tail_fall2"),
+        *[_c((x, y0, z), (1, h, 1), paint_strand(60 + i), f"tail_lock{i}")
+          for i, (x, y0, z, h) in enumerate(((-2.4, 3, 1.4, 7), (-1.2, 4, 1.8, 8), (0, 3.5, 1.6, 9), (1.2, 4, 1.8, 7), (2.2, 3, 1.4, 6),
+                                             (-1.8, 6, -2.4, 5), (.6, 7, -2.3, 5), (-.5, 8, -.5, 4)))],
     ]
     for part, salt, z in (("skirt_front", 10, -1.2), ("skirt_back", 20, .4)):
         CUBES[part] += [
