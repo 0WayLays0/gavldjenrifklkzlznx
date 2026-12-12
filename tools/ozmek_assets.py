@@ -427,11 +427,6 @@ def _add_relief():
     ponytail, the strips of the skirt and its fur, the loose ends of the bindings, a strap across the chest."""
     hair, hair2, cloth, fur, wrap = HAIR, HAIR_HI, CLOTH, FUR, WRAP
     CUBES["head"] += hair_strands()
-    for i in range(11):
-        wide = i in (1, 2, 5, 8, 9)
-        CUBES[f"hair_lock{i}"] = [
-            _c((-1 if wide else -.5, -(6 + i % 3), -.5), (2 if wide else 1, 6 + i % 3, 1), paint_strand(80 + i), f"lock{i}"),
-            _c((-.5, -(8 + i % 3), -.2), (1, 2, 1), paint_strand(90 + i), f"lock_tip{i}")]
     CUBES["hair_tail"] += [
         *[_c((x, y0, z), (1, h, 1), paint_strand(60 + i), f"tail_lock{i}")
           for i, (x, y0, z, h) in enumerate(((-2.4, 3, 1.4, 7), (-1.2, 4, 1.8, 8), (0, 3.5, 1.6, 9), (1.2, 4, 1.8, 7), (2.2, 3, 1.4, 6),
