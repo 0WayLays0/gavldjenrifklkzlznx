@@ -170,9 +170,10 @@ def paint_mask(face, p, s, t):
     x, y, z = _cell(p)
     if face != "front":
         return VOID
-    if y == -5 and x in (-3, -2, 1, 2):
-        return glow(FLAME_HI) if x in (-2, 1) else glow(VEIN)
-    if y == -4 and x in (-2, 1):
+    # Centred on the face (x = 0): two eyes of two texels each, the inner one brighter
+    if y == -5 and x in (-2, -1, 1, 2):
+        return glow(FLAME_HI) if x in (-1, 1) else glow(VEIN)
+    if y == -4 and x in (-1, 1):
         return glow(MASK_DIM)
     return VOID
 
@@ -184,7 +185,7 @@ def paint_rim(face, p, s, t):
 def paint_cowl(face, p, s, t):
     """The hood itself, open in front where the face is (the darkness and the eyes set back inside)."""
     x, y, z = _cell(p)
-    if face == "front" and -3 <= x <= 2 and -7 <= y <= -2:
+    if face == "front" and -3 <= x <= 3 and -7 <= y <= -2:
         return None
     return ROBE
 
