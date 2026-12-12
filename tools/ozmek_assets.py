@@ -49,6 +49,16 @@ PUPIL = (30, 22, 18)
 INNER_EAR = (178, 140, 170)
 
 
+def shade(c, face, t, k=1.0):
+    """Painted light: bright along a face's top edge, dark toward its bottom, darker still on the back and under."""
+    if face == "top":
+        return _mix(c, (255, 255, 255), .12 * k)
+    if face == "bottom":
+        return _mix(c, (0, 0, 0), .35 * k)
+    c = _mix(c, (255, 255, 255), max(0, .18 - t * .5) * k) if t < .35 else _mix(c, (0, 0, 0), (t - .35) * .45 * k)
+    return _mix(c, (0, 0, 0), .12 * k) if face == "back" else c
+
+
 def skin(face, p, salt=0, paint=None):
     x, y, z = _cell(p)
     c = SKIN_HI if face == "top" else SKIN_SH if face == "bottom" else SKIN
@@ -292,6 +302,18 @@ def paint_tie(face, p, s, t):
     return BONE
 
 
+def strip(colour, alt, salt):
+    """A hanging strip (hair, cloth, fur): its own colour streaked lengthwise, its lower end ragged."""
+    def paint(face, p, s, t):
+        x, y, z = _cell(p)
+        if face in ("front", "back", "left", "right") and t > .7 and _hash(x, z, salt, int(t * 10)) < (t - .7) * 2.2:
+            return None
+        if face == "bottom" and _hash(x, z, salt) < .5:
+            return None
+        return _jit(alt if (x + z + salt) % 3 == 0 else colour, 7, x, y, z, salt)
+    return paint
+
+
 # ------------------------------------------------------------------------------------------------- cubes
 
 def _c(origin, size, paint, key, grow=0.0, mirror=False):
@@ -363,6 +385,44 @@ CUBES = {
 }
 
 
+
+def _add_relief():
+    """Layers that hang and overlap, each a little in front of or behind the last: the locks of the fringe and the
+    ponytail, the strips of the skirt and its fur, the loose ends of the bindings, a strap across the chest."""
+    hair, hair2, cloth, fur, wrap = HAIR, HAIR_HI, CLOTH, FUR, WRAP
+    CUBES["head"] += [
+        _c((-4.6, -6, -4.6), (2, 4, 1), strip(hair, hair2, 1), "lock_l"),
+        _c((2.6, -6, -4.6), (2, 3, 1), strip(hair, hair2, 2), "lock_r"),
+        _c((-4.8, -6.5, -2), (1, 6, 4), strip(hair, hair2, 3), "side_l"),
+        _c((3.8, -6.5, -2), (1, 6, 4), strip(hair, hair2, 4), "side_r"),
+        _c((-3.5, -4, 4.3), (7, 6, 1), strip(hair, hair2, 5), "nape"),
+    ]
+    CUBES["hair_tail"] += [
+        _c((-2.5, 3, 1.6), (5, 8, 1), strip(hair, hair2, 6), "tail_fall"),
+        _c((-1.5, 6, -2.6), (3, 6, 1), strip(hair, hair2, 7), "tail_fall2"),
+    ]
+    for part, salt, z in (("skirt_front", 10, -1.2), ("skirt_back", 20, .4)):
+        CUBES[part] += [
+            _c((-4.4, 0, z), (3, 7, 1), strip(cloth, CLOTH_HI, salt), f"{part}_a"),
+            _c((-1.2, 0, z - .3), (3, 8, 1), strip(cloth, CLOTH_HI, salt + 1), f"{part}_b"),
+            _c((1.8, 0, z), (3, 7, 1), strip(cloth, CLOTH_HI, salt + 2), f"{part}_c"),
+            _c((-4.8, 5.6, z - .6), (10, 2, 1), strip(fur, FUR_SH, salt + 3), f"{part}_fur"),
+        ]
+    CUBES["torso"] += [
+        _c((-4.4, -12.2, -2.4), (2, 13, 1), strip(BELT, BONE, 30), "strap"),
+        _c((-.5, -9, -3.4), (1, 4, 1), strip(FEATHER, FEATHER_HI, 31), "pendant_feather"),
+    ]
+    for side in ("left_forearm", "right_forearm"):
+        CUBES[side] += [_c((1.6 if side == "left_forearm" else -2.6, 1, -.5), (1, 4, 1), strip(wrap, WRAP_HI, 40), "wrap_end",
+                           mirror=side == "right_forearm")]
+    for side in ("left_shin", "right_shin"):
+        CUBES[side] += [_c((-2.6 if side == "left_shin" else 1.6, .5, 1.6), (1, 3, 1), strip(wrap, WRAP_HI, 41), "shin_end",
+                           mirror=side == "right_shin")]
+    CUBES["feathers"] += [_c((-.6, 2, 2.6), (1, 6, 2), paint_feathers, "feathers3")]
+
+
+_add_relief()
+
 def pack():
     keys = {}
     for lst in CUBES.values():
@@ -402,7 +462,8 @@ def paint_texture():
                         t = (v + .5 - f["uv0"][1]) / f["dv"][1]
                         col = c["paint"](f["name"], f["o"] + s * f["es"] + t * f["et"], s, t)
                         if col is not None:
-                            img[v, u] = (*col[:3], 255)
+                            tt = t if f["name"] in ("front", "back", "left", "right") else .3
+                            img[v, u] = (*shade(col[:3], f["name"], tt, c.get("shade", 1.0)), 255)
     return Image.fromarray(img, "RGBA")
 
 
