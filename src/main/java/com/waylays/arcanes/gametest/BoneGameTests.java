@@ -1,11 +1,9 @@
 package com.waylays.arcanes.gametest;
 
 import com.waylays.arcanes.ArcanesOublies;
-import com.waylays.arcanes.entity.bone.BoneColossus;
 import com.waylays.arcanes.entity.bone.BoneNova;
 import com.waylays.arcanes.entity.bone.BoneTempest;
 import com.waylays.arcanes.entity.bone.GiantSpike;
-import com.waylays.arcanes.item.BoneBladeItem;
 import com.waylays.arcanes.entity.bone.BoneWard;
 import com.waylays.arcanes.entity.bone.Grasp;
 import com.waylays.arcanes.entity.bone.RibCage;
@@ -44,8 +42,8 @@ import java.util.List;
 
 /**
  * Server-side checks run by CI for Bone Magic: the school is there; the lance runs through two enemies; the spikes, the
- * whip, the volley, the ossuary and the wyrm strike; the ward smashes a shot; the rib cage holds its prisoner and grinds
- * it; the grasp lifts its prey and slams it down; the giant skeleton smashes an enemy ahead. Each test runs in a batch
+ * whip, the volley and the ossuary strike; the ward smashes a shot; the rib cage holds its prisoner and grinds
+ * it; the grasp lifts its prey and slams it down. Each test runs in a batch
  * of its own.
  */
 @GameTestHolder(ArcanesOublies.MODID)
@@ -95,7 +93,7 @@ public final class BoneGameTests {
                 count++;
             }
         }
-        helper.assertTrue(count == 15, "expected 15 Bone spells, found " + count);
+        helper.assertTrue(count == 12, "expected 12 Bone spells, found " + count);
         helper.assertTrue(new ItemStack(ModItems.OSSUARY_CODEX.get()).getItem() instanceof SpellBook, "the Ossuary Codex is not a spellbook");
         helper.assertTrue(new ItemStack(Items.BONE).is(ModSchools.BONE_FOCUS), "bones are not the school's focus");
         helper.succeed();
@@ -220,37 +218,6 @@ public final class BoneGameTests {
         });
     }
 
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "bone_wyrm", timeoutTicks = 240)
-    public static void boneWyrmHunts(GameTestHelper helper) {
-        GameTestSetup.clearLeftovers(helper);
-        // The wyrm roams past the platform's chunk: keep the chunks around ticking
-        List<ChunkPos> forced = GameTestSetup.forceChunksAround(helper, 1);
-        Witch caster = caster(helper, 4.5, .5);
-        Husk husk = husk(helper, 4.5, 6.5);
-        cast(helper, ModSpells.BONE_WYRM, caster);
-        helper.succeedWhen(() -> {
-            helper.assertTrue(hurt(husk), "the wyrm never struck the husk");
-            GameTestSetup.clearLeftovers(helper);
-            forced.forEach(chunk -> helper.getLevel().setChunkForced(chunk.x, chunk.z, false));
-        });
-    }
-
-    /** The skeleton rises behind the caster and smashes a fist down on the husk ahead. */
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "bone_colossus", timeoutTicks = 160)
-    public static void gashadokuroSmashes(GameTestHelper helper) {
-        GameTestSetup.clearLeftovers(helper);
-        List<ChunkPos> forced = GameTestSetup.forceChunksAround(helper, 1);
-        Witch caster = caster(helper, 4.5, .5);
-        Husk husk = husk(helper, 4.5, 7.5);
-        BoneColossus.raise(helper.getLevel(), caster, ModSpells.GASHADOKURO.get(), 120, 6);
-        helper.runAfterDelay(BoneColossus.RISE + BoneColossus.IMPACT + 3, () -> {
-            helper.assertTrue(hurt(husk), "the skeleton's fist did not strike the husk");
-            GameTestSetup.clearLeftovers(helper);
-            forced.forEach(chunk -> helper.getLevel().setChunkForced(chunk.x, chunk.z, false));
-            helper.succeed();
-        });
-    }
-
     /** The colossal spike bursts out under the husk and hurls it high. */
     @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "bone_giant_spike", timeoutTicks = 80)
     public static void colossalSpikeHurlsHigh(GameTestHelper helper) {
@@ -268,30 +235,6 @@ public final class BoneGameTests {
             GameTestSetup.clearLeftovers(helper);
             helper.succeed();
         });
-    }
-
-    /** The blade is put in the empty hand, cuts like a strong sword, and crumbles once its time is up. */
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "bone_blade", timeoutTicks = 20)
-    public static void elbowBladeLendsAWeapon(GameTestHelper helper) {
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        cast(helper, ModSpells.ELBOW_BLADE, player);
-        ItemStack blade = player.getMainHandItem();
-        helper.assertTrue(blade.is(ModItems.BONE_BLADE.get()), "no bone blade in the empty hand, but " + blade);
-        // (a mock player is never ticked, so its attributes never take up what it holds: the blade's own modifiers are read)
-        double added = 0;
-        for (var entry : blade.getOrDefault(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS,
-                net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY).modifiers()) {
-            if (entry.attribute().value() == Attributes.ATTACK_DAMAGE.value()) {
-                added += entry.modifier().amount();
-            }
-        }
-        helper.assertTrue(Math.abs(added - BoneBladeItem.damage(1)) < .01, "the blade adds " + added + " damage, not " + BoneBladeItem.damage(1));
-        helper.assertTrue(BoneBladeItem.expiresAt(blade) > helper.getLevel().getGameTime(), "the blade is already spent");
-        // One that is spent crumbles away at its next tick in an inventory
-        ItemStack spent = BoneBladeItem.forge(helper.getLevel(), 1, 0);
-        spent.getItem().inventoryTick(spent, helper.getLevel(), player, 0, false);
-        helper.assertTrue(spent.isEmpty(), "a spent blade did not crumble");
-        helper.succeed();
     }
 
     @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "bone_howl", timeoutTicks = 100)

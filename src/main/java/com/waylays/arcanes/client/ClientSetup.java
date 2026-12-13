@@ -59,8 +59,6 @@ import com.waylays.arcanes.client.render.RubyHeartRenderer;
 import com.waylays.arcanes.client.render.GemShardRenderer;
 import com.waylays.arcanes.client.render.DiamondPrismRenderer;
 import com.waylays.arcanes.client.render.DiamondShellRenderer;
-import com.waylays.arcanes.client.render.LapisSealRenderer;
-import com.waylays.arcanes.client.render.LapisConstellationRenderer;
 import com.waylays.arcanes.client.render.AmethystResonanceRenderer;
 import com.waylays.arcanes.client.render.AmethystGeodeRenderer;
 import com.waylays.arcanes.client.render.EmeraldBloomRenderer;
@@ -238,8 +236,6 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.BONE_WARD.get(), com.waylays.arcanes.client.render.BoneWardRenderer::new);
         event.registerEntityRenderer(ModEntities.RIB_CAGE.get(), com.waylays.arcanes.client.render.RibCageRenderer::new);
         event.registerEntityRenderer(ModEntities.GRASP.get(), com.waylays.arcanes.client.render.GraspRenderer::new);
-        event.registerEntityRenderer(ModEntities.BONE_WYRM.get(), com.waylays.arcanes.client.render.BoneWyrmRenderer::new);
-        event.registerEntityRenderer(ModEntities.BONE_COLOSSUS.get(), com.waylays.arcanes.client.render.BoneColossusRenderer::new);
         event.registerEntityRenderer(ModEntities.GIANT_SPIKE.get(), com.waylays.arcanes.client.render.GiantSpikeRenderer::new);
         event.registerEntityRenderer(ModEntities.HOWLING_SKULL.get(), com.waylays.arcanes.client.render.HowlingSkullRenderer::new);
         event.registerEntityRenderer(ModEntities.BONE_NOVA.get(), com.waylays.arcanes.client.render.BoneNovaRenderer::new);
@@ -286,8 +282,6 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.GEM_SHARD.get(), GemShardRenderer::new);
         event.registerEntityRenderer(ModEntities.DIAMOND_PRISM.get(), DiamondPrismRenderer::new);
         event.registerEntityRenderer(ModEntities.DIAMOND_SHELL.get(), DiamondShellRenderer::new);
-        event.registerEntityRenderer(ModEntities.LAPIS_SEAL.get(), LapisSealRenderer::new);
-        event.registerEntityRenderer(ModEntities.LAPIS_CONSTELLATION.get(), LapisConstellationRenderer::new);
         event.registerEntityRenderer(ModEntities.AMETHYST_RESONANCE.get(), AmethystResonanceRenderer::new);
         event.registerEntityRenderer(ModEntities.AMETHYST_GEODE.get(), AmethystGeodeRenderer::new);
         event.registerEntityRenderer(ModEntities.EMERALD_BLOOM.get(), EmeraldBloomRenderer::new);
@@ -388,8 +382,6 @@ public final class ClientSetup {
         for (PlayerSkin.Model skin : event.getSkins()) {
             if (event.getSkin(skin) instanceof LivingEntityRenderer renderer) {
                 renderer.addLayer(new GoldCoatLayer(renderer));
-                // The Elbow Blade's spur of bone
-                renderer.addLayer(new com.waylays.arcanes.client.render.ElbowSpurLayer(renderer));
                 // The Rings' eight rings worn on the forearms while their spells are at work
                 renderer.addLayer(new com.waylays.arcanes.client.render.RingBracersLayer(renderer));
             }

@@ -97,8 +97,6 @@ import com.waylays.arcanes.entity.gem.RubyHeart;
 import com.waylays.arcanes.entity.gem.GemShard;
 import com.waylays.arcanes.entity.gem.DiamondPrism;
 import com.waylays.arcanes.entity.gem.DiamondShell;
-import com.waylays.arcanes.entity.gem.LapisSeal;
-import com.waylays.arcanes.entity.gem.LapisConstellation;
 import com.waylays.arcanes.entity.gem.AmethystResonance;
 import com.waylays.arcanes.entity.gem.AmethystGeode;
 import com.waylays.arcanes.entity.gem.EmeraldBloom;
@@ -125,8 +123,6 @@ import com.waylays.arcanes.entity.bone.SpineWhip;
 import com.waylays.arcanes.entity.bone.BoneWard;
 import com.waylays.arcanes.entity.bone.RibCage;
 import com.waylays.arcanes.entity.bone.Grasp;
-import com.waylays.arcanes.entity.bone.BoneWyrm;
-import com.waylays.arcanes.entity.bone.BoneColossus;
 import com.waylays.arcanes.entity.wood.FlyingLog;
 import com.waylays.arcanes.entity.wood.RootSnare;
 import com.waylays.arcanes.entity.wood.BrambleHedge;
@@ -489,10 +485,6 @@ public final class ModEntities {
             EntityType.Builder.<DiamondPrism>of(DiamondPrism::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(12).updateInterval(20).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<DiamondShell>> DIAMOND_SHELL = register("diamond_shell",
             EntityType.Builder.<DiamondShell>of(DiamondShell::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(10).updateInterval(1).fireImmune());
-    public static final DeferredHolder<EntityType<?>, EntityType<LapisSeal>> LAPIS_SEAL = register("lapis_seal",
-            EntityType.Builder.<LapisSeal>of(LapisSeal::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(10).updateInterval(20).fireImmune());
-    public static final DeferredHolder<EntityType<?>, EntityType<LapisConstellation>> LAPIS_CONSTELLATION = register("lapis_constellation",
-            EntityType.Builder.<LapisConstellation>of(LapisConstellation::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(10).updateInterval(1).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<AmethystResonance>> AMETHYST_RESONANCE = register("amethyst_resonance",
             EntityType.Builder.<AmethystResonance>of(AmethystResonance::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(12).updateInterval(20).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<AmethystGeode>> AMETHYST_GEODE = register("amethyst_geode",
@@ -529,10 +521,6 @@ public final class ModEntities {
             EntityType.Builder.<RibCage>of(RibCage::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(10).updateInterval(40).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<Grasp>> GRASP = register("skeletal_grasp",
             EntityType.Builder.<Grasp>of(Grasp::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(12).updateInterval(40).fireImmune());
-    public static final DeferredHolder<EntityType<?>, EntityType<BoneWyrm>> BONE_WYRM = register("bone_wyrm",
-            EntityType.Builder.<BoneWyrm>of(BoneWyrm::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(12).updateInterval(1).fireImmune());
-    public static final DeferredHolder<EntityType<?>, EntityType<BoneColossus>> BONE_COLOSSUS = register("gashadokuro",
-            EntityType.Builder.<BoneColossus>of(BoneColossus::new, MobCategory.MISC).sized(2f, 2f).clientTrackingRange(16).updateInterval(40).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<GiantSpike>> GIANT_SPIKE = register("colossal_spike",
             EntityType.Builder.<GiantSpike>of(GiantSpike::new, MobCategory.MISC).sized(2f, 2f).clientTrackingRange(14).updateInterval(40).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<HowlingSkull>> HOWLING_SKULL = register("howling_skull",

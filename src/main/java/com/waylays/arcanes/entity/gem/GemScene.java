@@ -51,7 +51,7 @@ import java.util.Set;
  * ticks.
  */
 public class GemScene extends SpellEffectEntity {
-    public enum Kind { SHARD, NOVA, METEOR, STAR, VAULT, MIRROR, LANCE, DUST, BASTION, SPIKES, BUDDING, CHIMES, LIFELINE, AEGIS, TREE, THORNS }
+    public enum Kind { SHARD, NOVA, METEOR, LANCE, DUST, BASTION, SPIKES, BUDDING, CHIMES, LIFELINE, AEGIS, TREE, THORNS }
 
     /** Ruby shards fly this fast for this long, each through this many enemies, and shatter this long after they stop. */
     public static final double SHARD_SPEED = 1.3;
@@ -318,9 +318,6 @@ public class GemScene extends SpellEffectEntity {
             case SHARD -> shard(level, spell, caster);
             case NOVA -> nova(level, spell, caster, size);
             case METEOR -> meteor(level, spell, caster, size);
-            case STAR -> star(level, spell, caster, size);
-            case VAULT -> vault(level, spell, caster, size);
-            case MIRROR -> mirror(level, spell, caster);
             case LANCE -> lance(level, spell, caster);
             case DUST -> dust(level, spell, caster, size);
             case BASTION -> bastion(level, spell, caster, size);
@@ -433,97 +430,6 @@ public class GemScene extends SpellEffectEntity {
             SpellUtil.particles(level, net.minecraft.core.particles.ParticleTypes.LAVA, c.x, c.y + .2, c.z, 3, radius * .4, 0, radius * .4, 0);
             if (tickCount % 30 == 0) {
                 sound(SoundEvents.LAVA_AMBIENT, 1.2f, 1.3f);
-            }
-        }
-    }
-
-    // ---------------------------------------------------------------- lapis
-
-    private void star(ServerLevel level, AbstractSpell spell, @Nullable LivingEntity caster, float blast) {
-        if (isDone()) {
-            return;
-        }
-        Vector3f d = getDir();
-        Vec3 heading = new Vec3(d.x, d.y, d.z).normalize();
-        Entity prey = bound(level);
-        if (prey instanceof LivingEntity target && target.isAlive()) {
-            Vec3 want = centre(target).subtract(position()).normalize();
-            heading = heading.scale(.82).add(want.scale(.18)).normalize();
-            this.entityData.set(DATA_DIR, heading.toVector3f());
-        }
-        Vec3 from = position(), to = from.add(heading.scale(STAR_SPEED));
-        BlockHitResult wall = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
-        Vec3 end = wall.getType() == HitResult.Type.MISS ? to : wall.getLocation();
-        boolean touched = false;
-        for (LivingEntity e : SpellUtil.enemiesAround(level, from.add(end).scale(.5), STAR_SPEED + 2, caster, x -> true)) {
-            AABB box = e.getBoundingBox().inflate(.4);
-            if (box.contains(from) || box.clip(from, end).isPresent()) {
-                touched = true;
-                break;
-            }
-        }
-        if (touched || wall.getType() != HitResult.Type.MISS || tickCount >= STAR_FLIGHT) {
-            for (LivingEntity e : SpellUtil.enemiesAround(level, end, blast, caster, x -> true)) {
-                if (strike(spell, caster, e, damage)) {
-                    e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1, false, false, true));
-                }
-            }
-            GemFx.shatter(level, end, Gem.LAPIS, .8f, 8);
-            GemFx.chime(level, end, 1.2f, 1.6f);
-            finish(end, STAR_BURST);
-            return;
-        }
-        setPos(to);
-        if (tickCount % 2 == 0) {
-            GemFx.glitter(level, position(), Gem.LAPIS, 2, .1);
-        }
-    }
-
-    private void vault(ServerLevel level, AbstractSpell spell, @Nullable LivingEntity caster, float radius) {
-        Vec3 c = position();
-        if (tickCount == 1) {
-            sound(SoundEvents.BEACON_ACTIVATE, 1.5f, 1.5f);
-        }
-        if (tickCount >= VAULT_OPEN && tickCount < getLife() - 12 && (tickCount - VAULT_OPEN) % VAULT_EVERY == 0) {
-            List<LivingEntity> foes = enemies(level, c.add(0, 1, 0), radius, caster, 6);
-            Vec3 at;
-            if (!foes.isEmpty()) {
-                LivingEntity e = foes.get(level.random.nextInt(foes.size()));
-                at = centre(e);
-                if (strike(spell, caster, e, damage)) {
-                    e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 0, false, false, true));
-                }
-            } else {
-                double a = level.random.nextDouble() * Math.PI * 2, r = Math.sqrt(level.random.nextDouble()) * radius;
-                at = c.add(Math.cos(a) * r, .2, Math.sin(a) * r);
-            }
-            struck(at);
-            GemFx.glitter(level, at, Gem.LAPIS, 8, .4);
-            GemFx.chime(level, at, .9f, 1.4f + level.random.nextFloat() * .5f);
-        }
-    }
-
-    private void mirror(ServerLevel level, AbstractSpell spell, @Nullable LivingEntity caster) {
-        keepUp(level, 12);
-        if (tickCount >= getLife() - 12) {
-            return;
-        }
-        Vec3 c = position().add(0, 1.2, 0);
-        if (WindFx.deflect(level, new AABB(c, c).inflate(MIRROR_GUARD), c, caster, .2) > 0) {
-            sound(SoundEvents.AMETHYST_BLOCK_HIT, 1.5f, 1.4f);
-            GemFx.glitter(level, c, Gem.LAPIS, 8, 1);
-        }
-        if (tickCount >= 10 && tickCount % MIRROR_EVERY == 10) {
-            LivingEntity prey = nearestSeen(level, c, MIRROR_RANGE, caster);
-            if (prey != null) {
-                if (strike(spell, caster, prey, damage)) {
-                    prey.addEffect(new MobEffectInstance(ModEffects.SILENCE, 40, 0, false, true, true));
-                    prey.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 2, false, false, true));
-                }
-                struck(centre(prey));
-                GemFx.glitter(level, centre(prey), Gem.LAPIS, 10, .4);
-                sound(SoundEvents.CHAIN_PLACE, 1.4f, 1.2f);
-                GemFx.chime(level, c, 1f, .9f);
             }
         }
     }

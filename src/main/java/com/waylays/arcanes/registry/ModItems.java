@@ -96,8 +96,6 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> SPIRIT_FISTS_CODEX = ITEMS.register("spirit_fists_codex",
             () -> spellbook(10, ModAttributes.SPIRIT_FISTS_SPELL_POWER));
 
-    /** The Bone Blade grown out of the caster's elbow by Elbow Blade: a weapon for a while (see BoneBladeItem). */
-    public static final DeferredHolder<Item, Item> BONE_BLADE = ITEMS.register("bone_blade", com.waylays.arcanes.item.BoneBladeItem::new);
 
     /** A white cane (see CaneItem): its tap, right click, lights a blind player's surroundings (/ecran ... aveugle). */
     public static final DeferredHolder<Item, Item> CANE = ITEMS.register("cane", () -> new com.waylays.arcanes.item.CaneItem(new Item.Properties().stacksTo(1)));

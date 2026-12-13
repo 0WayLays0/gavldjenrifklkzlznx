@@ -323,7 +323,7 @@ Livre : **Codex des Remparts**. Focus : les trois briques de pierre.
 ### Magie des Pierres Précieuses
 
 Cinq gemmes taillées, chacune avec sa nature : le **rubis** brûle (la lumière concentrée), le **lapis** scelle (le
-ciel nocturne et ses étoiles d'or), le **diamant** réfracte et endure, l'**améthyste** résonne, l'**émeraude**
+ciel nocturne et ses étoiles d'or ; il n'a plus de sorts à lui, seulement sa place dans la Couronne), le **diamant** réfracte et endure, l'**améthyste** résonne, l'**émeraude**
 soigne. Les gemmes sont de vrais solides taillés dessinés en verre translucide (brillant, taille émeraude, pointes de
 cristal) dont les facettes s'allument tour à tour, avec un cœur lumineux et des éclats qui scintillent ; chaque sort
 s'appelle avec le **sceau du joaillier** (le plan d'une pierre taillée) qui brûle au sol dans la couleur de sa gemme.
@@ -336,11 +336,6 @@ Le rubis et le diamant se combinent : un Rayon de Rubis visé à travers un Pris
 | **Éclats de rubis** (Ruby Shards) | Trois longs cristaux de rubis en éventail, une traînée de feu derrière chacun : chacun transperce deux ennemis en les enflammant, puis se brise. |
 | **Nova de rubis** (Ruby Nova) | Un grand rubis s'élève au-dessus du lanceur et rassemble la lumière une seconde, puis lâche un anneau de 16 rayons sur le sol (9 blocs) : dégâts, feu, recul ; le rubis se brise. |
 | **Météore de rubis** (Ruby Meteor) | Un rubis géant tombe en flammes du ciel sur le sceau visé 1,5 s plus tard (4,5 blocs, recul, feu) et laisse un bassin en fusion qui brûle 4 s, des cristaux de rubis dressés dans la chaleur. |
-| **Sceau de Lapis** (Lapis Seal) | Quatre tablettes de lapis à runes d'or entourent l'ennemi visé et l'enchaînent de lumière dorée : ni sort ni mouvement (4 à 9 s), puis le sceau éclate. |
-| **Constellation de Lapis** (Lapis Constellation) | Sept étoiles de lapis tournent autour du lanceur, reliées comme une constellation ; chacune fond sur un ennemi qui approche (8 blocs). |
-| **Étoile filante** (Shooting Star) | Une étoile de lapis mouchetée et cerclée d'or vole vers l'ennemi regardé et éclate en étoiles d'or : dégâts sur 2 blocs, ralentissement. |
-| **Voûte céleste** (Celestial Vault) | Un disque de ciel nocturne (lapis, constellation et runes d'or) s'ouvre au-dessus de la zone visée : pendant 5 s, des étoiles d'or tombent sur les ennemis dessous. |
-| **Miroir de lapis** (Lapis Mirror) | Une tablette de lapis dans un cadre d'or tourne autour du lanceur 10 s : elle renvoie les tirs ennemis et, toutes les 2 s, enchaîne l'ennemi le plus proche (dégâts, silence, ralentissement). |
 | **Prisme de Diamant** (Diamond Prism) | Un grand diamant flotte au-dessus de l'endroit visé et frappe chaque seconde jusqu'à trois ennemis de rayons arc-en-ciel ; il divise le Rayon de Rubis (deux prismes à la fois). |
 | **Carapace de Diamant** (Diamond Shell) | Douze plaques de diamant autour du lanceur : chaque coup perd 60 % de sa force sur une plaque, qui file frapper l'agresseur ; à la fin le reste éclate sur les ennemis. |
 | **Lance de diamant** (Diamond Lance) | Une pointe de diamant tirée plus vite que l'œil traverse tous les ennemis sur 22 blocs, un rayon arc-en-ciel derrière elle. |

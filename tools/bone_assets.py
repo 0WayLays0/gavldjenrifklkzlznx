@@ -300,8 +300,7 @@ def bone_blade_item():
 
 ICONS = (("bone_lance", bone_lance_icon), ("bone_spikes", bone_spikes_icon), ("spine_whip", spine_whip_icon),
          ("bone_volley", bone_volley_icon), ("bone_ward", bone_ward_icon), ("rib_cage", rib_cage_icon), ("ossuary", ossuary_icon),
-         ("skeletal_grasp", skeletal_grasp_icon), ("bone_wyrm", bone_wyrm_icon), ("gashadokuro", gashadokuro_icon),
-         ("colossal_spike", colossal_spike_icon), ("elbow_blade", elbow_blade_icon), ("howling_skull", howling_skull_icon),
+         ("skeletal_grasp", skeletal_grasp_icon), ("colossal_spike", colossal_spike_icon), ("howling_skull", howling_skull_icon),
          ("bone_nova", bone_nova_icon), ("bone_tempest", bone_tempest_icon))
 
 
@@ -405,8 +404,6 @@ def main():
     g.save(ossuary_codex_icon(), "textures/item/ossuary_codex.png")
     g.save(ossuary_codex_model_texture(), "textures/item/ossuary_codex_3d.png")
     g.book_models("ossuary_codex")
-    g.save(bone_blade_item(), "textures/item/bone_blade.png")
-    g.write_json("models/item/bone_blade.json", {"parent": "minecraft:item/handheld", "textures": {"layer0": "arcanes_oublies:item/bone_blade"}})
 
 
 if __name__ == "__main__":

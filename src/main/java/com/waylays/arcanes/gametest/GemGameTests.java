@@ -7,8 +7,6 @@ import com.waylays.arcanes.entity.gem.DiamondPrism;
 import com.waylays.arcanes.entity.gem.DiamondShell;
 import com.waylays.arcanes.entity.gem.EmeraldBloom;
 import com.waylays.arcanes.entity.gem.GemCrown;
-import com.waylays.arcanes.entity.gem.LapisConstellation;
-import com.waylays.arcanes.entity.gem.LapisSeal;
 import com.waylays.arcanes.entity.gem.RubyHeart;
 import com.waylays.arcanes.entity.gem.RubyRay;
 import com.waylays.arcanes.registry.ModEffects;
@@ -39,8 +37,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
  * Server-side checks run by CI for Gem Magic: the school is there; the ruby ray burns through what is in line and a
- * prism splits it at the enemies around; the burning heart sets itself in its target and bursts; the lapis seal
- * silences and binds, the constellation's stars strike; the diamond shell takes most of a blow; the resonance's waves
+ * prism splits it at the enemies around; the burning heart sets itself in its target and bursts;
+ * the diamond shell takes most of a blow; the resonance's waves
  * hurt and daze; the geode holds and pierces; the emerald bloom heals and cleanses; the crown acts and strikes.
  * Each test runs in a batch of its own and takes down what it raised.
  */
@@ -85,7 +83,7 @@ public final class GemGameTests {
                 count++;
             }
         }
-        helper.assertTrue(count == 26, "expected 26 Gem spells, found " + count);
+        helper.assertTrue(count == 21, "expected 21 Gem spells, found " + count);
         helper.assertTrue(new ItemStack(ModItems.JEWELLERS_CODEX.get()).getItem() instanceof SpellBook, "the Jeweller's Codex is not a spellbook");
         helper.assertTrue(new ItemStack(Items.DIAMOND).is(ModSchools.GEM_FOCUS), "diamonds are not the school's focus");
         helper.succeed();
@@ -135,38 +133,6 @@ public final class GemGameTests {
             helper.assertTrue(setIn[0], "the heart did not set itself in the enemy");
             helper.assertTrue(heart.isRemoved(), "the heart has not burst yet");
             helper.assertTrue(hurt(target), "the heart did not hurt its host");
-            GameTestSetup.clearLeftovers(helper);
-        });
-    }
-
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "gem_seal", timeoutTicks = 120)
-    public static void lapisSealBinds(GameTestHelper helper) {
-        GameTestSetup.clearLeftovers(helper);
-        Witch caster = caster(helper, 4.5, 1.5);
-        Vindicator target = foe(helper, 4.5, 5.5);
-        LapisSeal seal = LapisSeal.seal(helper.getLevel(), caster, spell(ModSpells.LAPIS_SEAL), target, 40, 5);
-        helper.runAfterDelay(LapisSeal.RISE + 2, () -> {
-            helper.assertTrue(target.hasEffect(ModEffects.SILENCE), "the sealed enemy is not silenced");
-            helper.assertTrue(target.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "the sealed enemy is not bound");
-        });
-        helper.runAfterDelay(LapisSeal.RISE + 40 + 4, () -> {
-            helper.assertTrue(hurt(target), "the seal did not burst on the enemy");
-            helper.assertTrue(!target.hasEffect(ModEffects.SILENCE), "the enemy is still silenced after the seal broke");
-            helper.assertTrue(seal.getLife() <= seal.tickCount, "the seal outlived its time");
-            GameTestSetup.clearLeftovers(helper);
-            helper.succeed();
-        });
-    }
-
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "gem_stars", timeoutTicks = 120)
-    public static void constellationStarsStrike(GameTestHelper helper) {
-        GameTestSetup.clearLeftovers(helper);
-        Witch caster = caster(helper, 4.5, 1.5);
-        Vindicator target = foe(helper, 4.5, 6.5);
-        LapisConstellation sky = LapisConstellation.gather(helper.getLevel(), caster, spell(ModSpells.LAPIS_CONSTELLATION), 400, 3);
-        helper.succeedWhen(() -> {
-            helper.assertTrue(sky.getStars() != (1 << LapisConstellation.STARS) - 1, "no star left the ring");
-            helper.assertTrue(hurt(target), "no star struck the enemy");
             GameTestSetup.clearLeftovers(helper);
         });
     }

@@ -243,8 +243,7 @@ def crown_of_gems_icon():
     return _icon(draw, .5, .45, (80, 60, 30))
 
 
-ICONS = (("ruby_ray", ruby_ray_icon), ("ruby_heart", ruby_heart_icon), ("lapis_seal", lapis_seal_icon),
-         ("lapis_constellation", lapis_constellation_icon), ("diamond_prism", diamond_prism_icon), ("diamond_shell", diamond_shell_icon),
+ICONS = (("ruby_ray", ruby_ray_icon), ("ruby_heart", ruby_heart_icon), ("diamond_prism", diamond_prism_icon), ("diamond_shell", diamond_shell_icon),
          ("amethyst_resonance", amethyst_resonance_icon), ("amethyst_geode", amethyst_geode_icon), ("emerald_bloom", emerald_bloom_icon),
          ("crown_of_gems", crown_of_gems_icon))
 
@@ -444,7 +443,6 @@ def emerald_thorns_icon():
 
 
 NEW_ICONS = (("ruby_shards", ruby_shards_icon), ("ruby_nova", ruby_nova_icon), ("ruby_meteor", ruby_meteor_icon),
-             ("shooting_star", shooting_star_icon), ("celestial_vault", celestial_vault_icon), ("lapis_mirror", lapis_mirror_icon),
              ("diamond_lance", diamond_lance_icon), ("diamond_dust", diamond_dust_icon), ("diamond_bastion", diamond_bastion_icon),
              ("amethyst_spikes", amethyst_spikes_icon), ("budding_amethyst", budding_amethyst_icon), ("amethyst_chimes", amethyst_chimes_icon),
              ("emerald_lifeline", emerald_lifeline_icon), ("emerald_aegis", emerald_aegis_icon), ("emerald_tree", emerald_tree_icon),

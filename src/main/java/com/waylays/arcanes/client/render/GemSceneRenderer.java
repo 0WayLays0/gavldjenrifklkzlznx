@@ -5,7 +5,6 @@ import com.waylays.arcanes.client.render.gem.AmethystModels;
 import com.waylays.arcanes.client.render.gem.DiamondModels;
 import com.waylays.arcanes.client.render.gem.EmeraldModels;
 import com.waylays.arcanes.client.render.gem.GemMesh;
-import com.waylays.arcanes.client.render.gem.LapisModels;
 import com.waylays.arcanes.client.render.gem.RubyModels;
 import com.waylays.arcanes.client.render.water.WaterMesh;
 import com.waylays.arcanes.entity.gem.GemScene;
@@ -36,9 +35,6 @@ public class GemSceneRenderer extends EntityRenderer<GemScene> {
             case SHARD -> RubyModels.shard(poseStack, buffer, view, e.getDir(), age, e.isDone(), since, seed, light);
             case NOVA -> RubyModels.nova(poseStack, buffer, view, age, e.getLife(), GemScene.NOVA_CHARGE, size, seed, light);
             case METEOR -> RubyModels.meteor(poseStack, buffer, view, age, e.getLife(), GemScene.METEOR_FALL, GemScene.METEOR_HEIGHT, size, seed, light);
-            case STAR -> LapisModels.star(poseStack, buffer, view, e.getDir(partialTicks), age, e.isDone(), since, seed, light);
-            case VAULT -> LapisModels.vault(poseStack, buffer, view, age, e.getLife(), size, GemScene.VAULT_HEIGHT, since, target, seed, light);
-            case MIRROR -> LapisModels.mirror(poseStack, buffer, view, e.anchorFacing(partialTicks, e.getDir()), age, e.getLife(), since, target, seed, light);
             case LANCE -> DiamondModels.lance(poseStack, buffer, view, e.getDir(), age, e.getLife(), size, GemScene.LANCE_FLIGHT, seed, light);
             case DUST -> DiamondModels.dust(poseStack, buffer, view, age, e.getLife(), size, seed, light);
             case BASTION -> DiamondModels.bastion(poseStack, buffer, view, age, e.getLife(), size, GemScene.BASTION_SHATTER, seed, light);

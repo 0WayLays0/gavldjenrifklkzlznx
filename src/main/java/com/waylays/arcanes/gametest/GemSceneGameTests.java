@@ -20,7 +20,7 @@ import org.joml.Vector3f;
 
 /**
  * Server-side checks run by CI for Gem Magic's newer spells: ruby shards burn through two, the nova strikes round it,
- * the meteor lands then its pool burns; the shooting star bursts on its prey, the vault's stars fall, the mirror binds;
+ * the meteor lands then its pool burns;
  * the diamond lance goes through the line, the dust cuts and blinds, the bastion hardens then shatters. Each test runs
  * in a batch of its own.
  */
@@ -107,50 +107,6 @@ public final class GemSceneGameTests {
         });
         helper.runAfterDelay(GemScene.METEOR_FALL + GemScene.POOL_EVERY * 2 + 3, () -> {
             helper.assertTrue(foe.getHealth() < landed[0], "the molten pool did not burn the enemy in it");
-            done(helper);
-        });
-    }
-
-    /** The shooting star flies to its prey, bursts on it and weighs it down. */
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "gem_star", timeoutTicks = 60)
-    public static void shootingStarBurstsOnItsPrey(GameTestHelper helper) {
-        GameTestSetup.clearLeftovers(helper);
-        Witch caster = caster(helper, 4.5, .5);
-        Vindicator foe = foe(helper, 5.5, 6.5);
-        scene(helper, caster, ModSpells.SHOOTING_STAR, GemScene.Kind.STAR, 4.5, 3, 1.6, new Vector3f(0, 0, 1), 2, 44, 3).follow(foe);
-        helper.runAfterDelay(14, () -> {
-            helper.assertTrue(hurt(foe), "the star did not burst on its prey");
-            helper.assertTrue(foe.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "the star's prey is not weighed down");
-            helper.assertTrue(!hurt(caster), "the star struck its caster");
-            done(helper);
-        });
-    }
-
-    /** Stars fall out of the vault onto the enemy beneath it. */
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "gem_vault", timeoutTicks = 80)
-    public static void vaultStarsFall(GameTestHelper helper) {
-        GameTestSetup.clearLeftovers(helper);
-        Witch caster = caster(helper, .5, .5);
-        Vindicator foe = foe(helper, 5.5, 4.5);
-        scene(helper, caster, ModSpells.CELESTIAL_VAULT, GemScene.Kind.VAULT, 4.5, 2, 4.5, new Vector3f(0, 1, 0), 5, 100, 2);
-        helper.runAfterDelay(GemScene.VAULT_OPEN + GemScene.VAULT_EVERY + 3, () -> {
-            helper.assertTrue(hurt(foe), "no star fell on the enemy under the vault");
-            helper.assertTrue(!hurt(caster), "a star fell on the caster");
-            done(helper);
-        });
-    }
-
-    /** The mirror binds the nearest enemy in sight: struck, silenced, slowed. */
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "gem_mirror", timeoutTicks = 60)
-    public static void mirrorBindsTheNearest(GameTestHelper helper) {
-        GameTestSetup.clearLeftovers(helper);
-        Witch caster = caster(helper, 2.5, 2.5);
-        Vindicator foe = foe(helper, 6.5, 5.5);
-        scene(helper, caster, ModSpells.LAPIS_MIRROR, GemScene.Kind.MIRROR, 2.5, 2, 2.5, new Vector3f(0, 0, 1), 1, 100, 2).follow(caster);
-        helper.runAfterDelay(14, () -> {
-            helper.assertTrue(hurt(foe), "the mirror did not strike the enemy");
-            helper.assertTrue(foe.hasEffect(ModEffects.SILENCE), "the mirror did not silence the enemy");
-            helper.assertTrue(!hurt(caster), "the mirror struck its master");
             done(helper);
         });
     }
