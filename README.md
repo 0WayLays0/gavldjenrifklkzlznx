@@ -975,7 +975,8 @@ pointes, cape et tabards en lambeaux, flammes violettes aux épaules, avec une l
 | Lances runiques | 3 à 10 blocs | la hampe frappée au sol fait jaillir une ligne de lances de runes vers sa proie |
 
 **Umbrelin Protecteur** : un spectre encapuchonné qui flotte au-dessus du sol (pas de dégâts de chute), une lame de
-flamme violette en croissant le long de chaque avant-bras, des mains à griffes. **Plus fort que le Combattant** :
+flamme violette en croissant le long de chaque avant-bras, des mains à griffes, une fumée d'ombre qui monte de ses
+épaules. **Plus fort que le Combattant** :
 110 points de vie, 14 d'armure (6 de robustesse), lent (0,18), 9 de dégâts, 45 % d'esquive.
 
 | Attaque | Distance | Ce qu'elle fait |

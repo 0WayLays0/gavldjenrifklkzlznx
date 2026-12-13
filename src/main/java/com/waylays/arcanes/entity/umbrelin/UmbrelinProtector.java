@@ -2,8 +2,10 @@ package com.waylays.arcanes.entity.umbrelin;
 
 import com.waylays.arcanes.registry.ModSounds;
 import com.waylays.arcanes.spells.SpellUtil;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -15,12 +17,14 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
+import org.joml.Vector3f;
+
 import javax.annotation.Nullable;
 import java.util.List;
 
 /**
  * The Umbrelin Protector: a hooded spectre of violet shadow, gliding a hand above the ground with a crescent blade of
- * violet flame along each forearm. Stronger than the Fighter (more health, armour and weight behind its blows), slow,
+ * violet flame along each forearm. A smoke of shadow rises off its shoulders. Stronger than the Fighter (more health, armour and weight behind its blows), slow,
  * and harder still to touch (it blinks aside from nearly half the blows aimed at it). Its moves: both blades brought
  * down crosswise, a whirl of both blades all round it, a hand of shadow seizing its prey from afar and dragging it in,
  * a ward of shadow on itself and the Umbrelins round it, and a burst of violet flame all round. It takes no fall damage.
@@ -36,6 +40,9 @@ public class UmbrelinProtector extends UmbrelinMob {
     public static final int REAP_HIT = 3, WHIRL_HIT_1 = 6, WHIRL_HIT_2 = 12, GRASP_HIT = 3, GRASP_PULL_END = 10, WARD_AT = 4, NOVA_HIT = 3;
     /** How far the hand of shadow reaches. */
     public static final double GRASP_REACH = 14;
+
+    /** The smoke of shadow off its shoulders. */
+    private static final DustParticleOptions SMOKE = new DustParticleOptions(new Vector3f(.26f, .12f, .4f), 1.7f);
 
     @Nullable
     private LivingEntity grasped;
@@ -87,6 +94,29 @@ public class UmbrelinProtector extends UmbrelinMob {
     @Override
     public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
         return false;
+    }
+
+    /** A smoke of shadow rising off its shoulders, seen by the client: dark violet wisps and a little grey smoke. */
+    @Override
+    public void tick() {
+        super.tick();
+        if (!level().isClientSide || !isAlive() || isInvisible()) {
+            return;
+        }
+        float yaw = yBodyRot * Mth.DEG_TO_RAD;
+        double lx = Mth.cos(yaw), lz = Mth.sin(yaw);
+        double scale = getScale();
+        double up = 1.78 * scale;
+        for (int side = -1; side <= 1; side += 2) {
+            double x = getX() + lx * .33 * side * scale, z = getZ() + lz * .33 * side * scale;
+            if (random.nextFloat() < .6f) {
+                level().addParticle(SMOKE, x + (random.nextDouble() - .5) * .2, getY() + up + random.nextDouble() * .15,
+                        z + (random.nextDouble() - .5) * .2, 0, .035, 0);
+            }
+            if ((tickCount + side) % 4 == 0) {
+                level().addParticle(ParticleTypes.SMOKE, x, getY() + up + .1, z, (random.nextDouble() - .5) * .01, .03, (random.nextDouble() - .5) * .01);
+            }
+        }
     }
 
     @Override

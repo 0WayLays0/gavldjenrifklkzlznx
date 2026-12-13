@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The Umbrelin Protector's model and skin: a hooded wraith floating above the ground, its robe of black rags hanging
-in strips, its face a void with two burning eyes, a heart of violet fire showing through its chest, violet flames
-rising off its shoulders, arms of glowing violet flesh bound in strips of cloth, and a long curved blade of violet
+in strips, its face a void with two burning eyes, a heart of violet fire showing through its chest, a smoke of
+shadow rising off its shoulders (particles, not part of the model), arms of glowing violet flesh bound in strips of cloth, and a long curved blade of violet
 light along each forearm. Original design (inspired by the user's references, copied from nothing).
 
     python3 tools/umbrelin_protector_assets.py [--preview DIR]
@@ -134,19 +134,6 @@ def paint_hood_tip(face, p, s, t):
     return ROBE
 
 
-def paint_flame(salt):
-    def paint(face, p, s, t):
-        x, y, z = _cell(p)
-        if face in ("top", "bottom"):
-            return None
-        u = s if face in ("front", "left") else 1 - s
-        half = .12 + .38 * t
-        if abs(u - .5) > half or _hash(x, y, salt) < .12:
-            return None
-        return glow(FLAME_HI) if abs(u - .5) < half * .4 and t > .4 else glow(FLAME)
-    return paint
-
-
 def paint_flesh(face, p, s, t):
     """A forearm of glowing violet flesh, a bright vein down its front."""
     if face in ("front", "left") and abs(s - .5) < .2:
@@ -234,9 +221,6 @@ def _mirrored(cubes):
     return [dict(c, mirror=True, origin=(-c["origin"][0] - c["size"][0], c["origin"][1], c["origin"][2])) for c in cubes]
 
 
-_FLAME = [_c((-2, -8, -1), (4, 8, 1), paint_flame(1), "flame_a"),
-          _c((-1.5, -10, .2), (3, 10, 1), paint_flame(2), "flame_b"),
-          _c((-2.5, -6, .9), (4, 6, 1), paint_flame(3), "flame_c")]
 # The arm: a sleeve of black rags to the elbow, the forearm bare violet flesh with one strip bound round it, a long
 # hand of three clawed fingers and a thumb
 _ARM = [_c((-1.2, -1, -1.2), (2, 7, 2), paint_flesh, "upper_arm"),
@@ -287,8 +271,9 @@ CUBES = {
              _c((-4, -4, 4.2), (8, 7, 1), rag(31, .55), "drape_back"),
              _c((-5.2, -5, -2.5), (1, 8, 6), rag(32, .6), "drape_side"),
              _c((4.2, -5, -2.5), (1, 8, 6), rag(32, .6), "drape_side", mirror=True)],
-    "left_flame": _FLAME,
-    "right_flame": _mirrored(_FLAME),
+    # The shoulders carry no flames: a smoke of shadow rises off them instead (particles, UmbrelinProtector)
+    "left_flame": [],
+    "right_flame": [],
     "left_arm": _ARM,
     "left_forearm": _FORE,
     "left_blade": _BLADE,
