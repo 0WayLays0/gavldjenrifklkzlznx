@@ -283,6 +283,11 @@ CUBES = {
 }
 
 
+
+# Faces of two cubes on one plane flicker in game: the later cube is grown off them
+from coplanar import separate  # noqa: E402
+separate(CUBES)
+
 def pack():
     keys = {}
     for lst in CUBES.values():

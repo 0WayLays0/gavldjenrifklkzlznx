@@ -514,6 +514,11 @@ def _footprint(size):
     return 2 * d + 2 * w, d + h
 
 
+
+# Faces of two cubes on one plane flicker in game: the later cube is grown off them
+from coplanar import separate  # noqa: E402
+separate(CUBES)
+
 def pack():
     """Gives every texture key a place on the 64 x 64 sheet (tallest first, row by row) and sets each cube's uv."""
     keys = {}
@@ -593,7 +598,8 @@ def java_mesh():
                 b += ".mirror()" if c["mirror"] else ".mirror(false)"
                 mirror = c["mirror"]
             o, s = c["origin"], c["size"]
-            b += f".texOffs({c['uv'][0]}, {c['uv'][1]}).addBox({_f(o[0])}, {_f(o[1])}, {_f(o[2])}, {_f(s[0])}, {_f(s[1])}, {_f(s[2])})"
+            grow = f", new CubeDeformation({_f(c['grow'])})" if c.get("grow") else ""
+            b += f".texOffs({c['uv'][0]}, {c['uv'][1]}).addBox({_f(o[0])}, {_f(o[1])}, {_f(o[2])}, {_f(s[0])}, {_f(s[1])}, {_f(s[2])}{grow})"
         if mirror:
             b += ".mirror(false)"
         px, py, pz = spec["pivot"]
@@ -610,6 +616,7 @@ def java_mesh():
 import com.waylays.arcanes.ArcanesOublies;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;

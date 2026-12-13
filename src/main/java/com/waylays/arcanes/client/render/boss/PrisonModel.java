@@ -74,7 +74,7 @@ public final class PrisonModel {
                     for (int side = 0; side < 4; side++) {
                         poseStack.pushPose();
                         poseStack.mulPose(Axis.YP.rotationDegrees(side * 90));
-                        poseStack.translate(0, y + hgt * .5f, wdt * .5f + .012f);
+                        poseStack.translate(0, y + hgt * .5f, wdt * .5f + .03f);
                         RuneRender.glyph(runes, poseStack.last(), p * 5 + c * 3 + side, Math.min(wdt, hgt) * .72f, color, FULL);
                         poseStack.popPose();
                     }

@@ -3,6 +3,7 @@ package com.waylays.arcanes.client.model;
 import com.waylays.arcanes.ArcanesOublies;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
@@ -21,7 +22,7 @@ public final class GoblinMesh {
     public static LayerDefinition createBodyLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
-        PartDefinition hips = root.addOrReplaceChild("hips", CubeListBuilder.create().texOffs(0, 12).addBox(-3F, -1.5F, -2F, 6F, 3F, 4F).texOffs(20, 31).addBox(2.5F, -0.5F, -2.6F, 2F, 2F, 1F),
+        PartDefinition hips = root.addOrReplaceChild("hips", CubeListBuilder.create().texOffs(0, 12).addBox(-3F, -1.5F, -2F, 6F, 3F, 4F).texOffs(20, 31).addBox(2.5F, -0.5F, -2.6F, 2F, 2F, 1F, new CubeDeformation(0.012F)),
                 PartPose.offset(0F, 16F, 0F));
         PartDefinition clothFront = hips.addOrReplaceChild("cloth_front", CubeListBuilder.create().texOffs(18, 26).addBox(-2F, 0F, 0F, 4F, 5F, 0F),
                 PartPose.offset(0F, 0.5F, -2.3F));
@@ -33,9 +34,9 @@ public final class GoblinMesh {
                 PartPose.offsetAndRotation(0F, -7F, -0.5F, -0.3F, 0F, 0F));
         PartDefinition jaw = head.addOrReplaceChild("jaw", CubeListBuilder.create().texOffs(8, 19).addBox(-3.5F, 1F, -1.3F, 7F, 2F, 4F).texOffs(4, 35).addBox(-2.5F, 0F, -1.8F, 1F, 1F, 1F).mirror().texOffs(4, 35).addBox(1.5F, 0F, -1.8F, 1F, 1F, 1F).mirror(false),
                 PartPose.offset(0F, -1F, -2.5F));
-        PartDefinition leftEar = head.addOrReplaceChild("left_ear", CubeListBuilder.create().texOffs(8, 31).addBox(0F, -1F, -0.5F, 2F, 2F, 1F).texOffs(42, 19).addBox(0F, -2.5F, -0.5F, 8F, 4F, 1F),
+        PartDefinition leftEar = head.addOrReplaceChild("left_ear", CubeListBuilder.create().texOffs(8, 31).addBox(0F, -1F, -0.5F, 2F, 2F, 1F).texOffs(42, 19).addBox(0F, -2.5F, -0.5F, 8F, 4F, 1F, new CubeDeformation(0.012F)),
                 PartPose.offsetAndRotation(3.5F, -3.5F, 0F, 0F, -0.35F, -0.3F));
-        PartDefinition rightEar = head.addOrReplaceChild("right_ear", CubeListBuilder.create().mirror().texOffs(8, 31).addBox(-2F, -1F, -0.5F, 2F, 2F, 1F).texOffs(42, 19).addBox(-8F, -2.5F, -0.5F, 8F, 4F, 1F).mirror(false),
+        PartDefinition rightEar = head.addOrReplaceChild("right_ear", CubeListBuilder.create().mirror().texOffs(8, 31).addBox(-2F, -1F, -0.5F, 2F, 2F, 1F).texOffs(42, 19).addBox(-8F, -2.5F, -0.5F, 8F, 4F, 1F, new CubeDeformation(0.012F)).mirror(false),
                 PartPose.offsetAndRotation(-3.5F, -3.5F, 0F, 0F, 0.35F, 0.3F));
         PartDefinition leftArm = torso.addOrReplaceChild("left_arm", CubeListBuilder.create().texOffs(0, 19).addBox(-1F, -0.5F, -1F, 2F, 5F, 2F),
                 PartPose.offsetAndRotation(4.5F, -6F, 0F, -0.45F, 0F, -0.1F));
