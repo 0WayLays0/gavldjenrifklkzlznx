@@ -40,7 +40,7 @@ SEAM = (176, 92, 255)
 RUNE = (226, 176, 255)
 FLAME = (172, 90, 255)
 FLAME_HI = (236, 196, 255)
-HAFT = (44, 34, 52)
+HAFT = (64, 50, 74)
 HAFT_BAND = (92, 84, 110)
 BLADE = (70, 58, 96)
 
@@ -130,7 +130,7 @@ EDGE_HI = (122, 106, 152)
 # The blade's profile, from the guard up to the point: (first slice, last slice, lowest y = the cutting edge, y past
 # the back). One cube per run of equal slices, each slice 1 px along the haft (z), the edge curving out into a belly
 # and the back sweeping down to meet it at the point.
-BLADE_RUNS = [(0, 0, -2, 1), (1, 2, -3, 1), (3, 4, -4, 1), (5, 6, -5, 1), (7, 8, -5, 0), (9, 10, -5, -1), (11, 11, -5, -2),
+BLADE_RUNS = [(0, 0, -2, 2), (1, 2, -3, 2), (3, 4, -4, 2), (5, 6, -5, 1), (7, 8, -5, 0), (9, 10, -5, -1), (11, 11, -5, -2),
               (12, 12, -5, -3), (13, 13, -5, -4)]
 BLADE_BASE = -19  # z of the first slice (next to the guard); slice d spans z [BLADE_BASE - d, BLADE_BASE - d + 1)
 FULLER_Y = -2      # the glowing groove down the middle of the blade
@@ -166,12 +166,15 @@ def _glaive():
     the back, and a single curved blade with a burning edge and groove and a raised back of dark steel."""
     out = [_c((-.5, -.5, -16), (1, 1, 25), paint_haft, "haft"),
            _c((-1, -1, 8), (2, 2, 2), paint_lame, "pommel"),
-           _c((-1, -1, -17), (2, 2, 2), paint_lame, "collar"),
+           # The socket the blade is mounted on: a sleeve of steel round the top of the haft, ringed, then the collar
+           _c((-1, -1, -16), (2, 2, 3), paint_lame, "socket"),
+           _c((-1, -1, -14), (2, 2, 1), paint_dark, "socket_ring", grow=.2),
+           _c((-1, -1, -17), (2, 2, 2), paint_lame, "glaive_collar"),
            _c((-1, -3, -18), (2, 6, 1), paint_lame, "guard"),
            _c((-1.5, -.5, -18), (3, 1, 1), paint_gem, "gem", grow=.05),
            # The hook on the back, near the guard
-           _c((-.5, 1, -21), (1, 1, 2), paint_dark, "hook"),
-           _c((-.5, 2, -20), (1, 1, 1), paint_dark, "hook_tip")]
+           _c((-.5, 2, -21), (1, 1, 2), paint_dark, "hook"),
+           _c((-.5, 3, -20), (1, 1, 1), paint_dark, "hook_tip")]
     for k, (d0, d1, lo, hi) in enumerate(BLADE_RUNS):
         n = d1 - d0 + 1
         z0 = BLADE_BASE - d1

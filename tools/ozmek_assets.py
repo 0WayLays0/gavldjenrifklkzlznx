@@ -440,7 +440,7 @@ def _add_relief():
     hair, hair2, cloth, fur, wrap = HAIR, HAIR_HI, CLOTH, FUR, WRAP
     CUBES["head"] += hair_strands()
     CUBES["hair_tail"] += [
-        *[_c((x, y0, z), (1, h, 1), paint_strand(60 + i), f"tail_lock{i}")
+        *[_c((x, y0, z), (1, h, 1), paint_strand(60 + i), f"tail_strand{i}")
           for i, (x, y0, z, h) in enumerate(((-2.4, 3, 1.4, 7), (-1.2, 4, 1.8, 8), (0, 3.5, 1.6, 9), (1.2, 4, 1.8, 7), (2.2, 3, 1.4, 6),
                                              (-1.8, 6, -2.4, 5), (.6, 7, -2.3, 5), (-.5, 8, -.5, 4)))],
     ]

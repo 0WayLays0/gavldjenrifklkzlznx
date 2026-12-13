@@ -30,8 +30,21 @@ def _fights(a, b):
     return False
 
 
+def check_keys(cubes):
+    """Each cube's key names its place on the skin: two cubes of different sizes under one key would share a place that
+    fits only one of them (the other shows the wrong texels, or none)."""
+    sizes = {}
+    for part, lst in cubes.items():
+        for c in lst:
+            size = tuple(c["size"])
+            if sizes.setdefault(c["key"], (size, part))[0] != size:
+                raise ValueError(f"cube key {c['key']!r} is used for {sizes[c['key']][1]} {sizes[c['key']][0]} and {part} {size}")
+
+
 def separate(cubes):
-    """Grows, in place, the cubes of {part: [cube]} that would flicker against an earlier cube of their part."""
+    """Grows, in place, the cubes of {part: [cube]} that would flicker against an earlier cube of their part (and checks
+    no key is shared by cubes of different sizes)."""
+    check_keys(cubes)
     for lst in cubes.values():
         for j, c in enumerate(lst):
             for _ in range(12):
