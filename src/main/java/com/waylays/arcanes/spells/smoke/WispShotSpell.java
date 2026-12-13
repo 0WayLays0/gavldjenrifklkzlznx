@@ -23,7 +23,7 @@ import java.util.List;
 @AutoSpellConfig
 public class WispShotSpell extends ElementSpell {
     public WispShotSpell() {
-        super("wisp_shot", ModSchools.DISPERSEMENT_RESOURCE, SpellRarity.COMMON, 10, 2, CastType.INSTANT, SpellAnimations.ANIMATION_INSTANT_CAST);
+        super("wisp_shot", ModSchools.OTHER_RESOURCE, SpellRarity.COMMON, 10, 2, CastType.INSTANT, SpellAnimations.ANIMATION_INSTANT_CAST);
         this.manaCostPerLevel = 2;
         this.baseSpellPower = 6;
         this.spellPowerPerLevel = 1;

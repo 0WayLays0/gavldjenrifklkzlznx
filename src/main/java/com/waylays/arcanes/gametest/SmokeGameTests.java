@@ -42,24 +42,6 @@ public final class SmokeGameTests {
         return !e.isAlive() || e.getHealth() < e.getMaxHealth();
     }
 
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "smoke_school")
-    public static void dispersementIsRegistered(GameTestHelper helper) {
-        SchoolType school = SchoolRegistry.getSchool(ModSchools.DISPERSEMENT_RESOURCE);
-        helper.assertTrue(school != null, "no Dispersement school");
-        int count = 0;
-        for (DeferredHolder<AbstractSpell, ? extends AbstractSpell> entry : ModSpells.SPELLS.getEntries()) {
-            AbstractSpell spell = SpellRegistry.getSpell(entry.getId());
-            if (spell.getSchoolType() == school) {
-                helper.assertTrue(spell instanceof ElementSpell, entry.getId() + " is in Dispersement but not one of its spells");
-                count++;
-            }
-        }
-        helper.assertTrue(count == 5, "expected 5 Dispersement spells, found " + count);
-        helper.assertTrue(new ItemStack(ModItems.DISPERSEMENT_CODEX.get()).getItem() instanceof SpellBook, "the Codex of Dispersement is not a spellbook");
-        helper.assertTrue(new ItemStack(Items.CHARCOAL).is(ModSchools.DISPERSEMENT_FOCUS), "the dispersement focus tag");
-        helper.succeed();
-    }
-
     @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "smoke_shot", timeoutTicks = 60)
     public static void theWispShotStrikesAndBlinds(GameTestHelper helper) {
         GameTestSetup.clearLeftovers(helper);

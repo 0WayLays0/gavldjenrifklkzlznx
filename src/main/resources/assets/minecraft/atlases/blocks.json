@@ -28,11 +28,9 @@
         "arcanes_aurora": "arcanes_oublies:item/scroll_palettes/aurora",
         "arcanes_mend": "arcanes_oublies:item/scroll_palettes/mend",
         "arcanes_trap": "arcanes_oublies:item/scroll_palettes/trap",
-        "arcanes_plant": "arcanes_oublies:item/scroll_palettes/plant",
         "arcanes_gale": "arcanes_oublies:item/scroll_palettes/gale",
         "arcanes_rings": "arcanes_oublies:item/scroll_palettes/rings",
-        "arcanes_dispersement": "arcanes_oublies:item/scroll_palettes/dispersement",
-        "arcanes_aberration": "arcanes_oublies:item/scroll_palettes/aberration",
+        "arcanes_other": "arcanes_oublies:item/scroll_palettes/other",
         "arcanes_spirit_fists": "arcanes_oublies:item/scroll_palettes/spirit_fists"
       }
     }

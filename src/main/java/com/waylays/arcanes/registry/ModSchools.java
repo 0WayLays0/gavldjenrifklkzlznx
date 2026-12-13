@@ -411,22 +411,6 @@ public final class ModSchools {
 
 
 
-    /** Plant Magic: flowers, pollen, seeds and sunlight; thorns that bleed, spores that poison, light that heals. */
-    public static final ResourceLocation PLANT_RESOURCE = ArcanesOublies.id("plant");
-    public static final TagKey<Item> PLANT_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("plant_focus"));
-    public static final ResourceKey<DamageType> PLANT_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("plant_magic"));
-    public static final int PLANT_COLOR = 0x6ED85A;
-
-    public static final DeferredHolder<SchoolType, SchoolType> PLANT = SCHOOLS.register(PLANT_RESOURCE.getPath(), () -> new SchoolType(
-            PLANT_RESOURCE,
-            PLANT_FOCUS,
-            Component.translatable("school." + ArcanesOublies.MODID + ".plant").withStyle(Style.EMPTY.withColor(PLANT_COLOR)),
-            ModAttributes.PLANT_SPELL_POWER,
-            ModAttributes.PLANT_MAGIC_RESIST,
-            sound(SoundEvents.AZALEA_LEAVES_PLACE),
-            PLANT_MAGIC
-    ));
-
 
 
     /**
@@ -469,42 +453,23 @@ public final class ModSchools {
     ));
 
     /**
-     * Dispersement: smoke drawn as in a painting, solid and jagged, night-blue, royal blue and cyan, flecked with pink,
-     * that forms, tears and disperses: a shot of smoke, a step through it, a ring bursting out, a cyclone, and the
-     * caster become smoke. Nothing summoned.
+     * Others ("Autres"): the spells of the small schools gathered in one, so none of them has a codex of its own for a
+     * handful of spells. Plant (Thorn Bloom, Pollen Cloud, Seed Volley, Photosynthesis), the Dispersement smoke (Wisp
+     * Shot, Smoke Step, Smoke Nova, Smoke Cyclone, Dispersal Form) and Light Corridor. Nothing summoned.
      */
-    public static final ResourceLocation DISPERSEMENT_RESOURCE = ArcanesOublies.id("dispersement");
-    public static final TagKey<Item> DISPERSEMENT_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("dispersement_focus"));
-    public static final ResourceKey<DamageType> DISPERSEMENT_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("dispersement_magic"));
-    public static final int DISPERSEMENT_COLOR = 0x5A82FF;
+    public static final ResourceLocation OTHER_RESOURCE = ArcanesOublies.id("other");
+    public static final TagKey<Item> OTHER_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("other_focus"));
+    public static final ResourceKey<DamageType> OTHER_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("other_magic"));
+    public static final int OTHER_COLOR = 0xE27CFF;
 
-    public static final DeferredHolder<SchoolType, SchoolType> DISPERSEMENT = SCHOOLS.register(DISPERSEMENT_RESOURCE.getPath(), () -> new SchoolType(
-            DISPERSEMENT_RESOURCE,
-            DISPERSEMENT_FOCUS,
-            Component.translatable("school." + ArcanesOublies.MODID + ".dispersement").withStyle(Style.EMPTY.withColor(DISPERSEMENT_COLOR)),
-            ModAttributes.DISPERSEMENT_SPELL_POWER,
-            ModAttributes.DISPERSEMENT_MAGIC_RESIST,
-            sound(SoundEvents.FIRE_EXTINGUISH),
-            DISPERSEMENT_MAGIC
-    ));
-
-    /**
-     * Aberration: the real cracking open. Light split into its colours, the picture breaking into pixels, the void
-     * beyond, a black sun with shards breaking out of it, eyes that look back. Nothing summoned.
-     */
-    public static final ResourceLocation ABERRATION_RESOURCE = ArcanesOublies.id("aberration");
-    public static final TagKey<Item> ABERRATION_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("aberration_focus"));
-    public static final ResourceKey<DamageType> ABERRATION_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("aberration_magic"));
-    public static final int ABERRATION_COLOR = 0xE27CFF;
-
-    public static final DeferredHolder<SchoolType, SchoolType> ABERRATION = SCHOOLS.register(ABERRATION_RESOURCE.getPath(), () -> new SchoolType(
-            ABERRATION_RESOURCE,
-            ABERRATION_FOCUS,
-            Component.translatable("school." + ArcanesOublies.MODID + ".aberration").withStyle(Style.EMPTY.withColor(ABERRATION_COLOR)),
-            ModAttributes.ABERRATION_SPELL_POWER,
-            ModAttributes.ABERRATION_MAGIC_RESIST,
+    public static final DeferredHolder<SchoolType, SchoolType> OTHER = SCHOOLS.register(OTHER_RESOURCE.getPath(), () -> new SchoolType(
+            OTHER_RESOURCE,
+            OTHER_FOCUS,
+            Component.translatable("school." + ArcanesOublies.MODID + ".other").withStyle(Style.EMPTY.withColor(OTHER_COLOR)),
+            ModAttributes.OTHER_SPELL_POWER,
+            ModAttributes.OTHER_MAGIC_RESIST,
             sound(SoundEvents.AMETHYST_BLOCK_CHIME),
-            ABERRATION_MAGIC
+            OTHER_MAGIC
     ));
 
     /**

@@ -24,7 +24,7 @@ import java.util.List;
 @AutoSpellConfig
 public class SmokeCycloneSpell extends ElementSpell {
     public SmokeCycloneSpell() {
-        super("smoke_cyclone", ModSchools.DISPERSEMENT_RESOURCE, SpellRarity.RARE, 6, 20, CastType.INSTANT, SpellAnimations.CHARGE_RAISED_HAND);
+        super("smoke_cyclone", ModSchools.OTHER_RESOURCE, SpellRarity.RARE, 6, 20, CastType.INSTANT, SpellAnimations.CHARGE_RAISED_HAND);
         this.manaCostPerLevel = 5;
         this.baseSpellPower = 4;
         this.spellPowerPerLevel = 1;

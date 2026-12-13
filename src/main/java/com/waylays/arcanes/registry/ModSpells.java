@@ -600,15 +600,8 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> SMOKE_NOVA = register(new com.waylays.arcanes.spells.smoke.SmokeNovaSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> SMOKE_CYCLONE = register(new com.waylays.arcanes.spells.smoke.SmokeCycloneSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> DISPERSAL_FORM = register(new com.waylays.arcanes.spells.smoke.DispersalFormSpell());
-    // Aberration
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> PIXEL_SHARDS = register(new com.waylays.arcanes.spells.aberration.PixelShardsSpell());
+    // Others: Light Corridor (the plant and smoke spells above are in the Others school too)
     public static final DeferredHolder<AbstractSpell, AbstractSpell> LIGHT_CORRIDOR = register(new com.waylays.arcanes.spells.aberration.LightCorridorSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> REALITY_MELT = register(new com.waylays.arcanes.spells.aberration.RealityMeltSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> RIFT = register(new com.waylays.arcanes.spells.aberration.RiftSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> EYES_BEYOND = register(new com.waylays.arcanes.spells.aberration.EyesBeyondSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> COLORLESS_WORLD = register(new com.waylays.arcanes.spells.aberration.ColorlessWorldSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> PIXEL_CASCADE = register(new com.waylays.arcanes.spells.aberration.PixelCascadeSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> TRANSCENDENCE = register(new com.waylays.arcanes.spells.aberration.TranscendenceSpell());
     // The Spirit Fists
     public static final DeferredHolder<AbstractSpell, AbstractSpell> SPIRIT_JAB = register(new com.waylays.arcanes.spells.fists.SpiritJabSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> PORTAL_BARRAGE = register(new com.waylays.arcanes.spells.fists.PortalBarrageSpell());

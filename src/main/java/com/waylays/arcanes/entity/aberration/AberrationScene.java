@@ -36,7 +36,7 @@ import java.util.Set;
 /**
  * A spell of Aberration at work: the real cracking open, its light split into its colours, the picture breaking into
  * pixels, the void beyond (drawn by {@code AberrationSceneRenderer}; the screens of those caught in it are touched by
- * {@code AberrationScreen}). None summons anything.
+ * the screen). None summons anything.
  * <ul>
  * <li>{@link Kind#SHARD}, Pixel Shards: shards of prismatic pixels thrown in a fan like wings, each striking the first
  * one it meets and bursting into coloured squares.</li>
@@ -57,7 +57,7 @@ import java.util.Set;
  * </ul>
  */
 public class AberrationScene extends SpellEffectEntity {
-    public enum Kind { SHARD, CORRIDOR, MELT, RIFT, GAZE, COLORLESS, CASCADE, TRANSCEND }
+    public enum Kind { CORRIDOR }
 
     /** Pixel Shards: speed, how long they fly, how long the burst is seen. */
     public static final float SHARD_SPEED = 1.6f;
@@ -259,53 +259,8 @@ public class AberrationScene extends SpellEffectEntity {
             return;
         }
         switch (getKind()) {
-            case SHARD -> shard();
             case CORRIDOR -> corridor();
-            case MELT -> melt();
-            case RIFT -> rift();
-            case GAZE -> gaze();
-            case COLORLESS -> colorless();
-            case CASCADE -> cascade();
-            case TRANSCEND -> transcend();
         }
-    }
-
-    // ---------------------------------------------------------------- Pixel Shards
-
-    private void shard() {
-        if (burst()) {
-            return;
-        }
-        if (tickCount >= SHARD_TIME) {
-            setBurst();
-            this.entityData.set(DATA_LIFE, tickCount + SHARD_AFTER);
-            return;
-        }
-        Vec3 here = position(), next = here.add(aim().scale(SHARD_SPEED));
-        LivingEntity struck = null;
-        double nearest = Double.MAX_VALUE;
-        for (LivingEntity e : enemies(SHARD_SPEED + 2, here)) {
-            Optional<Vec3> on = e.getBoundingBox().inflate(.25).clip(here, next);
-            if (on.isPresent() && on.get().distanceToSqr(here) < nearest) {
-                nearest = on.get().distanceToSqr(here);
-                struck = e;
-            }
-        }
-        if (struck != null) {
-            setPos(here.add(aim().scale(Math.sqrt(nearest))));
-            hurt(struck, power);
-            sound(SoundEvents.AMETHYST_CLUSTER_BREAK, .6f, 1.6f);
-            setBurst();
-            this.entityData.set(DATA_LIFE, tickCount + SHARD_AFTER);
-            return;
-        }
-        if (level().clip(new ClipContext(here, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.BLOCK) {
-            sound(SoundEvents.AMETHYST_BLOCK_CHIME, .5f, 1.8f);
-            setBurst();
-            this.entityData.set(DATA_LIFE, tickCount + SHARD_AFTER);
-            return;
-        }
-        setPos(next);
     }
 
     // ---------------------------------------------------------------- Light Corridor
@@ -349,206 +304,4 @@ public class AberrationScene extends SpellEffectEntity {
         }
     }
 
-    // ---------------------------------------------------------------- Reality Melt
-
-    private void melt() {
-        if (tickCount == 1) {
-            sound(SoundEvents.RESPAWN_ANCHOR_CHARGE, 1f, .6f);
-            sound(SoundEvents.AMETHYST_BLOCK_CHIME, 1f, .5f);
-        }
-        if (tickCount % 20 == 0) {
-            sound(SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, .8f, .6f);
-        }
-        float r = MELT_R * Math.min(1, tickCount / 12f);
-        for (LivingEntity e : enemies(r + 1, position())) {
-            Vec3 rel = e.position().subtract(position());
-            if (rel.x * rel.x + rel.z * rel.z > r * r || Math.abs(rel.y) > 1.5) {
-                continue;
-            }
-            // Sinking: slowed almost to stillness, burned
-            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 3, false, true, true));
-            if (tickCount % MELT_EVERY == 0) {
-                hurtEvery(e, power, MELT_EVERY);
-            }
-        }
-    }
-
-    // ---------------------------------------------------------------- Rift
-
-    private void rift() {
-        if (tickCount == 1) {
-            sound(SoundEvents.END_PORTAL_SPAWN, .8f, 1.4f);
-            sound(SoundEvents.GLASS_BREAK, 1.4f, .5f);
-            SpellUtil.cameraShake(level(), position(), 8, 12);
-        }
-        if (tickCount % 20 == 0) {
-            sound(SoundEvents.PORTAL_AMBIENT, 1f, .6f);
-        }
-        if (tickCount > getLife() - 10) {
-            return;
-        }
-        Vec3 core = position().add(0, RIFT_H * .5, 0);
-        for (LivingEntity e : enemies(RIFT_PULL, core)) {
-            Vec3 rel = e.position().add(0, e.getBbHeight() * .5, 0).subtract(core);
-            double flat = Math.sqrt(rel.x * rel.x + rel.z * rel.z);
-            if (flat < 1.3 && Math.abs(rel.y) < RIFT_H * .5) {
-                // Swallowed and spat out elsewhere
-                Integer last = lastHurt.get(e.getId());
-                if (last != null && tickCount - last < 20) {
-                    continue;
-                }
-                hurtEvery(e, power, 20);
-                for (int tries = 0; tries < 8; tries++) {
-                    double a = random.nextDouble() * Math.PI * 2, d = 6 + random.nextDouble() * 6;
-                    if (e.randomTeleport(getX() + Math.cos(a) * d, getY() + 2, getZ() + Math.sin(a) * d, true)) {
-                        break;
-                    }
-                }
-                e.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 80, 0, false, true, true));
-                if (e instanceof Mob mob) {
-                    mob.setTarget(null);
-                }
-                continue;
-            }
-            Vec3 in = new Vec3(-rel.x, 0, -rel.z).normalize();
-            double k = Math.min(.3, .06 + (RIFT_PULL - flat) * .03);
-            Vec3 v = e.getDeltaMovement();
-            e.setDeltaMovement(v.x * .7 + in.x * k, v.y, v.z * .7 + in.z * k);
-            e.hurtMarked = true;
-        }
-    }
-
-    // ---------------------------------------------------------------- Eyes Beyond
-
-    private void gaze() {
-        Entity t = target();
-        LivingEntity foe = t instanceof LivingEntity l && l.isAlive() && l.distanceToSqr(this) < 64 * 64 ? l : null;
-        if (t != null && foe == null) {
-            // The foe they stared at is gone: they close
-            this.entityData.set(DATA_TARGET, -1);
-            this.entityData.set(DATA_LIFE, Math.min(getLife(), tickCount + 10));
-        }
-        if (foe != null) {
-            follow(foe, 0);
-        }
-        if (tickCount == 1) {
-            sound(SoundEvents.ELDER_GUARDIAN_CURSE, .6f, 1.6f);
-            sound(SoundEvents.ILLUSIONER_PREPARE_BLINDNESS, 1f, .7f);
-        }
-        if (foe != null && tickCount % 5 == 0) {
-            foe.addEffect(new MobEffectInstance(MobEffects.GLOWING, 20, 0, false, false, true));
-            foe.removeEffect(MobEffects.INVISIBILITY);
-        }
-        if (tickCount > 10 && tickCount % GAZE_EVERY == 0) {
-            LivingEntity struck = foe;
-            if (struck == null) {
-                List<LivingEntity> near = enemies(GAZE_R + 4, position().add(0, 1, 0));
-                struck = near.isEmpty() ? null : near.get(0);
-            }
-            if (struck != null) {
-                hurt(struck, power);
-                sound(SoundEvents.AMETHYST_BLOCK_CHIME, 1f, 1.9f);
-            }
-        }
-    }
-
-    // ---------------------------------------------------------------- Colorless World
-
-    private void colorless() {
-        if (tickCount == 1) {
-            sound(SoundEvents.BEACON_DEACTIVATE, 1.4f, .5f);
-            sound(SoundEvents.ILLUSIONER_CAST_SPELL, 1f, .6f);
-        }
-        if (tickCount % 30 == 0) {
-            sound(SoundEvents.BEACON_AMBIENT, 1f, .5f);
-        }
-        for (LivingEntity e : enemies(COLORLESS_R, position().add(0, 1, 0))) {
-            if (tickCount % 20 == 1) {
-                e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 25, 1, false, true, true));
-                e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 25, 1, false, true, true));
-            }
-            if (tickCount % COLORLESS_EVERY == 0) {
-                // A glitch: thrown a little way, losing whoever it was after
-                double a = random.nextDouble() * Math.PI * 2, d = .8 + random.nextDouble() * 1.2;
-                e.randomTeleport(e.getX() + Math.cos(a) * d, e.getY() + .5, e.getZ() + Math.sin(a) * d, false);
-                if (e instanceof Mob mob) {
-                    mob.setTarget(null);
-                }
-                hurtEvery(e, power * .5f, 30);
-            }
-        }
-    }
-
-    // ---------------------------------------------------------------- Pixel Cascade
-
-    private void cascade() {
-        int life = getLife();
-        if (tickCount == 1) {
-            sound(SoundEvents.BEACON_POWER_SELECT, 1.4f, .5f);
-            sound(SoundEvents.AMETHYST_BLOCK_CHIME, 1.6f, .5f);
-        }
-        int beamAt = life - CASCADE_BEAM;
-        // The columns: one starts falling every few ticks, and strikes where it lands
-        int landing = tickCount - CASCADE_FALL;
-        if (landing >= 10 && landing < beamAt - 6 && landing % CASCADE_EVERY == 0) {
-            int k = landing / CASCADE_EVERY;
-            Vec3 at = position().add(column(getId(), k));
-            level().playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, .7f, .8f + hash(k) * .6f);
-            for (LivingEntity e : enemies(1.6, at.add(0, 1, 0))) {
-                hurt(e, power * .5f);
-            }
-        }
-        if (tickCount == beamAt) {
-            sound(SoundEvents.BEACON_ACTIVATE, 2f, 1.4f);
-            sound(SoundEvents.TOTEM_USE, 1f, 1.6f);
-            SpellUtil.cameraShake(level(), position(), 14, CASCADE_R + 6);
-            for (LivingEntity e : enemies(CASCADE_R, position().add(0, 1, 0))) {
-                Vec3 out = e.position().subtract(position());
-                double d = Math.sqrt(out.x * out.x + out.z * out.z);
-                hurt(e, power * 2f * (float) (1 - .5 * d / CASCADE_R));
-                Vec3 push = d < .1 ? Vec3.ZERO : new Vec3(out.x, 0, out.z).normalize().scale(1.2);
-                e.setDeltaMovement(push.x, .5, push.z);
-                e.hurtMarked = true;
-            }
-        }
-    }
-
-    // ---------------------------------------------------------------- Transcendence
-
-    private void transcend() {
-        Entity caster = getOwner();
-        if (!(caster instanceof LivingEntity saint) || !saint.isAlive()) {
-            discard();
-            return;
-        }
-        follow(saint, 0);
-        if (tickCount == 1) {
-            sound(SoundEvents.BEACON_ACTIVATE, 2f, .7f);
-            sound(SoundEvents.TOTEM_USE, 1f, .8f);
-            saint.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 30, 0, false, false, true));
-        }
-        if (tickCount == 30) {
-            saint.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, getLife() - 30 + 20, 0, false, false, true));
-        }
-        if (tickCount % 10 == 1) {
-            saint.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 15, 4, false, false, true));
-            saint.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 15, 1, false, false, true));
-        }
-        if (tickCount % 20 == 0) {
-            sound(SoundEvents.BEACON_AMBIENT, 1.2f, 1.6f);
-        }
-        saint.fallDistance = 0;
-        for (LivingEntity e : enemies(TRANSCEND_R, saint.position().add(0, 1, 0))) {
-            if (e == saint) {
-                continue;
-            }
-            if (hurtEvery(e, power * .5f, 10)) {
-                Vec3 out = e.position().subtract(saint.position());
-                Vec3 push = new Vec3(out.x, 0, out.z).normalize().scale(.5);
-                e.setDeltaMovement(push.x, .2, push.z);
-                e.hurtMarked = true;
-                e.igniteForSeconds(2);
-            }
-        }
-    }
 }

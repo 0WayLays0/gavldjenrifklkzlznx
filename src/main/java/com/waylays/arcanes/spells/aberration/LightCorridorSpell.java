@@ -24,7 +24,7 @@ import java.util.List;
 @AutoSpellConfig
 public class LightCorridorSpell extends ElementSpell {
     public LightCorridorSpell() {
-        super("light_corridor", ModSchools.ABERRATION_RESOURCE, SpellRarity.UNCOMMON, 8, 7, CastType.INSTANT, SpellAnimations.ONE_HANDED_HORIZONTAL_SWING_ANIMATION);
+        super("light_corridor", ModSchools.OTHER_RESOURCE, SpellRarity.UNCOMMON, 8, 7, CastType.INSTANT, SpellAnimations.ONE_HANDED_HORIZONTAL_SWING_ANIMATION);
         this.manaCostPerLevel = 3;
         this.baseSpellPower = 7;
         this.spellPowerPerLevel = 1;

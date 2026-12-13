@@ -288,9 +288,8 @@ def transcendence_icon():
     return _icon(draw)
 
 
-ICONS = (("pixel_shards", pixel_shards_icon), ("light_corridor", light_corridor_icon), ("reality_melt", reality_melt_icon), ("rift", rift_icon),
-         ("eyes_beyond", eyes_beyond_icon), ("colorless_world", colorless_world_icon), ("pixel_cascade", pixel_cascade_icon),
-         ("transcendence", transcendence_icon))
+# Only Light Corridor is left of Aberration, in the Others school
+ICONS = (("light_corridor", light_corridor_icon),)
 
 
 def _cover(d, img, W, H):
@@ -396,11 +395,9 @@ def main():
         g.save(fn(), f"textures/gui/spell_icons/{name}.png")
     hide = [(8, 8, 14), (18, 16, 28), (32, 28, 50), (54, 48, 84)]
     tex = ck.codex_texture(hide, (230, 230, 245), (120, 120, 150), IRIS, _cover, 5403)
-    ck.write_book("aberration_codex", ck.codex_icon((8, 8, 14), (26, 24, 42), (60, 56, 96), (230, 230, 245), (120, 120, 150), IRIS), tex)
-    ck.write_ring("aberration", ck.ring((10, 10, 16), (230, 230, 245), WHITE, (120, 120, 150), (255, 106, 213), IRIS_LIGHT))
-    g.write_json("shaders/post/aberration.json", SHADER_POST)
-    g.write_json("shaders/program/aberration.json", SHADER_PROGRAM)
-    _write_text("shaders/program/aberration.fsh", SHADER_FRAGMENT)
+    # The Others school's codex and ring (Codex of Others)
+    ck.write_book("other_codex", ck.codex_icon((8, 8, 14), (26, 24, 42), (60, 56, 96), (230, 230, 245), (120, 120, 150), IRIS), tex)
+    ck.write_ring("other", ck.ring((10, 10, 16), (230, 230, 245), WHITE, (120, 120, 150), (255, 106, 213), IRIS_LIGHT))
 
 
 if __name__ == "__main__":

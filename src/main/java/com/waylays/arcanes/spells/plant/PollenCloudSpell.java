@@ -23,7 +23,7 @@ import java.util.List;
 @AutoSpellConfig
 public class PollenCloudSpell extends ElementSpell {
     public PollenCloudSpell() {
-        super("pollen_cloud", ModSchools.PLANT_RESOURCE, SpellRarity.UNCOMMON, 6, 20, CastType.INSTANT, SpellAnimations.SELF_CAST_ANIMATION);
+        super("pollen_cloud", ModSchools.OTHER_RESOURCE, SpellRarity.UNCOMMON, 6, 20, CastType.INSTANT, SpellAnimations.SELF_CAST_ANIMATION);
         this.manaCostPerLevel = 5;
         this.baseSpellPower = 4;
         this.spellPowerPerLevel = 1;

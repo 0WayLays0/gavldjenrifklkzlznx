@@ -400,10 +400,7 @@ def main():
     g.save(mist_texture(), "textures/entity/smoke/mist.png")
     for name, fn in ICONS:
         g.save(fn(), f"textures/gui/spell_icons/{name}.png")
-    hide = [(14, 14, 48), (26, 26, 88), (44, 48, 150), (70, 90, 210)]
-    tex = ck.codex_texture(hide, SILVER, SILVER_DARK, CYAN, _cover, 5360)
-    ck.write_book("dispersement_codex", ck.codex_icon((14, 14, 48), (34, 36, 120), (60, 80, 200), SILVER, SILVER_DARK, CYAN), tex)
-    ck.write_ring("dispersement", ck.ring((14, 14, 48), SILVER, (255, 255, 255), SILVER_DARK, BLUE, CYAN))
+    # The smoke spells are in the Others school: its codex and ring are written by aberration_assets.py
 
 
 if __name__ == "__main__":

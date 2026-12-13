@@ -81,11 +81,9 @@ public final class ModCreativeTabs {
             new Section(ModSchools.AURORA, () -> new ItemStack(ModItems.BOREAL_CODEX.get()), List.of(ModItems.BOREAL_CODEX)),
             new Section(ModSchools.MEND, () -> new ItemStack(ModItems.CODEX_OF_MENDING.get()), List.of(ModItems.CODEX_OF_MENDING)),
             new Section(ModSchools.TRAP, () -> new ItemStack(ModItems.TRAPPERS_CODEX.get()), List.of(ModItems.TRAPPERS_CODEX)),
-            new Section(ModSchools.PLANT, () -> new ItemStack(ModItems.HERBARIUM_CODEX.get()), List.of(ModItems.HERBARIUM_CODEX)),
             new Section(ModSchools.GALE, () -> new ItemStack(ModItems.VIOLET_GALE_CODEX.get()), List.of(ModItems.VIOLET_GALE_CODEX)),
             new Section(ModSchools.RINGS, () -> new ItemStack(ModItems.EIGHT_RINGS_CODEX.get()), List.of(ModItems.EIGHT_RINGS_CODEX)),
-            new Section(ModSchools.DISPERSEMENT, () -> new ItemStack(ModItems.DISPERSEMENT_CODEX.get()), List.of(ModItems.DISPERSEMENT_CODEX)),
-            new Section(ModSchools.ABERRATION, () -> new ItemStack(ModItems.ABERRATION_CODEX.get()), List.of(ModItems.ABERRATION_CODEX)),
+            new Section(ModSchools.OTHER, () -> new ItemStack(ModItems.OTHER_CODEX.get()), List.of(ModItems.OTHER_CODEX)),
             new Section(ModSchools.SPIRIT_FISTS, () -> new ItemStack(ModItems.SPIRIT_FISTS_CODEX.get()), List.of(ModItems.SPIRIT_FISTS_CODEX)));
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN = TABS.register("main", () -> CreativeModeTab.builder()

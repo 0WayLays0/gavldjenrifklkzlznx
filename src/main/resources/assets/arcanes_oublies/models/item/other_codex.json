@@ -2,11 +2,11 @@
   "parent": "minecraft:item/handheld",
   "loader": "neoforge:separate_transforms",
   "base": {
-    "parent": "arcanes_oublies:item/herbarium_codex_3d"
+    "parent": "arcanes_oublies:item/other_codex_3d"
   },
   "perspectives": {
     "gui": {
-      "parent": "arcanes_oublies:item/herbarium_codex_gui"
+      "parent": "arcanes_oublies:item/other_codex_gui"
     }
   }
 }

@@ -56,28 +56,6 @@ public final class ElementGameTests {
         helper.succeed();
     }
 
-    private static int count(ResourceLocation id, GameTestHelper helper) {
-        SchoolType school = SchoolRegistry.getSchool(id);
-        helper.assertTrue(school != null, "no school " + id);
-        int count = 0;
-        for (DeferredHolder<AbstractSpell, ? extends AbstractSpell> entry : ModSpells.SPELLS.getEntries()) {
-            AbstractSpell spell = SpellRegistry.getSpell(entry.getId());
-            if (spell.getSchoolType() == school) {
-                helper.assertTrue(spell instanceof ElementSpell, entry.getId() + " is in the school but not one of its spells");
-                count++;
-            }
-        }
-        return count;
-    }
-
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true)
-    public static void elementSchoolsAreRegistered(GameTestHelper helper) {
-        helper.assertTrue(count(ModSchools.PLANT_RESOURCE, helper) == 5, "expected 5 Plant spells");
-        helper.assertTrue(new ItemStack(ModItems.HERBARIUM_CODEX.get()).getItem() instanceof SpellBook, "the Herbarium Codex is not a spellbook");
-        helper.assertTrue(new ItemStack(Items.BONE_MEAL).is(ModSchools.PLANT_FOCUS), "the plant focus tag");
-        helper.succeed();
-    }
-
     private static Vec3 at(GameTestHelper helper, double x, double z) {
         return helper.absoluteVec(new Vec3(x, 2, z));
     }

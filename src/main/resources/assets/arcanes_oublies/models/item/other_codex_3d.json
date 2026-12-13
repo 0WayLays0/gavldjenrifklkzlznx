@@ -1,7 +1,7 @@
 {
   "textures": {
-    "book": "arcanes_oublies:item/dispersement_codex_3d",
-    "particle": "arcanes_oublies:item/dispersement_codex_3d"
+    "book": "arcanes_oublies:item/other_codex_3d",
+    "particle": "arcanes_oublies:item/other_codex_3d"
   },
   "elements": [
     {

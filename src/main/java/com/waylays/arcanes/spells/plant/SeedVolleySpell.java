@@ -23,7 +23,7 @@ import java.util.List;
 @AutoSpellConfig
 public class SeedVolleySpell extends ElementSpell {
     public SeedVolleySpell() {
-        super("seed_volley", ModSchools.PLANT_RESOURCE, SpellRarity.UNCOMMON, 6, 10, CastType.INSTANT, SpellAnimations.ONE_HANDED_HORIZONTAL_SWING_ANIMATION);
+        super("seed_volley", ModSchools.OTHER_RESOURCE, SpellRarity.UNCOMMON, 6, 10, CastType.INSTANT, SpellAnimations.ONE_HANDED_HORIZONTAL_SWING_ANIMATION);
         this.manaCostPerLevel = 4;
         this.baseSpellPower = 5;
         this.spellPowerPerLevel = 1;

@@ -60,16 +60,12 @@ public final class ModAttributes {
     public static final DeferredHolder<Attribute, Attribute> MEND_MAGIC_RESIST = resistanceAttribute("mend");
     public static final DeferredHolder<Attribute, Attribute> TRAP_SPELL_POWER = powerAttribute("trap");
     public static final DeferredHolder<Attribute, Attribute> TRAP_MAGIC_RESIST = resistanceAttribute("trap");
-    public static final DeferredHolder<Attribute, Attribute> PLANT_SPELL_POWER = powerAttribute("plant");
-    public static final DeferredHolder<Attribute, Attribute> PLANT_MAGIC_RESIST = resistanceAttribute("plant");
     public static final DeferredHolder<Attribute, Attribute> GALE_SPELL_POWER = powerAttribute("gale");
     public static final DeferredHolder<Attribute, Attribute> GALE_MAGIC_RESIST = resistanceAttribute("gale");
     public static final DeferredHolder<Attribute, Attribute> RINGS_SPELL_POWER = powerAttribute("rings");
     public static final DeferredHolder<Attribute, Attribute> RINGS_MAGIC_RESIST = resistanceAttribute("rings");
-    public static final DeferredHolder<Attribute, Attribute> DISPERSEMENT_SPELL_POWER = powerAttribute("dispersement");
-    public static final DeferredHolder<Attribute, Attribute> DISPERSEMENT_MAGIC_RESIST = resistanceAttribute("dispersement");
-    public static final DeferredHolder<Attribute, Attribute> ABERRATION_SPELL_POWER = powerAttribute("aberration");
-    public static final DeferredHolder<Attribute, Attribute> ABERRATION_MAGIC_RESIST = resistanceAttribute("aberration");
+    public static final DeferredHolder<Attribute, Attribute> OTHER_SPELL_POWER = powerAttribute("other");
+    public static final DeferredHolder<Attribute, Attribute> OTHER_MAGIC_RESIST = resistanceAttribute("other");
     public static final DeferredHolder<Attribute, Attribute> SPIRIT_FISTS_SPELL_POWER = powerAttribute("spirit_fists");
     public static final DeferredHolder<Attribute, Attribute> SPIRIT_FISTS_MAGIC_RESIST = resistanceAttribute("spirit_fists");
 

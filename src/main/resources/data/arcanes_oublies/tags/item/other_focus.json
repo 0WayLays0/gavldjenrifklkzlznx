@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:tinted_glass",
+    "minecraft:glass_pane",
+    "minecraft:ender_eye",
+    "minecraft:bone_meal",
+    "minecraft:moss_block",
+    "minecraft:flowering_azalea",
+    "minecraft:spore_blossom",
+    "minecraft:charcoal",
+    "minecraft:coal",
+    "minecraft:soul_campfire"
+  ]
+}

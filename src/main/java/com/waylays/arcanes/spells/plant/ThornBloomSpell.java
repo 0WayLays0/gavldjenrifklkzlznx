@@ -23,7 +23,7 @@ import java.util.List;
 @AutoSpellConfig
 public class ThornBloomSpell extends ElementSpell {
     public ThornBloomSpell() {
-        super("thorn_bloom", ModSchools.PLANT_RESOURCE, SpellRarity.COMMON, 8, 8, CastType.INSTANT, SpellAnimations.TOUCH_GROUND_ANIMATION);
+        super("thorn_bloom", ModSchools.OTHER_RESOURCE, SpellRarity.COMMON, 8, 8, CastType.INSTANT, SpellAnimations.TOUCH_GROUND_ANIMATION);
         this.manaCostPerLevel = 3;
         this.baseSpellPower = 5;
         this.spellPowerPerLevel = 1;

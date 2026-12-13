@@ -86,16 +86,12 @@ public final class ModItems {
             () -> spellbook(10, ModAttributes.MEND_SPELL_POWER));
     public static final DeferredHolder<Item, Item> TRAPPERS_CODEX = ITEMS.register("trappers_codex",
             () -> spellbook(10, ModAttributes.TRAP_SPELL_POWER));
-    public static final DeferredHolder<Item, Item> HERBARIUM_CODEX = ITEMS.register("herbarium_codex",
-            () -> spellbook(10, ModAttributes.PLANT_SPELL_POWER));
     public static final DeferredHolder<Item, Item> VIOLET_GALE_CODEX = ITEMS.register("violet_gale_codex",
             () -> spellbook(10, ModAttributes.GALE_SPELL_POWER));
     public static final DeferredHolder<Item, Item> EIGHT_RINGS_CODEX = ITEMS.register("eight_rings_codex",
             () -> spellbook(10, ModAttributes.RINGS_SPELL_POWER));
-    public static final DeferredHolder<Item, Item> DISPERSEMENT_CODEX = ITEMS.register("dispersement_codex",
-            () -> spellbook(10, ModAttributes.DISPERSEMENT_SPELL_POWER));
-    public static final DeferredHolder<Item, Item> ABERRATION_CODEX = ITEMS.register("aberration_codex",
-            () -> spellbook(10, ModAttributes.ABERRATION_SPELL_POWER));
+    public static final DeferredHolder<Item, Item> OTHER_CODEX = ITEMS.register("other_codex",
+            () -> spellbook(10, ModAttributes.OTHER_SPELL_POWER));
     /** The Spirit Fists' spellbook: 10 slots, +10% Spirit Fists Spell Power, +200 max mana. */
     public static final DeferredHolder<Item, Item> SPIRIT_FISTS_CODEX = ITEMS.register("spirit_fists_codex",
             () -> spellbook(10, ModAttributes.SPIRIT_FISTS_SPELL_POWER));

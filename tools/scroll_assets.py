@@ -63,16 +63,12 @@ PALETTES = {
     "mend": ["f0ecdc", "f6f2e6", "fffcf2", "d6ceb2", "e6dfc8", "52d68e", "1f9a5a", "0c5030", "ffe8a0", "e0b050", "8a6018"],
     # Dark hide-brown paper, the writing in poison green, brass rod ends
     "trap": ["5a4640", "66504a", "745e56", "463630", "503e38", "a0ff60", "4ec040", "1e6a1e", "f0d890", "d6aa50", "785624"],
-    # Pale green paper, the writing in deep leaf green, bronze rod ends
-    "plant": ["dcecc8", "e8f4d8", "f6fcee", "bcd2a4", "ccdeb4", "7ad860", "2e8a2a", "164a16", "f0c890", "c48c46", "6a4418"],
     # Pale lavender paper, the writing in deep violet, silver rod ends
     "gale": ["e8e0f4", "f0eafa", "faf6ff", "cbbfe0", "dad0ec", "c9a8ff", "8a64d8", "3c2470", "f4f0fa", "c8c0dc", "7a6c9a"],
     # Ivory paper, the writing in crimson, gold rod ends
     "rings": ["f2e6d2", "f8eedc", "fffaf0", "d6c4a6", "e6d6ba", "ff6a4a", "c8321e", "6e1610", "ffd27a", "e0a040", "8a5a14"],
-    # Night-blue paper, the writing in cyan, silver rod ends
-    "dispersement": ["1e1c5c", "28266e", "343482", "161444", "1a184e", "58e8ff", "466eff", "2a30b4", "dce2f5", "a8b0cc", "6e76a0"],
     # Black paper, the writing in a prism's colours, silver rod ends
-    "aberration": ["1a1a22", "22222c", "2c2c38", "121218", "16161e", "ff6ad5", "8a5cff", "3ad7ff", "f4f4ff", "c8c8dc", "7a7a96"],
+    "other": ["1a1a22", "22222c", "2c2c38", "121218", "16161e", "ff6ad5", "8a5cff", "3ad7ff", "f4f4ff", "c8c8dc", "7a7a96"],
     # Jade paper, the writing in violet, silver rod ends
     "spirit_fists": ["cfeee0", "dcf5ea", "eefcf6", "a8d8c2", "bce4d2", "9a4dff", "6a2ad0", "2c1060", "dce2f5", "a8b0cc", "6e76a0"],
 }

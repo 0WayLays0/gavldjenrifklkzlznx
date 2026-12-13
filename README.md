@@ -441,18 +441,6 @@ allonge les malédictions.
 | **Champ de mines** (Minefield, épique) | Sept mines autour du point visé, chacune une malédiction différente. |
 | **Toile maudite** (Cursed Web, ultime) | Une toile de 10 blocs : toutes les 2 s, chaque ennemi dedans subit une nouvelle malédiction, à tour de rôle. |
 
-### Magie des Plantes
-
-Cinq sorts de fleurs, de pollen et de soleil, aucune invocation. Livre : **Codex Herbier** (Herbarium Codex) ; focus :
-poudre d'os, bloc de mousse, azalée fleurie, sporophore.
-
-| Sort | Effet |
-|---|---|
-| **Floraison d'épines** (Thorn Bloom, commun) | Un bouton sort du sol, s'ouvre en grande fleur et projette ses épines tout autour. |
-| **Nuage de pollen** (Pollen Cloud, peu commun) | Un nuage de pollen doré : les ennemis éternuent, titubent et faiblissent ; vous et vos alliés dedans êtes soignés. |
-| **Salve de graines** (Seed Volley, peu commun) | Un éventail de graines qui se plantent, germent en vesses-de-loup et éclatent en spores empoisonnées. |
-| **Photosynthèse** (Photosynthesis, rare) | Un rayon de soleil tombe sur vous : vous et vos alliés proches êtes soignés chaque seconde, deux fois plus à ciel ouvert le jour. |
-
 ### Magie de la Bourrasque (Gale)
 
 Neuf sorts d'air si dense qu'il **déforme la lumière** : des lignes qui ondulent, claires sur sombres, à travers lesquelles le
@@ -489,42 +477,26 @@ fer, pépite d'or. Aucune invocation.
 | **Ring Ascent** (envol des anneaux, peu commun) | Les anneaux tournent sous les pieds comme un réacteur et **projettent le lanceur en l'air et vers l'avant** (pas de dégâts de chute) ; à l'atterrissage, une onde de choc (4,5 blocs). Comme le dash, c'est le jeu du joueur qui le lance (hauteur toujours la même). |
 | **Ring Maelstrom** (maelström d'anneaux, légendaire) | Les anneaux deviennent **géants** et tournent en colonne au-dessus de l'endroit visé (6 blocs de rayon, 8 à 11 s) : ils aspirent tout ce qui est autour vers le centre et le broient, puis **s'écrasent ensemble au sol** dans une grande onde de choc. |
 
-### Dispersement (fumée)
+### Autres (Others)
 
-Cinq sorts de **fumée dessinée comme une peinture** : formes **pleines et dentelées** (jamais un voile transparent, qui
-cachait les sorts), contour bleu nuit, corps bleu roi, bleu vif et **cyan** au cœur, touches de **rose**, halo violet.
-Chaque volute **se forme, se déchire puis se disperse** en quatre étapes. Couleurs d'après la référence donnée ; formes
-originales. Livre : **Codex of Dispersement** ; focus : charbon de bois, charbon, feu de camp des âmes. Aucune invocation.
+L'école des petites magies : les sorts qui n'avaient pas assez de compagnons pour une école à eux sont rangés ici,
+dans un seul livre, le **Codex of Others** (focus : verre teinté, vitre, œil de l'Ender, poudre d'os, bloc de mousse,
+azalée fleurie, sporophore, charbon de bois, charbon, feu de camp des âmes). Dix sorts, aucune invocation : les quatre
+sorts de **plantes**, les cinq sorts de **fumée** du Dispersement (fumée dessinée comme une peinture, pleine et
+dentelée, bleu nuit, bleu roi et cyan, touches de rose) et le **Couloir de lumière**, seul reste de l'Aberration.
 
 | Sort | Effet |
 |---|---|
+| **Floraison d'épines** (Thorn Bloom, commun) | Un bouton sort du sol, s'ouvre en grande fleur et projette ses épines tout autour. |
+| **Nuage de pollen** (Pollen Cloud, peu commun) | Un nuage de pollen doré : les ennemis éternuent, titubent et faiblissent ; vous et vos alliés dedans êtes soignés. |
+| **Salve de graines** (Seed Volley, peu commun) | Un éventail de graines qui se plantent, germent en vesses-de-loup et éclatent en spores empoisonnées. |
+| **Photosynthèse** (Photosynthesis, rare) | Un rayon de soleil tombe sur vous : vous et vos alliés proches êtes soignés chaque seconde, deux fois plus à ciel ouvert le jour. |
 | **Wisp Shot** (tir de volute, commun) | Un nœud de fumée autour d'une flamme cyan part tout droit et éclate sur la première créature : dégâts, et tout ce qui est autour (2,6 blocs) est **aveuglé** (les créatures perdent leur cible). |
 | **Smoke Step** (pas de fumée, peu commun) | Le lanceur éclate en fumée et **réapparaît plus loin** (10 blocs + 1 par niveau, s'arrête avant un mur), invisible un instant ; ceux qui sont à côté du départ ou de l'arrivée sont aveuglés et blessés. |
 | **Smoke Nova** (nova de fumée, peu commun) | Un anneau de fumée jaillit autour du lanceur au ras du sol (6 blocs) : dégâts, projection et aveuglement ; une flamme cyan au centre. |
 | **Smoke Cyclone** (cyclone de fumée, rare) | Un tourbillon de rubans et de volutes au-dessus de l'endroit visé (4,5 blocs, 7 à 10 s) aspire et soulève ceux qui sont autour, les aveugle et les broie. |
 | **Dispersal Form** (forme dispersée, légendaire) | Le lanceur **devient fumée** (8 à 12,5 s) : une **grande brume** se répand autour de lui (près de 5 blocs de rayon, 3 de haut) et le suit, et il **disparaît dedans** (son corps n'est plus dessiné, Epic Fight compris) ; les nuages du bord se déchirent et s'en vont, d'autres reviennent ; difficile à voir et à blesser (Résistance III, invisibilité), plus rapide ; ceux qui le touchent sont aveuglés et blessés. Vue par ses propres yeux, la brume reste au ras du sol pour qu'il voie où il va. |
-
-### Aberration (le réel qui se fissure)
-
-Huit sorts où **le réel se fissure** : la lumière se sépare en ses couleurs (chaque trait de lumière tracé trois fois,
-rouge, vert et bleu un peu décalés, blanc là où ils se rejoignent), l'image se brise en **pixels** qui tremblent et
-glissent, et derrière il y a le **vide**, noir et plein, un **soleil noir** dont jaillissent des éclats de verre noir
-aux bords frangés de cyan, magenta et jaune. Plus des **effets d'écran** (shader) pour ceux qui sont pris dedans :
-aberration chromatique et tranches d'image qui glissent près d'une Déchirure, monde **en noir et blanc** dans le Monde
-sans couleur, **rayonnement blanc** pendant la Transcendance. Ambiance d'après les références données ; formes et
-dessins originaux. Livre : **Codex of Aberration** ; focus : verre teinté, vitre, œil de l'Ender. Aucune invocation.
-
-| Sort | Effet |
-|---|---|
-| **Pixel Shards** (éclats, commun) | Sept éclats de verre noir aux bords frangés de couleur, lancés en éventail comme des ailes, avec une traînée de pixels ; chacun frappe la première créature et vole en éclats. |
 | **Light Corridor** (couloir de lumière, peu commun) | Le lanceur fonce (16 blocs) dans un tunnel de traînées de lumière de toutes les couleurs, vers une porte de lumière blanche, et frappe tout le long. C'est le jeu du joueur qui le déplace : distance toujours la même. |
-| **Reality Melt** (fonte du réel, peu commun) | Le sol visé fond en une flaque irisée (reflets de toutes les couleurs, fils noirs) qui s'étend (5,5 blocs) : ceux qui y sont s'enfoncent, presque immobiles, et brûlent ; son bord se brise en pixels. |
-| **Rift** (déchirure, rare) | Une faille verticale s'ouvre où l'on vise : un **cœur noir** d'où jaillissent des éclats noirs frangés de couleur, sur une grande lueur blanche, des pixels et des fils de lumière aspirés. Elle attire tout ce qui est à 8 blocs ; ceux qu'elle avale sont blessés, **recrachés ailleurs** et étourdis. Près d'elle, l'écran se dédouble en couleurs et glitche. |
-| **Eyes Beyond** (regards de l'au-delà, rare) | Six **yeux** (dessinés comme en BD) s'ouvrent dans l'air autour de l'ennemi visé, clignent, le fixent : il **brille à travers les murs**, ne peut plus être invisible, et leurs regards le frappent régulièrement. |
-| **Colorless World** (monde sans couleur, rare) | La couleur quitte le monde autour du lanceur (7 blocs) derrière un mur de **statique noir et blanc** qui scintille, traversé de fils de couleur ; ceux qui sont dedans voient en noir et blanc. Les ennemis « buggent » (projetés un peu à côté, perdent leur cible), ralentis et affaiblis. |
-| **Pixel Cascade** (cascade de pixels, légendaire) | Un immense nuage de pixels prismatiques s'ouvre comme des **ailes** au-dessus de la zone (8 blocs) et se déverse en **colonnes** qui frappent là où elles tombent ; puis un **rayon de lumière blanche** fait éclater un **soleil noir** et une vague de couleurs parcourt le sol. |
-| **Transcendence** (transcendance, légendaire) | Une **colonne de lumière arc-en-ciel** descend du ciel sur le lanceur, qui s'élève, **rayonnant**, intouchable (Résistance V, régénération) ; des spectres de couleur filent au-dessus et en dessous de lui ; la colonne brûle et repousse ceux qui approchent. |
-
 ### Poings Spectraux (Spirit Fists)
 
 Sept sorts de **mains géantes d'esprit de jade**, hérissées de cristaux, la paume, le poignet et l'avant-bras **bandés

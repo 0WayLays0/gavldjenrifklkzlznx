@@ -22,7 +22,7 @@ import java.util.List;
 @AutoSpellConfig
 public class DispersalFormSpell extends ElementSpell {
     public DispersalFormSpell() {
-        super("dispersal_form", ModSchools.DISPERSEMENT_RESOURCE, SpellRarity.LEGENDARY, 3, 90, CastType.INSTANT, SpellAnimations.SELF_CAST_ANIMATION);
+        super("dispersal_form", ModSchools.OTHER_RESOURCE, SpellRarity.LEGENDARY, 3, 90, CastType.INSTANT, SpellAnimations.SELF_CAST_ANIMATION);
         this.manaCostPerLevel = 20;
         this.baseSpellPower = 4;
         this.spellPowerPerLevel = 2;

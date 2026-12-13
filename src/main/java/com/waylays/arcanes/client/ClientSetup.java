@@ -461,11 +461,9 @@ public final class ClientSetup {
             CuriosRendererRegistry.register(ModItems.BOREAL_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.CODEX_OF_MENDING.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.TRAPPERS_CODEX.get(), SpellBookCurioRenderer::new);
-            CuriosRendererRegistry.register(ModItems.HERBARIUM_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.VIOLET_GALE_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.EIGHT_RINGS_CODEX.get(), SpellBookCurioRenderer::new);
-            CuriosRendererRegistry.register(ModItems.DISPERSEMENT_CODEX.get(), SpellBookCurioRenderer::new);
-            CuriosRendererRegistry.register(ModItems.ABERRATION_CODEX.get(), SpellBookCurioRenderer::new);
+            CuriosRendererRegistry.register(ModItems.OTHER_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.SPIRIT_FISTS_CODEX.get(), SpellBookCurioRenderer::new);
         });
     }

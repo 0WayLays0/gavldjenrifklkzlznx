@@ -204,10 +204,7 @@ def main():
     g.save(flesh_texture(), "textures/entity/plant/flesh.png")
     for name, fn in ICONS:
         g.save(fn(), f"textures/gui/spell_icons/{name}.png")
-    hide = [(14, 30, 16), (30, 64, 32), (56, 104, 52), (96, 150, 82)]
-    tex = ck.codex_texture(hide, BRONZE, BRONZE_DARK, (60, 220, 120), _cover, 6401)
-    ck.write_book("herbarium_codex", ck.codex_icon((14, 30, 16), (36, 80, 40), (70, 130, 64), BRONZE, BRONZE_DARK, (60, 220, 120)), tex)
-    ck.write_ring("plant", ck.ring((20, 30, 14), BRONZE, (240, 200, 140), BRONZE_DARK, (60, 220, 120), (180, 255, 200)))
+    # The plant spells are in the Others school: its codex and ring are written by aberration_assets.py
 
 
 if __name__ == "__main__":

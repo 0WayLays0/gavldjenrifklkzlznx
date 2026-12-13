@@ -23,7 +23,7 @@ import java.util.List;
 @AutoSpellConfig
 public class PhotosynthesisSpell extends ElementSpell {
     public PhotosynthesisSpell() {
-        super("photosynthesis", ModSchools.PLANT_RESOURCE, SpellRarity.RARE, 5, 40, CastType.INSTANT, SpellAnimations.SELF_CAST_ANIMATION);
+        super("photosynthesis", ModSchools.OTHER_RESOURCE, SpellRarity.RARE, 5, 40, CastType.INSTANT, SpellAnimations.SELF_CAST_ANIMATION);
         this.manaCostPerLevel = 6;
         this.baseSpellPower = 4;
         this.spellPowerPerLevel = 1;

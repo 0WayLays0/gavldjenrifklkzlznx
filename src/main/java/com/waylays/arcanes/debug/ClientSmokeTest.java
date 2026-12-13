@@ -671,11 +671,9 @@ public final class ClientSmokeTest {
                     : school.equals(ModSchools.AURORA_RESOURCE) ? ModItems.BOREAL_CODEX.get()
                     : school.equals(ModSchools.MEND_RESOURCE) ? ModItems.CODEX_OF_MENDING.get()
                     : school.equals(ModSchools.TRAP_RESOURCE) ? ModItems.TRAPPERS_CODEX.get()
-                    : school.equals(ModSchools.PLANT_RESOURCE) ? ModItems.HERBARIUM_CODEX.get()
                     : school.equals(ModSchools.GALE_RESOURCE) ? ModItems.VIOLET_GALE_CODEX.get()
                     : school.equals(ModSchools.RINGS_RESOURCE) ? ModItems.EIGHT_RINGS_CODEX.get()
-                    : school.equals(ModSchools.DISPERSEMENT_RESOURCE) ? ModItems.DISPERSEMENT_CODEX.get()
-                    : school.equals(ModSchools.ABERRATION_RESOURCE) ? ModItems.ABERRATION_CODEX.get()
+                    : school.equals(ModSchools.OTHER_RESOURCE) ? ModItems.OTHER_CODEX.get()
                     : school.equals(ModSchools.SPIRIT_FISTS_RESOURCE) ? ModItems.SPIRIT_FISTS_CODEX.get() : ModItems.GOLDEN_GRIMOIRE.get();
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(book));
             // A sturdy target dummy 6 blocks in front of the player, at eye level of the raycast

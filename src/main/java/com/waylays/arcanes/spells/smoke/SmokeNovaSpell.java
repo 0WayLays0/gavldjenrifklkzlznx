@@ -22,7 +22,7 @@ import java.util.List;
 @AutoSpellConfig
 public class SmokeNovaSpell extends ElementSpell {
     public SmokeNovaSpell() {
-        super("smoke_nova", ModSchools.DISPERSEMENT_RESOURCE, SpellRarity.UNCOMMON, 8, 8, CastType.INSTANT, SpellAnimations.SELF_CAST_ANIMATION);
+        super("smoke_nova", ModSchools.OTHER_RESOURCE, SpellRarity.UNCOMMON, 8, 8, CastType.INSTANT, SpellAnimations.SELF_CAST_ANIMATION);
         this.manaCostPerLevel = 4;
         this.baseSpellPower = 7;
         this.spellPowerPerLevel = 1;

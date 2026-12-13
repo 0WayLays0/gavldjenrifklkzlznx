@@ -22,7 +22,7 @@ import java.util.List;
 @AutoSpellConfig
 public class SmokeStepSpell extends ElementSpell {
     public SmokeStepSpell() {
-        super("smoke_step", ModSchools.DISPERSEMENT_RESOURCE, SpellRarity.UNCOMMON, 8, 6, CastType.INSTANT, SpellAnimations.ANIMATION_INSTANT_CAST);
+        super("smoke_step", ModSchools.OTHER_RESOURCE, SpellRarity.UNCOMMON, 8, 6, CastType.INSTANT, SpellAnimations.ANIMATION_INSTANT_CAST);
         this.manaCostPerLevel = 3;
         this.baseSpellPower = 3;
         this.spellPowerPerLevel = 1;
