@@ -14,8 +14,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 /**
- * The Rune Prison's wall: a ring of tall glowing runes rising out of the ground, drifting slowly round, with a bright
- * seam where it meets the ground. Seen from both sides.
+ * The Rune Prison's wall: pillars of deepslate carved with burning runes rise round the ring, and a wall of tall
+ * glowing runes stands between them, drifting slowly round, with a bright seam where it meets the ground. Seen from
+ * both sides.
  */
 public class RuneWallRenderer extends EntityRenderer<RuneWall> {
     private static final ResourceLocation WALL = ArcanesOublies.id("textures/entity/boss/rune_wall.png");
@@ -34,8 +35,8 @@ public class RuneWallRenderer extends EntityRenderer<RuneWall> {
         }
         float age = wall.tickCount + partialTicks;
         float r = wall.getRadius();
-        // Its standing stones, then the wall of runes between them
-        PrisonModel.draw(poseStack, buffer, WaterViews.of(this.entityRenderDispatcher, wall, partialTicks), r, RuneWall.HEIGHT, standing, age, LIGHT);
+        // Its pillars of deepslate (lit as the place is; their runes shine), then the wall of runes between them
+        PrisonModel.draw(poseStack, buffer, WaterViews.of(this.entityRenderDispatcher, wall, partialTicks), r, RuneWall.HEIGHT, standing, age, packedLight);
         float h = RuneWall.HEIGHT * standing;
         int n = Mth.clamp(Mth.ceil(Mth.TWO_PI * r / 1.5f), 16, 96);
         float pulse = .75f + .25f * Mth.sin(age * .2f);
