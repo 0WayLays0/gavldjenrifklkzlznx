@@ -4,7 +4,7 @@ Addon pour **Iron's Spells 'n Spellbooks** (Minecraft 1.21.1, NeoForge 21.1.221+
 La dernière version pour Minecraft 1.20.1 (Forge) est la 0.9.0 (commit `6359b13` de l'historique).
 La liste complète des écoles et des sorts prévus est dans [`ADDONS_SPELLS.txt`](ADDONS_SPELLS.txt).
 
-## Contenu de la bêta 1.0.0 : écoles de l'Or, de l'Explosion, du Livre, d'Errethys, Caractéristique Physique, Magie de Boss, Magie Runique, Magie de Glyphe, Magie des Jetons, Magie de Mousse, Cuivre et Rouille, Magie des Murs et Magie des Pierres Précieuses
+## Contenu de la bêta 1.0.0 : écoles de l'Or, de l'Explosion, du Livre, d'Errethys, Caractéristique Physique, Magie Runique, Magie de Glyphe, Magie des Jetons, Magie de Mousse, Cuivre et Rouille, Magie des Murs et Magie des Pierres Précieuses
 
 Quatre nouvelles écoles complètes dans Iron's Spells, chacune avec ses attributs « Puissance des sorts » et
 « Résistance », ses parchemins et son livre de sorts 3D (+10 % puissance de l'école, +200 mana ; 10 emplacements,
@@ -177,80 +177,12 @@ d'une arbalète allonge le Carreau Perforant. Focus de
 l'école : cuir. Les coûts, recharges et la puissance de chaque technique se règlent dans la configuration serveur
 d'Iron's, comme pour tous les sorts.
 
-### Magie de Boss
-
-Des attaques dignes d'un boss final de RPG, **sans aucune particule de Minecraft** : chaque attaque a son décor en
-3D (météores, épées, cloche, horloge, lune, roue…), avec ses propres lueurs et éclats de lumière dessinés par le
-modèle lui-même. Chacune est **annoncée** : dès le lancement, la zone menacée est peinte au sol (cercle, anneau,
-ligne ou cône) et épouse le relief bloc par bloc ; un cercle de runes y tourne de plus en plus vite (des chevrons
-filent le long d'une ligne ou d'un cône), la zone se remplit comme un compte à rebours jusqu'à l'impact, son bord
-pulse et un son monte. Les attaques venues d'en haut ont en plus un grand cercle runique qui tourne dans le ciel.
-À l'impact, la zone s'illumine puis s'efface et, si le coup frappe le sol (pas pour un rayon ou un orbe qui passe),
-le sol se soulève : ses blocs bondissent en une vague qui part du point d'impact, quelques-uns arrachés et projetés.
-Le terrain n'est jamais modifié : ce qui bouge, ce sont des copies des blocs, qui disparaissent ensuite. **3,5 s**
-séparent l'apparition d'une zone de son impact (réglable) ; seuls ceux qui sont **encore dans la zone** au moment de
-l'impact sont touchés, sortir à temps suffit. Le lanceur et ses alliés ne sont jamais touchés, et le lanceur peut
-bouger pendant que l'attaque se prépare. Plusieurs attaques ont plusieurs temps (impact puis onde de choc, coup puis
-éruption, trois anneaux l'un après l'autre), chaque temps ayant sa propre zone et son propre compte à rebours.
-
-Dessinée **bien plus légère que l'ancienne version en 3D** : le maillage d'une zone et le relief sous elle sont calculés une fois puis gardés
-(le sol est relu par petits morceaux, un passage par seconde, pour suivre les blocs cassés), les rangées à plat d'une
-zone sont dessinées d'un seul morceau, et les modèles jettent beaucoup moins de mémoire à chaque image (jusqu'à
-quatre fois moins pour les Mille Lames), donc moins de pauses du ramasse-miettes de Java. La garde dorée des épées des Mille Lames est calculée une seule fois puis
-réutilisée pour chaque épée, en entier de près et allégée de loin, là où ses biseaux et ses facettes ne se voient
-pas, et ses parties transparentes sont triées sans rien jeter.
-
-| Sort | Effet |
-|---|---|
-| **Météore Écrasant** (Crushing Meteor) | Un cercle de runes s'ouvre dans le ciel au-dessus de la cible et marque le sol ; un météore en flammes (une boule de roche sombre fendue de crevasses ardentes, hérissée d'éclats) s'y écrase (gros dégâts, brûlure, recul) et le sol se soulève, puis une onde de choc part en anneau autour du cratère une seconde plus tard. |
-| **Lame du Jugement** (Judgment Blade) | Une épée de lumière géante à garde d'or ailée, aussi longue que la bande marquée devant le lanceur (18 à 26 blocs), apparaît dressée au bout de la bande, pointe vers le ciel, puis s'abat dessus ; la bande jaillit en piliers de lumière une seconde après. |
-| **Rayon d'Anéantissement** (Annihilation Beam) | Un moteur de runes se forme devant le lanceur, au-dessus de la bande : trois anneaux de fer noir et d'or tournent l'un dans l'autre comme un gyroscope, de plus en plus vite pendant qu'il se charge, autour d'un grand joyau cramoisi, un cercle de runes tournant devant lui ; puis un épais rayon d'énergie cramoisie au cœur blanc balaie la bande marquée (28 à 32 blocs) pendant 2 s, parcouru d'anneaux de lumière. |
-| **Nova Triple** (Triple Nova) | Trois zones de feu autour du lanceur : le disque central explose, puis un anneau, puis un anneau plus large (13 blocs), l'un après l'autre ; à chaque fois le sol se soulève et un mur de flammes jaillit derrière la vague avant de retomber. |
-| **Pendule du bourreau** (Pendulum of Doom) | D'un cercle de runes haut au-dessus d'une bande de 20 blocs pend un pendule géant (un engrenage d'or au pivot, une tige de fer noir cerclée d'or, une grande lame d'acier en croissant au tranchant ardent, un crâne à son moyeu) ; tiré à un bout, il tremble, puis traverse la bande trois fois en traînant un voile de lumière et remonte dans le ciel. |
-| **Faille Sismique** (Seismic Rift) | Une faille se marque depuis les pieds du lanceur et s'ouvre tronçon par tronçon : les blocs du sol jaillissent en l'air et projettent ceux qui s'y trouvent ; le danger avance le long de la ligne. |
-| **Orbe du Néant** (Void Orb) | Une énorme sphère noire qui avale la lumière, enveloppée de tourbillons violets et ceinte d'un anneau de runes, roule lentement sur un chemin marqué (la toucher blesse, s'en approcher attire) ; au bout, elle s'effondre en aspirant tout autour, puis explose. |
-| **Croix de Lumière** (Cross of Light) | Une grande croix de lumière se marque autour de la cible et jaillit en piliers, puis une seconde croix tournée d'un huitième de tour. |
-| **Prison Runique** (Rune Prison) | Un anneau se marque autour de la cible, puis des menhirs d'obsidienne coiffés d'or s'y dressent et un mur de hautes runes lumineuses tend entre eux 10 à 16 s : quiconque n'est pas du camp du lanceur et tente de le franchir est blessé et repoussé. |
-| **Jugement Dernier** (Last Judgment, ultime) | Un cercle de runes géant s'ouvre dans le ciel ; toute l'arène autour du lanceur (15 blocs) est condamnée, sauf trois petits refuges verts. Cinq météores tombent pendant le compte à rebours, puis le jugement frappe tout ce qui est hors des refuges. |
-
-Les **grandes attaques**, dix de plus, plus fortes (épiques et légendaires), chacune avec son propre décor en 3D :
-
-| Sort | Effet |
-|---|---|
-| **Mille Lames** (Thousand Blades) | Une couronne d'épées de lumière à garde d'or ailée se forme au-dessus du lanceur ; de petits cercles se marquent en cascade sur les ennemis autour de la cible puis partout autour (14 à 22 épées) ; chaque épée s'élève, se retourne et plonge dans son cercle, reste plantée un instant puis se brise en lumière. |
-| **Roue du Bourreau** (Executioner's Wheel) | Une grande roue de fer noir cerclée de lames courbes et enveloppée de feu rouge, un cercle de runes tournant à son moyeu, se forme devant le lanceur et tourne de plus en plus vite, puis dévale une bande de 26 blocs en traçant un sillon de feu et éclate en flammes au bout ; la bande est marquée en quatre parties qui frappent quand la roue passe dessus (brûlure, projection sur le côté). |
-| **Gueule des Abysses** (Abyssal Maw) | Le sol s'ouvre sous la cible en une gueule de nuit violette qui tourbillonne, deux rangées de grands crocs (d'os à la pointe, sombres à la racine) se dressent autour et elle attire doucement ce qui est proche ; à la fin de l'alerte elle mord, les crocs se refermant dans un éclair violet : dégâts, ralentissement et flétrissement. |
-| **Prisme Divin** (Divine Prism) | Un grand cristal tourne au-dessus du lanceur en attirant en son cœur des éclats de toutes les couleurs ; douze lignes se marquent autour de lui comme les heures d'une horloge et un rayon de chaque couleur de l'arc-en-ciel balaie chacune à son tour, tout autour, en laissant une ligne ardente de sa couleur, puis le cristal se brise dans un éclair. Il faut se tenir entre les lignes. |
-| **Chaînes des Damnés** (Chains of the Damned) | Autour de chacun des 3 à 5 ennemis les plus proches, quatre portes de runes rouges s'ouvrent dans le sol et des chaînes noires en jaillissent vers un sceau de runes au-dessus de sa place, puis se tendent (très ralenti tant qu'on y reste) ; à la fin, les chaînes se brisent, leurs maillons volent et une colonne de feu infernal s'élève. |
-| **Pentacle d'Épines** (Pentacle of Thorns) | Une étoile à cinq branches se marque trait après trait autour de la cible ; le sol se fend de lumière rouge le long de chaque trait et d'énormes épines, sombres à la racine et rouge sang jusqu'à leur pointe ardente, en jaillissent l'une après l'autre, puis le cœur de l'étoile éclate. Les espaces entre les traits sont sûrs. |
-| **Ailes du Séraphin** (Seraph's Wings, légendaire) | Deux grandes ailes de lumière dorée se déploient plume à plume là où se tient le lanceur, sous un halo, pendant qu'un large éventail de sol est marqué devant lui (16 blocs) ; elles battent une fois et une tempête de plumes de lumière balaie l'éventail, projetant et soulevant tout ce qu'elle touche. |
-| **Glas funèbre** (Bell of Doom, épique) | Une grande cloche de bronze vert-de-gris, couronnée de pointes d'or et ceinte de runes, descend d'un cercle de runes au bout de deux chaînes et sonne trois fois au-dessus du lanceur ; à chaque coup ses runes s'embrasent et un anneau de son part de sa lèvre et file sur le sol, plus large à chaque fois (jusqu'à 13,5 blocs) : frappe, recul et ralentissement. |
-| **Damier infernal** (Infernal Checkerboard, épique) | Un damier de 5 × 5 grandes dalles d'obsidienne et de pierre blanche gravées de pentacles, cerclé d'or et gardé à chaque coin par une tour noire et or, sort du sol autour du point visé ; les cases d'une couleur s'embrasent en tours de feu infernal cramoisi, puis les autres en feu des âmes violet. |
-| **Poing du titan** (Titan's Fist, épique) | Un gantelet colossal de plaques noircies, bordé et riveté d'or, plonge d'un cercle de runes dans le ciel sur le point visé (4 blocs), les runes de son dos brûlant de plus en plus fort ; le sol se fend en fissures ardentes et des rochers volent, puis il tremble en deux anneaux plus larges et plus faibles. |
-| **Colonnes renversées** (Toppling Columns, rare) | Cinq colonnes de temple en marbre veiné, hautes de 18 blocs, sortent de terre devant le lanceur ; l'une après l'autre, du milieu vers l'extérieur, elles se fissurent de lumière, basculent et s'écrasent le long de leur bande, leurs tambours se détachant et roulant dans la poussière. |
-| **Faux de la Faucheuse** (Reaper's Scythe, épique) | La Faucheuse elle-même s'élève au-dessus du lanceur (huit blocs de robe noire en lambeaux, un crâne aux yeux ardents dans l'ombre de son capuchon) et fauche de sa grande faux la moitié devant le lanceur, puis la moitié derrière (9 blocs), avant de se dissoudre en fumée ; ceux qu'elle touche se flétrissent. |
-| **Vierges de fer** (Iron Maidens, épique) | Un cercueil de fer noir cerclé et riveté d'or, au visage de fer couronné de pointes, sort de terre autour de chacun des trois ennemis les plus proches, ses portes hérissées de pointes ouvertes sur une lueur rouge ; elles claquent à la fin de l'alerte : retenu et flétri. |
-| **Spectres royaux** (Spectral Kings, épique) | Quatre rois morts en armure pâle, agenouillés sur leur épée, la couronne d'or sur la tête, se dressent aux quatre vents autour de la cible puis chargent l'un après l'autre à travers elle en un éclair, le long de quatre bandes marquées, laissant un sillage de feu spectral. |
-| **Horloge du destin** (Clock of Fate, rare) | Le sol autour du lanceur devient le cadran d'une horloge géante (11 blocs), cerclé d'or, douze chiffres d'or dressés aux heures ; sa grande aiguille d'or balaie le cadran et chaque heure brûle quand elle passe dessus. |
-| **Lotus écarlate** (Crimson Lotus, rare) | Un lotus de verre écarlate bordé d'or, flottant sur des feuilles d'obsidienne, éclot sur le point visé : son cœur éclate, puis ses six grands pétales s'ouvrent et tranchent six parts de sol, et la fleur se brise en éclats écarlates. |
-| **Effondrement** (Collapse, légendaire) | Un trou noir s'ouvre au-dessus du point visé, ceint d'un disque de matière tourbillonnante ; il attire tout dans 12 blocs pendant 2 s, des rochers y plongeant en spirale, s'effondre sur son cœur (4 blocs) en un point de lumière puis explose vers l'extérieur. |
-| **Colère des Cieux** (Wrath of the Heavens, légendaire) | Une tempête se forme au-dessus du lanceur (une roue de nuages sombres autour d'un œil lumineux, éclairée de l'intérieur) et lance 10 à 14 éclairs bleu-blanc, chacun marqué là où se tient sa cible quand il est appelé : il faut rester en mouvement. |
-| **Éclipse** (Eclipse, légendaire) | Un soleil s'allume dans le ciel et un disque noir glisse devant lui ; à la totalité, sa couronne s'embrase et l'arène autour du lanceur (15,5 blocs) est frappée en trois anneaux de feu noir, du centre vers l'extérieur, chacun un peu après le précédent (ténèbres et faiblesse). Il faut passer dans un anneau qui a déjà brûlé. |
-| **Lune Déchue** (Fallen Moon, ultime) | Une lune grise criblée de cratères apparaît haut au-dessus de la cible et tombe lentement puis de plus en plus vite, son dessous s'embrasant et se fendant de braises (6 s d'alerte) ; elle écrase tout sur 14 blocs en éclatant en morceaux ardents, puis le souffle frappe jusqu'à 22 blocs autour du cratère. |
-
-Livre : **Codex du Tyran** (cuir rouge sang, cercle de runes ardent sur la couverture, ferrures noires et dorées).
-Focus de l'école : étoile du Nether. Le lanceur a ses propres animations (bras levés vers le ciel, lame abattue,
-poings au sol, mains en avant pour le rayon, bras écartés pour la prison).
-
-**Option staff** : la durée d'avertissement se règle dans `<monde>/serverconfig/arcanes_oublies-server.toml`,
-section `[boss]`, `warningTicks` (70 ticks = 3,5 s par défaut, de 40 à 200).
-
 ### Magie Runique
 
 Des runes **gravées** dans le sol, dans la pierre et dans les armes. On les pose à l'avance et elles agissent dans la
 durée : la moitié protège et soigne, l'autre moitié frappe. Les runes brillent en violet dans de la deepslate
-taillée (de vrais blocs de Minecraft assemblés en pierres levées et en murs). Rien à voir avec la Magie de Boss : ce
-sont des sorts de joueur, sans compte à rebours.
+taillée (de vrais blocs de Minecraft assemblés en pierres levées et en murs). Ce sont des sorts de joueur, sans compte
+à rebours.
 
 | Sort | Effet |
 |---|---|
@@ -429,23 +361,6 @@ Le rubis et le diamant se combinent : un Rayon de Rubis visé à travers un Pris
 Livre : **Codex du Joaillier** (cuir violet, cinq gemmes serties). Focus : diamant, émeraude, éclat d'améthyste,
 lapis-lazuli.
 
-### Magie du Sable
-
-Le désert : sable, verre et grès. Livre : **Codex des Dunes** ; focus : sable, sable rouge, grès et verre.
-
-| Sort | Effet |
-|---|---|
-| **Lance de sable** (Sand Lance, commun) | Une lance de sable tassé qui tourne sur elle-même, pointe de verre : elle transperce jusqu'à 3 ennemis en ligne droite et les ralentit. |
-| **Nuée de scarabées** (Scarab Swarm, commun) | Une nuée de scarabées d'or (carapace bleu-vert et or, pattes, ailes de verre) traque l'ennemi le plus proche et le mord sans cesse pendant 5 s. |
-| **Étreinte des dunes** (Grasp of the Dunes, peu commun) | Une main géante de sable surgit autour de l'ennemi visé, le retient, puis le poing se referme et l'écrase. |
-| **Voile de sable** (Sand Veil, peu commun) | Des anneaux de sable et des éclats de verre tourbillonnent autour du lanceur 10 s : Résistance I, tirs ennemis détournés, ce qui s'approche est décapé. |
-| **Sablier** (Hourglass, rare) | Un grand sablier de verre et d'or au-dessus de la zone visée (5 blocs) : plus son sable s'écoule, plus les ennemis dessous ralentissent ; vide, il se brise sur eux. |
-| **Serpent des dunes** (Dune Serpent, rare) | Un cobra de sable nage dans le sol vers l'ennemi le plus proche, se dresse et le mord 3 fois. |
-| **Lentille du soleil** (Lens of the Sun, épique) | Une lentille de verre cerclée d'or concentre le soleil en un point brûlant qui poursuit l'ennemi le plus proche 7 s et l'embrase. |
-| **Chute de sable** (Sandfall, épique) | Le ciel se déchire et un torrent de sable s'abat 3 s sur la zone visée : dégâts, aveuglement, lourdeur. |
-| **Djinn des sables** (Djinn of the Sands, épique) | Un djinn de sable tourbillonnant flotte à l'épaule du lanceur 15 s et lance des traits de sable sur l'ennemi le plus proche. |
-| **Simoun** (Simoom, ultime) | Une immense tempête de sable suit le regard du lanceur 12 s : elle attire, fait tournoyer et aveugle les ennemis, sa foudre marque le sol de verre. |
-
 ### Magie du Lotus
 
 Le lotus qui sort pur de la vase : pétales tranchants, étang sacré, racines et graines, la lumière de son cœur. Les
@@ -526,32 +441,6 @@ allonge les malédictions.
 | **Champ de mines** (Minefield, épique) | Sept mines autour du point visé, chacune une malédiction différente. |
 | **Toile maudite** (Cursed Web, ultime) | Une toile de 10 blocs : toutes les 2 s, chaque ennemi dedans subit une nouvelle malédiction, à tour de rôle. |
 
-### Magie de la Neige
-
-Cinq sorts de neige et de glace, aucune invocation. Livre : **Codex du Premier Givre** (First Frost Codex) ; focus : boule
-de neige, seau de neige poudreuse, glace compactée, glace bleue.
-
-| Sort | Effet |
-|---|---|
-| **Boule d'avalanche** (Avalanche Ball, commun) | Une boule de neige roule devant vous en grossissant, renverse et refroidit tout ce qu'elle croise, puis éclate en poudreuse. |
-| **Globe de neige** (Snow Globe, peu commun) | Un dôme de verre se referme sur l'ennemi visé ; la neige tourbillonne et gèle dedans, personne ne sort, puis le verre se brise sur eux. |
-| **Glissade de givre** (Frost Glide, peu commun) | Vous glissez en avant sur un ruban de glace qui reste derrière vous et ralentit, gèle et blesse ceux qui le traversent. |
-| **Couronne de givre** (Hoarfrost Crown, rare) | Une couronne de cristaux tourne au-dessus de votre tête et tire des stalactites sur l'ennemi visible le plus proche. |
-| **Voile blanc** (Whiteout, ultime) | Un mur de blizzard autour de vous : les ennemis dedans sont aveuglés, ralentis et gèlent un peu plus chaque seconde ; à la fin, ceux gelés de part en part volent en éclats. |
-
-### Magie de la Lave
-
-Cinq sorts de roche en fusion, aucune invocation. Livre : **Codex de Magma** (Magma Codex) ; focus : bloc de magma, crème de
-magma, seau de lave, obsidienne.
-
-| Sort | Effet |
-|---|---|
-| **Crachat de magma** (Magma Spit, commun) | Une boule de magma lobée là où vous visez : elle éclabousse et laisse une flaque bouillonnante qui brûle. |
-| **Geyser de lave** (Lava Geyser, peu commun) | Le sol se fend et rougeoie, puis une colonne de lave jaillit, projette et brûle ceux qui sont dessus. |
-| **Carapace d'obsidienne** (Obsidian Carapace, rare) | Des plaques d'obsidienne veinées de lave flottent autour de vous : moins de dégâts, pas de feu, et qui vous frappe au corps à corps prend feu. |
-| **Rivière de lave** (Lava River, rare) | Une rivière de lave coule devant vous, ralentit et brûle ceux qui y entrent, puis refroidit en croûte noire. |
-| **Caldeira** (Caldera, ultime) | Le sol tremble et se fissure tout autour de vous, puis s'effondre en lac de magma qui projette les ennemis en l'air et les brûle. |
-
 ### Magie des Plantes
 
 Cinq sorts de fleurs, de pollen et de soleil, aucune invocation. Livre : **Codex Herbier** (Herbarium Codex) ; focus :
@@ -563,209 +452,6 @@ poudre d'os, bloc de mousse, azalée fleurie, sporophore.
 | **Nuage de pollen** (Pollen Cloud, peu commun) | Un nuage de pollen doré : les ennemis éternuent, titubent et faiblissent ; vous et vos alliés dedans êtes soignés. |
 | **Salve de graines** (Seed Volley, peu commun) | Un éventail de graines qui se plantent, germent en vesses-de-loup et éclatent en spores empoisonnées. |
 | **Photosynthèse** (Photosynthesis, rare) | Un rayon de soleil tombe sur vous : vous et vos alliés proches êtes soignés chaque seconde, deux fois plus à ciel ouvert le jour. |
-| **Gueule verdoyante** (Verdant Maw, ultime) | Une immense fleur carnivore jaillit du sol, referme ses mâchoires sur les ennemis, les mâche, et chaque bouchée vous soigne. |
-
-### Magie de l'Acide
-
-Cinq sorts d'acide qui brûlent la chair et rongent les armures, aucune invocation. L'acide brise l'armure (effet
-« armure brisée ») et use la durabilité des pièces portées. Livre : **Codex Corrosif** (Corrosive Codex) ; focus : boule de
-slime, œil d'araignée, œil d'araignée fermenté, pomme de terre empoisonnée.
-
-| Sort | Effet |
-|---|---|
-| **Jet d'acide** (Acid Spray, commun) | Un éventail d'acide projeté de la main (6,5 blocs) : dégâts, armure brisée, armure portée rongée. |
-| **Flaque corrosive** (Corrosive Pool, peu commun) | Une flaque d'acide fumante là où vous visez : dégâts chaque seconde et armure rongée pour qui reste dedans. |
-| **Pluie acide** (Acid Rain, rare) | Un nuage verdâtre pleut de l'acide sur la zone : dégâts, faiblesse, armure rongée. |
-| **Dissolution** (Dissolve, épique) | Une bulle d'acide se referme sur l'ennemi visé, ronge son armure quelques secondes puis éclate et le fait fondre. |
-| **Marée corrosive** (Corroding Tide, ultime) | Une vague d'acide déferle en anneau autour de vous (12 blocs) : repousse, faiblesse, armure brisée et rongée. |
-
-**Rendu des quatre écoles (1.9.1)** : les sorts de Neige, Lave, Plante et Acide sont redessinés. Les nuages, fumées et
-poudreuses prennent la lumière de l'air au-dessus du sort (avant : celle du sol, d'où des nuages gris sale) ; les rubans
-posés au sol (glace de Glissade givrée, rivière de lave, sillon de la boule) sont enfin visibles d'en haut. Neige : boule
-plus grosse avec sillon et poudreuse, globe en verre avec sapins et givre, couronne de neuf cristaux, blizzard en mur
-tourbillonnant. Lave : jets de lave tubulaires (geyser, caldeira) au lieu de piles de boules, gerbes de gouttes, éclats
-d'obsidienne veinés de feu. Plante : vraie fleur à pétales courbés et cœur doré, pollen doré, vesses-de-loup qui
-gonflent, rayons de soleil avec herbe et fleurs qui poussent, dionée à deux lobes plats frangés de longues dents. Acide :
-jet épais et lumineux, nuage vert qui s'éclaire de l'intérieur, bulle de dissolution translucide, vague plus basse et
-transparente.
-
-**Deuxième passe (1.9.3)** : de vraies formes organiques au lieu de sphères lisses. Boule d'avalanche bosselée avec mottes
-qui s'en détachent, éclats de glace et ombre au sol ; dans le globe, une petite cabane à la fenêtre éclairée et des congères ;
-cœurs lumineux dans les cristaux de la couronne, deux halos givrés ; plafond de nuages d'orage et neige qui s'accumule dans
-le blizzard. Globes de magma qui bouillonnent, roches irrégulières aux fissures rougeoyantes, cône de croûte autour du
-geyser avec sa bouche de lave, filets de lave qui coulent sur la rivière, reflets vitreux de l'obsidienne. Feuilles et
-pétales creusés le long de leur nervure, grande fleur aux bords lumineux et liane enroulée sur sa tige, vesses-de-loup
-bosselées, dionée avec sa bande rouge et ses poils sensitifs. Le jet d'acide laisse des flaques qui grésillent là où les
-gouttes tombent, la pluie est verte, la bulle de dissolution tremble, l'écume roule sur la crête de la marée.
-
-**Troisième passe (1.11.1)** : une **brume de distorsion** (l'air qui ondule et déforme ce qu'on voit derrière, la même
-que la Bourrasque) au-dessus des sorts : chaleur sur la lave (flaques, geysers, rivière, caldeira, carapace), froid sur
-la glissade givrée, vapeurs sur l'acide (flaques, dissolution, marée), air chaud doré dans le rayon de soleil et le pollen.
-Plus : bourrelets de neige le long du sillon de la boule et neige projetée sur ses côtés ; gouttes de lave qui tombent
-des éclats d'obsidienne ; lucioles, pétales qui tombent et herbe autour de la grande fleur ; bave qui coule de la dionée.
-
-**Plus de fumées (1.11.5)** : toutes les textures de fumée, brume, nuage, poussière et la brume de distorsion de la
-troisième passe sont **retirées** des sorts de Neige, Lave, Plante, Acide et de la Bourrasque : ces voiles
-semi-transparents cachaient le sort derrière eux. Le blizzard du Voile blanc est fait de neige poussée en traînées et
-de paquets de neige, sous un plafond de nuages en volume ; le nuage de la Pluie acide est un nuage en volume (plus un
-voile). Les murs tournants de Cor Leonis sont lumineux au lieu d'être semi-transparents. Plus aucune ombre portée sous
-les sorts.
-
-**Plus de parties invisibles (1.11.7)** : les parties semi-transparentes des sorts (voiles, rubans, bulles, dômes,
-anneaux, flaques…) cachaient tout ce qui se trouvait derrière elles (lueurs, autres morceaux du sort, créatures dans une
-bulle ou une prison d'ambre), qui disparaissait. Elles sont maintenant dessinées sans rien masquer, pour tous les sorts
-du mod, et les parties solides d'un sort sont dessinées avant le reste.
-
-**Les nuages reviennent (1.16.2)** : depuis que les parties semi-transparentes ne cachent plus rien (1.11.7), les
-**nuages** d'avant sont remis, et eux seuls : le nuage blanc qui éclate quand la boule de neige se brise et la poudre
-qu'elle soulève en nuages en roulant, le mur de nuages tourbillonnants et le plafond de nuages d'orage du Voile blanc
-(avec la neige poussée en traînées et les paquets de neige), le nuage verdâtre de la Pluie acide. La fumée, la brume,
-la poussière et la brume de distorsion restent retirées.
-
-**Nouveautés (1.16.7)** :
-- **`/ecran <joueurs> chaleur`** : la chaleur des corps, comme une caméra thermique. Le monde devient bleu sombre et
-  froid, et chaque être vivant brille de sa chaleur : rouge et orange, plus chaud au torse qu'aux pieds et à la tête ;
-  les morts-vivants restent froids (violet sombre), les créatures de feu (blaze, arpenteur, ce qui brûle) sont presque
-  blanches. **`/ecran <joueurs> chaleur_aveugle`** : l'écran aveugle (les sons dessinent les contours, la canne marche)
-  et seule la chaleur des vivants se voit dans le noir. Les murs cachent la chaleur ; jusqu'à 64 créatures à 48 blocs.
-  Seul le mode graphique « Détaillés » est testé ; en « Fabuleux » ou avec des shaders (Iris/Oculus), le rendu peut
-  différer.
-- **Fiche de personnage, « Avantages des Rolls »** : `/ficheedit pseudo` (staff) ouvre la fiche d'un joueur, même hors
-  ligne s'il est déjà venu sur le serveur. La ligne Commun en haut, puis trois colonnes : Roll Métier (Forge, Alchimie,
-  Science, Médicinal, Menuisier, Artisanat, Cuisine), Roll Compétence (Force, Vitesse, Agilité, Constitution,
-  Résistance, Intelligence, Régénération) et Roll Magie (Quantité, Puissance, Pureté). Chaque ligne a un bouton +1, un
-  bouton -1 et son total (de -999 à +999). Chaque clic est enregistré tout de suite dans le monde, et la fiche se met à
-  jour chez ceux qui l'ont ouverte. `/fiche` montre sa propre fiche, sans boutons ; `/fiche pseudo` montre celle d'un
-  autre (staff seulement, ou soi-même). Les points sont seulement notés : `/roll` ne les ajoute pas, c'est au staff de
-  les compter dans les jets.
-- **Sorts sans saccades** : les textures des sorts sont chargées pendant l'écran de chargement du jeu (avant, chacune
-  était lue sur le disque et envoyée à la carte graphique la première fois qu'un sort l'affichait, et l'image se
-  figeait un instant au premier lancer de chaque sort). Les effets qui accompagnent quelqu'un (djinn de sable et cosse
-  de graines à l'épaule, trône de lotus, rempart, fouet et envol des anneaux, gardiens des poings, aurore, regard et
-  transcendance de l'aberration) sont gardés en place par le jeu du joueur, image par image, et tournent avec celui
-  qu'ils suivent, au lieu de suivre des positions envoyées par le serveur vingt fois par seconde. Les rayons tenus
-  (jet d'eau, rayon de rubis, souffle stellaire) suivent la visée telle qu'elle est dessinée et s'arrêtent au premier
-  bloc ; un ennemi ou un prisme ne les arrête que là où le serveur l'a vu. Enfin, les pétales, les membres des boss et
-  les rubans de sable jettent beaucoup moins de mémoire à chaque image (près de moitié moins pour les sorts du lotus),
-  ce qui espace les pauses du ramasse-miettes de Java, sans rien changer à ce qui est dessiné.
-- **Sorts sans saccades, deuxième passe** : les particules des sorts suivent enfin le réglage « Particules » du joueur
-  (avant, elles venaient toutes quel que soit ce réglage : « Réduites » en montre maintenant deux sur trois, comme pour
-  les particules du jeu, et « Minimales » aucune). Les lueurs des sorts (halos, rayons, traînées, runes : environ un
-  sommet sur cinq dessinés) ne sont plus triées de la plus lointaine à la plus proche à chaque image : une lumière
-  ajoutée donne la même image dans n'importe quel ordre, et ce tri coûtait du temps et un objet par face à chaque image.
-  Le grappin du fouet de lianes tire le joueur depuis son propre jeu, à chaque tick, au lieu de recevoir sa vitesse du
-  serveur (elle arrivait par à-coups). La boule d'avalanche grossit et les tirets de l'orbite de la planète captive
-  tournent de façon continue d'une image à l'autre, au lieu d'avancer par sauts vingt fois par seconde.
-- **Sorts sans saccades, troisième passe** : la Glissade de givre est portée par le jeu du joueur lui-même, à chaque
-  tick, comme le grappin (sa vitesse arrivait du serveur par à-coups). La traînée de l'aurore, le fil de vie et le miroir
-  des gemmes sont dessinés sur ce qu'ils suivent tel qu'on le voit à l'image près, et les directions des étoiles et du
-  serpent de sable glissent d'une valeur à la suivante au lieu de sauter. Les missiles physiques volent seuls dans le
-  jeu du joueur et le serveur ne fait que corriger leur trajet en douceur (comme les autres projectiles). Enfin, un
-  enregistrement du jeu pendant le test en CI (où il alloue, ligne par ligne) a montré la plus grosse source de mémoire
-  jetée pendant les sorts : un petit vecteur créé pour chaque sommet dessiné, environ un quart de toute la mémoire jetée
-  par le jeu pendant un sort. Les sommets se calculent maintenant en nombres, sans objet (de même pour les traits de
-  lumière, les gemmes et les faces des boss) : moins de pauses du ramasse-miettes de Java, ces à-coups qu'on voit même
-  avec beaucoup d'images par seconde. Chaque sommet dessiné est le même qu'avant, au bit près. Les lignes suivantes de
-  cet enregistrement ont suivi : les pétales de lotus (des dizaines par image, chacun de 63 points et plus) sont prêtés
-  le temps de dessiner leur scène puis rendus, au lieu d'être refaits à chaque image ; les formes balayées (étamines,
-  colonnes, tentacules), les rubans, les flammes, les cornes, les dalles et les traits de vent réutilisent leur espace
-  de calcul ; les blocs que posent les sorts (briques, jetons, feuilles, glace) sont dessinés comme le jeu les dessine,
-  sans ses tableaux jetés à chaque face. Au labo de rendu, sur ses 103 scènes : 58 % de mémoire jetée en moins et 16 à
-  19 % de temps en moins, chaque sommet toujours identique au bit près.
-- **Sorts plus légers à dessiner, à l'identique** : les flammes (piliers, bûcher…) se calculent une seule fois pour
-  leurs deux passes et se construisent 4 à 7 fois plus vite ; les modèles des boss (tores, tours, sphères, rubans) ne
-  recalculent plus leurs sinus et cosinus à chaque sommet (2 à 4 fois plus vite) ; les gemmes dont les facettes
-  scintillent se construisent 3 à 4 fois plus vite ; chaque sommet de sort part d'un seul coup vers la mémoire du jeu
-  (au lieu d'élément par élément) et une face plate ne calcule plus qu'une fois son orientation. Chaque sommet dessiné
-  est le même qu'avant, au bit près. Et un sort hors de l'écran n'est plus dessiné : le jeu apprend jusqu'où chaque effet s'étend
-  autour de lui, et le saute tant que toute cette zone (avec de la marge) est hors du champ de vision, tout en le
-  redessinant régulièrement pour voir s'il a grandi jusqu'à l'écran. Les modèles et les textures ne changent pas.
-- **Sorts fluides sur serveur** : les particules d'un sort partent maintenant en un seul paquet par tick et par
-  joueur, et seulement aux joueurs à moins de 64 blocs (160 pour les boss), au lieu d'un paquet par jet et à tout le
-  monde. Les effets qui bougent (tempêtes, orbes, cyclones…) glissent d'une position à l'autre au lieu de sauter, les
-  auras et les sceaux restent collés à celui qui les porte, et les projectiles corrigent leur trajet en douceur. En
-  solo rien ne change à l'œil.
-- **`/declencheur montrer` ne fait plus laguer** : les zones étaient dessinées en poussière, une particule (donc un
-  paquet réseau) par point, des centaines par seconde et par zone. Le serveur envoie maintenant une seule petite liste
-  par seconde et le jeu du maître du jeu dessine les contours en lignes (rouges si la zone est active, jaunes sinon).
-- **Errethys : cinq nouvelles invocations** (créations originales) : le **Raton Laveur de Mana** (vole un bienfait de
-  sa proie à chaque morsure et le donne au lanceur), la **Colombe de Mana** (lave les effets néfastes du lanceur toutes
-  les 8 s), le **Bouc de Mana** (charge tête baissée de loin), le **Gorille de Mana** (encaisse, cogne et frappe le sol)
-  et le **Mouton de Mana** (leurre : attire sur lui les monstres qui visent le lanceur). Voir le tableau d'Errethys.
-- **La canne devient un objet** : la **Canne blanche** (`arcanes_oublies:cane`, dans l'onglet créatif) donne un coup de
-  canne au **clic droit**, une fois par seconde (la recharge se voit sur l'objet) ; la touche B n'existe plus. Tout le
-  monde peut taper avec, et en écran aveugle (`/ecran <joueurs> aveugle`) son bruit dessine les contours bien plus loin
-  que les autres sons.
-- **`/narration` à l'écran seulement** : `/narration` et `/narrationalone` ne s'écrivent plus dans le chat, seulement
-  sur l'écran (bandes noires, texte qui s'écrit) ; la narration dans le chat, c'est `/narrationchat` et
-  `/narrationchatalone`.
-- **Moins de lag avec le lecteur de musique** : un nouveau morceau était envoyé d'un coup (jusqu'à 15 Mo/s du serveur,
-  3,6 Mo/s depuis celui qui joue), ce qui bouchait la connexion : les déplacements, le chat et les commandes attendaient
-  derrière. Il passe maintenant par petits morceaux, chacun attendant que le précédent soit arrivé, au plus vite au
-  débit `musiqueDebit` de la config (2048 Kio/s par défaut). Un morceau interrompu est redemandé tout seul.
-- **Lâcher quelqu'un qu'on porte** : accroupi + clic droit, n'importe où (dans le vide, sur un bloc, sur une créature)
-  et quoi qu'on tienne en main ; avant, il fallait viser une créature avec la main vide, ce qui ne marchait presque
-  jamais.
-- **Nouvelle musique : « Noël des Arcanes »**, une chanson de Noël originale (1 min 37, 144 battements par minute) :
-  grelots, célesta et glockenspiel pour l'air, basse qui rebondit, chœur, cuivres et une montée d'un ton au dernier
-  refrain. Fournie avec l'addon dans le lecteur de musique (touche M), à côté de la Valse des Arcanes ; composée et
-  synthétisée de la même façon (`tools/music_noel.py`).
-- **Armes à moveset Epic Fight retirées** : la Soldier's Longsword, la Glitch Blade et le Ring Chakram, avec leurs
-  animations, leurs compétences innées (Murder-Stroke, Desync, Orbit) et leurs recettes. Dans un monde déjà joué, ces
-  objets disparaissent des inventaires au chargement. Avec Epic Fight, le reste ne change pas (PNJ de Custom NPCs,
-  anneaux de la magie des Anneaux sur les avant-bras, taille des joueurs).
-- **Retirés** : `/dire`, `/do`, `/desc` et `/examiner` ; `/horreur ballon` (et l'action `ballon` des déclencheurs de
-  zone, qui ne fait plus rien dans une zone déjà réglée) ; la **jauge de peur** (`/peur jauge`, le petit cœur en bas à
-  gauche, la peur qui montait toute seule dans le noir). `/peur <joueurs> [secondes]` reste : vue brouillée, bords de
-  l'écran sombres, cœur qui bat.
-
-**Nouveautés (1.16.6)** :
-- **Commandes du staff réservées aux opérateurs** : toutes les commandes et tous les outils du staff demandent d'être
-  opérateur (`/op`, niveau 2), y compris `/warp`, `/warplist` et le **lecteur de musique** (touche M), qui étaient à tout
-  le monde. Les commandes de jeu de rôle (`/me`, `/dire`, `/do`, `/try`, `/roll`, `/chuchoter`, `/crier`, `/hrp`,
-  `/local`, `/global`, `/setname`, `/desc`, `/examiner`, `/rp`, `/taille` seul, `/porter lacher`) restent à tous. Dans la
-  config du serveur, chaque réglage `…Permission` ne peut plus que monter à 3 ou 4 : une valeur plus basse (comme
-  l'ancien `warpPermission = 0`) est remise à 2 au démarrage (voir « Qui peut quoi »).
-
-**Nouveautés (1.16.5)** :
-- **`/ecran`** (maîtres du jeu) : un filtre de couleur sur l'écran des joueurs choisis : noir et blanc, sépia, rouge,
-  bleu, vert, violet, or, nuit, négatif, sombre, délavé, saturé, ou une couleur au choix ; force, durée ou jusqu'à ce
-  qu'on l'enlève (gardé à la reconnexion), en fondu (voir « `/ecran` : la couleur de l'écran »).
-- **`/ecran <joueurs> aveugle`** : l'écran noir, et chaque son envoie une onde qui dessine un instant les contours de ce
-  qui entoure (écholocation) ; la touche B donne un coup de canne. **`/ecran <joueurs> stop`** et **`/ecran stop`**
-  (pour soi) remettent l'écran normal.
-- **PNJ de Custom NPCs avec Epic Fight** : la seconde couche de leur skin (chapeau, veste, manches, jambes du pantalon)
-  s'affiche de nouveau (voir « Custom NPCs avec Epic Fight »).
-- **Magies retirées** : la Magie Horlogère (Clockwork), la Magie de la Musique (Melody) et la Magie de l'Écho (Echo),
-  avec leurs sorts, leurs codex (Clockmaker's Codex, Symphony Codex, Codex des Échos), leurs anneaux d'affinité, leurs
-  parchemins et l'effet Résonance. Dans un monde déjà joué, ces objets disparaissent des inventaires et ces sorts des
-  grimoires au chargement (Minecraft enlève ce qui n'existe plus). Les sorts d'autres écoles au nom proche (Soin en écho,
-  Piège à écho) restent.
-
-**Nouveautés (1.16.4)** :
-- **Mini-jeux des métiers refaits, simples et sans dessin** : plus de scènes peintes, seulement du texte et des barres.
-  Minage : frapper quand le trait est dans la zone verte. Cueillette : cueillir chaque plante quand sa barre est dans le
-  vert (clic ou 1 à 5). Artisanat : taper les flèches dans l'ordre. Forge : une frappe par barre, dans le vert. Alchimie :
-  garder la chaleur dans la bande (↑ ↓ ou molette). Meule : garder la pression dans la bande. Menuiserie : pousser du
-  côté allumé (← →) dans le vert. Médecine : verser trois doses jusqu'à la marque.
-- **Chat** : le chat normal est **hors personnage** (HRP) ; parler en RP se fait par `/dire` ; `/local` (25 blocs) et
-  `/global` (tout le monde) pour le HRP (voir « Commandes de jeu de rôle »).
-- **Éditeur de sorts** : interrupteur **Sans incantation** (onglet Général) : le sort part aussitôt, ni le minimum ni le
-  temps réglé (les sorts canalisés gardent le leur, c'est leur durée).
-- **Taille** avec Epic Fight en première personne (voir « Taille des joueurs »).
-- **Nouvelle magie : les Poings Spectraux** (Spirit Fists), sept sorts (voir plus bas).
-
-**Corrections (1.16.3)** :
-- **Grimoires** : les huit derniers codex (First Frost, Magma, Herbarium, Corrosive, Violet Gale, Eight Rings,
-  Dispersement, Aberration) n'allaient pas dans l'emplacement de grimoire ; ils y vont (et un test vérifie désormais
-  que tous les grimoires du mod y vont).
-- **Taille** (`/taille`) avec Epic Fight : le corps dessiné par Epic Fight gardait toujours sa taille (seuls les yeux
-  montaient) ; il grandit et rapetisse maintenant avec le joueur, ses coups (zones de frappe) aussi.
-- **Anneaux** (magie des Anneaux) avec Epic Fight : les huit anneaux des avant-bras sont posés sur les os d'Epic Fight et
-  suivent les bras quand ils bougent.
-- **Éditeur de sorts** : interrupteur **Sans recharge** dans l'onglet Général (le sort se relance aussitôt ; la recharge
-  réglée est gardée pour quand on l'enlève) ; avec « Appliquer à la liste », pour tous les sorts affichés.
-- **Dispersal Form** : la grande brume (voir Dispersement).
 
 ### Magie de la Bourrasque (Gale)
 
@@ -843,7 +529,7 @@ dessins originaux. Livre : **Codex of Aberration** ; focus : verre teinté, vitr
 
 Sept sorts de **mains géantes d'esprit de jade**, hérissées de cristaux, la paume, le poignet et l'avant-bras **bandés
 de lin**, qui jaillissent de **portails violets tourbillonnants**, avec des **cercles de runes** de jade au sol (d'après les deux images de référence données : formes,
-modèles et couleurs originaux). Différents du Poing du Titan de la Magie de Boss (gantelet de fer). Livre : **Codex of
+modèles et couleurs originaux). Livre : **Codex of
 the Spirit Fists** ; focus : émeraude, éclat d'améthyste, perle de l'Ender. Aucune invocation.
 
 | Sort | Effet |
@@ -1093,7 +779,7 @@ autres joueurs.
 Les sons sont des sons de Minecraft combinés. Les textures sont dessinées par `tools/gen_assets.py`
 (`tools/explosion_assets.py` pour l'Explosion, `tools/book_assets.py` pour le Livre, `tools/errethys_assets.py`
 pour Errethys, `tools/physical_assets.py` et `tools/physical_weapon_icons.py` pour Caractéristique Physique,
-`tools/boss_assets.py` pour la Magie de Boss, `tools/rune_assets.py` pour la Magie Runique, `tools/glyph_assets.py`
+`tools/rune_assets.py` pour la Magie Runique, `tools/glyph_assets.py`
 pour la Magie de Glyphe, `tools/token_assets.py` pour la Magie des Jetons à partir de `tools/models/soul_token.bbmodel`,
 `tools/verdigris_assets.py` pour la Magie de Mousse, Cuivre et Rouille, `tools/wall_assets.py` pour la Magie des Murs, `tools/gem_assets.py` pour la Magie des Pierres Précieuses).
 
@@ -1130,8 +816,7 @@ Dans le dossier `mods` (client et serveur), à côté de :
   `token_assets.py`) puis lancer
   `python3 tools/gen_assets.py` (Pillow).
   Une texture faite à la main peut aussi remplacer directement le PNG du même nom.
-- Animations des techniques et des lanceurs de Magie de Boss : `tools/physical_animations.py` et
-  `tools/boss_animations.py`, écrites avec le petit squelette de `tools/anim_rig.py`
+- Animations des techniques : `tools/physical_animations.py`, écrites avec le petit squelette de `tools/anim_rig.py`
   (hanches, buste, bras qui suivent les épaules, main gauche qui saisit les armes à deux mains, une clé par tick).
   `python3 tools/anim_preview.py <fichier.json> <animation> <sortie.png>` dessine une animation tick par tick (de
   profil, de trois quarts et de dessus) comme Player Animator la joue, pour la vérifier avant de lancer le jeu.

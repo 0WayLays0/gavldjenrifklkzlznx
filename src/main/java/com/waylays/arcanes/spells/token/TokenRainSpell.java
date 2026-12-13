@@ -2,7 +2,7 @@ package com.waylays.arcanes.spells.token;
 
 import com.waylays.arcanes.entity.token.TokenBolt;
 import com.waylays.arcanes.spells.SpellUtil;
-import com.waylays.arcanes.spells.boss.BossScheduler;
+import com.waylays.arcanes.spells.SpellScheduler;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.spells.AutoSpellConfig;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
@@ -66,7 +66,7 @@ public class TokenRainSpell extends TokenSpell {
             }
             int n = tokens(spellLevel);
             for (int i = 0; i < n; i++) {
-                BossScheduler.after(serverLevel, i * EVERY, l -> {
+                SpellScheduler.after(serverLevel, i * EVERY, l -> {
                     double a = l.random.nextDouble() * Mth.TWO_PI;
                     double r = Math.sqrt(l.random.nextDouble()) * RADIUS;
                     Vec3 to = SpellUtil.groundAt(l, center.add(Math.cos(a) * r, 0, Math.sin(a) * r), 4, 1);

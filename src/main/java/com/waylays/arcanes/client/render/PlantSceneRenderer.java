@@ -54,7 +54,6 @@ public class PlantSceneRenderer extends EntityRenderer<PlantScene> {
             case POLLEN -> pollen(e, poseStack, buffer, view, age, seed, light);
             case SEEDS -> seeds(e, poseStack, buffer, view, age, seed, light);
             case SUN -> sun(e, poseStack, buffer, view, age, seed, light);
-            case MAW -> maw(e, poseStack, buffer, view, age, seed, light);
         }
         buffer.flush(out);
         poseStack.popPose();
@@ -116,7 +115,7 @@ public class PlantSceneRenderer extends EntityRenderer<PlantScene> {
             blade(c, p, at, dir, new Vector3f(-Mth.sin(a), 0, Mth.cos(a)), new Vector3f(0, .25f * open, 0), size, size * .75f, 3,
                     BossMesh.argb(BossMesh.mix(rgb, 0xFFFFFF, .5f), alpha), BossMesh.argb(rgb, alpha), light);
         }
-        BossMesh.sphere(BossMesh.see(buffer, SnowSceneRenderer.SNOW), p, new Vector3f(at).add(0, size * .05f, 0), size * .2f, 4, 8, 0, 0, .5f, BossMesh.argb(GOLD, alpha), FULL);
+        BossMesh.sphere(BossMesh.see(buffer, PETAL), p, new Vector3f(at).add(0, size * .05f, 0), size * .2f, 4, 8, 0, 0, .5f, BossMesh.argb(GOLD, alpha), FULL);
     }
 
     // ---------------------------------------------------------------- Thorn Bloom
@@ -189,7 +188,7 @@ public class PlantSceneRenderer extends EntityRenderer<PlantScene> {
             }
         }
         // The heart, stamens round it with glowing tips
-        BossMesh.sphere(BossMesh.see(buffer, SnowSceneRenderer.SNOW), poseStack.last(), new Vector3f(head).add(0, .05f, 0), .2f + .1f * open, 6, 10, 0, 0, .5f,
+        BossMesh.sphere(BossMesh.see(buffer, PETAL), poseStack.last(), new Vector3f(head).add(0, .05f, 0), .2f + .1f * open, 6, 10, 0, 0, .5f,
                 BossMesh.argb(GOLD, 1), FULL);
         VertexConsumer glow = BossMesh.light(buffer, BossMesh.GLOW);
         for (int k = 0; k < 10; k++) {
@@ -280,7 +279,7 @@ public class PlantSceneRenderer extends EntityRenderer<PlantScene> {
 
     private void seeds(PlantScene e, PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age, int seed, int light) {
         VertexConsumer husk = BossMesh.solid(buffer, STEM);
-        VertexConsumer puff = BossMesh.see(buffer, SnowSceneRenderer.SNOW);
+        VertexConsumer puff = BossMesh.see(buffer, PETAL);
         VertexConsumer leaves = BossMesh.see(buffer, LEAF);
         VertexConsumer glow = BossMesh.light(buffer, BossMesh.GLOW);
         float fade = 1 - BossMesh.ramp(age, e.getLife() - 6, e.getLife());
@@ -388,102 +387,6 @@ public class PlantSceneRenderer extends EntityRenderer<PlantScene> {
         ElementFx.bloom(poseStack, buffer, view, new Vector3f(0, 1, 0), 1.3f, 0xFFF0B0, .35f * shown);
         // Healing: green sparks rising round the caster
         ElementFx.motes(poseStack, buffer, view, BossMesh.MOTE, new Vector3f(), .7f, 2.4f, .2f, 10, age * 2, GREEN, .9f * shown, seed + 9);
-    }
-
-    // ---------------------------------------------------------------- Verdant Maw
-
-    private void maw(PlantScene e, PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age, int seed, int light) {
-        float r = e.getSize();
-        float rise = BossMesh.ramp(age, 0, 10);
-        float sink = BossMesh.ramp(age, e.getLife() - 15, e.getLife());
-        // The lobes: wide open while it rises, snapping shut, then chewing
-        float angle;
-        if (age < PlantScene.MAW_SNAP) {
-            angle = 1.25f;
-        } else if (age < PlantScene.MAW_SNAP + 3) {
-            angle = Mth.lerp((age - PlantScene.MAW_SNAP) / 3f, 1.25f, 0);
-        } else if (sink > 0) {
-            angle = .9f * sink;
-        } else {
-            angle = .08f + .16f * Math.abs(Mth.sin(age * .45f));
-        }
-        // The bed of great leaves round it, curling up at their tips, its vines lashing
-        VertexConsumer leaves = BossMesh.see(buffer, LEAF);
-        int leaf = BossMesh.argb(LEAFY, 1);
-        for (int k = 0; k < 8; k++) {
-            float a = k * Mth.TWO_PI / 8 + .2f;
-            float len = r * 1.5f * rise * (1 - sink * .5f);
-            blade(leaves, poseStack.last(), new Vector3f(0, .05f, 0), new Vector3f(Mth.cos(a), .08f, Mth.sin(a)).normalize(), new Vector3f(-Mth.sin(a), 0, Mth.cos(a)),
-                    new Vector3f(0, .45f, 0), len, r * .75f, 5, leaf, BossMesh.argb(0x8AD860, 1), light);
-        }
-        VertexConsumer stem = BossMesh.solid(buffer, STEM);
-        for (int k = 0; k < 5; k++) {
-            float a = k * Mth.TWO_PI / 5 + .8f;
-            Vector3f bend = new Vector3f(Mth.cos(a) * .9f, -.3f, Mth.sin(a) * .9f).mul(1 + .35f * Mth.sin(age * .2f + k));
-            BossMesh.horn(stem, poseStack.last(), new Vector3f(Mth.cos(a) * r * .55f, 0, Mth.sin(a) * r * .55f),
-                    new Vector3f(Mth.cos(a) * .3f, 1, Mth.sin(a) * .3f).normalize(), bend, 2.4f * rise * (1 - sink), .13f, 6, 8, BossMesh.argb(0x2E6A24, 1),
-                    BossMesh.argb(0x7ACF58, 1), light);
-        }
-        poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees(-e.getDir()));
-        poseStack.translate(0, (rise - 1 - sink) * r * 1.4f, 0);
-        float h = r * .95f;
-        // Its thick stalk
-        BossMesh.horn(stem, poseStack.last(), new Vector3f(), new Vector3f(0, 1, 0), new Vector3f(), h, r * .22f, 10, 3, BossMesh.argb(0x3A7A30, 1),
-                BossMesh.argb(0x5AA848, 1), light);
-        VertexConsumer skin = BossMesh.see(buffer, STEM);
-        VertexConsumer flesh = BossMesh.see(buffer, FLESH);
-        VertexConsumer teeth = BossMesh.solid(buffer, SnowSceneRenderer.SNOW);
-        VertexConsumer glow = BossMesh.light(buffer, BossMesh.GLOW);
-        // The lower lobe: a shallow bowl, green without, red within, long teeth fringing it
-        poseStack.pushPose();
-        poseStack.translate(0, h, 0);
-        lobe(poseStack, skin, flesh, glow, r, .5f, 1, angle, light);
-        poseStack.popPose();
-        rimTeeth(teeth, poseStack.last(), new Vector3f(0, h, 0), r, 1, seed, light);
-        // Its trigger hairs, standing in its red bowl
-        for (int k = 0; k < 3; k++) {
-            float a = k * Mth.TWO_PI / 3 + .5f;
-            BossMesh.horn(teeth, poseStack.last(), new Vector3f(Mth.cos(a) * r * .35f, h - r * .38f, Mth.sin(a) * r * .35f), new Vector3f(0, 1, 0), new Vector3f(),
-                    r * .3f, r * .025f, 4, 1, BossMesh.argb(0xC8F090, 1), BossMesh.argb(0xFFFFFF, 1), light);
-        }
-        // The upper lobe, hinged at the back
-        poseStack.pushPose();
-        poseStack.translate(0, h, -r);
-        poseStack.mulPose(Axis.XP.rotation(-angle));
-        poseStack.translate(0, 0, r);
-        lobe(poseStack, skin, flesh, glow, r, 0, .5f, angle, light);
-        rimTeeth(teeth, poseStack.last(), new Vector3f(), r, -1, seed + 50, light);
-        // Spots of venom on its lid
-        for (int k = 0; k < 7; k++) {
-            float a = BossMesh.hash(seed + k) * Mth.TWO_PI, b = .25f + .5f * BossMesh.hash(seed + k * 3);
-            Vector3f at = new Vector3f(Mth.sin(b) * Mth.cos(a) * r * 1.01f, Mth.cos(b) * r * .5f * 1.02f, Mth.sin(b) * Mth.sin(a) * r * 1.01f);
-            BossMesh.sphere(glow, poseStack.last(), at, .12f, 4, 6, 0, 0, 1, BossMesh.glow(0xE0FF60, .7f), FULL);
-        }
-        poseStack.popPose();
-        poseStack.popPose();
-        // A glow of its red maw while open; drool dripping as it chews
-        if (angle > .3f && sink <= 0) {
-            ElementFx.bloom(poseStack, buffer, view, new Vector3f(0, h + (rise - 1) * r * 1.4f + .3f, 0), r * .7f, 0xFF4060, .4f * angle);
-        }
-        float since = age - PlantScene.MAW_SNAP;
-        if (since >= 0 && since < 14) {
-            float t = since / 14f;
-            ElementFx.groundRing(poseStack, buffer, .08f, r * (1 + 2 * t), r * (1 + 2 * t) + .7f, GREEN, 1 - t);
-            ElementFx.bloom(poseStack, buffer, view, new Vector3f(0, h, 0), r * 1.4f, 0xFF4060, .6f * (1 - t));
-            ElementFx.burst(poseStack, buffer, view, LEAF, new Vector3f(0, h, 0), r * 2, 2, .4f, 14, t, LEAFY, 1, seed + 3, false, light);
-        } else if (since >= 14 && sink <= 0) {
-            // Drool dripping from its teeth as it chews
-            VertexConsumer drool = BossMesh.light(buffer, BossMesh.GLOW);
-            for (int k = 0; k < 6; k++) {
-                float cycle = 16 + 6 * BossMesh.hash(seed + k);
-                float t = ((age + BossMesh.hash(seed + k * 3) * cycle) % cycle) / cycle;
-                float a = k * Mth.TWO_PI / 6 + .3f;
-                Vector3f p = new Vector3f(Mth.cos(a) * r * .95f, h - t * t * h, Mth.sin(a) * r * .95f);
-                RitualMesh.billboard(drool, poseStack, view, p, .14f, 0, -1, BossMesh.glow(0xB8FF60, (1 - t) * .9f), FULL);
-            }
-            ElementFx.motes(poseStack, buffer, view, BossMesh.MOTE, new Vector3f(0, .3f, 0), r * .9f, h, .18f, 10, age, 0xC8FF60, .8f, seed + 5);
-        }
     }
 
     /**

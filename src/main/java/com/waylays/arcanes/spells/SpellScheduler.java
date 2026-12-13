@@ -1,4 +1,4 @@
-package com.waylays.arcanes.spells.boss;
+package com.waylays.arcanes.spells;
 
 import com.waylays.arcanes.ArcanesOublies;
 import net.minecraft.server.level.ServerLevel;
@@ -18,12 +18,12 @@ import java.util.function.Consumer;
  * its level, not to the caster.
  */
 @EventBusSubscriber(modid = ArcanesOublies.MODID)
-public final class BossScheduler {
+public final class SpellScheduler {
     private record Step(ServerLevel level, long at, Consumer<ServerLevel> action) {}
 
     private static final List<Step> STEPS = new ArrayList<>();
 
-    private BossScheduler() {}
+    private SpellScheduler() {}
 
     /** Runs {@code action} in {@code level} in {@code ticks} ticks (right away for 0). */
     public static void after(ServerLevel level, int ticks, Consumer<ServerLevel> action) {

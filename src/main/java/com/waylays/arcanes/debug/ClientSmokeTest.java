@@ -8,8 +8,6 @@ import com.waylays.arcanes.registry.ModItems;
 import com.waylays.arcanes.registry.ModSchools;
 import com.waylays.arcanes.registry.ModSpells;
 import com.waylays.arcanes.spells.SummoningSpell;
-import com.waylays.arcanes.spells.boss.BossAnimations;
-import com.waylays.arcanes.spells.boss.BossSpell;
 import com.waylays.arcanes.spells.physical.LongswordParrySkill;
 import com.waylays.arcanes.spells.physical.PhysicalAnimations;
 import com.waylays.arcanes.spells.physical.PhysicalSkill;
@@ -103,8 +101,6 @@ public final class ClientSmokeTest {
             .map(String::trim).filter(s -> !s.isEmpty()).toList();
     /** Ticks after the cast each picture is taken. */
     private static final int[] SHOT_DELAYS = {10, 25, 45};
-    /** A Boss attack lands when its warning runs out (3.5 s): its warning, then the moments it lands. */
-    private static final int[] BOSS_SHOT_DELAYS = {30, 72, 78};
     /** The delays of the spell being photographed. */
     private static int[] shotDelays = SHOT_DELAYS;
     /**
@@ -289,14 +285,14 @@ public final class ClientSmokeTest {
             shotName = SHOTS.stream().anyMatch(s -> s.endsWith("*") ? name.startsWith(s.substring(0, s.length() - 1)) : s.equals(name) || s.equals(school))
                     ? name : null;
             shotCastTick = ticks;
-            shotDelays = spell instanceof BossSpell ? BOSS_SHOT_DELAYS : SHOT_DELAYS;
+            shotDelays = SHOT_DELAYS;
             java.util.UUID id = mc.player.getUUID();
             // The piranha needs its pool dug in solid ground: it is always cast on the photo floor
             boolean alone = shotName != null || spell == ModSpells.MANA_PIRANHA.get();
             server.execute(() -> castOnServer(server, id, spell, alone));
             // A held spell photographed is held on until the last picture, as a player would
             held = alone && spell.getCastType() == CastType.CONTINUOUS ? spell : null;
-            if (spell instanceof PhysicalSkill || spell instanceof BossSpell) {
+            if (spell instanceof PhysicalSkill) {
                 // Play the move's body animation on the real player, as Iron's does when it starts a cast
                 try {
                     ClientSpellCastHelper.handleClientBoundOnCastStarted(id, spell.getSpellId(), SPELL_LEVEL);
@@ -325,8 +321,8 @@ public final class ClientSmokeTest {
             } else if (since == shotDelays[1] - 2) {
                 aim(mc, shotYaw - 32, 12);
             } else if (since == shotDelays[2] - 2) {
-                // A Boss attack is mostly overhead (its eclipse, its moon, its storm): look higher
-                aim(mc, shotYaw, shotDelays == BOSS_SHOT_DELAYS ? -55 : -25);
+                // Look a little higher for the last picture
+                aim(mc, shotYaw, -25);
             }
             for (int k = 0; k < shotDelays.length; k++) {
                 if (ticks - shotCastTick == shotDelays[k]) {
@@ -659,7 +655,6 @@ public final class ClientSmokeTest {
             // Fighting moves are done sword in hand (its damage counts), close to the dummy
             var book = fighting ? Items.IRON_SWORD : school.equals(ModSchools.EXPLOSION_RESOURCE) ? ModItems.DETONATION_CODEX.get()
                     : school.equals(ModSchools.BOOK_RESOURCE) ? ModItems.LIVING_GRIMOIRE.get()
-                    : school.equals(ModSchools.BOSS_RESOURCE) ? ModItems.TYRANTS_CODEX.get()
                     : school.equals(ModSchools.RUNE_RESOURCE) ? ModItems.ELDER_RUNE_CODEX.get()
                     : school.equals(ModSchools.GLYPH_RESOURCE) ? ModItems.SIX_INKS_CODEX.get()
                     : school.equals(ModSchools.TOKEN_RESOURCE) ? ModItems.SOUL_LEDGER.get()
@@ -672,15 +667,11 @@ public final class ClientSmokeTest {
                     : school.equals(ModSchools.WATER_RESOURCE) ? ModItems.TIDE_CODEX.get()
                     : school.equals(ModSchools.STARFIRE_RESOURCE) ? ModItems.STARFIRE_CODEX.get()
                     : school.equals(ModSchools.WIND_RESOURCE) ? ModItems.WINDS_CODEX.get()
-                    : school.equals(ModSchools.SAND_RESOURCE) ? ModItems.DUNES_CODEX.get()
                     : school.equals(ModSchools.LOTUS_RESOURCE) ? ModItems.LOTUS_CODEX.get()
                     : school.equals(ModSchools.AURORA_RESOURCE) ? ModItems.BOREAL_CODEX.get()
                     : school.equals(ModSchools.MEND_RESOURCE) ? ModItems.CODEX_OF_MENDING.get()
                     : school.equals(ModSchools.TRAP_RESOURCE) ? ModItems.TRAPPERS_CODEX.get()
-                    : school.equals(ModSchools.SNOW_RESOURCE) ? ModItems.FIRST_FROST_CODEX.get()
-                    : school.equals(ModSchools.LAVA_RESOURCE) ? ModItems.MAGMA_CODEX.get()
                     : school.equals(ModSchools.PLANT_RESOURCE) ? ModItems.HERBARIUM_CODEX.get()
-                    : school.equals(ModSchools.ACID_RESOURCE) ? ModItems.CORROSIVE_CODEX.get()
                     : school.equals(ModSchools.GALE_RESOURCE) ? ModItems.VIOLET_GALE_CODEX.get()
                     : school.equals(ModSchools.RINGS_RESOURCE) ? ModItems.EIGHT_RINGS_CODEX.get()
                     : school.equals(ModSchools.DISPERSEMENT_RESOURCE) ? ModItems.DISPERSEMENT_CODEX.get()
@@ -1481,7 +1472,7 @@ public final class ClientSmokeTest {
         stage = Stage.DONE;
         JerkMeter.report();
         // Every body animation the fighting moves use must have loaded (a missing one would leave the move unanimated)
-        for (var animation : java.util.stream.Stream.concat(PhysicalAnimations.ALL.stream(), BossAnimations.ALL.stream()).toList()) {
+        for (var animation : PhysicalAnimations.ALL) {
             animation.getForPlayer().ifPresent(id -> {
                 if (PlayerAnimationRegistry.getAnimation(id) == null) {
                     failures.incrementAndGet();

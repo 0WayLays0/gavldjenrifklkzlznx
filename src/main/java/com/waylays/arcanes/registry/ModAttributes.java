@@ -28,8 +28,6 @@ public final class ModAttributes {
     /** Physical Prowess: how hard the fighter's moves hit, and how well they shrug off others' moves. */
     public static final DeferredHolder<Attribute, Attribute> PHYSICAL_SPELL_POWER = powerAttribute("physical");
     public static final DeferredHolder<Attribute, Attribute> PHYSICAL_MAGIC_RESIST = resistanceAttribute("physical");
-    public static final DeferredHolder<Attribute, Attribute> BOSS_SPELL_POWER = powerAttribute("boss");
-    public static final DeferredHolder<Attribute, Attribute> BOSS_MAGIC_RESIST = resistanceAttribute("boss");
     public static final DeferredHolder<Attribute, Attribute> RUNE_SPELL_POWER = powerAttribute("rune");
     public static final DeferredHolder<Attribute, Attribute> RUNE_MAGIC_RESIST = resistanceAttribute("rune");
     public static final DeferredHolder<Attribute, Attribute> GLYPH_SPELL_POWER = powerAttribute("glyph");
@@ -54,8 +52,6 @@ public final class ModAttributes {
     public static final DeferredHolder<Attribute, Attribute> STARFIRE_MAGIC_RESIST = resistanceAttribute("starfire");
     public static final DeferredHolder<Attribute, Attribute> WIND_SPELL_POWER = powerAttribute("wind");
     public static final DeferredHolder<Attribute, Attribute> WIND_MAGIC_RESIST = resistanceAttribute("wind");
-    public static final DeferredHolder<Attribute, Attribute> SAND_SPELL_POWER = powerAttribute("sand");
-    public static final DeferredHolder<Attribute, Attribute> SAND_MAGIC_RESIST = resistanceAttribute("sand");
     public static final DeferredHolder<Attribute, Attribute> LOTUS_SPELL_POWER = powerAttribute("lotus");
     public static final DeferredHolder<Attribute, Attribute> LOTUS_MAGIC_RESIST = resistanceAttribute("lotus");
     public static final DeferredHolder<Attribute, Attribute> AURORA_SPELL_POWER = powerAttribute("aurora");
@@ -64,14 +60,8 @@ public final class ModAttributes {
     public static final DeferredHolder<Attribute, Attribute> MEND_MAGIC_RESIST = resistanceAttribute("mend");
     public static final DeferredHolder<Attribute, Attribute> TRAP_SPELL_POWER = powerAttribute("trap");
     public static final DeferredHolder<Attribute, Attribute> TRAP_MAGIC_RESIST = resistanceAttribute("trap");
-    public static final DeferredHolder<Attribute, Attribute> SNOW_SPELL_POWER = powerAttribute("snow");
-    public static final DeferredHolder<Attribute, Attribute> SNOW_MAGIC_RESIST = resistanceAttribute("snow");
-    public static final DeferredHolder<Attribute, Attribute> LAVA_SPELL_POWER = powerAttribute("lava");
-    public static final DeferredHolder<Attribute, Attribute> LAVA_MAGIC_RESIST = resistanceAttribute("lava");
     public static final DeferredHolder<Attribute, Attribute> PLANT_SPELL_POWER = powerAttribute("plant");
     public static final DeferredHolder<Attribute, Attribute> PLANT_MAGIC_RESIST = resistanceAttribute("plant");
-    public static final DeferredHolder<Attribute, Attribute> ACID_SPELL_POWER = powerAttribute("acid");
-    public static final DeferredHolder<Attribute, Attribute> ACID_MAGIC_RESIST = resistanceAttribute("acid");
     public static final DeferredHolder<Attribute, Attribute> GALE_SPELL_POWER = powerAttribute("gale");
     public static final DeferredHolder<Attribute, Attribute> GALE_MAGIC_RESIST = resistanceAttribute("gale");
     public static final DeferredHolder<Attribute, Attribute> RINGS_SPELL_POWER = powerAttribute("rings");

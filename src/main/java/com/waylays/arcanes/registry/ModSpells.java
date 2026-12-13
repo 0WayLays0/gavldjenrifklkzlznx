@@ -17,36 +17,6 @@ import com.waylays.arcanes.spells.book.RewriteSpell;
 import com.waylays.arcanes.spells.book.SealOfSilenceSpell;
 import com.waylays.arcanes.spells.book.TomeOfJudgmentSpell;
 import com.waylays.arcanes.spells.book.WordOfPowerSpell;
-import com.waylays.arcanes.spells.boss.AnnihilationBeamSpell;
-import com.waylays.arcanes.spells.boss.ThousandBladesSpell;
-import com.waylays.arcanes.spells.boss.ExecutionersWheelSpell;
-import com.waylays.arcanes.spells.boss.AbyssalMawSpell;
-import com.waylays.arcanes.spells.boss.DivinePrismSpell;
-import com.waylays.arcanes.spells.boss.ChainsOfTheDamnedSpell;
-import com.waylays.arcanes.spells.boss.PentacleOfThornsSpell;
-import com.waylays.arcanes.spells.boss.SeraphWingsSpell;
-import com.waylays.arcanes.spells.boss.BellOfDoomSpell;
-import com.waylays.arcanes.spells.boss.InfernalCheckerboardSpell;
-import com.waylays.arcanes.spells.boss.TitansFistSpell;
-import com.waylays.arcanes.spells.boss.TopplingColumnsSpell;
-import com.waylays.arcanes.spells.boss.ReapersScytheSpell;
-import com.waylays.arcanes.spells.boss.IronMaidensSpell;
-import com.waylays.arcanes.spells.boss.SpectralKingsSpell;
-import com.waylays.arcanes.spells.boss.ClockOfFateSpell;
-import com.waylays.arcanes.spells.boss.CrimsonLotusSpell;
-import com.waylays.arcanes.spells.boss.CollapseSpell;
-import com.waylays.arcanes.spells.boss.WrathOfTheHeavensSpell;
-import com.waylays.arcanes.spells.boss.EclipseSpell;
-import com.waylays.arcanes.spells.boss.FallenMoonSpell;
-import com.waylays.arcanes.spells.boss.CrossOfLightSpell;
-import com.waylays.arcanes.spells.boss.CrushingMeteorSpell;
-import com.waylays.arcanes.spells.boss.JudgmentBladeSpell;
-import com.waylays.arcanes.spells.boss.LastJudgmentSpell;
-import com.waylays.arcanes.spells.boss.RunePrisonSpell;
-import com.waylays.arcanes.spells.boss.SeismicRiftSpell;
-import com.waylays.arcanes.spells.boss.PendulumSpell;
-import com.waylays.arcanes.spells.boss.TripleNovaSpell;
-import com.waylays.arcanes.spells.boss.VoidOrbSpell;
 import com.waylays.arcanes.spells.errethys.ManaCrowsSpell;
 import com.waylays.arcanes.spells.errethys.ManaWolfSpell;
 import com.waylays.arcanes.spells.errethys.ManaKangarooSpell;
@@ -257,16 +227,6 @@ import com.waylays.arcanes.spells.wind.CycloneSpell;
 import com.waylays.arcanes.spells.wind.VacuumSpell;
 import com.waylays.arcanes.spells.wind.WindWallSpell;
 import com.waylays.arcanes.spells.wind.BladeStormSpell;
-import com.waylays.arcanes.spells.sand.SandLanceSpell;
-import com.waylays.arcanes.spells.sand.ScarabSwarmSpell;
-import com.waylays.arcanes.spells.sand.DesertGraspSpell;
-import com.waylays.arcanes.spells.sand.SandVeilSpell;
-import com.waylays.arcanes.spells.sand.HourglassSpell;
-import com.waylays.arcanes.spells.sand.DuneSerpentSpell;
-import com.waylays.arcanes.spells.sand.SunLensSpell;
-import com.waylays.arcanes.spells.sand.SandfallSpell;
-import com.waylays.arcanes.spells.sand.SandDjinnSpell;
-import com.waylays.arcanes.spells.sand.SimoomSpell;
 import com.waylays.arcanes.spells.lotus.RazorPetalsSpell;
 import com.waylays.arcanes.spells.lotus.LotusBudSpell;
 import com.waylays.arcanes.spells.lotus.SacredPondSpell;
@@ -436,37 +396,6 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> KNIFE_PIN = register(new KnifePinSkill());
 
 
-    // Boss Magic
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> CRUSHING_METEOR = register(new CrushingMeteorSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> JUDGMENT_BLADE = register(new JudgmentBladeSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> ANNIHILATION_BEAM = register(new AnnihilationBeamSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> TRIPLE_NOVA = register(new TripleNovaSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> PENDULUM = register(new PendulumSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> SEISMIC_RIFT = register(new SeismicRiftSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> VOID_ORB = register(new VoidOrbSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> CROSS_OF_LIGHT = register(new CrossOfLightSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> RUNE_PRISON = register(new RunePrisonSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> LAST_JUDGMENT = register(new LastJudgmentSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> THOUSAND_BLADES = register(new ThousandBladesSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> EXECUTIONERS_WHEEL = register(new ExecutionersWheelSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> ABYSSAL_MAW = register(new AbyssalMawSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> DIVINE_PRISM = register(new DivinePrismSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> CHAINS_OF_THE_DAMNED = register(new ChainsOfTheDamnedSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> PENTACLE_OF_THORNS = register(new PentacleOfThornsSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> SERAPH_WINGS = register(new SeraphWingsSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> BELL_OF_DOOM = register(new BellOfDoomSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> INFERNAL_CHECKERBOARD = register(new InfernalCheckerboardSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> TITANS_FIST = register(new TitansFistSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> TOPPLING_COLUMNS = register(new TopplingColumnsSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> REAPERS_SCYTHE = register(new ReapersScytheSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> IRON_MAIDENS = register(new IronMaidensSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> SPECTRAL_KINGS = register(new SpectralKingsSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> CLOCK_OF_FATE = register(new ClockOfFateSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> CRIMSON_LOTUS = register(new CrimsonLotusSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> COLLAPSE = register(new CollapseSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> WRATH_OF_THE_HEAVENS = register(new WrathOfTheHeavensSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> ECLIPSE = register(new EclipseSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> FALLEN_MOON = register(new FallenMoonSpell());
 
     // Rune Magic
     public static final DeferredHolder<AbstractSpell, AbstractSpell> WARD_RUNE = register(new WardRuneSpell());
@@ -598,17 +527,6 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> SKYFALL = register(new SkyfallSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> HURRICANE = register(new HurricaneSpell());
 
-    // Sand Magic
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> SAND_LANCE = register(new SandLanceSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> SCARAB_SWARM = register(new ScarabSwarmSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> DESERT_GRASP = register(new DesertGraspSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> SAND_VEIL = register(new SandVeilSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> HOURGLASS = register(new HourglassSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> DUNE_SERPENT = register(new DuneSerpentSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> SUN_LENS = register(new SunLensSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> SANDFALL = register(new SandfallSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> SAND_DJINN = register(new SandDjinnSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> SIMOOM = register(new SimoomSpell());
 
     // Lotus Magic
     public static final DeferredHolder<AbstractSpell, AbstractSpell> RAZOR_PETALS = register(new RazorPetalsSpell());
@@ -658,12 +576,6 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> MINEFIELD = register(new MinefieldSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> CURSED_WEB = register(new CursedWebSpell());
 
-    // Snow Magic
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> AVALANCHE_BALL = register(new com.waylays.arcanes.spells.snow.AvalancheBallSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> SNOW_GLOBE = register(new com.waylays.arcanes.spells.snow.SnowGlobeSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> FROST_GLIDE = register(new com.waylays.arcanes.spells.snow.FrostGlideSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> HOARFROST_CROWN = register(new com.waylays.arcanes.spells.snow.HoarfrostCrownSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> WHITEOUT = register(new com.waylays.arcanes.spells.snow.WhiteoutSpell());
     // The Gale
     public static final DeferredHolder<AbstractSpell, AbstractSpell> AIR_SLASH = register(new com.waylays.arcanes.spells.gale.AirSlashSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> AIR_SPHERE = register(new com.waylays.arcanes.spells.gale.AirSphereSpell());
@@ -706,26 +618,13 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> GUARDIAN_FISTS = register(new com.waylays.arcanes.spells.fists.GuardianFistsSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> COLOSSUS_DESCENT = register(new com.waylays.arcanes.spells.fists.ColossusDescentSpell());
 
-    // Lava Magic
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> MAGMA_SPIT = register(new com.waylays.arcanes.spells.lava.MagmaSpitSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> LAVA_GEYSER = register(new com.waylays.arcanes.spells.lava.LavaGeyserSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> OBSIDIAN_CARAPACE = register(new com.waylays.arcanes.spells.lava.ObsidianCarapaceSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> LAVA_RIVER = register(new com.waylays.arcanes.spells.lava.LavaRiverSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> CALDERA = register(new com.waylays.arcanes.spells.lava.CalderaSpell());
 
     // Plant Magic
     public static final DeferredHolder<AbstractSpell, AbstractSpell> THORN_BLOOM = register(new com.waylays.arcanes.spells.plant.ThornBloomSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> POLLEN_CLOUD = register(new com.waylays.arcanes.spells.plant.PollenCloudSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> SEED_VOLLEY = register(new com.waylays.arcanes.spells.plant.SeedVolleySpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> PHOTOSYNTHESIS = register(new com.waylays.arcanes.spells.plant.PhotosynthesisSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> VERDANT_MAW = register(new com.waylays.arcanes.spells.plant.VerdantMawSpell());
 
-    // Acid Magic
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> ACID_SPRAY = register(new com.waylays.arcanes.spells.acid.AcidSpraySpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> CORROSIVE_POOL = register(new com.waylays.arcanes.spells.acid.CorrosivePoolSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> ACID_RAIN = register(new com.waylays.arcanes.spells.acid.AcidRainSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> DISSOLVE = register(new com.waylays.arcanes.spells.acid.DissolveSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> CORRODING_TIDE = register(new com.waylays.arcanes.spells.acid.CorrodingTideSpell());
 
     // Gem Magic
     public static final DeferredHolder<AbstractSpell, AbstractSpell> RUBY_RAY = register(new RubyRaySpell());

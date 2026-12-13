@@ -8,7 +8,6 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class ArcanesConfig {
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.BooleanValue EXPLOSIONS_BREAK_BLOCKS;
-    public static final ModConfigSpec.IntValue BOSS_WARNING_TICKS;
     public static final ModConfigSpec.IntValue MIN_CAST_TICKS;
 
     static {
@@ -17,12 +16,6 @@ public final class ArcanesConfig {
         EXPLOSIONS_BREAK_BLOCKS = builder
                 .comment("Do Explosion school spells break blocks? Off by default (RP server): they only hurt enemies.")
                 .define("explosionsBreakBlocks", false);
-        builder.pop();
-        builder.push("boss");
-        BOSS_WARNING_TICKS = builder
-                .comment("How long the warning runes of a Boss Magic attack stay on the ground before it lands, in ticks (20 = 1 s).",
-                        "3 to 4 s (60 to 80) leaves players time to see the zone and get out of it.")
-                .defineInRange("warningTicks", 70, 40, 200);
         builder.pop();
         builder.push("spells");
         MIN_CAST_TICKS = builder
@@ -36,9 +29,6 @@ public final class ArcanesConfig {
 
     private ArcanesConfig() {}
 
-    public static int bossWarningTicks() {
-        return SPEC.isLoaded() ? BOSS_WARNING_TICKS.get() : 70;
-    }
 
     /** The shortest cast time of a player's spell, in ticks (see {@code spells.CastTimeFloor}). */
     public static int minCastTicks() {

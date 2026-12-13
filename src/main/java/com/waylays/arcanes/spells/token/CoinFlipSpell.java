@@ -3,7 +3,7 @@ package com.waylays.arcanes.spells.token;
 import com.waylays.arcanes.entity.token.TokenBolt;
 import com.waylays.arcanes.entity.token.TokenFlip;
 import com.waylays.arcanes.spells.SpellUtil;
-import com.waylays.arcanes.spells.boss.BossScheduler;
+import com.waylays.arcanes.spells.SpellScheduler;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.spells.AutoSpellConfig;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
@@ -70,7 +70,7 @@ public class CoinFlipSpell extends TokenSpell {
             boolean heads = serverLevel.random.nextBoolean();
             float strike = strike(spellLevel, entity);
             float heal = heal(spellLevel, entity);
-            BossScheduler.after(serverLevel, TokenFlip.TOSS_TICKS, l -> land(l, entity, flip, heads, strike, heal));
+            SpellScheduler.after(serverLevel, TokenFlip.TOSS_TICKS, l -> land(l, entity, flip, heads, strike, heal));
         }
         super.onCast(level, spellLevel, entity, castSource, playerMagicData);
     }

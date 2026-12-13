@@ -1141,18 +1141,4 @@ def main():
     new_attack_textures()
     import boss_materials
     boss_materials.main()
-    for name, icon in (("crushing_meteor", crushing_meteor_icon), ("judgment_blade", judgment_blade_icon),
-                       ("annihilation_beam", annihilation_beam_icon), ("triple_nova", triple_nova_icon),
-                       ("pendulum", pendulum_icon), ("seismic_rift", seismic_rift_icon), ("void_orb", void_orb_icon),
-                       ("cross_of_light", cross_of_light_icon), ("rune_prison", rune_prison_icon),
-                       ("last_judgment", last_judgment_icon)):
-        g.save(icon(), f"textures/gui/spell_icons/{name}.png")
-    for name, icon in NEW_ICONS + THIRD_ICONS:
-        g.save(icon(), f"textures/gui/spell_icons/{name}.png")
-    g.save(affinity_ring_boss(), "textures/item/affinity_ring_boss.png")
-    g.save(tyrants_codex_icon(), "textures/item/tyrants_codex.png")
-    g.save(tyrants_codex_model_texture(), "textures/item/tyrants_codex_3d.png")
-    g.write_json("models/item/affinity_ring_boss.json", {"parent": "item/generated", "textures": {"layer0": "arcanes_oublies:item/affinity_ring_boss"}})
-    g.book_models("tyrants_codex")
-    import boss_animations
-    g.write_json("player_animation/boss_spells.json", boss_animations.animations())
+    # Boss Magic is gone: what stays are the textures and materials other schools' models still draw with

@@ -178,7 +178,7 @@ def verdant_maw_icon():
 
 
 ICONS = (("thorn_bloom", thorn_bloom_icon), ("pollen_cloud", pollen_cloud_icon), ("seed_volley", seed_volley_icon),
-         ("photosynthesis", photosynthesis_icon), ("verdant_maw", verdant_maw_icon))
+         ("photosynthesis", photosynthesis_icon))
 
 
 def _cover(d, img, W, H):

@@ -404,13 +404,7 @@ def main():
     g.save(gold_texture(), "textures/entity/sand/gold.png")
     g.save(hieroglyphs_texture(), "textures/entity/sand/hieroglyphs.png")
     g.save(swirl_texture(), "textures/entity/sand/swirl.png")
-    for name, icon in ICONS:
-        g.save(icon(), f"textures/gui/spell_icons/{name}.png")
-    g.save(affinity_ring_sand(), "textures/item/affinity_ring_sand.png")
-    g.write_json("models/item/affinity_ring_sand.json", {"parent": "item/generated", "textures": {"layer0": "arcanes_oublies:item/affinity_ring_sand"}})
-    g.save(dunes_codex_icon(), "textures/item/dunes_codex.png")
-    g.save(dunes_codex_model_texture(), "textures/item/dunes_codex_3d.png")
-    g.book_models("dunes_codex")
+    # Sand Magic is gone: what stays are the textures other schools' models still draw with
 
 
 if __name__ == "__main__":

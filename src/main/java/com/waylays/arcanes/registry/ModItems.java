@@ -28,9 +28,6 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> LIVING_GRIMOIRE = ITEMS.register("living_grimoire",
             () -> spellbook(12, ModAttributes.BOOK_SPELL_POWER));
 
-    /** Boss Magic spellbook: 10 slots, +10% Boss Spell Power, +200 max mana. */
-    public static final DeferredHolder<Item, Item> TYRANTS_CODEX = ITEMS.register("tyrants_codex",
-            () -> spellbook(10, ModAttributes.BOSS_SPELL_POWER));
 
     /** Rune Magic spellbook (bound between two carved stone plates): 10 slots, +10% Rune Spell Power, +200 max mana. */
     public static final DeferredHolder<Item, Item> ELDER_RUNE_CODEX = ITEMS.register("elder_rune_codex",
@@ -81,8 +78,6 @@ public final class ModItems {
             () -> spellbook(10, ModAttributes.STARFIRE_SPELL_POWER));
     public static final DeferredHolder<Item, Item> WINDS_CODEX = ITEMS.register("winds_codex",
             () -> spellbook(10, ModAttributes.WIND_SPELL_POWER));
-    public static final DeferredHolder<Item, Item> DUNES_CODEX = ITEMS.register("dunes_codex",
-            () -> spellbook(10, ModAttributes.SAND_SPELL_POWER));
     public static final DeferredHolder<Item, Item> LOTUS_CODEX = ITEMS.register("lotus_codex",
             () -> spellbook(10, ModAttributes.LOTUS_SPELL_POWER));
     public static final DeferredHolder<Item, Item> BOREAL_CODEX = ITEMS.register("boreal_codex",
@@ -91,14 +86,8 @@ public final class ModItems {
             () -> spellbook(10, ModAttributes.MEND_SPELL_POWER));
     public static final DeferredHolder<Item, Item> TRAPPERS_CODEX = ITEMS.register("trappers_codex",
             () -> spellbook(10, ModAttributes.TRAP_SPELL_POWER));
-    public static final DeferredHolder<Item, Item> FIRST_FROST_CODEX = ITEMS.register("first_frost_codex",
-            () -> spellbook(10, ModAttributes.SNOW_SPELL_POWER));
-    public static final DeferredHolder<Item, Item> MAGMA_CODEX = ITEMS.register("magma_codex",
-            () -> spellbook(10, ModAttributes.LAVA_SPELL_POWER));
     public static final DeferredHolder<Item, Item> HERBARIUM_CODEX = ITEMS.register("herbarium_codex",
             () -> spellbook(10, ModAttributes.PLANT_SPELL_POWER));
-    public static final DeferredHolder<Item, Item> CORROSIVE_CODEX = ITEMS.register("corrosive_codex",
-            () -> spellbook(10, ModAttributes.ACID_SPELL_POWER));
     public static final DeferredHolder<Item, Item> VIOLET_GALE_CODEX = ITEMS.register("violet_gale_codex",
             () -> spellbook(10, ModAttributes.GALE_SPELL_POWER));
     public static final DeferredHolder<Item, Item> EIGHT_RINGS_CODEX = ITEMS.register("eight_rings_codex",

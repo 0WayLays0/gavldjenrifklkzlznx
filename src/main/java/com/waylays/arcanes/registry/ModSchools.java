@@ -108,24 +108,7 @@ public final class ModSchools {
             PHYSICAL_STRIKE
     ));
 
-    /**
-     * Boss Magic: attacks worthy of a final boss (meteors, giant blades, beams, waves of runes). Each one is announced
-     * by runes on the ground a few seconds before it lands, so those in its way can get out.
-     */
-    public static final ResourceLocation BOSS_RESOURCE = ArcanesOublies.id("boss");
-    public static final TagKey<Item> BOSS_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("boss_focus"));
-    public static final ResourceKey<DamageType> BOSS_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("boss_magic"));
-    public static final int BOSS_COLOR = 0xE0283C;
 
-    public static final DeferredHolder<SchoolType, SchoolType> BOSS = SCHOOLS.register(BOSS_RESOURCE.getPath(), () -> new SchoolType(
-            BOSS_RESOURCE,
-            BOSS_FOCUS,
-            Component.translatable("school." + ArcanesOublies.MODID + ".boss").withStyle(Style.EMPTY.withColor(BOSS_COLOR)),
-            ModAttributes.BOSS_SPELL_POWER,
-            ModAttributes.BOSS_MAGIC_RESIST,
-            sound(SoundEvents.RESPAWN_ANCHOR_CHARGE),
-            BOSS_MAGIC
-    ));
 
     /**
      * Rune Magic: runes carved into the ground, into stone and into weapons. Set down ahead of the fight, they keep
@@ -358,21 +341,7 @@ public final class ModSchools {
             WIND_MAGIC
     ));
 
-    /** Sand Magic: the desert's sand, glass and sandstone; quicksand, sandstorms, the sandworm, the pyramid. */
-    public static final ResourceLocation SAND_RESOURCE = ArcanesOublies.id("sand");
-    public static final TagKey<Item> SAND_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("sand_focus"));
-    public static final ResourceKey<DamageType> SAND_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("sand_magic"));
-    public static final int SAND_COLOR = 0xE0B866;
 
-    public static final DeferredHolder<SchoolType, SchoolType> SAND = SCHOOLS.register(SAND_RESOURCE.getPath(), () -> new SchoolType(
-            SAND_RESOURCE,
-            SAND_FOCUS,
-            Component.translatable("school." + ArcanesOublies.MODID + ".sand").withStyle(Style.EMPTY.withColor(SAND_COLOR)),
-            ModAttributes.SAND_SPELL_POWER,
-            ModAttributes.SAND_MAGIC_RESIST,
-            sound(SoundEvents.SAND_BREAK),
-            SAND_MAGIC
-    ));
 
     /** Lotus Magic: the lotus rising pure out of the mud; keen petals, the sacred pond, roots and seeds, the light of its heart. */
     public static final ResourceLocation LOTUS_RESOURCE = ArcanesOublies.id("lotus");
@@ -438,37 +407,9 @@ public final class ModSchools {
             TRAP_MAGIC
     ));
 
-    /** Snow Magic: snow and ice that chill, slow and freeze, then shatter the frozen. */
-    public static final ResourceLocation SNOW_RESOURCE = ArcanesOublies.id("snow");
-    public static final TagKey<Item> SNOW_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("snow_focus"));
-    public static final ResourceKey<DamageType> SNOW_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("snow_magic"));
-    public static final int SNOW_COLOR = 0xBFE6FF;
 
-    public static final DeferredHolder<SchoolType, SchoolType> SNOW = SCHOOLS.register(SNOW_RESOURCE.getPath(), () -> new SchoolType(
-            SNOW_RESOURCE,
-            SNOW_FOCUS,
-            Component.translatable("school." + ArcanesOublies.MODID + ".snow").withStyle(Style.EMPTY.withColor(SNOW_COLOR)),
-            ModAttributes.SNOW_SPELL_POWER,
-            ModAttributes.SNOW_MAGIC_RESIST,
-            sound(SoundEvents.POWDER_SNOW_STEP),
-            SNOW_MAGIC
-    ));
 
-    /** Lava Magic: molten rock that splashes, erupts, flows and burns; obsidian that guards. */
-    public static final ResourceLocation LAVA_RESOURCE = ArcanesOublies.id("lava");
-    public static final TagKey<Item> LAVA_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("lava_focus"));
-    public static final ResourceKey<DamageType> LAVA_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("lava_magic"));
-    public static final int LAVA_COLOR = 0xFF6A1E;
 
-    public static final DeferredHolder<SchoolType, SchoolType> LAVA = SCHOOLS.register(LAVA_RESOURCE.getPath(), () -> new SchoolType(
-            LAVA_RESOURCE,
-            LAVA_FOCUS,
-            Component.translatable("school." + ArcanesOublies.MODID + ".lava").withStyle(Style.EMPTY.withColor(LAVA_COLOR)),
-            ModAttributes.LAVA_SPELL_POWER,
-            ModAttributes.LAVA_MAGIC_RESIST,
-            sound(SoundEvents.LAVA_POP),
-            LAVA_MAGIC
-    ));
 
     /** Plant Magic: flowers, pollen, seeds and sunlight; thorns that bleed, spores that poison, light that heals. */
     public static final ResourceLocation PLANT_RESOURCE = ArcanesOublies.id("plant");
@@ -486,21 +427,7 @@ public final class ModSchools {
             PLANT_MAGIC
     ));
 
-    /** Acid Magic: sprays, pools, rain and tides of acid that burn flesh and eat armour away. */
-    public static final ResourceLocation ACID_RESOURCE = ArcanesOublies.id("acid");
-    public static final TagKey<Item> ACID_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("acid_focus"));
-    public static final ResourceKey<DamageType> ACID_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("acid_magic"));
-    public static final int ACID_COLOR = 0xB4F03A;
 
-    public static final DeferredHolder<SchoolType, SchoolType> ACID = SCHOOLS.register(ACID_RESOURCE.getPath(), () -> new SchoolType(
-            ACID_RESOURCE,
-            ACID_FOCUS,
-            Component.translatable("school." + ArcanesOublies.MODID + ".acid").withStyle(Style.EMPTY.withColor(ACID_COLOR)),
-            ModAttributes.ACID_SPELL_POWER,
-            ModAttributes.ACID_MAGIC_RESIST,
-            sound(SoundEvents.BREWING_STAND_BREW),
-            ACID_MAGIC
-    ));
 
     /**
      * The Gale: blades, spheres and waves of air so dense they bend the light (shimmering, faintly violet), its weight

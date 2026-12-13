@@ -40,13 +40,11 @@ import java.util.Set;
  * poisonous spores.</li>
  * <li>{@link Kind#SUN}, Photosynthesis: a shaft of sunlight falls on the caster, leaves whirling up in it; the caster
  * and their allies close by heal, twice as much under the open sky by day.</li>
- * <li>{@link Kind#MAW}, Verdant Maw: a huge carnivorous flower bursts from the ground under the enemy, its jaws snapping
- * shut; it chews and holds those inside, feeding its caster.</li>
  * </ul>
  * No plant spell summons anything: the flowers are the spells themselves, and they wither once done.
  */
 public class PlantScene extends SpellEffectEntity {
-    public enum Kind { BLOOM, POLLEN, SEEDS, SUN, MAW }
+    public enum Kind { BLOOM, POLLEN, SEEDS, SUN }
 
     /** Thorn Bloom: the bud's growing, when it opens, how far its thorns fly. */
     public static final int BLOOM_OPEN = 24, BLOOM_TIME = 60;
@@ -60,9 +58,6 @@ public class PlantScene extends SpellEffectEntity {
     /** Photosynthesis: how long it shines, how far it reaches. */
     public static final int SUN_TIME = 200;
     public static final float SUN_R = 3.5f;
-    /** Verdant Maw: when the jaws close, how long it chews, its radius. */
-    public static final int MAW_SNAP = 20, MAW_TIME = 80;
-    public static final float MAW_R = 2.4f;
 
     private static final EntityDataAccessor<Integer> DATA_KIND = SynchedEntityData.defineId(PlantScene.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_LIFE = SynchedEntityData.defineId(PlantScene.class, EntityDataSerializers.INT);
@@ -94,7 +89,6 @@ public class PlantScene extends SpellEffectEntity {
             case POLLEN -> POLLEN_R;
             case SEEDS -> SEED_RANGE;
             case SUN -> SUN_R;
-            case MAW -> MAW_R;
         };
         s.entityData.set(DATA_SIZE, size);
         s.moveTo(at.x, at.y, at.z, dir, 0);
@@ -212,7 +206,6 @@ public class PlantScene extends SpellEffectEntity {
             case POLLEN -> pollen();
             case SEEDS -> seeds();
             case SUN -> sun();
-            case MAW -> maw();
         }
     }
 
@@ -315,65 +308,6 @@ public class PlantScene extends SpellEffectEntity {
             SpellUtil.particles(level(), ParticleTypes.HAPPY_VILLAGER, f.getX(), f.getY() + 1, f.getZ(), 5, .3, .4, .3, .02);
         }
         sound(SoundEvents.AMETHYST_BLOCK_CHIME, .8f, 1.6f);
-    }
-
-    // ---------------------------------------------------------------- Verdant Maw
-
-    private void maw() {
-        float r = getSize();
-        Vec3 c = position();
-        if (tickCount == 1) {
-            sound(SoundEvents.ROOTED_DIRT_BREAK, 2, .5f);
-            sound(SoundEvents.BIG_DRIPLEAF_TILT_DOWN, 2, .5f);
-        }
-        if (tickCount < MAW_SNAP) {
-            if (tickCount % 4 == 0) {
-                SpellUtil.particles(level(), ParticleTypes.HAPPY_VILLAGER, c.x, c.y + .3, c.z, 6, r * .5, .2, r * .5, .02);
-            }
-            return;
-        }
-        LivingEntity caster = getLivingOwner();
-        if (tickCount == MAW_SNAP) {
-            struck();
-            sound(SoundEvents.EVOKER_FANGS_ATTACK, 2, .5f);
-            sound(SoundEvents.SNIFFER_EAT, 2, .6f);
-            SpellUtil.cameraShake(level(), c, 10, 8);
-            float dealt = 0;
-            for (LivingEntity e : enemies(r, c.add(0, 1, 0))) {
-                float before = e.getHealth();
-                hurt(e, power * 2.6f);
-                dealt += Math.max(0, before - e.getHealth());
-                effect(e, MobEffects.MOVEMENT_SLOWDOWN, 60, 2);
-                held.add(e.getId());
-            }
-            if (caster != null && dealt > 0) {
-                heal(caster, dealt * .3f);
-            }
-            return;
-        }
-        // Chewing: those it caught are held at its heart and hurt each second, feeding its caster
-        if (tickCount < getLife() - 15) {
-            for (int id : held) {
-                if (level().getEntity(id) instanceof LivingEntity e && e.isAlive()) {
-                    Vec3 back = c.subtract(e.position()).multiply(1, 0, 1);
-                    if (back.length() > .3) {
-                        Vec3 pull = back.normalize().scale(.25);
-                        e.setDeltaMovement(pull.x, Math.min(e.getDeltaMovement().y, 0), pull.z);
-                        e.hurtMarked = true;
-                    }
-                    if (tickCount % 20 == 0) {
-                        float before = e.getHealth();
-                        hurt(e, power * .3f);
-                        if (caster != null) {
-                            heal(caster, Math.max(0, before - e.getHealth()) * .3f);
-                        }
-                    }
-                }
-            }
-            if (tickCount % 10 == 0) {
-                sound(SoundEvents.SNIFFER_EAT, 1.2f, .5f + level().random.nextFloat() * .2f);
-            }
-        }
     }
 
     @Override

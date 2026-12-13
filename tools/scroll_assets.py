@@ -29,8 +29,6 @@ PALETTES = {
     "errethys": ["1f3550", "27425f", "31526f", "142339", "1a2c44", "e6fbff", "87ceeb", "4fa3d8", "e6fbff", "87ceeb", "3d86c0"],
     # Tanned leather, steel rod ends
     "physical": ["8a5a36", "9c6a42", "b07c50", "5e3a20", "74492a", "f2dcc0", "d9b48a", "b88a5a", "e0e4e8", "a8b0b8", "6c757e"],
-    # Black vellum, crimson writing, gold rod ends
-    "boss": ["2a1a1c", "352022", "45292c", "160d0e", "1f1314", "ff6a78", "e0283c", "a01428", "ffe08a", "e0a83a", "a06a14"],
     # Grey stone, the runes glowing violet, silver rod ends
     "rune": ["6e6a64", "807b74", "948f87", "46433f", "5a5752", "f2e6ff", "b57bff", "7a3fd8", "e6eaee", "b2b9c1", "737b85"],
     # Ivory paper, the writing in three of the six inks (flame, tide, gale), gold rod ends
@@ -55,8 +53,6 @@ PALETTES = {
     "starfire": ["4a3a34", "5c4840", "76605a", "2e2420", "3c2e2a", "ff9a3a", "f0401c", "7e1206", "e6bc72", "c4964a", "7a5a26"],
     "wind": ["d6ece6", "e6f6f2", "f4fcfa", "a8cdc4", "bfdcd6", "9ee8cf", "46b09c", "1e5c58", "f4f1ea", "cfcac0", "8e887c"],
     # Sculk-dark paper, the writing in the deep dark's cyan, bone rod ends
-    # Papyrus, the writing in faience turquoise, gold rod ends
-    "sand": ["e6d2a0", "f0e0b4", "faf0d0", "c4ac78", "d6c08c", "5ad6d0", "1e9a96", "0c5452", "ffd25a", "d6a030", "8a5a14"],
     # Blush paper, the writing in deep rose, jade rod ends
     "lotus": ["f2d8e4", "f8e6ee", "fff4f8", "d4b0c2", "e4c4d4", "f58ac0", "c8467e", "6e1e44", "7fd6b0", "3f9a72", "1f5a40"],
     # Night-blue paper, the writing in aurora green, silver rod ends
@@ -67,13 +63,8 @@ PALETTES = {
     "mend": ["f0ecdc", "f6f2e6", "fffcf2", "d6ceb2", "e6dfc8", "52d68e", "1f9a5a", "0c5030", "ffe8a0", "e0b050", "8a6018"],
     # Dark hide-brown paper, the writing in poison green, brass rod ends
     "trap": ["5a4640", "66504a", "745e56", "463630", "503e38", "a0ff60", "4ec040", "1e6a1e", "f0d890", "d6aa50", "785624"],
-    # Frost-white paper, the writing in deep ice blue, silver rod ends
-    "snow": ["e4f0fa", "eef6fc", "fafdff", "c4d8ea", "d4e4f2", "8ccfff", "3a86d0", "1a4078", "f4f8fc", "c8d4e2", "7a8aa0"],
-    # Charred black paper, the writing glowing like lava, obsidian rod ends
-    "lava": ["3a2a26", "46322c", "564036", "281c1a", "302220", "ffe070", "ff7a1e", "c83018", "6a4a9a", "3e2a5e", "1e1430"],
     # Pale green paper, the writing in deep leaf green, bronze rod ends
     "plant": ["dcecc8", "e8f4d8", "f6fcee", "bcd2a4", "ccdeb4", "7ad860", "2e8a2a", "164a16", "f0c890", "c48c46", "6a4418"],
-    "acid": ["dce8c0", "e8f2d0", "f4fae6", "bccc9a", "ccdcac", "d8ff4a", "8cf02a", "3c9a14", "a0b0a8", "60aa82", "28543e"],
     # Pale lavender paper, the writing in deep violet, silver rod ends
     "gale": ["e8e0f4", "f0eafa", "faf6ff", "cbbfe0", "dad0ec", "c9a8ff", "8a64d8", "3c2470", "f4f0fa", "c8c0dc", "7a6c9a"],
     # Ivory paper, the writing in crimson, gold rod ends

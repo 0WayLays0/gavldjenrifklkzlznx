@@ -2,7 +2,7 @@ package com.waylays.arcanes.spells.glyph;
 
 import com.waylays.arcanes.entity.glyph.GlyphSign;
 import com.waylays.arcanes.spells.SpellUtil;
-import com.waylays.arcanes.spells.boss.BossScheduler;
+import com.waylays.arcanes.spells.SpellScheduler;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.spells.AutoSpellConfig;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
@@ -74,8 +74,8 @@ public class ElementalScriptSpell extends GlyphSpell {
                 Vec3 at = SpellUtil.groundAt(level, base.add(dir.scale(FIRST + i * SPACING)), 4, 1).add(0, .05, 0);
                 int delay = i * STAGGER;
                 GlyphSign.write(level, element, at, entity.getYRot(), 0, SIZE, delay, DRAW, true);
-                BossScheduler.after(serverLevel, delay, l -> GlyphFx.writing(l, element, at));
-                BossScheduler.after(serverLevel, delay + DRAW, l -> erupt(l, entity, element, at, damage));
+                SpellScheduler.after(serverLevel, delay, l -> GlyphFx.writing(l, element, at));
+                SpellScheduler.after(serverLevel, delay + DRAW, l -> erupt(l, entity, element, at, damage));
             }
         }
         super.onCast(level, spellLevel, entity, castSource, playerMagicData);

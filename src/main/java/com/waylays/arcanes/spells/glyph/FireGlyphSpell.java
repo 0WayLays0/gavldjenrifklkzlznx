@@ -1,7 +1,7 @@
 package com.waylays.arcanes.spells.glyph;
 
 import com.waylays.arcanes.entity.glyph.GlyphBolt;
-import com.waylays.arcanes.spells.boss.BossScheduler;
+import com.waylays.arcanes.spells.SpellScheduler;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.spells.AutoSpellConfig;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
@@ -57,7 +57,7 @@ public class FireGlyphSpell extends GlyphSpell {
         Vec3 at = writeThen(level, entity, GlyphElement.FIRE, l -> {
             for (int i = 0; i < n; i++) {
                 float side = (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * SPREAD;
-                BossScheduler.after(l, i * STAGGER, ll -> {
+                SpellScheduler.after(l, i * STAGGER, ll -> {
                     if (!entity.isAlive()) {
                         return;
                     }

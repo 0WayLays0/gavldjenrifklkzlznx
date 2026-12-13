@@ -3,7 +3,7 @@ package com.waylays.arcanes.spells.glyph;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.entity.glyph.GlyphSign;
 import com.waylays.arcanes.registry.ModSchools;
-import com.waylays.arcanes.spells.boss.BossScheduler;
+import com.waylays.arcanes.spells.SpellScheduler;
 import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.api.spells.CastType;
@@ -92,7 +92,7 @@ public abstract class GlyphSpell extends AbstractSpell {
         GlyphSign.write(level, element, at, caster.getYRot(), caster.getXRot(), WRITE_SIZE, 0, DRAW_TICKS, false);
         GlyphFx.writing(level, element, at);
         if (level instanceof ServerLevel serverLevel) {
-            BossScheduler.after(serverLevel, DRAW_TICKS, l -> {
+            SpellScheduler.after(serverLevel, DRAW_TICKS, l -> {
                 if (caster.isAlive() && !caster.isRemoved()) {
                     then.accept(l);
                 }
