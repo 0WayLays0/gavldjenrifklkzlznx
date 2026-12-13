@@ -1,8 +1,5 @@
 package com.waylays.arcanes.client;
 
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.math.Axis;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.registry.ModCreativeTabs;
 import com.waylays.arcanes.registry.ModSpells;
@@ -36,9 +33,7 @@ import javax.annotation.Nullable;
  * first, then one entry per school, each with its spellbook or a scroll, its name and how many spells it has when
  * there is room for names, a name too long for the bar scrolling by when chosen or pointed at); it scrolls with the
  * mouse wheel, its arrows or its scroll bar, and choosing a school shows only that school's spellbooks and scrolls.
- * The tab has its own night-blue background, and takes on the chosen school's colour: its icon and name as the title,
- * the panel washed in its colour, an arcane circle of it turning behind the items (a ring of it bursting out when the
- * school is chosen), its gems in the frame, motes of it drifting up.
+ * The tab keeps Minecraft's own creative background; the chosen school's icon and name, in its colour, are the title.
  */
 @EventBusSubscriber(modid = ArcanesOublies.MODID, value = Dist.CLIENT)
 public final class CreativeTabFilter {
@@ -50,15 +45,8 @@ public final class CreativeTabFilter {
     private static final ResourceLocation ARROW_UP_LIT = ArcanesOublies.id("creative/arrow_up_lit");
     private static final ResourceLocation ARROW_DOWN = ArcanesOublies.id("creative/arrow_down");
     private static final ResourceLocation ARROW_DOWN_LIT = ArcanesOublies.id("creative/arrow_down_lit");
-    /** The tab's background, drawn again under the title when it changes. */
-    private static final ResourceLocation BACKGROUND = ArcanesOublies.id("textures/gui/creative/tab.png");
-    /** The arcane circle behind the items, white and tinted here: its ring stays still, its star turns. */
-    private static final ResourceLocation CIRCLE_RING = ArcanesOublies.id("textures/gui/creative/circle_ring.png");
-    private static final ResourceLocation CIRCLE_STAR = ArcanesOublies.id("textures/gui/creative/circle_star.png");
-    private static final int CIRCLE = 96;
-    /** How long the tab takes to change colour, and the ring bursting out, when a school is chosen (ms). */
+    /** How long the title takes to change colour when a school is chosen (ms). */
     private static final float FADE_MS = 350;
-    private static final float BURST_MS = 700;
     private static final int GOLD = 0xFFD77A;
     private static final int LAVENDER = 0xD8D0F0;
     private static final int DIM = 0x8C82B4;
@@ -326,90 +314,6 @@ public final class CreativeTabFilter {
 
     // ------------------------------------------------------------------ drawing
 
-    /** The chosen school's colour over the tab's background, under the items: its wash, its circle, its gems, its motes. */
-    @SubscribeEvent
-    public static void onBackground(ContainerScreenEvent.Render.Background event) {
-        if (!onTab(event.getContainerScreen())) {
-            return;
-        }
-        GuiGraphics g = event.getGuiGraphics();
-        CreativeModeInventoryScreen screen = (CreativeModeInventoryScreen) event.getContainerScreen();
-        int l = screen.getGuiLeft(), t = screen.getGuiTop();
-        float age = Util.getMillis() - shownAt;
-        float fade = Mth.clamp(age / FADE_MS, 0, 1);
-        int rgb = mix(color(previous), color(shown), fade);
-        // The panel washed in the school's colour (every school: left night-blue)
-        float wash = Mth.lerp(fade, previous == null ? 0 : 1, shown == null ? 0 : 1);
-        if (wash > 0) {
-            g.fillGradient(l + 5, t + 5, l + 190, t + 131, argb(rgb, .26f * wash), argb(rgb, .08f * wash));
-        }
-        // The frame's inner edge in it
-        int edge = argb(rgb, .6f);
-        g.fill(l + 4, t + 4, l + 191, t + 5, edge);
-        g.fill(l + 4, t + 131, l + 191, t + 132, edge);
-        g.fill(l + 4, t + 5, l + 5, t + 131, edge);
-        g.fill(l + 190, t + 5, l + 191, t + 131, edge);
-        Minecraft mc = Minecraft.getInstance();
-        float time = (mc.level == null ? 0 : mc.level.getGameTime()) + mc.getTimer().getGameTimeDeltaPartialTick(false);
-        // The arcane circle, glowing behind the items: its star turns slowly, and a ring of it bursts out when chosen
-        float cx = l + 89, cy = t + 62;
-        float pulse = .85f + .15f * Mth.sin(time * .08f);
-        g.enableScissor(l + 5, t + 5, l + 190, t + 131);
-        circle(g, CIRCLE_RING, cx, cy, 1, 0, rgb, .5f * pulse);
-        circle(g, CIRCLE_STAR, cx, cy, 1, time * .6f, rgb, .55f * pulse);
-        if (age < BURST_MS) {
-            float b = age / BURST_MS;
-            circle(g, CIRCLE_RING, cx, cy, .7f + b * .9f, 0, lighten(rgb), (1 - b) * (1 - b));
-        }
-        g.disableScissor();
-        // A glow of it in every slot
-        int glow = argb(rgb, .06f + .06f * wash);
-        for (int row = 0; row < 5; row++) {
-            for (int col = 0; col < 9; col++) {
-                g.fill(l + 9 + col * 18, t + 18 + row * 18, l + 25 + col * 18, t + 34 + row * 18, glow);
-            }
-        }
-        // Its gems: in the frame's corners and in the gold rule over the hotbar
-        for (int[] at : new int[][] {{3, 3}, {191, 3}, {3, 132}, {191, 132}, {88, 108}}) {
-            gem(g, l + at[0], t + at[1], rgb);
-        }
-        // Motes of it drifting up behind the items
-        for (int k = 0; k < 18; k++) {
-            float h1 = hash(k * 7 + 1), h2 = hash(k * 7 + 2), h3 = hash(k * 7 + 3);
-            float rise = (time * (.004f + .006f * h2) + h1) % 1;
-            int x = l + 8 + (int) (h3 * 162) + (int) (Mth.sin(time * .03f + k) * 3);
-            int y = t + 128 - (int) (rise * 112);
-            float a = Mth.sin(rise * Mth.PI) * .7f;
-            int size = k % 3 == 0 ? 2 : 1;
-            g.fill(x, y, x + size, y + size, argb(lighten(rgb), a));
-        }
-    }
-
-    /** One part of the arcane circle, centred on (x, y), tinted and glowing (drawn additively). */
-    private static void circle(GuiGraphics g, ResourceLocation texture, float x, float y, float scale, float degrees, int rgb, float alpha) {
-        g.pose().pushPose();
-        g.pose().translate(x, y, 0);
-        g.pose().mulPose(Axis.ZP.rotationDegrees(degrees));
-        g.pose().scale(scale, scale, 1);
-        RenderSystem.enableBlend();
-        RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
-        g.setColor((rgb >> 16 & 0xFF) / 255f, (rgb >> 8 & 0xFF) / 255f, (rgb & 0xFF) / 255f, Mth.clamp(alpha, 0, 1));
-        g.blit(texture, -CIRCLE / 2, -CIRCLE / 2, 0, 0, CIRCLE, CIRCLE, CIRCLE, CIRCLE);
-        g.setColor(1, 1, 1, 1);
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.disableBlend();
-        g.pose().popPose();
-    }
-
-    /** A small gem of the school's colour set over the frame's stud at (x, y). */
-    private static void gem(GuiGraphics g, int x, int y, int rgb) {
-        g.fill(x - 1, y - 1, x + 2, y + 2, argb(rgb, 1));
-        g.fill(x, y - 2, x + 1, y + 3, argb(rgb, 1));
-        g.fill(x - 2, y, x + 3, y + 1, argb(rgb, 1));
-        g.fill(x - 1, y - 1, x, y, argb(lighten(lighten(rgb)), 1));
-        g.fill(x + 1, y + 1, x + 2, y + 2, argb(darken(rgb), 1));
-    }
-
     /** The title: the chosen school's icon and name in its colour (or the addon's name in gold), and how many spells it has. */
     @SubscribeEvent
     public static void onForeground(ContainerScreenEvent.Render.Foreground event) {
@@ -420,11 +324,8 @@ public final class CreativeTabFilter {
         Font font = Minecraft.getInstance().font;
         float fade = Mth.clamp((Util.getMillis() - shownAt) / FADE_MS, 0, 1);
         int rgb = mix(color(previous), color(shown), fade);
-        // The game has written the tab's own name there: the background's title band again over it
-        g.blit(BACKGROUND, 5, 4, 5, 4, 166, 11);
-        for (int i = 0; i < 40; i++) {
-            g.fill(5 + i * 4, 4, 9 + i * 4, 15, argb(rgb, .38f * (1 - i / 40f)));
-        }
+        // The game has written the tab's own name there: Minecraft's grey again over it
+        g.fill(5, 4, 171, 15, 0xFFC6C6C6);
         // The school's icon, small, before its name
         g.pose().pushPose();
         g.pose().translate(6, 4.5f, 0);
@@ -439,8 +340,8 @@ public final class CreativeTabFilter {
         g.pose().pushPose();
         // Over the icon
         g.pose().translate(0, 0, 200);
-        g.drawString(font, Component.literal(text).withStyle(title.getStyle()), 19, 6, rgb, false);
-        g.drawString(font, count, 170 - countWidth, 6, DIM, false);
+        g.drawString(font, Component.literal(text), 19, 6, darken(rgb), false);
+        g.drawString(font, count, 170 - countWidth, 6, 0x404040, false);
         g.pose().popPose();
     }
 
@@ -549,14 +450,6 @@ public final class CreativeTabFilter {
         return Mth.clamp((int) (alpha * 255), 0, 255) << 24 | (rgb & 0xFFFFFF);
     }
 
-    private static float hash(int seed) {
-        int h = seed * 0x27d4eb2d;
-        h ^= h >>> 15;
-        h *= 0x85ebca6b;
-        h ^= h >>> 13;
-        return (h & 0xFFFF) / 65535f;
-    }
-
     /** From colour {@code a} to colour {@code b}. */
     private static int mix(int a, int b, float t) {
         int r = (int) Mth.lerp(t, a >> 16 & 0xFF, b >> 16 & 0xFF);
@@ -570,9 +463,4 @@ public final class CreativeTabFilter {
         return (rgb >> 1) & 0x7F7F7F;
     }
 
-    /** Halfway to white. */
-    private static int lighten(int rgb) {
-        int r = (rgb >> 16) & 0xFF, g = (rgb >> 8) & 0xFF, b = rgb & 0xFF;
-        return (r + (255 - r) / 2) << 16 | (g + (255 - g) / 2) << 8 | (b + (255 - b) / 2);
-    }
 }

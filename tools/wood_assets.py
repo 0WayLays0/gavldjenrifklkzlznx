@@ -3,7 +3,8 @@
 (and a streak of wind and a puff of dust), the spell icons, the Sylvan Codex
 (icon and 3D book texture) and its affinity ring.
 
-Called by gen_assets.py (run that one). Oak bark, spring-green leaves, the life in the wood glowing green. Original art.
+Called by gen_assets.py (run that one). Oak bark, spring-green leaves, the life in the wood glowing green. The bark, the cut end and the split wood are in
+Minecraft's plain blocky style (16 x 16 pixels), drawn here. Original art.
 """
 import math
 
@@ -37,25 +38,23 @@ def _ramp(t, stops):
 
 
 def bark_texture():
-    """64 x 64, u round the wood, v along it: deep furrows running along it, ridges between, a little moss."""
-    w = h = 64
-    u = np.arange(w)[None, :] / w
-    v = np.arange(h)[:, None] / h
-    warp = _noise(w, h, (4, 3), 21) * .9
-    ridges = .5 + .5 * np.sin((u * 7 + warp * .6 + .15 * np.sin(v * math.tau * 2)) * math.tau)
-    fine = _noise(w, h, (32, 4), 22)
-    blotch = _noise(w, h, (6, 5), 23)
-    t = .2 + .55 * ridges ** 1.6 + .2 * (fine - .5) + .15 * (blotch - .5)
-    rgb = _ramp(t, [BARK_DARK, BARK, BARK_LIGHT, BARK_HIGH])
-    # Cross cracks here and there, moss in the deepest furrows
-    rnd = np.random.default_rng(24)
-    for _ in range(18):
-        x, y, L = rnd.integers(0, w), rnd.integers(0, h), rnd.integers(2, 6)
-        for k in range(L):
-            rgb[y, (x + k) % w] = np.array(BARK_DARK) * .8
-    moss = (_noise(w, h, (8, 8), 25) > .72) & (ridges < .25)
-    rgb[moss] = rgb[moss] * .4 + np.array(LEAF_DARK) * .6
-    return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    """16 x 16, u round the wood, v along it, in Minecraft's plain blocky style (like a log's side): vertical streaks of
+    browns running along the wood in runs of a few pixels, a darker groove here and there. Drawn here, not copied."""
+    rnd = np.random.default_rng(21)
+    tones = [(58, 42, 24), (80, 60, 34), (104, 82, 50), (126, 100, 62)]
+    img = Image.new("RGBA", (16, 16))
+    for x in range(16):
+        base = rnd.integers(1, 3)
+        y = 0
+        while y < 16:
+            run = int(rnd.integers(2, 6))
+            k = int(np.clip(base + rnd.integers(-1, 2), 0, 3))
+            if x % 4 == 1 and rnd.random() < .5:
+                k = 0
+            for yy in range(y, min(16, y + run)):
+                img.putpixel((x, yy), tones[k] + (255,))
+            y += run
+    return img
 
 
 def vine_texture():
@@ -105,43 +104,37 @@ def leaf_texture():
 
 
 def log_end_texture():
-    """64 x 64 cut end of a log, laid on a disc: rings (pale early wood, darker late wood) wavering round a dark heart,
-    short cracks running in from a rim of bark."""
-    S = 64
-    ys, xs = np.mgrid[0:S, 0:S]
-    dx, dy = (xs + .5) / S - .5, (ys + .5) / S - .5
-    r = np.hypot(dx, dy) * 2
-    a = np.arctan2(dy, dx)
-    warp = .025 * np.sin(a * 3 + 1) + .015 * np.sin(a * 7) + (_noise(S, S, (6, 6), 41) - .5) * .05
-    rings = r + warp
-    band = (rings * 11) % 1
-    late = np.clip((band - .72) / .2, 0, 1) * np.clip((1 - band) / .08, 0, 1)
-    t = .75 - .45 * late + .12 * (_noise(S, S, (24, 24), 42) - .5) - .12 * r
-    rgb = _ramp(t, [(120, 78, 40), (176, 124, 70), (214, 170, 110), (232, 196, 140)])
-    heart = r < .08
-    rgb[heart] = np.array((110, 70, 36))
-    # Checks: short cracks running in from the bark, as a cut log dries
-    for ca, r0 in ((.6, .5), (2.4, .62), (3.9, .45), (5.3, .66)):
-        crack = (np.abs(((a - ca + np.pi) % (2 * np.pi)) - np.pi) < .028 / np.maximum(r, .1)) & (r > r0) & (r < .87)
-        rgb[crack] = np.array((92, 58, 30))
-    bark = r > .88
-    ridge = .5 + .5 * np.sin(a * 22 + _noise(S, S, (8, 8), 43) * 3)
-    rgb[bark] = _ramp(.25 + .4 * ridge[bark], [BARK_DARK, BARK, BARK_LIGHT])
-    edge = (r > .86) & (r <= .9)
-    rgb[edge] = np.array(BARK_DARK)
-    return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    """16 x 16 cut end of a log, in Minecraft's plain blocky style (like a log's top): square rings of pale and darker
+    wood round the heart, a rim of bark. Laid on a disc in game. Drawn here, not copied."""
+    rnd = np.random.default_rng(41)
+    img = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            ring = max(abs(x - 7.5), abs(y - 7.5))
+            if ring > 6.5:
+                c = (80, 60, 34) if (x + y + int(rnd.integers(0, 2))) % 3 else (58, 42, 24)
+            elif int(ring) % 2:
+                c = (150, 116, 70)
+            else:
+                c = (184, 148, 94)
+            if ring < 1:
+                c = (128, 98, 58)
+            img.putpixel((x, y), c + (255,))
+    return img
 
 
 def grain_texture():
-    """32 x 32 pale split wood (tinted in game for each wood), its grain running along v."""
-    S = 32
-    ys, xs = np.mgrid[0:S, 0:S]
-    u = (xs + .5) / S
-    wav = (_noise(S, S, (2, 4), 51) - .5) * .25
-    lines = .5 + .5 * np.sin((u + wav) * math.tau * 5)
-    t = .7 + .18 * lines ** 3 + .1 * (_noise(S, S, (16, 4), 52) - .5)
-    rgb = _ramp(t, [(170, 150, 120), (215, 200, 172), (240, 230, 208), (252, 246, 232)])
-    return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    """16 x 16 pale split wood (tinted in game for each wood), in Minecraft's plain blocky style (like a plank): its
+    grain in lines along v, a few darker pixels. Drawn here, not copied."""
+    rnd = np.random.default_rng(51)
+    tones = [(196, 180, 150), (222, 208, 180), (240, 230, 208)]
+    img = Image.new("RGBA", (16, 16))
+    for x in range(16):
+        k = 0 if x % 4 == 0 else int(rnd.integers(1, 3))
+        for y in range(16):
+            kk = k if rnd.random() > .12 else max(0, k - 1)
+            img.putpixel((x, y), tones[kk] + (255,))
+    return img
 
 
 def shaving_texture():

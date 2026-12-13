@@ -89,11 +89,7 @@ public final class ModCreativeTabs {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup." + ArcanesOublies.MODID))
             .icon(() -> new ItemStack(ModItems.GOLDEN_GRIMOIRE.get()))
-            // A night-blue panel framed in gold, a gem for the scroll bar, gold titles, a gold glow on the slot under the mouse
-            .backgroundTexture(ArcanesOublies.id("textures/gui/creative/tab.png"))
-            .withScrollBarSpriteLocation(ArcanesOublies.id("creative/scroller"))
-            .withLabelColor(0xFFD77A)
-            .withSlotColor(0x60FFD77A)
+            // Minecraft's own creative background: only the bar of schools beside it is the addon's
             .displayItems((parameters, output) -> {
                 // The rituals are not a school: their chalk comes first
                 output.accept(ModItems.RITUAL_CHALK.get());

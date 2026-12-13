@@ -31,6 +31,8 @@ public final class WoodRender {
     /** Pale split wood, the grain running along it. */
     public static final ResourceLocation GRAIN = ArcanesOublies.id("textures/entity/wood/grain.png");
     public static final BlockState LOG = Blocks.OAK_LOG.defaultBlockState();
+    /** An oak log lying along x. */
+    public static final BlockState LOG_X = Blocks.OAK_LOG.defaultBlockState().setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, net.minecraft.core.Direction.Axis.X);
     public static final BlockState DARK_LOG = Blocks.DARK_OAK_LOG.defaultBlockState();
     public static final BlockState LEAVES = Blocks.AZALEA_LEAVES.defaultBlockState();
     public static final BlockState FLOWERS = Blocks.FLOWERING_AZALEA_LEAVES.defaultBlockState();
@@ -224,75 +226,16 @@ public final class WoodRender {
     }
 
     /**
-     * A log lying along X, {@code length} long and {@code r} thick, round the origin: its bark with a knot or two, stubs
-     * of sawn-off branches, ivy wound round it with its leaves, its two cut ends showing their rings. Asks for its
-     * buffers itself (bark, vine, leaves, ends, in that order).
+     * A log lying along x, {@code length} long and {@code r} round, centred here: a plain Minecraft oak log, real oak
+     * log blocks laid end to end, as thick as the trunk (its bark along it, its rings at both ends). {@code seed} and
+     * {@code ivy} are kept for the callers; a plain log has neither knots nor ivy.
      */
     public static void log(PoseStack poseStack, MultiBufferSource buffer, int light, float length, float r, int seed, boolean ivy) {
-        PoseStack.Pose p = poseStack.last();
-        float h = length * .5f;
-        VertexConsumer bark = bark(buffer);
-        BoneRender.tube(bark, p, new Vector3f(-h, 0, 0), new Vector3f(h, 0, 0), r, r * .94f, 12, light, BoneRender.WHITE);
-        // Knots
-        for (int k = 0; k < 2; k++) {
-            float x = (RuneRender.hash(seed + k * 3) - .5f) * length * .7f;
-            float a = RuneRender.hash(seed + k * 3 + 1) * Mth.TWO_PI;
-            Vector3f at = new Vector3f(x, Mth.cos(a) * r * .92f, Mth.sin(a) * r * .92f);
-            BoneRender.blob(bark, p, at, new Vector3f(r * .3f, 0, 0), new Vector3f(0, r * .22f, 0), new Vector3f(0, 0, r * .22f), 7, 4, light, 0xFFB09070);
-        }
-        // Stubs of branches, sawn off
-        Vector3f[][] stubs = new Vector3f[2][];
-        for (int k = 0; k < 2; k++) {
-            float x = (k == 0 ? -.25f : .3f) * length + (RuneRender.hash(seed + k * 7) - .5f) * .3f;
-            float a = RuneRender.hash(seed + k * 7 + 1) * Mth.TWO_PI;
-            Vector3f out = new Vector3f(.25f, Mth.cos(a), Mth.sin(a)).normalize();
-            Vector3f base = new Vector3f(x, Mth.cos(a) * r * .8f, Mth.sin(a) * r * .8f);
-            Vector3f tip = new Vector3f(base).add(new Vector3f(out).mul(r * .75f));
-            BoneRender.tube(bark, p, base, tip, r * .3f, r * .24f, 7, light, BoneRender.WHITE);
-            stubs[k] = new Vector3f[]{tip, out};
-        }
-        float[][] ivyAt = null;
-        if (ivy) {
-            // Ivy wound round it
-            VertexConsumer vine = vine(buffer);
-            int n = 26;
-            Vector3f[] wound = new Vector3f[n];
-            ivyAt = new float[n][];
-            for (int i = 0; i < n; i++) {
-                float u = (float) i / (n - 1);
-                float a = u * Mth.TWO_PI * 2.3f + seed;
-                float rr = r * 1.04f;
-                wound[i] = new Vector3f(-h * .85f + u * length * .85f, Mth.cos(a) * rr, Mth.sin(a) * rr);
-                ivyAt[i] = new float[]{wound[i].x, wound[i].y, wound[i].z, a};
-            }
-            BoneRender.curve(vine, p, wound, .035f, .03f, 4, light, BoneRender.WHITE);
-            VertexConsumer leaf = leafBuffer(buffer);
-            for (int i = 1; i < n; i += 2) {
-                float[] w = ivyAt[i];
-                poseStack.pushPose();
-                poseStack.translate(w[0], w[1], w[2]);
-                poseStack.mulPose(com.mojang.math.Axis.XP.rotation(w[3] - Mth.HALF_PI));
-                poseStack.mulPose(com.mojang.math.Axis.YP.rotation(RuneRender.hash(seed + i) * 2));
-                poseStack.translate(0, .06f, 0);
-                poseStack.mulPose(com.mojang.math.Axis.XP.rotation(-1.2f));
-                leaf(leaf, poseStack.last(), .2f + .08f * RuneRender.hash(seed + i * 5), leafColour(seed + i * 3), light);
-                poseStack.popPose();
-            }
-        }
-        // The cut ends and the ends of the stubs
-        VertexConsumer end = ends(buffer);
-        p = poseStack.last();
-        disc(end, p, new Vector3f(h, 0, 0), new Vector3f(0, 1, 0), new Vector3f(0, 0, 1), r * .94f, 14, light, BoneRender.WHITE);
-        disc(end, p, new Vector3f(-h, 0, 0), new Vector3f(0, 0, 1), new Vector3f(0, 1, 0), r, 14, light, BoneRender.WHITE);
-        for (Vector3f[] stub : stubs) {
-            Vector3f out = stub[1];
-            Vector3f e1 = new Vector3f(out).cross(new Vector3f(1, 0, 0));
-            if (e1.lengthSquared() < 1.0E-4f) {
-                e1.set(0, 1, 0);
-            }
-            e1.normalize();
-            Vector3f e2 = new Vector3f(out).cross(e1).normalize();
-            disc(end, p, stub[0], e1, e2, r * .24f, 8, light, BoneRender.WHITE);
+        float side = r * 2;
+        int n = Math.max(1, Math.round(length / side));
+        float seg = length / n;
+        for (int i = 0; i < n; i++) {
+            RuneRender.block(LOG_X, poseStack, buffer, light, -length * .5f + seg * (i + .5f), -r, 0, seg, side, side, 0, 0);
         }
     }
 

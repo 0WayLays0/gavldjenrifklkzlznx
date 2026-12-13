@@ -287,10 +287,6 @@ def arrow(up, lit):
 
 
 def main():
-    g.save(tab_background(), "textures/gui/creative/tab.png")
-    g.save(circle_ring(), "textures/gui/creative/circle_ring.png")
-    g.save(circle_star(), "textures/gui/creative/circle_star.png")
-    g.save(scroller(), "textures/gui/sprites/creative/scroller.png")
     g.save(side_panel(), "textures/gui/sprites/creative/panel.png")
     g.write_json("textures/gui/sprites/creative/panel.png.mcmeta",
                  {"gui": {"scaling": {"type": "nine_slice", "width": 32, "height": 32, "border": 5}}})

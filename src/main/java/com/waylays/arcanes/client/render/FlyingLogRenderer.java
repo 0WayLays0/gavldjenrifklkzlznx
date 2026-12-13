@@ -12,8 +12,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 /**
- * Log Hurl: a great oak log lying across its path (bark, knots, sawn-off branch stubs, ivy wound round it, its ends
- * showing their rings), torn up out of the ground shaking, turning over as it flies, rolling along the ground; at the
+ * Log Hurl: a great oak log lying across its path (plain Minecraft oak log blocks laid end to end, their rings at its ends
+ * showing), torn up out of the ground shaking, turning over as it flies, rolling along the ground; at the
  * end it bursts into short lengths of log and split planks flying apart, tumbling, and falling.
  */
 public class FlyingLogRenderer extends EntityRenderer<FlyingLog> {
