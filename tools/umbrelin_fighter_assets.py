@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The Umbrelin Fighter's model and skin: a tall knight of shadow in heavy black plate, a crown of spikes on its helm,
-a visor slit and the seams of its armour burning violet, violet flames on its shoulders, a ragged cape and tabard, and
+a visor slit and the seams of its armour burning violet, a ragged cape and tabard, and
 a long glaive whose blade and rune ring glow. Original design (inspired by the user's references, copied from nothing).
 
     python3 tools/umbrelin_fighter_assets.py [--preview DIR]
@@ -114,19 +114,6 @@ def paint_mail(face, p, s, t):
     return MAIL
 
 
-def paint_flame(salt):
-    def paint(face, p, s, t):
-        x, y, z = _cell(p)
-        if face in ("top", "bottom"):
-            return None
-        u = s if face in ("front", "left") else 1 - s
-        half = .15 + .35 * t
-        if abs(u - .5) > half:
-            return None
-        return glow(FLAME_HI) if abs(u - .5) < half * .4 and t > .4 else glow(FLAME)
-    return paint
-
-
 def paint_gauntlet(face, p, s, t):
     x, y, z = _cell(p)
     if face in ("front", "back", "left", "right") and y == 3:
@@ -231,8 +218,6 @@ _SHIN = [_c((-2.2, 0, -2.2), (4, 6, 4), paint_dark, "greave"),
          _c((-2.5, 1, -2.5), (5, 1, 5), paint_lame, "band1"),
          _c((-2.5, 3.4, -2.5), (5, 1, 5), paint_lame, "band2"),
          _c((-2.4, FOOT_Y, -4.2), (5, 2, 6), paint_lame, "sabaton")]
-_FLAME = [_c((-1.5, -7, -1), (3, 7, 1), paint_flame(1), "flame_a"),
-          _c((-1, -9, .2), (2, 9, 1), paint_flame(2), "flame_b")]
 # Ribs of plate down each side of the chest
 _RIBS = [_c((-4.6, -11.6 + k * 2.3, -2.7), (3, 1, 2), paint_lame, f"rib{k}") for k in range(4)]
 
@@ -265,8 +250,9 @@ CUBES = {
                                                   (-4.5, -1, 1, 3), (3.5, -1, 1, 3), (-4.5, 2.5, 1, 4), (3.5, 2.5, 1, 4),
                                                   (-1.5, 3.5, 3, 3)))]
             + [_c((x, -16.6, -4.5), (1, 1, 1), paint_bar, f"spire_tip{i}") for i, x in enumerate((-2, 1))],
-    "left_flame": _FLAME,
-    "right_flame": _mirrored(_FLAME),
+    # No flames on the shoulders (the parts stay, empty, for the animations)
+    "left_flame": [],
+    "right_flame": [],
     "left_arm": _ARM,
     "left_forearm": _FORE,
     "right_arm": _mirrored(_ARM),
