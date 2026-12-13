@@ -315,7 +315,7 @@ public class CreatureScreen extends Screen {
                 unselect();
                 picking = null;
                 refresh();
-            }, i == kind ? GREEN : ACCENT, null);
+            }, i == kind ? GREEN : ACCENT, name);
         }
         // Its animations
         int clipsTop = clipsTop();
@@ -339,10 +339,11 @@ public class CreatureScreen extends Screen {
         }
         // The tabs
         Tab[] tabs = Tab.values();
-        int tw = rightW / tabs.length;
+        int perRow = tabRows() == 1 ? tabs.length : (tabs.length + 1) / 2;
+        int tw = rightW / perRow;
         for (int i = 0; i < tabs.length; i++) {
             Tab t = tabs[i];
-            button(rightX + i * tw, top, tw - 1, tr("tab." + t.name().toLowerCase(Locale.ROOT)), b -> {
+            button(rightX + (i % perRow) * tw, top + (i / perRow) * ROW, tw - 1, tr("tab." + t.name().toLowerCase(Locale.ROOT)), b -> {
                 tab = t;
                 unselect();
                 scroll = 0;
@@ -373,8 +374,17 @@ public class CreatureScreen extends Screen {
         return top + 10 + kinds.size() * ROW + 14;
     }
 
+    /** The tabs fit on one row when each has room for its name, else on two. */
+    private int tabRows() {
+        int widest = 0;
+        for (Tab t : Tab.values()) {
+            widest = Math.max(widest, font.width(tr("tab." + t.name().toLowerCase(Locale.ROOT))));
+        }
+        return rightW / Tab.values().length >= widest + 8 ? 1 : 2;
+    }
+
     private int contentTop() {
-        return top + ROW + 4;
+        return top + ROW * tabRows() + 4;
     }
 
     /** The rows a tab can show at once. */
@@ -420,7 +430,7 @@ public class CreatureScreen extends Screen {
      */
     private int paragraph(int row, Component text, int color) {
         List<net.minecraft.network.chat.FormattedText> lines = font.getSplitter().splitLines(text, rightW - 4, net.minecraft.network.chat.Style.EMPTY);
-        int rowsUsed = Math.max(1, (lines.size() * 10 + 5) / ROW);
+        int rowsUsed = Math.max(1, (lines.size() * 10 + 4 + ROW - 1) / ROW);
         int y = rowY(row);
         if (y >= 0) {
             for (int i = 0; i < lines.size(); i++) {
