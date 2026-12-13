@@ -26,7 +26,7 @@ public class UmbrelinFighterModel extends CreatureModel<UmbrelinFighter> {
     @Override
     protected void follow(UmbrelinFighter mob, float ahead, float aside, float rise, float age) {
         float fore = Mth.clamp(ahead, -1, 1.5f);
-        cape.xRot += Math.max(0, fore) * .3f - Mth.clamp(rise, -1, 1) * .2f;
+        cape.xRot += Math.max(0, fore) * .15f - Mth.clamp(rise, -1, 1) * .2f;
         cape.zRot += Mth.clamp(aside, -1, 1) * .15f;
         tabardFront.xRot -= Math.max(0, fore) * .12f;
         tabardBack.xRot += Math.max(0, fore) * .18f;

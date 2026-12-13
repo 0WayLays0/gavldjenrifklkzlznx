@@ -730,7 +730,6 @@ def held_track(c, base, drift, times):
 
 def clips():
     out = {}
-    G = stance(1.0, GUARD, pitch=10)
 
     c = Clip("IDLE", 2.4, loop=True, doc="On guard, the glaive levelled at its prey: slow breaths, the blade dipping and rising.")
     held_track(c, GUARD, pose(torso=(2, 0, 0), head=(-2, 4, 0), right_arm=(-3, 0, 1), left_arm=(-3, 0, -1), glaive=(5, 0, 0)), (0, 1.2, 2.4))
@@ -782,61 +781,62 @@ def clips():
     c.track("head", "rot", [(0, (-14, 5, 0), CAT), (.4, (-14, -5, 0), CAT), (.8, (-14, 5, 0), CAT)])
     c.track("left_arm", "rot", [(0, (-40, 0, -6), CAT), (.4, (34, 0, -8), CAT), (.8, (-40, 0, -6), CAT)])
     c.track("left_forearm", "rot", [(0, (-60, 0, 0), CAT), (.4, (-30, 0, 0), CAT), (.8, (-60, 0, 0), CAT)])
-    c.track("cape", "rot", [(0, (34, 0, 4), CAT), (.4, (40, 0, -4), CAT), (.8, (34, 0, 4), CAT)])
+    c.track("cape", "rot", [(0, (16, 0, 3), CAT), (.4, (21, 0, -3), CAT), (.8, (16, 0, 3), CAT)])
     c.track("tabard_front", "rot", [(0, (-22, 0, 0), CAT), (.2, (-12, 0, 0), CAT), (.4, (-22, 0, 0), CAT), (.6, (-12, 0, 0), CAT), (.8, (-22, 0, 0), CAT)])
     c.track("tabard_back", "rot", [(0, (24, 0, 0), CAT), (.2, (14, 0, 0), CAT), (.4, (24, 0, 0), CAT), (.6, (14, 0, 0), CAT), (.8, (24, 0, 0), CAT)])
     flicker(c, .8, 1.6)
     out[c.name] = c
 
-    # ------------------------------------------------------------------ THRUST: a straight thrust of the glaive
-    loaded = stance(1.6, THRUST_LOADED, pitch=10)
-    hit = stance(2.2, THRUST_HIT, pitch=24)
-    out["PREPARE_THRUST"] = stance_keys(Clip("PREPARE_THRUST", .5, doc="The glaive drawn back to the hip, the body wound round."),
-                                        [(0, G), (.3, _between(G, loaded, .8)), (.5, loaded)])
-    out["THRUST"] = stance_keys(Clip("THRUST", .45, doc="Drives the glaive straight ahead, landing at 0.12.", beats=(.12,)),
-                                [(0, loaded), (.12, hit), (.28, _between(hit, G, .5)), (.45, G)], sub=2)
+    # ------------------------------------------------------------------ THRUST: a step and a straight thrust of the glaive
+    loaded = body(THRUST_LOADED, legs=(-6, 6, 10, 4), rot=(0, 12, 0))
+    hit = body(THRUST_HIT, legs=(-28, 18, 22, 6), rot=(0, -10, 0))
+    out["PREPARE_THRUST"] = body_keys(Clip("PREPARE_THRUST", .5, doc="The glaive drawn back to the hip, the weight settling on the back foot."),
+                                      [(0, G), (.3, body_between(G, loaded, .8)), (.5, loaded)])
+    out["THRUST"] = body_keys(Clip("THRUST", .45, doc="Steps in on the front foot and drives the glaive straight ahead, landing at 0.12.", beats=(.12,)),
+                              [(0, loaded), (.12, hit), (.28, body_between(hit, G, .5)), (.45, G)])
 
-    # ------------------------------------------------------------------ SWEEP: a wide sweep of the blade
-    loaded = stance(2.0, SWEEP_LOADED, pitch=12)
-    hit = stance(2.2, SWEEP_HIT, pitch=16)
-    out["PREPARE_SWEEP"] = stance_keys(Clip("PREPARE_SWEEP", .6, doc="Wound far round, the blade held out wide."),
-                                       [(0, G), (.35, _between(G, loaded, .8)), (.6, loaded)])
-    out["SWEEP"] = stance_keys(Clip("SWEEP", .6, doc="Sweeps the blade all round in front of it, the cut at 0.20.", beats=(.2,)),
-                               [(0, loaded), (.1, _between(loaded, hit, .45)), (.2, hit), (.4, _between(hit, G, .5)), (.6, G)], sub=2)
+    # ------------------------------------------------------------------ SWEEP: the hips turning the blade round in front
+    loaded = body(SWEEP_LOADED, legs=(-6, 6, 14, 4), rot=(0, 26, 0))
+    hit = body(SWEEP_HIT, legs=(-10, 10, 16, 6), rot=(0, -28, 0))
+    out["PREPARE_SWEEP"] = body_keys(Clip("PREPARE_SWEEP", .6, doc="Wound far round from the hips, the blade held out wide, the back foot set."),
+                                     [(0, G), (.35, body_between(G, loaded, .8)), (.6, loaded)])
+    out["SWEEP"] = body_keys(Clip("SWEEP", .6, doc="Turns from the hips and sweeps the blade all round in front of it, the cut at 0.20.", beats=(.2,)),
+                             [(0, loaded), (.1, body_between(loaded, hit, .5)), (.2, hit), (.4, body_between(hit, G, .5)), (.6, G)])
 
-    # ------------------------------------------------------------------ SLAM: the glaive brought down on the ground
-    loaded = stance(.4, SLAM_LOADED, pitch=8)
-    hit = stance(3.0, SLAM_HIT, pitch=22)
-    out["PREPARE_SLAM"] = stance_keys(Clip("PREPARE_SLAM", .8, doc="The glaive raised high in both hands, rearing back."),
-                                      [(0, G), (.45, _between(G, loaded, .85)), (.8, loaded)])
-    out["SLAM"] = stance_keys(Clip("SLAM", .7, doc="Brings the glaive down on the ground with all its weight, the shock at 0.22.", beats=(.22,)),
-                              [(0, loaded), (.12, _between(loaded, hit, .6)), (.22, hit), (.4, hit), (.55, _between(hit, G, .6)), (.7, G)], sub=2)
+    # ------------------------------------------------------------------ SLAM: the glaive brought down in a long lunge
+    loaded = body(SLAM_LOADED, legs=(-4, 4, 8, 4))
+    hit = body(SLAM_HIT, legs=(-32, 30, 26, 10))
+    out["PREPARE_SLAM"] = body_keys(Clip("PREPARE_SLAM", .8, doc="The glaive raised high in both hands, leaning back."),
+                                    [(0, G), (.45, body_between(G, loaded, .85)), (.8, loaded)])
+    out["SLAM"] = body_keys(Clip("SLAM", .7, doc="Lunges in and brings the glaive down on the ground with all its weight, the shock at 0.22.", beats=(.22,)),
+                            [(0, loaded), (.12, body_between(loaded, hit, .6)), (.22, hit), (.4, hit), (.55, body_between(hit, G, .6)), (.7, G)])
 
     # ------------------------------------------------------------------ LUNGE: a long leap closing in, glaive first
-    loaded = stance(2.6, LUNGE_LOADED, pitch=18)
-    hit = stance(2.4, LUNGE_HIT, pitch=26)
-    out["PREPARE_LUNGE"] = stance_keys(Clip("PREPARE_LUNGE", .5, doc="Crouched low, the glaive held low ahead."),
-                                       [(0, G), (.5, loaded)])
-    c = Clip("LUNGE", .7, doc="Springs forward with the glaive levelled (in the air 0.06 to 0.30), the blow at 0.30.", beats=(.3,))
-    leap = air(LUNGE_HIT, (14, 0, 0), 1.5, {"left_leg": {"rot": V(-46, 0, 0)}, "left_shin": {"rot": V(50, 0, 0)},
-                                           "right_leg": {"rot": V(30, 0, 0)}, "right_shin": {"rot": V(24, 0, 0)}})
-    c.key(0, solve(loaded)).key(.1, leap).key(.22, leap)
+    loaded = body(LUNGE_LOADED, legs=(-16, 22, 16, 12))
+    hit = body(LUNGE_HIT, legs=(-30, 26, 24, 8))
+    out["PREPARE_LUNGE"] = body_keys(Clip("PREPARE_LUNGE", .5, doc="Feet set apart, knees bent, the glaive held low ahead."),
+                                     [(0, G), (.5, loaded)])
+    c = Clip("LUNGE", .7, doc="Springs forward with the glaive levelled (in the air 0.06 to 0.30), lands in a lunge, the blow at 0.30.", beats=(.3,))
+    leap = air(LUNGE_HIT, (8, 0, 0), 1.5, {"left_leg": {"rot": V(-40, 0, 0)}, "left_shin": {"rot": V(40, 0, 0)},
+                                          "right_leg": {"rot": V(26, 0, 0)}, "right_shin": {"rot": V(20, 0, 0)}})
+    c.key(0, solve_body(loaded)).key(.1, leap).key(.22, leap)
     for t, k in ((.3, 0), (.42, .3), (.56, .7), (.7, 1)):
-        c.key(t, solve(_between(hit, G, k)))
+        c.key(t, solve_body(body_between(hit, G, k), *steps(hit, G, k)))
     out[c.name] = c
 
     # ------------------------------------------------------------------ RUNE_SPEARS: the haft struck down, spears of runes rise
-    loaded = stance(.6, RUNE_LOADED, pitch=8)
-    hit = stance(2.4, RUNE_HIT, pitch=18)
-    out["PREPARE_RUNE_SPEARS"] = stance_keys(Clip("PREPARE_RUNE_SPEARS", .9, doc="The glaive lifted upright overhead, the free hand reaching out to its prey."),
-                                             [(0, G), (.5, _between(G, loaded, .85)), (.9, loaded)])
-    out["RUNE_SPEARS"] = stance_keys(Clip("RUNE_SPEARS", .8, doc="Strikes the haft down on the ground at 0.18 and holds it there while the runes rise.", beats=(.18,)),
-                                     [(0, loaded), (.18, hit), (.5, hit), (.65, _between(hit, G, .5)), (.8, G)], sub=2)
+    loaded = body(RUNE_LOADED, legs=(-4, 4, 12, 4))
+    hit = body(RUNE_HIT, legs=(-8, 16, 8, 16, -10, 10))
+    out["PREPARE_RUNE_SPEARS"] = body_keys(Clip("PREPARE_RUNE_SPEARS", .9, doc="The glaive lifted upright overhead, the free hand reaching out to its prey, a foot drawn back."),
+                                           [(0, G), (.5, body_between(G, loaded, .85)), (.9, loaded)])
+    out["RUNE_SPEARS"] = body_keys(Clip("RUNE_SPEARS", .8, doc="Plants its feet wide and strikes the haft down at 0.18, holding it there while the runes rise.", beats=(.18,)),
+                                   [(0, loaded), (.18, hit), (.5, hit), (.65, body_between(hit, G, .5)), (.8, G)])
 
     # ------------------------------------------------------------------ CAST, DODGE, HURT, DEATH
-    cast = stance(1.2, CASTING, pitch=10)
+    cast = body(CASTING, legs=(-8, 8, 6, 2))
     c = Clip("CAST", 1.0, doc="Casting: the glaive upright, the free hand held out to its prey, pulsing.")
-    stance_keys(c, [(0, G), (.25, cast), (.6, stance(1.4, merged(CASTING, pose(left_arm=(-6, 0, 0), left_forearm=(-8, 0, 0))), pitch=10)), (1.0, cast)], sub=1)
+    body_keys(c, [(0, G), (.25, cast), (.6, body(merged(CASTING, pose(left_arm=(-6, 0, 0), left_forearm=(-8, 0, 0))), legs=(-8, 10, 6, 3))),
+                  (1.0, cast)])
     out[c.name] = c
 
     c = Clip("DODGE", .4, doc="Slips aside in a smear of shadow: the body thrown sideways and back, then upright again.")
@@ -853,19 +853,88 @@ def clips():
     return out
 
 
+def body(upper, legs=(0, 0, 0, 0, 0, 0), rot=(0, 0, 0)):
+    """A whole-body key: the upper body, the legs posed (left thigh, left shin, right thigh, right shin pitch, then the
+    left and right thighs' roll outward, degrees; a thigh negative swings forward) and the hips turned. The body is
+    set down so the lower foot stands on the ground (solve_body)."""
+    legs = tuple(legs) + (0,) * (6 - len(legs))
+    return dict(upper=upper, legs=np.array(legs, float), rot=np.array(rot, float))
+
+
+G = body(GUARD)
+
+
+def body_between(a, b, k):
+    return dict(upper=blend(a["upper"], b["upper"], k), legs=a["legs"] + (b["legs"] - a["legs"]) * k, rot=a["rot"] + (b["rot"] - a["rot"]) * k)
+
+
+def steps(a, b, k):
+    """How much each leg is drawn up at `k` of the way from key a to key b: a leg that swings to a new place steps (its
+    knee lifted in an arc) instead of sliding."""
+    out = []
+    for th in (0, 2):
+        moved = abs(b["legs"][th] - a["legs"][th])
+        out.append(0.0 if moved < 8 else min(1.0, moved / 25) * math.sin(math.pi * k))
+    return out
+
+
+LEG_PARTS = ("left_leg", "left_shin", "right_leg", "right_shin")
+
+
+def _feet_low(p):
+    import umbrelin_fighter_assets as assets
+    feet = {k: v for k, v in assets.CUBES.items() if k in ("left_shin", "right_shin")}
+    low, _ = _rig.lowest_y(feet, to_rig(p))
+    return low
+
+
+def solve_body(b, lift_left=0.0, lift_right=0.0):
+    """The pose of a body key: its legs (a leg stepping drawn up, knee forward), the hips set down or up so the lower
+    foot stands on the ground, the tabards lifted by a thigh coming forward."""
+    lt, ls, rt, rs, lr, rr = b["legs"]
+    if not (b["legs"].any() or b["rot"].any() or lift_left or lift_right):
+        return merged(b["upper"])
+    legs = pose(left_leg=(lt - 22 * lift_left, 0, lr), left_shin=(ls + 40 * lift_left, 0, 0),
+                right_leg=(rt - 22 * lift_right, 0, rr), right_shin=(rs + 40 * lift_right, 0, 0))
+    fore = max(0.0, -lt, -rt)
+    cloth = pose(tabard_front=(-min(40, fore * .9), 0, lr * .5 + rr * .5), tabard_back=(min(30, max(0.0, lt, rt) * .6), 0, 0))
+    p = merged(b["upper"], legs, cloth, {"hips": {"rot": V(*b["rot"])}})
+    return merged(p, {"hips": {"pos": V(0, GROUND - _feet_low(p), 0)}})
+
+
+def body_keys(c, frames, sub=2):
+    """Keys `c` at each (time, body key), with more between each two (one every 0.04 s at least), the body set down
+    again at each and a leg that swings stepped."""
+    for (t0, b0), (t1, b1) in zip(frames, frames[1:]):
+        c.key(t0, solve_body(b0))
+        n = max(sub, int(math.ceil((t1 - t0) / .04)) - 1)
+        for i in range(1, n + 1):
+            k = i / (n + 1)
+            c.key(t0 + (t1 - t0) * k, solve_body(body_between(b0, b1, k), *steps(b0, b1, k)))
+    c.key(frames[-1][0], solve_body(frames[-1][1]))
+    return c
+
+
 def death_clip():
-    """Sags on the glaive, drops to its knees and falls on its face, the glaive slipping from its hand."""
-    c = Clip("DEATH", 1.8, doc="Sags, drops to its knees leaning on the glaive, then falls on its face and lies still.")
-    sag = crouch(1.0, held(torso=(16, 4, 4), head=(20, 0, 6), ra=(-30, 0, 10), rf=(-20, 0, 0), tot=-90, la=(10, 0, -20), lf=(-10, 0, 0)), pitch=10)
-    kneel = crouch(4.5, held(torso=(24, 0, -6), head=(26, 6, -10), ra=(-50, 0, 10), rf=(-30, 0, 0), tot=-86, la=(16, 0, -16), lf=(-10, 0, 0)), pitch=14)
+    """Staggers back, drops to its knees, sways, and falls on its face, the glaive slipping from its hand."""
+    c = Clip("DEATH", 1.8, doc="Staggers back, drops to its knees, sways, then falls on its face and lies still.")
+    stagger = solve_body(body(held(torso=(-12, 8, 6), head=(-18, 0, 8), ra=(-20, 0, 14), rf=(-20, 0, 0), tot=-80, la=(20, 0, -30), lf=(-10, 0, 0)),
+                              legs=(-6, 4, 18, 6)))
+    kneel = merged(held(torso=(14, 0, -4), head=(22, 6, -8), ra=(-40, 0, 10), rf=(-30, 0, 0), tot=-88, la=(18, 0, -16), lf=(-10, 0, 0)),
+                   pose(left_leg=(-12, 0, -4), left_shin=(96, 0, 0), right_leg=(-6, 0, 4), right_shin=(92, 0, 0),
+                        tabard_front=(-30, 0, 0), tabard_back=(20, 0, 0)))
+    kneel = merged(kneel, {"hips": {"pos": V(0, rest_drop(kneel), 0)}})
     lying = pose(torso=(4, 0, 0), head=(-20, 16, 0), right_arm=(-150, 0, 10), right_forearm=(-10, 0, 0), glaive=(160, 0, 0),
                  left_arm=(-20, 0, -30), left_forearm=(-20, 0, 0), left_leg=(-8, 0, -6), right_leg=(-4, 0, 8), right_shin=(16, 0, 0),
                  cape=(-30, 0, 0), tabard_back=(-20, 0, 0))
     lying = merged(lying, {"hips": {"rot": V(90, 0, 0)}})
     lying = merged(lying, {"hips": {"pos": V(0, rest_drop(lying), 0)}})
+    sway = merged(kneel, pose(torso=(10, 0, 4), head=(10, 0, 4)))
     legs = {k: v for k, v in lying.items() if k in ("left_leg", "left_shin", "right_leg", "right_shin")}
     falling = merged(scaled(_without_legs(lying), .55), legs, {"hips": {"pos": V(0, -4.5, -2)}})
-    c.key(0, {}).key(.35, sag).key(.8, kneel).key(1.05, kneel).key(1.3, falling).key(1.5, lying, LIN) \
+    buckle = solve_body(body(held(torso=(4, 4, 0), head=(12, 4, -4), ra=(-30, 0, 12), rf=(-26, 0, 0), tot=-86, la=(16, 0, -22), lf=(-10, 0, 0)),
+                             legs=(-24, 52, -14, 46)))
+    c.key(0, {}).key(.3, stagger).key(.46, buckle).key(.62, kneel).key(.95, sway).key(1.3, falling).key(1.5, lying, LIN) \
         .key(1.6, merged(lying, {"hips": {"pos": V(0, -.6, 0)}}), LIN).key(1.7, lying, LIN).key(1.8, lying)
     return c
 
@@ -1025,7 +1094,7 @@ def check(all_clips):
             if air and air[0] < t < air[1]:
                 continue
             low, who = _rig.lowest_y(assets.CUBES, to_rig(_offsets(c, t)))
-            if low > GROUND + (2.0 if name == "DEATH" and .6 < t < 1.45 else .45):
+            if low > GROUND + (2.0 if name == "DEATH" and .4 < t < 1.45 else .45):
                 problems.append(f"{name} at {t:.3f} s: {who} sinks {low - GROUND:.2f} px into the ground")
                 break
             if name != "DEATH" and low < GROUND - .7:
