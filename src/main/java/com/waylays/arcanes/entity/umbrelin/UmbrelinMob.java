@@ -39,9 +39,61 @@ public abstract class UmbrelinMob extends CreatureMob {
         return false;
     }
 
+    /** Its fall plays this long, then it melts into smoke over {@link #DISSOLVE_TICKS} ticks and is gone. */
+    public static final int DISSOLVE_FROM = 34;
+    public static final int DISSOLVE_TICKS = 12;
+
     @Override
     protected int deathTicks() {
-        return 36;
+        return DISSOLVE_FROM + DISSOLVE_TICKS;
+    }
+
+    /** How far it has melted into smoke (0 to 1) once dead, for the renderer. */
+    public float dissolved(float partial) {
+        return deathTime <= 0 ? 0 : Mth.clamp((deathTime + partial - DISSOLVE_FROM) / DISSOLVE_TICKS, 0, 1);
+    }
+
+    /** Dead, it smokes as it falls, then pours out in smoke as it melts away (client). */
+    @Override
+    public void tick() {
+        super.tick();
+        if (!level().isClientSide || !isDeadOrDying()) {
+            return;
+        }
+        double w = getBbWidth() * .6, h = getBbHeight();
+        if (deathTime < DISSOLVE_FROM) {
+            if (deathTime % 3 == 0) {
+                level().addParticle(SHADOW_DARK, getX() + (random.nextDouble() - .5) * w, getY() + random.nextDouble() * h * .7,
+                        getZ() + (random.nextDouble() - .5) * w, 0, .03, 0);
+            }
+            return;
+        }
+        float melt = dissolved(0);
+        int n = 4 + (int) (melt * 6);
+        for (int i = 0; i < n; i++) {
+            double x = getX() + (random.nextDouble() - .5) * w * 2, y = getY() + random.nextDouble() * h * (1 - melt * .7),
+                    z = getZ() + (random.nextDouble() - .5) * w * 2;
+            level().addParticle(i % 3 == 0 ? ParticleTypes.LARGE_SMOKE : SHADOW_DARK, x, y, z,
+                    (random.nextDouble() - .5) * .04, .04 + random.nextDouble() * .05, (random.nextDouble() - .5) * .04);
+            if (i % 4 == 0) {
+                level().addParticle(SHADOW, x, y, z, 0, .06, 0);
+            }
+        }
+    }
+
+    /** It goes in a last burst of dark smoke, not the game's white puff. */
+    @Override
+    public void handleEntityEvent(byte id) {
+        if (id == 60) {
+            double w = getBbWidth(), h = getBbHeight() * .5;
+            for (int i = 0; i < 24; i++) {
+                level().addParticle(i % 2 == 0 ? ParticleTypes.LARGE_SMOKE : SHADOW_DARK, getX() + (random.nextDouble() - .5) * w * 2,
+                        getY() + random.nextDouble() * h, getZ() + (random.nextDouble() - .5) * w * 2,
+                        (random.nextDouble() - .5) * .08, .05 + random.nextDouble() * .06, (random.nextDouble() - .5) * .08);
+            }
+            return;
+        }
+        super.handleEntityEvent(id);
     }
 
     /** Slips a step or two aside (whichever side is free), out of the blow's way, leaving a smear of shadow. */

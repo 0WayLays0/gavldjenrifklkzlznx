@@ -1,5 +1,6 @@
 package com.waylays.arcanes.client.render;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.client.model.CreatureModel;
 import com.waylays.arcanes.client.model.UmbrelinFighterMesh;
@@ -18,7 +19,7 @@ import net.minecraft.resources.ResourceLocation;
 /**
  * An Umbrelin: its skin, and its violet flames, runes and blades drawn again at full brightness (only what burns is in
  * the glow texture) so they shine in the dark. It is not tipped over on its side when it dies: its death animation
- * brings it down by itself.
+ * brings it down by itself, then it slumps and melts away into smoke.
  */
 public class UmbrelinRenderer<T extends UmbrelinMob, M extends CreatureModel<T>> extends MobRenderer<T, M> {
     private final ResourceLocation texture;
@@ -51,5 +52,14 @@ public class UmbrelinRenderer<T extends UmbrelinMob, M extends CreatureModel<T>>
     @Override
     protected float getFlipDegrees(T mob) {
         return 0;
+    }
+
+    /** Dead and melting into smoke: it slumps down into a spreading shadow, gone with the last of the smoke. */
+    @Override
+    protected void scale(T mob, PoseStack poseStack, float partialTick) {
+        float melt = mob.dissolved(partialTick);
+        if (melt > 0) {
+            poseStack.scale(1 + .3f * melt, Math.max(.02f, 1 - melt), 1 + .3f * melt);
+        }
     }
 }

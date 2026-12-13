@@ -990,7 +990,8 @@ flamme violette en croissant le long de chaque avant-bras, des mains à griffes,
 Animations (images clés) : garde, posture au calme hors combat, marche lourde (le Combattant) ou glissade penchée (le
 Protecteur), marche arrière, pas de côté, course, pose en l'air, une préparation et un coup pour chaque attaque, une
 pose d'incantation (s'ils lancent des sorts réglés dans `/creature`), l'esquive, un sursaut, et la mort (le Combattant
-tombe à genoux puis face contre terre ; le Protecteur s'effondre dans sa robe). Cape, tabards et robe suivent leurs
+tombe à genoux puis face contre terre ; le Protecteur s'effondre dans sa robe), puis le corps s'affaisse et
+se dissout en fumée d'ombre. Cape, tabards et robe suivent leurs
 mouvements ; leurs flammes, runes et lames brillent dans le noir.
 
 ### /creature : l'éditeur des créatures (staff)
