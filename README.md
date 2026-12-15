@@ -956,9 +956,9 @@ d'expérience, les cases comme celles de l'inventaire.
 | Minage | Frapper (clic ou Espace) quand le curseur passe sur le filon. | Une bande de pierre, le filon en minerai de fer (son cœur doré = parfait), la pioche qui frappe au-dessus. |
 | Cueillette | Cueillir chaque plante (clic ou 1 à 5) quand sa barre est dans le vert. | Du blé qui pousse sur la terre labourée, doré une fois mûr, qui brunit avant de tomber ; ce qu'il donne flotte au-dessus. |
 | Artisanat | Taper les flèches dans l'ordre avant la fin du temps. | Les flèches dans des cases d'établi, puis la flèche d'artisanat et l'objet fabriqué. |
-| Forge | Frapper une fois à chaque battement, quand le métal rougit dans le vert. | Le métal qui chauffe dans la barre ; sur l'enclume, la pièce et le marteau qui se lève puis retombe. |
+| Forge | Frapper une fois à chaque battement, quand le métal rougit dans le vert. | Le métal qui chauffe dans la barre ; sur l'enclume, la pièce et le marteau, tenu par le manche, qui se lève puis frappe la pièce de sa tête. |
 | Alchimie | Garder la chaleur dans la bande verte (haut et bas, ou molette). | Un tube de verre dont le liquide change de couleur avec la chaleur, et le feu dessous qui grandit. |
-| Meule | Garder la pression dans la bande (clic ou Espace maintenu). | La jauge de pression, le fil qui revient, la chaleur de la lame ; la lame sur la meule et ses étincelles. |
+| Meule | Garder la pression dans la bande (clic ou Espace maintenu). | La jauge de pression, l'aiguisement qui remonte, la chaleur de la lame ; la lame posée sur la meule, pointe sur la pierre, et ses étincelles. |
 | Menuiserie | Pousser du bon côté (flèche, Q / D ou bouton de la souris) quand la barre est dans le vert. | La planche entre les deux cases, la scie qui va et vient. |
 | Médecine | Verser (clic ou Espace maintenu) et relâcher au trait vert, trois doses. | Trois fioles de verre, la bouteille qui verse un filet rouge dans celle qu'on remplit. |
 

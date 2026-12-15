@@ -140,13 +140,14 @@ public class GrindGame extends MinigameScreen {
         bar(g, px0, 94, px1, 102, progress, 0xFFDCE8F4);
         text(g, tr("grind.heat"), px0, 124, TEXT, .85f);
         bar(g, px0, 136, px1, 144, heat, heat > .6f ? BAD : 0xFFFFA040);
-        // The blade on the grindstone, sparks flying while it is pressed
+        // The blade laid on the grindstone's wheel, its point on the stone and its hilt up, sparks flying off the stone
+        // while it is pressed
         float sx = AX0 + 2.5f * 18, sy = AY0 + 8 * 18 - 26;
-        Draw.itemRotated(g, subject, sx + 4, sy - 2, 1f, -30);
+        Draw.itemRotated(g, subject, sx + 8, sy - 8, 1f, 180);
         if (pressing) {
             for (int i = 0; i < 6; i++) {
                 float a = (time * 7 + i * 1.7f) % 1;
-                float dx = 6 + a * (14 + i * 3), dy = -a * (8 + i * 2) + a * a * 18;
+                float dx = a * (14 + i * 3), dy = -a * (8 + i * 2) + a * a * 18;
                 Draw.rect(g, sx + dx, sy + dy, sx + dx + 1.5f, sy + dy + 1.5f, in ? 0xFFFFE070 : 0xFFFF8040);
             }
         }

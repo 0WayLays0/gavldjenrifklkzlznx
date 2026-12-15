@@ -127,8 +127,14 @@ public class ForgeGame extends MinigameScreen {
         // On the anvil: the piece, and the hammer lifted as the metal heats, brought down at the strike
         float anvilX = AX0 + 2.5f * 18, anvilTop = AY0 + 8 * 18 - 24;
         Draw.itemAt(g, subject, anvilX, anvilTop - 4, 14);
-        float lift = struck ? 0 : 50 * f;
-        Draw.itemRotated(g, tool.isEmpty() ? new ItemStack(net.minecraft.world.item.Items.MACE) : tool, anvilX + 10, anvilTop - 16, 1.1f, -lift);
+        // The hammer turns round the hand holding its handle (up and to the right): raised as the metal heats, its head
+        // brought down on the piece at the strike
+        float lift = struck ? 0 : 80 * f, scale = 1.1f, turn = 180 + lift;
+        double th = Math.toRadians(turn);
+        // Where the handle's end lies from the icon's middle once turned (unturned, at the bottom left: -6, 6)
+        float hx = (float) (-6 * Math.cos(th) - 6 * Math.sin(th)), hy = (float) (-6 * Math.sin(th) + 6 * Math.cos(th));
+        float handX = anvilX + 14, handY = anvilTop - 18;
+        Draw.itemRotated(g, tool.isEmpty() ? new ItemStack(net.minecraft.world.item.Items.MACE) : tool, handX - hx * scale, handY - hy * scale, scale, turn);
         centered(g, tr("simple.strikes", Math.min(beat + 1, beats), beats), cx - 70, Y + BAR_H + 10, TEXT, 1);
         centered(g, tr("simple.errors", errors, maxErrors), cx + 70, Y + BAR_H + 10, errors > 0 ? BAD : TEXT, 1);
     }
