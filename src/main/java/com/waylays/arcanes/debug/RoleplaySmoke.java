@@ -330,8 +330,10 @@ final class RoleplaySmoke {
                 if (left.size() != 1 || left.get(0).kind() != com.waylays.arcanes.rp.medical.Consequences.Kind.FRACTURE.ordinal()) {
                     fail.accept("the bandage did not heal the bleeding alone (" + left.size() + " left)");
                 }
-                if (p.getMainHandItem().getCount() != 2) {
-                    fail.accept("the bandage was not used up (" + p.getMainHandItem().getCount() + " left)");
+                // One used up, as any item used (none in creative mode, as the game does)
+                int expected = p.getAbilities().instabuild ? 3 : 2;
+                if (p.getMainHandItem().getCount() != expected) {
+                    fail.accept("the bandage was not used up as it should (" + p.getMainHandItem().getCount() + " left, " + expected + " expected)");
                 }
             });
             command(mc, "conséquence");

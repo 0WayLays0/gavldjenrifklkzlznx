@@ -26,7 +26,7 @@ import java.util.UUID;
 public class ConsequenceScreen extends Screen {
     private static final int BG = 0xF2141210, HEAD = 0xFF221D18, LINE = 0xFF3A3028, EDGE = 0xFF5A4630, GOLD = 0xFFE8B86A, TEXT = 0xFFEEE6DA,
             DIM = 0xFF9A8E80, RED = 0xFFE0705A, STRIPE = 0x14FFFFFF;
-    private static final int ROW = 24, PAD = 10, KIND_W = 112, ACTIONS_W = 44, GRID_COLS = 4, CELL_H = 20;
+    private static final int ROW = 20, PAD = 10, KIND_W = 112, ACTIONS_W = 44, GRID_COLS = 4, CELL_H = 16, HEAD_H = 44;
     private static final int GRID_ROWS = (Consequences.Kind.values().length + GRID_COLS - 1) / GRID_COLS;
     private static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(ZoneId.systemDefault());
 
@@ -82,7 +82,7 @@ public class ConsequenceScreen extends Screen {
     // ---------------------------------------------------------------- layout
 
     private int gridY() {
-        return tableY + rows * ROW + 26;
+        return tableY + rows * ROW + 20;
     }
 
     private int cellW() {
@@ -92,16 +92,18 @@ public class ConsequenceScreen extends Screen {
     @Override
     protected void init() {
         w = Mth.clamp(width - 20, 300, 460);
-        rows = edit ? Mth.clamp((height - 274) / ROW, 3, 6) : Mth.clamp((height - 110) / ROW, 4, 9);
-        h = 58 + rows * ROW + (edit ? 22 + GRID_ROWS * (CELL_H + 4) + 44 : 26);
+        // As many lines as the window has room for (the game masters' part below them)
+        int below = edit ? 20 + GRID_ROWS * (CELL_H + 3) + 4 + 20 + 8 : 22;
+        rows = Mth.clamp((height - 8 - HEAD_H - below) / ROW, 2, edit ? 6 : 9);
+        h = HEAD_H + rows * ROW + below;
         x0 = (width - w) / 2;
         y0 = Math.max(4, (height - h) / 2);
-        tableY = y0 + 58;
+        tableY = y0 + HEAD_H;
         clearWidgets();
         if (!edit) {
             return;
         }
-        int y = gridY() + GRID_ROWS * (CELL_H + 4) + 6;
+        int y = gridY() + GRID_ROWS * (CELL_H + 3) + 4;
         String kept = note == null ? "" : note.getValue();
         note = new EditBox(font, x0 + PAD, y, w - 2 * PAD - 150, 18, Component.translatable("rp.arcanes_oublies.consequence.note"));
         note.setMaxLength(Consequences.MAX_NOTE);
@@ -155,7 +157,7 @@ public class ConsequenceScreen extends Screen {
         for (int i = 0; i < rows && scroll + i < entries.size(); i++) {
             Consequences.Entry e = entries.get(scroll + i);
             int y = tableY + i * ROW, bx = x0 + w - PAD - ACTIONS_W;
-            if (my >= y + 4 && my < y + ROW - 4) {
+            if (my >= y + 2 && my < y + ROW - 2) {
                 if (mx >= bx && mx < bx + 20) {
                     editing = e.id();
                     chosen = -1;
@@ -185,7 +187,7 @@ public class ConsequenceScreen extends Screen {
     private int kindAt(double mx, double my) {
         int cw = cellW();
         for (int k = 0; k < Consequences.Kind.values().length; k++) {
-            int cx = x0 + PAD + (k % GRID_COLS) * (cw + 4), cy = gridY() + (k / GRID_COLS) * (CELL_H + 4);
+            int cx = x0 + PAD + (k % GRID_COLS) * (cw + 4), cy = gridY() + (k / GRID_COLS) * (CELL_H + 3);
             if (mx >= cx && mx < cx + cw && my >= cy && my < cy + CELL_H) {
                 return k;
             }
@@ -223,9 +225,9 @@ public class ConsequenceScreen extends Screen {
         renderBackground(g, mx, my, pt);
         g.fill(x0 - 1, y0 - 1, x0 + w + 1, y0 + h + 1, EDGE);
         g.fill(x0, y0, x0 + w, y0 + h, BG);
-        g.fillGradient(x0, y0, x0 + w, y0 + 34, HEAD, BG);
-        g.drawCenteredString(font, title, x0 + w / 2, y0 + 8, GOLD);
-        g.drawCenteredString(font, Component.literal(font.plainSubstrByWidth(who, w - 20)), x0 + w / 2, y0 + 21, DIM);
+        g.fillGradient(x0, y0, x0 + w, y0 + 30, HEAD, BG);
+        g.drawCenteredString(font, title, x0 + w / 2, y0 + 6, GOLD);
+        g.drawCenteredString(font, Component.literal(font.plainSubstrByWidth(who, w - 20)), x0 + w / 2, y0 + 17, DIM);
         // The table's head
         int noteX = x0 + PAD + KIND_W, whenW = 108, noteW = w - 2 * PAD - KIND_W - whenW - (edit ? ACTIONS_W : 0) - 8;
         int whenX = noteX + noteW + 8;
@@ -250,7 +252,7 @@ public class ConsequenceScreen extends Screen {
             }
             // Its kind: a bar and the name in its colour
             g.fill(x0 + PAD, y + 3, x0 + PAD + 3, y + ROW - 3, 0xFF000000 | kind.color);
-            g.drawString(font, Component.translatable(kind.key()), x0 + PAD + 8, y + 8, 0xFF000000 | kind.color, false);
+            g.drawString(font, Component.translatable(kind.key()), x0 + PAD + 8, y + 6, 0xFF000000 | kind.color, false);
             // Its note, cut to fit (whole on hover)
             String text = e.note().isEmpty() ? "—" : e.note();
             String cut = font.plainSubstrByWidth(text, noteW);
@@ -260,18 +262,18 @@ public class ConsequenceScreen extends Screen {
                     tip = Component.literal(text);
                 }
             }
-            g.drawString(font, cut, noteX, y + 8, e.note().isEmpty() ? DIM : TEXT, false);
+            g.drawString(font, cut, noteX, y + 6, e.note().isEmpty() ? DIM : TEXT, false);
             // When, and by whom
             g.pose().pushPose();
-            g.pose().translate(whenX, y + 4, 0);
-            g.pose().scale(.8f, .8f, 1);
+            g.pose().translate(whenX, y + 2, 0);
+            g.pose().scale(.75f, .75f, 1);
             g.drawString(font, WHEN.format(Instant.ofEpochMilli(e.at())), 0, 0, DIM, false);
             g.drawString(font, Component.translatable("rp.arcanes_oublies.consequence.by", e.by()), 0, 11, DIM, false);
             g.pose().popPose();
             if (edit) {
                 int bx = x0 + w - PAD - ACTIONS_W;
-                button(g, bx, y + 4, "✎", mx, my, GOLD);
-                button(g, bx + 22, y + 4, "✕", mx, my, RED);
+                button(g, bx, y + 2, "✎", mx, my, GOLD);
+                button(g, bx + 22, y + 2, "✕", mx, my, RED);
             }
             g.fill(x0 + PAD, y + ROW - 1, x0 + w - PAD, y + ROW, 0x20FFFFFF);
         }
@@ -285,7 +287,7 @@ public class ConsequenceScreen extends Screen {
         if (edit) {
             renderAdding(g, mx, my);
         } else {
-            g.drawCenteredString(font, Component.translatable("rp.arcanes_oublies.consequence.hint"), x0 + w / 2, y0 + h - 16, DIM);
+            fitted(g, Component.translatable("rp.arcanes_oublies.consequence.hint"), x0 + w / 2, y0 + h - 14, w - 2 * PAD, DIM, true);
         }
         super.render(g, mx, my, pt);
         if (tip != null) {
@@ -296,15 +298,15 @@ public class ConsequenceScreen extends Screen {
     /** The game masters' part: the ten kinds to choose from (or, changing a note, which line). */
     private void renderAdding(GuiGraphics g, int mx, int my) {
         int top = gridY();
-        g.fill(x0 + PAD, top - 20, x0 + w - PAD, top - 19, LINE);
+        g.fill(x0 + PAD, top - 16, x0 + w - PAD, top - 15, LINE);
         Component head = editing >= 0 ? Component.translatable("rp.arcanes_oublies.consequence.editing")
                 : Component.translatable(chosen >= 0 ? "rp.arcanes_oublies.consequence.adding" : "rp.arcanes_oublies.consequence.choose");
-        g.drawString(font, head, x0 + PAD, top - 13, GOLD, false);
+        fitted(g, head, x0 + PAD, top - 12, w - 2 * PAD, GOLD, false);
         int cw = cellW();
         int hover = kindAt(mx, my);
         for (int k = 0; k < Consequences.Kind.values().length; k++) {
             Consequences.Kind kind = Consequences.Kind.of(k);
-            int cx = x0 + PAD + (k % GRID_COLS) * (cw + 4), cy = top + (k / GRID_COLS) * (CELL_H + 4);
+            int cx = x0 + PAD + (k % GRID_COLS) * (cw + 4), cy = top + (k / GRID_COLS) * (CELL_H + 3);
             int color = 0xFF000000 | kind.color;
             boolean on = k == chosen, over = k == hover;
             boolean dim = editing >= 0;
@@ -315,7 +317,7 @@ public class ConsequenceScreen extends Screen {
             Component name = Component.translatable(kind.key());
             float scale = Math.min(1, (cw - 10f) / Math.max(1, font.width(name)));
             g.pose().pushPose();
-            g.pose().translate(cx + 7, cy + 6 + (1 - scale) * 4, 0);
+            g.pose().translate(cx + 7, cy + 4 + (1 - scale) * 4, 0);
             g.pose().scale(scale, scale, 1);
             g.drawString(font, name, 0, 0, dim ? DIM : on ? 0xFFFFFFFF : TEXT, false);
             g.pose().popPose();
@@ -323,9 +325,19 @@ public class ConsequenceScreen extends Screen {
     }
 
     private void button(GuiGraphics g, int x, int y, String sign, int mx, int my, int accent) {
-        boolean over = mx >= x && mx < x + 20 && my >= y && my < y + ROW - 8;
-        g.fill(x, y, x + 20, y + ROW - 8, over ? accent : LINE);
-        g.fill(x + 1, y + 1, x + 19, y + ROW - 9, over ? 0xFF3A3028 : 0xFF1C1712);
+        boolean over = mx >= x && mx < x + 20 && my >= y && my < y + ROW - 4;
+        g.fill(x, y, x + 20, y + ROW - 4, over ? accent : LINE);
+        g.fill(x + 1, y + 1, x + 19, y + ROW - 5, over ? 0xFF3A3028 : 0xFF1C1712);
         g.drawCenteredString(font, sign, x + 10, y + 4, over ? 0xFFFFFFFF : accent);
+    }
+
+    /** A line of words made smaller if it would not fit {@code room} (centred on x, or from x). */
+    private void fitted(GuiGraphics g, Component c, int x, int y, int room, int color, boolean centred) {
+        float scale = Math.min(1, room / (float) Math.max(1, font.width(c)));
+        g.pose().pushPose();
+        g.pose().translate(centred ? x - font.width(c) * scale / 2 : x, y + (1 - scale) * 4, 0);
+        g.pose().scale(scale, scale, 1);
+        g.drawString(font, c, 0, 0, color, false);
+        g.pose().popPose();
     }
 }

@@ -143,7 +143,7 @@ public class GrindGame extends MinigameScreen {
         // The blade laid on the grindstone's wheel, its point on the stone and its hilt up, sparks flying off the stone
         // while it is pressed
         float sx = AX0 + 2.5f * 18, sy = AY0 + 8 * 18 - 26;
-        Draw.itemRotated(g, subject, sx + 8, sy - 8, 1f, 180);
+        Draw.itemRotated(g, subject, sx + 6, sy - 2, 1f, 180);
         if (pressing) {
             for (int i = 0; i < 6; i++) {
                 float a = (time * 7 + i * 1.7f) % 1;

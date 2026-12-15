@@ -3251,7 +3251,7 @@
   "rp.arcanes_oublies.consequence.none": "Tu n'as aucune conséquence.",
   "rp.arcanes_oublies.consequence.none_other": "Aucune conséquence pour l'instant.",
   "rp.arcanes_oublies.consequence.hint": "Seul le staff ajoute ou retire une conséquence ; le bon soin peut en guérir une.",
-  "rp.arcanes_oublies.consequence.choose": "Ajouter une conséquence : choisis-la, écris une note si besoin, puis « Ajouter »",
+  "rp.arcanes_oublies.consequence.choose": "Ajouter : choisis une conséquence, une note si besoin, puis « Ajouter »",
   "rp.arcanes_oublies.consequence.adding": "Écris une note (facultative), puis « Ajouter »",
   "rp.arcanes_oublies.consequence.editing": "Modifier la note de la ligne surlignée, puis « Enregistrer »",
   "rp.arcanes_oublies.consequence.note": "Note",
