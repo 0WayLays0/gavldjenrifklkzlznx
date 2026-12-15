@@ -19,6 +19,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.entity.projectile.Arrow;
@@ -129,10 +130,11 @@ public final class RuneArtGameTests {
     @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "rune_aegis", timeoutTicks = 60)
     public static void runeAegisStopsArrows(GameTestHelper helper) {
         GameTestSetup.clearLeftovers(helper);
-        Witch w = caster(helper, 4.5, 4.5);
+        Witch w = caster(helper, 4.5, 5.5);
         RuneArt.spawn(helper.getLevel(), w, spell(ModSpells.RUNE_AEGIS), RuneArt.Kind.AEGIS, w.position(), new Vec3(0, 0, 1), RuneArt.AEGIS_R, 100, 1);
         Arrow arrow = new Arrow(EntityType.ARROW, helper.getLevel());
-        Vec3 from = at(helper, 4.5, .5).add(0, 1, -2);
+        // Inside the structure: the test's barrier walls round it would catch an arrow from outside
+        Vec3 from = at(helper, 4.5, .6).add(0, 1, 0);
         arrow.moveTo(from.x, from.y, from.z);
         arrow.setDeltaMovement(0, 0, 1.2);
         helper.getLevel().addFreshEntity(arrow);
@@ -231,7 +233,8 @@ public final class RuneArtGameTests {
                 new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "dome_tester"));
         Vec3 c = at(helper, 4.5, 4.5);
         p.moveTo(c.x - 3, c.y, c.z);
-        Husk h = husk(helper, 4.5, 4.5);
+        // A pig: a husk, undead, is immune to poison
+        Pig h = helper.spawnWithNoFreeWill(EntityType.PIG, new Vec3(4.5, 2, 4.5));
         ArcaneDomeSpell dome = (ArcaneDomeSpell) ModSpells.ARCANE_DOME.get();
         int need = ArcanesConfig.domeMarks();
         RuneArt raised = null;
@@ -256,7 +259,7 @@ public final class RuneArtGameTests {
         helper.runAfterDelay(RuneArt.DOME_EVERY + 2, () -> {
             RuneDebts.data(helper.getLevel().getServer()).forgive(p.getUUID());
             p.getAttribute(Attributes.MAX_HEALTH).removeModifier(ArcanesOublies.id("rune_debt"));
-            helper.assertTrue(h.hasEffect(MobEffects.POISON), "the dome did not poison the husk inside");
+            helper.assertTrue(h.hasEffect(MobEffects.POISON), "the dome did not poison the pig inside");
             done(helper);
         });
     }
