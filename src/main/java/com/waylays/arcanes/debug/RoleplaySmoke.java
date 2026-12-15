@@ -35,7 +35,8 @@ import java.util.function.Consumer;
  * words written on a wall; a colour filter on the screen (/ecran: black and white, sepia, off), then blind (an anvil
  * and the cane light the outlines up), then /ecran stop; body heat (/ecran chaleur, then chaleur_aveugle, four creatures in
  * front: warm, cold, burning), then /ecran stop; a size of 100 cm (the hitbox with it); the weapons' workshop on a sword with chance effects; health set by /hp;
- * the character's sheet (/ficheedit: its +1 and -1 kept and shown; /fiche: shown as kept). One step every few ticks.
+ * the character's sheet (/ficheedit: its +1 and -1 kept and shown; /fiche: shown as kept); the medical system (/setconséquence,
+ * /setitemconséquence, a bandage healing with a right click, /conséquence). One step every few ticks.
  */
 final class RoleplaySmoke {
     private static final int TICKS_PER_STEP = 12;
@@ -284,6 +285,69 @@ final class RoleplaySmoke {
             }
             ClientSmokeTest.shot(mc, "fiche", "fiche");
             mc.setScreen(null);
+        });
+        // The medical system: /setconséquence gives a bleeding with its note, /setitemconséquence shows a named paper that
+        // heals it, a right click with that paper heals it (one used), /conséquence shows the player's own (none left)
+        var bleeding = com.waylays.arcanes.rp.medical.Consequences.Kind.HEMORRAGIE;
+        ItemStack bandage = new ItemStack(Items.PAPER, 3);
+        bandage.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Bandage"));
+        STEPS.add(mc -> {
+            server(mc, p -> {
+                com.waylays.arcanes.rp.medical.Consequences.data(p.server).addCure(bleeding, bandage);
+                p.setItemInHand(InteractionHand.MAIN_HAND, bandage.copy());
+            });
+            command(mc, "setconséquence " + mc.player.getGameProfile().getName());
+        });
+        STEPS.add(mc -> {
+            if (!(mc.screen instanceof com.waylays.arcanes.rp.medical.client.ConsequenceScreen screen) || !screen.editing()) {
+                fail.accept("/setconséquence did not open the consequences with the game masters' tools (" + mc.screen + ")");
+                return;
+            }
+            net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.waylays.arcanes.rp.medical.Consequences.Edit(mc.player.getUUID(),
+                    com.waylays.arcanes.rp.medical.Consequences.Edit.ADD, bleeding.ordinal(), 0, "Entaille profonde au bras gauche, faite par une lame rouillée"));
+            net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.waylays.arcanes.rp.medical.Consequences.Edit(mc.player.getUUID(),
+                    com.waylays.arcanes.rp.medical.Consequences.Edit.ADD, com.waylays.arcanes.rp.medical.Consequences.Kind.FRACTURE.ordinal(), 0, "Tibia droit"));
+        });
+        STEPS.add(mc -> {
+            if (!(mc.screen instanceof com.waylays.arcanes.rp.medical.client.ConsequenceScreen screen) || screen.count() != 2) {
+                fail.accept("the consequences given were not shown (" + mc.screen + ")");
+            }
+            ClientSmokeTest.shot(mc, "consequences", "setconsequence");
+            command(mc, "setitemconséquence");
+        });
+        STEPS.add(mc -> {
+            if (!(mc.screen instanceof com.waylays.arcanes.rp.medical.client.CureScreen screen) || screen.count(bleeding.ordinal()) < 1) {
+                fail.accept("/setitemconséquence did not show the bandage healing the bleeding (" + mc.screen + ")");
+            }
+            ClientSmokeTest.shot(mc, "consequences", "setitemconsequence");
+            mc.setScreen(null);
+        });
+        // The bandage, used with a right click, heals the bleeding
+        STEPS.add(mc -> mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND));
+        STEPS.add(mc -> {
+            server(mc, p -> {
+                var left = com.waylays.arcanes.rp.medical.Consequences.data(p.server).of(p.getUUID());
+                if (left.size() != 1 || left.get(0).kind() != com.waylays.arcanes.rp.medical.Consequences.Kind.FRACTURE.ordinal()) {
+                    fail.accept("the bandage did not heal the bleeding alone (" + left.size() + " left)");
+                }
+                if (p.getMainHandItem().getCount() != 2) {
+                    fail.accept("the bandage was not used up (" + p.getMainHandItem().getCount() + " left)");
+                }
+            });
+            command(mc, "conséquence");
+        });
+        STEPS.add(mc -> {
+            if (!(mc.screen instanceof com.waylays.arcanes.rp.medical.client.ConsequenceScreen screen) || screen.editing() || screen.count() != 1) {
+                fail.accept("/conséquence did not show the player's own consequences, read only (" + mc.screen + ")");
+            }
+            ClientSmokeTest.shot(mc, "consequences", "consequence");
+            mc.setScreen(null);
+            server(mc, p -> {
+                var data = com.waylays.arcanes.rp.medical.Consequences.data(p.server);
+                data.removeCure(bleeding, bandage);
+                data.of(p.getUUID()).forEach(e -> data.remove(p.getUUID(), e.id()));
+                p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            });
         });
     }
 }

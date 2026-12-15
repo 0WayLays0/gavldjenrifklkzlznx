@@ -315,6 +315,52 @@ public final class RoleplayGameTests {
      * music player (its music is not played); an operator may use the staff's commands; the server's config can only
      * keep a staff tool to higher operators, never open it to everyone.
      */
+    /**
+     * The medical system: a healing item heals only the consequence of its kind, and only made exactly as it was given
+     * (a renamed paper is not plain paper; the count does not count); it takes away one consequence at a time, the
+     * oldest it heals, and leaves the others.
+     */
+    @GameTest(template = "platform", skyAccess = true)
+    public static void consequencesHealWithTheirOwnItem(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer p = net.neoforged.neoforge.common.util.FakePlayerFactory.get(helper.getLevel(),
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "patient_tester"));
+        com.waylays.arcanes.rp.medical.Consequences.Data data = com.waylays.arcanes.rp.medical.Consequences.data(helper.getLevel().getServer());
+        var bleeding = com.waylays.arcanes.rp.medical.Consequences.Kind.HEMORRAGIE;
+        var burn = com.waylays.arcanes.rp.medical.Consequences.Kind.BRULURE;
+        net.minecraft.world.item.ItemStack bandage = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.PAPER, 5);
+        bandage.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Bandage du test"));
+        net.minecraft.world.item.ItemStack healing = net.minecraft.world.item.alchemy.PotionContents.createItemStack(net.minecraft.world.item.Items.POTION,
+                net.minecraft.world.item.alchemy.Potions.HEALING);
+        try {
+            helper.assertTrue(data.addCure(bleeding, bandage), "the bandage was not added as a cure");
+            helper.assertTrue(!data.addCure(bleeding, bandage.copyWithCount(1)), "the same bandage was added twice");
+            helper.assertTrue(data.addCure(burn, healing), "the potion was not added as a cure");
+            data.add(p.getUUID(), bleeding, "bras gauche", "tester");
+            data.add(p.getUUID(), burn, "", "tester");
+            data.add(p.getUUID(), bleeding, "jambe", "tester");
+            helper.assertTrue(data.of(p.getUUID()).size() == 3, "expected 3 consequences");
+            // Plain paper, or a potion of another kind, heals nothing
+            helper.assertTrue(!com.waylays.arcanes.rp.medical.Consequences.heal(p, p, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.PAPER)),
+                    "plain paper healed like the named bandage");
+            helper.assertTrue(!com.waylays.arcanes.rp.medical.Consequences.heal(p, p, net.minecraft.world.item.alchemy.PotionContents.createItemStack(
+                    net.minecraft.world.item.Items.POTION, net.minecraft.world.item.alchemy.Potions.WATER)), "a water bottle healed the burn");
+            // The bandage (one of a stack of two) heals the first bleeding only
+            helper.assertTrue(com.waylays.arcanes.rp.medical.Consequences.heal(p, p, bandage.copyWithCount(2)), "the bandage did not heal");
+            java.util.List<com.waylays.arcanes.rp.medical.Consequences.Entry> left = data.of(p.getUUID());
+            helper.assertTrue(left.size() == 2 && left.stream().anyMatch(e -> e.note().equals("jambe")) && left.stream().noneMatch(e -> e.note().equals("bras gauche")),
+                    "the bandage did not heal the oldest bleeding only");
+            helper.assertTrue(com.waylays.arcanes.rp.medical.Consequences.heal(p, p, healing), "the potion of healing did not heal the burn");
+            helper.assertTrue(data.of(p.getUUID()).size() == 1 && data.of(p.getUUID()).get(0).kind() == bleeding.ordinal(), "the wrong consequence was healed");
+        } finally {
+            data.removeCure(bleeding, bandage);
+            data.removeCure(burn, healing);
+            for (var e : data.of(p.getUUID())) {
+                data.remove(p.getUUID(), e.id());
+            }
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "platform", skyAccess = true)
     public static void staffCommandsNeedAnOperator(GameTestHelper helper) {
         net.minecraft.server.MinecraftServer server = helper.getLevel().getServer();
@@ -323,7 +369,7 @@ public final class RoleplayGameTests {
         net.minecraft.commands.CommandSourceStack player = p.createCommandSourceStack().withPermission(0).withSuppressedOutput();
         net.minecraft.commands.CommandSourceStack staff = player.withPermission(2);
         com.mojang.brigadier.tree.RootCommandNode<net.minecraft.commands.CommandSourceStack> root = server.getCommands().getDispatcher().getRoot();
-        for (String open : new String[] {"me", "try", "roll", "rollmetier", "rollcompetence", "rollmagie", "helpop", "chuchoter", "crier", "hrp", "local", "global", "setname", "rp", "taille", "porter"}) {
+        for (String open : new String[] {"me", "try", "roll", "rollmetier", "rollcompetence", "rollmagie", "helpop", "consequence", "conséquence", "chuchoter", "crier", "hrp", "local", "global", "setname", "rp", "taille", "porter"}) {
             com.mojang.brigadier.tree.CommandNode<net.minecraft.commands.CommandSourceStack> n = root.getChild(open);
             helper.assertTrue(n != null && n.canUse(player), "/" + open + " is for every player");
         }
@@ -335,7 +381,8 @@ public final class RoleplayGameTests {
         helper.assertTrue(root.getChild("peur").getChild("jauge") == null, "/peur jauge should be gone");
         for (String gm : new String[] {"narration", "narrationalone", "narrationchat", "narrationchatalone", "horreur", "peur", "ecrire",
                 "declencheur", "voix", "ecran", "arme", "vitesse", "hp", "voir", "pseudos", "invsee", "repair", "back", "warp", "warplist", "warpgrp",
-                "setwarp", "delwarp", "meule", "piege", "marchesurleau", "creature"}) {
+                "setwarp", "delwarp", "meule", "piege", "marchesurleau", "creature",
+                "setconsequence", "setconséquence", "setitemconsequence", "setitemconséquence"}) {
             com.mojang.brigadier.tree.CommandNode<net.minecraft.commands.CommandSourceStack> n = root.getChild(gm);
             helper.assertTrue(n != null, "/" + gm + " is missing");
             helper.assertTrue(!n.canUse(player), "/" + gm + " is open to a player who is not an operator");

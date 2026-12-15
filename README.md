@@ -971,6 +971,30 @@ tonneau), la **médecine** sur la **Table de soins**, un bloc du mod (une table 
 cataplasme de soin, élixir de régénération, antidote au miel). Un serveur qui avait déjà son fichier des métiers reçoit
 ces deux métiers en plus au démarrage, sans rien perdre du reste.
 
+### Système médical : les conséquences
+
+Après un combat ou un accident, le staff donne au personnage des **conséquences**, et décide quels objets les soignent
+(des potions en priorité, mais n'importe quel objet).
+
+| Commande | Qui | Ce qu'elle fait |
+| --- | --- | --- |
+| `/setconséquence <joueur>` | Staff (op 2) | Ouvre le tableau des conséquences du personnage (même hors ligne) : chaque ligne sa conséquence en couleur, sa note, la date et qui l'a donnée ; ✎ change la note, ✕ la retire. En bas, les dix conséquences : on en choisit une, on écrit une note si besoin (où, comment, à quel point…), puis **Ajouter**. Le joueur reçoit un message. |
+| `/setitemconséquence` | Staff (op 2) | Ouvre la liste des objets de soin : les dix conséquences à gauche (avec combien d'objets soignent chacune), à droite les objets de celle choisie. **+ Ajouter l'objet en main** ajoute l'objet tenu **tel qu'il est fait** : son nom, sa description et ses stats comptent (objets faits avec `/arme` ou ItemEdit), pas sa quantité ni son usure. Un clic sur un objet le retire. |
+| `/conséquence` | Tout le monde | Montre au joueur **ses propres** conséquences, et seulement les siennes. |
+
+Les dix conséquences : Brûlure, Fracture, Dommages internes, Hémorragie, Organe touché, Membre coupé, Intoxication,
+Plaies superficielles, Infection, Paralysie. Les commandes marchent aussi sans accent (`/setconsequence`,
+`/setitemconsequence`, `/consequence`).
+
+**Soigner** : un objet de soin soigne **une** conséquence de son type (la plus ancienne), et s'use (un de la pile) :
+- une potion bue ou un aliment mangé soigne celui qui le prend (exemple : la potion de soin ajoutée à « Hémorragie »
+  annule une hémorragie quand on la boit) ;
+- un autre objet soigne d'un clic droit celui qui le tient (exemple : un papier renommé « Bandage » avec ItemEdit) ;
+- un clic droit sur un autre joueur avec l'objet le soigne, lui.
+
+Le joueur soigné (et celui qui soigne) reçoit un message. Les conséquences n'ont pas d'effet en jeu par elles-mêmes :
+elles servent au jeu de rôle, comme une fiche de blessures. Tout est gardé dans la sauvegarde du monde.
+
 ### `/invsee` et `/repair`
 
 - `/invsee <joueur>` : ouvre l'inventaire du joueur (en ligne) dans un coffre. Lignes 1 à 3 : son sac ; ligne 4 : sa
