@@ -59,13 +59,26 @@ public final class ModCreativeTabs {
                 ArcanesOublies.id("textures/gui/spell_icons/ember_bolt_" + HeatColors.ID[tier] + ".png"));
     }
 
+    /** Rune Magic's own part: its codex (its spells are in its four kinds' parts, shown with it). */
+    public static final Section RUNE = new Section(ModSchools.RUNE, () -> new ItemStack(ModItems.ELDER_RUNE_CODEX.get()),
+            List.of(ModItems.ELDER_RUNE_CODEX), spell -> false, null, null, -1, null);
+
+    /** A part for one kind of Rune Magic spell: Défensive, Offensive, Soutien, Alchimie. */
+    private static Section rune(com.waylays.arcanes.spells.rune.RuneCategory c) {
+        return new Section(ModSchools.RUNE, () -> new ItemStack(ModItems.ELDER_RUNE_CODEX.get()), List.of(),
+                spell -> spell instanceof com.waylays.arcanes.spells.rune.RuneSpell r && r.category() == c, RUNE,
+                () -> Component.translatable("gui." + ArcanesOublies.MODID + ".creative.rune", c.title()), c.color,
+                ArcanesOublies.id("textures/gui/spell_icons/" + c.iconSpell + ".png"));
+    }
+
     public static final List<Section> SECTIONS = List.of(
             new Section(ModSchools.GOLD, () -> new ItemStack(ModItems.GOLDEN_GRIMOIRE.get()), List.of(ModItems.GOLDEN_GRIMOIRE)),
             new Section(ModSchools.EXPLOSION, () -> new ItemStack(ModItems.DETONATION_CODEX.get()), List.of(ModItems.DETONATION_CODEX)),
             new Section(ModSchools.BOOK, () -> new ItemStack(ModItems.LIVING_GRIMOIRE.get()), List.of(ModItems.LIVING_GRIMOIRE)),
             new Section(ModSchools.ERRETHYS, () -> scroll(ModSpells.MANA_DROMEDARY.get(), 1), List.of()),
             new Section(ModSchools.PHYSICAL, () -> scroll(ModSpells.PUNCH.get(), 1), List.of()),
-            new Section(ModSchools.RUNE, () -> new ItemStack(ModItems.ELDER_RUNE_CODEX.get()), List.of(ModItems.ELDER_RUNE_CODEX)),
+            RUNE, rune(com.waylays.arcanes.spells.rune.RuneCategory.DEFENSIVE), rune(com.waylays.arcanes.spells.rune.RuneCategory.OFFENSIVE),
+            rune(com.waylays.arcanes.spells.rune.RuneCategory.SUPPORT), rune(com.waylays.arcanes.spells.rune.RuneCategory.ALCHEMY),
             new Section(ModSchools.GLYPH, () -> new ItemStack(ModItems.SIX_INKS_CODEX.get()), List.of(ModItems.SIX_INKS_CODEX)),
             new Section(ModSchools.TOKEN, () -> new ItemStack(ModItems.SOUL_LEDGER.get()), List.of(ModItems.SOUL_LEDGER, ModItems.SOUL_TOKEN)),
             new Section(ModSchools.VERDIGRIS, () -> new ItemStack(ModItems.RUSTED_CODEX.get()), List.of(ModItems.RUSTED_CODEX)),

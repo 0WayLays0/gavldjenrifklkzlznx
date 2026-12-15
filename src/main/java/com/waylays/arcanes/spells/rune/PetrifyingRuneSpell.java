@@ -45,7 +45,12 @@ public class PetrifyingRuneSpell extends RuneSpell {
     }
 
     @Override
-    public List<MutableComponent> getUniqueInfo(int spellLevel, LivingEntity caster) {
+    public RuneCategory category() {
+        return RuneCategory.OFFENSIVE;
+    }
+
+    @Override
+    protected List<MutableComponent> info(int spellLevel, LivingEntity caster) {
         return List.of(
                 Component.translatable("ui.arcanes_oublies.hold_time", Utils.timeFromTicks(duration(spellLevel), 1)),
                 Component.translatable("ui.arcanes_oublies.shatter_damage", Utils.stringTruncation(getPower(spellLevel, caster), 1)));

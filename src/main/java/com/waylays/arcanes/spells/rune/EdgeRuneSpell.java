@@ -43,7 +43,12 @@ public class EdgeRuneSpell extends RuneSpell {
     }
 
     @Override
-    public List<MutableComponent> getUniqueInfo(int spellLevel, LivingEntity caster) {
+    public RuneCategory category() {
+        return RuneCategory.SUPPORT;
+    }
+
+    @Override
+    protected List<MutableComponent> info(int spellLevel, LivingEntity caster) {
         return List.of(
                 Component.translatable("ui.arcanes_oublies.edge_bonus", Utils.stringTruncation(getPower(spellLevel, caster), 1)),
                 Component.translatable("ui.irons_spellbooks.effect_length", Utils.timeFromTicks(duration(spellLevel), 1)),

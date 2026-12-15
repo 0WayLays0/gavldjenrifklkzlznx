@@ -47,7 +47,12 @@ public class MendingRunestoneSpell extends RuneSpell {
     }
 
     @Override
-    public List<MutableComponent> getUniqueInfo(int spellLevel, LivingEntity caster) {
+    public RuneCategory category() {
+        return RuneCategory.SUPPORT;
+    }
+
+    @Override
+    protected List<MutableComponent> info(int spellLevel, LivingEntity caster) {
         return List.of(
                 Component.translatable("ui.arcanes_oublies.heal_per_pulse", Utils.stringTruncation(heal(spellLevel, caster), 1),
                         Utils.timeFromTicks(Runestone.PULSE_TICKS, 1)),

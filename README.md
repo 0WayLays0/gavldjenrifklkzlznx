@@ -179,27 +179,60 @@ d'Iron's, comme pour tous les sorts.
 
 ### Magie Runique
 
-Des runes **gravées** dans le sol, dans la pierre et dans les armes. On les pose à l'avance et elles agissent dans la
-durée : la moitié protège et soigne, l'autre moitié frappe. Les runes brillent en violet dans de la deepslate
-taillée (de vrais blocs de Minecraft assemblés en pierres levées et en murs). Ce sont des sorts de joueur, sans compte
-à rebours.
+Des runes **gravées** dans le sol, dans la pierre et dans les armes, qui brillent en violet et magenta. Ses sorts sont
+rangés en **quatre catégories**, chacune sa partie de l'onglet créatif (sous le Codex des Runes Anciennes, comme les
+couleurs du Feu Stellaire) et une ligne « Catégorie » dans l'infobulle du sort : **Défensive**, **Offensive**,
+**Soutien** et **Alchimie**. Aucun sort n'invoque de créature.
+
+**Défensive**
 
 | Sort | Effet |
 |---|---|
 | **Rune de Garde** (Ward Rune, soutien) | Un cercle de runes gravé aux pieds du lanceur, sous un rideau de lumière ; ses alliés à l'intérieur ont Résistance (II au niveau 4) pendant 8 à 14 s. |
-| **Pierre de Guérison** (Mending Runestone, soutien) | Une pierre levée aux runes orchidée surgit à l'endroit visé ; toutes les 2 s elle soigne les alliés autour d'elle (5,5 blocs). Une seule par lanceur. |
-| **Rune Tranchante** (Edge Rune, soutien) | Une rune gravée sur l'arme du lanceur et des alliés proches (6 blocs) : chaque coup au corps à corps (arme, poing, technique de combat) fait des dégâts en plus, 24 à 40 s. |
-| **Sentier Runique** (Runic Path, soutien) | Un chemin de dalles runiques qui s'allument en vague devant le lanceur (10 à 16 blocs) : Vitesse II (III au niveau 5) et Saut pour les alliés dessus. |
 | **Mur Runique** (Runic Bulwark, soutien) | Un arc de dalles de pierre gravées jaillit du sol devant le lanceur : solide, il arrête les passants, les flèches et les sorts, puis s'effondre (7 à 11 s). |
+| **Cercle des Anciens** (Circle of the Elders, ultime) | Huit grandes pierres runiques s'élèvent en cercle autour du lanceur (8 blocs) : chaque seconde, ses alliés à l'intérieur sont soignés et protégés, et des éclairs runiques frappent jusqu'à 6 ennemis à l'intérieur. |
+| **Égide Runique** (Rune Aegis, rare) | Une sphère de runes violettes se referme autour du lanceur (3 blocs, 7 à 11 s) : ce qu'on lui lance ou tire dessus s'arrête au bord, ses alliés dedans ont Résistance, et les ennemis qui entrent sont rejetés. |
+| **Chaînes Gardiennes** (Chain Ward, peu commun) | Trois chaînes spectrales tournent autour du lanceur (12 à 20 s) : tout ennemi qui approche (3,6 blocs) est fouetté et repoussé. |
+| **Rune de Riposte** (Counter Rune, rare) | Un sceau de runes tourne devant le lanceur (6 à 10 s) : le premier coup qu'il reçoit est pris en entier par la rune, et celui qui l'a frappé reçoit trois entailles sombres. |
+
+**Offensive**
+
+| Sort | Effet |
+|---|---|
 | **Rune Piège** (Snare Rune) | Une petite rune qui brille à peine, posée à l'endroit visé ; le premier ennemi qui marche dessus la fait éclater en pics de pierre (dégâts, ralentissement, projection). Trois au plus à la fois. |
 | **Éclats Runiques** (Rune Shards) | Un éventail de 3 à 5 éclats de pierre gravés ; chacun traverse un ennemi avant de se briser. |
 | **Rune de Pétrification** (Petrifying Rune) | La pierre monte le long des jambes de la cible : ni marche ni saut pendant 3 à 5 s, la pierre la broie, puis vole en éclats en la blessant une dernière fois. |
 | **Éruption de Menhirs** (Menhir Surge) | Une ligne de menhirs gravés jaillit du sol l'un après l'autre droit devant le lanceur, projetant et blessant ce qui se trouve dessus. Un mur ou une falaise arrête la ligne. |
-| **Cercle des Anciens** (Circle of the Elders, ultime) | Huit grandes pierres runiques s'élèvent en cercle autour du lanceur (8 blocs) : chaque seconde, ses alliés à l'intérieur sont soignés et protégés, et des éclairs runiques frappent jusqu'à 6 ennemis à l'intérieur. |
+| **Corbeaux Runiques** (Rune Crows, peu commun) | Une volée de corbeaux de lumière runique sombre jaillit de la main du lanceur et file droit devant (14 blocs), traînées magenta derrière eux : tout ce qui est sur leur ligne est entaillé (dégâts, Faiblesse, Lenteur). |
+| **Chaînes Spectrales** (Spectral Chains, rare) | Un cercle de runes s'ouvre là où l'on vise et des chaînes violettes en jaillissent : chaque ennemi dedans (4,5 blocs) est enchaîné sur place (ni pas, ni saut) et mordu chaque seconde, 3,5 à 5,5 s. |
+| **Rupture Runique** (Rune Rupture, peu commun) | Le sol se fend en étoile de runes là où l'on vise, et des pics de cristal magenta jaillissent en anneau qui s'élargit : chaque ennemi atteint est blessé et projeté en l'air. |
 
-Livre : **Codex des Runes Anciennes** (couvertures de pierre grise gravée, cercle de runes lumineux, coins de fer,
-gemme violette). Focus de l'école : briques de pierre sculptées. Les runes sont dessinées pour l'addon (aucun
-alphabet réel).
+**Soutien**
+
+| Sort | Effet |
+|---|---|
+| **Pierre de Guérison** (Mending Runestone, soutien) | Une pierre levée aux runes orchidée surgit à l'endroit visé ; toutes les 2 s elle soigne les alliés autour d'elle (5,5 blocs). Une seule par lanceur. |
+| **Rune Tranchante** (Edge Rune, soutien) | Une rune gravée sur l'arme du lanceur et des alliés proches (6 blocs) : chaque coup au corps à corps (arme, poing, technique de combat) fait des dégâts en plus, 24 à 40 s. |
+| **Sentier Runique** (Runic Path, soutien) | Un chemin de dalles runiques qui s'allument en vague devant le lanceur (10 à 16 blocs) : Vitesse II (III au niveau 5) et Saut pour les alliés dessus. |
+| **Lien d'Âme** (Soul Link, rare) | Une chaîne de lumière lie le lanceur à l'allié regardé (18 à 30 s, jusqu'à 32 blocs) : la moitié de chaque coup que reçoit l'allié passe sur le lanceur, et l'allié est soigné chaque seconde. |
+| **Rune de Célérité** (Haste Rune, peu commun) | Des runes de vitesse s'allument aux pieds et aux mains du lanceur et de ses alliés proches (6 blocs) : Vitesse et Célérité (II à partir du niveau 3), 12 à 20 s. |
+| **Phare Runique** (Rune Beacon, rare) | Un bouquet de cristal rose s'élève là où l'on vise, cerclé de runes (18 à 30 s) : les alliés autour (7 blocs) régénèrent (Régénération II au niveau 5), les ennemis autour brillent et se voient à travers les murs. |
+
+**Alchimie** : l'échange équivalent. Ces runes sont très puissantes, mais chacune **demande quelque chose** en retour :
+de la vie, de l'expérience, du temps.
+
+| Sort | Effet | Prix |
+|---|---|---|
+| **Dôme des Arcanes** (Arcane Dome, légendaire) | On lance le sort **plusieurs fois** : chaque fois, une marque de transmutation se pose là où l'on vise (pas à moins de 3 blocs d'une autre). Quand assez de marques (4 par défaut) entourent un endroit, elles se lèvent en un **dôme** au-dessus (rayon de 5 à 16 blocs selon l'écart des marques, 40 s) : les ennemis dedans sont **empoisonnés** tant qu'il tient, et toutes les 3 s la rune frappe certains d'entre eux (pics de cristal sous leurs pieds). Si les marques ne l'entourent pas (trop serrées), le dôme ne se lève pas. | Au moment où le dôme se lève : **5 cœurs de vie maximum en moins pendant 3 heures** et **aucun sort pendant 1 heure** (les techniques de combat restent). En temps réel : le temps court même hors ligne. Réglable par le staff (`rune_alchemy` dans la config serveur). |
+| **Prix du Sang** (Blood Price, épique) | Un champ de cristal cramoisi jaillit tout autour du lanceur (6 blocs) : chaque ennemi atteint reçoit 1,5 à 2 fois ce qui a été payé. | Les deux cinquièmes de la vie qu'il reste au lanceur (impossible sous 2 cœurs). |
+| **Échange Équivalent** (Equivalent Exchange, rare) | L'allié regardé récupère 1,6 à 2 fois ce qui a été donné, et toutes ses mauvaises altérations sont retirées. Deux cercles de transmutation, un flot d'or entre eux. | La moitié de la vie qu'il reste au lanceur. |
+| **Cercle de Transmutation** (Transmutation Circle, épique) | Un cercle de transmutation se grave là où l'on vise (5 blocs, 10 à 14 s) : les bonus que portent les ennemis dedans (force, vitesse, régénération…) leur sont pris et passent au lanceur ; les ennemis dedans sont ralentis. | Deux points de vie par bonus pris. |
+| **Rune Philosophale** (Philosopher's Rune, légendaire) | L'allié regardé (ou le lanceur) est soigné entièrement, purifié, et pendant une minute **ne peut pas mourir une fois** (il se relève avec un quart de sa vie). | 15 niveaux d'expérience, et 2 cœurs de vie maximum en moins pendant 1 heure (réglable). |
+
+Le lanceur voit sur sa barre d'action pourquoi une rune ne prend pas (pas d'allié regardé, pas assez de vie ou de
+niveaux, marque trop proche, temps restant sans sort). Livre : **Codex des Runes Anciennes** (couvertures de pierre grise
+gravée, cercle de runes lumineux, coins de fer, gemme violette). Focus de l'école : briques de pierre sculptées. Les runes
+et les cercles de transmutation sont dessinés pour l'addon (aucun alphabet réel).
 
 ### Magie de Glyphe
 

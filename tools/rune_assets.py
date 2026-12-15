@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Rune Magic art: the runes (a sheet of glyphs, the carved and glowing circles, a path tile), the light effects
-(pulse ring, glow, lightning arc, the ward's curtain), spell icons, the Elder Rune Codex, its affinity ring and the
+(pulse ring, glow, lightning arc, the ward's curtain), the newer spells' pieces (crows, slash, crystal, the circle and
+mark of transmutation, the dome's lattice), spell icons, the Elder Rune Codex, its affinity ring and the
 effect icons.
 
 Called by gen_assets.py (run that one). All art is original: the runes are drawn here, stave and branches, after no
@@ -601,6 +602,425 @@ def _grid_any(img, rows, legend, ox=0, oy=0):
     return img
 
 
+# ---------------------------------------------------------------- the newer spells (RuneArtRenderer)
+
+def _crow(up):
+    """64 x 64 crow seen from the side, wings up or down: a white silhouette (tinted dark in game), feathered wing tips."""
+    S2 = 256
+    img = Image.new("L", (S2, S2), 0)
+    d = ImageDraw.Draw(img)
+    # Body and head, a beak, a wedge tail
+    d.ellipse((92, 118, 176, 150), fill=255)
+    d.ellipse((160, 108, 192, 136), fill=255)
+    d.polygon([(188, 120), (214, 126), (188, 130)], fill=255)
+    d.polygon([(96, 124), (40, 112), (36, 132), (96, 142)], fill=255)
+    for k in range(5):
+        y0 = (60 if up else 150) + k * (6 if up else 8)
+        tip_y = 20 + k * 10 if up else 228 - k * 8
+        d.polygon([(110 + k * 8, 128), (150 + k * 4, 128), (64 + k * 18, tip_y), (52 + k * 18, tip_y + (10 if up else -10))], fill=255)
+    img = img.filter(ImageFilter.GaussianBlur(1.2)).resize((64, 64), Image.LANCZOS)
+    out = Image.new("RGBA", (64, 64), (255, 255, 255, 0))
+    out.putalpha(img.point(lambda v: 255 if v > 110 else int(v * 1.6)))
+    return out
+
+
+def slash_texture():
+    """128 x 64 crescent slash: thick in its middle, drawn to two points (alpha; tinted dark, its glow magenta)."""
+    W, H = 128, 64
+    big = Image.new("L", (W * 4, H * 4), 0)
+    d = ImageDraw.Draw(big)
+    d.ellipse((8, 20, W * 4 - 8, H * 4 + 160), fill=255)
+    d.ellipse((40, 70, W * 4 - 40, H * 4 + 220), fill=0)
+    big = big.filter(ImageFilter.GaussianBlur(3)).resize((W, H), Image.LANCZOS)
+    out = Image.new("RGBA", (W, H), (255, 255, 255, 0))
+    out.putalpha(big)
+    return out
+
+
+def crystal_texture():
+    """32 x 64 crystal facet, wrapped round the spikes: pale bands down its length, a bright edge (greyscale)."""
+    img = Image.new("RGB", (32, 64), (0, 0, 0))
+    px = img.load()
+    for y in range(64):
+        for x in range(32):
+            facet = 1 - abs((x % 8) - 3.5) / 3.5
+            v = 120 + 110 * facet ** 2 + 25 * math.sin(y * .4 + x)
+            if x % 8 == 0:
+                v = 255
+            px[x, y] = (int(min(255, v)),) * 3
+    return img.convert("RGBA")
+
+
+def _alchemy(size, seed):
+    """A circle of transmutation: two circles, a ring of runes, two triangles, a square, small circles at the points."""
+    big = Image.new("L", (size * 2, size * 2), 0)
+    d = ImageDraw.Draw(big)
+    c, R = size, size * .96
+    w = max(2, size // 48)
+    for r in (R, R * .9, R * .62):
+        d.ellipse((c - r, c - r, c + r, c + r), outline=255, width=w)
+    rng = random.Random(seed)
+    for k in range(24):
+        a = k * math.tau / 24
+        rune(d, c + math.cos(a) * R * .8, c + math.sin(a) * R * .8, R * .07, rng.randint(0, 999), max(2, w - 1))
+    for off in (0, math.pi):
+        pts = [(c + math.cos(off + i * math.tau / 3 - math.pi / 2) * R * .62, c + math.sin(off + i * math.tau / 3 - math.pi / 2) * R * .62) for i in range(3)]
+        d.polygon(pts, outline=255, width=w)
+        for x, y in pts:
+            d.ellipse((x - R * .06, y - R * .06, x + R * .06, y + R * .06), outline=255, width=w)
+    q = R * .44
+    d.polygon([(c - q, c), (c, c - q), (c + q, c), (c, c + q)], outline=255, width=w)
+    d.ellipse((c - R * .12, c - R * .12, c + R * .12, c + R * .12), outline=255, width=w)
+    img = big.resize((size, size), Image.LANCZOS)
+    return Image.merge("RGB", (img, img, img)).convert("RGBA")
+
+
+def mark_texture():
+    """128 x 128 mark of transmutation: a circle, a triangle with its bar (the old sign of air), four runes round it."""
+    S2 = 512
+    big = Image.new("L", (S2, S2), 0)
+    d = ImageDraw.Draw(big)
+    c = S2 / 2
+    d.ellipse((20, 20, S2 - 20, S2 - 20), outline=255, width=14)
+    pts = [(c, 70), (S2 - 90, S2 - 140), (90, S2 - 140)]
+    d.polygon(pts, outline=255, width=14)
+    d.line((150, c + 40, S2 - 150, c + 40), fill=255, width=14)
+    for k, (x, y) in enumerate(((c, 40), (S2 - 40, c), (c, S2 - 40), (40, c))):
+        rune(d, x, y, 22, 600 + k, 8)
+    img = big.filter(ImageFilter.GaussianBlur(2)).resize((128, 128), Image.LANCZOS)
+    return Image.merge("RGB", (img, img, img)).convert("RGBA")
+
+
+def dome_texture():
+    """128 x 64 lattice of runes for the sphere and the dome: hexagon lines, a few glyph strokes (greyscale on black)."""
+    W, H = 512, 256
+    big = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(big)
+    step = 64
+    for row in range(-1, H // 37 + 2):
+        for col in range(-1, W // step + 2):
+            cx = col * step + (step / 2 if row % 2 else 0)
+            cy = row * 37
+            pts = [(cx + math.cos(a) * 36, cy + math.sin(a) * 36) for a in [i * math.tau / 6 + math.pi / 6 for i in range(6)]]
+            d.polygon(pts, outline=200, width=4)
+    rng = random.Random(77)
+    for k in range(18):
+        rune(d, rng.uniform(20, W - 20), rng.uniform(20, H - 20), 14, rng.randint(0, 999), 4)
+    img = big.filter(ImageFilter.GaussianBlur(1.5)).resize((128, 64), Image.LANCZOS)
+    return Image.merge("RGB", (img, img, img)).convert("RGBA")
+
+
+def band_texture():
+    """8 x 16 band, bright along its middle (the chains' links, the streaks)."""
+    img = Image.new("RGB", (8, 16))
+    for y in range(16):
+        v = int(255 * max(0, 1 - abs(y - 7.5) / 7.5) ** 1.2)
+        for x in range(8):
+            img.putpixel((x, y), (v, v, v))
+    return img.convert("RGBA")
+
+
+def fill_texture():
+    return Image.new("RGBA", (4, 4), (255, 255, 255, 255))
+
+
+# Icons of the newer spells
+ROSE = (255, 63, 176)
+PINK = (255, 155, 224)
+VIO = (154, 77, 255)
+DEEPV = (42, 8, 64)
+GOLDC = (240, 192, 96)
+GOLD_DARK = (150, 100, 30)
+MINTC = (140, 240, 192)
+CRIM = (255, 32, 80)
+
+
+def rune_crows_icon():
+    img = _icon_base((70, 20, 70), NIGHT)
+    return _grid(img, [
+        "................",
+        "..........w.....",
+        ".........ddw....",
+        "..r.....dddd....",
+        "...rr..dddd.....",
+        "....rrdddd..d...",
+        ".....dddd..ddw..",
+        "..r..ddd..dddd..",
+        "...rrdd..dddd...",
+        "....rd..dddd....",
+        ".......dddd.....",
+        "......dddd......",
+        ".....rrr........",
+        "....rr..........",
+        "...r............",
+        "................",
+    ], {"d": DEEPV, "r": ROSE, "w": PINK})
+
+
+def spectral_chains_icon():
+    img = _icon_base((60, 20, 90), NIGHT)
+    return _grid(img, [
+        "................",
+        ".....oo..oo.....",
+        "....o..oo..o....",
+        "....o..oo..o....",
+        ".....oo..oo.....",
+        "......o..o......",
+        ".....oo..oo.....",
+        "....o..oo..o....",
+        "....o..oo..o....",
+        ".....oo..oo.....",
+        "................",
+        "..pppppppppppp..",
+        ".p............p.",
+        "..pppppppppppp..",
+        "................",
+        "................",
+    ], {"o": (200, 140, 255), "p": ROSE})
+
+
+def rune_rupture_icon():
+    img = _icon_base((80, 20, 70), NIGHT, 8, 11)
+    return _grid(img, [
+        "................",
+        ".......w........",
+        "......wp........",
+        "......pp...w....",
+        "..w...pr..wp....",
+        "..pw..rr..pr....",
+        "..pr..rr..rr..w.",
+        ".prr.rrd.rrd.wp.",
+        ".rrd.rdd.rdd.pr.",
+        ".rdd.ddd.ddd.rd.",
+        "gggggggggggggggg",
+        "ggsgggsgggggsggg",
+        "................",
+        "................",
+        "................",
+        "................",
+    ], {"w": (255, 230, 250), "p": PINK, "r": ROSE, "d": DEEPV, "g": (60, 50, 70), "s": VIO})
+
+
+def rune_aegis_icon():
+    img = _icon_base((40, 30, 100), NIGHT)
+    d = ImageDraw.Draw(img)
+    d.ellipse((1, 1, 14, 14), outline=VIO + (255,))
+    d.ellipse((2, 2, 13, 13), outline=(190, 150, 255, 255))
+    return _grid(img, [
+        "................",
+        "................",
+        "................",
+        "......w.........",
+        ".....w..........",
+        "................",
+        ".......pp.......",
+        "......pRRp......",
+        "......pRRp......",
+        ".......pp.......",
+        "................",
+    ], {"w": (255, 255, 255), "p": PINK, "R": ROSE})
+
+
+def chain_ward_icon():
+    img = _icon_base((50, 20, 80), NIGHT)
+    return _grid(img, [
+        "................",
+        "....oo.oo.oo....",
+        "...o..o..o..o...",
+        "..o..........o..",
+        ".o.....pp.....o.",
+        ".o....pRRp....o.",
+        "o.....pRRp.....o",
+        "o......pp......o",
+        ".o............o.",
+        ".o............o.",
+        "..o..........o..",
+        "...o..o..o..o...",
+        "....oo.oo.oo....",
+        "................",
+    ], {"o": (200, 140, 255), "p": PINK, "R": ROSE}, 0, 1)
+
+
+def counter_rune_icon():
+    img = _icon_base((70, 20, 80), NIGHT)
+    d = ImageDraw.Draw(img)
+    d.ellipse((3, 3, 12, 12), outline=VIO + (255,))
+    return _grid(img, [
+        "w..............w",
+        ".r............r.",
+        "..r..........r..",
+        "...r........r...",
+        "....r..ww..r....",
+        ".......wRw......",
+        "......wRRw......",
+        ".......ww.......",
+        "....r......r....",
+        "...r........r...",
+        "..r..........r..",
+        ".r............r.",
+        "w..............w",
+    ], {"w": PINK, "r": ROSE, "R": ROSE}, 0, 1)
+
+
+def soul_link_icon():
+    img = _icon_base((30, 60, 60), NIGHT)
+    return _grid(img, [
+        "................",
+        "..mm........mm..",
+        ".mMMm......mMMm.",
+        ".mMMm......mMMm.",
+        "..mm........mm..",
+        "...o........o...",
+        "....oo....oo....",
+        "......oooo......",
+        "................",
+        "..pp........pp..",
+        ".pppp......pppp.",
+        ".pppp......pppp.",
+        ".pppp......pppp.",
+    ], {"m": MINTC, "M": (230, 255, 240), "o": PINK, "p": (110, 90, 140)}, 0, 1)
+
+
+def haste_rune_icon():
+    img = _icon_base((30, 60, 60), NIGHT)
+    return _grid(img, [
+        "................",
+        ".........mm.....",
+        "........mMm.....",
+        ".......mMm......",
+        "......mMMmmm....",
+        ".....mMMMMMm....",
+        "....mmmMMMm.....",
+        "......mMMm......",
+        ".....mMm........",
+        "....mMm.........",
+        "....mm..........",
+        "................",
+        "..pppppppppppp..",
+        "................",
+    ], {"m": MINTC, "M": (230, 255, 240), "p": PINK}, 0, 1)
+
+
+def rune_beacon_icon():
+    img = _icon_base((80, 30, 90), NIGHT, 8, 7)
+    return _grid(img, [
+        ".......w........",
+        "......wpw.......",
+        "......ppp.......",
+        "...w..prp..w....",
+        "..wp..rrr..pw...",
+        "..pr..rrr..rp...",
+        "..rr.rdddr.rr...",
+        "..rd.ddddd.dr...",
+        "...ddddddddd....",
+        "................",
+        ".vvvvvvvvvvvvv..",
+        "..vv.......vv...",
+    ], {"w": (255, 230, 250), "p": PINK, "r": ROSE, "d": DEEPV, "v": VIO}, 0, 2)
+
+
+def arcane_dome_icon():
+    img = _icon_base((80, 60, 30), NIGHT, 8, 10)
+    return _grid(img, [
+        "................",
+        "......rrrr......",
+        "....rr.vv.rr....",
+        "...r..v..v..r...",
+        "..r..v....v..r..",
+        "..r.v......v.r..",
+        ".r..v......v..r.",
+        ".r.v........v.r.",
+        ".r.v........v.r.",
+        "gGgggggGgggggGg.",
+        ".G.....G.....G..",
+        "................",
+    ], {"r": ROSE, "v": VIO, "g": GOLD_DARK, "G": GOLDC}, 0, 2)
+
+
+def blood_price_icon():
+    img = _icon_base((90, 10, 30), NIGHT, 8, 11)
+    return _grid(img, [
+        ".......c........",
+        "......cc........",
+        "......cC...c....",
+        "..c...CC..cc....",
+        "..cc..CC..cC....",
+        "..CC.cCC..CC..c.",
+        ".cCC.CCd.cCd.cc.",
+        ".CCd.Cdd.Cdd.CC.",
+        ".Cdd.ddd.ddd.Cd.",
+        "gggggggggggggggg",
+        "..G....G....G...",
+    ], {"c": (255, 140, 160), "C": CRIM, "d": (72, 0, 26), "g": GOLD_DARK, "G": GOLDC}, 0, 1)
+
+
+def equivalent_exchange_icon():
+    img = _icon_base((80, 60, 30), NIGHT)
+    return _grid(img, [
+        "................",
+        "..GG........rr..",
+        ".GggG......rRRr.",
+        ".GggG..>...rRRr.",
+        "..GG...>>...rr..",
+        "......>>>>......",
+        ".......>>.......",
+        ".......>........",
+        "..gggg....rrrr..",
+        ".g....g..r....r.",
+        "..gggg....rrrr..",
+    ], {"G": GOLDC, "g": GOLD_DARK, "r": ROSE, "R": PINK, ">": (255, 230, 180)}, 0, 2)
+
+
+def transmutation_circle_icon():
+    img = _icon_base((80, 60, 30), NIGHT)
+    d = ImageDraw.Draw(img)
+    d.ellipse((1, 1, 14, 14), outline=GOLDC + (255,))
+    d.polygon([(8, 3), (13, 11), (3, 11)], outline=ROSE + (255,))
+    d.polygon([(8, 13), (13, 5), (3, 5)], outline=GOLD_DARK + (255,))
+    img.putpixel((8, 8), (255, 255, 255, 255))
+    return img
+
+
+def philosophers_rune_icon():
+    img = _icon_base((90, 70, 30), NIGHT)
+    return _grid(img, [
+        "................",
+        ".....GGGGGG.....",
+        "................",
+        ".......rr.......",
+        "......rRRr......",
+        ".....rRwwRr.....",
+        ".....rRwwRr.....",
+        "......rRRr......",
+        ".......rr.......",
+        "................",
+        "...gGGGGGGGGg...",
+        "..g..........g..",
+        "...gGGGGGGGGg...",
+    ], {"G": GOLDC, "g": GOLD_DARK, "r": ROSE, "R": (255, 120, 200), "w": (255, 250, 230)}, 0, 1)
+
+
+NEW_ICONS = (("rune_crows", rune_crows_icon), ("spectral_chains", spectral_chains_icon), ("rune_rupture", rune_rupture_icon),
+             ("rune_aegis", rune_aegis_icon), ("chain_ward", chain_ward_icon), ("counter_rune", counter_rune_icon),
+             ("soul_link", soul_link_icon), ("haste_rune", haste_rune_icon), ("rune_beacon", rune_beacon_icon),
+             ("arcane_dome", arcane_dome_icon), ("blood_price", blood_price_icon), ("equivalent_exchange", equivalent_exchange_icon),
+             ("transmutation_circle", transmutation_circle_icon), ("philosophers_rune", philosophers_rune_icon))
+
+
+def art_main():
+    g.save(_crow(True), "textures/entity/rune/crow_up.png")
+    g.save(_crow(False), "textures/entity/rune/crow_down.png")
+    g.save(slash_texture(), "textures/entity/rune/slash.png")
+    g.save(crystal_texture(), "textures/entity/rune/crystal.png")
+    g.save(_alchemy(256, 4040), "textures/entity/rune/alchemy.png")
+    g.save(mark_texture(), "textures/entity/rune/mark.png")
+    g.save(dome_texture(), "textures/entity/rune/dome.png")
+    g.save(band_texture(), "textures/entity/rune/band.png")
+    g.save(fill_texture(), "textures/entity/rune/fill.png")
+    for name, icon in NEW_ICONS:
+        g.save(icon(), f"textures/gui/spell_icons/{name}.png")
+
+
 def main():
     g.save(glyph_sheet(), "textures/entity/rune/glyphs.png")
     g.save(ring_glow(), "textures/entity/rune/ring_glow.png")
@@ -622,3 +1042,4 @@ def main():
     g.save(elder_rune_codex_model_texture(), "textures/item/elder_rune_codex_3d.png")
     g.write_json("models/item/affinity_ring_rune.json", {"parent": "item/generated", "textures": {"layer0": "arcanes_oublies:item/affinity_ring_rune"}})
     g.book_models("elder_rune_codex")
+    art_main()

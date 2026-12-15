@@ -48,7 +48,12 @@ public class CircleOfEldersSpell extends RuneSpell {
     }
 
     @Override
-    public List<MutableComponent> getUniqueInfo(int spellLevel, LivingEntity caster) {
+    public RuneCategory category() {
+        return RuneCategory.DEFENSIVE;
+    }
+
+    @Override
+    protected List<MutableComponent> info(int spellLevel, LivingEntity caster) {
         return List.of(
                 Component.translatable("ui.arcanes_oublies.arc_damage", Utils.stringTruncation(getPower(spellLevel, caster), 1), ElderCircle.MAX_ARCS),
                 Component.translatable("ui.arcanes_oublies.heal_per_second", Utils.stringTruncation(heal(spellLevel, caster), 1)),

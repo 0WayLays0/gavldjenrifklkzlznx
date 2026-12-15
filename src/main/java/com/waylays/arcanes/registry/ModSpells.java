@@ -400,6 +400,21 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> PETRIFYING_RUNE = register(new PetrifyingRuneSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> MENHIR_SURGE = register(new MenhirSurgeSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> CIRCLE_OF_ELDERS = register(new CircleOfEldersSpell());
+    // Rune Magic: the newer spells (offensive, defensive, support), then Alchemy
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> RUNE_CROWS = register(new com.waylays.arcanes.spells.rune.RuneCrowsSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> SPECTRAL_CHAINS = register(new com.waylays.arcanes.spells.rune.SpectralChainsSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> RUNE_RUPTURE = register(new com.waylays.arcanes.spells.rune.RuneRuptureSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> RUNE_AEGIS = register(new com.waylays.arcanes.spells.rune.RuneAegisSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> CHAIN_WARD = register(new com.waylays.arcanes.spells.rune.ChainWardSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> COUNTER_RUNE = register(new com.waylays.arcanes.spells.rune.CounterRuneSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> SOUL_LINK = register(new com.waylays.arcanes.spells.rune.SoulLinkSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> HASTE_RUNE = register(new com.waylays.arcanes.spells.rune.HasteRuneSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> RUNE_BEACON = register(new com.waylays.arcanes.spells.rune.RuneBeaconSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> ARCANE_DOME = register(new com.waylays.arcanes.spells.rune.ArcaneDomeSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> BLOOD_PRICE = register(new com.waylays.arcanes.spells.rune.BloodPriceSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> EQUIVALENT_EXCHANGE = register(new com.waylays.arcanes.spells.rune.EquivalentExchangeSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> TRANSMUTATION_CIRCLE = register(new com.waylays.arcanes.spells.rune.TransmutationCircleSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> PHILOSOPHERS_RUNE = register(new com.waylays.arcanes.spells.rune.PhilosophersRuneSpell());
 
     // Glyph Magic
     public static final DeferredHolder<AbstractSpell, AbstractSpell> FIRE_GLYPH = register(new FireGlyphSpell());

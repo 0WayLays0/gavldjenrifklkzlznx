@@ -82,7 +82,7 @@ public final class RuneGameTests {
                 helper.assertTrue(spell instanceof RuneSpell, entry.getId() + " is in the Rune school but is no Rune spell");
             }
         }
-        helper.assertTrue(count == 10, "expected 10 Rune spells, got " + count);
+        helper.assertTrue(count == 24, "expected 24 Rune spells, got " + count);
         helper.assertTrue(helper.getLevel().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).containsKey(ModSchools.RUNE_MAGIC),
                 "rune_magic damage type missing");
         helper.assertTrue(rune.isFocus(new ItemStack(Items.CHISELED_STONE_BRICKS)), "chiseled stone bricks are not the Rune focus");

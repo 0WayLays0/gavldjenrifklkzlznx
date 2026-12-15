@@ -40,7 +40,12 @@ public class SnareRuneSpell extends RuneSpell {
     }
 
     @Override
-    public List<MutableComponent> getUniqueInfo(int spellLevel, LivingEntity caster) {
+    public RuneCategory category() {
+        return RuneCategory.OFFENSIVE;
+    }
+
+    @Override
+    protected List<MutableComponent> info(int spellLevel, LivingEntity caster) {
         return List.of(
                 Component.translatable("ui.irons_spellbooks.damage", Utils.stringTruncation(getPower(spellLevel, caster), 1)),
                 Component.translatable("ui.irons_spellbooks.radius", Utils.stringTruncation(RuneSigil.BURST_RADIUS, 1)),
