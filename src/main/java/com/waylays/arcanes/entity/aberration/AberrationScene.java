@@ -126,23 +126,6 @@ public class AberrationScene extends SpellEffectEntity {
         return s;
     }
 
-    /** Eyes opening round {@code target} (or, with none, round {@code at}, staring at whatever foe comes near). */
-    public static AberrationScene gaze(Level level, @Nullable LivingEntity caster, @Nullable AbstractSpell spell, @Nullable LivingEntity target, Vec3 at,
-                                       int life, float power) {
-        AberrationScene s = new AberrationScene(ModEntities.ABERRATION_SCENE.get(), level);
-        s.setOwner(caster);
-        s.spell = spell;
-        s.power = power;
-        s.from = at;
-        s.entityData.set(DATA_KIND, Kind.GAZE.ordinal());
-        s.entityData.set(DATA_LIFE, life);
-        s.entityData.set(DATA_CASTER, caster == null ? -1 : caster.getId());
-        s.entityData.set(DATA_TARGET, target == null ? -1 : target.getId());
-        Vec3 p = target == null ? at : target.position();
-        s.moveTo(p.x, p.y, p.z, 0, 0);
-        level.addFreshEntity(s);
-        return s;
-    }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {

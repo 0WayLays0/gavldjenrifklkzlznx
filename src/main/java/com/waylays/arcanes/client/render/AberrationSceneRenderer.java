@@ -61,6 +61,27 @@ public class AberrationSceneRenderer extends EntityRenderer<AberrationScene> {
 
     // ---------------------------------------------------------------- the pieces
 
+    /**
+     * A shard of black glass, a triangle from {@code a} and {@code b} to its point {@code tip}, drawn solid, its edges
+     * split into colours behind it (cyan, magenta and yellow slipping off it, {@code split} apart, as through a broken
+     * lens): the void's own splinters.
+     */
+    private static void shard(MultiBufferSource buffer, PoseStack poseStack, WaterMesh.View view, Vector3f a, Vector3f b, Vector3f tip, float split) {
+        VertexConsumer solid = buffer.getBuffer(RenderType.entityCutoutNoCull(PIXEL));
+        PoseStack.Pose p = poseStack.last();
+        Vector3f r = right(view), u = up(view);
+        Vector3f mid = new Vector3f(a).add(b).add(tip).div(3);
+        Vector3f away = new Vector3f(mid).sub(view.eye());
+        away = away.lengthSquared() < 1.0E-6f ? new Vector3f() : away.normalize().mul(.03f);
+        Vector3f[] offsets = {new Vector3f(r).mul(-split).add(new Vector3f(u).mul(split * .4f)), new Vector3f(r).mul(split).add(new Vector3f(u).mul(-split * .3f)),
+                new Vector3f(r).mul(split * .3f).add(new Vector3f(u).mul(split))};
+        for (int i = 0; i < 3; i++) {
+            Vector3f o = new Vector3f(offsets[i]).add(away).add(new Vector3f(away).mul(i * .3f));
+            tri(solid, p, new Vector3f(a).add(o), new Vector3f(b).add(o), new Vector3f(tip).add(o), BossMesh.argb(FRINGE[i], 1));
+        }
+        tri(solid, p, a, b, tip, 0xFF050308);
+    }
+
     /** The colour of hue {@code h} (0 to 1, wrapping round), full and bright. */
     static int hue(float h) {
         float x = RenderHelper.rem(h % 1 + 1, 1) * 6;
@@ -222,47 +243,6 @@ public class AberrationSceneRenderer extends EntityRenderer<AberrationScene> {
         WaterMesh.put(c, p, d, u1, v0, argbTop, FULL, back);
         WaterMesh.put(c, p, b, u1, v1, argbBottom, FULL, back);
         WaterMesh.put(c, p, a, u0, v1, argbBottom, FULL, back);
-    }
-
-    // ---------------------------------------------------------------- Pixel Shards
-
-    private void shard(AberrationScene e, PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age, float pt, int seed) {
-        float h0 = BossMesh.hash(seed);
-        Vector3f r = right(view), u = up(view);
-        if (e.burst()) {
-            // Shattered: splinters of black glass flung out, their edges split into colours, and a few pixels
-            float t = Math.min(1, e.sinceBurst(pt) / AberrationScene.SHARD_AFTER);
-            float out = 1 - (1 - t) * (1 - t);
-            for (int k = 0; k < 12; k++) {
-                float a = BossMesh.hash(seed + k * 3) * Mth.TWO_PI, b = (BossMesh.hash(seed + k * 7) - .5f) * 2.4f;
-                Vector3f c = new Vector3f(Mth.cos(a) * Mth.cos(b), Mth.sin(b), Mth.sin(a) * Mth.cos(b)).mul(1.5f * out);
-                float s2 = .22f * (1 - t), spin = age * .4f + k;
-                shard(buffer, poseStack, view, rim(c, r, u, spin, s2), rim(c, r, u, spin + 2.3f, s2 * .6f), rim(c, r, u, spin + 4f, s2 * 1.4f), .04f);
-            }
-            for (int k = 0; k < 6; k++) {
-                float a = BossMesh.hash(seed + k * 17) * Mth.TWO_PI;
-                aberrated(buffer, poseStack, view, new Vector3f(Mth.cos(a), BossMesh.hash(seed + k) - .5f, Mth.sin(a)).mul(1.1f * out), .12f * (1 - t),
-                        hue(h0 + k / 6f), .05f, 1 - t);
-            }
-            ElementFx.bloom(poseStack, buffer, view, new Vector3f(), .7f * (1 - t * .5f), WHITE, 1 - t);
-            return;
-        }
-        Vector3f f = ElementFx.v(e.aim());
-        float appear = Math.min(1, age / 1.5f);
-        // A shard of black glass, turning as it flies, its edges split into colours
-        float spin = age * .5f + h0 * 6;
-        float size = .42f * appear;
-        shard(buffer, poseStack, view, rim(new Vector3f(), r, u, spin, size * .55f), rim(new Vector3f(), r, u, spin + 2.4f, size * .5f),
-                rim(new Vector3f(), r, u, spin + 4.3f, size * 1.2f), .06f);
-        // The trail: pixels shed behind it, each its own colour, jittering, fading
-        int jitter = Mth.floor(age / 2);
-        for (int i = 1; i <= 7; i++) {
-            float j = BossMesh.hash(seed + i * 11 + jitter * 101) - .5f, j2 = BossMesh.hash(seed + i * 13 + jitter * 103) - .5f;
-            Vector3f at = new Vector3f(f).mul(-i * .32f).add(j * .25f, j2 * .25f, (j * j2) * .2f);
-            aberrated(buffer, poseStack, view, at, (.2f - i * .02f) * appear, hue(h0 + i * .09f + age * .02f), .05f, 1 - i / 9f);
-        }
-        prism(buffer, poseStack, view, new Vector3f[]{new Vector3f(f).mul(-2.4f), new Vector3f(f).mul(-1.2f), new Vector3f()}, .05f, .9f * appear);
-        ElementFx.bloom(poseStack, buffer, view, new Vector3f(), .45f, WHITE, .5f * appear);
     }
 
     // ---------------------------------------------------------------- Light Corridor
