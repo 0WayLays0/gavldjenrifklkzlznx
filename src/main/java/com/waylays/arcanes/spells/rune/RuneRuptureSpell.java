@@ -35,7 +35,7 @@ public class RuneRuptureSpell extends RuneSpell {
         super("rune_rupture", SpellRarity.UNCOMMON, 5, 10, CastType.INSTANT, SpellAnimations.TOUCH_GROUND_ANIMATION);
         this.manaCostPerLevel = 6;
         this.baseSpellPower = 7;
-        this.spellPowerPerLevel = 1.5;
+        this.spellPowerPerLevel = 2;
         this.castTime = 0;
         this.baseManaCost = 40;
     }
