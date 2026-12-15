@@ -20,9 +20,11 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * The plain frame every trade's minigame is played in, scaled to the screen: no picture, only text and flat bars. A
- * header (what is worked, how hard), the play area where the game shows its bars, the quality bar with the success
- * and perfect marks, the keys written along the bottom; a countdown before, the result after, in words. A minigame
+ * The frame every trade's minigame is played in, scaled to the screen, in Minecraft's own look: the window built of the
+ * trade's material (planks, bricks, deepslate), and behind the play area that trade's scene made of the game's blocks
+ * ({@link PixelScene}: the mine, the field, the smithy...). A header (what is worked, how hard), the game's pieces on
+ * dark plates like the game's tooltips, bevelled bars like its experience bar, the quality bar with the success and
+ * perfect marks, the keys written along the bottom; a countdown before, the result after, in words. A minigame
  * started from the editor is a trial: nothing is sent, nothing given.
  */
 public abstract class MinigameScreen extends Screen {
@@ -35,8 +37,8 @@ public abstract class MinigameScreen extends Screen {
     private static final float MIN_PLAY = 2.7f;
 
     /** The colours every game uses: text, dimmed text, a bar's track, success, perfect, failure. */
-    protected static final int TEXT = 0xFFE8E4DC, DIM = 0xFF9A968E, TRACK = 0xFF2C2C32, GOOD = 0xFF6AD87A, PERFECT = 0xFFFFD25A, BAD = 0xFFFF6A5A,
-            ZONE = 0xFF2F6A3C;
+    protected static final int TEXT = 0xFFF2EEE6, DIM = 0xFFB8B2A8, TRACK = 0xFF2A2A2E, GOOD = 0xFF7CE07A, PERFECT = 0xFFFFD84A, BAD = 0xFFFF6A5A,
+            ZONE = 0xFF3C8A34;
 
     private enum State {INTRO, PLAY, WAITING, RESULT}
 
@@ -122,6 +124,9 @@ public abstract class MinigameScreen extends Screen {
 
     /** Advances the game by {@code dt} seconds. */
     protected abstract void update(float dt);
+
+    /** Which trade this is ({@code MetierDefs.Game} order): its scene and the material of its window. */
+    protected abstract int game();
 
     /** Draws the game in the play area (window units; the mouse too), with flat bars and text only. */
     protected abstract void drawGame(GuiGraphics g, float mx, float my);
@@ -209,19 +214,68 @@ public abstract class MinigameScreen extends Screen {
 
     // ---------------------------------------------------------------- simple drawing for the games
 
-    /** A flat bar from {@code x0} to {@code x1}: its track, then {@code fill} (0 to 1) of it in {@code color}. */
+    /** A bar like the game's experience bar, from {@code x0} to {@code x1}: a black edge, a sunk track, then {@code fill} (0 to 1) of it in {@code color}. */
     protected static void bar(GuiGraphics g, float x0, float y0, float x1, float y1, float fill, int color) {
-        Draw.rect(g, x0, y0, x1, y1, TRACK);
+        track(g, x0, y0, x1, y1);
         float f = Mth.clamp(fill, 0, 1);
         if (f > 0) {
-            Draw.rect(g, x0, y0, x0 + (x1 - x0) * f, y1, color);
+            fill(g, x0 + 1, y0 + 1, x0 + 1 + (x1 - x0 - 2) * f, y1 - 1, color);
         }
     }
 
-    /** A flat box with a fine edge. */
+    /** A bar's sunk track with its black edge (nothing in it). */
+    protected static void track(GuiGraphics g, float x0, float y0, float x1, float y1) {
+        Draw.rect(g, x0 - 1, y0 - 1, x1 + 1, y1 + 1, 0xFF000000);
+        Draw.rect(g, x0, y0, x1, y1, TRACK);
+        Draw.rect(g, x0, y0, x1, y0 + 1, 0xFF161618);
+    }
+
+    /** A pixel fill, lit along its top and shaded along its bottom, as the game draws its bars. */
+    protected static void fill(GuiGraphics g, float x0, float y0, float x1, float y1, int color) {
+        if (x1 - x0 <= 0 || y1 - y0 <= 0) {
+            return;
+        }
+        Draw.rect(g, x0, y0, x1, y1, color);
+        float edge = Math.min(1.5f, (y1 - y0) / 4);
+        Draw.rect(g, x0, y0, x1, y0 + edge, Draw.lerp(color, 0xFFFFFFFF, .35f));
+        Draw.rect(g, x0, y1 - edge, x1, y1, Draw.lerp(color, 0xFF000000, .35f));
+    }
+
+    /**
+     * A box like a slot of the game's inventory: a black edge, light along the top and left, shade along the bottom and
+     * right; {@code edge}, if not dark, outlines it (the box being pointed at or to press).
+     */
     protected static void box(GuiGraphics g, float x0, float y0, float x1, float y1, int fill, int edge) {
-        Draw.rect(g, x0, y0, x1, y1, edge);
-        Draw.rect(g, x0 + 1, y0 + 1, x1 - 1, y1 - 1, fill);
+        boolean lit = (edge >> 16 & 255) + (edge >> 8 & 255) + (edge & 255) > 300;
+        Draw.rect(g, x0 - 1, y0 - 1, x1 + 1, y1 + 1, lit ? edge : 0xFF000000);
+        Draw.rect(g, x0, y0, x1, y1, fill);
+        Draw.rect(g, x0, y0, x1, y0 + 1.5f, Draw.lerp(fill, 0xFFFFFFFF, .22f));
+        Draw.rect(g, x0, y0, x0 + 1.5f, y1, Draw.lerp(fill, 0xFFFFFFFF, .22f));
+        Draw.rect(g, x0, y1 - 1.5f, x1, y1, Draw.lerp(fill, 0xFF000000, .4f));
+        Draw.rect(g, x1 - 1.5f, y0, x1, y1, Draw.lerp(fill, 0xFF000000, .4f));
+    }
+
+    /** A dark see-through plate behind words or pieces, edged in violet like the game's tooltips. */
+    protected static void plate(GuiGraphics g, float x0, float y0, float x1, float y1) {
+        Draw.rect(g, x0 + 1, y0, x1 - 1, y1, 0xE0100010);
+        Draw.rect(g, x0, y0 + 1, x1, y1 - 1, 0xE0100010);
+        Draw.vgrad(g, x0 + 1, y0 + 1, x0 + 2, y1 - 1, 0xA05000FF, 0xA028007F);
+        Draw.vgrad(g, x1 - 2, y0 + 1, x1 - 1, y1 - 1, 0xA05000FF, 0xA028007F);
+        Draw.rect(g, x0 + 1, y0 + 1, x1 - 1, y0 + 2, 0xA05000FF);
+        Draw.rect(g, x0 + 1, y1 - 2, x1 - 1, y1 - 1, 0xA028007F);
+    }
+
+    /** A line of words centred on cx, on its plate. */
+    protected static void plated(GuiGraphics g, Component c, float cx, float y, int color, float scale) {
+        float w = Draw.width(c, scale);
+        plate(g, cx - w / 2 - 6, y - 4, cx + w / 2 + 6, y + 9 * scale + 3);
+        centered(g, c, cx, y, color, scale);
+    }
+
+    /** A line of words from x, on its plate. */
+    protected static void platedLeft(GuiGraphics g, Component c, float x, float y, int color, float scale) {
+        plate(g, x - 6, y - 4, x + Draw.width(c, scale) + 6, y + 9 * scale + 3);
+        text(g, c, x, y, color, scale);
     }
 
     protected static void text(GuiGraphics g, Component c, float x, float y, int color, float scale) {
@@ -305,16 +359,18 @@ public abstract class MinigameScreen extends Screen {
         g.pose().scale(k, k, 1);
         drawWindow(g);
         g.enableScissor((int) (left + AX0 * k), (int) (top + AY0 * k), (int) Math.ceil(left + AX1 * k), (int) Math.ceil(top + AY1 * k));
+        // The trade's place, behind everything in the play area
+        PixelScene.draw(g, game(), AX0, AY0, AX1, (now % 1_000_000L) / 1000f);
         if (state == State.PLAY) {
             drawGame(g, mx, my);
             drawControls(g);
             if (flash != null && now - flashAt < 700) {
-                centered(g, flash, (AX0 + AX1) / 2f, howY() - 1, flashColor, 1.1f);
+                plated(g, flash, (AX0 + AX1) / 2f, howY() - 1, flashColor, 1.1f);
             } else {
-                centered(g, how(), (AX0 + AX1) / 2f, howY(), DIM, .9f);
+                plated(g, how(), (AX0 + AX1) / 2f, howY(), TEXT, .9f);
             }
             if (now - escapeAt < 2500) {
-                centered(g, tr("game.give_up"), (AX0 + AX1) / 2f, AY1 - 30, BAD, 1);
+                plated(g, tr("game.give_up"), (AX0 + AX1) / 2f, AY1 - 30, BAD, 1);
             }
         } else if (state == State.INTRO) {
             drawIntro(g, now);
@@ -327,8 +383,17 @@ public abstract class MinigameScreen extends Screen {
     }
 
     private void drawWindow(GuiGraphics g) {
-        box(g, 0, 0, W, H, 0xF2141416, Draw.lerp(theme, 0xFF000000, .3f));
-        text(g, heading, 12, 10, TEXT, 1.2f);
+        // The window, built of the trade's material and darkened for the words, with the game's bevel
+        Draw.rect(g, -2, -2, W + 2, H + 2, 0xFF000000);
+        PixelScene.tiles(g, PixelScene.frame(game()), 0, 0, W, H, 18, .38f);
+        Draw.vgrad(g, 0, 0, W, AY0 - 3, 0x70000000, 0x10000000);
+        Draw.rect(g, 0, 0, W, 1.5f, 0x60FFFFFF);
+        Draw.rect(g, 0, 0, 1.5f, H, 0x60FFFFFF);
+        Draw.rect(g, 0, H - 1.5f, W, H, 0xA0000000);
+        Draw.rect(g, W - 1.5f, 0, W, H, 0xA0000000);
+        // A rule of the trade's colour under the header
+        Draw.rect(g, 8, AY0 - 6, W - 8, AY0 - 5, Draw.argb(160, Draw.lerp(theme, 0xFFFFFFFF, .3f)));
+        text(g, heading, 12, 10, 0xFFFFF4D8, 1.2f);
         text(g, subheading, 12, 27, DIM, .85f);
         // How hard, as dots
         int pips = (int) Mth.clamp(Math.round(difficulty * 2), 1, 6);
@@ -338,7 +403,10 @@ public abstract class MinigameScreen extends Screen {
         }
         Component hard = Component.empty().append(tr("game.difficulty")).append(" " + dots);
         text(g, hard, W - 12 - Draw.width(hard, .85f), 14, difficulty > 1.25 ? BAD : difficulty < .9 ? GOOD : PERFECT, .85f);
-        box(g, AX0 - 1, AY0 - 1, AX1 + 1, AY1 + 1, 0xFF1C1C21, 0xFF3A3A42);
+        // The play area sunk into it: dark above and on the left, lit below and on the right
+        Draw.rect(g, AX0 - 2, AY0 - 2, AX1 + 2, AY1 + 2, 0xFF000000);
+        Draw.rect(g, AX0 - 2, AY1 + 1, AX1 + 2, AY1 + 2, 0x70FFFFFF);
+        Draw.rect(g, AX1 + 1, AY0 - 2, AX1 + 2, AY1 + 2, 0x70FFFFFF);
     }
 
     private void drawControls(GuiGraphics g) {
@@ -355,7 +423,7 @@ public abstract class MinigameScreen extends Screen {
             line = line.copy().append(c.key().copy().withColor(PERFECT & 0xFFFFFF)).append(Component.literal(" : ").withColor(DIM & 0xFFFFFF))
                     .append(c.label().copy().withColor(TEXT & 0xFFFFFF));
         }
-        centered(g, line, (AX0 + AX1) / 2f, AY1 - 14, TEXT, .85f);
+        plated(g, line, (AX0 + AX1) / 2f, AY1 - 14, TEXT, .85f);
     }
 
     private void drawQuality(GuiGraphics g) {
@@ -373,6 +441,7 @@ public abstract class MinigameScreen extends Screen {
     private void drawIntro(GuiGraphics g, long now) {
         float t = (now - stateAt) / (float) INTRO;
         float cx = (AX0 + AX1) / 2f, cy = (AY0 + AY1) / 2f;
+        plate(g, AX0 + 50, AY0 + 12, AX1 - 50, AY1 - 12);
         centered(g, heading, cx, AY0 + 22, TEXT, 1.3f);
         centered(g, Component.literal(String.valueOf(Math.max(1, 3 - (int) (t * 3)))), cx, cy - 12, PERFECT, 3);
         List<Control> list = controls();
@@ -385,6 +454,7 @@ public abstract class MinigameScreen extends Screen {
 
     private void drawResult(GuiGraphics g, long now) {
         float cx = (AX0 + AX1) / 2f, cy = (AY0 + AY1) / 2f;
+        plate(g, AX0 + 50, AY0 + 10, AX1 - 50, AY1 - 6);
         if (stopped != null) {
             centered(g, stopped, cx, cy - 6, BAD, 1.3f);
             centered(g, tr("game.close"), cx, AY1 - 14, DIM, .8f);

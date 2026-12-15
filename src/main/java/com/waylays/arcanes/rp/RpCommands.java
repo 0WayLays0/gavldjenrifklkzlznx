@@ -17,7 +17,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * The role-play commands: /setname, /me, /roll, /try, /chuchoter, /crier, /hrp, /local, /global, /voir, and /rp (the
+ * The role-play commands: /setname, /me, /roll (and /rollmetier, /rollcompetence, /rollmagie), /helpop, /try, /chuchoter, /crier, /hrp, /local, /global, /voir, and /rp (the
  * list, and for game masters who plays whom and naming someone else's character).
  * /me, /try, /chuchoter, /crier and /hrp take a range in blocks before their text ("/me 40 lève la main"),
  * /roll before its dice. The plain chat is out of character: to everyone, or around after /local (/global goes back).
@@ -63,19 +63,14 @@ public final class RpCommands {
                     }
                     return 1;
                 })));
-        d.register(Commands.literal("roll").executes(c -> roll(c, "100", 0))
-                .then(Commands.argument("des", StringArgumentType.word()).executes(c -> roll(c, StringArgumentType.getString(c, "des"), 0))
-                        // "/roll 30 1d20": the range first, then the dice
-                        .then(Commands.argument("des2", StringArgumentType.word()).executes(c -> {
-                            int range;
-                            try {
-                                range = Integer.parseInt(StringArgumentType.getString(c, "des"));
-                            } catch (NumberFormatException e) {
-                                c.getSource().sendFailure(Component.translatable("rp.arcanes_oublies.bad_dice"));
-                                return 0;
-                            }
-                            return roll(c, StringArgumentType.getString(c, "des2"), Math.max(1, Math.min(RpConfig.get(RpConfig.MAX_RANGE, 200), range)));
-                        }))));
+        // /roll, and the same die on a theme (no system behind them: only the line looks different)
+        rollCommand(d, "roll", null);
+        rollCommand(d, "rollmetier", RpService.RollTheme.METIER);
+        rollCommand(d, "rollcompetence", RpService.RollTheme.COMPETENCE);
+        rollCommand(d, "rollmagie", RpService.RollTheme.MAGIE);
+        // A call for help to the staff on line
+        d.register(Commands.literal("helpop").then(Commands.argument("message", StringArgumentType.greedyString())
+                .executes(c -> HelpOp.send(c.getSource().getPlayerOrException(), text(c, "message")))));
         d.register(Commands.literal("voir").requires(s -> s.hasPermission(RpConfig.get(RpConfig.HIDE_PERMISSION, 2)))
                 .then(Commands.literal("tous").executes(RpCommands::showAll))
                 .then(Commands.literal("personne").executes(c -> hide(c, Set.of())))
@@ -94,6 +89,23 @@ public final class RpCommands {
                 .then(Commands.literal("nom").requires(s -> s.hasPermission(2)).then(Commands.argument("cible", EntityArgument.player())
                         .then(Commands.argument("prenom", StringArgumentType.word()).then(Commands.argument("nom", StringArgumentType.greedyString())
                                 .executes(RpCommands::nameOther))))));
+    }
+
+    /** "/name [100 | 1d20 | 2d6]" and "/name <range> <dice>", a plain roll or one on {@code theme}. */
+    private static void rollCommand(CommandDispatcher<CommandSourceStack> d, String name, RpService.RollTheme theme) {
+        d.register(Commands.literal(name).executes(c -> roll(c, "100", 0, theme))
+                .then(Commands.argument("des", StringArgumentType.word()).executes(c -> roll(c, StringArgumentType.getString(c, "des"), 0, theme))
+                        // "/roll 30 1d20": the range first, then the dice
+                        .then(Commands.argument("des2", StringArgumentType.word()).executes(c -> {
+                            int range;
+                            try {
+                                range = Integer.parseInt(StringArgumentType.getString(c, "des"));
+                            } catch (NumberFormatException e) {
+                                c.getSource().sendFailure(Component.translatable("rp.arcanes_oublies.bad_dice"));
+                                return 0;
+                            }
+                            return roll(c, StringArgumentType.getString(c, "des2"), Math.max(1, Math.min(RpConfig.get(RpConfig.MAX_RANGE, 200), range)), theme);
+                        }))));
     }
 
     /** Takes a command the game already has out of the tree, so it can be given anew; false if it could not. */
@@ -190,7 +202,7 @@ public final class RpCommands {
         return 1;
     }
 
-    private static int roll(CommandContext<CommandSourceStack> c, String spec, int range) throws CommandSyntaxException {
+    private static int roll(CommandContext<CommandSourceStack> c, String spec, int range, RpService.RollTheme theme) throws CommandSyntaxException {
         ServerPlayer p = c.getSource().getPlayerOrException();
         String s = spec.toLowerCase().replace(" ", "");
         int count = 1, sides;
@@ -210,7 +222,7 @@ public final class RpCommands {
             c.getSource().sendFailure(Component.translatable("rp.arcanes_oublies.bad_dice"));
             return 0;
         }
-        RpService.roll(p, count, sides, range);
+        RpService.roll(p, count, sides, range, theme);
         return 1;
     }
 
@@ -251,7 +263,7 @@ public final class RpCommands {
     private static int help(CommandContext<CommandSourceStack> c) {
         c.getSource().sendSuccess(() -> Component.translatable(RpConfig.get(RpConfig.CHAT_IS_SPEECH, false) ? "rp.arcanes_oublies.help.chat_speech"
                 : "rp.arcanes_oublies.help.chat").withStyle(ChatFormatting.GRAY), false);
-        for (String line : new String[] {"setname", "me", "roll", "try", "chuchoter", "crier", "hrp", "local", "global", "voir", "pseudos", "fiche", "ficheedit", "warp", "warplist"}) {
+        for (String line : new String[] {"setname", "me", "roll", "rollmetier", "rollcompetence", "rollmagie", "helpop", "try", "chuchoter", "crier", "hrp", "local", "global", "voir", "pseudos", "fiche", "ficheedit", "warp", "warplist"}) {
             c.getSource().sendSuccess(() -> Component.empty().append(RpService.colored("/" + line + " ", RpService.NAME))
                     .append(Component.translatable("rp.arcanes_oublies.help." + line).withStyle(ChatFormatting.GRAY)), false);
         }

@@ -323,7 +323,7 @@ public final class RoleplayGameTests {
         net.minecraft.commands.CommandSourceStack player = p.createCommandSourceStack().withPermission(0).withSuppressedOutput();
         net.minecraft.commands.CommandSourceStack staff = player.withPermission(2);
         com.mojang.brigadier.tree.RootCommandNode<net.minecraft.commands.CommandSourceStack> root = server.getCommands().getDispatcher().getRoot();
-        for (String open : new String[] {"me", "try", "roll", "chuchoter", "crier", "hrp", "local", "global", "setname", "rp", "taille", "porter"}) {
+        for (String open : new String[] {"me", "try", "roll", "rollmetier", "rollcompetence", "rollmagie", "helpop", "chuchoter", "crier", "hrp", "local", "global", "setname", "rp", "taille", "porter"}) {
             com.mojang.brigadier.tree.CommandNode<net.minecraft.commands.CommandSourceStack> n = root.getChild(open);
             helper.assertTrue(n != null && n.canUse(player), "/" + open + " is for every player");
         }

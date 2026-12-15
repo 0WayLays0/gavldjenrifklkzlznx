@@ -18,7 +18,7 @@ import static com.waylays.arcanes.client.render.ElementFx.FULL;
 /**
  * The Spirit Fists' pieces, modelled: a hand of jade spirit (a palm, four fingers of three joints that close into a
  * fist, a thumb, a forearm, crystals standing out of its back, linen wraps bound round its palm, wrist and forearm, a
- * soft jade glow round it all), the swirling violet portals it comes out of, and the jade rune circles on the ground.
+ * soft jade glow round it all), and the swirling violet portals it comes out of.
  */
 public final class FistMesh {
     public static final ResourceLocation SPIRIT = ArcanesOublies.id("textures/entity/fists/spirit.png");
@@ -195,19 +195,6 @@ public final class FistMesh {
         BossMesh.annulus(BossMesh.light(buffer, BossMesh.SWIRL), p, centre, a, b, r * .7f, r * 1.25f, 32, 3, -age * .08f, 0,
                 BossMesh.glow(VIOLET, .6f * shown), BossMesh.glow(VIOLET, 0), FULL, true);
         RitualMesh.billboard(BossMesh.light(buffer, BossMesh.GLOW), poseStack, view, centre, r * 3.2f, 0, -1, BossMesh.glow(VIOLET, .3f * shown), FULL);
-    }
-
-    /** A jade rune circle on the ground round {@code centre} (its feet), {@code radius} across, turning. */
-    public static void runes(PoseStack poseStack, MultiBufferSource buffer, Vector3f centre, float radius, float age, float shown) {
-        if (shown <= .01f) {
-            return;
-        }
-        Vector3f at = new Vector3f(centre).add(0, .06f, 0);
-        PoseStack.Pose p = poseStack.last();
-        BossMesh.annulus(BossMesh.light(buffer, BossMesh.RUNES), p, at, new Vector3f(1, 0, 0), new Vector3f(0, 0, 1), radius * .35f, radius, 48, 3,
-                age * .02f, 0, BossMesh.glow(JADE, .3f * shown), BossMesh.glow(JADE, .95f * shown), FULL, true);
-        BossMesh.annulus(BossMesh.light(buffer, BossMesh.RUNES), p, new Vector3f(at).add(0, .01f, 0), new Vector3f(1, 0, 0), new Vector3f(0, 0, 1),
-                radius * .12f, radius * .42f, 32, 2, -age * .04f, 0, BossMesh.glow(MINT, .8f * shown), BossMesh.glow(JADE, .3f * shown), FULL, true);
     }
 
     /** A ring of force running out over the ground from {@code centre}, {@code t} (0 to 1) of the way, out to {@code radius}. */

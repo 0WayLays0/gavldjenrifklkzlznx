@@ -39,12 +39,12 @@ public class StationScreen extends Screen {
     }
     /** Per game ({@link MetierDefs.Game} order): the colour of the frame and the scene behind the header. */
     private static final int[] THEMES = {0xFF8A7458, 0xFF5A8A48, 0xFF8A6438, 0xFFB0502A, 0xFF7A4AA8, 0xFF7A7A8A, 0xFF9A6A38, 0xFF3E9A86};
-    private static final String[] SCENES = {"bg_mining", "bg_harvest", "bg_assembly", "bg_forge", "bg_distill", "bg_forge", "bg_carpentry", "bg_medicine"};
     private static final ResourceLocation SLOT = Draw.tex("slot");
 
     private final MetierNet.Station station;
     private final int theme;
-    private final ResourceLocation scene;
+    /** Which trade's scene is behind the header ({@link PixelScene}). */
+    private final int game;
     private float left, top, k = 1;
     private int h, scroll, listH;
     private int hovered = -1;
@@ -58,7 +58,7 @@ public class StationScreen extends Screen {
         this.station = station;
         int game = Mth.clamp(station.game(), 0, THEMES.length - 1);
         this.theme = THEMES[game];
-        this.scene = Draw.tex(SCENES[game]);
+        this.game = game;
         // Folders start open on a short list, closed on a long one
         this.open = OPENED.computeIfAbsent(station.def(), d -> station.recipes().size() <= 6 ? new HashSet<>(station.folders()) : new HashSet<>());
     }
@@ -153,7 +153,7 @@ public class StationScreen extends Screen {
         Draw.panel(g, 0, 0, W, h, theme);
         // The station's scene, dimmed, behind the header
         g.enableScissor((int) left, (int) top, (int) Math.ceil(left + W * k), (int) Math.ceil(top + 44 * k));
-        Draw.picture(g, scene, 0, -40, W, -40 + W * 360 / 784f, 784, 360, 0xFF8A8A8A);
+        PixelScene.draw(g, game, 0, -W / (float) PixelScene.COLS * 3.2f, W, (net.minecraft.Util.getMillis() % 1_000_000L) / 1000f);
         g.disableScissor();
         Draw.vgrad(g, 1, 1, W - 1, 44, Draw.argb(60, theme), Draw.argb(230, Draw.lerp(theme, 0xFF000000, .8f)));
         Draw.glow(g, 26, 22, 24, Draw.argb(90, 0xFFFFE6B0));

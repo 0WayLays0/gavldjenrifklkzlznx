@@ -126,7 +126,32 @@ public final class RpService {
         roll(p, count, sides, 0);
     }
 
+    /**
+     * The themes a roll can be made on (/rollmetier, /rollcompetence, /rollmagie): only the look of the line changes,
+     * its sign, its colour and its name. A plain die; nothing on the character sheet is read or changed.
+     */
+    public enum RollTheme {
+        METIER("⚒", 0xE0A060), COMPETENCE("⚔", 0x8FD0FF), MAGIE("✧", 0xC9A8FF);
+
+        final String sign;
+        final int color;
+
+        RollTheme(String sign, int color) {
+            this.sign = sign;
+            this.color = color;
+        }
+
+        String key() {
+            return "rp.arcanes_oublies.roll_theme." + name().toLowerCase(java.util.Locale.ROOT);
+        }
+    }
+
     public static void roll(ServerPlayer p, int count, int sides, int range) {
+        roll(p, count, sides, range, null);
+    }
+
+    /** A roll, on {@code theme} if there is one (its sign, colour and name in the line), else a plain one. */
+    public static void roll(ServerPlayer p, int count, int sides, int range, @javax.annotation.Nullable RollTheme theme) {
         int total = 0;
         StringBuilder each = new StringBuilder();
         for (int i = 0; i < count; i++) {
@@ -138,13 +163,20 @@ public final class RpService {
         }
         String what = count == 1 ? Component.translatable("rp.arcanes_oublies.rolls_one", sides).getString()
                 : Component.translatable("rp.arcanes_oublies.rolls_many", count, sides).getString();
-        Component line = Component.empty().append(colored("⚄ ", ROLL)).append(nameOf(p, ROLL))
+        int color = theme == null ? ROLL : theme.color;
+        String sign = theme == null ? "⚄" : theme.sign;
+        MutableComponent line = Component.empty().append(colored(sign + " ", color));
+        if (theme != null) {
+            line.append(colored("[" + Component.translatable(theme.key()).getString() + "] ", color).withStyle(ChatFormatting.BOLD));
+        }
+        line.append(nameOf(p, color))
                 .append(colored(" " + what + " ", 0xD8C8A0))
-                .append(colored(String.valueOf(total), ROLL).withStyle(ChatFormatting.BOLD))
+                .append(colored(String.valueOf(total), color).withStyle(ChatFormatting.BOLD))
                 .append(colored(count > 1 ? "  (" + each + ")" : "", 0x8A8070));
-        String bubble = "⚄ " + (count == 1 ? Component.translatable("rp.arcanes_oublies.die_one", sides).getString()
+        String bubble = sign + " " + (theme == null ? "" : Component.translatable(theme.key()).getString() + " · ")
+                + (count == 1 ? Component.translatable("rp.arcanes_oublies.die_one", sides).getString()
                 : Component.translatable("rp.arcanes_oublies.die_many", count, sides).getString()) + " " + total;
-        tell(p, range(range, RpConfig.ACTION_RANGE, 20), line, 0, null, bubble, ROLL);
+        tell(p, range(range, RpConfig.ACTION_RANGE, 20), line, 0, null, bubble, color);
     }
 
     public static void attempt(ServerPlayer p, String text) {

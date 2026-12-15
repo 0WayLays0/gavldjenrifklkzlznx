@@ -90,18 +90,33 @@ public class DistillGame extends MinigameScreen {
     }
 
     @Override
+    protected int game() {
+        return 4;
+    }
+
+    @Override
     protected void drawGame(GuiGraphics g, float mx, float my) {
-        float cx = (AX0 + AX1) / 2f;
-        Draw.rect(g, GX0, GY0, GX1, GY1, TRACK);
+        // The still's tube of glass, its liquid as hot as the heat, the band to keep it in, its burst line at the top
+        plate(g, GX0 - 14, GY0 - 10, GX1 + 14, GY1 + 6);
+        track(g, GX0, GY0, GX1, GY1);
         float yHi = Mth.lerp(.5f + half, GY1, GY0), yLo = Mth.lerp(.5f - half, GY1, GY0);
-        Draw.rect(g, GX0, yHi, GX1, yLo, ZONE);
+        Draw.rect(g, GX0, yHi, GX1, yLo, Draw.argb(150, ZONE));
         Draw.rect(g, GX0, GY0, GX1, GY0 + 4, BAD);
         float y = Mth.lerp(heat, GY1, GY0);
         boolean in = Math.abs(heat - .5f) <= half;
+        fill(g, GX0 + 3, y, GX1 - 3, GY1 - 1, Draw.lerp(0xFF5A8AFF, 0xFFFF7A3A, heat));
+        PixelScene.tiles(g, "block/glass", GX0, GY0, GX1, GY1, GX1 - GX0, 1f);
         Draw.rect(g, GX0 - 8, y - 1.5f, GX1 + 8, y + 1.5f, in ? GOOD : hotFor > 0 ? BAD : 0xFFFFFFFF);
-        text(g, tr("simple.distill.heat"), GX1 + 16, y - 4, in ? GOOD : TEXT, .85f);
-        text(g, tr("simple.time_left", Math.max(0, Math.round(DURATION - time))), AX0 + 10, AY1 - 30, TEXT, .9f);
+        // The fire under it, as high as the heat
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        float fire = 10 + 16 * heat;
+        PixelScene.tile(g, PixelScene.sprite("block/campfire_fire"), (GX0 + GX1) / 2 - fire / 2, GY1 + 2 - fire * .25f, fire, fire, 1, 1, 1, 1);
+        g.setColor(1, 1, 1, 1);
+        platedLeft(g, tr("simple.distill.heat"), GX1 + 18, y - 4, in ? GOOD : TEXT, .85f);
+        // The remedy being made, over the tube
+        Draw.itemAt(g, subject, GX0 - 34, GY0 + 14, 18);
+        platedLeft(g, tr("simple.time_left", Math.max(0, Math.round(DURATION - time))), AX0 + 10, AY1 - 34, TEXT, .9f);
         Component band = tr("simple.in_band", Math.round(100 * inBand / Math.max(.01f, time)));
-        text(g, band, AX1 - 10 - Draw.width(band, .9f), AY1 - 30, TEXT, .9f);
+        platedLeft(g, band, AX1 - 10 - Draw.width(band, .9f), AY1 - 34, TEXT, .9f);
     }
 }

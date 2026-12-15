@@ -3220,5 +3220,16 @@
   "gui.arcanes_oublies.creature.effects.on_hit.tip": "Effets que ses coups donnent à sa victime.",
   "gui.arcanes_oublies.creature.effects.permanent.tip": "Effets qu'elle porte en permanence.",
   "gui.arcanes_oublies.creature.view.turn": "Glisser : tourner",
-  "gui.arcanes_oublies.creature.view.zoom": "Molette : zoom"
+  "gui.arcanes_oublies.creature.view.zoom": "Molette : zoom",
+  "rp.arcanes_oublies.roll_theme.metier": "Métier",
+  "rp.arcanes_oublies.roll_theme.competence": "Compétence",
+  "rp.arcanes_oublies.roll_theme.magie": "Magie",
+  "rp.arcanes_oublies.help.rollmetier": "[portée] [100 | 1d20 | 2d6] : un /roll de métier (sur 100 par défaut)",
+  "rp.arcanes_oublies.help.rollcompetence": "[portée] [100 | 1d20 | 2d6] : un /roll de compétence (sur 100 par défaut)",
+  "rp.arcanes_oublies.help.rollmagie": "[portée] [100 | 1d20 | 2d6] : un /roll de magie (sur 100 par défaut)",
+  "rp.arcanes_oublies.help.helpop": "<message> : appelle le staff à l'aide (hors RP)",
+  "rp.arcanes_oublies.helpop.sent": "Ton appel a été envoyé au staff.",
+  "rp.arcanes_oublies.helpop.nobody": "Aucun membre du staff n'est en ligne : ton appel est noté dans le journal du serveur.",
+  "rp.arcanes_oublies.helpop.wait": "Attends encore %s s avant un nouvel appel.",
+  "rp.arcanes_oublies.helpop.hover": "Position : %s %s %s (%s)\nClic : proposer /tp"
 }

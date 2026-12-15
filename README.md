@@ -495,7 +495,7 @@ dentelée, bleu nuit, bleu roi et cyan, touches de rose) et le **Couloir de lumi
 ### Poings Spectraux (Spirit Fists)
 
 Sept sorts de **mains géantes d'esprit de jade**, hérissées de cristaux, la paume, le poignet et l'avant-bras **bandés
-de lin**, qui jaillissent de **portails violets tourbillonnants**, avec des **cercles de runes** de jade au sol (d'après les deux images de référence données : formes,
+de lin**, qui jaillissent de **portails violets tourbillonnants** (d'après les deux images de référence données : formes,
 modèles et couleurs originaux). Livre : **Codex of
 the Spirit Fists** ; focus : émeraude, éclat d'améthyste, perle de l'Ender. Aucune invocation.
 
@@ -505,7 +505,7 @@ the Spirit Fists** ; focus : émeraude, éclat d'améthyste, perle de l'Ender. A
 | **Portal Barrage** (barrage de portails, peu commun) | Des portails s'ouvrent tout autour de l'endroit visé (24 blocs) et **six poings** en sortent l'un après l'autre pour frapper ceux qui s'y trouvent. |
 | **Upheaval Gate** (porte du soulèvement, peu commun) | Un portail s'ouvre au sol visé et un poing en jaillit en **uppercut** (2,6 blocs) : dégâts, et ceux qui sont dessus sont projetés en l'air. |
 | **Crushing Palm** (paume écrasante, peu commun) | Une **main ouverte** s'abat d'un portail au-dessus de l'endroit visé (3,5 blocs) : dégâts et **lenteur** 4 s. |
-| **Jade Grasp** (étreinte de jade, rare) | Une main monte d'un cercle de runes sous la créature visée et **se referme sur elle** : tenue sur place 3 s et plus (serrée de temps en temps), puis **écrasée**. |
+| **Jade Grasp** (étreinte de jade, rare) | Une main monte d'un portail sous la créature visée et **se referme sur elle** : tenue sur place 3 s et plus (serrée de temps en temps), puis **écrasée**. |
 | **Guardian Fists** (poings gardiens, rare) | **Deux poings** flottent aux épaules du lanceur (12 s et plus) et frappent tour à tour qui s'approche à moins de 6 blocs. |
 | **Colossus Descent** (descente du colosse, légendaire) | Un **poing colossal** tombe d'un immense portail dans le ciel sur l'endroit visé : onde de choc sur 7 blocs, cristaux qui jaillissent du sol, tout est projeté. |
 
@@ -937,25 +937,39 @@ Un clic sur un objet le retire. Les commandes restent : `/meule interdire` (le t
 `/meule interdire objet` (l'objet tenu, tel qu'il est fait), `/meule autoriser …`, `/meule liste`. Le joueur lit « Cette
 arme ne semble pas réparable. »
 
-### Métiers : menuiserie et médecine
+### Métiers : les mini-jeux
 
-- **Menuiserie** (sur le tailleur de pierre, la « scie ») : une planche posée sur deux tréteaux, un trait de crayon
-  dessus. On scie en faisant glisser la souris de gauche à droite (ou A puis D), et on guide la lame en montant ou
-  descendant la souris (ou W / S) pour rester sur le trait ; le trait de scie laissé derrière montre si la coupe est
-  droite. Trop loin du trait, le bois se fend : trois mauvais coups et la planche est perdue (échec critique). Recettes de
-  départ : planches de chêne, porte en chêne, tonneau.
-- **Médecine** (sur la **Table de soins**, un bloc du mod : une table de chêne avec un tiroir, un chemin de lin à croix
-  rouge, un mortier et son pilon, une fiole et un flacon de teintures, un rouleau de bandage et un bouquet d'herbes) :
-  préparer un remède comme un soigneur. D'abord broyer les ingrédients au mortier en tournant le pilon (souris en
-  cercles, clic maintenu) à la bonne allure : trop lent, rien ne se passe ; trop vite, ça déborde (quatre fois et le
-  mortier se renverse). Puis verser la dose dans la fiole (clic ou Espace maintenu) et relâcher au trait : le remède
-  coule encore un instant ; trop peu, il est faible ; trop, la fiole déborde. Recettes de départ : cataplasme de soin
-  (régénération), élixir de régénération, antidote au miel (soigne le poison).
+Chaque mini-jeu se joue dans une fenêtre au **style Minecraft** : la fenêtre est faite du matériau du métier (briques
+de deepslate pour le minage, planches pour la cueillette, l'artisanat et la menuiserie, briques de pierre noire pour la
+forge, carreaux de deepslate pour l'alchimie, pierre taillée pour la meule, bouleau pour la médecine), et derrière la zone
+de jeu il y a **le lieu du métier**, construit avec les vraies textures de blocs du jeu (il suit donc le pack de
+ressources) : une grotte avec ses minerais, ses torches et une mare de lave ; un champ sous le ciel avec des arbres, des
+fleurs et la terre labourée ; un atelier de chêne avec sa fenêtre, ses bibliothèques et l'établi ; une forge en briques
+avec son foyer de lave, le haut fourneau et l'enclume ; une cave d'alchimiste avec ses lanternes des âmes, l'alambic et
+le chaudron ; l'atelier de la meule ; une scierie avec ses tas de bûches ; une infirmerie de quartz et de bouleau. Les
+torches, la lave et les fourneaux éclairent les blocs autour d'eux, et leur lumière vacille. Les pièces du jeu sont
+posées sur des plaques sombres bordées de violet comme les infobulles du jeu, les barres sont biseautées comme la barre
+d'expérience, les cases comme celles de l'inventaire.
 
-Un serveur qui avait déjà son fichier des métiers reçoit ces deux métiers en plus au démarrage, sans rien perdre du
-reste. Les fonds des mini-jeux de minage (une paroi de roche, avec un vrai rocher taillé et des pépites de minerai qui
-scintillent, des fissures qui éclatent en étoile à chaque coup) et de cueillette (une prairie au soleil
-couchant au-dessus de la terre en coupe) ont été repeints.
+| Métier | Le jeu | Ce qu'on voit |
+| --- | --- | --- |
+| Minage | Frapper (clic ou Espace) quand le curseur passe sur le filon. | Une bande de pierre, le filon en minerai de fer (son cœur doré = parfait), la pioche qui frappe au-dessus. |
+| Cueillette | Cueillir chaque plante (clic ou 1 à 5) quand sa barre est dans le vert. | Du blé qui pousse sur la terre labourée, doré une fois mûr, qui brunit avant de tomber ; ce qu'il donne flotte au-dessus. |
+| Artisanat | Taper les flèches dans l'ordre avant la fin du temps. | Les flèches dans des cases d'établi, puis la flèche d'artisanat et l'objet fabriqué. |
+| Forge | Frapper une fois à chaque battement, quand le métal rougit dans le vert. | Le métal qui chauffe dans la barre ; sur l'enclume, la pièce et le marteau qui se lève puis retombe. |
+| Alchimie | Garder la chaleur dans la bande verte (haut et bas, ou molette). | Un tube de verre dont le liquide change de couleur avec la chaleur, et le feu dessous qui grandit. |
+| Meule | Garder la pression dans la bande (clic ou Espace maintenu). | La jauge de pression, le fil qui revient, la chaleur de la lame ; la lame sur la meule et ses étincelles. |
+| Menuiserie | Pousser du bon côté (flèche, Q / D ou bouton de la souris) quand la barre est dans le vert. | La planche entre les deux cases, la scie qui va et vient. |
+| Médecine | Verser (clic ou Espace maintenu) et relâcher au trait vert, trois doses. | Trois fioles de verre, la bouteille qui verse un filet rouge dans celle qu'on remplit. |
+
+Les règles, la difficulté et les récompenses n'ont pas changé : seul l'aspect est nouveau. La station (table de craft,
+forge, alambic…) montre le même lieu, assombri, derrière son titre.
+
+La **menuiserie** se fait sur le tailleur de pierre (la « scie » ; recettes de départ : planches de chêne, porte en chêne,
+tonneau), la **médecine** sur la **Table de soins**, un bloc du mod (une table de chêne avec un tiroir, un chemin de lin
+à croix rouge, un mortier et son pilon, une fiole, un rouleau de bandage et un bouquet d'herbes ; recettes de départ :
+cataplasme de soin, élixir de régénération, antidote au miel). Un serveur qui avait déjà son fichier des métiers reçoit
+ces deux métiers en plus au démarrage, sans rien perdre du reste.
 
 ### `/invsee` et `/repair`
 
@@ -986,6 +1000,8 @@ en 1.16.7.)
 | `/global [message]` | Hors personnage, à tout le monde. Seul : ton chat normal repasse à tout le monde. |
 | `/me [portée] action` | Action en violet italique, dans le chat (rien au-dessus de la tête). 25 blocs par défaut. |
 | `/roll [portée] [100]` | « Bill Denbrough a lancé un dé sur 100 : 42 » (dé sur 100 par défaut ; aussi `1d20`, `2d6`…). Avec une portée : `/roll 30 1d20`. |
+| `/rollmetier` · `/rollcompetence` · `/rollmagie` | Le même dé que `/roll` (mêmes arguments), annoncé sur le thème choisi : « ⚒ [Métier] Bill Denbrough a lancé un dé sur 100 : 42 » (⚒ cuivré pour le métier, ⚔ bleu pour la compétence, ✧ violet pour la magie). Aucun système derrière : rien n'est lu ni changé sur la fiche. |
+| `/helpop message` | Appelle le staff à l'aide, hors RP : chaque opérateur en ligne reçoit le message avec un petit son (nom du personnage et pseudo ; au survol, la position ; un clic propose `/tp`). Noté aussi dans le journal du serveur. Un appel toutes les 20 s. |
 | `/try [portée] action` | Tente quelque chose : réussite ou échec. |
 | `/chuchoter [portée] message` | 4 blocs ; un peu plus loin on voit seulement que quelqu'un chuchote. |
 | `/crier [portée] message` | 48 blocs. |

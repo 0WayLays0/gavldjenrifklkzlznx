@@ -114,16 +114,31 @@ public class MiningGame extends MinigameScreen {
     }
 
     @Override
+    protected int game() {
+        return 0;
+    }
+
+    @Override
     protected void drawGame(GuiGraphics g, float mx, float my) {
         float cx = (AX0 + AX1) / 2f;
-        Draw.rect(g, X0, Y, X1, Y + BAR_H, TRACK);
+        plate(g, X0 - 12, Y - 30, X1 + 12, Y + BAR_H + 12);
+        // The rock face as a strip of stone, the vein to strike in ore, its heart in gold
+        Draw.rect(g, X0 - 1, Y - 1, X1 + 1, Y + BAR_H + 1, 0xFF000000);
+        PixelScene.tiles(g, "block/stone", X0, Y, X1, Y + BAR_H, BAR_H, .62f);
         float z0 = X0 + (X1 - X0) * (zoneAt - zone / 2), z1 = X0 + (X1 - X0) * (zoneAt + zone / 2);
-        Draw.rect(g, z0, Y, z1, Y + BAR_H, ZONE);
+        PixelScene.tiles(g, "block/iron_ore", z0, Y, z1, Y + BAR_H, BAR_H, 1f);
         float zc = X0 + (X1 - X0) * zoneAt, pw = (z1 - z0) * .18f;
-        Draw.rect(g, zc - pw, Y, zc + pw, Y + BAR_H, 0xFF4E9A5C);
+        Draw.rect(g, zc - pw, Y, zc + pw, Y + BAR_H, 0x66FFD84A);
+        Draw.rect(g, z0, Y - 1, z1, Y, GOOD);
+        Draw.rect(g, z0, Y + BAR_H, z1, Y + BAR_H + 1, GOOD);
+        // The pick over the mark, swung down a moment at each strike
         float c = X0 + (X1 - X0) * cursor;
-        Draw.rect(g, c - 1.5f, Y - 5, c + 1.5f, Y + BAR_H + 5, 0xFFFFFFFF);
-        centered(g, tr("simple.strikes", done, strikes), cx - 70, Y + 42, TEXT, 1);
-        centered(g, tr("simple.misses", missed, maxMiss), cx + 70, Y + 42, missed > 0 ? BAD : TEXT, 1);
+        Draw.rect(g, c - 1, Y - 3, c + 1, Y + BAR_H + 3, 0xFFFFFFFF);
+        float swing = time - lastStrike < .18f ? -45 + 300 * (time - lastStrike) : 0;
+        Draw.itemRotated(g, tool.isEmpty() ? new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_PICKAXE) : tool, c + 6, Y - 14, 1.2f, swing);
+        // What is worked, on the left
+        Draw.itemAt(g, subject, X0 - 2, Y - 18, 14);
+        plated(g, tr("simple.strikes", done, strikes), cx - 70, Y + 44, TEXT, 1);
+        plated(g, tr("simple.misses", missed, maxMiss), cx + 70, Y + 44, missed > 0 ? BAD : TEXT, 1);
     }
 }

@@ -117,20 +117,32 @@ public class AssemblyGame extends MinigameScreen {
     }
 
     @Override
+    protected int game() {
+        return 2;
+    }
+
+    @Override
     protected void drawGame(GuiGraphics g, float mx, float my) {
         float cx = (AX0 + AX1) / 2f;
         if (round < ROUNDS) {
-            float size = 34, gap = 8, x = cx - (length * size + (length - 1) * gap) / 2;
+            // The moves as slots of a crafting grid, then the crafting arrow and the piece they make
+            float size = 30, gap = 6, rowW = length * size + (length - 1) * gap, groupW = rowW + 50;
+            float x = cx - groupW / 2, y = 88;
+            plate(g, x - 12, y - 12, x + groupW + 12, 162);
             for (int i = 0; i < length; i++) {
                 float x0 = x + i * (size + gap);
-                int fill = i < pos ? ZONE : i == pos ? 0xFF4A4A56 : TRACK;
-                box(g, x0, 90, x0 + size, 90 + size, fill, i == pos ? PERFECT : 0xFF3A3A42);
-                centered(g, Component.literal(ARROWS[row[i]]), x0 + size / 2, 99, i < pos ? GOOD : TEXT, 1.8f);
+                boolean now = i == pos;
+                box(g, x0, y, x0 + size, y + size, i < pos ? 0xFF6E9A5A : now ? 0xFFA8A8A8 : 0xFF8B8B8B, now ? PERFECT : 0xFF000000);
+                centered(g, Component.literal(ARROWS[row[i]]), x0 + size / 2 + .5f, y + 8, i < pos ? 0xFFE8FFE0 : 0xFF2A2A2A, 1.6f);
             }
-            bar(g, 80, 146, 340, 152, 1 - (time - roundStart) / roundTime, 0xFF8FB8E0);
+            float ax = x + rowW + 8;
+            centered(g, Component.literal("⇨"), ax + 7, y + 9, 0xFFD8D8D8, 1.4f);
+            box(g, ax + 18, y, ax + 18 + size, y + size, 0xFF8B8B8B, 0xFF000000);
+            Draw.itemAt(g, subject, ax + 18 + size / 2, y + size / 2, 20);
+            bar(g, x, 140, x + groupW, 146, 1 - (time - roundStart) / roundTime, 0xFF80D838);
         }
-        text(g, tr("simple.round", Math.min(round + 1, ROUNDS), ROUNDS), AX0 + 10, AY1 - 30, TEXT, .9f);
+        platedLeft(g, tr("simple.round", Math.min(round + 1, ROUNDS), ROUNDS), AX0 + 10, AY1 - 34, TEXT, .9f);
         Component err = tr("simple.errors", errors, maxErrors);
-        text(g, err, AX1 - 10 - Draw.width(err, .9f), AY1 - 30, errors > 0 ? BAD : TEXT, .9f);
+        platedLeft(g, err, AX1 - 10 - Draw.width(err, .9f), AY1 - 34, errors > 0 ? BAD : TEXT, .9f);
     }
 }

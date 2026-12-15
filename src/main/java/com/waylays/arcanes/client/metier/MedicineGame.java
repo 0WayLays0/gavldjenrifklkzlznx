@@ -19,6 +19,9 @@ import java.util.List;
 public class MedicineGame extends MinigameScreen {
     private static final int DOSES = 3;
     private static final float VX0 = 120, VW = 36, VGAP = 64, VY0 = 72, VY1 = 192;
+    /** The bottle the remedy is poured from (a potion of healing, for its red). */
+    private static final ItemStack BOTTLE = net.minecraft.world.item.alchemy.PotionContents.createItemStack(net.minecraft.world.item.Items.POTION,
+            net.minecraft.world.item.alchemy.Potions.HEALING);
 
     private final float speed, half;
     private final float[] target = new float[DOSES], poured = new float[DOSES], quality = new float[DOSES];
@@ -122,16 +125,30 @@ public class MedicineGame extends MinigameScreen {
     }
 
     @Override
+    protected int game() {
+        return 7;
+    }
+
+    @Override
     protected void drawGame(GuiGraphics g, float mx, float my) {
-        float cx = (AX0 + AX1) / 2f;
+        plate(g, VX0 - 20, VY0 - 12, VX0 + DOSES * VW + (DOSES - 1) * VGAP + 20, VY1 + 16);
         for (int i = 0; i < DOSES; i++) {
             float x0 = VX0 + i * (VW + VGAP), x1 = x0 + VW;
-            box(g, x0, VY0, x1, VY1, TRACK, i == dose ? PERFECT : 0xFF3A3A42);
+            // A flask of glass: the mark to reach in green, the remedy poured into it
+            box(g, x0, VY0, x1, VY1, 0xFF1E2630, i == dose ? PERFECT : 0xFF000000);
             float t0 = Mth.lerp(target[i] + half, VY1, VY0), t1 = Mth.lerp(target[i] - half, VY1, VY0);
-            Draw.rect(g, x0 + 1, t0, x1 - 1, t1, ZONE);
+            Draw.rect(g, x0 + 1, t0, x1 - 1, t1, Draw.argb(190, ZONE));
             float top = Mth.lerp(poured[i], VY1, VY0);
             if (poured[i] > 0) {
-                Draw.rect(g, x0 + 4, top, x1 - 4, VY1 - 1, i < dose ? (quality[i] >= 1 ? PERFECT : quality[i] > .4f ? GOOD : BAD) : 0xFF8FD0E8);
+                fill(g, x0 + 4, top, x1 - 4, VY1 - 2, i < dose ? (quality[i] >= 1 ? PERFECT : quality[i] > .4f ? GOOD : BAD) : 0xFFE0508A);
+            }
+            PixelScene.tiles(g, "block/glass", x0, VY0, x1, VY1, VW, 1f);
+            // The bottle pouring over the flask being filled
+            if (i == dose) {
+                Draw.itemRotated(g, BOTTLE, x1 + 6, VY0 - 6, 1f, pouring ? -60 : -20);
+                if (pouring) {
+                    Draw.rect(g, (x0 + x1) / 2 + 3, VY0 - 2, (x0 + x1) / 2 + 5, top, 0xFFE0508A);
+                }
             }
             centered(g, tr("simple.medicine.dose", i + 1), (x0 + x1) / 2, VY1 + 6, i == dose ? TEXT : DIM, .85f);
         }

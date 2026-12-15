@@ -4,6 +4,7 @@ import com.waylays.arcanes.metier.MetierNet;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import org.lwjgl.glfw.GLFW;
 
@@ -103,7 +104,7 @@ public class HarvestGame extends MinigameScreen {
 
     @Override
     protected void onMouseDown(double mx, double my, int button) {
-        if (button != 0 || my < BY0 - 10 || my > BY1 + 22) {
+        if (button != 0 || my < BY0 - 10 || my > AY0 + 8 * 18 + 30) {
             return;
         }
         for (int i = 0; i < SLOTS; i++) {
@@ -129,19 +130,41 @@ public class HarvestGame extends MinigameScreen {
     }
 
     @Override
+    protected int game() {
+        return 1;
+    }
+
+    @Override
     protected void drawGame(GuiGraphics g, float mx, float my) {
-        float cx = (AX0 + AX1) / 2f;
+        float ground = AY0 + 8 * 18;
         for (int i = 0; i < SLOTS; i++) {
-            float x0 = BX0 + i * GAP, x1 = x0 + BW;
-            Draw.rect(g, x0, BY0, x1, BY1, TRACK);
+            float x0 = BX0 + i * GAP, x1 = x0 + BW, cx = (x0 + x1) / 2;
+            // Its farmland, and the wheat on it at the stage it has grown to: golden once ripe, browning before it falls
+            PixelScene.tiles(g, "block/farmland_moist", cx - 9, ground, cx + 9, ground + 18, 18, 1f);
+            if (growing[i]) {
+                float grow = growth[i];
+                int stage = grow >= RIPE ? 7 : Mth.clamp((int) (grow / RIPE * 7), 0, 6);
+                float dim = grow > .95f ? .55f : 1f;
+                net.minecraft.client.renderer.texture.TextureAtlasSprite crop = PixelScene.sprite("block/wheat_stage" + stage);
+                com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+                PixelScene.tile(g, crop, cx - 16, ground - 32, 32, 32, dim, dim * (grow > .95f ? .8f : 1), dim * (grow > .95f ? .55f : 1), 1);
+                g.setColor(1, 1, 1, 1);
+                if (grow >= RIPE) {
+                    // Ready: what it gives shows over it
+                    Draw.itemAt(g, subject, cx, ground - 42 + Mth.sin(time * 6 + i) * 1.5f, 12);
+                }
+            }
+            // How far it has grown, its ripe part at the top
+            float bx0 = cx + 18, bx1 = cx + 23;
+            track(g, bx0, BY0, bx1, BY1);
             float ripeY = BY1 - (BY1 - BY0) * RIPE;
-            Draw.rect(g, x0, BY0, x1, ripeY, ZONE);
+            Draw.rect(g, bx0, BY0, bx1, ripeY, Draw.argb(150, ZONE));
             if (growing[i]) {
                 float top = BY1 - (BY1 - BY0) * Math.min(1, growth[i]);
-                Draw.rect(g, x0 + 4, top, x1 - 4, BY1, growth[i] >= RIPE ? GOOD : 0xFFB8A050);
+                fill(g, bx0, top, bx1, BY1, growth[i] >= RIPE ? GOOD : 0xFFC8B050);
             }
-            centered(g, Component.literal(String.valueOf(i + 1)), (x0 + x1) / 2, BY1 + 6, TEXT, 1.2f);
+            plated(g, Component.literal(String.valueOf(i + 1)), cx, ground + 4, growing[i] && growth[i] >= RIPE ? PERFECT : TEXT, .9f);
         }
-        text(g, tr("simple.harvest.count", picked, plants), AX0 + 10, AY1 - 30, TEXT, .9f);
+        platedLeft(g, tr("simple.harvest.count", picked, plants), AX0 + 10, AY0 + 40, TEXT, .9f);
     }
 }

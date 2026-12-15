@@ -118,15 +118,21 @@ public class GrindGame extends MinigameScreen {
     }
 
     @Override
+    protected int game() {
+        return 5;
+    }
+
+    @Override
     protected void drawGame(GuiGraphics g, float mx, float my) {
-        float cx = (AX0 + AX1) / 2f;
+        plate(g, GX0 - 26, GY0 - 20, 394, GY1 + 6);
         // The pressure: the band to keep, the needle
         text(g, tr("grind.pressure"), GX0 - 6, GY0 - 14, TEXT, .85f);
-        Draw.rect(g, GX0, GY0, GX1, GY1, TRACK);
+        track(g, GX0, GY0, GX1, GY1);
         float c = band();
-        Draw.rect(g, GX0, Mth.lerp(c + half, GY1, GY0), GX1, Mth.lerp(c - half, GY1, GY0), ZONE);
+        Draw.rect(g, GX0, Mth.lerp(c + half, GY1, GY0), GX1, Mth.lerp(c - half, GY1, GY0), Draw.argb(170, ZONE));
         float yp = Mth.lerp(pressure, GY1, GY0);
         boolean in = pressure >= c - half && pressure <= c + half;
+        fill(g, GX0 + 4, yp, GX1 - 4, GY1 - 1, in ? 0xFF8A9AAA : 0xFF5A5A62);
         Draw.rect(g, GX0 - 8, yp - 1.5f, GX1 + 8, yp + 1.5f, in ? GOOD : 0xFFFFFFFF);
         // The edge coming back, and the heat of the blade
         float px0 = 210, px1 = 380;
@@ -134,5 +140,15 @@ public class GrindGame extends MinigameScreen {
         bar(g, px0, 94, px1, 102, progress, 0xFFDCE8F4);
         text(g, tr("grind.heat"), px0, 124, TEXT, .85f);
         bar(g, px0, 136, px1, 144, heat, heat > .6f ? BAD : 0xFFFFA040);
+        // The blade on the grindstone, sparks flying while it is pressed
+        float sx = AX0 + 2.5f * 18, sy = AY0 + 8 * 18 - 26;
+        Draw.itemRotated(g, subject, sx + 4, sy - 2, 1f, -30);
+        if (pressing) {
+            for (int i = 0; i < 6; i++) {
+                float a = (time * 7 + i * 1.7f) % 1;
+                float dx = 6 + a * (14 + i * 3), dy = -a * (8 + i * 2) + a * a * 18;
+                Draw.rect(g, sx + dx, sy + dy, sx + dx + 1.5f, sy + dy + 1.5f, in ? 0xFFFFE070 : 0xFFFF8040);
+            }
+        }
     }
 }

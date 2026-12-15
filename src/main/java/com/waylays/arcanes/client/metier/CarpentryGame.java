@@ -114,19 +114,29 @@ public class CarpentryGame extends MinigameScreen {
     }
 
     @Override
+    protected int game() {
+        return 6;
+    }
+
+    @Override
     protected void drawGame(GuiGraphics g, float mx, float my) {
         float cx = (AX0 + AX1) / 2f;
+        plate(g, cx - 124, 68, cx + 124, Y + BAR_H + 10);
         for (int s = 0; s < 2; s++) {
             boolean lit = s == side() && stroke < strokes;
             float x0 = s == 0 ? cx - 110 : cx + 30, x1 = x0 + 80;
-            box(g, x0, 78, x1, 132, lit ? 0xFF4A4A56 : TRACK, lit ? PERFECT : 0xFF3A3A42);
-            centered(g, Component.literal(s == 0 ? "←" : "→"), (x0 + x1) / 2, 94, lit ? PERFECT : DIM, 2.2f);
+            box(g, x0, 78, x1, 132, lit ? 0xFFA8A8A8 : 0xFF6E6E6E, lit ? PERFECT : 0xFF000000);
+            centered(g, Component.literal(s == 0 ? "←" : "→"), (x0 + x1) / 2, 94, lit ? 0xFF2A2A2A : 0xFF4A4A4A, 2.2f);
         }
-        Draw.rect(g, X0, Y, X1, Y + BAR_H, TRACK);
-        Draw.rect(g, X1 - (X1 - X0) * window, Y, X1, Y + BAR_H, ZONE);
-        Draw.rect(g, X0, Y + 2, X0 + (X1 - X0) * fill(), Y + BAR_H - 2, pushed ? 0xFF7A7A80 : 0xFFE8C070);
-        text(g, tr("simple.strikes", Math.min(stroke + 1, strokes), strokes), AX0 + 10, AY1 - 30, TEXT, .9f);
+        // The plank being sawn between them, the saw going the way of the stroke
+        Draw.itemAt(g, subject, cx, 100, 22);
+        float f = fill(), way = side() == 0 ? -1 : 1;
+        Draw.itemRotated(g, tool.isEmpty() ? new ItemStack(net.minecraft.world.item.Items.IRON_AXE) : tool, cx + way * (f - .5f) * 16, 124, .9f, 90 + way * 10);
+        track(g, X0, Y, X1, Y + BAR_H);
+        Draw.rect(g, X1 - (X1 - X0) * window, Y, X1, Y + BAR_H, Draw.argb(170, ZONE));
+        fill(g, X0 + 1, Y + 2, X0 + 1 + (X1 - X0 - 2) * f, Y + BAR_H - 2, pushed ? 0xFF7A7A80 : 0xFFE8C070);
+        platedLeft(g, tr("simple.strikes", Math.min(stroke + 1, strokes), strokes), AX0 + 10, AY1 - 34, TEXT, .9f);
         Component slip = tr("simple.errors", slips, maxSlips);
-        text(g, slip, AX1 - 10 - Draw.width(slip, .9f), AY1 - 30, slips > 0 ? BAD : TEXT, .9f);
+        platedLeft(g, slip, AX1 - 10 - Draw.width(slip, .9f), AY1 - 34, slips > 0 ? BAD : TEXT, .9f);
     }
 }

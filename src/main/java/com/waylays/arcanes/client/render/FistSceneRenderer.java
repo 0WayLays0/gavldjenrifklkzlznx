@@ -24,10 +24,9 @@ import static com.waylays.arcanes.client.render.FistMesh.MINT;
 import static com.waylays.arcanes.client.render.FistMesh.VIOLET;
 
 /**
- * The Spirit Fists' spells, drawn: hands of jade spirit studded with crystals, thrust out of swirling violet portals,
- * jade rune circles on the ground. A fist punching out of a portal at the shoulder; portals all round a spot, a fist
- * out of each in turn; a fist uppercutting out of the ground; an open hand slammed down out of a portal above; a hand
- * rising out of a rune circle that closes on its prey; two fists hovering at the shoulders, punching; a colossal fist
+ * The Spirit Fists' spells, drawn: hands of jade spirit studded with crystals, thrust out of swirling violet portals.
+ * A fist punching out of a portal at the shoulder; portals all round a spot, a fist out of each in turn; a fist uppercutting out of the ground; an open hand slammed down out of a portal above; a hand
+ * rising out of a portal on the ground that closes on its prey; two fists hovering at the shoulders, punching; a colossal fist
  * falling out of a portal in the sky, the ground bursting round it.
  */
 public class FistSceneRenderer extends EntityRenderer<FistScene> {
@@ -97,7 +96,6 @@ public class FistSceneRenderer extends EntityRenderer<FistScene> {
     private void barrage(FistScene e, PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age, int light) {
         int seed = e.getId();
         float shown = Math.min(1, age / 4f) * fadeOut(e, age, 8);
-        FistMesh.runes(poseStack, buffer, new Vector3f(), FistScene.BARRAGE_R + .6f, age, shown);
         Vector3f centre = new Vector3f(0, 1, 0);
         for (int k = 0; k < FistScene.BARRAGE_PUNCHES; k++) {
             float opens = 1 + k * FistScene.BARRAGE_EVERY;
@@ -134,7 +132,6 @@ public class FistSceneRenderer extends EntityRenderer<FistScene> {
 
     private void upheaval(FistScene e, PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age, float pt, int light) {
         float shown = Math.min(1, age / 5f) * fadeOut(e, age, 8);
-        FistMesh.runes(poseStack, buffer, new Vector3f(), FistScene.UPHEAVAL_R + .4f, age, shown);
         FistMesh.portal(poseStack, buffer, view, new Vector3f(0, .1f, 0), UP, 1.3f, age, shown);
         float size = 1.5f;
         // Out of the ground in a few ticks, held a moment, then down again
@@ -157,7 +154,6 @@ public class FistSceneRenderer extends EntityRenderer<FistScene> {
 
     private void palm(FistScene e, PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age, float pt, int light) {
         float shown = Math.min(1, age / 4f) * fadeOut(e, age, 8);
-        FistMesh.runes(poseStack, buffer, new Vector3f(), FistScene.PALM_R, age, shown);
         float high = FistScene.PALM_HEIGHT;
         FistMesh.portal(poseStack, buffer, view, new Vector3f(0, high, 0), DOWN, 2.2f, age, shown);
         float size = 2.4f;
@@ -183,7 +179,6 @@ public class FistSceneRenderer extends EntityRenderer<FistScene> {
     private void grasp(FistScene e, PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age, float pt, int light) {
         float letGo = FistScene.GRASP_CLOSE + e.hold();
         float shown = Math.min(1, age / 4f) * fadeOut(e, age, 6);
-        FistMesh.runes(poseStack, buffer, new Vector3f(), 1.8f, age, shown);
         FistMesh.portal(poseStack, buffer, view, new Vector3f(0, .08f, 0), UP, 1.4f, age, shown * (1 - BossMesh.ramp(age, FistScene.GRASP_CLOSE, FistScene.GRASP_CLOSE + 6)));
         float size = 2.3f;
         float rise = BossMesh.ramp(age, 0, FistScene.GRASP_CLOSE * .6f);
@@ -275,7 +270,6 @@ public class FistSceneRenderer extends EntityRenderer<FistScene> {
 
     private void colossus(FistScene e, PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age, float pt, int light) {
         float shown = Math.min(1, age / 6f) * fadeOut(e, age, 12);
-        FistMesh.runes(poseStack, buffer, new Vector3f(), FistScene.COLOSSUS_R, age, shown);
         float high = FistScene.COLOSSUS_HEIGHT;
         FistMesh.portal(poseStack, buffer, view, new Vector3f(0, high, 0), DOWN, 5.5f, age, shown);
         float size = 5;

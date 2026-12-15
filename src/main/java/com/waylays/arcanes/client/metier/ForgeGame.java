@@ -109,12 +109,27 @@ public class ForgeGame extends MinigameScreen {
     }
 
     @Override
+    protected int game() {
+        return 3;
+    }
+
+    @Override
     protected void drawGame(GuiGraphics g, float mx, float my) {
         float cx = (AX0 + AX1) / 2f;
-        Draw.rect(g, X0, Y, X1, Y + BAR_H, TRACK);
-        Draw.rect(g, X1 - (X1 - X0) * window, Y, X1, Y + BAR_H, ZONE);
-        Draw.rect(g, X0, Y + 4, X0 + (X1 - X0) * fill(), Y + BAR_H - 4, struck ? 0xFF7A7A80 : 0xFFE8A050);
-        centered(g, tr("simple.strikes", Math.min(beat + 1, beats), beats), cx - 70, Y + 42, TEXT, 1);
-        centered(g, tr("simple.errors", errors, maxErrors), cx + 70, Y + 42, errors > 0 ? BAD : TEXT, 1);
+        plate(g, X0 - 12, Y - 12, X1 + 12, Y + BAR_H + 28);
+        // The metal heating in the bar, to strike once it glows in the green at its end
+        track(g, X0, Y, X1, Y + BAR_H);
+        float z0 = X1 - (X1 - X0) * window;
+        Draw.rect(g, z0, Y, X1, Y + BAR_H, Draw.argb(170, ZONE));
+        Draw.rect(g, z0, Y - 2, z0 + 1, Y + BAR_H + 2, GOOD);
+        float f = fill();
+        fill(g, X0 + 1, Y + 4, X0 + 1 + (X1 - X0 - 2) * f, Y + BAR_H - 4, struck ? 0xFF6A6A70 : Draw.heat(.35f + .65f * f));
+        // On the anvil: the piece, and the hammer lifted as the metal heats, brought down at the strike
+        float anvilX = AX0 + 2.5f * 18, anvilTop = AY0 + 8 * 18 - 24;
+        Draw.itemAt(g, subject, anvilX, anvilTop - 4, 14);
+        float lift = struck ? 0 : 50 * f;
+        Draw.itemRotated(g, tool.isEmpty() ? new ItemStack(net.minecraft.world.item.Items.MACE) : tool, anvilX + 10, anvilTop - 16, 1.1f, -lift);
+        centered(g, tr("simple.strikes", Math.min(beat + 1, beats), beats), cx - 70, Y + BAR_H + 10, TEXT, 1);
+        centered(g, tr("simple.errors", errors, maxErrors), cx + 70, Y + BAR_H + 10, errors > 0 ? BAD : TEXT, 1);
     }
 }
