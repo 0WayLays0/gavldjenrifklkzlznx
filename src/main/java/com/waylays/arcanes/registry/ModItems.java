@@ -101,6 +101,9 @@ public final class ModItems {
     /** The Plague Claws' spellbook: 8 slots, +10% Plague Claws Spell Power, +200 max mana. */
     public static final DeferredHolder<Item, Item> PLAGUE_CLAWS_CODEX = ITEMS.register("plague_claws_codex",
             () -> spellbook(8, ModAttributes.CLAWS_SPELL_POWER));
+    /** Disaster Obsidian's spellbook: 8 slots, +10% Disaster Obsidian Spell Power, +200 max mana. */
+    public static final DeferredHolder<Item, Item> DISASTER_OBSIDIAN_CODEX = ITEMS.register("disaster_obsidian_codex",
+            () -> spellbook(8, ModAttributes.OBSIDIAN_SPELL_POWER));
 
 
     /** A white cane (see CaneItem): its tap, right click, lights a blind player's surroundings (/ecran ... aveugle). */

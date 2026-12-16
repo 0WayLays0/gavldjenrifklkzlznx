@@ -676,7 +676,8 @@ public final class ClientSmokeTest {
                     : school.equals(ModSchools.OTHER_RESOURCE) ? ModItems.OTHER_CODEX.get()
                     : school.equals(ModSchools.SPIRIT_FISTS_RESOURCE) ? ModItems.SPIRIT_FISTS_CODEX.get()
                     : school.equals(ModSchools.POLLUTED_RESOURCE) ? ModItems.POLLUTED_CODEX.get()
-                    : school.equals(ModSchools.CLAWS_RESOURCE) ? ModItems.PLAGUE_CLAWS_CODEX.get() : ModItems.GOLDEN_GRIMOIRE.get();
+                    : school.equals(ModSchools.CLAWS_RESOURCE) ? ModItems.PLAGUE_CLAWS_CODEX.get()
+                    : school.equals(ModSchools.OBSIDIAN_RESOURCE) ? ModItems.DISASTER_OBSIDIAN_CODEX.get() : ModItems.GOLDEN_GRIMOIRE.get();
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(book));
             // A sturdy target dummy 6 blocks in front of the player, at eye level of the raycast
             Vec3 forward = Vec3.directionFromRotation(0, player.getYRot());

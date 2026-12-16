@@ -628,6 +628,12 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> LACERATION_RAIN = register(new com.waylays.arcanes.spells.claws.LacerationRainSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> VOID_CLAWS = register(new com.waylays.arcanes.spells.claws.VoidClawsSpell());
 
+    // Disaster Obsidian: spikes of volcanic obsidian, black, dark violet and magenta
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> OBSIDIAN_ERUPTION = register(new com.waylays.arcanes.spells.obsidian.ObsidianEruptionSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> DARK_BASTION = register(new com.waylays.arcanes.spells.obsidian.DarkBastionSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> TORMENT_CIRCLE = register(new com.waylays.arcanes.spells.obsidian.TormentCircleSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> CATACLYSM_LANCE = register(new com.waylays.arcanes.spells.obsidian.CataclysmLanceSpell());
+
 
     // Plant Magic
     public static final DeferredHolder<AbstractSpell, AbstractSpell> THORN_BLOOM = register(new com.waylays.arcanes.spells.plant.ThornBloomSpell());

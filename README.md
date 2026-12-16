@@ -584,6 +584,24 @@ verte ; 8 emplacements) ; focus : os, œil d'araignée, boule de slime, patte de
 
 Griffes, traînées, anneaux et icônes dessinés pour l'addon (`tools/claw_assets.py`).
 
+### Obsidienne du Désastre (Disaster Obsidian)
+
+De l'**obsidienne volcanique** : noir profond, violet sombre, une lueur **magenta** qui monte de ses racines, en **pics
+acérés** et en **formations cristallines** à facettes, qui sortent du sol et y rentrent (jamais en fondu : c'est de la
+pierre). Style brutal, minéral, destructeur et majestueux (d'après la planche de référence donnée : formes et couleurs
+originales). Livre : **Codex of Disaster Obsidian** (couvertures de verre noir-violet, ferrures de fer, un amas de pics
+éclairé de magenta, une gemme magenta ; 8 emplacements) ; focus : obsidienne, obsidienne pleureuse, éclat d'améthyste,
+crème de magma. Aucune invocation.
+
+| Sort | Effet |
+|---|---|
+| **Obsidian Eruption** (éruption d'obsidienne, peu commun) | Des pics d'obsidienne **jaillissent du sol** sous la cible (24 blocs) en un amas de pointes (rayon 2,75 à 3,75 blocs), des éclats volent : dégâts, **projetés en l'air**, lenteur II 3 s. Les pics restent 3 s puis rentrent dans le sol. |
+| **Dark Bastion** (bastion obscur, rare) | Une **forteresse de pics** s'élève autour du lanceur (16 pics penchés vers l'extérieur, un anneau intérieur, 4 grandes flèches ; 3,4 blocs, 8 à 12 s) : le lanceur et ses alliés dedans ont **Résistance II**, ce qu'on lance dessus **s'arrête** au bord, et les ennemis aux pics sont blessés (une fois par seconde) et **repoussés**. |
+| **Circle of Torment** (cercle de supplice, épique) | Des pics sortent **en cercle** autour du lanceur (7 blocs), puis **se referment** vers le centre en 2 s en entraînant les ennemis pris dedans (ils ne peuvent pas sortir), jusqu'à former une **cage de cristal** (pointes qui se rejoignent au-dessus) : ceux qui y sont enfermés sont ralentis (IV) et **mordus chaque seconde**, 4 à 6 s. Le lanceur n'est pas retenu. |
+| **Cataclysm Lance** (lance du cataclysme, légendaire) | Le lanceur rassemble l'obsidienne en une **gigantesque lance cristalline** devant lui (0,8 s, des pics plus petits se resserrent autour), puis la **projette** droit devant (jusqu'à 50 blocs) : au premier obstacle ou ennemi, elle **éclate en fragments** (rayon 5 à 6 blocs) : gros dégâts (moitié au bord), projetés au loin. |
+
+Obsidienne, anneaux et icônes dessinés pour l'addon (`tools/obsidian_assets.py`).
+
 **`/marchesurleau`** (staff) : l'eau porte le joueur comme un sol (comme la lave pour un arpenteur) ; accroupi, il y entre
 normalement. Seul : bascule pour soi ; `/marchesurleau <joueurs> [oui|non]` pour d'autres.
 

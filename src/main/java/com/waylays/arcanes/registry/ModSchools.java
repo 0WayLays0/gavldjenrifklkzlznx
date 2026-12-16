@@ -532,6 +532,26 @@ public final class ModSchools {
             CLAWS_MAGIC
     ));
 
+    /**
+     * Disaster Obsidian: volcanic obsidian, deep black and dark violet, a magenta glow at its roots, in sharp spikes,
+     * curved blades and crystal formations that are made, moved and reshaped; brutal, mineral, destructive, majestic.
+     * Four spells. Nothing summoned.
+     */
+    public static final ResourceLocation OBSIDIAN_RESOURCE = ArcanesOublies.id("obsidian");
+    public static final TagKey<Item> OBSIDIAN_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("obsidian_focus"));
+    public static final ResourceKey<DamageType> OBSIDIAN_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("obsidian_magic"));
+    public static final int OBSIDIAN_COLOR = 0xB02CD8;
+
+    public static final DeferredHolder<SchoolType, SchoolType> OBSIDIAN = SCHOOLS.register(OBSIDIAN_RESOURCE.getPath(), () -> new SchoolType(
+            OBSIDIAN_RESOURCE,
+            OBSIDIAN_FOCUS,
+            Component.translatable("school." + ArcanesOublies.MODID + ".obsidian").withStyle(Style.EMPTY.withColor(OBSIDIAN_COLOR)),
+            ModAttributes.OBSIDIAN_SPELL_POWER,
+            ModAttributes.OBSIDIAN_MAGIC_RESIST,
+            sound(SoundEvents.BASALT_BREAK),
+            OBSIDIAN_MAGIC
+    ));
+
     private ModSchools() {}
 
     /** A school's default cast sound, as the holder Iron's asks for. */

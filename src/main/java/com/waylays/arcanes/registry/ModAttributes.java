@@ -72,6 +72,8 @@ public final class ModAttributes {
     public static final DeferredHolder<Attribute, Attribute> POLLUTED_MAGIC_RESIST = resistanceAttribute("polluted");
     public static final DeferredHolder<Attribute, Attribute> CLAWS_SPELL_POWER = powerAttribute("claws");
     public static final DeferredHolder<Attribute, Attribute> CLAWS_MAGIC_RESIST = resistanceAttribute("claws");
+    public static final DeferredHolder<Attribute, Attribute> OBSIDIAN_SPELL_POWER = powerAttribute("obsidian");
+    public static final DeferredHolder<Attribute, Attribute> OBSIDIAN_MAGIC_RESIST = resistanceAttribute("obsidian");
 
     private ModAttributes() {}
 
