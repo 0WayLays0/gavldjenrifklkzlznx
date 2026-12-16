@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:redstone",
+    "minecraft:redstone_block",
+    "minecraft:fermented_spider_eye",
+    "minecraft:nether_wart"
+  ]
+}

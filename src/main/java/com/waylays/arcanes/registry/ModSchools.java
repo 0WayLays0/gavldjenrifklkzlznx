@@ -492,6 +492,27 @@ public final class ModSchools {
             SPIRIT_FISTS_MAGIC
     ));
 
+    /**
+     * Polluted Magic: red mana gone foul. Thick smoke of black and crimson, crawling with red lightning; nothing but
+     * areas, and they spare no one but the caster (allies, team-mates and the caster's own summons are struck too):
+     * a magic for one alone, never for a fight side by side. Four spells: a lasting miasma, a contagion that spreads from
+     * one to the next, a storm round the caster, and a collapse that gathers and bursts. Nothing summoned.
+     */
+    public static final ResourceLocation POLLUTED_RESOURCE = ArcanesOublies.id("polluted");
+    public static final TagKey<Item> POLLUTED_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("polluted_focus"));
+    public static final ResourceKey<DamageType> POLLUTED_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("polluted_magic"));
+    public static final int POLLUTED_COLOR = 0xE0283A;
+
+    public static final DeferredHolder<SchoolType, SchoolType> POLLUTED = SCHOOLS.register(POLLUTED_RESOURCE.getPath(), () -> new SchoolType(
+            POLLUTED_RESOURCE,
+            POLLUTED_FOCUS,
+            Component.translatable("school." + ArcanesOublies.MODID + ".polluted").withStyle(Style.EMPTY.withColor(POLLUTED_COLOR)),
+            ModAttributes.POLLUTED_SPELL_POWER,
+            ModAttributes.POLLUTED_MAGIC_RESIST,
+            sound(SoundEvents.BLAZE_SHOOT),
+            POLLUTED_MAGIC
+    ));
+
     private ModSchools() {}
 
     /** A school's default cast sound, as the holder Iron's asks for. */

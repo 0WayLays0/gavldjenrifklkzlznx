@@ -97,7 +97,8 @@ public final class ModCreativeTabs {
             new Section(ModSchools.GALE, () -> new ItemStack(ModItems.VIOLET_GALE_CODEX.get()), List.of(ModItems.VIOLET_GALE_CODEX)),
             new Section(ModSchools.RINGS, () -> new ItemStack(ModItems.EIGHT_RINGS_CODEX.get()), List.of(ModItems.EIGHT_RINGS_CODEX)),
             new Section(ModSchools.OTHER, () -> new ItemStack(ModItems.OTHER_CODEX.get()), List.of(ModItems.OTHER_CODEX)),
-            new Section(ModSchools.SPIRIT_FISTS, () -> new ItemStack(ModItems.SPIRIT_FISTS_CODEX.get()), List.of(ModItems.SPIRIT_FISTS_CODEX)));
+            new Section(ModSchools.SPIRIT_FISTS, () -> new ItemStack(ModItems.SPIRIT_FISTS_CODEX.get()), List.of(ModItems.SPIRIT_FISTS_CODEX)),
+            new Section(ModSchools.POLLUTED, () -> new ItemStack(ModItems.POLLUTED_CODEX.get()), List.of(ModItems.POLLUTED_CODEX)));
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup." + ArcanesOublies.MODID))

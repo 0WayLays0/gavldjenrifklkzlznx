@@ -95,6 +95,9 @@ public final class ModItems {
     /** The Spirit Fists' spellbook: 10 slots, +10% Spirit Fists Spell Power, +200 max mana. */
     public static final DeferredHolder<Item, Item> SPIRIT_FISTS_CODEX = ITEMS.register("spirit_fists_codex",
             () -> spellbook(10, ModAttributes.SPIRIT_FISTS_SPELL_POWER));
+    /** Polluted Magic's spellbook: 8 slots, +10% Polluted Spell Power, +200 max mana. */
+    public static final DeferredHolder<Item, Item> POLLUTED_CODEX = ITEMS.register("polluted_codex",
+            () -> spellbook(8, ModAttributes.POLLUTED_SPELL_POWER));
 
 
     /** A white cane (see CaneItem): its tap, right click, lights a blind player's surroundings (/ecran ... aveugle). */

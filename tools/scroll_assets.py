@@ -71,6 +71,8 @@ PALETTES = {
     "other": ["1a1a22", "22222c", "2c2c38", "121218", "16161e", "ff6ad5", "8a5cff", "3ad7ff", "f4f4ff", "c8c8dc", "7a7a96"],
     # Jade paper, the writing in violet, silver rod ends
     "spirit_fists": ["cfeee0", "dcf5ea", "eefcf6", "a8d8c2", "bce4d2", "9a4dff", "6a2ad0", "2c1060", "dce2f5", "a8b0cc", "6e76a0"],
+    # Soot-grey paper stained red, the writing in blood red, blackened iron rod ends
+    "polluted": ["5a4a4c", "6a5658", "7c6668", "3e3234", "4c3e40", "ff3a48", "c81e2c", "640a14", "b0a8ac", "787074", "3e383c"],
 }
 
 

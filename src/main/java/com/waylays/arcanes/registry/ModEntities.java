@@ -731,6 +731,10 @@ public final class ModEntities {
             "rune_art", EntityType.Builder.<com.waylays.arcanes.entity.rune.RuneArt>of(
                     com.waylays.arcanes.entity.rune.RuneArt::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(16).updateInterval(1)
                     .fireImmune());
+    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.polluted.PollutedScene>> POLLUTED_SCENE = register(
+            "polluted_scene", EntityType.Builder.<com.waylays.arcanes.entity.polluted.PollutedScene>of(
+                    com.waylays.arcanes.entity.polluted.PollutedScene::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(16).updateInterval(1)
+                    .fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.aberration.AberrationScene>> ABERRATION_SCENE = register(
             "aberration_scene", EntityType.Builder.<com.waylays.arcanes.entity.aberration.AberrationScene>of(
                     com.waylays.arcanes.entity.aberration.AberrationScene::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(16).updateInterval(1)

@@ -615,6 +615,12 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> GUARDIAN_FISTS = register(new com.waylays.arcanes.spells.fists.GuardianFistsSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> COLOSSUS_DESCENT = register(new com.waylays.arcanes.spells.fists.ColossusDescentSpell());
 
+    // Polluted Magic: thick smoke and red lightning, areas only, sparing no one but the caster
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> RED_MIASMA = register(new com.waylays.arcanes.spells.polluted.RedMiasmaSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> CONTAGION = register(new com.waylays.arcanes.spells.polluted.ContagionSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> CRIMSON_STORM = register(new com.waylays.arcanes.spells.polluted.CrimsonStormSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> SCARLET_COLLAPSE = register(new com.waylays.arcanes.spells.polluted.ScarletCollapseSpell());
+
 
     // Plant Magic
     public static final DeferredHolder<AbstractSpell, AbstractSpell> THORN_BLOOM = register(new com.waylays.arcanes.spells.plant.ThornBloomSpell());
