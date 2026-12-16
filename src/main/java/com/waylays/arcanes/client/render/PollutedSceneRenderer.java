@@ -124,20 +124,20 @@ public class PollutedSceneRenderer extends EntityRenderer<PollutedScene> {
         float top = e.getSize() * .45f + 1.2f;
         VertexConsumer c = smog(buffer);
         // The heaped cloud: billows piled over the ground, higher in the middle, turning slowly, each its own way
-        int n = 14 + (int) (e.getSize() * 4);
+        int n = 24 + (int) (e.getSize() * 8);
         for (int k = 0; k < n; k++) {
             float h1 = hash(seed + k), h2 = hash(seed + k * 3 + 1), h3 = hash(seed + k * 7 + 2);
             float a = h1 * Mth.TWO_PI + age * (.004f + .006f * h3) * (k % 2 == 0 ? 1 : -1);
             float rr = r * Mth.sqrt(h2);
             float y = .4f + h3 * top * (1 - .6f * rr / Math.max(r, .01f));
-            float size = (1.4f + 1.2f * h3) * (.6f + .4f * out) * (1 + .06f * Mth.sin(age * .1f + k));
+            float size = (2.2f + 1.6f * h3) * (.6f + .4f * out) * (1 + .06f * Mth.sin(age * .1f + k));
             billow(c, poseStack, view, new Vector3f(Mth.cos(a) * rr, y, Mth.sin(a) * rr), size, a + age * .01f, k, stage(end, h1));
         }
         // A skirt of smoke along its edge, low over the ground
-        int m = 8 + (int) (r * 2);
+        int m = 12 + (int) (r * 3);
         for (int k = 0; k < m; k++) {
             float a = k * Mth.TWO_PI / m + age * .003f + hash(seed + k * 11) * .3f;
-            billow(c, poseStack, view, new Vector3f(Mth.cos(a) * r * .95f, .3f, Mth.sin(a) * r * .95f), 1.3f * (.5f + .5f * out), a, k + 1,
+            billow(c, poseStack, view, new Vector3f(Mth.cos(a) * r * .95f, .4f, Mth.sin(a) * r * .95f), 2.1f * (.5f + .5f * out), a, k + 1,
                     stage(end, hash(seed + k * 13)));
         }
         // Red lightning crawling through it, a new crawl every few ticks
@@ -176,13 +176,13 @@ public class PollutedSceneRenderer extends EntityRenderer<PollutedScene> {
         for (int i = 0; i < sick.size(); i++) {
             Entity t = sick.get(i);
             Vector3f base = rel(e, t, pt, 0);
-            float h = t.getBbHeight(), w = t.getBbWidth() * .6f + .25f;
+            float h = t.getBbHeight(), w = t.getBbWidth() * .7f + .3f;
             // Smoke wound round it, climbing
-            for (int k = 0; k < 7; k++) {
-                float a = k * Mth.TWO_PI / 7 + age * .06f + i;
-                float y = .15f + h * ((k / 7f + age * .01f) % 1f);
+            for (int k = 0; k < 10; k++) {
+                float a = k * Mth.TWO_PI / 10 + age * .06f + i;
+                float y = .15f + h * ((k / 10f + age * .01f) % 1f);
                 Vector3f p = new Vector3f(base).add(Mth.cos(a) * w, y, Mth.sin(a) * w);
-                billow(c, poseStack, view, p, .75f + .3f * hash(seed + i * 9 + k), a, k + i, stage(end, hash(seed + i * 5 + k)));
+                billow(c, poseStack, view, p, 1.05f + .4f * hash(seed + i * 9 + k), a, k + i, stage(end, hash(seed + i * 5 + k)));
             }
             // Sparks crackling over it
             for (int j = 0; j < 2; j++) {
@@ -218,18 +218,18 @@ public class PollutedSceneRenderer extends EntityRenderer<PollutedScene> {
         for (int ring = 0; ring < 3; ring++) {
             float y = .3f + ring * 1.1f;
             float rad = r * (.92f - ring * .08f) * (.4f + .6f * grow);
-            for (int k = 0; k < 16; k++) {
-                float a = k * Mth.TWO_PI / 16 + age * (.09f - ring * .015f) + ring;
+            for (int k = 0; k < 26; k++) {
+                float a = k * Mth.TWO_PI / 26 + age * (.09f - ring * .015f) + ring;
                 Vector3f p = new Vector3f(Mth.cos(a) * rad, y + .2f * Mth.sin(age * .2f + k), Mth.sin(a) * rad);
-                billow(c, poseStack, view, p, 1.6f - ring * .2f, a, k + ring, stage(end, hash(seed + ring * 31 + k)));
+                billow(c, poseStack, view, p, 2.3f - ring * .3f, a, k + ring, stage(end, hash(seed + ring * 31 + k)));
             }
         }
         // Wisps rising round the eye
-        for (int k = 0; k < 10; k++) {
+        for (int k = 0; k < 14; k++) {
             float a = hash(seed + k * 3) * Mth.TWO_PI + age * .12f;
             float rad = 2.2f + .8f * hash(seed + k * 5);
             float y = (age * .05f + hash(seed + k * 7) * 3) % 3f;
-            billow(c, poseStack, view, new Vector3f(Mth.cos(a) * rad, y, Mth.sin(a) * rad), .9f * (1 - y / 4), a, k, stage(end, hash(seed + k)));
+            billow(c, poseStack, view, new Vector3f(Mth.cos(a) * rad, y, Mth.sin(a) * rad), 1.3f * (1 - y / 4), a, k, stage(end, hash(seed + k)));
         }
         // Crescents of lightning whirling inside the wall
         int beat = (int) (age / 2);
@@ -261,18 +261,18 @@ public class PollutedSceneRenderer extends EntityRenderer<PollutedScene> {
         if (age < gather) {
             float g = age / gather;
             // A ring of smoke on the ground, where the burst will reach
-            int m = 20 + (int) (r * 2);
+            int m = 28 + (int) (r * 3);
             for (int k = 0; k < m; k++) {
                 float a = k * Mth.TWO_PI / m + age * .01f;
-                billow(c, poseStack, view, new Vector3f(Mth.cos(a) * r, .2f, Mth.sin(a) * r), 1.1f, a, k, 1);
+                billow(c, poseStack, view, new Vector3f(Mth.cos(a) * r, .4f, Mth.sin(a) * r), 1.8f, a, k, 1);
             }
             // Smoke drawn in, spiralling to the core
-            for (int k = 0; k < 24; k++) {
+            for (int k = 0; k < 40; k++) {
                 float f = (hash(seed + k) + age * .025f) % 1f;
                 float rad = r * (1 - f);
                 float a = hash(seed + k * 3) * Mth.TWO_PI + f * 4;
                 float y = core.y + (1 - f) * 2 * (hash(seed + k * 5) - .3f);
-                billow(c, poseStack, view, new Vector3f(Mth.cos(a) * rad, y, Mth.sin(a) * rad), 1.7f - f, a, k, f > .85f ? 2 : 0);
+                billow(c, poseStack, view, new Vector3f(Mth.cos(a) * rad, y, Mth.sin(a) * rad), 2.6f - 1.4f * f, a, k, f > .85f ? 2 : 0);
             }
             // Lightning crawling out of the core, more of it as it fills
             int beat = (int) (age / 2);
@@ -291,16 +291,16 @@ public class PollutedSceneRenderer extends EntityRenderer<PollutedScene> {
         float s2 = Math.min(1, since / 10);
         float rad = r * (1 - (1 - s2) * (1 - s2));
         // The ring of smoke flung out, tearing as it goes
-        for (int k = 0; k < 32; k++) {
-            float a = k * Mth.TWO_PI / 32 + hash(seed + k) * .2f;
+        for (int k = 0; k < 48; k++) {
+            float a = k * Mth.TWO_PI / 48 + hash(seed + k) * .2f;
             Vector3f p = new Vector3f(Mth.cos(a) * rad, .4f + hash(seed + k * 3) * .8f, Mth.sin(a) * rad);
-            billow(c, poseStack, view, p, 1.8f + 1.2f * t, a, k, Math.min(3, (int) (t * 4)));
+            billow(c, poseStack, view, p, 2.6f + 1.4f * t, a, k, Math.min(3, (int) (t * 4)));
         }
         // A pall over where it burst
-        for (int k = 0; k < 10; k++) {
+        for (int k = 0; k < 16; k++) {
             float a = hash(seed + k * 7) * Mth.TWO_PI;
             float rr = r * .5f * hash(seed + k * 9);
-            billow(c, poseStack, view, new Vector3f(Mth.cos(a) * rr, 1 + t * 2 + hash(seed + k) * 1.5f, Mth.sin(a) * rr), 2.4f, a, k + 2,
+            billow(c, poseStack, view, new Vector3f(Mth.cos(a) * rr, 1 + t * 2 + hash(seed + k) * 1.5f, Mth.sin(a) * rr), 3.2f, a, k + 2,
                     Math.min(3, (int) (t * 4)));
         }
         if (since < 8) {
