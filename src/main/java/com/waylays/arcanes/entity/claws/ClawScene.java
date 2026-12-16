@@ -340,7 +340,7 @@ public class ClawScene extends SpellEffectEntity {
         s.parent = this;
         thrown++;
         this.entityData.set(DATA_COUNT, count() - 1);
-        sound(SoundEvents.TRIDENT_THROW, .8f, 1.4f + .05f * thrown);
+        sound(SoundEvents.TRIDENT_THROW.value(), .8f, 1.4f + .05f * thrown);
     }
 
     /** Where the {@code k}-th of {@code n} claws of the swarm hovers, round a caster standing at {@code feet} facing {@code yaw}. */
