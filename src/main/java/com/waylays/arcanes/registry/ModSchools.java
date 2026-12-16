@@ -513,6 +513,25 @@ public final class ModSchools {
             POLLUTED_MAGIC
     ));
 
+    /**
+     * The Plague Claws: claws of blood-red energy with a glowing toxic green edge, curved, sharp and twisted, leaving
+     * trails behind them and turning in circles; brutal, wild, uncanny. Five spells, their wounds toxic. Nothing summoned.
+     */
+    public static final ResourceLocation CLAWS_RESOURCE = ArcanesOublies.id("claws");
+    public static final TagKey<Item> CLAWS_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("claws_focus"));
+    public static final ResourceKey<DamageType> CLAWS_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("claws_magic"));
+    public static final int CLAWS_COLOR = 0xC8102E;
+
+    public static final DeferredHolder<SchoolType, SchoolType> CLAWS = SCHOOLS.register(CLAWS_RESOURCE.getPath(), () -> new SchoolType(
+            CLAWS_RESOURCE,
+            CLAWS_FOCUS,
+            Component.translatable("school." + ArcanesOublies.MODID + ".claws").withStyle(Style.EMPTY.withColor(CLAWS_COLOR)),
+            ModAttributes.CLAWS_SPELL_POWER,
+            ModAttributes.CLAWS_MAGIC_RESIST,
+            sound(SoundEvents.PLAYER_ATTACK_SWEEP),
+            CLAWS_MAGIC
+    ));
+
     private ModSchools() {}
 
     /** A school's default cast sound, as the holder Iron's asks for. */

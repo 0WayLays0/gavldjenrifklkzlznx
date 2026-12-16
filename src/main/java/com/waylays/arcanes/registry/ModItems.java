@@ -98,6 +98,9 @@ public final class ModItems {
     /** Polluted Magic's spellbook: 8 slots, +10% Polluted Spell Power, +200 max mana. */
     public static final DeferredHolder<Item, Item> POLLUTED_CODEX = ITEMS.register("polluted_codex",
             () -> spellbook(8, ModAttributes.POLLUTED_SPELL_POWER));
+    /** The Plague Claws' spellbook: 8 slots, +10% Plague Claws Spell Power, +200 max mana. */
+    public static final DeferredHolder<Item, Item> PLAGUE_CLAWS_CODEX = ITEMS.register("plague_claws_codex",
+            () -> spellbook(8, ModAttributes.CLAWS_SPELL_POWER));
 
 
     /** A white cane (see CaneItem): its tap, right click, lights a blind player's surroundings (/ecran ... aveugle). */

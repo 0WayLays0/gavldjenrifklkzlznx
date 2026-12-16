@@ -566,6 +566,24 @@ fumée sur les couvertures, un rubis au cœur ; 8 emplacements) ; focus : redsto
 fermenté, verrue du Nether. Aucune invocation. Fumée, icônes, livre et anneau dessinés pour l'addon
 (`tools/pollution_assets.py`).
 
+### Griffes du Fléau (Plague Claws)
+
+Des **griffes d'énergie rouge sang**, bordées d'un **vert toxique lumineux**, courbées, acérées et déformées, qui laissent
+des **traînées d'énergie** derrière elles et tournent en cercles (d'après la planche de référence donnée : formes et
+couleurs originales). Style brutal, sauvage et surnaturel. Leurs blessures **empoisonnent**. Livre : **Codex of the
+Plague Claws** (cuir rouge sang, ferrures de bronze noirci, trois griffures vertes en travers des couvertures, une gemme
+verte ; 8 emplacements) ; focus : os, œil d'araignée, boule de slime, patte de lapin. Aucune invocation.
+
+| Sort | Effet |
+|---|---|
+| **Predator's Rake** (griffure du prédateur, commun) | Trois griffes écarlates et vertes jaillissent des doigts du lanceur et lacèrent en arcs courbés tout ce qui est devant lui (cône de 5,5 blocs) : dégâts, léger recul, poison 3 s. |
+| **Circular Rend** (déchirement circulaire, peu commun) | 4 à 6 griffes apparaissent autour du lanceur et tournent à grande vitesse (7 à 11 s, elles le suivent) : un cercle de lames qui frappe et **repousse** quiconque s'approche à moins de 3,6 blocs (au plus une fois par demi-seconde chacun). |
+| **Judgment Claw** (griffe du jugement, rare) | Une **immense griffe spectrale** apparaît dans les airs au-dessus de l'endroit visé (28 blocs), y reste un instant (marque au sol), puis **s'abat** (1,4 s après) : explosion rouge et verte sur 5 à 6 blocs, dégâts (moins au bord), projetés en l'air, poison II 4 s. |
+| **Rain of Lacerations** (pluie de lacérations, rare) | 7 à 11 petites griffes se rassemblent en éventail derrière le lanceur, puis sont **projetées l'une après l'autre** vers les ennemis les plus proches (18 blocs ; droit devant s'il n'y en a pas), chacune sur sa **trajectoire courbe** imprévisible ; chacune frappe le premier ennemi qu'elle touche. |
+| **Void Claws** (griffes du néant, légendaire) | Le lanceur rassemble sa magie : **cinq griffes gigantesques** apparaissent autour de lui, reliées à ses mains par des fils d'énergie, puis **convergent** d'un coup vers l'endroit visé (26 blocs) et y libèrent une **gigantesque décharge** (2 s après le lancement) : 7 à 8 blocs, gros dégâts (moitié au bord), projetés au loin, poison II 6 s. |
+
+Griffes, traînées, anneaux et icônes dessinés pour l'addon (`tools/claw_assets.py`).
+
 **`/marchesurleau`** (staff) : l'eau porte le joueur comme un sol (comme la lave pour un arpenteur) ; accroupi, il y entre
 normalement. Seul : bascule pour soi ; `/marchesurleau <joueurs> [oui|non]` pour d'autres.
 

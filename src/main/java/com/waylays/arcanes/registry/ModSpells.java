@@ -621,6 +621,13 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> CRIMSON_STORM = register(new com.waylays.arcanes.spells.polluted.CrimsonStormSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> SCARLET_COLLAPSE = register(new com.waylays.arcanes.spells.polluted.ScarletCollapseSpell());
 
+    // The Plague Claws: claws of blood-red energy edged in toxic green
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> PREDATOR_RAKE = register(new com.waylays.arcanes.spells.claws.PredatorRakeSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> CIRCULAR_REND = register(new com.waylays.arcanes.spells.claws.CircularRendSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> JUDGMENT_CLAW = register(new com.waylays.arcanes.spells.claws.JudgmentClawSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> LACERATION_RAIN = register(new com.waylays.arcanes.spells.claws.LacerationRainSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> VOID_CLAWS = register(new com.waylays.arcanes.spells.claws.VoidClawsSpell());
+
 
     // Plant Magic
     public static final DeferredHolder<AbstractSpell, AbstractSpell> THORN_BLOOM = register(new com.waylays.arcanes.spells.plant.ThornBloomSpell());

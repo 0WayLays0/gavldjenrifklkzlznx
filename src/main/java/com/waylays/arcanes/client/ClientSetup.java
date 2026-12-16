@@ -326,6 +326,7 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.ABERRATION_SCENE.get(), com.waylays.arcanes.client.render.AberrationSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.RUNE_ART.get(), com.waylays.arcanes.client.render.RuneArtRenderer::new);
         event.registerEntityRenderer(ModEntities.POLLUTED_SCENE.get(), com.waylays.arcanes.client.render.PollutedSceneRenderer::new);
+        event.registerEntityRenderer(ModEntities.CLAW_SCENE.get(), com.waylays.arcanes.client.render.ClawSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.FIST_SCENE.get(), com.waylays.arcanes.client.render.FistSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.AMETHYST_BRIDGE.get(), com.waylays.arcanes.client.render.AmethystBridgeRenderer::new);
 
@@ -460,6 +461,7 @@ public final class ClientSetup {
             CuriosRendererRegistry.register(ModItems.OTHER_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.SPIRIT_FISTS_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.POLLUTED_CODEX.get(), SpellBookCurioRenderer::new);
+            CuriosRendererRegistry.register(ModItems.PLAGUE_CLAWS_CODEX.get(), SpellBookCurioRenderer::new);
         });
     }
 }

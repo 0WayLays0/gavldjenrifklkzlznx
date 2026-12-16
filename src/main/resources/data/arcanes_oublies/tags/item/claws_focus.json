@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:bone",
+    "minecraft:spider_eye",
+    "minecraft:slime_ball",
+    "minecraft:rabbit_foot"
+  ]
+}

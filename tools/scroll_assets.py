@@ -73,6 +73,8 @@ PALETTES = {
     "spirit_fists": ["cfeee0", "dcf5ea", "eefcf6", "a8d8c2", "bce4d2", "9a4dff", "6a2ad0", "2c1060", "dce2f5", "a8b0cc", "6e76a0"],
     # Soot-grey paper stained red, the writing in blood red, blackened iron rod ends
     "polluted": ["5a4a4c", "6a5658", "7c6668", "3e3234", "4c3e40", "ff3a48", "c81e2c", "640a14", "b0a8ac", "787074", "3e383c"],
+    # Dark blood-red paper, the writing in toxic green, bronze rod ends
+    "claws": ["6a1a22", "7c222c", "8e2c36", "4e1018", "5c161e", "c8ff60", "8cd83a", "3e6a14", "c8a070", "9a7848", "5c4422"],
 }
 
 
