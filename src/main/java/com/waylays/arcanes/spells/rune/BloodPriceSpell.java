@@ -26,7 +26,7 @@ import java.util.Optional;
 
 /**
  * Blood Price (alchemy): the caster pays two fifths of the life they have left, and the runes give it back as a field of
- * crimson crystal bursting out of the ground all round them: each foe it reaches is dealt more than was paid.
+ * blackstone spikes bursting out of the ground all round them: each foe it reaches is dealt more than was paid.
  */
 @AutoSpellConfig
 @SuppressWarnings("unused")
@@ -68,7 +68,7 @@ public class BloodPriceSpell extends RuneSpell {
 
     @Override
     public Optional<SoundEvent> getCastFinishSound() {
-        return Optional.of(SoundEvents.AMETHYST_CLUSTER_BREAK);
+        return Optional.of(SoundEvents.DEEPSLATE_BREAK);
     }
 
     @Override

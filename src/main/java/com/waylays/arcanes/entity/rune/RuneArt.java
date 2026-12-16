@@ -37,10 +37,10 @@ import java.util.Set;
 /**
  * The newer Rune Magic spells at work, in the school's violet and magenta (the Alchemy ones in gold and magenta), each
  * a kind of this scene. Offensive: a flock of rune-crows streaking ahead ({@link Kind#CROWS}), spectral chains rising
- * from a circle to bind ({@link Kind#CHAINS}), crystal spikes bursting from the ground in a wave ({@link Kind#RUPTURE}).
+ * from a circle to bind ({@link Kind#CHAINS}), spikes of deepslate bursting from the ground in a wave ({@link Kind#RUPTURE}).
  * Defensive: a sphere that stops what is thrown at it ({@link Kind#AEGIS}), chains circling the caster and lashing out
  * ({@link Kind#CHAIN_WARD}), a sigil that turns the next blow back in slashes ({@link Kind#COUNTER}). Support: a chain
- * binding the caster's life to an ally's ({@link Kind#LINK}), runes of speed ({@link Kind#HASTE}), a crystal beacon
+ * binding the caster's life to an ally's ({@link Kind#LINK}), runes of speed ({@link Kind#HASTE}), a standing stone of deepslate as a beacon
  * ({@link Kind#BEACON}). Alchemy: the Arcane Dome's marks and the dome itself ({@link Kind#MARK}, {@link Kind#DOME}),
  * the field of spikes paid in blood ({@link Kind#BLOOD}), the exchange of life ({@link Kind#EXCHANGE}), the circle that
  * transmutes ({@link Kind#TRANSMUTE}), the philosopher's rune ({@link Kind#PHILOSOPHER}). None summons anything.
@@ -382,7 +382,7 @@ public class RuneArt extends SpellEffectEntity {
     /** The wave of spikes running out to {@code radius}: each foe struck once, thrown up, as it reaches them. */
     private void rupture(float radius) {
         if (tickCount == 1) {
-            sound(SoundEvents.AMETHYST_CLUSTER_BREAK, 2, .6f);
+            sound(SoundEvents.DEEPSLATE_BREAK, 2, .6f);
             sound(SoundEvents.GENERIC_EXPLODE.value(), .6f, 1.4f);
         }
         if (tickCount > RUPTURE_WAVE + 1) {
@@ -398,7 +398,7 @@ public class RuneArt extends SpellEffectEntity {
             }
         }
         if (tickCount % 3 == 0) {
-            sound(SoundEvents.AMETHYST_BLOCK_BREAK, 1.2f, .8f + .1f * tickCount / 3);
+            sound(SoundEvents.DEEPSLATE_BRICKS_BREAK, 1.2f, .8f + .1f * tickCount / 3);
         }
     }
 
@@ -468,7 +468,7 @@ public class RuneArt extends SpellEffectEntity {
         setTarget(attacker);
         this.entityData.set(DATA_LIFE, tickCount + COUNTER_SLASH + 6);
         sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.5f, .7f);
-        sound(SoundEvents.AMETHYST_CLUSTER_BREAK, 1.2f, 1.4f);
+        sound(SoundEvents.DEEPSLATE_BREAK, 1.2f, 1.4f);
         if (attacker != null) {
             for (int i = 0; i < 3; i++) {
                 hurtFresh(attacker, power);
@@ -538,7 +538,7 @@ public class RuneArt extends SpellEffectEntity {
                 RuneArt burst = spawn(level(), caster, spell, Kind.RUPTURE, e.position(), new Vec3(0, 0, 1), 1.8f, RUPTURE_TIME, power);
                 burst.strikesInto(this);
             }
-            sound(SoundEvents.AMETHYST_CLUSTER_BREAK, 2, .7f);
+            sound(SoundEvents.DEEPSLATE_BREAK, 2, .7f);
         }
     }
 

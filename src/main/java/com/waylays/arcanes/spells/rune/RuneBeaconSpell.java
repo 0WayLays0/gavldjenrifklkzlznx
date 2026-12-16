@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Rune Beacon (support): a cluster of rose crystal rises where the caster looks, ringed with runes; allies near it regenerate,
+ * Rune Beacon (support): a standing stone of carved deepslate rises where the caster looks, ringed with runes; allies near it regenerate,
  * and foes near it glow, seen through walls.
  */
 @AutoSpellConfig

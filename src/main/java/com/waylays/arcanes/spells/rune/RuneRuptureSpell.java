@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Rune Rupture (offensive): the ground where the caster looks splits along a star of runes and spikes of magenta crystal
+ * Rune Rupture (offensive): the ground where the caster looks splits along a star of runes and spikes of deepslate
  * burst out of it in a ring running outward, striking and throwing up every foe they reach.
  */
 @AutoSpellConfig
@@ -57,7 +57,7 @@ public class RuneRuptureSpell extends RuneSpell {
 
     @Override
     public Optional<SoundEvent> getCastFinishSound() {
-        return Optional.of(SoundEvents.AMETHYST_CLUSTER_BREAK);
+        return Optional.of(SoundEvents.DEEPSLATE_BREAK);
     }
 
     @Override

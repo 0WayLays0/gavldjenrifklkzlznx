@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Rune Magic art: the runes (a sheet of glyphs, the carved and glowing circles, a path tile), the light effects
-(pulse ring, glow, lightning arc, the ward's curtain), the newer spells' pieces (crows, slash, crystal, the circle and
+(pulse ring, glow, lightning arc, the ward's curtain), the newer spells' pieces (crows, slash, the circle and
 mark of transmutation, the dome's lattice), spell icons, the Elder Rune Codex, its affinity ring and the
 effect icons.
 
@@ -637,20 +637,6 @@ def slash_texture():
     return out
 
 
-def crystal_texture():
-    """32 x 64 crystal facet, wrapped round the spikes: pale bands down its length, a bright edge (greyscale)."""
-    img = Image.new("RGB", (32, 64), (0, 0, 0))
-    px = img.load()
-    for y in range(64):
-        for x in range(32):
-            facet = 1 - abs((x % 8) - 3.5) / 3.5
-            v = 120 + 110 * facet ** 2 + 25 * math.sin(y * .4 + x)
-            if x % 8 == 0:
-                v = 255
-            px[x, y] = (int(min(255, v)),) * 3
-    return img.convert("RGBA")
-
-
 def _alchemy(size, seed):
     """A circle of transmutation: two circles, a ring of runes, two triangles, a square, small circles at the points."""
     big = Image.new("L", (size * 2, size * 2), 0)
@@ -798,7 +784,7 @@ def rune_rupture_icon():
         "................",
         "................",
         "................",
-    ], {"w": (255, 230, 250), "p": PINK, "r": ROSE, "d": DEEPV, "g": (60, 50, 70), "s": VIO})
+    ], {"w": (150, 148, 160), "p": (104, 102, 114), "r": (70, 68, 80), "d": (38, 36, 44), "g": (60, 50, 70), "s": VIO})
 
 
 def rune_aegis_icon():
@@ -916,7 +902,7 @@ def rune_beacon_icon():
         "................",
         ".vvvvvvvvvvvvv..",
         "..vv.......vv...",
-    ], {"w": (255, 230, 250), "p": PINK, "r": ROSE, "d": DEEPV, "v": VIO}, 0, 2)
+    ], {"w": PINK, "p": (110, 108, 120), "r": (72, 70, 82), "d": (40, 38, 46), "v": VIO}, 0, 2)
 
 
 def arcane_dome_icon():
@@ -951,7 +937,7 @@ def blood_price_icon():
         ".Cdd.ddd.ddd.Cd.",
         "gggggggggggggggg",
         "..G....G....G...",
-    ], {"c": (255, 140, 160), "C": CRIM, "d": (72, 0, 26), "g": GOLD_DARK, "G": GOLDC}, 0, 1)
+    ], {"c": CRIM, "C": (58, 46, 54), "d": (24, 16, 22), "g": GOLD_DARK, "G": GOLDC}, 0, 1)
 
 
 def equivalent_exchange_icon():
@@ -1011,7 +997,6 @@ def art_main():
     g.save(_crow(True), "textures/entity/rune/crow_up.png")
     g.save(_crow(False), "textures/entity/rune/crow_down.png")
     g.save(slash_texture(), "textures/entity/rune/slash.png")
-    g.save(crystal_texture(), "textures/entity/rune/crystal.png")
     g.save(_alchemy(256, 4040), "textures/entity/rune/alchemy.png")
     g.save(mark_texture(), "textures/entity/rune/mark.png")
     g.save(dome_texture(), "textures/entity/rune/dome.png")
