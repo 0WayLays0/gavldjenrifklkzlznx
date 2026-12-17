@@ -600,10 +600,12 @@ public final class IncursionClient {
             }
         }
         String s = spaced.toString();
+        int tw = font.width(s);
+        // Never wider than the screen
+        scale = Math.min(scale, g.guiWidth() * .9f / Math.max(1, tw));
         g.pose().pushPose();
         g.pose().translate(x, y, 0);
         g.pose().scale(scale, scale, 1);
-        int tw = font.width(s);
         g.drawString(font, s, -tw / 2 + 1, 1, (int) (a * .6f) << 24, false);
         g.drawString(font, s, -tw / 2, 0, a << 24 | rgb, false);
         g.pose().popPose();

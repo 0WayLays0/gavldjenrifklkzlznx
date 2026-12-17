@@ -473,7 +473,7 @@ public final class RoleplayGameTests {
     public static void incursionHurtsButNeverKillsAndRazes(GameTestHelper helper) {
         net.minecraft.server.level.ServerLevel level = helper.getLevel();
         // Hurt, never killed: whatever the blow, half a heart is left
-        net.minecraft.world.entity.animal.Pig pig = helper.spawn(net.minecraft.world.entity.EntityType.PIG, new BlockPos(1, 1, 1));
+        net.minecraft.world.entity.animal.Pig pig = helper.spawn(net.minecraft.world.entity.EntityType.PIG, new BlockPos(1, 2, 1));
         pig.setHealth(3);
         com.waylays.arcanes.rp.incursion.IncursionWorld.hurtSafely(pig, level.damageSources().generic(), 100);
         helper.assertTrue(pig.isAlive() && pig.getHealth() >= 1 && pig.getHealth() < 3, "the incursion did not hurt, or killed: " + pig.getHealth());
@@ -481,8 +481,9 @@ public final class RoleplayGameTests {
         com.waylays.arcanes.rp.incursion.IncursionWorld.hurtSafely(pig, level.damageSources().generic(), 100);
         helper.assertTrue(pig.isAlive() && pig.getHealth() >= 1, "the incursion killed what had half a heart left");
         pig.discard();
-        // The impact razes what stands on the land, down to the land, and keeps the land (scorched)
-        BlockPos ground = new BlockPos(5, 1, 5);
+        // The impact razes what stands on the land, down to the land, and keeps the land (scorched): a grass block on the
+        // platform (its floor is at y 1), a little house on it
+        BlockPos ground = new BlockPos(5, 2, 5);
         helper.setBlock(ground, net.minecraft.world.level.block.Blocks.GRASS_BLOCK);
         for (int y = 1; y <= 4; y++) {
             helper.setBlock(ground.above(y), y == 4 ? net.minecraft.world.level.block.Blocks.OAK_SLAB : net.minecraft.world.level.block.Blocks.OAK_PLANKS);
