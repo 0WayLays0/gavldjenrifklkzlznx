@@ -264,9 +264,9 @@ public final class Incursion {
                             return 1;
                         })
                         .then(Commands.literal("aucune").executes(c -> {
-                            Data d = data(c.getSource().getServer());
-                            d.music = "";
-                            d.setDirty();
+                            Data kept = data(c.getSource().getServer());
+                            kept.music = "";
+                            kept.setDirty();
                             c.getSource().sendSuccess(() -> Component.translatable("rp.arcanes_oublies.incursion.music_none"), true);
                             return 1;
                         }))
