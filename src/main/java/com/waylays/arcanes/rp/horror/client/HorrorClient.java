@@ -259,10 +259,9 @@ public final class HorrorClient {
         if (f <= 0) {
             return;
         }
-        float ease = f * f * (3 - 2 * f);
-        int band = (int) (h * .1f * ease);
-        g.fill(0, 0, w, band, 0xF0000000);
-        g.fill(0, h - band, w, h, 0xF0000000);
+        // The film's bands (shared with an incursion's climax)
+        com.waylays.arcanes.rp.client.Cinema.bars(g, w, h, f);
+        int band = com.waylays.arcanes.rp.client.Cinema.band(h, f);
         float scale = Math.max(1, Math.min(2, w / 300f));
         List<String> lines = wrap(font, a.text, (int) (w * .72f / scale));
         float lh = 11 * scale;
@@ -299,19 +298,7 @@ public final class HorrorClient {
 
     /** A dark frame round the screen, {@code strength} its darkest at the very edge. */
     private static void vignette(GuiGraphics g, int w, int h, int rgb, float strength) {
-        int steps = 24;
-        int band = Math.max(steps, Math.min(w, h) / 4);
-        for (int i = 0; i < steps; i++) {
-            float t = 1 - i / (float) steps;
-            int alpha = (int) (255 * Math.min(1, strength) * t * t * .85f);
-            int c = alpha << 24 | rgb;
-            int in = band * i / steps, step = Math.max(1, band * (i + 1) / steps - in);
-            // Each strip of the frame once: top and bottom across, the sides between them
-            g.fill(in, in, w - in, in + step, c);
-            g.fill(in, h - in - step, w - in, h - in, c);
-            g.fill(in, in + step, in + step, h - in - step, c);
-            g.fill(w - in - step, in + step, w - in, h - in - step, c);
-        }
+        com.waylays.arcanes.rp.client.Cinema.vignette(g, w, h, rgb, strength);
     }
 
     /** Draws {@code tex} at {@code alpha}, a part of it ({@code v0}, {@code vh} of a {@code tw} x {@code th} texture) stretched to the box. */

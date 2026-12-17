@@ -195,7 +195,7 @@ public final class TriggerMusicClient {
             fadeOut = m.fadeOut();
             stopping = false;
             age = 0;
-            playing = new MusicSoundInstance(mc.player, stream, volume, 0);
+            playing = new MusicSoundInstance(mc.player, stream, volume * com.waylays.arcanes.rp.client.MusicVolume.factor(), 0);
             mc.getSoundManager().play(playing);
             if (m.title() != null && !m.title().isBlank()) {
                 mc.player.displayClientMessage(Component.literal("♪ " + m.title()), true);
@@ -238,7 +238,8 @@ public final class TriggerMusicClient {
         } else if (volume < target) {
             volume = fadeStep <= 0 ? target : Math.min(target, volume + fadeStep);
         }
-        p.setVolume(volume);
+        // As loud as this player set it (their music volume key)
+        p.setVolume(volume * com.waylays.arcanes.rp.client.MusicVolume.factor());
     }
 
     @SubscribeEvent

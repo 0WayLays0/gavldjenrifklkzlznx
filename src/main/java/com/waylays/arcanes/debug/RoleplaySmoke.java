@@ -37,7 +37,8 @@ import java.util.function.Consumer;
  * front: warm, cold, burning), then /ecran stop; a size of 100 cm (the hitbox with it); the weapons' workshop on a sword with chance effects; health set by /hp;
  * the character's sheet (/ficheedit: its +1 and -1 kept and shown; /fiche: shown as kept); the medical system (/setconséquence,
  * /setitemconséquence, /seteffetconséquence and a fracture's slowness on its carrier, a bandage healing with a right click,
- * /conséquence). One step every few ticks.
+ * /conséquence); an incursion (/incursion: on its way by day, two worlds near, green by night, the rush, the impact).
+ * One step every few ticks.
  */
 final class RoleplaySmoke {
     private static final int TICKS_PER_STEP = 12;
@@ -373,6 +374,71 @@ final class RoleplaySmoke {
                 data.of(p.getUUID()).forEach(e -> data.remove(p.getUUID(), e.id()));
                 com.waylays.arcanes.rp.medical.ConsequenceEffects.sync(p);
                 p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            });
+        });
+        // An incursion (/incursion), filmed: on its way by day; two worlds near; one world green by night; the rush; the impact
+        var I = new Object() {
+            void start(Minecraft mc, int worlds, int style, int ago, long dayTime) {
+                server(mc, p -> {
+                    p.serverLevel().setDayTime(dayTime);
+                    com.waylays.arcanes.rp.incursion.Incursion.start(p.serverLevel(), 2400, 0, p.serverLevel().getGameTime() - ago, worlds, style);
+                });
+                mc.player.setYRot(0);
+                mc.player.setXRot(-24);
+            }
+        };
+        STEPS.add(mc -> I.start(mc, 1, com.waylays.arcanes.rp.incursion.Incursion.RED, 1500, 5000));
+        STEPS.add(mc -> {
+        });
+        STEPS.add(mc -> {
+        });
+        STEPS.add(mc -> {
+            if (com.waylays.arcanes.rp.incursion.client.IncursionClient.approach() < .5f || com.waylays.arcanes.rp.incursion.client.IncursionClient.red() <= 0) {
+                fail.accept("the incursion is not in the sky (approach " + com.waylays.arcanes.rp.incursion.client.IncursionClient.approach() + ")");
+            }
+            ClientSmokeTest.shot(mc, "incursion", "incursion_approach");
+            I.start(mc, 2, com.waylays.arcanes.rp.incursion.Incursion.RED, 2330, 5000);
+        });
+        STEPS.add(mc -> {
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "incursion", "incursion_two_worlds");
+            if (!com.waylays.arcanes.rp.incursion.client.IncursionClient.gradeWorking()) {
+                fail.accept("the incursion's film grade did not work");
+            }
+            I.start(mc, 1, com.waylays.arcanes.rp.incursion.Incursion.GREEN, 2280, 18000);
+        });
+        STEPS.add(mc -> {
+        });
+        STEPS.add(mc -> {
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "incursion", "incursion_night_green");
+            I.start(mc, 1, com.waylays.arcanes.rp.incursion.Incursion.RED, 2390, 6000);
+        });
+        STEPS.add(mc -> {
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "incursion", "incursion_near");
+            server(mc, p -> com.waylays.arcanes.rp.incursion.Incursion.impact(p.server));
+        });
+        STEPS.add(mc -> {
+        });
+        STEPS.add(mc -> ClientSmokeTest.shot(mc, "incursion", "incursion_rush"));
+        STEPS.add(mc -> {
+        });
+        STEPS.add(mc -> {
+        });
+        STEPS.add(mc -> ClientSmokeTest.shot(mc, "incursion", "incursion_impact"));
+        STEPS.add(mc -> {
+        });
+        STEPS.add(mc -> {
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "incursion", "incursion_after");
+            server(mc, p -> {
+                com.waylays.arcanes.rp.incursion.Incursion.clear(p.server);
+                p.serverLevel().setDayTime(6000);
             });
         });
     }

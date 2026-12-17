@@ -312,5 +312,69 @@
         "pitch": 1.3
       }
     ]
+  },
+  "incursion.drone": {
+    "subtitle": "subtitles.arcanes_oublies.incursion.drone",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:incursion/drone"
+      }
+    ]
+  },
+  "incursion.braam": {
+    "subtitle": "subtitles.arcanes_oublies.incursion.braam",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:incursion/braam"
+      }
+    ]
+  },
+  "incursion.quake": {
+    "subtitle": "subtitles.arcanes_oublies.incursion.quake",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:incursion/quake"
+      }
+    ]
+  },
+  "incursion.crack": {
+    "subtitle": "subtitles.arcanes_oublies.incursion.crack",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:incursion/crack"
+      }
+    ]
+  },
+  "incursion.thunder": {
+    "subtitle": "subtitles.arcanes_oublies.incursion.thunder",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:incursion/thunder"
+      }
+    ]
+  },
+  "incursion.rush": {
+    "subtitle": "subtitles.arcanes_oublies.incursion.rush",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:incursion/rush"
+      }
+    ]
+  },
+  "incursion.impact": {
+    "subtitle": "subtitles.arcanes_oublies.incursion.impact",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:incursion/impact"
+      }
+    ]
+  },
+  "incursion.ring": {
+    "subtitle": "subtitles.arcanes_oublies.incursion.ring",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:incursion/ring"
+      }
+    ]
   }
 }

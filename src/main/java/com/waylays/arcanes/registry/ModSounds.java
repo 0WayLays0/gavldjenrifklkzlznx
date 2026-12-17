@@ -30,6 +30,15 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> UMBRELIN_DEATH = register("umbrelin.death");
     public static final DeferredHolder<SoundEvent, SoundEvent> UMBRELIN_DODGE = register("umbrelin.dodge");
     public static final DeferredHolder<SoundEvent, SoundEvent> UMBRELIN_ROAR = register("umbrelin.roar");
+    /** An incursion's sound (original, from tools/incursion_assets.py): the drone, the hits, quakes, cracks, thunder, the rush, the impact, the ringing. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> INCURSION_DRONE = register("incursion.drone");
+    public static final DeferredHolder<SoundEvent, SoundEvent> INCURSION_BRAAM = register("incursion.braam");
+    public static final DeferredHolder<SoundEvent, SoundEvent> INCURSION_QUAKE = register("incursion.quake");
+    public static final DeferredHolder<SoundEvent, SoundEvent> INCURSION_CRACK = register("incursion.crack");
+    public static final DeferredHolder<SoundEvent, SoundEvent> INCURSION_THUNDER = register("incursion.thunder");
+    public static final DeferredHolder<SoundEvent, SoundEvent> INCURSION_RUSH = register("incursion.rush");
+    public static final DeferredHolder<SoundEvent, SoundEvent> INCURSION_IMPACT = register("incursion.impact");
+    public static final DeferredHolder<SoundEvent, SoundEvent> INCURSION_RING = register("incursion.ring");
 
     private ModSounds() {}
 

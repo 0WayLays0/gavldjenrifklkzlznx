@@ -428,6 +428,37 @@ public final class RoleplayGameTests {
         helper.succeed();
     }
 
+    /**
+     * An incursion (/incursion): it starts in the dimension it was called in (one world or two, red or green), is not
+     * over while it comes, fades out after a stop (and then cannot strike), and is cleared once its impact has played out.
+     */
+    @GameTest(template = "platform", skyAccess = true)
+    public static void incursionComesAndGoes(GameTestHelper helper) {
+        net.minecraft.server.MinecraftServer server = helper.getLevel().getServer();
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        long now = server.overworld().getGameTime();
+        try {
+            com.waylays.arcanes.rp.incursion.Incursion.start(level, 1200, 90, now, 2, com.waylays.arcanes.rp.incursion.Incursion.GREEN);
+            var s = com.waylays.arcanes.rp.incursion.Incursion.state(server);
+            helper.assertTrue(s.on() && s.duration() == 1200 && s.worlds() == 2 && s.style() == com.waylays.arcanes.rp.incursion.Incursion.GREEN
+                    && s.dimension().equals(level.dimension().location().toString()), "the incursion did not start as asked");
+            helper.assertTrue(!s.over(now + 100000), "an incursion that is coming is over before its end was called");
+            helper.assertTrue(com.waylays.arcanes.rp.incursion.Incursion.stop(server), "it could not be stopped");
+            helper.assertTrue(!com.waylays.arcanes.rp.incursion.Incursion.impact(server), "it struck after it was stopped");
+            s = com.waylays.arcanes.rp.incursion.Incursion.state(server);
+            helper.assertTrue(!s.over(s.stop() + 10) && s.over(s.stop() + com.waylays.arcanes.rp.incursion.Incursion.FADE_OUT + 1),
+                    "a stopped incursion does not fade out as it should");
+            com.waylays.arcanes.rp.incursion.Incursion.start(level, 1200, 0, now, 1, com.waylays.arcanes.rp.incursion.Incursion.RED);
+            helper.assertTrue(com.waylays.arcanes.rp.incursion.Incursion.impact(server), "it could not strike");
+            s = com.waylays.arcanes.rp.incursion.Incursion.state(server);
+            int end = com.waylays.arcanes.rp.incursion.Incursion.RUSH + com.waylays.arcanes.rp.incursion.Incursion.AFTERMATH;
+            helper.assertTrue(!s.over(s.impact() + 10) && s.over(s.impact() + end + 1), "a struck incursion is not cleared as it should");
+        } finally {
+            com.waylays.arcanes.rp.incursion.Incursion.clear(server);
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "platform", skyAccess = true)
     public static void staffCommandsNeedAnOperator(GameTestHelper helper) {
         net.minecraft.server.MinecraftServer server = helper.getLevel().getServer();
@@ -449,7 +480,7 @@ public final class RoleplayGameTests {
         for (String gm : new String[] {"narration", "narrationalone", "narrationchat", "narrationchatalone", "horreur", "peur", "ecrire",
                 "declencheur", "voix", "ecran", "arme", "vitesse", "hp", "voir", "pseudos", "invsee", "repair", "back", "warp", "warplist", "warpgrp",
                 "setwarp", "delwarp", "meule", "piege", "marchesurleau", "creature",
-                "setconsequence", "setconséquence", "setitemconsequence", "setitemconséquence", "seteffetconsequence", "seteffetconséquence"}) {
+                "setconsequence", "setconséquence", "setitemconsequence", "setitemconséquence", "seteffetconsequence", "seteffetconséquence", "incursion"}) {
             com.mojang.brigadier.tree.CommandNode<net.minecraft.commands.CommandSourceStack> n = root.getChild(gm);
             helper.assertTrue(n != null, "/" + gm + " is missing");
             helper.assertTrue(!n.canUse(player), "/" + gm + " is open to a player who is not an operator");

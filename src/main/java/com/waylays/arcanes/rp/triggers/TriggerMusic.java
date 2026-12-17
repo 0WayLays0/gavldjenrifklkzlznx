@@ -301,6 +301,38 @@ public final class TriggerMusic {
         }
     }
 
+    // ---------------------------------------------------------------- for others than the zones (an incursion's music)
+
+    /** The music files kept on the server (sent from the triggers' screen), by their hash. */
+    public static java.util.Map<String, TriggerNet.Track> tracks(MinecraftServer server) {
+        return java.util.Collections.unmodifiableMap(Triggers.get(server).music);
+    }
+
+    /**
+     * Plays the kept file {@code hash} to these players (each may then ask for it, as for a zone's music), at
+     * {@code volume} (0 to 1), looped or not, fading in and out over these ticks; false if the server has not got it.
+     */
+    public static boolean playTo(Collection<ServerPlayer> who, String hash, float volume, boolean loop, int fadeIn, int fadeOut) {
+        if (who.isEmpty()) {
+            return true;
+        }
+        TriggerNet.Track track = Triggers.get(who.iterator().next().server).music.get(hash);
+        if (track == null) {
+            return false;
+        }
+        for (ServerPlayer p : who) {
+            OFFERED.computeIfAbsent(p.getUUID(), k -> new HashSet<>()).add(track.hash());
+            STOPS_ON_LEAVING.remove(p.getUUID());
+            PacketDistributor.sendToPlayer(p, new TriggerNet.MusicPlay(track.hash(), track.title(), volume, loop, fadeIn, fadeOut));
+        }
+        return true;
+    }
+
+    /** Stops the music for these players, fading out over {@code fade} ticks. */
+    public static void stopFor(Collection<ServerPlayer> who, int fade) {
+        stop(who, fade);
+    }
+
     /** A player walked out of the zone {@code zone}: the music it set off for them stops, if it was to. */
     static void left(ServerPlayer p, String zone) {
         if (zone.equals(STOPS_ON_LEAVING.get(p.getUUID()))) {

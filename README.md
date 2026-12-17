@@ -1166,6 +1166,41 @@ quoi »), noms au-dessus des têtes, bulles au-dessus des têtes (désactivées 
 | `/horreur tremblement <joueurs> [secondes]` | Le sol tremble et gronde. |
 | `/horreur stop <joueurs>` | Arrête tout pour eux (sons à venir, visions, vertige ; ceux qui flottent redescendent doucement). |
 
+### `/incursion` : un autre monde s'écrase sur le vôtre
+
+Une incursion entre univers, mise en scène comme au cinéma (inspirée des incursions des comics et de *Doomsday* ; tout
+est fait pour le mod). Une autre Terre (ou deux) apparaît dans le ciel et fonce sur la vôtre. Tous les joueurs de la
+dimension la voient, au même endroit du ciel. Rien n'est cassé dans le monde : tout se passe dans le ciel, à l'écran et
+dans les oreilles. Staff (op 2).
+
+| Commande | Ce qu'elle fait |
+| --- | --- |
+| `/incursion lancer [minutes] [mondes] [rouge\|vert]` | L'autre monde apparaît là où regarde le staff et met ce temps (10 min par défaut, 1 à 120) à arriver au plus près. `mondes` : 1 ou 2 (deux Terres côte à côte). `rouge` : le ciel rouge sang des incursions ; `vert` : une lumière de sorcier. |
+| `/incursion impact` | Il fonce sur le monde (le ciel s'embrase, l'écran brûle de blanc), onde de choc à travers tout le ciel, fracas, puis le sifflement dans les oreilles et la poussière qui retombe. Il a disparu. |
+| `/incursion stop` | Il s'efface du ciel, sans impact. |
+| `/incursion musique [piste\|aucune]` | La musique de l'incursion : une piste envoyée depuis l'écran des déclencheurs (ton propre fichier MP3, OGG ou WAV). Elle joue pour tous, en boucle, pendant l'incursion et son impact, puis s'éteint en fondu. Sans argument : dit laquelle est choisie. |
+
+Ce qu'on voit et entend :
+- **La planète** : une vraie Terre vue de l'espace (les continents de Natural Earth, domaine public ; océans, plateaux
+  côtiers, déserts, forêts, montagnes enneigées, glaces, nuages avec cyclones), éclairée par notre soleil : sa face de
+  nuit montre les **lumières de ses villes**. Son atmosphère brille sur son bord et **s'embrase** quand elle touche la
+  nôtre. Elle est **géante** dès son apparition (une trentaine de fois la Lune) et grossit de plus en plus vite jusqu'à
+  **couvrir tout le ciel** d'un horizon à l'autre. Quand elle passe devant le soleil, **le jour s'assombrit**.
+- **Notre ciel** : il vire au rouge (ou au vert) ; un **orage** s'installe, ses nuages sombres **éclairés par derrière**
+  par l'autre monde ; des **rayons de lumière** en tombent ; des **éclairs** relient les mondes ; des **débris en feu**
+  traversent le ciel ; à la fin le ciel **se fissure** ; des **braises** tombent autour du joueur ; la brume se resserre.
+- **L'image** : étalonnée comme un film (courbe de contraste, ombres bleu-vert, lumières chaudes, halo des zones claires,
+  grain, vignettage, aberration chromatique quand ça tremble) ; reflet d'objectif vers l'autre monde ; les **bandes
+  cinéma** de `/narration` à son apparition et pour le final.
+- **Le son** (composé pour le mod) : le grondement des mondes qui frottent (en boucle, de plus en plus fort), un coup de
+  cuivres grave à son apparition et à chaque étape, des séismes (la caméra tremble), le ciel qui craque, le tonnerre, la
+  ruée finale, l'impact, le sifflement dans les oreilles.
+
+Touche **N** (à changer dans les contrôles) : le volume de la musique du staff (incursion et déclencheurs) pour ce joueur,
+100 %, 75 %, 50 %, 25 % ou coupée, gardé sur son ordinateur.
+
+L'incursion est gardée avec le monde (elle continue après un redémarrage) et envoyée à chaque joueur qui arrive.
+
 ### `/ecran` : la couleur de l'écran
 
 Un filtre de couleur sur l'écran des joueurs choisis : eux seuls le voient, et la barre d'action, le chat et les menus
