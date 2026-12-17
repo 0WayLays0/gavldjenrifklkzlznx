@@ -162,7 +162,7 @@ public final class Pieges {
             switch (p.type()) {
                 case "*feu" -> e.igniteForSeconds(secs);
                 case "*gel" -> {
-                    e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, secs * 20, power));
+                    e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, secs * 20, power, false, false, true));
                     e.setTicksFrozen(Math.max(e.getTicksFrozen(), 140 + secs * 20));
                 }
                 case "*foudre" -> {
@@ -183,7 +183,7 @@ public final class Pieges {
                 default -> {
                     Holder<MobEffect> effect = effect(p.type());
                     if (effect != null) {
-                        e.addEffect(new MobEffectInstance(effect, secs * 20, power - 1));
+                        e.addEffect(new MobEffectInstance(effect, secs * 20, power - 1, false, false, true));
                     }
                 }
             }

@@ -3032,8 +3032,6 @@
   "rp.arcanes_oublies.trigger.field.effet.tip": "L'effet de potion.",
   "rp.arcanes_oublies.trigger.field.niveau": "Niveau",
   "rp.arcanes_oublies.trigger.field.niveau.tip": "Le niveau de l'effet (1 = le plus faible).",
-  "rp.arcanes_oublies.trigger.field.particules": "Particules visibles",
-  "rp.arcanes_oublies.trigger.field.particules.tip": "Montre les petites bulles de l'effet autour du joueur.",
   "rp.arcanes_oublies.trigger.field.position": "Position",
   "rp.arcanes_oublies.trigger.field.position.tip": "x y z (bouton « Moi » : ta position, « Visé » : le bloc que tu regardes).",
   "rp.arcanes_oublies.trigger.field.objet": "Objet",

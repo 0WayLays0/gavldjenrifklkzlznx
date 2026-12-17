@@ -365,7 +365,7 @@ public final class RoleplayGameTests {
      * The effects of the consequences (/seteffetconséquence): a lasting one is on the player as long as they carry the
      * consequence, at the highest level two of them give, comes back when it is taken away, and goes when the last one
      * is healed; one with seconds is given once, when the consequence is given; a stronger effect from elsewhere is
-     * left as it is.
+     * left as it is; none shows particles.
      */
     @GameTest(template = "platform", skyAccess = true)
     public static void consequenceEffectsFollowTheConsequences(GameTestHelper helper) {
@@ -390,6 +390,9 @@ public final class RoleplayGameTests {
             com.waylays.arcanes.rp.medical.ConsequenceEffects.sync(p);
             helper.assertTrue(p.hasEffect(nausea) && p.getEffect(nausea).getDuration() <= 100, "the nausea given once was not given for its 5 seconds");
             helper.assertTrue(p.hasEffect(slow) && p.getEffect(slow).getAmplifier() == 1, "the fracture's slowness II is not on its carrier");
+            // Given from a screen: no particles, the icon only
+            helper.assertTrue(!p.getEffect(slow).isVisible() && !p.getEffect(nausea).isVisible() && p.getEffect(slow).showIcon(),
+                    "an effect given from a screen shows particles");
             // Milk (or death) takes it away: it comes back at the next check
             p.removeAllEffects();
             com.waylays.arcanes.rp.medical.ConsequenceEffects.sync(p);

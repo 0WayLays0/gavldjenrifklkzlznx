@@ -536,7 +536,7 @@ public abstract class CreatureMob extends Monster {
     private void afterBlow(LivingEntity target) {
         for (CreatureProfile.EffectEntry e : profile().onHit) {
             if (random.nextDouble() < e.chance()) {
-                effect(e.id()).ifPresent(h -> target.addEffect(new MobEffectInstance(h, e.seconds() * 20, e.amplifier()), this));
+                effect(e.id()).ifPresent(h -> target.addEffect(new MobEffectInstance(h, e.seconds() * 20, e.amplifier(), false, false, true), this));
             }
         }
     }

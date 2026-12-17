@@ -183,7 +183,7 @@ public final class TriggerActions {
         add("stop_effets", "peur", List.of("?cible", "rayon"), target(), radius());
         // To the player
         add("effet", "joueur", List.of("effet", "niveau", "duree", "?cible", "rayon"), typed("effet", Type.EFFECT, "minecraft:darkness"),
-                num("niveau", 1, 1, 10, 1, "niveau"), num("duree", 10, 1, 3600, 1, "s"), toggle("particules", false), target(), radius());
+                num("niveau", 1, 1, 10, 1, "niveau"), num("duree", 10, 1, 3600, 1, "s"), target(), radius());
         add("teleporter", "joueur", List.of("position", "?cible", "rayon"), typed("position", Type.POS, ""), target(), radius());
         add("objet", "joueur", List.of("objet", "nombre", "?cible", "rayon"), typed("objet", Type.ITEM, "minecraft:torch"),
                 num("nombre", 1, 1, 64, 1, "fois"), target(), radius());

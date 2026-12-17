@@ -497,7 +497,8 @@ public final class Triggers extends SavedData {
                 int ticks = Math.max(20, seconds(a, "duree", 10));
                 int amp = Math.max(0, (int) a.number("niveau", 1) - 1);
                 for (ServerPlayer o : who(z, p, a)) {
-                    o.addEffect(new MobEffectInstance(effect, ticks, amp, false, a.flag("particules"), true));
+                    // No particles from an effect given from a screen: its icon only
+                    o.addEffect(new MobEffectInstance(effect, ticks, amp, false, false, true));
                 }
             }
             case "teleporter" -> {

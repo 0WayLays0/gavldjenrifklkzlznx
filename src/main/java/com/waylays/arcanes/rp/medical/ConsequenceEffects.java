@@ -24,6 +24,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * <li>An effect of 0 seconds lasts as long as the consequence is carried: checked every second, it comes back if it is
  * taken away (milk, death) and goes when the last consequence giving it is healed or taken away. Kept up a few seconds
  * at a time, "ambient" (like a beacon's), so that it ends soon even if the server stops before taking it away.</li>
+ * <li>No particles: an effect given from a screen shows its icon only.</li>
  * <li>An effect of more seconds is put on once, when the consequence is given to a player who is online.</li>
  * </ul>
  * When several consequences give the same lasting effect, the highest level counts. An effect a player has from
@@ -80,7 +81,7 @@ public final class ConsequenceEffects {
         now.forEach((h, amp) -> {
             MobEffectInstance on = p.getEffect(h);
             if (on == null || on.getAmplifier() < amp || on.getAmplifier() == amp && !on.isInfiniteDuration() && on.getDuration() < RENEW) {
-                p.addEffect(new MobEffectInstance(h, LAST, amp, true, true, true));
+                p.addEffect(new MobEffectInstance(h, LAST, amp, true, false, true));
             }
         });
         if (now.isEmpty()) {
@@ -95,7 +96,7 @@ public final class ConsequenceEffects {
         for (Consequences.Effect effect : Consequences.data(p.server).effectsOf(kind)) {
             Holder<MobEffect> h = effect.lasting() ? null : holder(effect.id());
             if (h != null) {
-                p.addEffect(new MobEffectInstance(h, effect.seconds() * 20, effect.level() - 1));
+                p.addEffect(new MobEffectInstance(h, effect.seconds() * 20, effect.level() - 1, false, false, true));
             }
         }
     }

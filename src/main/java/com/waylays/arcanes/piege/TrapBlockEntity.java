@@ -348,11 +348,11 @@ public class TrapBlockEntity extends BlockEntity {
             }
             var effect = Pieges.effect(p.type());
             if (effect != null && RANDOM.nextFloat() * 100 < p.chance()) {
-                effects.add(new MobEffectInstance(effect, Math.max(1, p.seconds()) * 20, Math.max(0, p.power() - 1)));
+                effects.add(new MobEffectInstance(effect, Math.max(1, p.seconds()) * 20, Math.max(0, p.power() - 1), false, false, true));
             }
         }
         if (setup.effects().isEmpty()) {
-            effects.add(new MobEffectInstance(MobEffects.POISON, 100, 0));
+            effects.add(new MobEffectInstance(MobEffects.POISON, 100, 0, false, false, true));
         }
         // Its own actions (set alight, freeze...) on whoever stepped on it
         TrapSetup specials = new TrapSetup(setup.damage(), setup.effects().stream().filter(p -> p.normalized().special()).toList());

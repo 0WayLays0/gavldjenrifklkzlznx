@@ -285,7 +285,7 @@ public final class Arms {
             if (effect == null) {
                 return;
             }
-            t.addEffect(new MobEffectInstance(effect, Math.max(1, secs * 20), Math.max(0, power - 1)), me);
+            t.addEffect(new MobEffectInstance(effect, Math.max(1, secs * 20), Math.max(0, power - 1), false, false, true), me);
             flash(t);
             return;
         }
@@ -310,7 +310,7 @@ public final class Arms {
             case "*epines" -> t.hurt(t.damageSources().thorns(me), Math.max(1, power));
             case "*soin" -> t.heal(Math.max(1, power));
             case "*gel" -> {
-                t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, Math.max(1, secs) * 20, power), me);
+                t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, Math.max(1, secs) * 20, power, false, false, true), me);
                 t.setTicksFrozen(Math.max(t.getTicksFrozen(), 140 + secs * 20));
             }
             default -> {

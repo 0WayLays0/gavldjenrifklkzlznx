@@ -1088,6 +1088,8 @@ Plaies superficielles, Infection, Paralysie. Les commandes marchent aussi sans a
   connecte.
 - **Durée de plus de 0** : l'effet est donné **une fois**, pour ce nombre de secondes, au moment où la conséquence est
   donnée (à un joueur en ligne).
+- Aucun effet donné depuis un écran (conséquences, armes de `/arme`, pièges de `/piege`, déclencheurs, créatures de
+  `/creature`) ne fait de particules : seulement son icône.
 - Ajouter un effet déjà présent (même effet, même façon : durable ou à la durée) change son niveau et sa durée au lieu
   de l'ajouter deux fois. 12 effets au plus par conséquence. Un effet que le joueur a d'ailleurs (une potion), plus fort
   ou aussi fort et plus long, n'est pas touché.
