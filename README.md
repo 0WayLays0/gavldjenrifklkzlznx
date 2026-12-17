@@ -1166,22 +1166,6 @@ quoi »), noms au-dessus des têtes, bulles au-dessus des têtes (désactivées 
 | `/horreur tremblement <joueurs> [secondes]` | Le sol tremble et gronde. |
 | `/horreur stop <joueurs>` | Arrête tout pour eux (sons à venir, visions, vertige ; ceux qui flottent redescendent doucement). |
 
-### `/incursion` : un autre monde dans le ciel
-
-Inspiré des incursions entre univers (deux mondes qui se percutent). Un autre monde, une Terre qui n'est pas la nôtre
-(océans, continents, déserts, forêts, calottes de glace et nuages dessinés pour le mod), apparaît dans le ciel et
-descend sur celui-ci. Tous les joueurs de la dimension le voient, au même endroit du ciel. Rien n'est cassé dans le
-monde : tout se passe dans le ciel et devant les yeux des joueurs. Staff (op 2).
-
-| Commande | Ce qu'elle fait |
-| --- | --- |
-| `/incursion lancer [minutes]` | L'autre monde apparaît (en fondu) dans la direction où regarde le staff, assez haut dans le ciel, et met ce temps (10 minutes par défaut, 1 à 120) à arriver au plus près. Petit au début, il grossit de plus en plus vite jusqu'à couvrir la moitié du ciel. Le ciel et le brouillard rougissent, le sol tremble de plus en plus fort et le tonnerre gronde de plus en plus souvent. Il reste au plus près jusqu'à la fin choisie. |
-| `/incursion impact` | Il fonce sur le monde (deux secondes, l'écran blanchit), puis flash aveuglant, grand fracas, et il a disparu. Le ciel rouge s'éclaircit en une vingtaine de secondes. |
-| `/incursion stop` | Il s'efface du ciel en cinq secondes, sans impact. |
-
-L'incursion est gardée avec le monde (elle continue après un redémarrage) et envoyée à chaque joueur qui arrive. Les
-hautes collines et les maisons passent devant elle, comme devant le soleil.
-
 ### `/ecran` : la couleur de l'écran
 
 Un filtre de couleur sur l'écran des joueurs choisis : eux seuls le voient, et la barre d'action, le chat et les menus

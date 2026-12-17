@@ -37,7 +37,7 @@ import java.util.function.Consumer;
  * front: warm, cold, burning), then /ecran stop; a size of 100 cm (the hitbox with it); the weapons' workshop on a sword with chance effects; health set by /hp;
  * the character's sheet (/ficheedit: its +1 and -1 kept and shown; /fiche: shown as kept); the medical system (/setconséquence,
  * /setitemconséquence, /seteffetconséquence and a fracture's slowness on its carrier, a bandage healing with a right click,
- * /conséquence); an incursion (/incursion: the other world in the sky, its rush and its impact). One step every few ticks.
+ * /conséquence). One step every few ticks.
  */
 final class RoleplaySmoke {
     private static final int TICKS_PER_STEP = 12;
@@ -374,30 +374,6 @@ final class RoleplaySmoke {
                 com.waylays.arcanes.rp.medical.ConsequenceEffects.sync(p);
                 p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             });
-        });
-        // An incursion (/incursion): the other world well on its way, to the south, seen looking up at it; then its impact
-        STEPS.add(mc -> {
-            server(mc, p -> com.waylays.arcanes.rp.incursion.Incursion.start(p.serverLevel(), 2400, 0, p.serverLevel().getGameTime() - 2300));
-            mc.player.setYRot(0);
-            mc.player.setXRot(-26);
-        });
-        STEPS.add(mc -> {
-        });
-        STEPS.add(mc -> {
-            if (com.waylays.arcanes.rp.incursion.client.IncursionClient.size() < 10 || com.waylays.arcanes.rp.incursion.client.IncursionClient.red() <= 0) {
-                fail.accept("the incursion is not in the sky (size " + com.waylays.arcanes.rp.incursion.client.IncursionClient.size() + ")");
-            }
-            ClientSmokeTest.shot(mc, "incursion", "incursion");
-            server(mc, p -> com.waylays.arcanes.rp.incursion.Incursion.impact(p.server));
-        });
-        STEPS.add(mc -> ClientSmokeTest.shot(mc, "incursion", "incursion_rush"));
-        STEPS.add(mc -> {
-        });
-        STEPS.add(mc -> {
-        });
-        STEPS.add(mc -> {
-            ClientSmokeTest.shot(mc, "incursion", "incursion_impact");
-            server(mc, p -> com.waylays.arcanes.rp.incursion.Incursion.clear(p.server));
         });
     }
 }
