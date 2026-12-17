@@ -361,6 +361,70 @@ public final class RoleplayGameTests {
         helper.succeed();
     }
 
+    /**
+     * The effects of the consequences (/seteffetconséquence): a lasting one is on the player as long as they carry the
+     * consequence, at the highest level two of them give, comes back when it is taken away, and goes when the last one
+     * is healed; one with seconds is given once, when the consequence is given; a stronger effect from elsewhere is
+     * left as it is.
+     */
+    @GameTest(template = "platform", skyAccess = true)
+    public static void consequenceEffectsFollowTheConsequences(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer p = net.neoforged.neoforge.common.util.FakePlayerFactory.get(helper.getLevel(),
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "effects_tester"));
+        com.waylays.arcanes.rp.medical.Consequences.Data data = com.waylays.arcanes.rp.medical.Consequences.data(helper.getLevel().getServer());
+        var fracture = com.waylays.arcanes.rp.medical.Consequences.Kind.FRACTURE;
+        var paralysis = com.waylays.arcanes.rp.medical.Consequences.Kind.PARALYSIE;
+        var slow = net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN;
+        var nausea = net.minecraft.world.effect.MobEffects.CONFUSION;
+        var weak = net.minecraft.world.effect.MobEffects.WEAKNESS;
+        int fractureBefore = data.effectsOf(fracture).size(), paralysisBefore = data.effectsOf(paralysis).size();
+        try {
+            helper.assertTrue(data.addEffect(fracture, new com.waylays.arcanes.rp.medical.Consequences.Effect("minecraft:slowness", 1, 0)), "slowness was not added");
+            helper.assertTrue(data.addEffect(fracture, new com.waylays.arcanes.rp.medical.Consequences.Effect("minecraft:nausea", 1, 5)), "nausea was not added");
+            helper.assertTrue(data.addEffect(paralysis, new com.waylays.arcanes.rp.medical.Consequences.Effect("minecraft:slowness", 3, 0)), "slowness III was not added");
+            // Added again with another level: changed in place, not added twice
+            data.addEffect(fracture, new com.waylays.arcanes.rp.medical.Consequences.Effect("minecraft:slowness", 2, 0));
+            helper.assertTrue(data.effectsOf(fracture).size() == fractureBefore + 2, "the same lasting effect was added twice");
+            data.add(p.getUUID(), fracture, "", "tester");
+            com.waylays.arcanes.rp.medical.ConsequenceEffects.given(p, fracture);
+            com.waylays.arcanes.rp.medical.ConsequenceEffects.sync(p);
+            helper.assertTrue(p.hasEffect(nausea) && p.getEffect(nausea).getDuration() <= 100, "the nausea given once was not given for its 5 seconds");
+            helper.assertTrue(p.hasEffect(slow) && p.getEffect(slow).getAmplifier() == 1, "the fracture's slowness II is not on its carrier");
+            // Milk (or death) takes it away: it comes back at the next check
+            p.removeAllEffects();
+            com.waylays.arcanes.rp.medical.ConsequenceEffects.sync(p);
+            helper.assertTrue(p.hasEffect(slow) && p.getEffect(slow).getAmplifier() == 1, "the slowness did not come back");
+            helper.assertTrue(!p.hasEffect(nausea), "the nausea given once was given again");
+            // A paralysis too: the higher level counts; healed, the fracture's level is back
+            data.add(p.getUUID(), paralysis, "", "tester");
+            com.waylays.arcanes.rp.medical.ConsequenceEffects.sync(p);
+            helper.assertTrue(p.getEffect(slow).getAmplifier() == 2, "the paralysis's slowness III does not count over the fracture's");
+            data.of(p.getUUID()).stream().filter(e -> e.kind() == paralysis.ordinal()).forEach(e -> data.remove(p.getUUID(), e.id()));
+            com.waylays.arcanes.rp.medical.ConsequenceEffects.sync(p);
+            helper.assertTrue(p.hasEffect(slow) && p.getEffect(slow).getAmplifier() == 1, "the paralysis healed, the fracture's slowness II is not back");
+            // Everything healed: the slowness goes; a weakness from elsewhere is left
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(weak, 2400, 0));
+            for (var e : data.of(p.getUUID())) {
+                data.remove(p.getUUID(), e.id());
+            }
+            com.waylays.arcanes.rp.medical.ConsequenceEffects.sync(p);
+            helper.assertTrue(!p.hasEffect(slow), "the slowness stayed after the fracture was healed");
+            helper.assertTrue(p.hasEffect(weak), "an effect from elsewhere was taken away");
+        } finally {
+            while (data.effectsOf(fracture).size() > fractureBefore) {
+                data.removeEffect(fracture, data.effectsOf(fracture).size() - 1);
+            }
+            while (data.effectsOf(paralysis).size() > paralysisBefore) {
+                data.removeEffect(paralysis, data.effectsOf(paralysis).size() - 1);
+            }
+            for (var e : data.of(p.getUUID())) {
+                data.remove(p.getUUID(), e.id());
+            }
+            com.waylays.arcanes.rp.medical.ConsequenceEffects.sync(p);
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "platform", skyAccess = true)
     public static void staffCommandsNeedAnOperator(GameTestHelper helper) {
         net.minecraft.server.MinecraftServer server = helper.getLevel().getServer();
@@ -382,7 +446,7 @@ public final class RoleplayGameTests {
         for (String gm : new String[] {"narration", "narrationalone", "narrationchat", "narrationchatalone", "horreur", "peur", "ecrire",
                 "declencheur", "voix", "ecran", "arme", "vitesse", "hp", "voir", "pseudos", "invsee", "repair", "back", "warp", "warplist", "warpgrp",
                 "setwarp", "delwarp", "meule", "piege", "marchesurleau", "creature",
-                "setconsequence", "setconséquence", "setitemconsequence", "setitemconséquence"}) {
+                "setconsequence", "setconséquence", "setitemconsequence", "setitemconséquence", "seteffetconsequence", "seteffetconséquence"}) {
             com.mojang.brigadier.tree.CommandNode<net.minecraft.commands.CommandSourceStack> n = root.getChild(gm);
             helper.assertTrue(n != null, "/" + gm + " is missing");
             helper.assertTrue(!n.canUse(player), "/" + gm + " is open to a player who is not an operator");

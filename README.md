@@ -1073,11 +1073,24 @@ Après un combat ou un accident, le staff donne au personnage des **conséquence
 | --- | --- | --- |
 | `/setconséquence <joueur>` | Staff (op 2) | Ouvre le tableau des conséquences du personnage (même hors ligne) : chaque ligne sa conséquence en couleur, sa note, la date et qui l'a donnée ; ✎ change la note, ✕ la retire. En bas, les dix conséquences : on en choisit une, on écrit une note si besoin (où, comment, à quel point…), puis **Ajouter**. Le joueur reçoit un message. |
 | `/setitemconséquence` | Staff (op 2) | Ouvre la liste des objets de soin : les dix conséquences à gauche (avec combien d'objets soignent chacune), à droite les objets de celle choisie. **+ Ajouter l'objet en main** ajoute l'objet tenu **tel qu'il est fait** : son nom, sa description et ses stats comptent (objets faits avec `/arme` ou ItemEdit), pas sa quantité ni son usure. Un clic sur un objet le retire. |
+| `/seteffetconséquence` | Staff (op 2) | Ouvre la liste des **effets des conséquences** : les dix conséquences à gauche (avec combien d'effets chacune donne), à droite les effets de celle choisie (son niveau, sa durée ; ✕ le retire). En bas : **Choisir un effet…** (tous les effets du jeu et des mods, avec une recherche), son **niveau** (I à X, boutons - et +), sa **durée en secondes**, puis **+ Ajouter**. Voir plus bas comment ils s'appliquent. |
 | `/conséquence` | Tout le monde | Montre au joueur **ses propres** conséquences, et seulement les siennes. |
 
 Les dix conséquences : Brûlure, Fracture, Dommages internes, Hémorragie, Organe touché, Membre coupé, Intoxication,
 Plaies superficielles, Infection, Paralysie. Les commandes marchent aussi sans accent (`/setconsequence`,
-`/setitemconsequence`, `/consequence`).
+`/setitemconsequence`, `/seteffetconsequence`, `/consequence`).
+
+**Effets des conséquences** (`/seteffetconséquence`) : quand un joueur reçoit une conséquence, il reçoit ses effets
+(exemple : Fracture → Lenteur II ; Hémorragie → Faiblesse).
+- **Durée 0** : l'effet dure **tant que le joueur porte la conséquence**. Il est vérifié chaque seconde : il revient
+  s'il est retiré (lait, mort), et part quand la conséquence est soignée ou retirée. Si deux conséquences donnent le même
+  effet, le plus haut niveau compte. Une conséquence donnée à un joueur hors ligne lui donne ses effets dès qu'il se
+  connecte.
+- **Durée de plus de 0** : l'effet est donné **une fois**, pour ce nombre de secondes, au moment où la conséquence est
+  donnée (à un joueur en ligne).
+- Ajouter un effet déjà présent (même effet, même façon : durable ou à la durée) change son niveau et sa durée au lieu
+  de l'ajouter deux fois. 12 effets au plus par conséquence. Un effet que le joueur a d'ailleurs (une potion), plus fort
+  ou aussi fort et plus long, n'est pas touché.
 
 **Soigner** : un objet de soin soigne **une** conséquence de son type (la plus ancienne), et s'use (un de la pile) :
 - une potion bue ou un aliment mangé soigne celui qui le prend (exemple : la potion de soin ajoutée à « Hémorragie »

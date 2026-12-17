@@ -55,6 +55,8 @@ import java.util.UUID;
  * <li>{@code /setitemconséquence} (game masters): a screen of the items that heal each kind of consequence; the item
  * held is added exactly as it is made (its name, lore and stats too, from /arme or ItemEdit), its count and wear left
  * aside.</li>
+ * <li>{@code /seteffetconséquence} (game masters): a screen of the effects each kind of consequence puts on the player
+ * who carries it (see {@link ConsequenceEffects}): an effect, its level, and its seconds (0: as long as it is carried).</li>
  * <li>{@code /conséquence} (everyone): one's own consequences, and no one else's.</li>
  * </ul>
  * A healing item heals one consequence of its kind: drunk or eaten (a potion, a food), used with a right click (any
@@ -84,8 +86,30 @@ public final class Consequences {
         }
     }
 
-    /** The most consequences a character can carry, the longest note, and the most healing items for a kind. */
-    public static final int MAX_ENTRIES = 40, MAX_NOTE = 200, MAX_CURES = 27;
+    /** The most consequences a character can carry, the longest note, the most healing items and the most effects for a kind. */
+    public static final int MAX_ENTRIES = 40, MAX_NOTE = 200, MAX_CURES = 27, MAX_EFFECTS = 12;
+    /** An effect's highest level, and its longest seconds (an hour). */
+    public static final int MAX_LEVEL = 10, MAX_SECONDS = 3600;
+
+    /**
+     * An effect a kind of consequence puts on the player who carries it: the effect's id, its level (1 for I), and its
+     * seconds: 0, as long as the consequence is carried; more, once, when the consequence is given.
+     */
+    public record Effect(String id, int level, int seconds) {
+        public boolean lasting() {
+            return seconds <= 0;
+        }
+
+        static void write(FriendlyByteBuf b, Effect e) {
+            b.writeUtf(e.id, 256);
+            b.writeVarInt(e.level);
+            b.writeVarInt(e.seconds);
+        }
+
+        static Effect read(FriendlyByteBuf b) {
+            return new Effect(b.readUtf(256), b.readVarInt(), b.readVarInt());
+        }
+    }
 
     /** A consequence a character carries: its kind, the note, who gave it and when (milliseconds since 1970). */
     public record Entry(int id, int kind, String note, String by, long at) {
@@ -110,12 +134,63 @@ public final class Consequences {
     public static final class Data extends SavedData {
         final Map<UUID, List<Entry>> people = new HashMap<>();
         final List<List<ItemStack>> cures = new ArrayList<>();
+        final List<List<Effect>> effects = new ArrayList<>();
         int nextId = 1;
 
         Data() {
             for (int i = 0; i < Kind.values().length; i++) {
                 cures.add(new ArrayList<>());
+                effects.add(new ArrayList<>());
             }
+        }
+
+        public List<Effect> effectsOf(Kind kind) {
+            return List.copyOf(effects.get(kind.ordinal()));
+        }
+
+        /** Whether any kind puts an effect on its carriers as long as they carry it (if none, nothing is checked each second). */
+        boolean anyLasting() {
+            for (List<Effect> list : effects) {
+                for (Effect e : list) {
+                    if (e.lasting()) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        /**
+         * {@code effect} put on whoever is given {@code kind}: in place of the same effect given the same way (lasting, or
+         * for some seconds) if it has it already; false if it has the most effects already.
+         */
+        public boolean addEffect(Kind kind, Effect effect) {
+            List<Effect> list = effects.get(kind.ordinal());
+            Effect e = new Effect(effect.id(), Math.max(1, Math.min(MAX_LEVEL, effect.level())), Math.max(0, Math.min(MAX_SECONDS, effect.seconds())));
+            for (int i = 0; i < list.size(); i++) {
+                if (list.get(i).id().equals(e.id()) && list.get(i).lasting() == e.lasting()) {
+                    list.set(i, e);
+                    setDirty();
+                    return true;
+                }
+            }
+            if (list.size() >= MAX_EFFECTS) {
+                return false;
+            }
+            list.add(e);
+            setDirty();
+            return true;
+        }
+
+        /** The effect {@code index} of {@code kind} taken away; whether there was one. */
+        public boolean removeEffect(Kind kind, int index) {
+            List<Effect> list = effects.get(kind.ordinal());
+            if (index < 0 || index >= list.size()) {
+                return false;
+            }
+            list.remove(index);
+            setDirty();
+            return true;
         }
 
         public List<Entry> of(UUID id) {
@@ -217,6 +292,16 @@ public final class Consequences {
                     ItemStack.parse(registries, t).ifPresent(s -> d.cures.get(kind.ordinal()).add(s));
                 }
             }
+            CompoundTag effects = tag.getCompound("Effects");
+            for (Kind kind : Kind.values()) {
+                for (Tag t : effects.getList(kind.name(), Tag.TAG_COMPOUND)) {
+                    CompoundTag c = (CompoundTag) t;
+                    if (!c.getString("Id").isBlank() && d.effects.get(kind.ordinal()).size() < MAX_EFFECTS) {
+                        d.effects.get(kind.ordinal()).add(new Effect(c.getString("Id"), Math.max(1, Math.min(MAX_LEVEL, c.getInt("Level"))),
+                                Math.max(0, Math.min(MAX_SECONDS, c.getInt("Seconds")))));
+                    }
+                }
+            }
             return d;
         }
 
@@ -248,6 +333,19 @@ public final class Consequences {
                 cures.put(kind.name(), l);
             }
             tag.put("Cures", cures);
+            CompoundTag effects = new CompoundTag();
+            for (Kind kind : Kind.values()) {
+                ListTag l = new ListTag();
+                for (Effect e : this.effects.get(kind.ordinal())) {
+                    CompoundTag c = new CompoundTag();
+                    c.putString("Id", e.id());
+                    c.putInt("Level", e.level());
+                    c.putInt("Seconds", e.seconds());
+                    l.add(c);
+                }
+                effects.put(kind.name(), l);
+            }
+            tag.put("Effects", effects);
             return tag;
         }
     }
@@ -370,6 +468,13 @@ public final class Consequences {
                 return 1;
             }));
         }
+        for (String name : new String[] {"seteffetconséquence", "seteffetconsequence"}) {
+            d.register(Commands.literal(name).requires(s -> s.hasPermission(2)).executes(c -> {
+                ServerPlayer p = c.getSource().getPlayerOrException();
+                PacketDistributor.sendToPlayer(p, effects(p.server, false));
+                return 1;
+            }));
+        }
         for (String name : new String[] {"conséquence", "consequence", "conséquences", "consequences"}) {
             d.register(Commands.literal(name).executes(c -> {
                 ServerPlayer p = c.getSource().getPlayerOrException();
@@ -420,8 +525,24 @@ public final class Consequences {
         return new Cures(all, refresh);
     }
 
-    /** Whoever has {@code id}'s consequences open sees them as they now are: that player, and the game masters. */
+    static Effects effects(MinecraftServer server, boolean refresh) {
+        Data d = data(server);
+        List<List<Effect>> all = new ArrayList<>();
+        for (Kind k : Kind.values()) {
+            all.add(d.effectsOf(k));
+        }
+        return new Effects(all, refresh);
+    }
+
+    /**
+     * Whoever has {@code id}'s consequences open sees them as they now are: that player, and the game masters; and that
+     * player (if online) carries the effects of the consequences they now have, and no longer those of one healed.
+     */
     static void refresh(MinecraftServer server, UUID id) {
+        ServerPlayer carrier = server.getPlayerList().getPlayer(id);
+        if (carrier != null) {
+            ConsequenceEffects.sync(carrier);
+        }
         String account = account(server, id);
         for (ServerPlayer other : server.getPlayerList().getPlayers()) {
             boolean own = other.getUUID().equals(id);
@@ -438,6 +559,8 @@ public final class Consequences {
         r.playToClient(Cures.TYPE, Cures.CODEC, (s, c) -> c.enqueueWork(() -> com.waylays.arcanes.rp.medical.client.CureScreen.show(s)));
         r.playToServer(Edit.TYPE, Edit.CODEC, (e, c) -> c.enqueueWork(() -> edit(e, c)));
         r.playToServer(CureEdit.TYPE, CureEdit.CODEC, (e, c) -> c.enqueueWork(() -> cureEdit(e, c)));
+        r.playToClient(Effects.TYPE, Effects.CODEC, (s, c) -> c.enqueueWork(() -> com.waylays.arcanes.rp.medical.client.ConsequenceEffectScreen.show(s)));
+        r.playToServer(EffectEdit.TYPE, EffectEdit.CODEC, (e, c) -> c.enqueueWork(() -> effectEdit(e, c)));
     }
 
     /** A game master's change to a character's consequences: kept, the character told, the screens brought up to date. */
@@ -465,6 +588,8 @@ public final class Consequences {
                         line = line.copy().append(Component.literal(" — " + note).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
                     }
                     target.sendSystemMessage(line);
+                    // The effects given once, when it is given (those lasting as long as it is carried come with the refresh below)
+                    ConsequenceEffects.given(target, kind);
                 }
             }
             case Edit.REMOVE -> data.remove(e.id(), e.entry());
@@ -507,6 +632,36 @@ public final class Consequences {
         // Every game master with the screen open sees it change
         Cures now = cures(server, true);
         for (ServerPlayer other : server.getPlayerList().getPlayers()) {
+            if (other.hasPermissions(2)) {
+                PacketDistributor.sendToPlayer(other, now);
+            }
+        }
+    }
+
+    /** A game master's change to the effects of a kind: an effect added (or changed), or one taken away. */
+    private static void effectEdit(EffectEdit e, IPayloadContext c) {
+        if (!(c.player() instanceof ServerPlayer p) || !p.hasPermissions(2)) {
+            return;
+        }
+        MinecraftServer server = p.getServer();
+        Data data = data(server);
+        Kind kind = Kind.of(e.kind());
+        if (e.add()) {
+            if (ConsequenceEffects.holder(e.effect()) == null) {
+                p.sendSystemMessage(Component.translatable("rp.arcanes_oublies.consequence.effect_unknown", e.effect()).withStyle(ChatFormatting.RED));
+                return;
+            }
+            if (!data.addEffect(kind, new Effect(e.effect(), e.level(), e.seconds()))) {
+                p.sendSystemMessage(Component.translatable("rp.arcanes_oublies.consequence.effect_full", MAX_EFFECTS).withStyle(ChatFormatting.RED));
+                return;
+            }
+        } else if (!data.removeEffect(kind, e.index())) {
+            return;
+        }
+        // Every player carrying a consequence has its effects as they now are; every game master with the screen open sees it change
+        Effects now = effects(server, true);
+        for (ServerPlayer other : server.getPlayerList().getPlayers()) {
+            ConsequenceEffects.sync(other);
             if (other.hasPermissions(2)) {
                 PacketDistributor.sendToPlayer(other, now);
             }
@@ -598,6 +753,63 @@ public final class Consequences {
 
         @Override
         public Type<Edit> type() {
+            return TYPE;
+        }
+    }
+
+    /** The effects of every kind, in {@link Kind} order, for the game masters' screen. */
+    public record Effects(List<List<Effect>> effects, boolean refresh) implements CustomPacketPayload {
+        public static final Type<Effects> TYPE = new Type<>(ArcanesOublies.id("rp_consequence_effects"));
+        public static final StreamCodec<FriendlyByteBuf, Effects> CODEC = CustomPacketPayload.codec((s, b) -> {
+            b.writeVarInt(s.effects.size());
+            for (List<Effect> list : s.effects) {
+                b.writeVarInt(list.size());
+                list.forEach(e -> Effect.write(b, e));
+            }
+            b.writeBoolean(s.refresh);
+        }, b -> {
+            int n = b.readVarInt();
+            if (n < 0 || n > 64) {
+                throw new IllegalArgumentException("bad effect kinds " + n);
+            }
+            List<List<Effect>> all = new ArrayList<>();
+            for (int i = 0; i < n; i++) {
+                int m = b.readVarInt();
+                if (m < 0 || m > MAX_EFFECTS * 2) {
+                    throw new IllegalArgumentException("bad effect count " + m);
+                }
+                List<Effect> list = new ArrayList<>();
+                for (int j = 0; j < m; j++) {
+                    list.add(Effect.read(b));
+                }
+                all.add(list);
+            }
+            return new Effects(all, b.readBoolean());
+        });
+
+        @Override
+        public Type<Effects> type() {
+            return TYPE;
+        }
+    }
+
+    /**
+     * From the effects' screen: {@code effect} at {@code level} for {@code seconds} (0: as long as it is carried) added to
+     * {@code kind} ({@code add}), or its effect {@code index} taken away.
+     */
+    public record EffectEdit(int kind, boolean add, String effect, int level, int seconds, int index) implements CustomPacketPayload {
+        public static final Type<EffectEdit> TYPE = new Type<>(ArcanesOublies.id("rp_consequence_effect_edit"));
+        public static final StreamCodec<FriendlyByteBuf, EffectEdit> CODEC = CustomPacketPayload.codec((e, b) -> {
+            b.writeVarInt(e.kind);
+            b.writeBoolean(e.add);
+            b.writeUtf(e.effect, 256);
+            b.writeVarInt(e.level);
+            b.writeVarInt(e.seconds);
+            b.writeVarInt(e.index);
+        }, b -> new EffectEdit(b.readVarInt(), b.readBoolean(), b.readUtf(256), b.readVarInt(), b.readVarInt(), b.readVarInt()));
+
+        @Override
+        public Type<EffectEdit> type() {
             return TYPE;
         }
     }

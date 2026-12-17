@@ -36,7 +36,8 @@ import java.util.function.Consumer;
  * and the cane light the outlines up), then /ecran stop; body heat (/ecran chaleur, then chaleur_aveugle, four creatures in
  * front: warm, cold, burning), then /ecran stop; a size of 100 cm (the hitbox with it); the weapons' workshop on a sword with chance effects; health set by /hp;
  * the character's sheet (/ficheedit: its +1 and -1 kept and shown; /fiche: shown as kept); the medical system (/setconséquence,
- * /setitemconséquence, a bandage healing with a right click, /conséquence). One step every few ticks.
+ * /setitemconséquence, /seteffetconséquence and a fracture's slowness on its carrier, a bandage healing with a right click,
+ * /conséquence). One step every few ticks.
  */
 final class RoleplaySmoke {
     private static final int TICKS_PER_STEP = 12;
@@ -294,6 +295,9 @@ final class RoleplaySmoke {
         STEPS.add(mc -> {
             server(mc, p -> {
                 com.waylays.arcanes.rp.medical.Consequences.data(p.server).addCure(bleeding, bandage);
+                // A fracture slows whoever carries it (Slowness II as long as it is carried)
+                com.waylays.arcanes.rp.medical.Consequences.data(p.server).addEffect(com.waylays.arcanes.rp.medical.Consequences.Kind.FRACTURE,
+                        new com.waylays.arcanes.rp.medical.Consequences.Effect("minecraft:slowness", 2, 0));
                 p.setItemInHand(InteractionHand.MAIN_HAND, bandage.copy());
             });
             command(mc, "setconséquence " + mc.player.getGameProfile().getName());
@@ -320,6 +324,14 @@ final class RoleplaySmoke {
                 fail.accept("/setitemconséquence did not show the bandage healing the bleeding (" + mc.screen + ")");
             }
             ClientSmokeTest.shot(mc, "consequences", "setitemconsequence");
+            command(mc, "seteffetconséquence");
+        });
+        STEPS.add(mc -> {
+            if (!(mc.screen instanceof com.waylays.arcanes.rp.medical.client.ConsequenceEffectScreen screen)
+                    || screen.count(com.waylays.arcanes.rp.medical.Consequences.Kind.FRACTURE.ordinal()) < 1) {
+                fail.accept("/seteffetconséquence did not show the fracture's slowness (" + mc.screen + ")");
+            }
+            ClientSmokeTest.shot(mc, "consequences", "seteffetconsequence");
             mc.setScreen(null);
         });
         // The bandage, used with a right click, heals the bleeding
@@ -329,6 +341,11 @@ final class RoleplaySmoke {
                 var left = com.waylays.arcanes.rp.medical.Consequences.data(p.server).of(p.getUUID());
                 if (left.size() != 1 || left.get(0).kind() != com.waylays.arcanes.rp.medical.Consequences.Kind.FRACTURE.ordinal()) {
                     fail.accept("the bandage did not heal the bleeding alone (" + left.size() + " left)");
+                }
+                // The fracture still carried, its slowness on the player
+                var slow = p.getEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN);
+                if (slow == null || slow.getAmplifier() != 1) {
+                    fail.accept("the fracture's Slowness II is not on the player who carries it (" + slow + ")");
                 }
                 // One used up, as any item used (none in creative mode, as the game does)
                 int expected = p.getAbilities().instabuild ? 3 : 2;
@@ -347,7 +364,14 @@ final class RoleplaySmoke {
             server(mc, p -> {
                 var data = com.waylays.arcanes.rp.medical.Consequences.data(p.server);
                 data.removeCure(bleeding, bandage);
+                var fracture = com.waylays.arcanes.rp.medical.Consequences.Kind.FRACTURE;
+                for (int i = data.effectsOf(fracture).size() - 1; i >= 0; i--) {
+                    if (data.effectsOf(fracture).get(i).id().equals("minecraft:slowness")) {
+                        data.removeEffect(fracture, i);
+                    }
+                }
                 data.of(p.getUUID()).forEach(e -> data.remove(p.getUUID(), e.id()));
+                com.waylays.arcanes.rp.medical.ConsequenceEffects.sync(p);
                 p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             });
         });
