@@ -1168,33 +1168,43 @@ quoi »), noms au-dessus des têtes, bulles au-dessus des têtes (désactivées 
 
 ### `/incursion` : un autre monde s'écrase sur le vôtre
 
-Une incursion entre univers, mise en scène comme au cinéma (inspirée des incursions des comics et de *Doomsday* ; tout
-est fait pour le mod). Une autre Terre (ou deux) apparaît dans le ciel et fonce sur la vôtre. Tous les joueurs de la
-dimension la voient, au même endroit du ciel. Rien n'est cassé dans le monde : tout se passe dans le ciel, à l'écran et
-dans les oreilles. Staff (op 2).
+Une incursion entre univers, racontée comme un film (inspirée des incursions des comics et de *Doomsday* ; tout est
+fait pour le mod). Une autre Terre (ou deux) apparaît dans le ciel et fonce sur la vôtre. Tous les joueurs de la
+dimension la voient, au même endroit du ciel. **Cette fois le monde n'est pas épargné** : météores, éclairs, gravité
+folle, et à l'impact tout est rasé sur 150 blocs autour des joueurs. **Personne n'est jamais tué** : tout le monde est
+blessé, jamais en dessous d'un demi-cœur. Staff (op 2).
 
 | Commande | Ce qu'elle fait |
 | --- | --- |
-| `/incursion lancer [minutes] [mondes] [rouge\|vert]` | L'autre monde apparaît là où regarde le staff et met ce temps (10 min par défaut, 1 à 120) à arriver au plus près. `mondes` : 1 ou 2 (deux Terres côte à côte). `rouge` : le ciel rouge sang des incursions ; `vert` : une lumière de sorcier. |
-| `/incursion impact` | Il fonce sur le monde (le ciel s'embrase, l'écran brûle de blanc), onde de choc à travers tout le ciel, fracas, puis le sifflement dans les oreilles et la poussière qui retombe. Il a disparu. |
-| `/incursion stop` | Il s'efface du ciel, sans impact. |
-| `/incursion musique [piste\|aucune]` | La musique de l'incursion : une piste envoyée depuis l'écran des déclencheurs (ton propre fichier MP3, OGG ou WAV). Elle joue pour tous, en boucle, pendant l'incursion et son impact, puis s'éteint en fondu. Sans argument : dit laquelle est choisie. |
+| `/incursion lancer [minutes] [mondes] [rouge\|vert]` | Une minute de **signes avant-coureurs**, puis l'autre monde apparaît là où regarde le staff et met ce temps (10 min par défaut, 1 à 120) à arriver au plus près. `mondes` : 1 ou 2 (deux Terres côte à côte). `rouge` : le ciel rouge sang des incursions ; `vert` : une lumière de sorcier. |
+| `/incursion impact` | Les dernières secondes au ralenti (le cœur qui bat), la musique coupée, le **silence total**, l'écran qui se brise, l'impact, puis **40 secondes de blanc** (20 aveuglantes, 20 qui se dissipent) pendant lesquelles tout est rasé autour des joueurs. Ensuite : les **cendres et le silence**, jusqu'à `/incursion stop`. |
+| `/incursion stop` | Avant l'impact : il s'efface du ciel. Après : les cendres retombent, c'est fini. |
+| `/incursion musique [piste\|aucune]` | La musique de l'incursion : une piste envoyée depuis l'écran des déclencheurs (ton propre fichier MP3, OGG ou WAV). Elle joue pour tous, en boucle, pendant l'incursion, et est coupée net au silence de l'impact. Sans argument : dit laquelle est choisie. |
 
-Ce qu'on voit et entend :
-- **La planète** : une vraie Terre vue de l'espace (les continents de Natural Earth, domaine public ; océans, plateaux
-  côtiers, déserts, forêts, montagnes enneigées, glaces, nuages avec cyclones), éclairée par notre soleil : sa face de
-  nuit montre les **lumières de ses villes**. Son atmosphère brille sur son bord et **s'embrase** quand elle touche la
-  nôtre. Elle est **géante** dès son apparition (une trentaine de fois la Lune) et grossit de plus en plus vite jusqu'à
-  **couvrir tout le ciel** d'un horizon à l'autre. Quand elle passe devant le soleil, **le jour s'assombrit**.
-- **Notre ciel** : il vire au rouge (ou au vert) ; un **orage** s'installe, ses nuages sombres **éclairés par derrière**
-  par l'autre monde ; des **rayons de lumière** en tombent ; des **éclairs** relient les mondes ; des **débris en feu**
-  traversent le ciel ; à la fin le ciel **se fissure** ; des **braises** tombent autour du joueur ; la brume se resserre.
-- **L'image** : étalonnée comme un film (courbe de contraste, ombres bleu-vert, lumières chaudes, halo des zones claires,
-  grain, vignettage, aberration chromatique quand ça tremble) ; reflet d'objectif vers l'autre monde ; les **bandes
-  cinéma** de `/narration` à son apparition et pour le final.
-- **Le son** (composé pour le mod) : le grondement des mondes qui frottent (en boucle, de plus en plus fort), un coup de
-  cuivres grave à son apparition et à chaque étape, des séismes (la caméra tremble), le ciel qui craque, le tonnerre, la
-  ruée finale, l'impact, le sifflement dans les oreilles.
+Le déroulé :
+- **Les signes** (1 min) : le soleil vacille, des étoiles apparaissent en plein jour, le sol gronde.
+- **L'apparition** : la caméra est dirigée vers elle, les **bandes cinéma** de `/narration`, le titre « I N C U R S I O N ».
+- **L'approche** : comptes à rebours « CONTACT DANS mm:ss », **messages d'alerte** à l'écran, « LES MONDES SE TOUCHENT ».
+- **La planète** : une vraie Terre vue de l'espace (les continents de Natural Earth, domaine public ; océans, déserts,
+  forêts, montagnes enneigées, glaces, nuages avec cyclones), éclairée comme au cinéma (la plus grande part de sa face
+  au soleil, un croissant de nuit où brillent **ses villes**). Elle est **géante** dès son apparition et grossit de plus
+  en plus vite jusqu'à **couvrir tout le ciel**. En approchant : sa **croûte se fend** (des failles de lave), **ses villes
+  brûlent**, son **atmosphère et ses océans sont arrachés** en longues traînées ; son air **s'embrase** au contact du nôtre.
+- **Notre ciel** : il vire au rouge (ou au vert), un **orage** s'installe (les nuages carrés du jeu sont cachés), des
+  **rayons** tombent de l'autre monde, des **éclairs ramifiés** relient sa surface à notre horizon (ou les deux mondes
+  entre eux), des débris en feu le traversent ; à la fin il **se déchire** : six déchirures aux bords incandescents qui
+  s'ouvrent et pulsent, à travers lesquelles on voit le ciel d'un autre univers.
+- **Le monde** : des **météores** géants en 3D (roche de magma, d'obsidienne, de basalte, enveloppés de feu) creusent
+  des cratères de roche fondue ; des **éclairs frappent le sol** (le sable devient du verre, des feux) ; la **gravité
+  déraille** (feuilles, sable, fleurs puis des pans de sol s'arrachent et montent vers l'autre monde, les joueurs sont
+  soulevés par à-coups) ; les **animaux et villageois fuient**, les monstres hurlent vers le ciel ; à la fin, une **pluie
+  de feu**.
+- **L'image** : étalonnée comme un film (contraste, ombres bleu-vert, lumières chaudes, halo, grain, vignettage,
+  aberration chromatique quand ça tremble), reflet d'objectif vers l'autre monde ; après l'impact, un ciel gris de
+  cendres, des cendres qui tombent, l'image désaturée.
+- **Le son** (composé pour le mod) : le grondement des mondes (en boucle), des coups de cuivres graves, les séismes, le
+  ciel qui se déchire, le tonnerre, le sifflement des météores et leurs impacts, le cœur qui bat, le verre qui se brise,
+  l'impact, le sifflement dans les oreilles, puis le vent sur les cendres.
 
 Touche **N** (à changer dans les contrôles) : le volume de la musique du staff (incursion et déclencheurs) pour ce joueur,
 100 %, 75 %, 50 %, 25 % ou coupée, gardé sur son ordinateur.

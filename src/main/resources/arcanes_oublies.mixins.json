@@ -5,7 +5,8 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "EntityRenderDispatcherMixin",
-    "HumanoidModelMixin"
+    "HumanoidModelMixin",
+    "OptionsCloudsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

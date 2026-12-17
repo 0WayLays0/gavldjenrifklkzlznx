@@ -376,5 +376,45 @@
         "name": "arcanes_oublies:incursion/ring"
       }
     ]
+  },
+  "incursion.heartbeat": {
+    "subtitle": "subtitles.arcanes_oublies.incursion.heartbeat",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:incursion/heartbeat"
+      }
+    ]
+  },
+  "incursion.wind": {
+    "subtitle": "subtitles.arcanes_oublies.incursion.wind",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:incursion/wind"
+      }
+    ]
+  },
+  "incursion.meteor_fall": {
+    "subtitle": "subtitles.arcanes_oublies.incursion.meteor_fall",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:incursion/meteor_fall"
+      }
+    ]
+  },
+  "incursion.meteor_impact": {
+    "subtitle": "subtitles.arcanes_oublies.incursion.meteor_impact",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:incursion/meteor_impact"
+      }
+    ]
+  },
+  "incursion.glass": {
+    "subtitle": "subtitles.arcanes_oublies.incursion.glass",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:incursion/glass"
+      }
+    ]
   }
 }

@@ -302,6 +302,148 @@ def shock():
     return radial(256, lambda d: np.exp(-((d - .9) / .05) ** 2) + .35 * np.exp(-((d - .8) / .12) ** 2))
 
 
+# ================================================================================================ the film's extra art
+
+def lava_map(w, h):
+    """The other world's crust splitting as it comes: long rifts running across it like plates breaking apart, with
+    finer cracks branching off them (white-hot in their hearts, orange to red at their edges), on alpha."""
+    x, y, z = sphere(w, h)
+    warp = [fbm3((x * 2.2, y * 2.2, z * 2.2), 3, 905 + k) - .5 for k in range(3)]
+    q = (x * 2.4 + warp[0] * 1.2, y * 2.4 + warp[1] * 1.2, z * 2.4 + warp[2] * 1.2)
+    n1 = noise3(q[0], q[1], q[2], 900)
+    plates = 1 - np.abs(2 * n1 - 1)                       # one octave: long, continuous lines
+    n2 = noise3(q[0] * 2.7 + 9, q[1] * 2.7 - 4, q[2] * 2.7 + 2, 901)
+    branches = 1 - np.abs(2 * n2 - 1)
+    jag = fbm3((x * 40, y * 40, z * 40), 2, 902)
+    rift = smooth(.955, .99, plates + (jag - .5) * .03)
+    small = smooth(.975, .995, branches + (jag - .5) * .02) * smooth(.8, .95, plates)
+    core = np.clip(rift + small * .8, 0, 1)
+    glow = np.clip(blur_wrap(core, 4) * 2.2, 0, 1)
+    a = np.clip(core + glow * .6, 0, 1)
+    img = np.zeros((h, w, 4), np.uint8)
+    img[..., 0] = 255
+    img[..., 1] = (70 + 170 * core).astype(np.uint8)
+    img[..., 2] = (15 + 140 * core ** 2).astype(np.uint8)
+    img[..., 3] = (a * 255).astype(np.uint8)
+    img[img[..., 3] == 0] = 0
+    return Image.fromarray(img, "RGBA")
+
+
+def fire_map(w, h):
+    """Its cities burning: great fires round its cities (the same as its lights), smoke-red at their edges, on alpha."""
+    x, y, z = sphere(w, h)
+    with open(os.path.join(DATA, "cities.json"), encoding="utf-8") as f:
+        cities = json.load(f)
+    point = np.zeros((h, w))
+    for la, lo, pop in cities:
+        cx = int((1 - (lo + 180) / 360) * w) % w
+        cy = int(np.clip((90 - la) / 180 * h, 0, h - 1))
+        point[cy, cx] += max(pop, 20000) ** .45
+    spread = blur_wrap(point, 4)
+    spread = spread / (spread.max() + 1e-9)
+    flicker = fbm3((x * 60, y * 60, z * 60), 3, 920)
+    burn = np.clip(smooth(.01, .2, spread) * (.4 + .9 * flicker), 0, 1) * _mask("land", w, h)
+    img = np.zeros((h, w, 4), np.uint8)
+    img[..., 0] = 255
+    img[..., 1] = (60 + 140 * burn).astype(np.uint8)
+    img[..., 2] = (10 + 50 * burn).astype(np.uint8)
+    img[..., 3] = (burn * 255).astype(np.uint8)
+    img[img[..., 3] == 0] = 0
+    return Image.fromarray(img, "RGBA")
+
+
+def other_sky():
+    """The other universe's sky, seen through the tears in ours: a deep nebula (violet, magenta, teal) and its stars."""
+    n = 512
+    a = tile_noise(n, 7, 930, 3)
+    b = tile_noise(n, 6, 931, 5)
+    c = tile_noise(n, 5, 932, 2)
+    img = np.zeros((n, n, 3))
+    img += np.array([10, 4, 26])
+    img += np.array([120, 30, 160]) * smooth(.45, .85, a)[..., None]
+    img += np.array([220, 60, 140]) * smooth(.6, .9, b)[..., None] * .7
+    img += np.array([30, 170, 190]) * smooth(.55, .85, c)[..., None] * .6
+    rng = np.random.default_rng(933)
+    for _ in range(900):
+        sx, sy = rng.integers(0, n, 2)
+        v = rng.uniform(.3, 1) ** 3
+        img[sy, sx] += 255 * v
+        if v > .5:
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                img[(sy + dy) % n, (sx + dx) % n] += 120 * v
+    return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+
+
+def streamer():
+    """Air and water torn off the other world: long wisps (U across, V along, repeating along V)."""
+    w, h = 128, 512
+    d = np.zeros((h, w))
+    rng = np.random.default_rng(940)
+    for k in range(5):
+        cells_x, cells_y = 4 * 2 ** k, 2 * 2 ** k
+        grid = rng.random((cells_y, cells_x + 1))
+        grid[:, -1] = grid[:, 0]
+        ty = np.arange(h) * cells_y / h
+        tx = np.arange(w) * cells_x / w
+        iy, ix = ty.astype(int), tx.astype(int)
+        fy, fx = ty - iy, tx - ix
+        fy, fx = fy * fy * (3 - 2 * fy), fx * fx * (3 - 2 * fx)
+        iy1 = (iy + 1) % cells_y
+        a1 = grid[iy][:, ix] * (1 - fx) + grid[iy][:, ix + 1] * fx
+        b1 = grid[iy1][:, ix] * (1 - fx) + grid[iy1][:, ix + 1] * fx
+        d += (a1 * (1 - fy)[:, None] + b1 * fy[:, None]) * .5 ** k
+    d /= d.max()
+    across = np.abs(np.linspace(-1, 1, w))[None, :]
+    a = smooth(.45, .8, d) * (1 - smooth(.55, 1, across))
+    img = np.zeros((h, w, 4), np.uint8)
+    img[..., :3] = 255
+    img[..., 3] = (a * 255).astype(np.uint8)
+    return Image.fromarray(img, "RGBA")
+
+
+def glass_crack():
+    """The screen breaking at the impact: cracks running out from a point, rings round it (white lines, dark edges)."""
+    w, h = 1024, 576
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(img)
+    rng = np.random.default_rng(950)
+    cx, cy = w * .58, h * .44
+    for k in range(26):
+        ang = k / 26 * 2 * np.pi + rng.uniform(-.1, .1)
+        x, y = cx, cy
+        pts = [(x, y)]
+        length = rng.uniform(.5, 1.2) * w
+        steps = 18
+        for s in range(steps):
+            ang += rng.uniform(-.18, .18)
+            step = length / steps
+            x += np.cos(ang) * step
+            y += np.sin(ang) * step
+            pts.append((x, y))
+            if rng.random() < .12:
+                bx, by, ba = x, y, ang + rng.choice([-1, 1]) * rng.uniform(.4, .9)
+                bpts = [(bx, by)]
+                for t in range(6):
+                    ba += rng.uniform(-.2, .2)
+                    bx += np.cos(ba) * step * .6
+                    by += np.sin(ba) * step * .6
+                    bpts.append((bx, by))
+                d.line(bpts, fill=(10, 10, 14, 150), width=4)
+                d.line(bpts, fill=(255, 255, 255, 230), width=1)
+        d.line(pts, fill=(10, 10, 14, 170), width=5)
+        d.line(pts, fill=(255, 255, 255, 245), width=2)
+    for r in (40, 95, 170, 260):
+        ring = []
+        for k in range(73):
+            a2 = k / 72 * 2 * np.pi
+            rr = r * (1 + rng.uniform(-.12, .12))
+            ring.append((cx + np.cos(a2) * rr, cy + np.sin(a2) * rr * .8))
+        d.line(ring, fill=(10, 10, 14, 120), width=4)
+        d.line(ring, fill=(255, 255, 255, 200), width=1)
+    return img
+
+
 # ================================================================================================ the film grade
 
 def _u(name, values):
@@ -626,14 +768,93 @@ def ring():
     return finish(stereo(whine + muffled, .3), .7)
 
 
+def mono(s):
+    return s if s.ndim == 1 else s.mean(axis=1)
+
+
+def heartbeat():
+    """8 s: one's own heart, loud and slowing (the last seconds before the impact)."""
+    sec = 8.0
+    t = tt(sec)
+    m = np.zeros(len(t))
+    beat, at = .62, .15
+    while at < sec - .5:
+        for off, amp in ((0, 1.0), (.17, .7)):
+            i = int((at + off) * RATE)
+            n = int(.22 * RATE)
+            k = np.arange(n) / RATE
+            thump = np.sin(2 * np.pi * (52 - 60 * k) * k) * np.exp(-k / .06) * amp
+            m[i:i + n] += thump[:len(m[i:i + n])]
+        at += beat
+        beat *= 1.07
+    m = lowpass(m, 160, 2) * 2.5 + lowpass(brown(sec, 960), 60, 2) * .15
+    return finish(stereo(m, .2), .9)
+
+
+def wind():
+    """20 s, looped: the wind over the ashes (low, hollow, gusting)."""
+    sec, fade = 20.0, 2.0
+    t = tt(sec + fade)
+    base = noise(sec + fade, 970)
+    gust = .55 + .45 * np.sin(2 * np.pi * t / 10) ** 2 * (.7 + .3 * np.sin(2 * np.pi * t / 4 + 1))
+    howl = bandpass(base, 180, 420) * gust * 1.4 + lowpass(base, 160, 2) * .9 + bandpass(base, 600, 1400) * gust * .25
+    s = np.stack([howl, bandpass(noise(sec + fade, 971), 180, 420) * gust * 1.4 + lowpass(noise(sec + fade, 972), 160, 2) * .9], 1)
+    n, f = int(sec * RATE), int(fade * RATE)
+    w = np.linspace(0, 1, f)[:, None]
+    out = s[:n].copy()
+    out[:f] = s[:f] * w + s[n:n + f] * (1 - w)
+    return finish(out, .6)
+
+
+def meteor_fall():
+    """5 s, mono (it is heard where it is): a burning rock tearing down the air, its roar rising, its whistle falling."""
+    sec = 5.0
+    t = tt(sec)
+    p = t / sec
+    base = noise(sec, 980)
+    roar = (lowpass(base, 350, 2) * (1 - p) + lowpass(base, 2200, 2) * p) * (.3 + p ** 1.5) * 1.6
+    f = 1400 * (1 - .7 * p)
+    whistle = np.sin(2 * np.pi * np.cumsum(f) / RATE) * .25 * (1 - p) ** .5
+    crackle = bandpass(noise(sec, 981), 1500, 5000) * (lowpass(noise(sec, 982), 20, 1) > .4) * .5
+    return finish(mono(np.stack([roar + whistle + crackle] * 2, 1)) * env(len(t), .3, .05), .9)
+
+
+def meteor_impact():
+    """6 s, mono: a meteor striking (a crack, a deep boom, rock falling back)."""
+    sec = 6.0
+    t = tt(sec)
+    snap = noise(sec, 990) * np.exp(-t / .01)
+    boom = np.sin(2 * np.pi * np.cumsum(70 * np.exp(-t / .5) + 28) / RATE) * np.exp(-t / 1.4) * 2
+    body = lowpass(noise(sec, 991), 900, 2) * np.exp(-t / .5) * 1.4
+    debris = bandpass(noise(sec, 992), 300, 2500) * env(len(t), .2, 3) * (lowpass(noise(sec, 993), 8, 1) > .2) * .6
+    return finish(np.tanh((snap * 2 + boom + body + debris) * 1.4), .95)
+
+
+def glass():
+    """2 s: the screen breaking (glass shattering, high and sharp, a few shards after)."""
+    sec = 2.0
+    t = tt(sec)
+    rng = np.random.default_rng(1000)
+    m = noise(sec, 1001) * np.exp(-t / .03) * .8
+    for _ in range(60):
+        i = int(rng.uniform(0, 1.2) * RATE)
+        n = int(rng.uniform(.003, .015) * RATE)
+        m[i:i + n] += rng.standard_normal(n) * np.exp(-np.arange(n) / (n / 4)) * rng.uniform(.2, .8)
+    m = highpass(m, 1500, 2) + .3 * bandpass(m, 3000, 9000)
+    return finish(reverb(m, 1.2, 1002, .3, 8000), .85)
+
+
 SOUNDS = {"drone": drone, "braam": braam, "quake": quake, "crack": crack, "thunder": thunder, "rush": rush,
-          "impact": impact, "ring": ring}
+          "impact": impact, "ring": ring, "heartbeat": heartbeat, "wind": wind, "meteor_fall": meteor_fall,
+          "meteor_impact": meteor_impact, "glass": glass}
 
 
 def write_ogg(s, rel):
     out = os.path.join(g.ROOT, rel)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     pcm = (np.clip(s, -1, 1) * 32767).astype(np.int16)
+    if pcm.ndim == 1:
+        pcm = pcm[:, None]
     with tempfile.TemporaryDirectory() as tmp:
         src = os.path.join(tmp, "in.wav")
         with wave.open(src, "wb") as w:
@@ -683,6 +904,11 @@ def main():
     g.save(flare(), TEX + "flare.png")
     g.save(glow(), TEX + "glow.png")
     g.save(shock(), TEX + "shock.png")
+    g.save(lava_map(1024, 512), TEX + "world_lava.png")
+    g.save(fire_map(1024, 512), TEX + "world_fires.png")
+    g.save(other_sky(), TEX + "other_sky.png")
+    g.save(streamer(), TEX + "streamer.png")
+    g.save(glass_crack(), TEX + "glass_crack.png")
     g.write_json("shaders/post/incursion_grade.json", GRADE_POST)
     g.write_json("shaders/program/incursion_grade.json", GRADE_PROGRAM)
     _write_text("shaders/program/incursion_grade.fsh", GRADE_FRAGMENT)

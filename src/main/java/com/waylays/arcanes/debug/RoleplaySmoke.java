@@ -37,7 +37,8 @@ import java.util.function.Consumer;
  * front: warm, cold, burning), then /ecran stop; a size of 100 cm (the hitbox with it); the weapons' workshop on a sword with chance effects; health set by /hp;
  * the character's sheet (/ficheedit: its +1 and -1 kept and shown; /fiche: shown as kept); the medical system (/setconséquence,
  * /setitemconséquence, /seteffetconséquence and a fracture's slowness on its carrier, a bandage healing with a right click,
- * /conséquence); an incursion (/incursion: on its way by day, two worlds near, green by night, the rush, the impact).
+ * /conséquence); an incursion (/incursion: its warning signs, on its way, two worlds near, green by night, the tears, a meteor, the rush, the
+ * screen breaking, the white, the ashes).
  * One step every few ticks.
  */
 final class RoleplaySmoke {
@@ -376,18 +377,38 @@ final class RoleplaySmoke {
                 p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             });
         });
-        // An incursion (/incursion), filmed: on its way by day; two worlds near; one world green by night; the rush; the impact
+        // An incursion (/incursion), filmed over a world it spares (the smoke test goes on using it): its warning signs by
+        // day; on its way; two worlds near; one world green by night; the tears behind the player; a meteor; near; the
+        // slowed last seconds; the silence and the screen breaking; the white clearing; the ashes
         var I = new Object() {
-            void start(Minecraft mc, int worlds, int style, int ago, long dayTime) {
+            void start(Minecraft mc, int worlds, int style, int ago, long dayTime, float yaw, float pitch) {
                 server(mc, p -> {
                     p.serverLevel().setDayTime(dayTime);
                     com.waylays.arcanes.rp.incursion.Incursion.start(p.serverLevel(), 2400, 0, p.serverLevel().getGameTime() - ago, worlds, style);
                 });
-                mc.player.setYRot(0);
-                mc.player.setXRot(-24);
+                mc.player.setYRot(yaw);
+                mc.player.setXRot(pitch);
+            }
+
+            /** The impact, as if called {@code ago} ticks before now. */
+            void impact(Minecraft mc, int ago) {
+                server(mc, p -> com.waylays.arcanes.rp.incursion.Incursion.impact(p.server, p.serverLevel().getGameTime() - ago));
             }
         };
-        STEPS.add(mc -> I.start(mc, 1, com.waylays.arcanes.rp.incursion.Incursion.RED, 1500, 5000));
+        int prelude = com.waylays.arcanes.rp.incursion.Incursion.PRELUDE, strike = com.waylays.arcanes.rp.incursion.Incursion.STRIKE;
+        STEPS.add(mc -> {
+            com.waylays.arcanes.rp.incursion.IncursionWorld.spared = true;
+            I.start(mc, 1, com.waylays.arcanes.rp.incursion.Incursion.RED, prelude * 7 / 10, 3000, 0, -24);
+        });
+        STEPS.add(mc -> {
+        });
+        STEPS.add(mc -> {
+            if (!com.waylays.arcanes.rp.incursion.client.IncursionClient.here() || com.waylays.arcanes.rp.incursion.client.IncursionClient.approach() > 0) {
+                fail.accept("the incursion's warning signs are not on, or it shows before them");
+            }
+            ClientSmokeTest.shot(mc, "incursion", "incursion_omens");
+            I.start(mc, 1, com.waylays.arcanes.rp.incursion.Incursion.RED, prelude + 1500, 5000, 0, -24);
+        });
         STEPS.add(mc -> {
         });
         STEPS.add(mc -> {
@@ -396,8 +417,11 @@ final class RoleplaySmoke {
             if (com.waylays.arcanes.rp.incursion.client.IncursionClient.approach() < .5f || com.waylays.arcanes.rp.incursion.client.IncursionClient.red() <= 0) {
                 fail.accept("the incursion is not in the sky (approach " + com.waylays.arcanes.rp.incursion.client.IncursionClient.approach() + ")");
             }
+            if (!com.waylays.arcanes.rp.incursion.client.IncursionClient.hideClouds()) {
+                fail.accept("the game's own clouds are not hidden under the incursion's storm");
+            }
             ClientSmokeTest.shot(mc, "incursion", "incursion_approach");
-            I.start(mc, 2, com.waylays.arcanes.rp.incursion.Incursion.RED, 2330, 5000);
+            I.start(mc, 2, com.waylays.arcanes.rp.incursion.Incursion.RED, prelude + 2330, 5000, 0, -24);
         });
         STEPS.add(mc -> {
         });
@@ -406,7 +430,7 @@ final class RoleplaySmoke {
             if (!com.waylays.arcanes.rp.incursion.client.IncursionClient.gradeWorking()) {
                 fail.accept("the incursion's film grade did not work");
             }
-            I.start(mc, 1, com.waylays.arcanes.rp.incursion.Incursion.GREEN, 2280, 18000);
+            I.start(mc, 1, com.waylays.arcanes.rp.incursion.Incursion.GREEN, prelude + 2280, 18000, 0, -24);
         });
         STEPS.add(mc -> {
         });
@@ -414,31 +438,54 @@ final class RoleplaySmoke {
         });
         STEPS.add(mc -> {
             ClientSmokeTest.shot(mc, "incursion", "incursion_night_green");
-            I.start(mc, 1, com.waylays.arcanes.rp.incursion.Incursion.RED, 2390, 6000);
+            I.start(mc, 1, com.waylays.arcanes.rp.incursion.Incursion.RED, prelude + 2310, 6000, 180, -38);
+        });
+        STEPS.add(mc -> {
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "incursion", "incursion_tears");
+            mc.player.setYRot(0);
+            mc.player.setXRot(-20);
+            server(mc, p -> com.waylays.arcanes.rp.incursion.IncursionMeteor.photo(p.serverLevel(), p.position().add(-6, 19, 34),
+                    new net.minecraft.world.phys.Vec3(.25, -.35, 0), 3.2f));
+        });
+        STEPS.add(mc -> {
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "incursion", "incursion_meteor");
+            I.start(mc, 1, com.waylays.arcanes.rp.incursion.Incursion.RED, prelude + 2390, 6000, 0, -24);
         });
         STEPS.add(mc -> {
         });
         STEPS.add(mc -> {
             ClientSmokeTest.shot(mc, "incursion", "incursion_near");
-            server(mc, p -> com.waylays.arcanes.rp.incursion.Incursion.impact(p.server));
-        });
-        STEPS.add(mc -> {
-        });
-        STEPS.add(mc -> ClientSmokeTest.shot(mc, "incursion", "incursion_rush"));
-        STEPS.add(mc -> {
-        });
-        STEPS.add(mc -> {
-        });
-        STEPS.add(mc -> ClientSmokeTest.shot(mc, "incursion", "incursion_impact"));
-        STEPS.add(mc -> {
+            I.impact(mc, 0);
         });
         STEPS.add(mc -> {
         });
         STEPS.add(mc -> {
-            ClientSmokeTest.shot(mc, "incursion", "incursion_after");
+            ClientSmokeTest.shot(mc, "incursion", "incursion_rush");
+            I.impact(mc, strike - 18);
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "incursion", "incursion_breaking");
+            I.impact(mc, strike + 640);
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "incursion", "incursion_white");
+            I.impact(mc, strike + 2000);
+        });
+        STEPS.add(mc -> {
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "incursion", "incursion_ashes");
             server(mc, p -> {
                 com.waylays.arcanes.rp.incursion.Incursion.clear(p.server);
+                com.waylays.arcanes.rp.incursion.IncursionWorld.spared = false;
                 p.serverLevel().setDayTime(6000);
+                for (var m : p.serverLevel().getEntities(com.waylays.arcanes.registry.ModEntities.INCURSION_METEOR.get(), x -> true)) {
+                    m.discard();
+                }
             });
         });
     }

@@ -451,11 +451,52 @@ public final class RoleplayGameTests {
             com.waylays.arcanes.rp.incursion.Incursion.start(level, 1200, 0, now, 1, com.waylays.arcanes.rp.incursion.Incursion.RED);
             helper.assertTrue(com.waylays.arcanes.rp.incursion.Incursion.impact(server), "it could not strike");
             s = com.waylays.arcanes.rp.incursion.Incursion.state(server);
-            int end = com.waylays.arcanes.rp.incursion.Incursion.RUSH + com.waylays.arcanes.rp.incursion.Incursion.AFTERMATH;
-            helper.assertTrue(!s.over(s.impact() + 10) && s.over(s.impact() + end + 1), "a struck incursion is not cleared as it should");
+            int strike = com.waylays.arcanes.rp.incursion.Incursion.STRIKE;
+            // Its warning signs first, then it shows and comes all the way in its time
+            helper.assertTrue(s.reveal() == s.start() + com.waylays.arcanes.rp.incursion.Incursion.PRELUDE && s.approach(s.reveal()) == 0
+                    && s.approach(s.reveal() + s.duration()) == 1, "it does not show after its warning signs, or does not come in its time");
+            // The slowed last seconds and the silence, then the strike; its ashes stay until the game master clears them
+            helper.assertTrue(!s.struck(s.impact() + strike - 1) && s.struck(s.impact() + strike), "it does not strike after its silence");
+            helper.assertTrue(!s.over(s.impact() + strike + com.waylays.arcanes.rp.incursion.Incursion.WHITE + 100000),
+                    "its ashes do not stay until it is stopped");
+            helper.assertTrue(com.waylays.arcanes.rp.incursion.Incursion.stop(server), "its ashes could not be cleared");
+            s = com.waylays.arcanes.rp.incursion.Incursion.state(server);
+            helper.assertTrue(s.impact() > 0 && !s.over(s.stop() + 10) && s.over(s.stop() + com.waylays.arcanes.rp.incursion.Incursion.FADE_OUT + 1),
+                    "its ashes are not cleared after a stop");
         } finally {
             com.waylays.arcanes.rp.incursion.Incursion.clear(server);
         }
+        helper.succeed();
+    }
+
+    @GameTest(template = "platform", skyAccess = true)
+    public static void incursionHurtsButNeverKillsAndRazes(GameTestHelper helper) {
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        // Hurt, never killed: whatever the blow, half a heart is left
+        net.minecraft.world.entity.animal.Pig pig = helper.spawn(net.minecraft.world.entity.EntityType.PIG, new BlockPos(1, 1, 1));
+        pig.setHealth(3);
+        com.waylays.arcanes.rp.incursion.IncursionWorld.hurtSafely(pig, level.damageSources().generic(), 100);
+        helper.assertTrue(pig.isAlive() && pig.getHealth() >= 1 && pig.getHealth() < 3, "the incursion did not hurt, or killed: " + pig.getHealth());
+        pig.setHealth(1);
+        com.waylays.arcanes.rp.incursion.IncursionWorld.hurtSafely(pig, level.damageSources().generic(), 100);
+        helper.assertTrue(pig.isAlive() && pig.getHealth() >= 1, "the incursion killed what had half a heart left");
+        pig.discard();
+        // The impact razes what stands on the land, down to the land, and keeps the land (scorched)
+        BlockPos ground = new BlockPos(5, 1, 5);
+        helper.setBlock(ground, net.minecraft.world.level.block.Blocks.GRASS_BLOCK);
+        for (int y = 1; y <= 4; y++) {
+            helper.setBlock(ground.above(y), y == 4 ? net.minecraft.world.level.block.Blocks.OAK_SLAB : net.minecraft.world.level.block.Blocks.OAK_PLANKS);
+        }
+        BlockPos at = helper.absolutePos(ground);
+        com.waylays.arcanes.rp.incursion.IncursionWorld.razeColumn(level, at.getX(), at.getZ());
+        for (int y = 1; y <= 4; y++) {
+            net.minecraft.world.level.block.state.BlockState st = level.getBlockState(at.above(y));
+            helper.assertTrue(!st.is(net.minecraft.world.level.block.Blocks.OAK_PLANKS) && !st.is(net.minecraft.world.level.block.Blocks.OAK_SLAB),
+                    "the impact left a house standing at " + y + ": " + st);
+        }
+        helper.assertTrue(!level.getBlockState(at).isAir() && !level.getBlockState(at).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK),
+                "the impact took the land away, or did not scorch it: " + level.getBlockState(at));
+        helper.assertTrue(level.getBlockState(at.below()).is(net.minecraft.world.level.block.Blocks.SMOOTH_STONE), "the impact dug under the land");
         helper.succeed();
     }
 
