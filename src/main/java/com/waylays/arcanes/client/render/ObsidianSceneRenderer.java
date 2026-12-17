@@ -17,14 +17,15 @@ import org.joml.Vector3f;
 import static com.waylays.arcanes.client.render.ElementFx.FULL;
 
 /**
- * Disaster Obsidian, drawn: spikes of faceted obsidian (five-sided horns, deep black-violet at the root to a violet
- * sheen at the point), a magenta glow welling up from their roots; pushed up out of the ground and drawn back into it,
+ * Disaster Obsidian, drawn: spikes of faceted obsidian (five-sided horns, opaque and near black like the real stone, a
+ * faint violet glint along their edges), a magenta glow at their roots; pushed up out of the ground and drawn back into it,
  * never faded (stone does not fade). A cluster of them; a fortress of them leaning out; a ring of them leaning in and
  * closing into a cage; a giant one forming, flying, and bursting into fragments.
  */
 public class ObsidianSceneRenderer extends EntityRenderer<ObsidianScene> {
     private static final ResourceLocation SHARD = tex("shard"), RING = tex("ring");
-    private static final int ROOT = 0x1A0824, TIP = 0x5C2A80, MAGENTA = 0xFF2FA0, VIOLET = 0x8A3CC8;
+    /** Real obsidian: near black, a faint violet glint on its edges (the skin is greyscale, tinted by these). */
+    private static final int ROOT = 0x120C1C, TIP = 0x2A1C40, MAGENTA = 0xFF2FA0, VIOLET = 0x8A3CC8;
     private static final Vector3f UP = new Vector3f(0, 1, 0);
 
     public ObsidianSceneRenderer(EntityRendererProvider.Context context) {
@@ -56,14 +57,15 @@ public class ObsidianSceneRenderer extends EntityRenderer<ObsidianScene> {
         return ObsidianScene.hash(seed);
     }
 
-    /** A spike of obsidian from {@code base} along {@code dir}, faceted, its root glowing magenta. */
+    /** A spike of obsidian from {@code base} along {@code dir}: faceted, opaque (nothing shows through it), only its root glowing magenta. */
     private static void spike(MultiBufferSource buffer, PoseStack.Pose p, Vector3f base, Vector3f dir, Vector3f bend, float len, float r) {
         if (len <= .02f) {
             return;
         }
         Vector3f d = new Vector3f(dir).normalize();
-        BossMesh.horn(BossMesh.see(buffer, SHARD), p, base, d, bend, len, r, 5, 2, BossMesh.argb(ROOT, 1), BossMesh.argb(TIP, 1), FULL);
-        BossMesh.horn(BossMesh.light(buffer, SHARD), p, base, d, bend, len * .55f, r * 1.12f, 5, 2, BossMesh.glow(MAGENTA, .8f), BossMesh.glow(VIOLET, .04f), FULL);
+        BossMesh.horn(BossMesh.solid(buffer, SHARD), p, base, d, bend, len, r, 5, 2, BossMesh.argb(ROOT, 1), BossMesh.argb(TIP, 1), FULL);
+        BossMesh.hornBase(BossMesh.solid(buffer, SHARD), p, base, d, r, 5, BossMesh.argb(ROOT, 1), FULL);
+        BossMesh.horn(BossMesh.light(buffer, SHARD), p, base, d, bend, len * .2f, r * 1.1f, 5, 2, BossMesh.glow(MAGENTA, .7f), BossMesh.glow(VIOLET, 0), FULL);
     }
 
     /** A spike standing on {@code foot}, pushed {@code hidden} (0 to 1) of its length down into the ground. */

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Disaster Obsidian's art: the obsidian's skin (wrapped round the faceted horns that draw its spikes: greyscale facets,
-a pale edge down each, glassy streaks, so the game tints it black-violet), the ring of its glow on the ground, the spell
+"""Disaster Obsidian's art: the obsidian's skin (wrapped round the faceted horns that draw its spikes, opaque: greyscale
+facets, a pale edge down each, glassy streaks and glints, so the game tints it near black like real obsidian), the ring of its glow on the ground, the spell
 icons, the Codex of Disaster Obsidian (black-violet glass covers, iron fittings, a cluster of magenta-lit spikes on its
 covers, a magenta gem) and its affinity ring.
 
@@ -27,8 +27,9 @@ NIGHT = (8, 2, 12)
 
 
 def shard_texture():
-    """30 x 64, wrapped round a five-sided spike (U round it, V from the point at 0 to the root at 1): each facet
-    darker in its middle, a pale edge where two meet, glassy streaks down it."""
+    """30 x 64, wrapped round a five-sided spike (U round it, V from the point at 0 to the root at 1), opaque: like real
+    obsidian, each facet dark, a paler edge where two meet, a faint glassy streak and scattered glints (the game tints it
+    near black)."""
     w, h = 30, 64
     rng = np.random.default_rng(9201)
     img = np.zeros((h, w, 4), np.uint8)
@@ -36,9 +37,10 @@ def shard_texture():
         for x in range(w):
             f = (x % 6) / 6.0
             edge = math.exp(-((f - 0.0) / .12) ** 2) + math.exp(-((f - 1.0) / .12) ** 2)
-            body = .35 + .25 * (1 - abs(f - .5) * 2)
-            streak = .12 * max(0.0, math.sin(x * 1.7 + y * .11)) ** 6
-            v = min(1, body + .55 * edge + streak + rng.normal(0, .02))
+            body = .32 + .18 * (1 - abs(f - .5) * 2)
+            streak = .1 * max(0.0, math.sin(x * 1.7 + y * .11)) ** 6
+            glint = .45 if rng.random() < .05 else 0.0
+            v = min(1, body + .5 * edge + streak + glint + rng.normal(0, .02))
             c = int(255 * max(0, v))
             img[y, x] = (c, c, c, 255)
     return Image.fromarray(img, "RGBA")

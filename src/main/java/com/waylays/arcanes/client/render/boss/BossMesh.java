@@ -134,6 +134,25 @@ public final class BossMesh {
         }
     }
 
+    /**
+     * The flat end closing the root of a {@link #horn} drawn with the same {@code base}, {@code dir} and {@code r}
+     * (and {@code sides}): an opaque horn seen from behind (one flying, or thrown) is hollow without it.
+     */
+    public static void hornBase(VertexConsumer c, PoseStack.Pose p, Vector3f base, Vector3f dir, float r, int sides, int argb, int light) {
+        HornWork w = HORN.fit(sides);
+        Vector3f s1 = across(dir, w.s1);
+        w.ring(0, 1, sides, s1, base, dir, STRAIGHT, 1, r, w.pts0, w.nrm0);
+        float nx = -dir.x, ny = -dir.y, nz = -dir.z;
+        for (int s = 0; s < sides; s++) {
+            // Each wedge a quad with its last corner doubled, wound to face back along -dir
+            int o0 = 3 * s, o1 = 3 * (s + 1);
+            RenderHelper.vertex(c, p, base.x, base.y, base.z, .5f, 1, argb, light, nx, ny, nz);
+            RenderHelper.vertex(c, p, w.pts0[o1], w.pts0[o1 + 1], w.pts0[o1 + 2], (float) (s + 1) / sides, 1, argb, light, nx, ny, nz);
+            RenderHelper.vertex(c, p, w.pts0[o0], w.pts0[o0 + 1], w.pts0[o0 + 2], (float) s / sides, 1, argb, light, nx, ny, nz);
+            RenderHelper.vertex(c, p, w.pts0[o0], w.pts0[o0 + 1], w.pts0[o0 + 2], (float) s / sides, 1, argb, light, nx, ny, nz);
+        }
+    }
+
     /** Point {@code s} of a ring kept as numbers, with its normal. */
     private static void corner(VertexConsumer c, PoseStack.Pose p, float[] pts, float[] nrm, int s, float u, float v, int argb, int light) {
         int o = 3 * s;
@@ -141,6 +160,8 @@ public final class BossMesh {
     }
 
     private static final HornWork HORN = new HornWork();
+    /** No bend (read, never written). */
+    private static final Vector3f STRAIGHT = new Vector3f();
 
     /** A horn's working space: two rings of points and normals, and the vectors each ring is worked out in. */
     private static final class HornWork {
