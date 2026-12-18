@@ -424,5 +424,93 @@
         "name": "arcanes_oublies:incursion/type"
       }
     ]
+  },
+  "elu.hum": {
+    "subtitle": "subtitles.arcanes_oublies.elu.hum",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:elu/hum"
+      }
+    ]
+  },
+  "elu.alarm": {
+    "subtitle": "subtitles.arcanes_oublies.elu.alarm",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:elu/alarm"
+      }
+    ]
+  },
+  "elu.tick": {
+    "subtitle": "subtitles.arcanes_oublies.elu.tick",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:elu/tick"
+      }
+    ]
+  },
+  "elu.glitch": {
+    "subtitle": "subtitles.arcanes_oublies.elu.glitch",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:elu/glitch"
+      }
+    ]
+  },
+  "elu.door": {
+    "subtitle": "subtitles.arcanes_oublies.elu.door",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:elu/door"
+      }
+    ]
+  },
+  "elu.explosion": {
+    "subtitle": "subtitles.arcanes_oublies.elu.explosion",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:elu/explosion"
+      }
+    ]
+  },
+  "elu.rewind": {
+    "subtitle": "subtitles.arcanes_oublies.elu.rewind",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:elu/rewind"
+      }
+    ]
+  },
+  "elu.surge": {
+    "subtitle": "subtitles.arcanes_oublies.elu.surge",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:elu/surge"
+      }
+    ]
+  },
+  "elu.branches": {
+    "subtitle": "subtitles.arcanes_oublies.elu.branches",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:elu/branches"
+      }
+    ]
+  },
+  "elu.throne": {
+    "subtitle": "subtitles.arcanes_oublies.elu.throne",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:elu/throne"
+      }
+    ]
+  },
+  "elu.strain": {
+    "subtitle": "subtitles.arcanes_oublies.elu.strain",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:elu/strain"
+      }
+    ]
   }
 }

@@ -509,6 +509,42 @@ public final class RoleplayGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = "platform", skyAccess = true, timeoutTicks = 200)
+    public static void eluEndOfTimeIsBuilt(GameTestHelper helper) {
+        net.minecraft.server.MinecraftServer server = helper.getLevel().getServer();
+        helper.assertTrue(com.waylays.arcanes.rp.incursion.elu.EluWorld.buildsFound(server), "the End of Time or its builds are missing");
+        net.minecraft.server.level.ServerLevel level = com.waylays.arcanes.rp.incursion.elu.EluWorld.level(server);
+        com.waylays.arcanes.rp.incursion.elu.EluWorld.build(level);
+        BlockPos door = new BlockPos(com.waylays.arcanes.rp.incursion.elu.EluWorld.DOOR_X, com.waylays.arcanes.rp.incursion.elu.EluWorld.DOOR_Y,
+                com.waylays.arcanes.rp.incursion.elu.EluWorld.DOOR_Z);
+        helper.assertTrue(level.getBlockState(door).is(Blocks.OCHRE_FROGLIGHT), "the great door is not there: " + level.getBlockState(door));
+        helper.assertTrue(!level.getBlockState(BlockPos.containing(com.waylays.arcanes.rp.incursion.elu.EluWorld.ARRIVAL).below()).isAir(),
+                "there is no floor where the chosen one arrives");
+        helper.assertTrue(!level.getBlockState(BlockPos.containing(com.waylays.arcanes.rp.incursion.elu.EluWorld.PLATFORM).below()).isAir(),
+                "there is no platform before the loom");
+        helper.assertTrue(!level.getBlockState(BlockPos.containing(com.waylays.arcanes.rp.incursion.elu.EluWorld.GANTRY_START).below()).isAir(),
+                "the gantry does not start behind the great door");
+        com.waylays.arcanes.rp.incursion.elu.EluWorld.openDoorRing(level, 0, level.random);
+        helper.assertTrue(level.getBlockState(door).isAir(), "the great door does not open");
+        com.waylays.arcanes.rp.incursion.elu.EluWorld.build(level);
+        helper.assertTrue(level.getBlockState(door).is(Blocks.OCHRE_FROGLIGHT), "the great door is not put back for the next time");
+        // The chosen one: kept with the incursion, sent with it
+        net.minecraft.server.level.ServerPlayer p = net.neoforged.neoforge.common.util.FakePlayerFactory.get(helper.getLevel(),
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "chosen_tester"));
+        try {
+            com.waylays.arcanes.rp.incursion.Incursion.chooseElu(server, p);
+            com.waylays.arcanes.rp.incursion.Incursion.start(helper.getLevel(), 1200, 0, server.overworld().getGameTime(), 1, com.waylays.arcanes.rp.incursion.Incursion.RED);
+            helper.assertTrue(com.waylays.arcanes.rp.incursion.Incursion.state(server).elu().equals(p.getUUID().toString()),
+                    "the incursion does not know its chosen one");
+            com.waylays.arcanes.rp.incursion.Incursion.chooseElu(server, null);
+            helper.assertTrue(com.waylays.arcanes.rp.incursion.Incursion.state(server).elu().isEmpty(), "the chosen one could not be taken off");
+        } finally {
+            com.waylays.arcanes.rp.incursion.Incursion.chooseElu(server, null);
+            com.waylays.arcanes.rp.incursion.Incursion.clear(server);
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "platform", skyAccess = true)
     public static void staffCommandsNeedAnOperator(GameTestHelper helper) {
         net.minecraft.server.MinecraftServer server = helper.getLevel().getServer();

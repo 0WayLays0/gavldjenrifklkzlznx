@@ -6,7 +6,9 @@
   "client": [
     "EntityRenderDispatcherMixin",
     "HumanoidModelMixin",
-    "OptionsCloudsMixin"
+    "OptionsCloudsMixin",
+    "CameraAccessor",
+    "CameraFilmMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -330,6 +330,7 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.OBSIDIAN_SCENE.get(), com.waylays.arcanes.client.render.ObsidianSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.INCURSION_METEOR.get(), com.waylays.arcanes.rp.incursion.client.IncursionMeteorRenderer::new);
         event.registerEntityRenderer(ModEntities.INCURSION_BOLT.get(), com.waylays.arcanes.rp.incursion.client.IncursionBoltRenderer::new);
+        event.registerEntityRenderer(ModEntities.ELU_SEAT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.FIST_SCENE.get(), com.waylays.arcanes.client.render.FistSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.AMETHYST_BRIDGE.get(), com.waylays.arcanes.client.render.AmethystBridgeRenderer::new);
 
@@ -390,6 +391,8 @@ public final class ClientSetup {
                 renderer.addLayer(new GoldCoatLayer(renderer));
                 // The Rings' eight rings worn on the forearms while their spells are at work
                 renderer.addLayer(new com.waylays.arcanes.client.render.RingBracersLayer(renderer));
+                // The horned crown's horns (an incursion's chosen one's)
+                renderer.addLayer(new com.waylays.arcanes.rp.incursion.elu.client.HornsLayer(renderer));
             }
         }
     }

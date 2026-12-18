@@ -110,7 +110,7 @@ public final class IncursionClient {
         }
     }
 
-    static Incursion.State current() {
+    public static Incursion.State current() {
         return state;
     }
 
@@ -184,7 +184,7 @@ public final class IncursionClient {
     }
 
     /** 0 to 1 over the slowed last seconds; 0 without an impact. */
-    static float rush() {
+    public static float rush() {
         return here() && state.impact() > 0 ? (float) Mth.clamp((now() - state.impact()) / Incursion.RUSH, 0, 1) : 0;
     }
 
@@ -194,7 +194,7 @@ public final class IncursionClient {
     }
 
     /** Whether the impact has struck (the other worlds are gone). */
-    static boolean struck() {
+    public static boolean struck() {
         return here() && state.struck(now());
     }
 
@@ -739,8 +739,8 @@ public final class IncursionClient {
             RenderSystem.setShaderColor(1, 1, 1, 1);
         }
         double s = sinceStrike();
-        if (s >= 0 && s < 50 && brokenFor != state.impact()) {
-            // The picture the screen breaks into, as it is now (before the white)
+        // The picture the screen breaks into: the last one before the strike (or, joined late, the first after it)
+        if (toStrike > 0 && toStrike <= 2 || s >= 0 && s < 50 && brokenFor != state.impact()) {
             g.flush();
             try {
                 broken = IncursionSky.copyPicture(Minecraft.getInstance(), broken);
@@ -752,13 +752,15 @@ public final class IncursionClient {
             brokenFor = state.impact();
         }
         float wt = white();
+        // The chosen one is taken out of time in green, not white
+        boolean chosen = com.waylays.arcanes.rp.incursion.elu.client.EluClient.isChosen();
         if (wt > .002f) {
-            g.fill(0, 0, w, h, (int) (255 * wt) << 24 | 0xFFF8F2);
+            g.fill(0, 0, w, h, (int) (255 * wt) << 24 | (chosen ? 0x50FF8C : 0xFFF8F2));
         }
         if (s >= 0 && s < 50 && broken != null && brokenFor == state.impact()) {
             fallingShards(g, w, h, (float) s / 20f);
         }
-        if (s >= 0) {
+        if (s >= 0 && !chosen) {
             words(g, w, h);
         }
         Cinema.bars(g, w, h, bars());
@@ -816,6 +818,7 @@ public final class IncursionClient {
         g.flush();
         Matrix4f m = g.pose().last().pose();
         RenderSystem.enableBlend();
+        RenderSystem.disableCull();
         RenderSystem.defaultBlendFunc();
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         RenderSystem.setShaderTexture(0, broken.getColorTextureId());
@@ -864,6 +867,7 @@ public final class IncursionClient {
         if (em != null) {
             BufferUploader.drawWithShader(em);
         }
+        RenderSystem.enableCull();
     }
 
     // ---------------------------------------------------------------- the film's words

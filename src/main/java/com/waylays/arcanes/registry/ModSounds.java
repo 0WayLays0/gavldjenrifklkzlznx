@@ -45,6 +45,17 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> INCURSION_METEOR_IMPACT = register("incursion.meteor_impact");
     public static final DeferredHolder<SoundEvent, SoundEvent> INCURSION_GLASS = register("incursion.glass");
     public static final DeferredHolder<SoundEvent, SoundEvent> INCURSION_TYPE = register("incursion.type");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ELU_HUM = register("elu.hum");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ELU_ALARM = register("elu.alarm");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ELU_TICK = register("elu.tick");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ELU_GLITCH = register("elu.glitch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ELU_DOOR = register("elu.door");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ELU_EXPLOSION = register("elu.explosion");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ELU_REWIND = register("elu.rewind");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ELU_SURGE = register("elu.surge");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ELU_BRANCHES = register("elu.branches");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ELU_THRONE = register("elu.throne");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ELU_STRAIN = register("elu.strain");
 
     private ModSounds() {}
 

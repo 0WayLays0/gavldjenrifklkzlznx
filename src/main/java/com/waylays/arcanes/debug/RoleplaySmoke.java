@@ -486,19 +486,12 @@ final class RoleplaySmoke {
             ClientSmokeTest.shot(mc, "incursion", "incursion_white");
             server(mc, p -> com.waylays.arcanes.rp.incursion.Incursion.stop(p.server, p.serverLevel().getGameTime() - 100));
         });
-        STEPS.add(mc -> {
-            ClientSmokeTest.shot(mc, "incursion", "incursion_wake");
-            server(mc, p -> {
-                // A fresh one, long after its strike and well into the waking up: the world under the ashes
-                com.waylays.arcanes.rp.incursion.Incursion.clear(p.server);
-                long now = p.serverLevel().getGameTime();
-                com.waylays.arcanes.rp.incursion.Incursion.start(p.serverLevel(), 2400, 0, now - 10000, 1, com.waylays.arcanes.rp.incursion.Incursion.RED);
-                com.waylays.arcanes.rp.incursion.Incursion.impact(p.server, now - 3000);
-                com.waylays.arcanes.rp.incursion.Incursion.stop(p.server, now - 230);
+        STEPS.add(mc -> ClientSmokeTest.shot(mc, "incursion", "incursion_wake"));
+        // Waking up further: the world under the ashes
+        for (int i = 0; i < 11; i++) {
+            STEPS.add(mc -> {
             });
-        });
-        STEPS.add(mc -> {
-        });
+        }
         STEPS.add(mc -> {
             ClientSmokeTest.shot(mc, "incursion", "incursion_ashes");
             server(mc, p -> {
@@ -517,6 +510,99 @@ final class RoleplaySmoke {
             if (!com.waylays.arcanes.rp.incursion.client.IncursionClient.released()) {
                 fail.accept("the incursion did not give the camera or the sounds' loudness back");
             }
+        });
+        // The chosen one's film at the End of Time (each moment set straight, then photographed)
+        var E = new Object() {
+            void at(Minecraft mc, int phase, int attempt, long ago) {
+                server(mc, p -> com.waylays.arcanes.rp.incursion.elu.Elu.testAt(p, phase, attempt, ago));
+            }
+        };
+        STEPS.add(mc -> E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.ARRIVAL, 1, 40));
+        STEPS.add(mc -> {
+        });
+        STEPS.add(mc -> {
+        });
+        STEPS.add(mc -> E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.ARRIVAL, 1, 60));
+        STEPS.add(mc -> {
+            if (!com.waylays.arcanes.rp.incursion.elu.client.EluClient.inScene()) {
+                fail.accept("the chosen one is not at the End of Time");
+            }
+            ClientSmokeTest.shot(mc, "elu", "elu_arrival");
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.BUREAU, 1, 400);
+        });
+        STEPS.add(mc -> {
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "elu", "elu_corridor");
+            server(mc, p -> p.teleportTo(p.serverLevel(), .5, 64, -55.5, 0, -8));
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "elu", "elu_archives");
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.DOOR, 1, 70);
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "elu", "elu_door");
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.GANTRY, 1, 300);
+        });
+        STEPS.add(mc -> {
+            mc.player.setYRot(0);
+            mc.player.setXRot(-6);
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "elu", "elu_gantry");
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.ATTEMPT, 2, 1500);
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "elu", "elu_attempt");
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.FAIL, 1, 14);
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "elu", "elu_fail");
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.FAIL, 1, 112);
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "elu", "elu_rewind");
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.SUCCESS, 3, 30);
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "elu", "elu_success");
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.SUCCESS, 3, 96);
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "elu", "elu_explode");
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.SUCCESS, 3, 200);
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "elu", "elu_branches");
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.THRONE, 3, 140);
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "elu", "elu_throne");
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.THRONE, 3, 310);
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "elu", "elu_title");
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.THRONE, 3, 600);
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "elu", "elu_seated");
+            server(mc, p -> {
+                com.waylays.arcanes.rp.incursion.elu.Elu.wake(p.server);
+                p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(com.waylays.arcanes.registry.ModItems.HORNED_CROWN.get()));
+            });
+        });
+        STEPS.add(mc -> {
+        });
+        STEPS.add(mc -> {
+            if (com.waylays.arcanes.rp.incursion.elu.client.EluClient.inScene()) {
+                fail.accept("the chosen one was not brought back from the End of Time");
+            }
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "elu", "elu_crown");
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            server(mc, p -> p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, ItemStack.EMPTY));
         });
     }
 }

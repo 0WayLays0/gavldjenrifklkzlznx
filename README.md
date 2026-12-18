@@ -1212,6 +1212,39 @@ Le déroulé :
   ciel qui se déchire, le tonnerre, le sifflement des météores et leurs impacts, le cœur qui bat, le verre qui se brise,
   l'impact, le sifflement dans les oreilles, la machine à écrire dans le silence, puis le vent sur les cendres.
 
+#### L'élu : un autre dénouement, à la Fin des Temps (INSPIRÉ de la série *Loki* ; tout est fait pour le mod)
+
+| Commande | Ce qu'elle fait |
+| --- | --- |
+| `/incursion elu <joueur>` | Choisit **l'élu** de l'incursion (gardé pour les suivantes). Sans argument : dit qui c'est. |
+| `/incursion elu aucun` | Plus d'élu : tout le monde vit la même fin. |
+| `/incursion elu ramener` | Ramène l'élu de la Fin des Temps tout de suite. |
+
+Pendant que tous les autres restent dans le blanc avec ton texte de fin, l'élu vit **un film de 10 à 12 minutes** :
+- **Avant l'impact** : son écran verdit, des fils verts s'y accrochent, des alertes « ANOMALIE TEMPORELLE » le traversent.
+- **À l'impact** : au lieu du blanc, le vert, puis il se réveille **à la Fin des Temps** (une dimension à part), titre
+  « LA FIN DES TEMPS », la caméra descend sur lui.
+- **Le Bureau des Temps** : un hall rétro orange (bois, terre cuite, cuivre, écrans ambre et verts, tubes), un **couloir
+  d'horloges qui reculent**, dont les lampes s'allument autour de lui et qui **boucle une fois sur lui-même**, la **salle
+  des archives** (des registres de chaque monde, l'écran où la ligne du temps se ramifie et se fait couper), puis
+  **la grande porte** ronde qui s'ouvre sur le vide.
+- **La passerelle** : une longue passerelle dans le vide vers **le Métier**, la machine immense qui tisse tous les mondes,
+  ses milliers de **fils dorés** qui partent dans le vide. Un terminal orange affiche la surcharge, la tentative et le
+  **compte à rebours** ; l'alarme hurle. Plus il approche, plus son corps est déchiré (lumière qui s'arrache, image
+  qui se fend en couleurs).
+- **Les tentatives** : sur la plateforme, il doit **viser le cœur du Métier et maintenir clic droit** pendant que les fils
+  lui arrachent la vue (secousses, poussées). **La première tentative échoue toujours**, la deuxième une fois sur deux,
+  la troisième tient. À l'échec : le Métier explose, la passerelle est soufflée dans le vide, puis **le temps se
+  rembobine** et il recommence.
+- **La réussite** : les fils **deviennent verts** depuis ses mains, il **fait exploser le Métier**, est soulevé jusqu'à son
+  centre où **un trône** se forme sous lui, les fils deviennent **un arbre de branches vertes** derrière lui, la caméra
+  recule sur l'arbre, titre « DESSEIN GLORIEUX ». Il reste assis sur le trône jusqu'à ton `/incursion stop`.
+- **Au stop** : il se réveille avec les autres, **la couronne à cornes** sur la tête (deux grandes cornes d'or dessinées,
+  une lueur verte autour de lui ; il peut l'enlever et la remettre comme un casque).
+
+Il ne peut pas être blessé là-bas, il y est en mode aventure (son mode de jeu lui est rendu), et s'il tombe dans le
+vide il est remis à sa place.
+
 Touche **N** (à changer dans les contrôles) : le volume de la musique du staff (incursion et déclencheurs) pour ce joueur,
 100 %, 75 %, 50 %, 25 % ou coupée, gardé sur son ordinateur.
 

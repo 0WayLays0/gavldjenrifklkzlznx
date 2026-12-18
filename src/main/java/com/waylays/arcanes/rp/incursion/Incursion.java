@@ -66,7 +66,7 @@ public final class Incursion {
     /** The longest end's words kept. */
     public static final int ENDING_MAX = 400;
     public static final int RED = 0, GREEN = 1;
-    public static final State NONE = new State(false, "", 0, 1, 0, 0, 0, 1, RED, "");
+    public static final State NONE = new State(false, "", 0, 1, 0, 0, 0, 1, RED, "", "");
 
     private Incursion() {}
 
@@ -74,9 +74,11 @@ public final class Incursion {
      * Where an incursion is at: whether there is one, its dimension, when it started and how long it takes to come
      * (ticks of the game's time), where it is (the yaw it appeared at), when its impact or its stop was called (0: not),
      * how many worlds come (1 or 2), its colour ({@link #RED} or {@link #GREEN}) and the words written in the white at
-     * its end ("" for the default ones; "|" between sentences).
+     * its end ("" for the default ones; "|" between sentences), and its chosen one (a player's id, "" for none: see
+     * {@link com.waylays.arcanes.rp.incursion.elu.Elu}).
      */
-    public record State(boolean on, String dimension, long start, int duration, float yaw, long impact, long stop, int worlds, int style, String ending)
+    public record State(boolean on, String dimension, long start, int duration, float yaw, long impact, long stop, int worlds, int style, String ending,
+                        String elu)
             implements CustomPacketPayload {
         public static final Type<State> TYPE = new Type<>(ArcanesOublies.id("incursion"));
         public static final StreamCodec<FriendlyByteBuf, State> CODEC = CustomPacketPayload.codec((s, b) -> {
@@ -90,8 +92,9 @@ public final class Incursion {
             b.writeVarInt(s.worlds);
             b.writeVarInt(s.style);
             b.writeUtf(s.ending, ENDING_MAX * 4);
+            b.writeUtf(s.elu, 64);
         }, b -> new State(b.readBoolean(), b.readUtf(256), b.readLong(), Math.max(1, b.readVarInt()), b.readFloat(), b.readLong(), b.readLong(),
-                Math.max(1, Math.min(2, b.readVarInt())), Math.max(0, Math.min(1, b.readVarInt())), b.readUtf(ENDING_MAX * 4)));
+                Math.max(1, Math.min(2, b.readVarInt())), Math.max(0, Math.min(1, b.readVarInt())), b.readUtf(ENDING_MAX * 4), b.readUtf(64)));
 
         @Override
         public Type<State> type() {
@@ -119,15 +122,19 @@ public final class Incursion {
         }
 
         State impactAt(long t) {
-            return new State(on, dimension, start, duration, yaw, t, 0, worlds, style, ending);
+            return new State(on, dimension, start, duration, yaw, t, 0, worlds, style, ending, elu);
         }
 
         State stopAt(long t) {
-            return new State(on, dimension, start, duration, yaw, impact, t, worlds, style, ending);
+            return new State(on, dimension, start, duration, yaw, impact, t, worlds, style, ending, elu);
         }
 
         State endingAs(String words) {
-            return new State(on, dimension, start, duration, yaw, impact, stop, worlds, style, words);
+            return new State(on, dimension, start, duration, yaw, impact, stop, worlds, style, words, elu);
+        }
+
+        State eluAs(String who) {
+            return new State(on, dimension, start, duration, yaw, impact, stop, worlds, style, ending, who);
         }
     }
 
@@ -138,15 +145,19 @@ public final class Incursion {
         String music = "";
         /** The words written in the white at an incursion's end ("" for the default ones). */
         String ending = "";
+        /** The incursion's chosen one (a player's id and name, "" for none). */
+        String elu = "", eluName = "";
 
         static Data load(CompoundTag tag, HolderLookup.Provider registries) {
             Data d = new Data();
             d.music = tag.getString("Music");
             d.ending = tag.getString("Ending");
+            d.elu = tag.getString("Elu");
+            d.eluName = tag.getString("EluName");
             if (tag.getBoolean("On")) {
                 d.state = new State(true, tag.getString("Dimension"), tag.getLong("Start"), Math.max(1, tag.getInt("Duration")), tag.getFloat("Yaw"),
                         tag.getLong("Impact"), tag.getLong("Stop"), Math.max(1, Math.min(2, tag.getInt("Worlds"))), Math.max(0, Math.min(1, tag.getInt("Style"))),
-                        d.ending);
+                        d.ending, d.elu);
             }
             return d;
         }
@@ -164,6 +175,8 @@ public final class Incursion {
             tag.putInt("Style", state.style());
             tag.putString("Music", music);
             tag.putString("Ending", ending);
+            tag.putString("Elu", elu);
+            tag.putString("EluName", eluName);
             return tag;
         }
     }
@@ -190,7 +203,7 @@ public final class Incursion {
      */
     public static void start(ServerLevel level, int ticks, float yaw, long start, int worlds, int style) {
         set(level.getServer(), new State(true, level.dimension().location().toString(), start, Math.max(1, ticks), yaw, 0, 0,
-                Math.max(1, Math.min(2, worlds)), Math.max(0, Math.min(1, style)), data(level.getServer()).ending));
+                Math.max(1, Math.min(2, worlds)), Math.max(0, Math.min(1, style)), data(level.getServer()).ending, data(level.getServer()).elu));
         music(level.getServer(), watchers(level.getServer()));
     }
 
@@ -235,6 +248,9 @@ public final class Incursion {
             return false;
         }
         set(server, s.stopAt(at));
+        if (s.impact() > 0) {
+            com.waylays.arcanes.rp.incursion.elu.Elu.wake(server);
+        }
         if (!data(server).music.isEmpty() && s.impact() == 0) {
             com.waylays.arcanes.rp.triggers.TriggerMusic.stopFor(watchers(server), FADE_OUT);
         }
@@ -252,12 +268,29 @@ public final class Incursion {
         }
     }
 
+    /** The incursion's chosen one ({@code null}: none), for this incursion and the next ones. */
+    public static void chooseElu(MinecraftServer server, ServerPlayer who) {
+        Data d = data(server);
+        d.elu = who == null ? "" : who.getUUID().toString();
+        d.eluName = who == null ? "" : who.getGameProfile().getName();
+        d.setDirty();
+        if (d.state.on()) {
+            set(server, d.state.eluAs(d.elu));
+        }
+    }
+
+    /** The chosen one's name ("" for none). */
+    public static String eluName(MinecraftServer server) {
+        return data(server).eluName;
+    }
+
     /** None any more, at once (for the tests). */
     public static void clear(MinecraftServer server) {
         if (slowed) {
             server.tickRateManager().setTickRate(20);
             slowed = false;
         }
+        com.waylays.arcanes.rp.incursion.elu.Elu.wake(server);
         if (state(server).on() && !data(server).music.isEmpty()) {
             com.waylays.arcanes.rp.triggers.TriggerMusic.stopFor(watchers(server), 20);
         }
@@ -272,6 +305,8 @@ public final class Incursion {
     public static void onTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
         State s = state(server);
+        // The chosen one's scene goes on even once the incursion is cleared (until it is ended)
+        com.waylays.arcanes.rp.incursion.elu.Elu.tick(server, s, server.overworld().getGameTime());
         if (!s.on()) {
             return;
         }
@@ -379,6 +414,7 @@ public final class Incursion {
                                         com.waylays.arcanes.rp.triggers.TriggerMusic.tracks(c.getSource().getServer()).values().stream()
                                                 .map(t -> t.title()), b))
                                 .executes(Incursion::chooseMusic)))
+                .then(com.waylays.arcanes.rp.incursion.elu.Elu.command())
                 .then(Commands.literal("fin")
                         .executes(c -> {
                             String words = data(c.getSource().getServer()).ending;
@@ -461,5 +497,6 @@ public final class Incursion {
 
     public static void payloads(PayloadRegistrar r) {
         r.playToClient(State.TYPE, State.CODEC, (s, c) -> c.enqueueWork(() -> com.waylays.arcanes.rp.incursion.client.IncursionClient.state(s)));
+        com.waylays.arcanes.rp.incursion.elu.Elu.payloads(r);
     }
 }
