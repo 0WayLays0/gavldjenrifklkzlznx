@@ -1177,34 +1177,40 @@ blessé, jamais en dessous d'un demi-cœur. Staff (op 2).
 | Commande | Ce qu'elle fait |
 | --- | --- |
 | `/incursion lancer [minutes] [mondes] [rouge\|vert]` | Une minute de **signes avant-coureurs**, puis l'autre monde apparaît là où regarde le staff et met ce temps (10 min par défaut, 1 à 120) à arriver au plus près. `mondes` : 1 ou 2 (deux Terres côte à côte). `rouge` : le ciel rouge sang des incursions ; `vert` : une lumière de sorcier. |
-| `/incursion impact` | Les dernières secondes au ralenti (le cœur qui bat), la musique coupée, le **silence total**, l'écran qui se brise, l'impact, puis **40 secondes de blanc** (20 aveuglantes, 20 qui se dissipent) pendant lesquelles tout est rasé autour des joueurs. Ensuite : les **cendres et le silence**, jusqu'à `/incursion stop`. |
-| `/incursion stop` | Avant l'impact : il s'efface du ciel. Après : les cendres retombent, c'est fini. |
+| `/incursion impact` | Les dernières secondes au **vrai ralenti** (le monde entier ralentit jusqu'à 10 fois moins vite), filmées **de face**, la planète qui remplit le ciel derrière le joueur ; le cœur qui bat, la musique coupée, le **silence total**, l'écran qui **se brise en éclats** qui tombent, l'impact, puis **le blanc, qui reste** jusqu'à `/incursion stop` : le sifflement d'oreilles, puis le silence, et ton **texte de fin** qui s'écrit à la machine à écrire. Pendant ce temps tout est rasé autour des joueurs. |
+| `/incursion stop` | Avant l'impact : il s'efface du ciel. Après : **le réveil** — le blanc se dissipe, la vue floue redevient nette, les sons étouffés reviennent, le cœur bat, on découvre le monde rasé sous les cendres qui tombent ; puis tout redevient normal. |
+| `/incursion fin [texte\|aucune]` | Le **texte de fin** écrit dans le blanc (par ex. `/incursion fin C'est donc comme ça que tout va se finir ?\|Ensemble, au moins.` ; `\|` sépare les phrases). Gardé pour les incursions suivantes ; `aucune` remet celui par défaut ; sans argument : dit lequel est choisi. |
 | `/incursion musique [piste\|aucune]` | La musique de l'incursion : une piste envoyée depuis l'écran des déclencheurs (ton propre fichier MP3, OGG ou WAV). Elle joue pour tous, en boucle, pendant l'incursion, et est coupée net au silence de l'impact. Sans argument : dit laquelle est choisie. |
 
 Le déroulé :
 - **Les signes** (1 min) : le soleil vacille, des étoiles apparaissent en plein jour, le sol gronde.
 - **L'apparition** : la caméra est dirigée vers elle, les **bandes cinéma** de `/narration`, le titre « I N C U R S I O N ».
-- **L'approche** : comptes à rebours « CONTACT DANS mm:ss », **messages d'alerte** à l'écran, « LES MONDES SE TOUCHENT ».
+- **L'approche** : comptes à rebours « CONTACT DANS mm:ss », puis « LES MONDES SE TOUCHENT » ; à la fin, **son ombre avance
+  sur le sol** et avale le paysage.
 - **La planète** : une vraie Terre vue de l'espace (les continents de Natural Earth, domaine public ; océans, déserts,
   forêts, montagnes enneigées, glaces, nuages avec cyclones), éclairée comme au cinéma (la plus grande part de sa face
-  au soleil, un croissant de nuit où brillent **ses villes**). Elle est **géante** dès son apparition et grossit de plus
-  en plus vite jusqu'à **couvrir tout le ciel**. En approchant : sa **croûte se fend** (des failles de lave), **ses villes
+  au soleil, un croissant de nuit où brillent **ses villes**). Elle est **énorme** dès son apparition (un quart de ce
+  qu'on voit) et grossit de plus en plus vite jusqu'à **couvrir tout le ciel** bien avant l'impact ; de près, le relief
+  de son sol apparaît. En approchant : sa **croûte se fend** (des failles de lave), **ses villes
   brûlent**, son **atmosphère et ses océans sont arrachés** en longues traînées ; son air **s'embrase** au contact du nôtre.
 - **Notre ciel** : il vire au rouge (ou au vert), un **orage** s'installe (les nuages carrés du jeu sont cachés), des
   **rayons** tombent de l'autre monde, des **éclairs ramifiés** relient sa surface à notre horizon (ou les deux mondes
-  entre eux), des débris en feu le traversent ; à la fin il **se déchire** : six déchirures aux bords incandescents qui
-  s'ouvrent et pulsent, à travers lesquelles on voit le ciel d'un autre univers.
-- **Le monde** : des **météores** géants en 3D (roche de magma, d'obsidienne, de basalte, enveloppés de feu) creusent
-  des cratères de roche fondue ; des **éclairs frappent le sol** (le sable devient du verre, des feux) ; la **gravité
-  déraille** (feuilles, sable, fleurs puis des pans de sol s'arrachent et montent vers l'autre monde, les joueurs sont
-  soulevés par à-coups) ; les **animaux et villageois fuient**, les monstres hurlent vers le ciel ; à la fin, une **pluie
-  de feu**.
+  entre eux), des débris en feu le traversent ; l'orage a trois couches de nuages, éclairées de l'intérieur par les
+  éclairs ; à la fin il **se déchire** : six déchirures aux bords incandescents qui s'ouvrent et pulsent, à travers
+  lesquelles on voit **notre propre monde à l'envers**, en éclats, comme un miroir brisé vers un univers jumeau.
+- **Le monde** : des **météores** géants en 3D (roche de magma, d'obsidienne, de basalte, enveloppés de feu, une
+  traînée de flammes et une **colonne de fumée noire qui reste dans le ciel**) creusent des cratères de roche fondue, avec
+  un flash et une secousse d'autant plus forts qu'ils tombent près ; des **éclairs ramifiés frappent le sol** et
+  illuminent tout le paysage (le sable devient du verre, des feux) ; la **gravité déraille** (feuilles, sable, fleurs
+  s'arrachent et montent un moment vers l'autre monde, les joueurs sont soulevés par à-coups) ; les **animaux et
+  villageois fuient**, les monstres hurlent vers le ciel ; à la fin, une **pluie de pierres en feu** qui allument le sol.
 - **L'image** : étalonnée comme un film (contraste, ombres bleu-vert, lumières chaudes, halo, grain, vignettage,
-  aberration chromatique quand ça tremble), reflet d'objectif vers l'autre monde ; après l'impact, un ciel gris de
-  cendres, des cendres qui tombent, l'image désaturée.
+  aberration chromatique quand ça tremble), la lumière chaude de l'autre monde sur tout, reflet d'objectif et longue
+  traînée de lumière façon objectif de cinéma ; au réveil, un ciel gris, des flocons de cendre qui tournoient, l'image
+  désaturée.
 - **Le son** (composé pour le mod) : le grondement des mondes (en boucle), des coups de cuivres graves, les séismes, le
   ciel qui se déchire, le tonnerre, le sifflement des météores et leurs impacts, le cœur qui bat, le verre qui se brise,
-  l'impact, le sifflement dans les oreilles, puis le vent sur les cendres.
+  l'impact, le sifflement dans les oreilles, la machine à écrire dans le silence, puis le vent sur les cendres.
 
 Touche **N** (à changer dans les contrôles) : le volume de la musique du staff (incursion et déclencheurs) pour ce joueur,
 100 %, 75 %, 50 %, 25 % ou coupée, gardé sur son ordinateur.

@@ -25,7 +25,8 @@ import net.minecraft.world.phys.Vec3;
  * A meteor of an incursion: a burning rock of the other world tearing down our sky at a slant, a trail of fire and
  * smoke behind it, heard as it comes; where it strikes, the game's own explosion (the ground blasted out, fires), molten
  * rock and its glowing core left in the crater, a column of smoke. Who is caught in it is hurt but never killed (see
- * IncursionWorld#onDetonate). Its size (1.4 to 6.6) sets how big it looks and how hard it strikes. Never saved.
+ * IncursionWorld#onDetonate). Its size (1.4 to 6.6) sets how big it looks and how hard it strikes. The small ones
+ * (under 1: the rain of fire of the last minutes) only set fire where they fall. Never saved.
  */
 public class IncursionMeteor extends Entity {
     private static final EntityDataAccessor<Float> SIZE = SynchedEntityData.defineId(IncursionMeteor.class, EntityDataSerializers.FLOAT);
@@ -81,6 +82,30 @@ public class IncursionMeteor extends Entity {
         level.playSound(null, m, ModSounds.INCURSION_METEOR_FALL.get(), SoundSource.WEATHER, 6 + size, .8f + r.nextFloat() * .3f);
     }
 
+    /** Whether it is one of the rain of fire's burning stones (no blast: fire where it falls). */
+    public boolean ember() {
+        return size() < 1;
+    }
+
+    /** One burning stone of the rain of fire, falling steep and fast somewhere round {@code around}. */
+    public static void ember(ServerLevel level, Vec3 around, RandomSource r) {
+        IncursionMeteor m = ModEntities.INCURSION_METEOR.get().create(level);
+        if (m == null) {
+            return;
+        }
+        double ang = r.nextDouble() * Math.PI * 2, dist = 4 + r.nextDouble() * 56;
+        double tx = around.x + Math.cos(ang) * dist, tz = around.z + Math.sin(ang) * dist;
+        int ty = level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(tx), Mth.floor(tz));
+        double from = r.nextDouble() * Math.PI * 2, slope = Math.toRadians(68 + r.nextDouble() * 16), up = 110;
+        double back = up / Math.tan(slope);
+        Vec3 start = new Vec3(tx + Math.cos(from) * back, ty + up, tz + Math.sin(from) * back);
+        m.moveTo(start.x, start.y, start.z, r.nextFloat() * 360, 0);
+        m.setDeltaMovement(new Vec3(tx, ty, tz).subtract(start).normalize().scale(2 + r.nextDouble() * .9));
+        m.entityData.set(SIZE, .35f + r.nextFloat() * .4f);
+        m.entityData.set(SEED, r.nextInt());
+        level.addFreshEntity(m);
+    }
+
     /** One placed where it is wanted, moving as asked (for the client smoke test's photograph of one). */
     public static IncursionMeteor photo(ServerLevel level, Vec3 at, Vec3 way, float size) {
         IncursionMeteor m = ModEntities.INCURSION_METEOR.get().create(level);
@@ -117,6 +142,13 @@ public class IncursionMeteor extends Entity {
     private void strike(Vec3 at) {
         ServerLevel level = (ServerLevel) level();
         if (IncursionWorld.spared) {
+            discard();
+            return;
+        }
+        if (ember()) {
+            IncursionWorld.emberFalls(level, this, at);
+            level.sendParticles(ParticleTypes.LAVA, at.x, at.y + .3, at.z, 4, .3, .1, .3, .05);
+            level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + .5, at.z, 4, .3, .2, .3, .02);
             discard();
             return;
         }

@@ -29,14 +29,17 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * as two universes collide. It is told like a film, and it is not only in the sky:
  * <ol>
  * <li>a minute of warning signs: the sun faltering, stars by day, the ground rumbling;</li>
- * <li>its reveal (the camera turned up to it, the film's bands, its title), then its coming: it grows faster and faster
- * until it fills the sky; its crust splits, its cities burn, its air and its seas are torn off it; a storm gathers over
- * our sky, which tears open (another universe's sky through the tears); countdowns and emergency broadcasts on the
- * screen; the picture graded like a film. In the world ({@link IncursionWorld}): burning meteors blasting craters,
- * lightning striking the ground, gravity going wrong, animals fleeing, a rain of fire at the end;</li>
- * <li>{@code /incursion impact}: the last seconds slowed, the music cut, silence, the screen breaking, the strike, and
- * forty seconds of white during which everything round the players (150 blocks) is razed;</li>
- * <li>after: ashes and silence, until {@code /incursion stop} clears them.</li>
+ * <li>its reveal (the camera turned up to it, the film's bands, its title), then its coming: already enormous, it grows
+ * faster and faster until it fills the sky; its crust splits, its cities burn, its air and its seas are torn off it; a
+ * storm gathers over our sky, which tears open (our own world seen upside down through the tears); countdowns on the
+ * screen; its shadow comes over the ground; the picture graded like a film. In the world ({@link IncursionWorld}):
+ * burning meteors trailing fire and smoke, blasting craters; lightning striking the ground; gravity going wrong; animals
+ * fleeing; a rain of burning stones at the end;</li>
+ * <li>{@code /incursion impact}: the last seconds slowed (the world itself slows down, filmed from in front of the
+ * players), the music cut, silence, the screen breaking into shards, the strike, and the white, which stays (the end's
+ * words typed in it, {@code /incursion fin}) while everything round the players (150 blocks) is razed;</li>
+ * <li>{@code /incursion stop}: everyone wakes up from the white, blurred, the sounds muffled, under falling ashes; then
+ * all is as it was (but razed).</li>
  * </ol>
  * No one is ever killed by it (everyone is hurt, never below half a heart). {@code /incursion stop} before the impact
  * makes it fade away.
@@ -45,7 +48,8 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * fixed); how long it takes to come as near as it will after its warning signs (10 minutes if not given, 1 to 120); one
  * other world or two (side by side, as when two universes at once come down on this one); red (the sky of the colliding
  * worlds) or green (a sorcerer's light).</li>
- * <li>{@code /incursion impact}, {@code /incursion stop}, {@code /incursion musique [piste|aucune]}.</li>
+ * <li>{@code /incursion impact}, {@code /incursion stop}, {@code /incursion musique [piste|aucune]},
+ * {@code /incursion fin [texte|aucune]} (the end's words; "|" between sentences).</li>
  * </ul>
  * Seen by everyone in the dimension it was started in; kept with the world (it goes on after a restart), sent to every
  * player who arrives. Each player's screen works out where it is at from the game's time, so all see it alike.
@@ -54,21 +58,25 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 public final class Incursion {
     /**
      * Ticks: the warning signs before it shows (the sun flickering, stars by day, the ground rumbling); its fade in; the
-     * fade out after a stop; after /incursion impact, the slow last seconds (RUSH), then the silence (HUSH), then the
-     * strike and its white (WHITE: half of it blinding, half clearing on the razed world).
+     * fade out after a stop before the impact; after /incursion impact, the slowed last seconds (RUSH: the world itself
+     * slowed down, more and more), then the silence (HUSH), then the strike and its white, which lasts until the game
+     * master's stop (its first WHITE ticks for the razing and the end's words); after that stop, the waking up (WAKE).
      */
-    public static final int PRELUDE = 1200, FADE_IN = 200, FADE_OUT = 200, RUSH = 80, HUSH = 40, STRIKE = RUSH + HUSH, WHITE = 800;
+    public static final int PRELUDE = 1200, FADE_IN = 200, FADE_OUT = 200, RUSH = 80, HUSH = 40, STRIKE = RUSH + HUSH, WHITE = 800, WAKE = 400;
+    /** The longest end's words kept. */
+    public static final int ENDING_MAX = 400;
     public static final int RED = 0, GREEN = 1;
-    public static final State NONE = new State(false, "", 0, 1, 0, 0, 0, 1, RED);
+    public static final State NONE = new State(false, "", 0, 1, 0, 0, 0, 1, RED, "");
 
     private Incursion() {}
 
     /**
      * Where an incursion is at: whether there is one, its dimension, when it started and how long it takes to come
      * (ticks of the game's time), where it is (the yaw it appeared at), when its impact or its stop was called (0: not),
-     * how many worlds come (1 or 2) and its colour ({@link #RED} or {@link #GREEN}).
+     * how many worlds come (1 or 2), its colour ({@link #RED} or {@link #GREEN}) and the words written in the white at
+     * its end ("" for the default ones; "|" between sentences).
      */
-    public record State(boolean on, String dimension, long start, int duration, float yaw, long impact, long stop, int worlds, int style)
+    public record State(boolean on, String dimension, long start, int duration, float yaw, long impact, long stop, int worlds, int style, String ending)
             implements CustomPacketPayload {
         public static final Type<State> TYPE = new Type<>(ArcanesOublies.id("incursion"));
         public static final StreamCodec<FriendlyByteBuf, State> CODEC = CustomPacketPayload.codec((s, b) -> {
@@ -81,17 +89,18 @@ public final class Incursion {
             b.writeLong(s.stop);
             b.writeVarInt(s.worlds);
             b.writeVarInt(s.style);
+            b.writeUtf(s.ending, ENDING_MAX * 4);
         }, b -> new State(b.readBoolean(), b.readUtf(256), b.readLong(), Math.max(1, b.readVarInt()), b.readFloat(), b.readLong(), b.readLong(),
-                Math.max(1, Math.min(2, b.readVarInt())), Math.max(0, Math.min(1, b.readVarInt()))));
+                Math.max(1, Math.min(2, b.readVarInt())), Math.max(0, Math.min(1, b.readVarInt())), b.readUtf(ENDING_MAX * 4)));
 
         @Override
         public Type<State> type() {
             return TYPE;
         }
 
-        /** Whether it is over at game time {@code now}: only once stopped and faded (after an impact, the ashes stay till then). */
+        /** Whether it is over at game time {@code now}: only once stopped and faded (after an impact: once woken up from its white). */
         public boolean over(long now) {
-            return !on || stop > 0 && now > stop + FADE_OUT;
+            return !on || stop > 0 && now > stop + (impact > 0 ? WAKE : FADE_OUT);
         }
 
         /** The game time its planet shows from (after the warning signs). */
@@ -110,11 +119,15 @@ public final class Incursion {
         }
 
         State impactAt(long t) {
-            return new State(on, dimension, start, duration, yaw, t, 0, worlds, style);
+            return new State(on, dimension, start, duration, yaw, t, 0, worlds, style, ending);
         }
 
         State stopAt(long t) {
-            return new State(on, dimension, start, duration, yaw, impact, t, worlds, style);
+            return new State(on, dimension, start, duration, yaw, impact, t, worlds, style, ending);
+        }
+
+        State endingAs(String words) {
+            return new State(on, dimension, start, duration, yaw, impact, stop, worlds, style, words);
         }
     }
 
@@ -123,13 +136,17 @@ public final class Incursion {
         State state = NONE;
         /** The music an incursion plays (the hash of a file sent from the triggers' screen), or "" for none. */
         String music = "";
+        /** The words written in the white at an incursion's end ("" for the default ones). */
+        String ending = "";
 
         static Data load(CompoundTag tag, HolderLookup.Provider registries) {
             Data d = new Data();
             d.music = tag.getString("Music");
+            d.ending = tag.getString("Ending");
             if (tag.getBoolean("On")) {
                 d.state = new State(true, tag.getString("Dimension"), tag.getLong("Start"), Math.max(1, tag.getInt("Duration")), tag.getFloat("Yaw"),
-                        tag.getLong("Impact"), tag.getLong("Stop"), Math.max(1, Math.min(2, tag.getInt("Worlds"))), Math.max(0, Math.min(1, tag.getInt("Style"))));
+                        tag.getLong("Impact"), tag.getLong("Stop"), Math.max(1, Math.min(2, tag.getInt("Worlds"))), Math.max(0, Math.min(1, tag.getInt("Style"))),
+                        d.ending);
             }
             return d;
         }
@@ -146,6 +163,7 @@ public final class Incursion {
             tag.putInt("Worlds", state.worlds());
             tag.putInt("Style", state.style());
             tag.putString("Music", music);
+            tag.putString("Ending", ending);
             return tag;
         }
     }
@@ -172,7 +190,7 @@ public final class Incursion {
      */
     public static void start(ServerLevel level, int ticks, float yaw, long start, int worlds, int style) {
         set(level.getServer(), new State(true, level.dimension().location().toString(), start, Math.max(1, ticks), yaw, 0, 0,
-                Math.max(1, Math.min(2, worlds)), Math.max(0, Math.min(1, style))));
+                Math.max(1, Math.min(2, worlds)), Math.max(0, Math.min(1, style)), data(level.getServer()).ending));
         music(level.getServer(), watchers(level.getServer()));
     }
 
@@ -205,21 +223,41 @@ public final class Incursion {
         return true;
     }
 
-    /** It fades away (before its impact), or its ashes clear (after it): false if there is none going or it was stopped. */
+    /** It fades away (before its impact), or the players wake up from its white (after it): false if there is none going or it was stopped. */
     public static boolean stop(MinecraftServer server) {
+        return stop(server, server.overworld().getGameTime());
+    }
+
+    /** The stop as if called at game time {@code at} (for the tests: the waking up's later moments without waiting). */
+    public static boolean stop(MinecraftServer server, long at) {
         State s = state(server);
         if (!s.on() || s.stop() > 0) {
             return false;
         }
-        set(server, s.stopAt(server.overworld().getGameTime()));
+        set(server, s.stopAt(at));
         if (!data(server).music.isEmpty() && s.impact() == 0) {
             com.waylays.arcanes.rp.triggers.TriggerMusic.stopFor(watchers(server), FADE_OUT);
         }
         return true;
     }
 
+    /** The words written in the white at the end ("" for the default ones), for this incursion and the next ones. */
+    public static void ending(MinecraftServer server, String words) {
+        String w = words.length() > ENDING_MAX ? words.substring(0, ENDING_MAX) : words;
+        Data d = data(server);
+        d.ending = w;
+        d.setDirty();
+        if (d.state.on()) {
+            set(server, d.state.endingAs(w));
+        }
+    }
+
     /** None any more, at once (for the tests). */
     public static void clear(MinecraftServer server) {
+        if (slowed) {
+            server.tickRateManager().setTickRate(20);
+            slowed = false;
+        }
         if (state(server).on() && !data(server).music.isEmpty()) {
             com.waylays.arcanes.rp.triggers.TriggerMusic.stopFor(watchers(server), 20);
         }
@@ -247,6 +285,7 @@ public final class Incursion {
         if (level != null) {
             IncursionWorld.tick(level, s, now);
         }
+        slowMotion(server, s, now);
         if (s.impact() > 0 && now >= s.impact() + RUSH && musicCut != s.impact()) {
             musicCut = s.impact();
             if (!data(server).music.isEmpty()) {
@@ -255,6 +294,25 @@ public final class Incursion {
         }
         if (server.getTickCount() % 20 == 3 && s.over(now)) {
             set(server, NONE);
+        }
+    }
+
+    /** Whether the world was slowed down by an incursion (so that only what it slowed is set back). */
+    private static boolean slowed;
+
+    /**
+     * The slowed last seconds: the whole world (the game's own tick rate) slowing more and more, down to a tenth of its
+     * pace, then back to its pace as the silence falls. Never left slowed.
+     */
+    private static void slowMotion(MinecraftServer server, State s, long now) {
+        long t = now - s.impact();
+        if (s.on() && s.impact() > 0 && s.stop() == 0 && t >= 0 && t < RUSH && !IncursionWorld.spared) {
+            float p = t / (float) RUSH;
+            server.tickRateManager().setTickRate(20 * (1 - .9f * p * p));
+            slowed = true;
+        } else if (slowed) {
+            server.tickRateManager().setTickRate(20);
+            slowed = false;
         }
     }
 
@@ -321,6 +379,25 @@ public final class Incursion {
                                         com.waylays.arcanes.rp.triggers.TriggerMusic.tracks(c.getSource().getServer()).values().stream()
                                                 .map(t -> t.title()), b))
                                 .executes(Incursion::chooseMusic)))
+                .then(Commands.literal("fin")
+                        .executes(c -> {
+                            String words = data(c.getSource().getServer()).ending;
+                            c.getSource().sendSuccess(() -> words.isEmpty()
+                                    ? Component.translatable("rp.arcanes_oublies.incursion.ending_is", Component.translatable("rp.arcanes_oublies.incursion.ending_default"))
+                                    : Component.translatable("rp.arcanes_oublies.incursion.ending_is", words), false);
+                            return 1;
+                        })
+                        .then(Commands.literal("aucune").executes(c -> {
+                            ending(c.getSource().getServer(), "");
+                            c.getSource().sendSuccess(() -> Component.translatable("rp.arcanes_oublies.incursion.ending_reset"), true);
+                            return 1;
+                        }))
+                        .then(Commands.argument("texte", com.mojang.brigadier.arguments.StringArgumentType.greedyString()).executes(c -> {
+                            String words = com.mojang.brigadier.arguments.StringArgumentType.getString(c, "texte").trim();
+                            ending(c.getSource().getServer(), words);
+                            c.getSource().sendSuccess(() -> Component.translatable("rp.arcanes_oublies.incursion.ending_set", words), true);
+                            return 1;
+                        })))
                 .then(Commands.literal("stop").executes(c -> {
                     boolean ashes = state(c.getSource().getServer()).impact() > 0;
                     if (!stop(c.getSource().getServer())) {

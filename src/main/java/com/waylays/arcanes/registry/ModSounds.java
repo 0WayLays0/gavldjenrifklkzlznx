@@ -44,6 +44,7 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> INCURSION_METEOR_FALL = register("incursion.meteor_fall");
     public static final DeferredHolder<SoundEvent, SoundEvent> INCURSION_METEOR_IMPACT = register("incursion.meteor_impact");
     public static final DeferredHolder<SoundEvent, SoundEvent> INCURSION_GLASS = register("incursion.glass");
+    public static final DeferredHolder<SoundEvent, SoundEvent> INCURSION_TYPE = register("incursion.type");
 
     private ModSounds() {}
 

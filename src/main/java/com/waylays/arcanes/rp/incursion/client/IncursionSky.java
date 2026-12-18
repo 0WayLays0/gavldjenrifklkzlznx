@@ -41,28 +41,28 @@ import java.util.Random;
  * crescent of night where its cities shine), its clouds turning on their own, its crust splitting into rifts of lava
  * and its cities burning as it comes, its air glowing round its edge and burning where it meets ours, its air and its
  * seas torn off it in long wisps;</li>
- * <li>over it our storm, shafts of its light, the tears in our sky (through them another universe's sky, their edges
- * white-hot), bolts between the worlds and down to our horizon, burning debris streaking down, the impact's shock
- * wave;</li>
+ * <li>over it our storm (three layers drifting, lit from inside by the bolts), shafts of its light, bolts between the
+ * worlds and down to our horizon, burning debris streaking down, the impact's shock wave;</li>
  * <li>after it, the ashen sky and a pale sun.</li>
  * </ul>
- * In the world itself: embers drifting, the rain of fire, ashes falling, and a glow round each bolt that strikes the
- * ground. Also the screen's lens flare towards the other world.
+ * The tears are drawn last of all (only where the sky shows), each showing our own world upside down. In the world
+ * itself: embers drifting, the meteors' trails (tongues of fire, black smoke left in the sky), the other world's shadow
+ * coming over the ground, ashes falling. Also the screen's lens flare towards the other world, with a film lens's streak.
  */
 final class IncursionSky {
     private static final ResourceLocation DAY = tex("world_day"), DAY_FAR = tex("world_day_far"), NIGHT = tex("world_night"),
             NIGHT_FAR = tex("world_night_far"), CLOUDS = tex("world_clouds"), CLOUDS_FAR = tex("world_clouds_far"), STORM = tex("storm"),
             STORM_RIM = tex("storm_rim"), HALO = tex("halo"), FLARE = tex("flare"), GLOW = tex("glow"), SHOCK = tex("shock"),
-            LAVA = tex("world_lava"), FIRES = tex("world_fires"), OTHER = tex("other_sky"), STREAMER = tex("streamer");
+            LAVA = tex("world_lava"), FIRES = tex("world_fires"), OTHER = tex("other_sky"), STREAMER = tex("streamer"), DETAIL = tex("world_detail"),
+            FLAME = tex("flame_trail"), SMOKE = tex("smoke_trail"), ASH = tex("ash");
     /** How far off the other worlds are drawn (within the nearest the game ever draws its far plane), and our sky's layers. */
     private static final float DIST = 90, DOME = 60, STORM_R = 46, NEAR = 43;
-    private static final int LAT = 48, LON = 96;
-    /** The largest a world grows (its angular radius, degrees): its nearest point just short of the camera. */
-    private static final float BIGGEST = 87;
+    /** The largest a world grows (its angular radius, degrees): the whole sky, down to the horizon all round. */
+    private static final float BIGGEST = 89;
     /** How far it has come as each tear in our sky opens (the crack heard as it does). */
     static final float[] TEARS_AT = {.74f, .8f, .86f, .91f, .95f, .985f};
     private static final int TEAR_SEG = 28;
-    private static final int PASS_DAY = 0, PASS_NIGHT = 1, PASS_CLOUDS = 2, PASS_LAVA = 3, PASS_FIRE = 4;
+    private static final int PASS_DAY = 0, PASS_NIGHT = 1, PASS_CLOUDS = 2, PASS_LAVA = 3, PASS_FIRE = 4, PASS_DETAIL = 5;
 
     private static boolean filtered;
     private static final List<Tear> TEARS = new ArrayList<>();
@@ -151,18 +151,19 @@ final class IncursionSky {
 
     /**
      * The angular radius (degrees) of world {@code k}, as a planet coming at ours would look from the ground: already
-     * giant as it appears (eighteen degrees across, some thirty-six moons), growing faster and faster (its distance
-     * falling) until it fills the whole sky from horizon to horizon, then rushing in at the impact.
+     * enormous as it appears (thirty-six degrees across: a good quarter of what one sees), growing faster and faster
+     * (its distance falling) until it fills the whole sky from horizon to horizon well before the end, then rushing in
+     * at the impact.
      */
     static float size(int k) {
         Incursion.State s = IncursionClient.current();
         float a = IncursionClient.approach() * (k == 1 ? .97f : 1);
-        float deg = (float) Math.toDegrees(Math.atan(Math.tan(Math.toRadians(9)) / (1 - .993 * a)));
+        float deg = (float) Math.toDegrees(Math.atan(Math.tan(Math.toRadians(18)) / (1 - .99 * a)));
         if (s.worlds() > 1) {
             deg *= .62f;
         }
         float r = IncursionClient.rush();
-        deg = r > 0 ? Mth.lerp(r * r, deg, s.worlds() > 1 ? 80 : BIGGEST) : deg;
+        deg = r > 0 ? Mth.lerp(r * r, deg, s.worlds() > 1 ? 82 : BIGGEST) : deg;
         return Math.min(deg, BIGGEST);
     }
 
@@ -218,7 +219,7 @@ final class IncursionSky {
         if (!filtered) {
             // Smooth, not pixelated: a world's map seen from space
             for (ResourceLocation r : new ResourceLocation[] {DAY, DAY_FAR, NIGHT, NIGHT_FAR, CLOUDS, CLOUDS_FAR, STORM, STORM_RIM, HALO, FLARE, GLOW,
-                    SHOCK, LAVA, FIRES, OTHER, STREAMER}) {
+                    SHOCK, LAVA, FIRES, OTHER, STREAMER, DETAIL, FLAME, SMOKE, ASH}) {
                 mc.getTextureManager().getTexture(r).setFilter(true, false);
             }
             filtered = true;
@@ -258,9 +259,6 @@ final class IncursionSky {
             }
             if (shown > 0) {
                 rays(main, size(0), shown * IncursionClient.smooth(.15f, .7f, IncursionClient.approach()), day, time);
-            }
-            if (torn > 0) {
-                tears(main, torn, time);
             }
             bolts();
             meteors();
@@ -396,45 +394,172 @@ final class IncursionSky {
 
     // ---------------------------------------------------------------- the other world
 
+    /** Its disc's grid: rings out from its middle to its edge (closer together at the edge), spokes round it. */
+    private static final int RINGS = 44, SPOKES = 112;
+    /**
+     * The largest (degrees) its surface is shown at: past it, the disc still grows over the sky, but what is on it
+     * grows no more (seen from that close, a map would be a few blurred texels across the whole sky).
+     */
+    private static final float SHOWN_AT_MOST = 70;
+
     /**
      * An other world: an Earth seen from space, {@code deg} degrees in radius, in the film's light: its cities at
-     * night, its clouds turning on their own, its crust splitting and its cities burning as it comes, its air round its
-     * edge (blue, burning where it meets ours as it comes near), its air and its seas torn off it.
+     * night, its clouds turning on their own, the relief of its ground as it fills the sky, its crust splitting and its
+     * cities burning as it comes, its air round its edge (blue, burning where it meets ours as it comes near), its air
+     * and its seas torn off it. Drawn as a disc of directions (nothing in it is nearer or farther: it is all sky), each
+     * point of it given the place on the world a ray from the eye meets.
      */
     private static void world(Vector3f dir, float deg, float alpha, float day, double time, int k) {
-        float ang = (float) Math.toRadians(Math.min(deg, BIGGEST));
-        float radius = DIST * Mth.sin(ang);
-        Vector3f c = new Vector3f(dir).mul(DIST);
-        Vector3f light = keyLight(dir);
-        float spin = (float) (time * .0035 + k * 2.1);
-        float cloudSpin = (float) (time * .0058 + k * 1.3 + .4);
-        boolean far = deg < 6;
         float heat = IncursionClient.heat(), a = IncursionClient.approach(), rush = IncursionClient.rush();
         int hc = IncursionClient.heatColour();
-        float outline = radius / Mth.sqrt(Math.max(.02f, 1 - (radius / DIST) * (radius / DIST)));
+        Vector3f light = keyLight(dir);
+        Vector3f[] ru = basis(dir);
+        float ang = (float) Math.toRadians(Math.min(deg, 89.5f));
+        float shownAng = (float) Math.toRadians(Math.min(deg, SHOWN_AT_MOST));
+        float radius = Mth.sin(shownAng);
+        float spin = (float) (time * .0035 + k * 2.1), cloudSpin = (float) (time * .0058 + k * 1.3 + .4);
+        float tilt = .41f, ct = Mth.cos(tilt), st = Mth.sin(tilt);
         if (deg < 55) {
-            // Its halo while its edge is up in the sky (once it fills the sky its air is drawn round it as a shell)
-            halo(c, Math.min(outline * 1.6f, DIST * 2.2f), alpha * IncursionClient.smooth(55, 35, deg), heat, hc);
+            // Its halo while its edge is up in the sky
+            float r = DIST * Mth.sin(ang);
+            float outline = r / Mth.sqrt(Math.max(.02f, 1 - Mth.sin(ang) * Mth.sin(ang)));
+            halo(new Vector3f(dir).mul(DIST), Math.min(outline * 1.6f, DIST * 2.2f), alpha * IncursionClient.smooth(55, 35, deg), heat, hc);
+        }
+        int w = SPOKES + 1, n = (RINGS + 1) * w;
+        float[] px = new float[n], py = new float[n], pz = new float[n], lit = new float[n], u = new float[n], uc = new float[n], v = new float[n];
+        float far = DIST * .9f;
+        for (int i = 0; i <= RINGS; i++) {
+            float f = i / (float) RINGS;
+            float seen = ang * (1 - (1 - f) * (1 - f)) * .9995f;
+            float shown = seen * shownAng / ang;
+            float sa = Mth.sin(shown), ca = Mth.cos(shown);
+            // Where the ray meets it (a world of that radius, its middle a unit away)
+            float t = ca - Mth.sqrt(Math.max(0, radius * radius - sa * sa));
+            for (int j = 0; j <= SPOKES; j++) {
+                float psi = Mth.TWO_PI * j / SPOKES;
+                float cp = Mth.cos(psi), sp = Mth.sin(psi);
+                float ox = ru[0].x * cp + ru[1].x * sp, oy = ru[0].y * cp + ru[1].y * sp, oz = ru[0].z * cp + ru[1].z * sp;
+                float ss = Mth.sin(seen), cs = Mth.cos(seen);
+                int o = i * w + j;
+                px[o] = (dir.x * cs + ox * ss) * far;
+                py[o] = (dir.y * cs + oy * ss) * far;
+                pz[o] = (dir.z * cs + oz * ss) * far;
+                float rx = dir.x * ca + ox * sa, ry = dir.y * ca + oy * sa, rz = dir.z * ca + oz * sa;
+                float nx = (rx * t - dir.x) / radius, ny = (ry * t - dir.y) / radius, nz = (rz * t - dir.z) / radius;
+                float nl = Mth.sqrt(nx * nx + ny * ny + nz * nz);
+                nx /= nl;
+                ny /= nl;
+                nz /= nl;
+                lit[o] = nx * light.x + ny * light.y + nz * light.z;
+                // Its own frame (untilted), then its map
+                float u1 = ny * ct + nz * st, u2 = -ny * st + nz * ct;
+                float phi = (float) Math.atan2(u2, nx) / Mth.TWO_PI;
+                v[o] = (float) Math.acos(Mth.clamp(u1, -1, 1)) / Mth.PI;
+                u[o] = phi - spin;
+                uc[o] = phi - cloudSpin;
+            }
         }
         float dim = .78f + .22f * day;
         float fires = IncursionClient.smooth(.3f, .75f, a);
         float lava = Math.min(1, IncursionClient.smooth(.5f, .92f, a) + rush);
+        float close = IncursionClient.smooth(30, 75, deg);
+        boolean small = deg < 6;
+        Grid grid = new Grid(px, py, pz, lit, u, uc, v, w);
         RenderSystem.defaultBlendFunc();
-        sphere(far ? DAY_FAR : DAY, c, radius, spin, light, alpha, PASS_DAY, dim, fires, time);
+        grid.pass(small ? DAY_FAR : DAY, PASS_DAY, alpha, dim, fires, time, 1, false);
+        if (close > .01f) {
+            // The relief of its ground, as it fills the sky (two scales): shadows laid over its map
+            RenderSystem.blendFunc(GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+            grid.pass(DETAIL, PASS_DETAIL, alpha * close * .55f, dim, fires, time, 36, false);
+            grid.pass(DETAIL, PASS_DETAIL, alpha * close * .4f, dim, fires, time, 150, false);
+        }
         additive();
-        sphere(far ? NIGHT_FAR : NIGHT, c, radius, spin, light, alpha, PASS_NIGHT, dim, fires, time);
+        grid.pass(small ? NIGHT_FAR : NIGHT, PASS_NIGHT, alpha, dim, fires, time, 1, false);
         RenderSystem.defaultBlendFunc();
-        sphere(far ? CLOUDS_FAR : CLOUDS, c, radius * 1.012f, cloudSpin, light, alpha * (.95f - .35f * heat), PASS_CLOUDS, dim, fires, time);
+        grid.pass(small ? CLOUDS_FAR : CLOUDS, PASS_CLOUDS, alpha * (.95f - .35f * heat), dim, fires, time, 1, true);
         additive();
         if (fires > .01f) {
-            sphere(FIRES, c, radius * 1.013f, spin, light, alpha * fires, PASS_FIRE, dim, fires, time);
+            grid.pass(FIRES, PASS_FIRE, alpha * fires, dim, fires, time, 1, false);
         }
         if (lava > .01f) {
-            sphere(LAVA, c, radius * 1.014f, spin, light, alpha * lava, PASS_LAVA, dim, fires, time);
+            grid.pass(LAVA, PASS_LAVA, alpha * lava, dim, fires, time, 1, false);
         }
-        atmosphere(c, radius * 1.03f, light, alpha, heat, hc, time);
+        limb(dir, ru, ang, light, alpha, heat, hc, time);
         streamers(dir, deg, alpha, time, k, hc, heat);
         RenderSystem.defaultBlendFunc();
+    }
+
+    /** The disc's points worked out once, drawn in each pass. */
+    private record Grid(float[] px, float[] py, float[] pz, float[] lit, float[] u, float[] uc, float[] v, int w) {
+        /**
+         * One pass over the disc, {@code texture} wrapped on the world ({@code repeat} times round it): its day side, the
+         * night lights (only on its dark side), the clouds (their own turning), the burning cities, the rifts of lava,
+         * the relief of its ground.
+         */
+        void pass(ResourceLocation texture, int pass, float alpha, float dim, float fires, double time, float repeat, boolean clouds) {
+            RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+            RenderSystem.setShaderTexture(0, texture);
+            BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            float[] uu = clouds ? uc : u;
+            float pulse = (float) time * 2.1f;
+            int[] corner = new int[4];
+            float[] cu = new float[4];
+            for (int i = 0; i < RINGS; i++) {
+                for (int j = 0; j < SPOKES; j++) {
+                    corner[0] = i * w + j;
+                    corner[1] = i * w + j + 1;
+                    corner[2] = (i + 1) * w + j + 1;
+                    corner[3] = (i + 1) * w + j;
+                    // Across the map's seam, the corners kept on the same side
+                    float ref = uu[corner[0]];
+                    for (int q = 0; q < 4; q++) {
+                        float x = uu[corner[q]];
+                        while (x - ref > .5f) {
+                            x -= 1;
+                        }
+                        while (x - ref < -.5f) {
+                            x += 1;
+                        }
+                        cu[q] = x;
+                    }
+                    for (int q = 0; q < 4; q++) {
+                        int o = corner[q];
+                        float l = lit[o];
+                        float dark = IncursionClient.smooth(.12f, -.18f, l);
+                        float r, g, bl, a = alpha;
+                        switch (pass) {
+                            case PASS_NIGHT -> r = g = bl = dark * 1.15f * (1 - .4f * fires);
+                            case PASS_LAVA -> {
+                                r = g = bl = 1;
+                                a = alpha * (.72f + .28f * Mth.sin(pulse + cu[q] * 40 + v[o] * 25)) * (.8f + .2f * dark);
+                            }
+                            case PASS_FIRE -> {
+                                r = g = bl = 1;
+                                a = alpha * (.5f + .5f * dark) * (.75f + .25f * Mth.sin(pulse * 3.3f + cu[q] * 300 + v[o] * 211));
+                            }
+                            case PASS_DETAIL -> {
+                                r = g = bl = 0;
+                                a = alpha * (.35f + .65f * Math.max(0, l));
+                            }
+                            default -> {
+                                float lv = .03f + .97f * Math.max(0, l);
+                                // A warm edge to the day where it turns to night
+                                float dusk = IncursionClient.smooth(.25f, 0, Math.abs(l)) * .25f;
+                                r = (lv + dusk) * dim;
+                                g = (lv + dusk * .45f) * dim;
+                                bl = lv * (pass == PASS_CLOUDS ? 1 : .96f) * dim;
+                                if (pass == PASS_CLOUDS) {
+                                    r = Math.max(r, .05f);
+                                }
+                            }
+                        }
+                        b.addVertex(px[o], py[o], pz[o]).setUv(cu[q] * repeat, v[o] * repeat * .5f)
+                                .setColor(Math.min(1, r), Math.min(1, g), Math.min(1, bl), Math.min(1, a));
+                    }
+                }
+            }
+            draw(b);
+        }
     }
 
     private static void halo(Vector3f c, float size, float alpha, float heat, int hc) {
@@ -448,100 +573,31 @@ final class IncursionSky {
     }
 
     /**
-     * A sphere wrapped in {@code texture} (only its faces turned towards us), lit by {@code light}: the day side, the
-     * night lights (only on the dark side), the clouds, the burning cities, the rifts of lava.
+     * Its air round its edge: a band of light inside its edge and a glow beyond it, brightest on its lit side, burning
+     * (flickering) as it meets ours.
      */
-    private static void sphere(ResourceLocation texture, Vector3f c, float radius, float spin, Vector3f light, float alpha, int pass,
-                               float dim, float fires, double time) {
-        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-        RenderSystem.setShaderTexture(0, texture);
-        float tilt = .41f, ct = Mth.cos(tilt), st = Mth.sin(tilt);
-        int w = LON + 1;
-        float[] u = new float[3];
-        // The points once (turned and tilted), then the faces
-        float[] px = new float[(LAT + 1) * w], py = new float[(LAT + 1) * w], pz = new float[(LAT + 1) * w];
-        for (int i = 0; i <= LAT; i++) {
-            for (int j = 0; j <= LON; j++) {
-                unit(i, j + spin * LON, LAT, LON, u);
-                int o = i * w + j;
-                px[o] = u[0];
-                py[o] = u[1] * ct - u[2] * st;
-                pz[o] = u[1] * st + u[2] * ct;
-            }
-        }
-        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        int[][] quad = {{0, 0}, {0, 1}, {1, 1}, {1, 0}};
-        float pulse = (float) time * 2.1f;
-        for (int i = 0; i < LAT; i++) {
-            for (int j = 0; j < LON; j++) {
-                int o = i * w + j, o2 = (i + 1) * w + j + 1;
-                float mx = (px[o] + px[o2]) * .5f, my = (py[o] + py[o2]) * .5f, mz = (pz[o] + pz[o2]) * .5f;
-                float ax = c.x + mx * radius, ay = c.y + my * radius, az = c.z + mz * radius;
-                if (mx * ax + my * ay + mz * az > .03f * Mth.sqrt(ax * ax + ay * ay + az * az)) {
-                    continue;                                    // its far side
-                }
-                for (int[] q : quad) {
-                    int v = (i + q[0]) * w + j + q[1];
-                    float nx = px[v], ny = py[v], nz = pz[v];
-                    float lit = nx * light.x + ny * light.y + nz * light.z;
-                    float dark = IncursionClient.smooth(.12f, -.18f, lit);
-                    float r, g, bl, a = alpha;
-                    switch (pass) {
-                        case PASS_NIGHT -> r = g = bl = dark * 1.15f * (1 - .4f * fires);
-                        case PASS_LAVA -> {
-                            r = g = bl = 1;
-                            a = alpha * (.72f + .28f * Mth.sin(pulse + nx * 6 + ny * 4 + nz * 5)) * (.8f + .2f * dark);
-                        }
-                        case PASS_FIRE -> {
-                            r = g = bl = 1;
-                            a = alpha * (.5f + .5f * dark) * (.75f + .25f * Mth.sin(pulse * 3.3f + nx * 40 + nz * 31));
-                        }
-                        default -> {
-                            float l = .03f + .97f * Math.max(0, lit);
-                            // A warm edge to the day where it turns to night
-                            float dusk = IncursionClient.smooth(.25f, 0, Math.abs(lit)) * .25f;
-                            r = (l + dusk) * dim;
-                            g = (l + dusk * .45f) * dim;
-                            bl = l * (pass == PASS_CLOUDS ? 1 : .96f) * dim;
-                            if (pass == PASS_CLOUDS) {
-                                r = Math.max(r, .05f);
-                            }
-                        }
-                    }
-                    b.addVertex(c.x + nx * radius, c.y + ny * radius, c.z + nz * radius)
-                            .setUv((float) (j + q[1]) / LON, (float) (i + q[0]) / LAT).setColor(Math.min(1, r), Math.min(1, g), Math.min(1, bl), Math.min(1, a));
-                }
-            }
-        }
-        draw(b);
-    }
-
-    /** Its air round its edge, seen against space: brightest at the rim and on its lit side, burning as it comes near. */
-    private static void atmosphere(Vector3f c, float radius, Vector3f light, float alpha, float heat, int hc, double time) {
+    private static void limb(Vector3f dir, Vector3f[] ru, float ang, Vector3f light, float alpha, float heat, int hc, double time) {
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        int rows = 32, cols = 64;
-        float[] n = new float[3];
         float flick = (float) (.85 + .15 * Math.sin(time * 9.0) * Math.sin(time * 3.3));
-        for (int i = 0; i < rows; i++) {
-            for (int j = 0; j < cols; j++) {
-                unit(i + .5f, j + .5f, rows, cols, n);
-                float ax = c.x + n[0] * radius, ay = c.y + n[1] * radius, az = c.z + n[2] * radius;
-                if (n[0] * ax + n[1] * ay + n[2] * az > .05f * Mth.sqrt(ax * ax + ay * ay + az * az)) {
-                    continue;
-                }
-                for (int[] q : new int[][] {{0, 0}, {0, 1}, {1, 1}, {1, 0}}) {
-                    unit(i + q[0], j + q[1], rows, cols, n);
-                    float px = c.x + n[0] * radius, py = c.y + n[1] * radius, pz = c.z + n[2] * radius;
-                    float len = Mth.sqrt(px * px + py * py + pz * pz);
-                    float facing = Math.abs((n[0] * px + n[1] * py + n[2] * pz) / len);
-                    float rim = (1 - facing);
-                    rim = rim * rim * rim;
-                    float lit = Math.max(0, n[0] * light.x + n[1] * light.y + n[2] * light.z);
-                    float blue = rim * (.25f + .75f * lit) * (1 - heat * .7f);
-                    float burn = rim * heat * flick * 1.4f;
-                    float r = .35f * blue + rgbR(hc) * burn, g = .6f * blue + rgbG(hc) * burn, bl = 1f * blue + rgbB(hc) * burn;
-                    b.addVertex(px, py, pz).setColor(Math.min(1, r), Math.min(1, g), Math.min(1, bl), alpha);
+        float inner = ang * .955f, edge = ang, outer = Math.min(Mth.PI * .98f, ang + (float) Math.toRadians(2.5 + Math.toDegrees(ang) * .07));
+        float[][] bands = {{inner, 0, edge, 1}, {edge, 1, outer, 0}};
+        int segs = 128;
+        float far = DIST * .9f;
+        for (float[] band : bands) {
+            for (int j = 0; j < segs; j++) {
+                for (int q = 0; q < 4; q++) {
+                    float psi = Mth.TWO_PI * (j + (q == 1 || q == 2 ? 1 : 0)) / segs;
+                    boolean outside = q >= 2;
+                    float beta = outside ? band[2] : band[0], strength = outside ? band[3] : band[1];
+                    Vector3f d = around(dir, ru[0], ru[1], beta, psi);
+                    float cp = Mth.cos(psi), sp = Mth.sin(psi);
+                    float ox = ru[0].x * cp + ru[1].x * sp, oy = ru[0].y * cp + ru[1].y * sp, oz = ru[0].z * cp + ru[1].z * sp;
+                    float lit = Math.max(0, ox * light.x + oy * light.y + oz * light.z - .35f * (dir.x * light.x + dir.y * light.y + dir.z * light.z));
+                    float blue = strength * (.25f + .75f * Math.min(1, lit * 1.4f)) * (1 - heat * .7f);
+                    float burn = strength * heat * flick * 1.3f;
+                    float r = .35f * blue + rgbR(hc) * burn, g = .6f * blue + rgbG(hc) * burn, bl = blue + rgbB(hc) * burn;
+                    b.addVertex(d.x * far, d.y * far, d.z * far).setColor(Math.min(1, r), Math.min(1, g), Math.min(1, bl), alpha);
                 }
             }
         }
@@ -593,66 +649,87 @@ final class IncursionSky {
     // ---------------------------------------------------------------- our storm, the light through it
 
     /**
-     * Our storm, over the other worlds: dark clouds drifting, thinner towards the other world (it shows through), their
-     * edges lit from behind by its light (and by the bolts).
+     * Our storm, over the other worlds, in three layers drifting at their own pace (the nearer faster: depth): dark
+     * clouds, thinner towards the other world (it shows through) and thinner as it fills the sky, their edges lit from
+     * behind by its light, and lit from inside where bolts run.
      */
     private static void stormLayer(Vector3f main, float storm, float day, double time) {
         boolean green = IncursionClient.current().style() == Incursion.GREEN;
         int hc = IncursionClient.heatColour();
-        float scroll = (float) (time * .004);
         int rows = 14, cols = 48;
         float[] n = new float[3];
         float bodyR = green ? .06f : .1f, bodyG = green ? .09f : .07f, bodyB = green ? .08f : .075f;
         float dim = .45f + .55f * day;
         float thinOut = IncursionClient.smooth(.6f, 1, IncursionClient.approach());
-        for (int pass = 0; pass < 2; pass++) {
-            RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-            RenderSystem.setShaderTexture(0, pass == 0 ? STORM : STORM_RIM);
-            if (pass == 0) {
-                RenderSystem.defaultBlendFunc();
-            } else {
-                additive();
-            }
-            BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-            for (int i = 0; i < rows; i++) {
-                for (int j = 0; j < cols; j++) {
-                    for (int[] q : new int[][] {{0, 0}, {0, 1}, {1, 1}, {1, 0}}) {
-                        // From the top of the sky (row 0) to a little under the horizon
-                        float th = (i + q[0]) / (float) rows * 1.72f;
-                        float ph = Mth.TWO_PI * (j + q[1]) / cols;
-                        n[0] = Mth.sin(th) * Mth.cos(ph);
-                        n[1] = Mth.cos(th);
-                        n[2] = Mth.sin(th) * Mth.sin(ph);
-                        float lift = n[1] + .32f;
-                        float uu = n[0] / lift * .55f + scroll, vv = n[2] / lift * .55f + scroll * .37f;
-                        float toward = Math.max(0, n[0] * main.x + n[1] * main.y + n[2] * main.z);
-                        float t2 = toward * toward;
-                        // Thinner towards it, and thinner everywhere as it fills the sky (it is what one must see)
-                        float thin = (1 - .8f * t2 * t2 * t2) * (1 - .45f * thinOut * Math.min(1, toward * 2));
-                        float horizon = IncursionClient.smooth(-.12f, .05f, n[1]);
-                        float a, r, g, bl;
-                        if (pass == 0) {
-                            a = storm * .88f * thin * horizon;
-                            r = bodyR * dim;
-                            g = bodyG * dim;
-                            bl = bodyB * dim;
-                        } else {
-                            float glow = (.2f + 1.3f * t2 + IncursionClient.lightning * .8f) * storm * horizon;
-                            a = Math.min(1, glow);
-                            r = rgbR(hc);
-                            g = rgbG(hc) * .9f + .1f;
-                            bl = rgbB(hc) * .85f + .05f;
+        // Where bolts light the clouds from inside: their middles, and how bright
+        List<float[]> lit = new ArrayList<>();
+        for (Bolt b : BOLTS) {
+            float f = STROBE[Math.min(b.life, STROBE.length - 1)];
+            Vector3f m = new Vector3f(b.from).add(b.to).normalize();
+            lit.add(new float[] {m.x, m.y, m.z, f, b.from.x, b.from.y, b.from.z});
+        }
+        float[][] layers = {{STORM_R + 1.5f, .45f, .003f, .5f, .75f}, {STORM_R, .7f, .006f, .42f, 1f}, {STORM_R - 1.5f, 1.05f, .011f, .34f, 1.25f}};
+        for (int layer = 0; layer < layers.length; layer++) {
+            float rad = layers[layer][0], scale = layers[layer][1], speed = layers[layer][2], dens = layers[layer][3], tone = layers[layer][4];
+            float scroll = (float) (time * speed) + layer * .37f;
+            for (int pass = 0; pass < 2; pass++) {
+                RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+                RenderSystem.setShaderTexture(0, pass == 0 ? STORM : STORM_RIM);
+                if (pass == 0) {
+                    RenderSystem.defaultBlendFunc();
+                } else {
+                    additive();
+                }
+                BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+                for (int i = 0; i < rows; i++) {
+                    for (int j = 0; j < cols; j++) {
+                        for (int[] q : new int[][] {{0, 0}, {0, 1}, {1, 1}, {1, 0}}) {
+                            // From the top of the sky (row 0) to a little under the horizon
+                            float th = (i + q[0]) / (float) rows * 1.72f;
+                            float ph = Mth.TWO_PI * (j + q[1]) / cols;
+                            n[0] = Mth.sin(th) * Mth.cos(ph);
+                            n[1] = Mth.cos(th);
+                            n[2] = Mth.sin(th) * Mth.sin(ph);
+                            float lift = n[1] + .32f;
+                            float uu = n[0] / lift * scale + scroll, vv = n[2] / lift * scale + scroll * .37f;
+                            float toward = Math.max(0, n[0] * main.x + n[1] * main.y + n[2] * main.z);
+                            float t2 = toward * toward;
+                            float thin = (1 - .8f * t2 * t2 * t2) * (1 - .45f * thinOut * Math.min(1, toward * 2));
+                            float horizon = IncursionClient.smooth(-.12f, .05f, n[1]);
+                            // Lit from inside where a bolt runs
+                            float inside = 0;
+                            for (float[] l : lit) {
+                                float near = n[0] * l[0] + n[1] * l[1] + n[2] * l[2];
+                                float start = n[0] * l[4] + n[1] * l[5] + n[2] * l[6];
+                                inside = Math.max(inside, (IncursionClient.smooth(.9f, .995f, near) + IncursionClient.smooth(.94f, .998f, start)) * l[3]);
+                            }
+                            float a, r, g, bl;
+                            if (pass == 0) {
+                                a = storm * dens * 2 * thin * horizon;
+                                r = Math.min(1, bodyR * dim * tone + inside * .5f);
+                                g = Math.min(1, bodyG * dim * tone + inside * .45f);
+                                bl = Math.min(1, bodyB * dim * tone + inside * .55f);
+                            } else {
+                                float glow = (.2f + 1.3f * t2 + IncursionClient.lightning * .6f + inside * 1.5f) * storm * horizon * (.6f + .2f * layer);
+                                a = Math.min(1, glow);
+                                r = Mth.lerp(Math.min(1, inside), rgbR(hc), .85f);
+                                g = Mth.lerp(Math.min(1, inside), rgbG(hc) * .9f + .1f, .85f);
+                                bl = Mth.lerp(Math.min(1, inside), rgbB(hc) * .85f + .05f, 1);
+                            }
+                            b.addVertex(n[0] * rad, n[1] * rad, n[2] * rad).setUv(uu, vv).setColor(r, g, bl, a);
                         }
-                        b.addVertex(n[0] * STORM_R, n[1] * STORM_R, n[2] * STORM_R).setUv(uu, vv).setColor(r, g, bl, a);
                     }
                 }
+                draw(b);
             }
-            draw(b);
         }
         RenderSystem.defaultBlendFunc();
     }
 
-    /** Shafts of light falling from the other world through the storm. */
+    /**
+     * Shafts of light falling from the other world through the storm: a fan of them, each a wide soft beam with a
+     * brighter heart, slowly breathing.
+     */
     private static void rays(Vector3f main, float deg, float amount, float day, double time) {
         if (amount <= .01f) {
             return;
@@ -662,19 +739,22 @@ final class IncursionSky {
         additive();
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        float start = (float) Math.toRadians(Math.min(deg * .9f, 60));
-        for (int k = 0; k < 11; k++) {
-            float psi = (float) Math.toRadians(195 + k * 15 + 6 * Math.sin(k * 7.1));
-            float len = (float) Math.toRadians(38 + 22 * ((k * 37) % 10) / 10f);
-            float width = (float) Math.toRadians(2.2 + 2.5 * ((k * 53) % 7) / 7f);
-            float flick = (float) (.55 + .45 * Math.sin(time * .35 + k * 1.7));
-            float al = amount * flick * (.09f + .07f * day);
-            float[][] spec = {{start, -width * .25f}, {start, width * .25f}, {start + len, width}, {start + len, -width}};
-            for (int q = 0; q < 4; q++) {
-                float beta = spec[q][0], side = spec[q][1];
-                Vector3f d = around(main, ru[0], ru[1], beta, psi + side / Math.max(.05f, Mth.sin(beta))).mul(NEAR);
-                float a = q < 2 ? al : 0;
-                b.addVertex(d.x, d.y, d.z).setColor(rgbR(hc) * .6f + .4f, rgbG(hc) * .6f + .35f, rgbB(hc) * .6f + .3f, a);
+        float start = (float) Math.toRadians(Math.min(deg * .92f, 75));
+        float cr = rgbR(hc) * .55f + .45f, cg = rgbG(hc) * .55f + .4f, cb = rgbB(hc) * .55f + .35f;
+        for (int k = 0; k < 22; k++) {
+            float psi = (float) Math.toRadians(180 + k * 8.6 + 5 * Math.sin(k * 7.1));
+            float len = (float) Math.toRadians(45 + 30 * ((k * 37) % 10) / 10f);
+            float width = (float) Math.toRadians(1.6 + 3.2 * ((k * 53) % 7) / 7f);
+            float flick = (float) (.5 + .5 * Math.sin(time * .3 + k * 1.7) * Math.sin(time * .11 + k));
+            float al = amount * flick * (.07f + .06f * day);
+            for (int layer = 0; layer < 2; layer++) {
+                float wd = layer == 0 ? width * 2.4f : width * .5f, la = layer == 0 ? al * .55f : al * 1.2f;
+                float[][] spec = {{start, -wd * .3f}, {start, wd * .3f}, {start + len, wd}, {start + len, -wd}};
+                for (int q = 0; q < 4; q++) {
+                    float beta = Math.min(Mth.PI * .97f, spec[q][0]), side = spec[q][1];
+                    Vector3f d = around(main, ru[0], ru[1], beta, psi + side / Math.max(.05f, Mth.sin(beta))).mul(NEAR);
+                    b.addVertex(d.x, d.y, d.z).setColor(cr, cg, cb, q < 2 ? la : 0);
+                }
             }
         }
         draw(b);
@@ -716,7 +796,7 @@ final class IncursionSky {
             Vector3f[] ru = basis(centre);
             float lean = (r.nextFloat() - .5f) * 2.2f;
             Vector3f along = new Vector3f(ru[0]).mul(Mth.cos(lean)).add(new Vector3f(ru[1]).mul(Mth.sin(lean))).normalize();
-            Tear tear = new Tear(centre, along, (float) Math.toRadians(26 + r.nextFloat() * 24), (float) Math.toRadians(3 + r.nextFloat() * 2.5f));
+            Tear tear = new Tear(centre, along, (float) Math.toRadians(30 + r.nextFloat() * 22), (float) Math.toRadians(5.5f + r.nextFloat() * 4));
             float walk = 0;
             for (int j = 0; j <= TEAR_SEG; j++) {
                 walk = walk * .7f + (r.nextFloat() - .5f) * .8f;
@@ -744,7 +824,84 @@ final class IncursionSky {
         }
     }
 
-    private static void tears(Vector3f main, float torn, double time) {
+    /**
+     * The tears, drawn after the world (only where the sky shows: hills and houses stand in front of them), each showing
+     * our own world upside down, as in a broken mirror onto a twin universe: the picture just drawn, turned over, in
+     * shards.
+     */
+    static void renderTears(RenderLevelStageEvent event) {
+        float torn = IncursionClient.torn();
+        if (!IncursionClient.here() || torn <= 0) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        int mirrorTexture = mirror(mc);
+        Matrix4fStack view = RenderSystem.getModelViewStack();
+        view.pushMatrix();
+        view.set(event.getModelViewMatrix());
+        RenderSystem.applyModelViewMatrix();
+        Matrix4f oldProjection = new Matrix4f(RenderSystem.getProjectionMatrix());
+        VertexSorting oldSorting = RenderSystem.getVertexSorting();
+        // Everything at the far plane: drawn only where nothing of the world is (the sky)
+        Matrix4f atFar = new Matrix4f(event.getProjectionMatrix());
+        atFar.m02(atFar.m03()).m12(atFar.m13()).m22(atFar.m23()).m32(atFar.m33());
+        RenderSystem.setProjectionMatrix(atFar, VertexSorting.DISTANCE_TO_ORIGIN);
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthMask(false);
+        RenderSystem.disableCull();
+        RenderSystem.enableBlend();
+        try {
+            Matrix4f toScreen = new Matrix4f(event.getProjectionMatrix()).mul(event.getModelViewMatrix());
+            tears(directions()[0], torn, IncursionClient.now() / 20.0, mirrorTexture, toScreen);
+        } finally {
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.disableBlend();
+            RenderSystem.enableCull();
+            RenderSystem.depthMask(true);
+            RenderSystem.setShaderColor(1, 1, 1, 1);
+            RenderSystem.setProjectionMatrix(oldProjection, oldSorting);
+            view.popMatrix();
+            RenderSystem.applyModelViewMatrix();
+        }
+    }
+
+    private static com.mojang.blaze3d.pipeline.TextureTarget mirrorTarget;
+    private static boolean mirrorFailed;
+
+    /** The picture just drawn, copied (for the tears to show it turned over); -1 if it cannot be. */
+    private static int mirror(Minecraft mc) {
+        if (mirrorFailed) {
+            return -1;
+        }
+        try {
+            mirrorTarget = copyPicture(mc, mirrorTarget);
+            return mirrorTarget.getColorTextureId();
+        } catch (RuntimeException e) {
+            mirrorFailed = true;
+            ArcanesOublies.LOGGER.warn("The incursion's tears cannot show the world turned over; they show another sky", e);
+            return -1;
+        }
+    }
+
+    /** Copies the game's picture as it is now into {@code into} (made, or remade at the picture's size, as needed). */
+    static com.mojang.blaze3d.pipeline.TextureTarget copyPicture(Minecraft mc, com.mojang.blaze3d.pipeline.TextureTarget into) {
+        com.mojang.blaze3d.pipeline.RenderTarget main = mc.getMainRenderTarget();
+        if (into == null || into.width != main.width || into.height != main.height) {
+            if (into != null) {
+                into.destroyBuffers();
+            }
+            into = new com.mojang.blaze3d.pipeline.TextureTarget(main.width, main.height, false, Minecraft.ON_OSX);
+            into.setFilterMode(org.lwjgl.opengl.GL11.GL_LINEAR);
+        }
+        GlStateManager._glBindFramebuffer(org.lwjgl.opengl.GL30.GL_READ_FRAMEBUFFER, main.frameBufferId);
+        GlStateManager._glBindFramebuffer(org.lwjgl.opengl.GL30.GL_DRAW_FRAMEBUFFER, into.frameBufferId);
+        GlStateManager._glBlitFrameBuffer(0, 0, main.width, main.height, 0, 0, into.width, into.height, org.lwjgl.opengl.GL11.GL_COLOR_BUFFER_BIT,
+                org.lwjgl.opengl.GL11.GL_NEAREST);
+        main.bindWrite(false);
+        return into;
+    }
+
+    private static void tears(Vector3f main, float torn, double time, int mirrorTexture, Matrix4f toScreen) {
         Incursion.State s = IncursionClient.current();
         if (tearsFor != s.start()) {
             buildTears();
@@ -781,18 +938,48 @@ final class IncursionSky {
             billboard(g, new Vector3f(tear.centre).mul(NEAR - 1), tear.length * NEAR * .55f, rgbR(hc), rgbG(hc), rgbB(hc), .35f * open * pulse);
             draw(g);
             RenderSystem.defaultBlendFunc();
-            RenderSystem.setShaderTexture(0, OTHER);
-            BufferBuilder in = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
             float drift = (float) (time * .004);
             float inside = Math.min(1, open * 3);
+            BufferBuilder in = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            if (mirrorTexture >= 0) {
+                // Our world turned over, in shards each a little out of place, breathing
+                RenderSystem.setShaderTexture(0, mirrorTexture);
+                Vector4f clip = new Vector4f();
+                for (int j = 0; j < TEAR_SEG; j++) {
+                    Vector3f[] quad = {left[j], right[j], right[j + 1], left[j + 1]};
+                    float du = (frac((i * 7 + j) * .618034f) - .5f) * .06f + (float) Math.sin(time * .7 + j) * .004f;
+                    float dv = (frac((i * 5 + j) * .754878f) - .5f) * .05f;
+                    for (Vector3f d : quad) {
+                        clip.set(d.x * (NEAR - 1.5f), d.y * (NEAR - 1.5f), d.z * (NEAR - 1.5f), 1);
+                        toScreen.transform(clip);
+                        float w = Math.abs(clip.w) < 1e-4f ? 1e-4f : clip.w;
+                        float sx = clip.x / w * .5f + .5f, sy = clip.y / w * .5f + .5f;
+                        vertex(in, d, NEAR - 1.5f).setUv(Mth.clamp(sx + du, 0, 1), Mth.clamp(1 - sy + dv, 0, 1)).setColor(.92f, .95f, 1, inside);
+                    }
+                }
+            } else {
+                RenderSystem.setShaderTexture(0, OTHER);
+                for (int j = 0; j < TEAR_SEG; j++) {
+                    Vector3f[] quad = {left[j], right[j], right[j + 1], left[j + 1]};
+                    for (Vector3f d : quad) {
+                        float u = d.dot(tear.along) * 2.2f + i * .37f + drift, v = d.dot(tear.side) * 2.2f + i * .61f;
+                        vertex(in, d, NEAR - 1.5f).setUv(u, v).setColor(1, 1, 1, inside);
+                    }
+                }
+            }
+            draw(in);
+            // A breath of another sky over it, faint
+            additive();
+            RenderSystem.setShaderTexture(0, OTHER);
+            BufferBuilder veil = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
             for (int j = 0; j < TEAR_SEG; j++) {
                 Vector3f[] quad = {left[j], right[j], right[j + 1], left[j + 1]};
                 for (Vector3f d : quad) {
                     float u = d.dot(tear.along) * 2.2f + i * .37f + drift, v = d.dot(tear.side) * 2.2f + i * .61f;
-                    vertex(in, d, NEAR - 1.5f).setUv(u, v).setColor(1, 1, 1, inside);
+                    vertex(veil, d, NEAR - 1.55f).setUv(u, v).setColor(1, 1, 1, inside * (mirrorTexture >= 0 ? .22f : 0));
                 }
             }
-            draw(in);
+            draw(veil);
             additive();
             RenderSystem.setShader(GameRenderer::getPositionColorShader);
             BufferBuilder lips = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
@@ -990,6 +1177,74 @@ final class IncursionSky {
             Vector3f way = out.mul(.6f).add(0, -1, 0).normalize().mul(.006f + .01f * r.nextFloat());
             METEORS.add(new Meteor(at, way, 30 + r.nextInt(40)));
         }
+        tickWorld();
+    }
+
+    // ---------------------------------------------------------------- what falls on the world: its trails, its light
+
+    /** A meteor's path: where it has been (x, y, z, game time), kept for its smoke after it has gone. */
+    private static final class Trail {
+        final java.util.ArrayDeque<double[]> points = new java.util.ArrayDeque<>();
+        final float size;
+        final boolean ember;
+        boolean alive = true, seen;
+
+        Trail(float size, boolean ember) {
+            this.size = size;
+            this.ember = ember;
+        }
+    }
+
+    private static final java.util.Map<Integer, Trail> TRAILS = new java.util.HashMap<>();
+    /** How long a meteor's smoke stays in the sky (ticks), a burning stone's. */
+    private static final int SMOKE_LIFE = 160, EMBER_SMOKE = 40, FLAME_LIFE = 14;
+
+    /** Each tick: the meteors' trails followed; the light of what strikes the ground (bolts, meteors) on the whole picture. */
+    private static void tickWorld() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) {
+            TRAILS.clear();
+            return;
+        }
+        double now = mc.level.getGameTime();
+        for (Trail t : TRAILS.values()) {
+            t.seen = false;
+        }
+        if (IncursionClient.here()) {
+            for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
+                if (e instanceof com.waylays.arcanes.rp.incursion.IncursionMeteor m) {
+                    Trail t = TRAILS.computeIfAbsent(m.getId(), id -> new Trail(m.size(), m.ember()));
+                    t.points.addLast(new double[] {m.getX(), m.getY(), m.getZ(), now});
+                    while (t.points.size() > (t.ember ? 12 : 80)) {
+                        t.points.removeFirst();
+                    }
+                    t.seen = true;
+                } else if (e instanceof com.waylays.arcanes.rp.incursion.IncursionBolt b && b.tickCount <= 1) {
+                    // A bolt on the ground: the picture flashes, the nearer the brighter
+                    float d = (float) b.distanceTo(mc.player);
+                    IncursionClient.lightning = Math.max(IncursionClient.lightning, IncursionClient.smooth(220, 20, d));
+                }
+            }
+        }
+        for (java.util.Iterator<Trail> it = TRAILS.values().iterator(); it.hasNext(); ) {
+            Trail t = it.next();
+            if (t.alive && !t.seen) {
+                t.alive = false;
+                double[] last = t.points.peekLast();
+                if (!t.ember && last != null) {
+                    // It struck: a flash and a jolt, the nearer the stronger
+                    double dx = last[0] - mc.player.getX(), dy = last[1] - mc.player.getY(), dz = last[2] - mc.player.getZ();
+                    float d = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+                    float k = IncursionClient.smooth(160, 15, d) * Math.min(1, t.size / 3);
+                    IncursionClient.lightning = Math.max(IncursionClient.lightning, k);
+                    IncursionClient.quake = Math.min(1.4f, IncursionClient.quake + k * .8f);
+                }
+            }
+            double[] newest = t.points.peekLast();
+            if (newest == null || !t.alive && now - newest[3] > (t.ember ? EMBER_SMOKE : SMOKE_LIFE)) {
+                it.remove();
+            }
+        }
     }
 
     private static void bolts() {
@@ -1157,33 +1412,29 @@ final class IncursionSky {
             RenderSystem.setShaderColor(r, gg, bl, a);
             g.blit(d[0] == 0 ? GLOW : FLARE, (int) (x - size / 2f), (int) (y - size / 2f), 0, 0, size, size, size, size);
         }
+        // A film lens's long streak of light across the screen, through the other world (cold, as anamorphic lenses draw it)
+        int len = (int) (w * 1.5f), thick = Math.max(2, (int) (h * .035f));
+        RenderSystem.setShaderColor(.55f, .75f, 1f, flareAmount * .45f);
+        g.blit(GLOW, (int) (sx - len / 2f), (int) (sy - thick / 2f), 0, 0, len, thick, len, thick);
+        RenderSystem.setShaderColor(.9f, .95f, 1f, flareAmount * .5f);
+        g.blit(GLOW, (int) (sx - len / 4f), (int) (sy - thick / 6f), 0, 0, len / 2, Math.max(1, thick / 3), len / 2, Math.max(1, thick / 3));
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.defaultBlendFunc();
     }
 
-    // ---------------------------------------------------------------- in the world: embers, fire, ashes, bolts
+    // ---------------------------------------------------------------- in the world: embers, trails, shadow, ashes
 
     static void renderNear(RenderLevelStageEvent event) {
         if (!IncursionClient.here()) {
             return;
         }
-        Minecraft mc = Minecraft.getInstance();
-        float embers = IncursionClient.embers(), rain = IncursionClient.fireRain(), ash = IncursionClient.ash();
-        List<LightningBolt> strikes = new ArrayList<>();
-        Camera camera = event.getCamera();
-        Vec3 cam = camera.getPosition();
-        if (mc.level != null) {
-            for (Entity e : mc.level.entitiesForRendering()) {
-                if (e instanceof LightningBolt l && l.tickCount < 10 && l.distanceToSqr(cam) < 300 * 300) {
-                    strikes.add(l);
-                }
-            }
-        }
-        if (embers <= .01f && rain <= .01f && ash <= .01f && strikes.isEmpty()) {
+        float embers = IncursionClient.embers(), ash = IncursionClient.ash(), shadow = IncursionClient.groundShadow();
+        if (embers <= .01f && ash <= .01f && shadow <= .01f && TRAILS.isEmpty()) {
             return;
         }
+        Camera camera = event.getCamera();
+        Vec3 cam = camera.getPosition();
         double time = IncursionClient.now() / 20.0;
-        float partial = mc.getTimer().getGameTimeDeltaPartialTick(false);
         Matrix4fStack view = RenderSystem.getModelViewStack();
         view.pushMatrix();
         view.set(event.getModelViewMatrix());
@@ -1196,17 +1447,17 @@ final class IncursionSky {
         RenderSystem.enableBlend();
         RenderSystem.disableCull();
         try {
+            if (shadow > .01f) {
+                shadow(cam, shadow);
+            }
+            if (!TRAILS.isEmpty()) {
+                trails(cam, IncursionClient.now());
+            }
             if (embers > .01f) {
                 embers(camera, cam, embers, time);
             }
-            if (rain > .01f) {
-                fireRain(cam, rain, time);
-            }
             if (ash > .01f) {
                 ashes(camera, cam, ash, time);
-            }
-            if (!strikes.isEmpty()) {
-                strikes(strikes, cam, partial);
             }
         } finally {
             RenderSystem.defaultBlendFunc();
@@ -1235,125 +1486,201 @@ final class IncursionSky {
             float flick = (float) (.5 + .5 * Math.sin(time * (3 + hx * 5) + i));
             float s = .04f + .05f * hy;
             float a = amount * (.35f + .65f * flick) * IncursionClient.smooth(box * .5f, box * .3f, (float) Math.sqrt(x * x + y * y + z * z));
-            quad(b, (float) x, (float) y, (float) z, left, up, s, rgbR(hc), rgbG(hc) * .75f + .2f, rgbB(hc) * .5f, a);
+            quad(b, (float) x, (float) y, (float) z, left, up, s, rgbR(hc), rgbG(hc) * .75f + .2f, rgbB(hc) * .5f, a, 0, 0, 1, 1);
         }
         draw(b);
     }
 
-    private static void quad(BufferBuilder b, float x, float y, float z, Vector3f left, Vector3f up, float s, float r, float g, float bl, float a) {
+    private static void quad(BufferBuilder b, float x, float y, float z, Vector3f left, Vector3f up, float s, float r, float g, float bl, float a,
+                             float u0, float v0, float u1, float v1) {
         float lx = left.x * s, ly = left.y * s, lz = left.z * s, ux = up.x * s, uy = up.y * s, uz = up.z * s;
-        b.addVertex(x - lx - ux, y - ly - uy, z - lz - uz).setUv(0, 1).setColor(r, g, bl, a);
-        b.addVertex(x + lx - ux, y + ly - uy, z + lz - uz).setUv(1, 1).setColor(r, g, bl, a);
-        b.addVertex(x + lx + ux, y + ly + uy, z + lz + uz).setUv(1, 0).setColor(r, g, bl, a);
-        b.addVertex(x - lx + ux, y - ly + uy, z - lz + uz).setUv(0, 0).setColor(r, g, bl, a);
+        b.addVertex(x - lx - ux, y - ly - uy, z - lz - uz).setUv(u0, v1).setColor(r, g, bl, a);
+        b.addVertex(x + lx - ux, y + ly - uy, z + lz - uz).setUv(u1, v1).setColor(r, g, bl, a);
+        b.addVertex(x + lx + ux, y + ly + uy, z + lz + uz).setUv(u1, v0).setColor(r, g, bl, a);
+        b.addVertex(x - lx + ux, y - ly + uy, z - lz + uz).setUv(u0, v0).setColor(r, g, bl, a);
     }
 
-    /** The rain of fire: burning streaks falling fast and slanting, white-hot at their heads. */
-    private static void fireRain(Vec3 cam, float amount, double time) {
+    /**
+     * The meteors' trails: a thick column of black smoke left in the sky (spreading, thinning, gone after a while), and
+     * behind each meteor still falling, its tongues of fire, white-hot near it, red where they die.
+     */
+    private static void trails(Vec3 cam, double now) {
         int hc = IncursionClient.heatColour();
+        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShaderTexture(0, SMOKE);
+        BufferBuilder smoke = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        for (Trail t : TRAILS.values()) {
+            float life = t.ember ? EMBER_SMOKE : SMOKE_LIFE;
+            strip(smoke, t, cam, now, life, (age, i) -> t.size * (t.ember ? 1.4f : 1.1f) * (1 + age * (t.ember ? .06f : .035f)),
+                    (age, i) -> .62f * (1 - age / life) * Math.min(1, i / 3f), .16f, .14f, .13f, 9, now * .002);
+        }
+        draw(smoke);
         additive();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        int n = (int) (110 * amount);
-        float box = 80, high = 90;
-        Vector3f fall = new Vector3f(.35f, -1, .18f).normalize();
-        List<float[]> heads = new ArrayList<>();
-        for (int i = 0; i < n; i++) {
-            float hx = frac(i * .6180339f + .13f), hy = frac(i * .7548776f + .41f), hz = frac(i * .5698403f + .77f);
-            double speed = 22 + hy * 14;
-            double wx = hx * box + time * speed * fall.x, wy = hy * high + time * speed * fall.y, wz = hz * box + time * speed * fall.z;
-            float x = (float) wrap(wx - cam.x, box), y = (float) wrap(wy - cam.y, high) + high * .25f, z = (float) wrap(wz - cam.z, box);
-            float len = 4 + 4 * hz;
-            float tx = x - fall.x * len, ty = y - fall.y * len, tz = z - fall.z * len;
-            // Side: square to its fall and to the way it is seen
-            float sx = fall.y * z - fall.z * y, sy = fall.z * x - fall.x * z, sz = fall.x * y - fall.y * x;
-            float sl = Mth.sqrt(sx * sx + sy * sy + sz * sz);
-            if (sl < 1e-4f) {
+        RenderSystem.setShaderTexture(0, FLAME);
+        BufferBuilder fire = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        for (Trail t : TRAILS.values()) {
+            if (!t.alive) {
                 continue;
             }
-            float w = .16f + .1f * hx;
-            sx *= w / sl;
-            sy *= w / sl;
-            sz *= w / sl;
-            float a = amount * IncursionClient.smooth(box * .5f, box * .3f, Mth.sqrt(x * x + z * z));
-            b.addVertex(x - sx, y - sy, z - sz).setColor(1, .92f, .7f, a);
-            b.addVertex(x + sx, y + sy, z + sz).setColor(1, .92f, .7f, a);
-            b.addVertex(tx + sx * .3f, ty + sy * .3f, tz + sz * .3f).setColor(rgbR(hc), rgbG(hc) * .6f, rgbB(hc) * .4f, 0);
-            b.addVertex(tx - sx * .3f, ty - sy * .3f, tz - sz * .3f).setColor(rgbR(hc), rgbG(hc) * .6f, rgbB(hc) * .4f, 0);
-            heads.add(new float[] {x, y, z, a});
+            strip(fire, t, cam, now, FLAME_LIFE, (age, i) -> t.size * (1.5f - age / FLAME_LIFE) * 1.1f,
+                    (age, i) -> Math.max(0, 1 - age / FLAME_LIFE), Math.min(1, rgbR(hc) + .1f), rgbG(hc) * .7f + .3f, rgbB(hc) * .4f + .15f, 6, now * .05);
         }
-        draw(b);
-        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-        RenderSystem.setShaderTexture(0, GLOW);
-        BufferBuilder g = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
-        Vector3f left = new Vector3f(camera.getLeftVector()), up = new Vector3f(camera.getUpVector());
-        for (float[] h : heads) {
-            quad(g, h[0], h[1], h[2], left, up, .9f, rgbR(hc), rgbG(hc) * .8f + .15f, rgbB(hc) * .6f, h[3] * .8f);
-        }
-        draw(g);
+        draw(fire);
+        RenderSystem.defaultBlendFunc();
     }
 
-    /** Ashes falling slowly and swaying, grey flakes and a few last embers among them. */
-    private static void ashes(Camera camera, Vec3 cam, float amount, double time) {
-        Vector3f left = new Vector3f(camera.getLeftVector()), up = new Vector3f(camera.getUpVector());
+    private interface Along {
+        float at(float age, int index);
+    }
+
+    /** A band along a trail's points (the newest first), facing the camera, {@code width} and {@code alpha} by age. */
+    private static void strip(BufferBuilder b, Trail t, Vec3 cam, double now, float life, Along width, Along alpha, float r, float g, float bl,
+                              float repeat, double scroll) {
+        double[][] pts = t.points.toArray(new double[0][]);
+        int n = pts.length;
+        if (n < 2) {
+            return;
+        }
+        double length = 0;
+        float[] prevL = null, prevR = null;
+        float prevV = 0, prevA = 0;
+        for (int k = n - 1; k >= 0; k--) {
+            double[] p = pts[k];
+            float age = (float) (now - p[3]);
+            if (age > life) {
+                break;
+            }
+            double[] q = pts[Math.max(0, Math.min(n - 1, k == n - 1 ? k - 1 : k + 1))];
+            float tx = (float) (p[0] - q[0]), ty = (float) (p[1] - q[1]), tz = (float) (p[2] - q[2]);
+            if (k == n - 1) {
+                tx = -tx;
+                ty = -ty;
+                tz = -tz;
+            }
+            float x = (float) (p[0] - cam.x), y = (float) (p[1] - cam.y), z = (float) (p[2] - cam.z);
+            float sx = ty * z - tz * y, sy = tz * x - tx * z, sz = tx * y - ty * x;
+            float sl = Mth.sqrt(sx * sx + sy * sy + sz * sz);
+            if (sl < 1e-5f) {
+                continue;
+            }
+            float wd = width.at(age, n - 1 - k) * .5f / sl;
+            sx *= wd;
+            sy *= wd;
+            sz *= wd;
+            float a = Mth.clamp(alpha.at(age, n - 1 - k), 0, 1);
+            if (k < n - 1) {
+                length += Math.sqrt(tx * tx + ty * ty + tz * tz);
+            }
+            float vv = (float) (length / repeat - scroll);
+            float[] l = {x - sx, y - sy, z - sz}, rr = {x + sx, y + sy, z + sz};
+            if (prevL != null) {
+                b.addVertex(prevL[0], prevL[1], prevL[2]).setUv(0, prevV).setColor(r, g, bl, prevA);
+                b.addVertex(prevR[0], prevR[1], prevR[2]).setUv(1, prevV).setColor(r, g, bl, prevA);
+                b.addVertex(rr[0], rr[1], rr[2]).setUv(1, vv).setColor(r, g, bl, a);
+                b.addVertex(l[0], l[1], l[2]).setUv(0, vv).setColor(r, g, bl, a);
+            }
+            prevL = l;
+            prevR = rr;
+            prevV = vv;
+            prevA = a;
+        }
+    }
+
+    // ---------------------------------------------------------------- the other world's shadow on the ground
+
+    /** The ground's height round the player (every other block), worked out again when the player moves on. */
+    private static final int SHADOW_R = 72, SHADOW_STEP = 2;
+    private static int[] heights;
+    private static int heightsX = Integer.MIN_VALUE, heightsZ, heightsAge;
+
+    /**
+     * Its shadow on the land: a night coming over the ground from its side, its edge soft, swallowing the land and the
+     * player; drawn over the tops of the blocks round the player.
+     */
+    private static void shadow(Vec3 cam, float amount) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) {
+            return;
+        }
+        int px = mc.player.getBlockX(), pz = mc.player.getBlockZ();
+        int side = SHADOW_R * 2 / SHADOW_STEP + 1;
+        if (heights == null || Math.abs(px - heightsX) > 4 || Math.abs(pz - heightsZ) > 4 || ++heightsAge > 40) {
+            heights = new int[side * side];
+            for (int i = 0; i < side; i++) {
+                for (int j = 0; j < side; j++) {
+                    int x = px - SHADOW_R + i * SHADOW_STEP, z = pz - SHADOW_R + j * SHADOW_STEP;
+                    heights[i * side + j] = mc.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z);
+                }
+            }
+            heightsX = px;
+            heightsZ = pz;
+            heightsAge = 0;
+        }
+        Vector3f main = directions()[0];
+        float hx = main.x, hz = main.z, hl = Mth.sqrt(hx * hx + hz * hz);
+        if (hl < 1e-3f) {
+            hx = 1;
+            hz = 0;
+        } else {
+            hx /= hl;
+            hz /= hl;
+        }
+        // Its edge: from far off on its side, over the player, to far off behind
+        float front = IncursionClient.shadowFront();
         RenderSystem.defaultBlendFunc();
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        int n = (int) (650 * amount);
-        float box = 30;
-        for (int i = 0; i < n; i++) {
-            float hx = frac(i * .6180339f + .5f), hy = frac(i * .7548776f + .2f), hz = frac(i * .5698403f + .9f);
-            double sway = Math.sin(time * (.6 + hx) + i) * 1.2;
-            double wx = hx * box + time * .25 + sway, wy = hy * box - time * (.45 + hz * .4), wz = hz * box + Math.cos(time * (.5 + hz) + i) * 1.2;
-            float x = (float) wrap(wx - cam.x, box), y = (float) wrap(wy - cam.y, box), z = (float) wrap(wz - cam.z, box);
-            float d = Mth.sqrt(x * x + y * y + z * z);
-            float a = amount * .85f * IncursionClient.smooth(box * .5f, box * .3f, d);
-            float s = .035f + .045f * hy;
-            boolean ember = i % 23 == 0;
-            float g = .5f + .3f * hz;
-            // A flake turning as it falls
-            float turn = (float) (time * (1 + hx * 2) + i);
-            Vector3f l = new Vector3f(left).mul(Mth.cos(turn)).add(new Vector3f(up).mul(Mth.sin(turn) * .5f));
-            float lx = l.x * s, ly = l.y * s, lz = l.z * s, ux = up.x * s, uy = up.y * s, uz = up.z * s;
-            float r = ember ? 1 : g, gg = ember ? .45f : g * .98f, bl = ember ? .15f : g * .95f;
-            b.addVertex(x - lx - ux, y - ly - uy, z - lz - uz).setColor(r, gg, bl, a);
-            b.addVertex(x + lx - ux, y + ly - uy, z + lz - uz).setColor(r, gg, bl, a);
-            b.addVertex(x + lx + ux, y + ly + uy, z + lz + uz).setColor(r, gg, bl, a);
-            b.addVertex(x - lx + ux, y - ly + uy, z - lz + uz).setColor(r, gg, bl, a);
+        float half = SHADOW_STEP * .5f;
+        for (int i = 0; i < side; i++) {
+            for (int j = 0; j < side; j++) {
+                int x = heightsX - SHADOW_R + i * SHADOW_STEP, z = heightsZ - SHADOW_R + j * SHADOW_STEP;
+                float rx = x + .5f - mc.player.getBlockX(), rz = z + .5f - mc.player.getBlockZ();
+                float dist = Mth.sqrt(rx * rx + rz * rz);
+                if (dist > SHADOW_R) {
+                    continue;
+                }
+                float along = rx * hx + rz * hz;
+                float a = amount * IncursionClient.smooth(front - 14, front + 14, along) * IncursionClient.smooth(SHADOW_R, SHADOW_R * .75f, dist) * .62f;
+                if (a < .01f) {
+                    continue;
+                }
+                float y = (float) (heights[i * side + j] + .02 - cam.y);
+                float x0 = (float) (x + .5 - half - cam.x), z0 = (float) (z + .5 - half - cam.z);
+                b.addVertex(x0, y, z0).setColor(0, 0, .01f, a);
+                b.addVertex(x0, y, z0 + SHADOW_STEP).setColor(0, 0, .01f, a);
+                b.addVertex(x0 + SHADOW_STEP, y, z0 + SHADOW_STEP).setColor(0, 0, .01f, a);
+                b.addVertex(x0 + SHADOW_STEP, y, z0).setColor(0, 0, .01f, a);
+            }
         }
         draw(b);
     }
 
-    /** A glow round each bolt that strikes the ground: a column of light up into the sky and a flash on the ground. */
-    private static void strikes(List<LightningBolt> strikes, Vec3 cam, float partial) {
-        int hc = IncursionClient.heatColour();
-        additive();
+    /** Ashes falling slowly, turning and swaying: torn grey flakes, and a few last embers among them. */
+    private static void ashes(Camera camera, Vec3 cam, float amount, double time) {
+        Vector3f left = new Vector3f(camera.getLeftVector()), up = new Vector3f(camera.getUpVector());
+        RenderSystem.defaultBlendFunc();
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-        RenderSystem.setShaderTexture(0, GLOW);
+        RenderSystem.setShaderTexture(0, ASH);
         BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        for (LightningBolt l : strikes) {
-            float age = l.tickCount + partial;
-            float f = Math.max(0, 1 - age / 9f) * (l.tickCount % 2 == 0 ? 1 : .55f);
-            if (f <= .01f) {
-                continue;
-            }
-            Vec3 p = l.getPosition(partial).subtract(cam);
-            float x = (float) p.x, y = (float) p.y, z = (float) p.z;
-            float dx = x, dz = z, dl = Mth.sqrt(dx * dx + dz * dz);
-            float rx = dl < 1e-3f ? 1 : dz / dl, rz = dl < 1e-3f ? 0 : -dx / dl;
-            float w = 7, top = 170;
-            // The column: wide and soft, the glow texture's middle row stretched up
-            b.addVertex(x - rx * w, y, z - rz * w).setUv(0, .5f).setColor(.85f, .85f, 1, .55f * f);
-            b.addVertex(x + rx * w, y, z + rz * w).setUv(1, .5f).setColor(.85f, .85f, 1, .55f * f);
-            b.addVertex(x + rx * w, y + top, z + rz * w).setUv(1, .5f).setColor(rgbR(hc), rgbG(hc), rgbB(hc), .15f * f);
-            b.addVertex(x - rx * w, y + top, z - rz * w).setUv(0, .5f).setColor(rgbR(hc), rgbG(hc), rgbB(hc), .15f * f);
-            // The flash on the ground
-            float g = 14;
-            b.addVertex(x - g, y + .1f, z - g).setUv(0, 0).setColor(1, .9f, .85f, .7f * f);
-            b.addVertex(x + g, y + .1f, z - g).setUv(1, 0).setColor(1, .9f, .85f, .7f * f);
-            b.addVertex(x + g, y + .1f, z + g).setUv(1, 1).setColor(1, .9f, .85f, .7f * f);
-            b.addVertex(x - g, y + .1f, z + g).setUv(0, 1).setColor(1, .9f, .85f, .7f * f);
+        int n = (int) (900 * amount);
+        float box = 30;
+        for (int i = 0; i < n; i++) {
+            float hx = frac(i * .6180339f + .5f), hy = frac(i * .7548776f + .2f), hz = frac(i * .5698403f + .9f);
+            double sway = Math.sin(time * (.6 + hx) + i) * 1.4;
+            double wx = hx * box + time * .3 + sway, wy = hy * box - time * (.4 + hz * .45), wz = hz * box + Math.cos(time * (.5 + hz) + i) * 1.4;
+            float x = (float) wrap(wx - cam.x, box), y = (float) wrap(wy - cam.y, box), z = (float) wrap(wz - cam.z, box);
+            float d = Mth.sqrt(x * x + y * y + z * z);
+            float a = amount * .9f * IncursionClient.smooth(box * .5f, box * .3f, d);
+            float s = .05f + .07f * hy;
+            boolean ember = i % 29 == 0;
+            float tone = .55f + .35f * hz;
+            // Turning as it falls
+            float turn = (float) (time * (1 + hx * 2) + i);
+            Vector3f l = new Vector3f(left).mul(Mth.cos(turn)).add(new Vector3f(up).mul(Mth.sin(turn) * .5f));
+            int cell = i & 3;
+            float u0 = (cell & 1) * .5f, v0 = (cell >> 1) * .5f;
+            quad(b, x, y, z, l, up, s, ember ? 1 : tone, ember ? .45f : tone * .98f, ember ? .15f : tone * .95f, a, u0, v0, u0 + .5f, v0 + .5f);
         }
         draw(b);
     }

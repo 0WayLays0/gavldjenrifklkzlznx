@@ -78,7 +78,13 @@ public final class IncursionWorld {
                 players.add(p);
             }
         }
-        LIFTED.removeIf(Entity::isRemoved);
+        // What gravity tore up rises a while, then is gone
+        LIFTED.removeIf(e -> {
+            if (!e.isRemoved() && e.tickCount > 60 + (e.getId() & 31)) {
+                e.discard();
+            }
+            return e.isRemoved();
+        });
         if (spared) {
             return;
         }
@@ -132,7 +138,7 @@ public final class IncursionWorld {
         if (a < .12f || R.nextFloat() > .006f + .06f * a * a) {
             return;
         }
-        if (level.getEntities(com.waylays.arcanes.registry.ModEntities.INCURSION_METEOR.get(), e -> true).size() >= 48) {
+        if (level.getEntities(com.waylays.arcanes.registry.ModEntities.INCURSION_METEOR.get(), e -> !e.ember()).size() >= 48) {
             return;
         }
         IncursionMeteor.launch(level, p.position(), R, a);
@@ -208,13 +214,7 @@ public final class IncursionWorld {
             return;
         }
         BlockPos ground = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
-        LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
-        if (bolt == null) {
-            return;
-        }
-        bolt.moveTo(Vec3.atBottomCenterOf(ground));
-        bolt.setVisualOnly(true);
-        level.addFreshEntity(bolt);
+        IncursionBolt.strike(level, Vec3.atBottomCenterOf(ground), R);
         // Where it strikes: sand to glass, grass burnt, fires; whoever is near hurt and thrown
         BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
         for (int dx = -2; dx <= 2; dx++) {
@@ -261,15 +261,15 @@ public final class IncursionWorld {
         if (a < .45f) {
             return;
         }
-        if (now % 4 == 0 && LIFTED.size() < 320) {
-            int n = 1 + (int) (a * a * 7);
+        if (now % 8 == 0 && LIFTED.size() < 80) {
+            int n = (int) (a * a * 2.2f + R.nextFloat());
             for (int i = 0; i < n; i++) {
-                double ang = R.nextDouble() * Math.PI * 2, dist = 4 + R.nextDouble() * 24;
+                double ang = R.nextDouble() * Math.PI * 2, dist = 10 + R.nextDouble() * 30;
                 int x = Mth.floor(p.getX() + Math.cos(ang) * dist), z = Mth.floor(p.getZ() + Math.sin(ang) * dist);
                 if (!level.hasChunk(x >> 4, z >> 4)) {
                     continue;
                 }
-                int patch = a > .85f && R.nextFloat() < .4f ? 2 : 1;
+                int patch = a > .9f && R.nextFloat() < .15f ? 2 : 1;
                 for (int px = 0; px < patch; px++) {
                     for (int pz = 0; pz < patch; pz++) {
                         BlockPos pos = new BlockPos(x + px, level.getHeight(Heightmap.Types.WORLD_SURFACE, x + px, z + pz) - 1, z + pz);
@@ -280,7 +280,7 @@ public final class IncursionWorld {
                         FallingBlockEntity fb = FallingBlockEntity.fall(level, pos, st);
                         fb.setNoGravity(true);
                         fb.dropItem = false;
-                        fb.setDeltaMovement((R.nextDouble() - .5) * .08, .1 + .28 * a + R.nextDouble() * .1, (R.nextDouble() - .5) * .08);
+                        fb.setDeltaMovement((R.nextDouble() - .5) * .06, .06 + .14 * a + R.nextDouble() * .06, (R.nextDouble() - .5) * .06);
                         LIFTED.add(fb);
                     }
                 }
@@ -322,17 +322,29 @@ public final class IncursionWorld {
     // ---------------------------------------------------------------- the rain of fire
 
     private static void fireRain(ServerLevel level, ServerPlayer p, float a) {
-        if (a < .93f || R.nextFloat() > .3f) {
+        if (a < .9f || R.nextFloat() > (a - .9f) * 8) {
             return;
         }
-        double ang = R.nextDouble() * Math.PI * 2, dist = 6 + R.nextDouble() * 40;
-        int x = Mth.floor(p.getX() + Math.cos(ang) * dist), z = Mth.floor(p.getZ() + Math.sin(ang) * dist);
-        if (!level.hasChunk(x >> 4, z >> 4)) {
-            return;
+        if (level.getEntities(com.waylays.arcanes.registry.ModEntities.INCURSION_METEOR.get(), IncursionMeteor::ember).size() < 140) {
+            IncursionMeteor.ember(level, p.position(), R);
         }
-        BlockPos up = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
-        if (level.getBlockState(up).isAir() && level.getBlockState(up.below()).isFaceSturdy(level, up.below(), net.minecraft.core.Direction.UP)) {
+    }
+
+    /** A burning stone of the rain of fire landing: fire where it falls, whoever is right there burnt (never killed). */
+    static void emberFalls(ServerLevel level, IncursionMeteor m, Vec3 at) {
+        BlockPos hit = BlockPos.containing(at.x, at.y - .2, at.z);
+        BlockPos up = level.getBlockState(hit).isAir() ? hit : hit.above();
+        if (level.getBlockState(up).isAir() && level.getBlockState(up.below()).isFaceSturdy(level, up.below(), net.minecraft.core.Direction.UP)
+                && R.nextFloat() < .7f) {
             level.setBlock(up, BaseFireBlock.getState(level, up), 11);
+        }
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(1.6))) {
+            hurtSafely(e, level.damageSources().inFire(), 3);
+            e.igniteForSeconds(3);
+        }
+        if (R.nextFloat() < .35f) {
+            level.playSound(null, at.x, at.y, at.z, net.minecraft.sounds.SoundEvents.FIRECHARGE_USE, net.minecraft.sounds.SoundSource.WEATHER, 1.4f,
+                    .7f + R.nextFloat() * .4f);
         }
     }
 

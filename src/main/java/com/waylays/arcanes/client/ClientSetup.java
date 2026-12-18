@@ -329,6 +329,7 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.CLAW_SCENE.get(), com.waylays.arcanes.client.render.ClawSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.OBSIDIAN_SCENE.get(), com.waylays.arcanes.client.render.ObsidianSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.INCURSION_METEOR.get(), com.waylays.arcanes.rp.incursion.client.IncursionMeteorRenderer::new);
+        event.registerEntityRenderer(ModEntities.INCURSION_BOLT.get(), com.waylays.arcanes.rp.incursion.client.IncursionBoltRenderer::new);
         event.registerEntityRenderer(ModEntities.FIST_SCENE.get(), com.waylays.arcanes.client.render.FistSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.AMETHYST_BRIDGE.get(), com.waylays.arcanes.client.render.AmethystBridgeRenderer::new);
 

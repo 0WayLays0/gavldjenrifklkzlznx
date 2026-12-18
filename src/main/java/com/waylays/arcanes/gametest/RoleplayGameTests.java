@@ -458,11 +458,19 @@ public final class RoleplayGameTests {
             // The slowed last seconds and the silence, then the strike; its ashes stay until the game master clears them
             helper.assertTrue(!s.struck(s.impact() + strike - 1) && s.struck(s.impact() + strike), "it does not strike after its silence");
             helper.assertTrue(!s.over(s.impact() + strike + com.waylays.arcanes.rp.incursion.Incursion.WHITE + 100000),
-                    "its ashes do not stay until it is stopped");
-            helper.assertTrue(com.waylays.arcanes.rp.incursion.Incursion.stop(server), "its ashes could not be cleared");
+                    "its white does not stay until it is stopped");
+            // The end's words: kept, sent with it, cut to their longest
+            com.waylays.arcanes.rp.incursion.Incursion.ending(server, "C'est donc comme ça ?|Oui.");
+            helper.assertTrue(com.waylays.arcanes.rp.incursion.Incursion.state(server).ending().equals("C'est donc comme ça ?|Oui."),
+                    "the end's words did not reach the incursion going on");
+            com.waylays.arcanes.rp.incursion.Incursion.ending(server, "x".repeat(com.waylays.arcanes.rp.incursion.Incursion.ENDING_MAX + 50));
+            helper.assertTrue(com.waylays.arcanes.rp.incursion.Incursion.state(server).ending().length() == com.waylays.arcanes.rp.incursion.Incursion.ENDING_MAX,
+                    "the end's words are not cut to their longest");
+            com.waylays.arcanes.rp.incursion.Incursion.ending(server, "");
+            helper.assertTrue(com.waylays.arcanes.rp.incursion.Incursion.stop(server), "its white could not be ended");
             s = com.waylays.arcanes.rp.incursion.Incursion.state(server);
-            helper.assertTrue(s.impact() > 0 && !s.over(s.stop() + 10) && s.over(s.stop() + com.waylays.arcanes.rp.incursion.Incursion.FADE_OUT + 1),
-                    "its ashes are not cleared after a stop");
+            helper.assertTrue(s.impact() > 0 && !s.over(s.stop() + com.waylays.arcanes.rp.incursion.Incursion.FADE_OUT + 1)
+                    && s.over(s.stop() + com.waylays.arcanes.rp.incursion.Incursion.WAKE + 1), "the waking up after its white does not last as it should");
         } finally {
             com.waylays.arcanes.rp.incursion.Incursion.clear(server);
         }

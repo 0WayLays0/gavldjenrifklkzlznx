@@ -37,8 +37,8 @@ import java.util.function.Consumer;
  * front: warm, cold, burning), then /ecran stop; a size of 100 cm (the hitbox with it); the weapons' workshop on a sword with chance effects; health set by /hp;
  * the character's sheet (/ficheedit: its +1 and -1 kept and shown; /fiche: shown as kept); the medical system (/setconséquence,
  * /setitemconséquence, /seteffetconséquence and a fracture's slowness on its carrier, a bandage healing with a right click,
- * /conséquence); an incursion (/incursion: its warning signs, on its way, two worlds near, green by night, the tears, a meteor, the rush, the
- * screen breaking, the white, the ashes).
+ * /conséquence); an incursion (/incursion: its warning signs, on its way, two worlds near, green by night, the tears, a meteor, the rush
+ * filmed from in front of the player, the screen breaking and its shards, the white and the end's words, waking up, the ashes).
  * One step every few ticks.
  */
 final class RoleplaySmoke {
@@ -465,15 +465,37 @@ final class RoleplaySmoke {
         });
         STEPS.add(mc -> {
             ClientSmokeTest.shot(mc, "incursion", "incursion_rush");
+            if (mc.options.getCameraType() != net.minecraft.client.CameraType.THIRD_PERSON_FRONT) {
+                fail.accept("the incursion's last seconds are not filmed from in front of the player");
+            }
             I.impact(mc, strike - 18);
         });
         STEPS.add(mc -> {
             ClientSmokeTest.shot(mc, "incursion", "incursion_breaking");
+            if (mc.options.getCameraType() == net.minecraft.client.CameraType.THIRD_PERSON_FRONT) {
+                fail.accept("the camera was not given back after the incursion's shot");
+            }
+            I.impact(mc, strike - 4);
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "incursion", "incursion_shards");
+            server(mc, p -> com.waylays.arcanes.rp.incursion.Incursion.ending(p.server, "C'est donc comme ça que tout va se finir ?|Ensemble, au moins."));
             I.impact(mc, strike + 640);
         });
         STEPS.add(mc -> {
             ClientSmokeTest.shot(mc, "incursion", "incursion_white");
-            I.impact(mc, strike + 2000);
+            server(mc, p -> com.waylays.arcanes.rp.incursion.Incursion.stop(p.server, p.serverLevel().getGameTime() - 100));
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "incursion", "incursion_wake");
+            server(mc, p -> {
+                // A fresh one, long after its strike and well into the waking up: the world under the ashes
+                com.waylays.arcanes.rp.incursion.Incursion.clear(p.server);
+                long now = p.serverLevel().getGameTime();
+                com.waylays.arcanes.rp.incursion.Incursion.start(p.serverLevel(), 2400, 0, now - 10000, 1, com.waylays.arcanes.rp.incursion.Incursion.RED);
+                com.waylays.arcanes.rp.incursion.Incursion.impact(p.server, now - 3000);
+                com.waylays.arcanes.rp.incursion.Incursion.stop(p.server, now - 230);
+            });
         });
         STEPS.add(mc -> {
         });
@@ -481,12 +503,20 @@ final class RoleplaySmoke {
             ClientSmokeTest.shot(mc, "incursion", "incursion_ashes");
             server(mc, p -> {
                 com.waylays.arcanes.rp.incursion.Incursion.clear(p.server);
+                com.waylays.arcanes.rp.incursion.Incursion.ending(p.server, "");
                 com.waylays.arcanes.rp.incursion.IncursionWorld.spared = false;
                 p.serverLevel().setDayTime(6000);
                 for (var m : p.serverLevel().getEntities(com.waylays.arcanes.registry.ModEntities.INCURSION_METEOR.get(), x -> true)) {
                     m.discard();
                 }
             });
+        });
+        STEPS.add(mc -> {
+        });
+        STEPS.add(mc -> {
+            if (!com.waylays.arcanes.rp.incursion.client.IncursionClient.released()) {
+                fail.accept("the incursion did not give the camera or the sounds' loudness back");
+            }
         });
     }
 }

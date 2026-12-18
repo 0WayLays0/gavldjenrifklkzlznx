@@ -416,5 +416,13 @@
         "name": "arcanes_oublies:incursion/glass"
       }
     ]
+  },
+  "incursion.type": {
+    "subtitle": "subtitles.arcanes_oublies.incursion.type",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:incursion/type"
+      }
+    ]
   }
 }

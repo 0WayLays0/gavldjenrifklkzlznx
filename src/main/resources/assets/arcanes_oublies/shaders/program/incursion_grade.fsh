@@ -4,7 +4,8 @@
 // film. A filmic curve (deeper blacks lifted a hair, highlights rolled off), the colour washed out, cold teal in the
 // shadows and warm light in the highlights, everything leaning towards the incursion's own colour (Tint); the bright
 // parts bloom; at the edges the colours split (chromatic fringes, stronger when the ground shakes); a vignette; a fine
-// moving grain; Flash burns the picture to white at the impact. Amount mixes it with the picture as it was.
+// moving grain; Flash burns the picture to white at the impact; Blur (waking up after it) softens it all. Amount
+// mixes it with the picture as it was.
 // Written by tools/incursion_assets.py.
 
 uniform sampler2D DiffuseSampler;
@@ -27,6 +28,7 @@ uniform float Vignette;
 uniform float Grain;
 uniform float Exposure;
 uniform float Flash;
+uniform float Blur;
 
 out vec4 fragColor;
 
@@ -53,14 +55,19 @@ void main() {
     vec3 c = vec3(texture(DiffuseSampler, texCoord + shift).r, base.g, texture(DiffuseSampler, texCoord - shift).b);
     // Bloom: the bright parts round about, gathered on a ring of taps
     vec3 bloom = vec3(0.0);
+    vec3 soft = vec3(0.0);
+    float spread = 1.0 + Blur * 2.5;
     for (int i = 0; i < 12; i++) {
         float a = float(i) * 0.5236;
         for (int k = 1; k <= 2; k++) {
-            vec2 o = vec2(cos(a), sin(a)) * oneTexel * (6.0 * float(k));
+            vec2 o = vec2(cos(a), sin(a)) * oneTexel * (6.0 * float(k)) * spread;
             vec3 s = texture(DiffuseSampler, texCoord + o).rgb;
             bloom += max(s - 0.62, 0.0);
+            soft += s;
         }
     }
+    // Waking up: the picture blurred, coming back sharp
+    c = mix(c, (soft + c * 2.0) / 26.0, clamp(Blur, 0.0, 1.0));
     c += bloom / 24.0 * Glow * 2.2;
     c *= Exposure;
     // The grade: washed colour, cold shadows, warm highlights, leaning to the tint

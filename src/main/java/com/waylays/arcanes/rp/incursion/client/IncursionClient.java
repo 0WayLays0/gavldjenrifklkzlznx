@@ -2,15 +2,23 @@ package com.waylays.arcanes.rp.incursion.client;
 
 import com.mojang.blaze3d.shaders.FogShape;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.MeshData;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.registry.ModSounds;
 import com.waylays.arcanes.rp.client.Cinema;
 import com.waylays.arcanes.rp.incursion.Incursion;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.PostChain;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -28,8 +36,11 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 /**
@@ -38,41 +49,65 @@ import java.util.Random;
  * <ol>
  * <li>the warning signs (a minute): the sun flickering, stars by day, a rumble rising;</li>
  * <li>its reveal: the other world in the sky, the camera turned up to it, the film's bands, its title, a deep hit;</li>
- * <li>its coming: drone, deep hits at each step, quakes, thunder, the sky tearing open; countdowns and emergency
- * broadcasts; the picture graded like a film, the haze closing in;</li>
- * <li>its impact: the last seconds slowed (one's own heart), the camera turned to it, then silence, the screen breaking,
- * and forty seconds of white (half blinding, half clearing) on the razed world, the ringing in the ears;</li>
- * <li>after: ashes and silence, the wind, a grey sky, until the game master stops it.</li>
+ * <li>its coming: drone, deep hits at each step, quakes, thunder, the sky tearing open; countdowns; its shadow coming
+ * over the ground; the picture graded like a film, the haze closing in;</li>
+ * <li>its impact: the last seconds slowed (the world itself slowed, one's own heart), filmed from in front of the
+ * player with the other world filling the sky behind; then silence, the screen breaking and falling away in shards,
+ * and the white: the ringing in the ears, then silence, the end's words typed in it, for as long as the game master
+ * leaves it;</li>
+ * <li>after the game master's stop, waking up: the white clearing, the picture blurred, the sounds muffled, one's
+ * heart, the razed world under falling ashes; then everything as it was.</li>
  * </ol>
  * The sky itself is drawn by {@link IncursionSky}.
  */
 @EventBusSubscriber(modid = ArcanesOublies.MODID, value = Dist.CLIENT)
 public final class IncursionClient {
     private static final ResourceLocation CRACK = ArcanesOublies.id("textures/environment/incursion/glass_crack.png");
+    /** Where the screen breaks from (as on the crack's picture), across and down. */
+    private static final float BREAK_X = .58f, BREAK_Y = .44f;
+    /** When the end's words start being written (ticks into the white), how fast (ticks a letter), the pause after each sentence. */
+    private static final int TYPE_FROM = 100, TYPE_PAUSE = 26;
+    private static final float TYPE_RATE = 1.7f;
     private static Incursion.State state = Incursion.NONE;
     private static final Random RANDOM = new Random();
-    /** The ground heaving (a quake's jolt, dying away), a bolt's light over the sky (dying away fast). */
+    /** The ground heaving (a quake's jolt, dying away), a flash of light over everything (dying away fast). */
     static float quake, lightning;
-    private static int braams, tears;
-    private static boolean heartPlayed, hushed, glassPlayed, struckSounded;
+    private static int braams, tears, typed;
+    private static boolean heartPlayed, hushed, glassPlayed, struckSounded, wokeSounded;
     private static int ringIn = -1;
     private static Loop drone, wind;
     private static PostChain grade;
     private static boolean gradeFailed;
     private static int gradeW = -1, gradeH = -1;
+    /** The shot from in front of the player in the slowed last seconds: whether it is on, and the camera it took over from. */
+    private static boolean shotOn;
+    private static CameraType cameraBefore;
+    /** Whether the sounds are muffled (the listener's loudness turned down while waking up). */
+    private static boolean muffled;
+    /** The picture the screen broke into, and for which impact. */
+    private static com.mojang.blaze3d.pipeline.TextureTarget broken;
+    private static long brokenFor = -1;
+    private static List<float[]> shards;
 
     private IncursionClient() {}
 
     public static void state(Incursion.State s) {
-        if (s.start() != state.start() || s.impact() != state.impact() || !s.on()) {
+        if (s.start() != state.start() || s.impact() != state.impact() || s.stop() != state.stop() || !s.on()) {
             if (s.start() != state.start() || !s.on()) {
                 braams = tears = 0;
             }
-            heartPlayed = hushed = glassPlayed = struckSounded = false;
-            ringIn = -1;
+            if (s.impact() != state.impact() || !s.on()) {
+                heartPlayed = hushed = glassPlayed = struckSounded = false;
+                typed = 0;
+                ringIn = -1;
+            }
+            wokeSounded = false;
             IncursionSky.reset(s);
         }
         state = s;
+        if (!s.on()) {
+            release();
+        }
     }
 
     static Incursion.State current() {
@@ -83,6 +118,26 @@ public final class IncursionClient {
     public static void onLeave(ClientPlayerNetworkEvent.LoggingOut event) {
         state(Incursion.NONE);
         quake = lightning = 0;
+    }
+
+    /** Gives back what the film took: the camera, the sounds' loudness. */
+    private static void release() {
+        Minecraft mc = Minecraft.getInstance();
+        if (shotOn) {
+            shotOn = false;
+            if (cameraBefore != null) {
+                mc.options.setCameraType(cameraBefore);
+            }
+        }
+        unmuffle();
+    }
+
+    private static void unmuffle() {
+        if (muffled) {
+            muffled = false;
+            Minecraft mc = Minecraft.getInstance();
+            mc.getSoundManager().updateSourceVolume(SoundSource.MASTER, mc.options.getSoundSourceVolume(SoundSource.MASTER));
+        }
     }
 
     // ---------------------------------------------------------------- where it is at
@@ -114,9 +169,9 @@ public final class IncursionClient {
         return here() ? state.approach(now()) : 0;
     }
 
-    /** The fade after a stop: 1 before it, to 0. */
+    /** The fade after a stop before the impact: 1 before it, to 0. */
     static float stopping() {
-        return state.stop() > 0 ? 1 - (float) Mth.clamp((now() - state.stop()) / Incursion.FADE_OUT, 0, 1) : 1;
+        return state.stop() > 0 && state.impact() == 0 ? 1 - (float) Mth.clamp((now() - state.stop()) / Incursion.FADE_OUT, 0, 1) : 1;
     }
 
     /** 0 to 1: how much of the other world shows (faded in at its reveal, out after a stop; gone at the strike). */
@@ -148,20 +203,30 @@ public final class IncursionClient {
         return struck() ? now() - state.impact() - Incursion.STRIKE : -1;
     }
 
-    /** The white of the impact: blinding for half of it, clearing over the other half. */
-    static float white() {
-        double s = sinceStrike();
-        if (s < 0) {
-            return 0;
-        }
-        int half = Incursion.WHITE / 2;
-        return s < half ? 1 : 1 - smooth(half, Incursion.WHITE, (float) s);
+    /** Ticks since the players started waking up (the game master's stop after the impact; -1 before it). */
+    static double sinceWaking() {
+        return struck() && state.stop() > 0 ? Math.max(0, now() - state.stop()) : -1;
     }
 
-    /** 0 to 1: the world after: ashes, grey, silence (from the white clearing to the game master's stop). */
+    /** The white of the impact: total from the strike until the game master's stop, then clearing as one wakes up. */
+    static float white() {
+        if (!struck()) {
+            return 0;
+        }
+        double w = sinceWaking();
+        return w < 0 ? 1 : 1 - smooth(0, 160, (float) w);
+    }
+
+    /** 0 to 1: waking up blurred. */
+    static float blur() {
+        double w = sinceWaking();
+        return w < 0 ? 0 : 1 - smooth(30, 300, (float) w);
+    }
+
+    /** 0 to 1: the world after, as one wakes up: ashes falling, a grey sky; then gone, everything as it was. */
     static float ash() {
-        double s = sinceStrike();
-        return s < 0 ? 0 : smooth(Incursion.WHITE * .45f, Incursion.WHITE, (float) s) * stopping();
+        double w = sinceWaking();
+        return w < 0 ? 0 : smooth(0, 60, (float) w) * (1 - smooth(Incursion.WAKE - 120, Incursion.WAKE, (float) w));
     }
 
     /** 0 to 1: how wrong the sky has gone (red or green, dark). */
@@ -205,10 +270,7 @@ public final class IncursionClient {
 
     /** 0 to 1: how many embers drift down. */
     static float embers() {
-        if (struck()) {
-            return 0;
-        }
-        return smooth(.45f, 1, approach()) * shown();
+        return struck() ? 0 : smooth(.45f, 1, approach()) * shown();
     }
 
     /** 0 to 1: the rain of fire of its last minutes. */
@@ -216,7 +278,17 @@ public final class IncursionClient {
         return struck() ? 0 : smooth(.92f, .99f, approach()) * shown();
     }
 
-    /** Whether the game's own blocky clouds are hidden (the incursion's storm, or the ash, take the sky). */
+    /** 0 to 1: how dark its shadow on the ground. */
+    static float groundShadow() {
+        return struck() ? 0 : smooth(.84f, .9f, approach()) * shown();
+    }
+
+    /** Where its shadow's edge is (blocks from the player towards it): far off on its side, then over everyone. */
+    static float shadowFront() {
+        return 200 - 420 * smooth(.86f, .975f, approach());
+    }
+
+    /** Whether the game's own blocky clouds are hidden (the incursion's storm, its white or the ash take the sky). */
     public static boolean hideClouds() {
         return here() && (storm() > .05f || prelude() > .3f || ash() > .05f || white() > 0);
     }
@@ -227,12 +299,12 @@ public final class IncursionClient {
             return 0;
         }
         if (struck()) {
-            return Math.max(white(), ash());
+            return Math.max(white(), Math.max(ash(), blur()));
         }
         return Math.max(Math.max((.45f + .55f * smooth(0, .6f, approach())) * shown(), rush()), prelude() * .4f * stopping());
     }
 
-    /** The film's bands: its reveal, its climax, its impact and the white. */
+    /** The film's bands: its reveal, its climax, its impact, the white, until one is awake. */
     static float bars() {
         if (!here()) {
             return 0;
@@ -240,14 +312,25 @@ public final class IncursionClient {
         double sinceReveal = now() - state.reveal();
         float reveal = sinceReveal > -40 && sinceReveal < 260 ? smooth(-40, 0, (float) sinceReveal) * (1 - smooth(200, 260, (float) sinceReveal)) : 0;
         float climax = smooth(.93f, .97f, approach()) * shown();
-        double s = sinceStrike();
-        float end = state.impact() > 0 ? (s < 0 ? 1 : 1 - smooth(Incursion.WHITE + 100, Incursion.WHITE + 200, (float) s)) : 0;
+        double w = sinceWaking();
+        float end = state.impact() > 0 ? (w < 0 ? 1 : 1 - smooth(140, 260, (float) w)) : 0;
         return Math.max(reveal, Math.max(climax, end)) * (state.stop() > 0 && state.impact() == 0 ? stopping() : 1);
     }
 
     /** The colours of its style: the burning (or the sorcerer's) light. */
     static int heatColour() {
         return state.style() == Incursion.GREEN ? 0x5AFF8C : 0xFF5F28;
+    }
+
+    /** Ticks since the impact was called (-1 without one). */
+    private static double sinceImpact() {
+        return here() && state.impact() > 0 ? now() - state.impact() : -1;
+    }
+
+    /** Whether the shot from in front of the player is on (in the slowed seconds, before the silence). */
+    private static boolean shotTime() {
+        double t = sinceImpact();
+        return state.stop() == 0 && t >= 6 && t < Incursion.RUSH;
     }
 
     // ---------------------------------------------------------------- sound
@@ -268,12 +351,12 @@ public final class IncursionClient {
 
         @Override
         public void tick() {
-            if (!here() || (ashes ? ash() <= .01f && sinceStrike() > Incursion.WHITE : hushNow() || struck())) {
+            if (!here() || (ashes ? sinceWaking() < 0 || sinceWaking() > Incursion.WAKE : hushNow() || struck())) {
                 stop();
                 return;
             }
             if (ashes) {
-                this.volume = Math.max(.01f, .7f * Math.max(ash(), white() * .3f));
+                this.volume = Math.max(.01f, .7f * ash());
             } else {
                 float a = approach();
                 float pre = prelude() * .35f;
@@ -292,7 +375,11 @@ public final class IncursionClient {
         Minecraft mc = Minecraft.getInstance();
         quake *= .955f;
         lightning *= .72f;
-        if (!here() || mc.isPaused()) {
+        if (!here()) {
+            release();
+            return;
+        }
+        if (mc.isPaused()) {
             return;
         }
         float a = approach(), shown = shown();
@@ -324,54 +411,164 @@ public final class IncursionClient {
                 tears++;
             }
         }
-        // The impact: one's own heart in the slowed last seconds; silence; the screen breaking; the strike; the ringing
-        if (state.impact() > 0) {
-            double since = now() - state.impact();
-            if (!heartPlayed && since < Incursion.RUSH) {
-                heartPlayed = true;
-                play(ModSounds.INCURSION_RUSH.get(), .7f, .8f);
-                play(ModSounds.INCURSION_HEARTBEAT.get(), 1, 1);
-            }
-            if (hushNow() && !hushed) {
-                hushed = true;
-                mc.getSoundManager().stop();                    // silence: everything, the music too
-            }
-            if (!glassPlayed && since >= Incursion.STRIKE - 8 && since < Incursion.STRIKE + 20) {
-                glassPlayed = true;
-                play(ModSounds.INCURSION_GLASS.get(), 1, 1);
-            }
-            if (struck() && !struckSounded) {
-                struckSounded = true;
-                if (sinceStrike() < 40) {
-                    play(ModSounds.INCURSION_IMPACT.get(), 1, 1);
-                    ringIn = 30;
-                    quake = 1.6f;
-                }
+        impactTick(mc);
+        shot(mc);
+        IncursionSky.tick(RANDOM);
+    }
+
+    /**
+     * The impact: one's own heart in the slowed last seconds; silence; the screen breaking; the strike; the ringing,
+     * then silence in the white, the end's words typed; waking up.
+     */
+    private static void impactTick(Minecraft mc) {
+        double since = sinceImpact();
+        if (since < 0) {
+            return;
+        }
+        if (!heartPlayed && since < Incursion.RUSH) {
+            heartPlayed = true;
+            play(ModSounds.INCURSION_RUSH.get(), .7f, .8f);
+            play(ModSounds.INCURSION_HEARTBEAT.get(), 1, 1);
+        }
+        if (hushNow() && !hushed) {
+            hushed = true;
+            mc.getSoundManager().stop();                        // silence: everything, the music too
+        }
+        if (!glassPlayed && since >= Incursion.STRIKE - 8 && since < Incursion.STRIKE + 20) {
+            glassPlayed = true;
+            play(ModSounds.INCURSION_GLASS.get(), 1, 1);
+        }
+        if (struck() && !struckSounded) {
+            struckSounded = true;
+            if (sinceStrike() < 40) {
+                play(ModSounds.INCURSION_IMPACT.get(), 1, 1);
+                ringIn = 30;
+                quake = 1.6f;
             }
         }
         if (ringIn > 0 && --ringIn == 0) {
             play(ModSounds.INCURSION_RING.get(), 1, .9f);
         }
-        if (struck() && sinceStrike() > Incursion.WHITE * .35f && ash() > .01f && (wind == null || !mc.getSoundManager().isActive(wind))) {
-            wind = new Loop(ModSounds.INCURSION_WIND.get(), true);
-            mc.getSoundManager().play(wind);
+        double s = sinceStrike();
+        if (s >= 0 && state.stop() == 0) {
+            // In the white: nothing of the world is heard, only the ringing and the words being typed
+            if (s > 20) {
+                for (SoundSource src : SoundSource.values()) {
+                    if (src != SoundSource.MASTER) {
+                        mc.getSoundManager().stop(null, src);
+                    }
+                }
+            }
+            int letters = lettersAt(s);
+            if (letters > typed) {
+                String text = ending();
+                for (int i = typed; i < letters && i < text.length(); i++) {
+                    char c = text.charAt(i);
+                    if (c != ' ' && c != '|') {
+                        play(ModSounds.INCURSION_TYPE.get(), .9f + RANDOM.nextFloat() * .25f, .55f);
+                        break;
+                    }
+                }
+                typed = letters;
+            }
         }
-        IncursionSky.tick(RANDOM);
+        double w = sinceWaking();
+        if (w >= 0) {
+            // Waking up: one's heart, the sounds muffled coming back, the wind over the ashes
+            if (!wokeSounded) {
+                wokeSounded = true;
+                play(ModSounds.INCURSION_HEARTBEAT.get(), .85f, .9f);
+            }
+            float back = .15f + .85f * smooth(40, 320, (float) w);
+            if (back < .995f) {
+                muffled = true;
+                mc.getSoundManager().updateSourceVolume(SoundSource.MASTER, mc.options.getSoundSourceVolume(SoundSource.MASTER) * back);
+            } else {
+                unmuffle();
+            }
+            if (ash() > .01f && (wind == null || !mc.getSoundManager().isActive(wind))) {
+                wind = new Loop(ModSounds.INCURSION_WIND.get(), true);
+                mc.getSoundManager().play(wind);
+            }
+        } else {
+            unmuffle();
+        }
+    }
+
+    // ---------------------------------------------------------------- the end's words
+
+    /** The end's words: the game master's, or the default ones. */
+    private static String ending() {
+        String e = state.ending();
+        return e == null || e.isBlank() ? Component.translatable("rp.arcanes_oublies.incursion.ending_default").getString() : e;
+    }
+
+    /** How many letters of the end's words are written {@code s} ticks into the white. */
+    private static int lettersAt(double s) {
+        double t = s - TYPE_FROM;
+        if (t < 0) {
+            return 0;
+        }
+        String text = ending();
+        int n = 0;
+        while (n < text.length()) {
+            double cost = text.charAt(n) == '|' ? TYPE_PAUSE : TYPE_RATE;
+            if (t < cost) {
+                break;
+            }
+            t -= cost;
+            n++;
+        }
+        return n;
     }
 
     // ---------------------------------------------------------------- the camera, the haze
 
-    /** How much the camera is turned to the other world: as it is revealed, and in the slowed last seconds. */
+    /**
+     * The shot from in front of the player in the slowed last seconds: the camera put before the player's face, the
+     * player turned away from the other world (it fills the sky behind them); afterwards the camera given back, the
+     * player facing it.
+     */
+    private static void shot(Minecraft mc) {
+        if (mc.player == null) {
+            return;
+        }
+        Vector3f dir = IncursionSky.directions()[0];
+        float towards = (float) Math.toDegrees(Math.atan2(-dir.x, dir.z));
+        if (shotTime()) {
+            if (!shotOn) {
+                shotOn = true;
+                cameraBefore = mc.options.getCameraType();
+                mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            }
+            // Held so: its back to the other world, looking a little down (the camera below its face, looking up)
+            mc.player.setYRot(towards + 180);
+            mc.player.yRotO = towards + 180;
+            mc.player.setXRot(22);
+            mc.player.xRotO = 22;
+            mc.player.setYHeadRot(towards + 180);
+        } else if (shotOn) {
+            shotOn = false;
+            if (cameraBefore != null) {
+                mc.options.setCameraType(cameraBefore);
+            }
+            mc.player.setYRot(towards);
+            mc.player.yRotO = towards;
+            mc.player.setXRot(-20);
+            mc.player.xRotO = -20;
+        }
+    }
+
+    /** How much the camera is turned to the other world: as it is revealed, and in the silence before the strike. */
     private static float directed() {
-        if (!here() || state.stop() > 0) {
+        if (!here() || state.stop() > 0 || shotOn) {
             return 0;
         }
         double sinceReveal = now() - state.reveal();
         float reveal = sinceReveal >= 0 && sinceReveal < 100 ? smooth(0, 25, (float) sinceReveal) * (1 - smooth(70, 100, (float) sinceReveal)) : 0;
         float last = 0;
         if (state.impact() > 0 && !struck()) {
-            double t = now() - state.impact();
-            last = smooth(0, 20, (float) t);
+            last = smooth(0, 20, (float) (now() - state.impact()));
         }
         return Math.max(reveal, last);
     }
@@ -389,7 +586,8 @@ public final class IncursionClient {
             event.setPitch(Mth.lerp(d, event.getPitch(), pitch));
         }
         float a = approach();
-        float strength = (a * a * a * .5f + quake * 1.5f + rush() * rush() * 2.2f + white() * 2.5f * (1 - smooth(0, 200, (float) sinceStrike()))) * Math.max(shown(), white());
+        float strength = struck() ? quake * 1.5f + 2.5f * (1 - smooth(0, 200, (float) sinceStrike()))
+                : (a * a * a * .5f + quake * 1.5f + rush() * rush() * 2.2f) * shown();
         double t = System.currentTimeMillis() / 1000.0;
         float lean = a * a * shown() * .6f;
         event.setRoll(event.getRoll() + (float) Math.sin(t * .37) * lean);
@@ -422,7 +620,7 @@ public final class IncursionClient {
         }
         boolean green = state.style() == Incursion.GREEN;
         float day = IncursionSky.day();
-        float k = .35f + .65f * day;
+        float k = (.35f + .65f * day) * (1 - .4f * groundShadow() * smooth(.9f, .98f, approach()));
         if (ashes > r) {
             float g = (.38f + .12f * day);
             event.setRed(Mth.lerp(ashes, event.getRed(), g * 1.05f));
@@ -441,6 +639,8 @@ public final class IncursionClient {
             IncursionSky.renderSky(event);
         } else if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
             IncursionSky.renderNear(event);
+        } else if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_WEATHER) {
+            IncursionSky.renderTears(event);
         }
     }
 
@@ -477,22 +677,28 @@ public final class IncursionClient {
             float a = approach(), r = rush(), ashes = ash(), wt = white();
             boolean green = state.style() == Incursion.GREEN;
             float slow = r * (hushNow() ? 1 : r);
+            // The other world's warm light over everything as it fills the sky
+            float glow = smooth(.4f, 1, a) * shown();
             grade.setUniform("Amount", amount);
             grade.setUniform("Time", (float) (now() / 20.0 % 1000));
             grade.setUniform("Contrast", Mth.lerp(ashes, 1.04f + .14f * a + .1f * r, .94f));
-            grade.setUniform("Saturation", Mth.lerp(ashes, .86f - .22f * a - .35f * slow, .42f));
+            grade.setUniform("Saturation", Mth.lerp(ashes, .86f - .2f * a - .35f * slow, .42f));
             grade.setUniform("Teal", Mth.lerp(ashes, .45f + .25f * a, .3f));
-            grade.setUniform("Warm", Mth.lerp(ashes, .45f + .35f * a + .3f * r, .1f));
+            grade.setUniform("Warm", Mth.lerp(ashes, .45f + .45f * a + .3f * r, .1f));
             grade.setUniform("TintR", ashes > .5f ? .95f : green ? .82f : 1.0f);
-            grade.setUniform("TintG", ashes > .5f ? .96f : green ? 1.0f : .8f);
-            grade.setUniform("TintB", ashes > .5f ? 1.0f : green ? .84f : .7f);
-            grade.setUniform("Glow", .45f + .6f * a + r + wt);
-            grade.setUniform("Aberration", quake * 1.4f + r * 2.2f + wt * 2 + a * a * a * a * .8f);
-            grade.setUniform("Vignette", .3f + .3f * a + .45f * slow + .2f * ashes);
+            grade.setUniform("TintG", ashes > .5f ? .96f : green ? 1.0f : Mth.lerp(glow, .82f, .74f));
+            grade.setUniform("TintB", ashes > .5f ? 1.0f : green ? .84f : Mth.lerp(glow, .72f, .6f));
+            grade.setUniform("Glow", .5f + .7f * a + r + wt);
+            grade.setUniform("Aberration", quake * 1.4f + r * 2.2f + wt * 2 + a * a * a * a * .8f + blur() * 1.5f);
+            grade.setUniform("Vignette", .3f + .3f * a + .45f * slow + .2f * ashes + .3f * blur());
             grade.setUniform("Grain", .028f + .02f * a + .03f * ashes);
             float eclipse = IncursionSky.eclipse();
-            grade.setUniform("Exposure", hushNow() ? .55f : (1 - .14f * a * (1 - r)) * (1 - .45f * eclipse) + lightning * .45f - .1f * ashes);
-            grade.setUniform("Flash", wt);
+            float under = groundShadow() * smooth(.9f, .98f, a);
+            grade.setUniform("Exposure", hushNow() ? .55f
+                    : (1 - .14f * a * (1 - r)) * (1 - .4f * eclipse) * (1 - .25f * under) + lightning * .55f - .1f * ashes);
+            // The white is laid over by the frame (the picture under it must stay whole while it breaks into shards)
+            grade.setUniform("Flash", 0f);
+            grade.setUniform("Blur", blur());
             grade.process(delta.getGameTimeDeltaPartialTick(false));
         } catch (Exception e) {
             gradeFailed = true;
@@ -510,24 +716,154 @@ public final class IncursionClient {
         return grade != null && !gradeFailed;
     }
 
+    /** Whether the film has given back everything it took (the camera, the sounds' loudness), for the smoke test. */
+    public static boolean released() {
+        return !shotOn && !muffled;
+    }
+
     private static void frameLayer(GuiGraphics g, DeltaTracker delta) {
         if (!here()) {
             return;
         }
         int w = g.guiWidth(), h = g.guiHeight();
-        IncursionSky.flare(g, w, h);
-        titles(g, w, h);
-        // The screen breaking, the instant before the strike
+        if (!struck()) {
+            IncursionSky.flare(g, w, h);
+            titles(g, w, h);
+        }
+        // The screen cracking, the instant before the strike
         double toStrike = state.impact() > 0 ? state.impact() + Incursion.STRIKE - now() : -1;
-        if (toStrike > 0 && toStrike <= 8) {
+        if (toStrike > 0 && toStrike <= 10) {
             RenderSystem.enableBlend();
+            RenderSystem.setShaderColor(1, 1, 1, smooth(10, 7, (float) toStrike));
             g.blit(CRACK, 0, 0, 0, 0, w, h, w, h);
+            RenderSystem.setShaderColor(1, 1, 1, 1);
+        }
+        double s = sinceStrike();
+        if (s >= 0 && s < 50 && brokenFor != state.impact()) {
+            // The picture the screen breaks into, as it is now (before the white)
+            g.flush();
+            try {
+                broken = IncursionSky.copyPicture(Minecraft.getInstance(), broken);
+                shards = shards(w, h);
+            } catch (RuntimeException e) {
+                ArcanesOublies.LOGGER.warn("The incursion's screen could not break into shards", e);
+                broken = null;
+            }
+            brokenFor = state.impact();
         }
         float wt = white();
         if (wt > .002f) {
-            g.fill(0, 0, w, h, (int) (255 * wt) << 24 | 0xFFF6EE);
+            g.fill(0, 0, w, h, (int) (255 * wt) << 24 | 0xFFF8F2);
+        }
+        if (s >= 0 && s < 50 && broken != null && brokenFor == state.impact()) {
+            fallingShards(g, w, h, (float) s / 20f);
+        }
+        if (s >= 0) {
+            words(g, w, h);
         }
         Cinema.bars(g, w, h, bars());
+    }
+
+    // ---------------------------------------------------------------- the screen in shards
+
+    /**
+     * The screen's shards: rings round the point it breaks from, cut into wedges, each cell split in two, their corners
+     * shared and jittered so they fit: (x, y) three times, then the shard's middle, its push, its turn.
+     */
+    private static List<float[]> shards(int w, int h) {
+        Random r = new Random(state.impact());
+        float cx = w * BREAK_X, cy = h * BREAK_Y;
+        float diag = Mth.sqrt(w * w + h * h);
+        float[] rings = {0, .04f, .1f, .19f, .31f, .47f, .68f, 1f};
+        int spokes = 18;
+        float[][] px = new float[rings.length][spokes], py = new float[rings.length][spokes];
+        for (int k = 0; k < rings.length; k++) {
+            for (int j = 0; j < spokes; j++) {
+                float ang = Mth.TWO_PI * (j + (k == 0 ? 0 : (r.nextFloat() - .5f) * .5f)) / spokes;
+                float rad = rings[k] * diag * (k == 0 ? 0 : .85f + r.nextFloat() * .3f);
+                px[k][j] = cx + Mth.cos(ang) * rad;
+                py[k][j] = cy + Mth.sin(ang) * rad;
+            }
+        }
+        List<float[]> out = new ArrayList<>();
+        for (int k = 0; k < rings.length - 1; k++) {
+            for (int j = 0; j < spokes; j++) {
+                int j2 = (j + 1) % spokes;
+                float[][] tris = k == 0
+                        ? new float[][] {{px[0][0], py[0][0], px[1][j], py[1][j], px[1][j2], py[1][j2]}}
+                        : r.nextBoolean()
+                        ? new float[][] {{px[k][j], py[k][j], px[k + 1][j], py[k + 1][j], px[k + 1][j2], py[k + 1][j2]},
+                                {px[k][j], py[k][j], px[k + 1][j2], py[k + 1][j2], px[k][j2], py[k][j2]}}
+                        : new float[][] {{px[k][j], py[k][j], px[k + 1][j], py[k + 1][j], px[k][j2], py[k][j2]},
+                                {px[k + 1][j], py[k + 1][j], px[k + 1][j2], py[k + 1][j2], px[k][j2], py[k][j2]}};
+                for (float[] t : tris) {
+                    float mx = (t[0] + t[2] + t[4]) / 3, my = (t[1] + t[3] + t[5]) / 3;
+                    float ox = mx - cx, oy = my - cy, ol = Math.max(1, Mth.sqrt(ox * ox + oy * oy));
+                    float push = 30 + r.nextFloat() * 90;
+                    out.add(new float[] {t[0], t[1], t[2], t[3], t[4], t[5], mx, my, ox / ol * push, oy / ol * push - 40 - r.nextFloat() * 60,
+                            (r.nextFloat() - .5f) * 7, .82f + r.nextFloat() * .18f, r.nextFloat() * .12f});
+                }
+            }
+        }
+        return out;
+    }
+
+    /** The shards of the broken picture falling away into the white, {@code t} seconds after the strike. */
+    private static void fallingShards(GuiGraphics g, int w, int h, float t) {
+        if (shards == null) {
+            return;
+        }
+        g.flush();
+        Matrix4f m = g.pose().last().pose();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+        RenderSystem.setShaderTexture(0, broken.getColorTextureId());
+        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX_COLOR);
+        float gravity = h * 2.4f;
+        List<float[]> edges = new ArrayList<>();
+        for (float[] s : shards) {
+            float tt = Math.max(0, t - s[12]);
+            float dx = s[8] * tt, dy = s[9] * tt + .5f * gravity * tt * tt;
+            float turn = s[10] * tt, c = Mth.cos(turn), sn = Mth.sin(turn);
+            float alpha = 1 - smooth(1.4f, 2.4f, t);
+            if (alpha <= .01f || s[7] + dy > h * 1.6f) {
+                continue;
+            }
+            float[] pts = new float[6];
+            for (int q = 0; q < 3; q++) {
+                float x = s[q * 2] - s[6], y = s[q * 2 + 1] - s[7];
+                float rx = x * c - y * sn + s[6] + dx, ry = x * sn + y * c + s[7] + dy;
+                pts[q * 2] = rx;
+                pts[q * 2 + 1] = ry;
+                b.addVertex(m, rx, ry, 0).setUv(s[q * 2] / w, 1 - s[q * 2 + 1] / h).setColor(s[11], s[11], s[11] * 1.02f, alpha);
+            }
+            edges.add(new float[] {pts[0], pts[1], pts[2], pts[3], pts[4], pts[5], alpha});
+        }
+        MeshData mesh = b.build();
+        if (mesh != null) {
+            BufferUploader.drawWithShader(mesh);
+        }
+        // Their edges catching the light
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        BufferBuilder e = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        for (float[] p : edges) {
+            for (int q = 0; q < 3; q++) {
+                float x0 = p[q * 2], y0 = p[q * 2 + 1], x1 = p[(q + 1) % 3 * 2], y1 = p[(q + 1) % 3 * 2 + 1];
+                float nx = y1 - y0, ny = x0 - x1, nl = Math.max(.001f, Mth.sqrt(nx * nx + ny * ny));
+                nx = nx / nl * .5f;
+                ny = ny / nl * .5f;
+                int a = (int) (200 * p[6]);
+                e.addVertex(m, x0 - nx, y0 - ny, 0).setColor(255, 255, 255, a);
+                e.addVertex(m, x0 + nx, y0 + ny, 0).setColor(255, 255, 255, a);
+                e.addVertex(m, x1 + nx, y1 + ny, 0).setColor(255, 255, 255, a);
+                e.addVertex(m, x1 - nx, y1 - ny, 0).setColor(255, 255, 255, a);
+            }
+        }
+        MeshData em = e.build();
+        if (em != null) {
+            BufferUploader.drawWithShader(em);
+        }
     }
 
     // ---------------------------------------------------------------- the film's words
@@ -564,25 +900,42 @@ public final class IncursionClient {
             float f = smooth(0, 20, (float) -remaining) * (1 - smooth(110, 140, (float) -remaining));
             big(g, font, Component.translatable("rp.arcanes_oublies.incursion.touch").getString(), w / 2, h / 2 + 30, 2.6f, f, 0xFFE6D6);
         }
-        // Emergency broadcasts, one now and then while it comes
-        if (sinceReveal > 300 && remaining > 0) {
-            long cycle = (long) (sinceReveal / 700);
-            double in = sinceReveal - cycle * 700;
-            if (in < 150) {
-                float f = smooth(0, 12, (float) in) * (1 - smooth(130, 150, (float) in));
-                int a = (int) (255 * f);
-                if (a > 4) {
-                    String tag = Component.translatable("rp.arcanes_oublies.incursion.alert").getString();
-                    String line = Component.translatable("rp.arcanes_oublies.incursion.news." + (cycle % 10)).getString();
-                    int y = h - Cinema.band(h, Math.max(bars(), .5f)) - 34;
-                    int x = 12;
-                    g.fill(x - 4, y - 4, x + font.width(tag) + font.width(line) + 22, y + 12, (int) (a * .55f) << 24);
-                    boolean blink = (System.currentTimeMillis() / 400) % 2 == 0;
-                    g.drawString(font, "●", x, y, a << 24 | (blink ? 0xFF3030 : 0x801818), false);
-                    g.drawString(font, tag, x + 10, y, a << 24 | 0xFF5050, false);
-                    g.drawString(font, line, x + 16 + font.width(tag), y, a << 24 | 0xEDE6DA, false);
-                }
+    }
+
+    /** The end's words, typed in the white a letter at a time, each sentence on its own line, fading as one wakes up. */
+    private static void words(GuiGraphics g, int w, int h) {
+        double s = sinceStrike();
+        int letters = lettersAt(s);
+        float fade = white();
+        if (letters <= 0 || fade <= .02f) {
+            return;
+        }
+        Font font = Minecraft.getInstance().font;
+        String text = ending();
+        String shown = text.substring(0, Math.min(letters, text.length()));
+        String[] lines = shown.split("\\|", -1);
+        String[] all = text.split("\\|", -1);
+        int widest = 1;
+        for (String l : all) {
+            widest = Math.max(widest, font.width(l.trim()));
+        }
+        float scale = Math.min(2.2f, w * .82f / widest);
+        int a = (int) (255 * Mth.clamp(fade, 0, 1));
+        float lineH = 13 * scale;
+        float top = h / 2f - all.length * lineH / 2f;
+        boolean writing = letters < text.length();
+        boolean cursorOn = (System.currentTimeMillis() / 450) % 2 == 0;
+        for (int i = 0; i < lines.length; i++) {
+            String line = lines[i].trim();
+            float full = font.width(all[i].trim()) * scale;
+            g.pose().pushPose();
+            g.pose().translate(w / 2f - full / 2f, top + i * lineH, 0);
+            g.pose().scale(scale, scale, 1);
+            g.drawString(font, line, 0, 0, a << 24 | 0x2A2622, false);
+            if (i == lines.length - 1 && (writing || cursorOn)) {
+                g.drawString(font, "_", font.width(line), 0, a << 24 | 0x2A2622, false);
             }
+            g.pose().popPose();
         }
     }
 

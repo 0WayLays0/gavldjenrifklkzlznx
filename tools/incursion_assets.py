@@ -444,6 +444,119 @@ def glass_crack():
     return img
 
 
+# ================================================================================================ the third cut's art
+
+def meteor_glow():
+    """A meteor's fire, for light added as it is (the game's additive glows ignore alpha): its colour fades with it."""
+    n = 128
+    y, x = np.mgrid[0:n, 0:n]
+    d = np.hypot(x - n / 2 + .5, y - n / 2 + .5) / (n / 2)
+    a = np.clip(1 - d, 0, 1) ** 1.5
+    img = np.zeros((n, n, 4), np.uint8)
+    img[..., 0] = img[..., 1] = img[..., 2] = (a * 255).astype(np.uint8)
+    img[..., 3] = (a * 255).astype(np.uint8)
+    return Image.fromarray(img, "RGBA")
+
+
+def bolt_strip():
+    """A bolt's light across its width (bright in the middle, nothing at the edges), for light added as it is."""
+    w, h = 64, 8
+    u = np.linspace(-1, 1, w)[None, :].repeat(h, 0)
+    a = np.exp(-(u / .22) ** 2) * .85 + np.exp(-(u / .6) ** 2) * .3
+    a = np.clip(a, 0, 1)
+    img = np.zeros((h, w, 4), np.uint8)
+    img[..., 0] = img[..., 1] = img[..., 2] = (a * 255).astype(np.uint8)
+    img[..., 3] = (a * 255).astype(np.uint8)
+    return Image.fromarray(img, "RGBA")
+
+
+def _along_noise(w, h, seed, cells_x, cells_y, octaves):
+    """Noise that repeats along V (and across U), stretched along V."""
+    d = np.zeros((h, w))
+    rng = np.random.default_rng(seed)
+    total = 0
+    for k in range(octaves):
+        cx, cy = cells_x * 2 ** k, cells_y * 2 ** k
+        grid = rng.random((cy, cx))
+        ty = np.arange(h) * cy / h
+        tx = np.arange(w) * cx / w
+        iy, ix = ty.astype(int), tx.astype(int)
+        fy, fx = ty - iy, tx - ix
+        fy, fx = fy * fy * (3 - 2 * fy), fx * fx * (3 - 2 * fx)
+        iy1, ix1 = (iy + 1) % cy, (ix + 1) % cx
+        a1 = grid[iy][:, ix] * (1 - fx) + grid[iy][:, ix1] * fx
+        b1 = grid[iy1][:, ix] * (1 - fx) + grid[iy1][:, ix1] * fx
+        d += (a1 * (1 - fy)[:, None] + b1 * fy[:, None]) * .5 ** k
+        total += .5 ** k
+    return d / total
+
+
+def flame_trail():
+    """A meteor's flames streaming behind it (U across, V along, repeating along V): tongues of fire, hottest inside."""
+    w, h = 64, 256
+    across = np.abs(np.linspace(-1, 1, w))[None, :]
+    n = _along_noise(w, h, 1100, 4, 3, 4)
+    width = .45 + .5 * n
+    a = np.clip(1 - across / width, 0, 1) ** 1.4 * smooth(.25, .6, n + .2)
+    img = np.zeros((h, w, 4), np.uint8)
+    img[..., :3] = 255
+    img[..., 3] = (np.clip(a, 0, 1) * 255).astype(np.uint8)
+    return Image.fromarray(img, "RGBA")
+
+
+def smoke_trail():
+    """A meteor's smoke left in the sky (U across, V along, repeating along V): soft billows, thin at the edges."""
+    w, h = 128, 256
+    across = np.abs(np.linspace(-1, 1, w))[None, :]
+    n = _along_noise(w, h, 1110, 6, 4, 5)
+    a = (1 - smooth(.35, 1, across + (n - .5) * .5)) * smooth(.2, .7, n + .15)
+    shade = .75 + .25 * _along_noise(w, h, 1111, 8, 6, 3)
+    img = np.zeros((h, w, 4), np.uint8)
+    img[..., 0] = img[..., 1] = img[..., 2] = (shade * 255).astype(np.uint8)
+    img[..., 3] = (np.clip(a, 0, 1) * 235).astype(np.uint8)
+    return Image.fromarray(img, "RGBA")
+
+
+def ash_flakes():
+    """Four flakes of ash in a 2 x 2 sheet: torn, curled grey scraps, darker at their burnt edges."""
+    from PIL import ImageDraw
+    n = 32
+    sheet = Image.new("RGBA", (n * 2, n * 2), (0, 0, 0, 0))
+    rng = np.random.default_rng(1120)
+    for k in range(4):
+        flake = Image.new("RGBA", (n * 4, n * 4), (0, 0, 0, 0))
+        d = ImageDraw.Draw(flake)
+        pts = []
+        sides = rng.integers(6, 10)
+        for i in range(sides):
+            ang = i / sides * 2 * np.pi + rng.uniform(-.25, .25)
+            r = n * 4 * .5 * rng.uniform(.45, .95)
+            pts.append((n * 2 + np.cos(ang) * r, n * 2 + np.sin(ang) * r * rng.uniform(.5, 1)))
+        tone = int(rng.uniform(150, 210))
+        d.polygon(pts, fill=(tone, tone, tone - 6, 255))
+        inner = [(n * 2 + (x - n * 2) * .62, n * 2 + (y - n * 2) * .62) for x, y in pts]
+        d.polygon(inner, fill=(tone + 25, tone + 25, tone + 20, 255))
+        flake = flake.resize((n, n), Image.LANCZOS)
+        sheet.paste(flake, ((k % 2) * n, (k // 2) * n))
+    return sheet
+
+
+def world_detail():
+    """The other world's ground up close, laid over its map as it fills the sky: relief in shadow (black, on alpha),
+    repeating both ways."""
+    n = 512
+    r = tile_noise(n, 6, 1130, 8)
+    ridge = 1 - np.abs(2 * tile_noise(n, 5, 1131, 4) - 1)
+    hgt = r * .6 + ridge ** 3 * .6
+    gx = np.roll(hgt, -1, 1) - np.roll(hgt, 1, 1)
+    gy = np.roll(hgt, -1, 0) - np.roll(hgt, 1, 0)
+    shade = np.clip(.5 + (gx * .7 + gy * .7) * 9, 0, 1)
+    a = np.clip((1 - shade) * .9 + (1 - hgt) * .25, 0, 1)
+    img = np.zeros((n, n, 4), np.uint8)
+    img[..., 3] = (a * 255).astype(np.uint8)
+    return Image.fromarray(img, "RGBA")
+
+
 # ================================================================================================ the film grade
 
 def _u(name, values):
@@ -452,7 +565,7 @@ def _u(name, values):
 
 GRADE_UNIFORMS = [("Amount", 0.0), ("Time", 0.0), ("Contrast", 1.0), ("Saturation", 1.0), ("Teal", 0.0), ("Warm", 0.0),
                   ("TintR", 1.0), ("TintG", 1.0), ("TintB", 1.0), ("Glow", 0.0), ("Aberration", 0.0), ("Vignette", 0.0),
-                  ("Grain", 0.0), ("Exposure", 1.0), ("Flash", 0.0)]
+                  ("Grain", 0.0), ("Exposure", 1.0), ("Flash", 0.0), ("Blur", 0.0)]
 
 GRADE_POST = {"targets": ["swap"], "passes": [
     {"name": "arcanes_oublies:incursion_grade", "intarget": "minecraft:main", "outtarget": "swap"},
@@ -474,7 +587,8 @@ GRADE_FRAGMENT = """#version 150
 // film. A filmic curve (deeper blacks lifted a hair, highlights rolled off), the colour washed out, cold teal in the
 // shadows and warm light in the highlights, everything leaning towards the incursion's own colour (Tint); the bright
 // parts bloom; at the edges the colours split (chromatic fringes, stronger when the ground shakes); a vignette; a fine
-// moving grain; Flash burns the picture to white at the impact. Amount mixes it with the picture as it was.
+// moving grain; Flash burns the picture to white at the impact; Blur (waking up after it) softens it all. Amount
+// mixes it with the picture as it was.
 // Written by tools/incursion_assets.py.
 
 uniform sampler2D DiffuseSampler;
@@ -497,6 +611,7 @@ uniform float Vignette;
 uniform float Grain;
 uniform float Exposure;
 uniform float Flash;
+uniform float Blur;
 
 out vec4 fragColor;
 
@@ -523,14 +638,19 @@ void main() {
     vec3 c = vec3(texture(DiffuseSampler, texCoord + shift).r, base.g, texture(DiffuseSampler, texCoord - shift).b);
     // Bloom: the bright parts round about, gathered on a ring of taps
     vec3 bloom = vec3(0.0);
+    vec3 soft = vec3(0.0);
+    float spread = 1.0 + Blur * 2.5;
     for (int i = 0; i < 12; i++) {
         float a = float(i) * 0.5236;
         for (int k = 1; k <= 2; k++) {
-            vec2 o = vec2(cos(a), sin(a)) * oneTexel * (6.0 * float(k));
+            vec2 o = vec2(cos(a), sin(a)) * oneTexel * (6.0 * float(k)) * spread;
             vec3 s = texture(DiffuseSampler, texCoord + o).rgb;
             bloom += max(s - 0.62, 0.0);
+            soft += s;
         }
     }
+    // Waking up: the picture blurred, coming back sharp
+    c = mix(c, (soft + c * 2.0) / 26.0, clamp(Blur, 0.0, 1.0));
     c += bloom / 24.0 * Glow * 2.2;
     c *= Exposure;
     // The grade: washed colour, cold shadows, warm highlights, leaning to the tint
@@ -844,9 +964,19 @@ def glass():
     return finish(reverb(m, 1.2, 1002, .3, 8000), .85)
 
 
+def type_key():
+    """0.25 s: one key of a typewriter struck (the end's words being written in the white)."""
+    sec = .25
+    t = tt(sec)
+    click = highpass(noise(sec, 1140), 2500, 2) * np.exp(-t / .004) * .9
+    thunk = np.sin(2 * np.pi * 180 * t) * np.exp(-t / .02) * .5 + lowpass(noise(sec, 1141), 600, 2) * np.exp(-t / .012) * .6
+    rattle = bandpass(noise(sec, 1142), 1800, 5000) * np.exp(-((t - .03) / .01) ** 2) * .25
+    return finish(reverb(click + thunk + rattle, .3, 1143, .12, 6000), .7)
+
+
 SOUNDS = {"drone": drone, "braam": braam, "quake": quake, "crack": crack, "thunder": thunder, "rush": rush,
           "impact": impact, "ring": ring, "heartbeat": heartbeat, "wind": wind, "meteor_fall": meteor_fall,
-          "meteor_impact": meteor_impact, "glass": glass}
+          "meteor_impact": meteor_impact, "glass": glass, "type": type_key}
 
 
 def write_ogg(s, rel):
@@ -909,6 +1039,12 @@ def main():
     g.save(other_sky(), TEX + "other_sky.png")
     g.save(streamer(), TEX + "streamer.png")
     g.save(glass_crack(), TEX + "glass_crack.png")
+    g.save(meteor_glow(), TEX + "meteor_glow.png")
+    g.save(bolt_strip(), TEX + "bolt.png")
+    g.save(flame_trail(), TEX + "flame_trail.png")
+    g.save(smoke_trail(), TEX + "smoke_trail.png")
+    g.save(ash_flakes(), TEX + "ash.png")
+    g.save(world_detail(), TEX + "world_detail.png")
     g.write_json("shaders/post/incursion_grade.json", GRADE_POST)
     g.write_json("shaders/program/incursion_grade.json", GRADE_PROGRAM)
     _write_text("shaders/program/incursion_grade.fsh", GRADE_FRAGMENT)
