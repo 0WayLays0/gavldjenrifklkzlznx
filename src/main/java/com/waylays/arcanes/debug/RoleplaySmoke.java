@@ -604,5 +604,11 @@ final class RoleplaySmoke {
             mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
             server(mc, p -> p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, ItemStack.EMPTY));
         });
+        // Back from another dimension the client builds the whole world round it again (slow on the test's software
+        // drawing): time for it before what comes next watches entities tick by tick
+        for (int i = 0; i < 25; i++) {
+            STEPS.add(mc -> {
+            });
+        }
     }
 }

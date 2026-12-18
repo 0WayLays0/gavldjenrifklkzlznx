@@ -338,6 +338,10 @@ public final class EluClient {
                 play(ModSounds.ELU_BRANCHES.get(), 1, 1);
             }
         }
+        // Seated on the throne for good: not the game's own word about getting off
+        if (p == Elu.THRONE && t < 120) {
+            mc.gui.setOverlayMessage(Component.empty(), false);
+        }
         narration(mc);
         EluCamera.tick(mc);
     }

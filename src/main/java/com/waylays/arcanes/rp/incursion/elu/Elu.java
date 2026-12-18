@@ -709,7 +709,8 @@ public final class Elu {
         if (phase == THRONE) {
             EluWorld.raiseThrone(level, 20);
         }
-        p.teleportTo(level, at.x, at.y, at.z, 0, -6);
+        // Facing the way on (the throne faces back towards the gantry)
+        p.teleportTo(level, at.x, at.y, at.z, phase >= SUCCESS ? 180 : 0, -6);
         d.phase = phase;
         d.since = now - ago;
         send(server, d);

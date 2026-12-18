@@ -24,7 +24,7 @@ public class HornsLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
     private static final ResourceLocation GOLD = ArcanesOublies.id("textures/environment/elu/horns.png");
     private static final float U = 1 / 16f;
     /** A horn's curve in the head's own space (sixteenths of a block; Y up is negative, the face towards -Z), right side. */
-    private static final float[][] CURVE = {{2.6f, -7.2f, -3.6f}, {4.6f, -11.5f, -7f}, {6.2f, -19f, -4.5f}, {5.2f, -24.5f, 2.5f}};
+    private static final float[][] CURVE = {{2.6f, -7.2f, -3.6f}, {4.8f, -12f, -7.5f}, {6.6f, -21f, -5f}, {5.6f, -28f, 3f}};
     private static final int ALONG = 14, ROUND = 8;
 
     public HornsLayer(RenderLayerParent<T, M> parent) {
@@ -70,7 +70,7 @@ public class HornsLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
             }
             a.normalize();
             Vector3f b = new Vector3f(tan).cross(a).normalize();
-            float r = Mth.lerp((float) Math.pow(t, .8), 1.05f, .08f) * U;
+            float r = Mth.lerp((float) Math.pow(t, .75), 1.45f, .1f) * U;
             for (int k = 0; k <= ROUND; k++) {
                 float ang = Mth.TWO_PI * k / ROUND;
                 Vector3f n = new Vector3f(a).mul(Mth.cos(ang)).add(new Vector3f(b).mul(Mth.sin(ang)));
