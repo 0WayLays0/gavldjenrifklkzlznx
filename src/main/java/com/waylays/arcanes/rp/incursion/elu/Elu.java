@@ -694,6 +694,15 @@ public final class Elu {
         if (p.isPassenger()) {
             p.stopRiding();
         }
+        // The world as it would be by then: the door open as far as it got, the gantry whole, the loom torn apart
+        if (phase >= DOOR) {
+            for (int ring = 0; ring <= Math.min(EluWorld.DOOR_R, phase == DOOR ? ago / 10 : EluWorld.DOOR_R); ring++) {
+                EluWorld.openDoorRing(level, (int) ring, level.random);
+            }
+        }
+        if (phase >= GANTRY) {
+            EluWorld.mendGantry(level);
+        }
         if (phase == THRONE || phase == SUCCESS && ago >= 150) {
             EluWorld.tearLoom(level, 0, 400, level.random);
         }

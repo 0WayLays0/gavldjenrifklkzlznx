@@ -512,8 +512,13 @@ public final class RoleplayGameTests {
     @GameTest(template = "platform", skyAccess = true, timeoutTicks = 200)
     public static void eluEndOfTimeIsBuilt(GameTestHelper helper) {
         net.minecraft.server.MinecraftServer server = helper.getLevel().getServer();
-        helper.assertTrue(com.waylays.arcanes.rp.incursion.elu.EluWorld.buildsFound(server), "the End of Time or its builds are missing");
+        helper.assertTrue(com.waylays.arcanes.rp.incursion.elu.EluWorld.buildsFound(server), "the End of Time's builds are missing");
         net.minecraft.server.level.ServerLevel level = com.waylays.arcanes.rp.incursion.elu.EluWorld.level(server);
+        if (level == null) {
+            // The test server makes no dimension of a mod's own (the game bakes it only the built-in ones): the builds
+            // are tried in its own world, at the same places
+            level = helper.getLevel();
+        }
         com.waylays.arcanes.rp.incursion.elu.EluWorld.build(level);
         BlockPos door = new BlockPos(com.waylays.arcanes.rp.incursion.elu.EluWorld.DOOR_X, com.waylays.arcanes.rp.incursion.elu.EluWorld.DOOR_Y,
                 com.waylays.arcanes.rp.incursion.elu.EluWorld.DOOR_Z);

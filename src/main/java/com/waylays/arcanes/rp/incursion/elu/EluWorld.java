@@ -69,16 +69,12 @@ public final class EluWorld {
 
     /** Whether all its builds can be found (for the tests). */
     public static boolean buildsFound(MinecraftServer server) {
-        ServerLevel level = level(server);
-        if (level == null) {
-            return false;
-        }
-        for (String b : BUILDS) {
-            if (template(level, b).map(t -> t.getSize().getX() <= 0).orElse(true)) {
+        for (String b : new String[] {"bureau", "passerelle", "metier", "trone"}) {
+            if (server.getStructureManager().get(ArcanesOublies.id("fin_des_temps/" + b)).map(t -> t.getSize().getX() <= 0).orElse(true)) {
                 return false;
             }
         }
-        return template(level, "trone").isPresent();
+        return true;
     }
 
     private static void place(ServerLevel level, String name, BlockPos corner) {
