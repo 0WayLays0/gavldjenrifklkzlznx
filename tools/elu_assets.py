@@ -2,8 +2,8 @@
 picture and sound made here. Its builds are tools/elu_structures.py.
 
 Textures (textures/environment/elu/): the green threads creeping over the chosen one's screen before the impact, a
-thread of the multiverse (its light flowing along it), film grain for the title cards, the horns' gold; the horned
-crown's icon. Sounds (sounds/elu/): the loom's hum, the alarm, a clock's tick, the time slip, the great door, the loom
+thread of the multiverse (its light flowing along it), film grain for the title cards, the horns' gold, the Horloger's
+hologram (a man in a suit, from the neck down); the horned crown's icon. Sounds (sounds/elu/): the loom's hum, the alarm, a clock's tick, the time slip, the great door, the loom
 exploding, time rewinding, the green surge, the branches gathering, the throne's chord, the strain of holding on.
 
 Run by tools/gen_assets.py.
@@ -140,6 +140,62 @@ def crown_icon():
             if i < 8:
                 p[nx, y] = dark if i % 2 else gold
     return img
+
+
+def horloger(w=96, h=144):
+    """The Horloger's hologram, from the neck down (his face, a clock, is drawn by the game): an old man in a three-piece
+    suit, standing straight, his hands at his sides; white on alpha (tinted orange in the game), brighter at his edges,
+    his lapels, tie and buttons darker lines in him, faint scan lines across."""
+    k = 4
+    W, H = w * k, h * k
+    shape = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(shape)
+
+    def box(u0, v0, u1, v1, fill=255):
+        d.rectangle([u0 * W, v0 * H, u1 * W, v1 * H], fill=fill)
+
+    def poly(pts, fill=255):
+        d.polygon([(u * W, v * H) for u, v in pts], fill=fill)
+    # The neck, the shoulders (rounded), the jacket narrowing to the waist and flaring a little below it
+    box(.44, 0, .56, .06)
+    d.ellipse([.13 * W, .035 * H, .87 * W, .115 * H], fill=255)
+    poly([(.24, .08), (.76, .08), (.71, .5), (.73, .62), (.27, .62), (.29, .5)])
+    # The arms down his sides (a little apart from him), the hands
+    poly([(.12, .07), (.25, .09), (.235, .55), (.135, .55)])
+    poly([(.75, .09), (.88, .07), (.865, .55), (.765, .55)])
+    for x0 in (.125, .755):
+        d.ellipse([x0 * W, .53 * H, (x0 + .12) * W, .6 * H], fill=255)
+    # The legs (a gap between them), the shoes
+    box(.27, .6, .48, .96)
+    box(.52, .6, .73, .96)
+    box(.24, .95, .49, 1)
+    box(.51, .95, .76, 1)
+    detail = Image.new("L", (W, H), 0)
+    dd = ImageDraw.Draw(detail)
+    # The lapels, the waistcoat's V, the tie, the buttons, a pocket square, the arms' seams
+    lw = int(1.2 * k)
+    dd.line([(.3 * W, .09 * H), (.5 * W, .33 * H), (.7 * W, .09 * H)], fill=255, width=lw)
+    dd.line([(.38 * W, .09 * H), (.5 * W, .22 * H), (.62 * W, .09 * H)], fill=200, width=lw)
+    dd.polygon([(.48 * W, .07 * H), (.52 * W, .07 * H), (.535 * W, .3 * H), (.5 * W, .33 * H), (.465 * W, .3 * H)], fill=150)
+    for v in (.37, .43):
+        dd.ellipse([.485 * W, v * H, .515 * W, (v + .018) * H], fill=255)
+    dd.rectangle([.62 * W, .17 * H, .7 * W, .19 * H], fill=220)
+    dd.line([(.5 * W, .33 * H), (.5 * W, .62 * H)], fill=170, width=lw)
+    dd.line([(.29 * W, .5 * H), (.71 * W, .5 * H)], fill=120, width=lw)
+    a = np.asarray(shape.resize((w, h), Image.LANCZOS)).astype(float) / 255
+    det = np.asarray(detail.resize((w, h), Image.LANCZOS)).astype(float) / 255
+    # Brighter at his edges (a hologram's rim): what is near the outside of him
+    inner = np.asarray(shape.filter(ImageFilter.MinFilter(4 * k + 1)).resize((w, h), Image.LANCZOS)).astype(float) / 255
+    rim = np.clip(a - inner, 0, 1)
+    alpha = a * (.55 - .35 * det) + rim * .45
+    rows = np.arange(h)[:, None]
+    alpha *= np.where(rows % 3 == 0, .62, 1)
+    glow = np.asarray(Image.fromarray((np.clip(alpha, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3))).astype(float) / 255
+    alpha = np.clip(alpha + glow * .35, 0, 1)
+    img = np.zeros((h, w, 4), np.uint8)
+    img[..., :3] = 255
+    img[..., 3] = (alpha * 255).astype(np.uint8)
+    return Image.fromarray(img, "RGBA")
 
 
 # ================================================================================================ sounds
@@ -337,6 +393,7 @@ def main():
     g.save(thread(), TEX + "thread.png")
     g.save(grain(), TEX + "grain.png")
     g.save(horns(), TEX + "horns.png")
+    g.save(horloger(), TEX + "horloger.png")
     g.save(crown_icon(), "textures/item/horned_crown.png")
     g.write_json("models/item/horned_crown.json", {
         "parent": "minecraft:item/generated", "textures": {"layer0": "arcanes_oublies:item/horned_crown"},

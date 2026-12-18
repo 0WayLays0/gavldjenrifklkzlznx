@@ -12,7 +12,6 @@ import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.registry.ModSounds;
 import com.waylays.arcanes.rp.client.Cinema;
 import com.waylays.arcanes.rp.incursion.Incursion;
-import net.minecraft.client.CameraType;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -79,9 +78,6 @@ public final class IncursionClient {
     private static PostChain grade;
     private static boolean gradeFailed;
     private static int gradeW = -1, gradeH = -1;
-    /** The shot from in front of the player in the slowed last seconds: whether it is on, and the camera it took over from. */
-    private static boolean shotOn;
-    private static CameraType cameraBefore;
     /** Whether the sounds are muffled (the listener's loudness turned down while waking up). */
     private static boolean muffled;
     /** The picture the screen broke into, and for which impact. */
@@ -120,15 +116,8 @@ public final class IncursionClient {
         quake = lightning = 0;
     }
 
-    /** Gives back what the film took: the camera, the sounds' loudness. */
+    /** Gives back what the film took: the sounds' loudness. */
     private static void release() {
-        Minecraft mc = Minecraft.getInstance();
-        if (shotOn) {
-            shotOn = false;
-            if (cameraBefore != null) {
-                mc.options.setCameraType(cameraBefore);
-            }
-        }
         unmuffle();
     }
 
@@ -327,12 +316,6 @@ public final class IncursionClient {
         return here() && state.impact() > 0 ? now() - state.impact() : -1;
     }
 
-    /** Whether the shot from in front of the player is on (in the slowed seconds, before the silence). */
-    private static boolean shotTime() {
-        double t = sinceImpact();
-        return state.stop() == 0 && t >= 6 && t < Incursion.RUSH;
-    }
-
     // ---------------------------------------------------------------- sound
 
     /** A looped sound (the drone of the worlds grinding; the wind over the ashes), its loudness followed each tick. */
@@ -412,7 +395,6 @@ public final class IncursionClient {
             }
         }
         impactTick(mc);
-        shot(mc);
         IncursionSky.tick(RANDOM);
     }
 
@@ -525,43 +507,11 @@ public final class IncursionClient {
     // ---------------------------------------------------------------- the camera, the haze
 
     /**
-     * The shot from in front of the player in the slowed last seconds: the camera put before the player's face, the
-     * player turned away from the other world (it fills the sky behind them); afterwards the camera given back, the
-     * player facing it.
+     * How much the look is guided to the other world (the player's own eyes all through, never a camera outside them): as
+     * it is revealed, and in the slowed last seconds before the strike.
      */
-    private static void shot(Minecraft mc) {
-        if (mc.player == null) {
-            return;
-        }
-        Vector3f dir = IncursionSky.directions()[0];
-        float towards = (float) Math.toDegrees(Math.atan2(-dir.x, dir.z));
-        if (shotTime()) {
-            if (!shotOn) {
-                shotOn = true;
-                cameraBefore = mc.options.getCameraType();
-                mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
-            }
-            // Held so: its back to the other world, looking a little down (the camera below its face, looking up)
-            mc.player.setYRot(towards + 180);
-            mc.player.yRotO = towards + 180;
-            mc.player.setXRot(22);
-            mc.player.xRotO = 22;
-            mc.player.setYHeadRot(towards + 180);
-        } else if (shotOn) {
-            shotOn = false;
-            if (cameraBefore != null) {
-                mc.options.setCameraType(cameraBefore);
-            }
-            mc.player.setYRot(towards);
-            mc.player.yRotO = towards;
-            mc.player.setXRot(-20);
-            mc.player.xRotO = -20;
-        }
-    }
-
-    /** How much the camera is turned to the other world: as it is revealed, and in the silence before the strike. */
     private static float directed() {
-        if (!here() || state.stop() > 0 || shotOn) {
+        if (!here() || state.stop() > 0) {
             return 0;
         }
         double sinceReveal = now() - state.reveal();
@@ -716,9 +666,9 @@ public final class IncursionClient {
         return grade != null && !gradeFailed;
     }
 
-    /** Whether the film has given back everything it took (the camera, the sounds' loudness), for the smoke test. */
+    /** Whether the film has given back everything it took (the sounds' loudness), for the smoke test. */
     public static boolean released() {
-        return !shotOn && !muffled;
+        return !muffled;
     }
 
     private static void frameLayer(GuiGraphics g, DeltaTracker delta) {

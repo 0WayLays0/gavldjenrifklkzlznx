@@ -513,76 +513,170 @@ final class RoleplaySmoke {
         });
         // The chosen one's film at the End of Time (each moment set straight, then photographed)
         var E = new Object() {
-            void at(Minecraft mc, int phase, int attempt, long ago) {
-                server(mc, p -> com.waylays.arcanes.rp.incursion.elu.Elu.testAt(p, phase, attempt, ago));
+            void at(Minecraft mc, int phase, int attempt, int step, long ago) {
+                server(mc, p -> com.waylays.arcanes.rp.incursion.elu.Elu.testAt(p, phase, attempt, step, ago));
             }
         };
-        STEPS.add(mc -> E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.ARRIVAL, 1, 40));
+        STEPS.add(mc -> E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.ARRIVAL, 1, 0, 40));
         STEPS.add(mc -> {
         });
         STEPS.add(mc -> {
         });
-        STEPS.add(mc -> E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.ARRIVAL, 1, 60));
+        STEPS.add(mc -> E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.ARRIVAL, 1, 0, 60));
         STEPS.add(mc -> {
             if (!com.waylays.arcanes.rp.incursion.elu.client.EluClient.inScene()) {
                 fail.accept("the chosen one is not at the End of Time");
             }
+        });
+        STEPS.add(mc -> {
             ClientSmokeTest.shot(mc, "elu", "elu_arrival");
-            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.BUREAU, 1, 400);
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.WAITING, 1, 1, 320);
+        });
+        STEPS.add(mc -> {
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "elu", "elu_board");
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.CORRIDOR, 1, 0, 100);
         });
         STEPS.add(mc -> {
         });
         STEPS.add(mc -> {
             ClientSmokeTest.shot(mc, "elu", "elu_corridor");
-            server(mc, p -> p.teleportTo(p.serverLevel(), .5, 64, -55.5, 0, -8));
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.ARCHIVES, 1, 1, 60);
+        });
+        STEPS.add(mc -> {
         });
         STEPS.add(mc -> {
             ClientSmokeTest.shot(mc, "elu", "elu_archives");
-            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.DOOR, 1, 70);
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.TRIBUNAL, 1, 1, 120);
+        });
+        STEPS.add(mc -> {
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "elu", "elu_tribunal");
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.TRIBUNAL, 1, 2, 40);
+        });
+        STEPS.add(mc -> {
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "elu", "elu_escape");
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.HUB, 1, 0, 80);
+        });
+        STEPS.add(mc -> {
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "elu", "elu_hub");
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.FRAGMENT, 0, 0, 100);
+        });
+        STEPS.add(mc -> {
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "elu", "elu_fige");
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.FRAGMENT, 1, 0, 100);
+        });
+        STEPS.add(mc -> {
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "elu", "elu_cendres");
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.FRAGMENT, 2, 0, 100);
+        });
+        STEPS.add(mc -> {
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "elu", "elu_englouti");
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.ELEVATOR, 1, 1, 200);
+        });
+        STEPS.add(mc -> {
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "elu", "elu_lift");
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.THEATER, 1, 1, 300);
+        });
+        STEPS.add(mc -> {
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "elu", "elu_film");
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.THEATER, 1, 1, 700);
+        });
+        STEPS.add(mc -> {
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "elu", "elu_film_code");
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.CONTROL, 1, 0, 100);
+        });
+        STEPS.add(mc -> {
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "elu", "elu_control");
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.DOOR, 1, 0, 200);
+        });
+        STEPS.add(mc -> {
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "elu", "elu_farewell");
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.DOOR, 1, 0, 520);
+        });
+        STEPS.add(mc -> {
         });
         STEPS.add(mc -> {
             ClientSmokeTest.shot(mc, "elu", "elu_door");
-            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.GANTRY, 1, 300);
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.GANTRY, 1, 0, 300);
         });
         STEPS.add(mc -> {
-            mc.player.setYRot(0);
-            mc.player.setXRot(-6);
         });
         STEPS.add(mc -> {
             ClientSmokeTest.shot(mc, "elu", "elu_gantry");
-            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.ATTEMPT, 2, 1500);
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.ATTEMPT, 2, 0, 1500);
+        });
+        STEPS.add(mc -> {
         });
         STEPS.add(mc -> {
             ClientSmokeTest.shot(mc, "elu", "elu_attempt");
-            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.FAIL, 1, 14);
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.FAIL, 1, 0, 14);
+        });
+        STEPS.add(mc -> {
         });
         STEPS.add(mc -> {
             ClientSmokeTest.shot(mc, "elu", "elu_fail");
-            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.FAIL, 1, 112);
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.FAIL, 1, 0, 112);
+        });
+        STEPS.add(mc -> {
         });
         STEPS.add(mc -> {
             ClientSmokeTest.shot(mc, "elu", "elu_rewind");
-            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.SUCCESS, 3, 30);
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.SUCCESS, 3, 0, 30);
+        });
+        STEPS.add(mc -> {
         });
         STEPS.add(mc -> {
             ClientSmokeTest.shot(mc, "elu", "elu_success");
-            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.SUCCESS, 3, 96);
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.SUCCESS, 3, 0, 96);
+        });
+        STEPS.add(mc -> {
         });
         STEPS.add(mc -> {
             ClientSmokeTest.shot(mc, "elu", "elu_explode");
-            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.SUCCESS, 3, 200);
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.SUCCESS, 3, 0, 200);
+        });
+        STEPS.add(mc -> {
         });
         STEPS.add(mc -> {
             ClientSmokeTest.shot(mc, "elu", "elu_branches");
-            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.THRONE, 3, 140);
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.THRONE, 3, 0, 140);
+        });
+        STEPS.add(mc -> {
         });
         STEPS.add(mc -> {
             ClientSmokeTest.shot(mc, "elu", "elu_throne");
-            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.THRONE, 3, 310);
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.THRONE, 3, 0, 310);
+        });
+        STEPS.add(mc -> {
         });
         STEPS.add(mc -> {
             ClientSmokeTest.shot(mc, "elu", "elu_title");
-            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.THRONE, 3, 600);
+            E.at(mc, com.waylays.arcanes.rp.incursion.elu.Elu.THRONE, 3, 0, 600);
+        });
+        STEPS.add(mc -> {
         });
         STEPS.add(mc -> {
             ClientSmokeTest.shot(mc, "elu", "elu_seated");

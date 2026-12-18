@@ -30,8 +30,8 @@ import java.util.Random;
  * multiverse's threads streaming out of the loom into the void, golden, their light flowing along them, fraying and
  * snapping as it fails, turning green from the chosen one's hands when they take hold, then gathered behind the throne
  * into a great tree of branches; the loom's heart and its turning rings of light; the explosions (the failure's gold, the
- * success's green); and in the bureau, the clocks running backwards and the archives' screen where the timeline
- * branches and is cut.
+ * success's green); and in the bureau, the clocks running backwards (all but one) and the archives' screen where the
+ * timeline branches and is cut; over the fragments of other worlds, their own skies.
  */
 final class EluSky {
     private static final ResourceLocation GLOW = tex("incursion/glow"), SHOCK = tex("incursion/shock"), NEBULA = tex("incursion/other_sky"),
@@ -154,6 +154,7 @@ final class EluSky {
     /** The void: near black, warm far down, a faint nebula, dust of stars; green once the branches are gathered. */
     private static void voidDome(double time) {
         float green = EluClient.green();
+        int fragment = EluClient.fragment();
         RenderSystem.defaultBlendFunc();
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
@@ -167,6 +168,26 @@ final class EluSky {
                     float low = smooth(.2f, -.8f, y);
                     float r = Mth.lerp(green, .025f + .05f * low, .01f), g = Mth.lerp(green, .022f + .025f * low, .05f + .03f * low),
                             bl = Mth.lerp(green, .03f + .01f * low, .035f);
+                    switch (fragment) {
+                        case EluWorld.FIGE -> {
+                            // Your world's sky at the instant of the impact: red, burning low
+                            r = .2f + .25f * low;
+                            g = .05f + .06f * low;
+                            bl = .04f;
+                        }
+                        case EluWorld.CENDRES -> {
+                            r = .07f + .1f * low;
+                            g = .045f + .03f * low;
+                            bl = .04f;
+                        }
+                        case EluWorld.ENGLOUTI -> {
+                            r = .01f;
+                            g = .05f + .05f * (1 - low);
+                            bl = .07f + .06f * (1 - low);
+                        }
+                        default -> {
+                        }
+                    }
                     b.addVertex(x * R, y * R, z * R).setColor(r, g, bl, 1f);
                 }
             }
@@ -183,7 +204,7 @@ final class EluSky {
                 for (int[] q : new int[][] {{0, 0}, {0, 1}, {1, 1}, {1, 0}}) {
                     float th = Mth.PI * (i + q[0]) / rows, ph = Mth.TWO_PI * (j + q[1]) / cols;
                     float x = Mth.sin(th) * Mth.cos(ph), y = Mth.cos(th), z = Mth.sin(th) * Mth.sin(ph);
-                    float tint = .16f + .08f * green;
+                    float tint = (.16f + .08f * green) * (fragment >= 0 ? .3f : 1);
                     nb.addVertex(x * R * .98f, y * R * .98f, z * R * .98f).setUv((j + q[1]) / (float) cols * 3 + drift, (i + q[0]) / (float) rows * 1.5f)
                             .setColor(Mth.lerp(green, .9f, .4f), Mth.lerp(green, .75f, 1f), Mth.lerp(green, .6f, .6f), tint);
                 }
@@ -200,10 +221,77 @@ final class EluSky {
             float s = .25f + r.nextFloat() * .6f;
             float tw = (float) (.5 + .5 * Math.sin(time * (1 + r.nextFloat() * 3) + i));
             float a = (.25f + .75f * r.nextFloat() * r.nextFloat()) * tw;
-            quad(sb, new Vector3f(d).mul(R * .95f), d, s, 1, .95f, .85f, a);
+            quad(sb, new Vector3f(d).mul(R * .95f), d, s, 1, .95f, .85f, fragment == EluWorld.CENDRES ? a * .2f : a);
         }
         draw(sb);
+        if (fragment == EluWorld.FIGE) {
+            frozenPlanet(time);
+        }
         RenderSystem.defaultBlendFunc();
+    }
+
+    /** Over the frozen world: the other world, stopped as it struck, filling a quarter of the sky, its glow held still. */
+    private static void frozenPlanet(double time) {
+        Vector3f dir = new Vector3f(.75f, .45f, .35f).normalize();
+        float R = 190;
+        Vector3f at = new Vector3f(dir).mul(R);
+        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+        RenderSystem.setShaderTexture(0, GLOW);
+        additive();
+        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        texQuad(b, at, dir, 150, 1, .35f, .15f, .5f);
+        texQuad(b, at, dir, 95, 1, .55f, .3f, .55f);
+        draw(b);
+        // Its dark body, lit at its rim
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        BufferBuilder d = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        Vector3f right = new Vector3f(dir).cross(0, 1, 0).normalize(), up = new Vector3f(right).cross(dir).normalize();
+        int segs = 64;
+        float rad = 62;
+        for (int i = 0; i < segs; i++) {
+            float a0 = Mth.TWO_PI * i / segs, a1 = Mth.TWO_PI * (i + 1) / segs;
+            Vector3f p0 = new Vector3f(at).add(new Vector3f(right).mul(Mth.cos(a0) * rad)).add(new Vector3f(up).mul(Mth.sin(a0) * rad));
+            Vector3f p1 = new Vector3f(at).add(new Vector3f(right).mul(Mth.cos(a1) * rad)).add(new Vector3f(up).mul(Mth.sin(a1) * rad));
+            float lit = .5f + .5f * Mth.cos(a0 - 2.2f);
+            d.addVertex(at.x, at.y, at.z).setColor(.16f, .05f, .03f, 1f);
+            d.addVertex(p0.x, p0.y, p0.z).setColor(.3f + .5f * lit, .08f + .12f * lit, .04f, 1f);
+            d.addVertex(p1.x, p1.y, p1.z).setColor(.3f + .5f * lit, .08f + .12f * lit, .04f, 1f);
+        }
+        draw(d);
+        // Cracks of fire across it
+        additive();
+        BufferBuilder c = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        Random r = new Random(404);
+        for (int k = 0; k < 26; k++) {
+            float x0 = (r.nextFloat() - .5f) * rad * 1.4f, y0 = (r.nextFloat() - .5f) * rad * 1.4f;
+            float ang = r.nextFloat() * Mth.TWO_PI, len = 6 + r.nextFloat() * 20, w = .5f + r.nextFloat();
+            float x1 = x0 + Mth.cos(ang) * len, y1 = y0 + Mth.sin(ang) * len;
+            if (x0 * x0 + y0 * y0 > rad * rad * .8f || x1 * x1 + y1 * y1 > rad * rad * .8f) {
+                continue;
+            }
+            float nx = -Mth.sin(ang) * w, ny = Mth.cos(ang) * w;
+            float pulse = (float) (.6 + .4 * Math.sin(time * .5 + k));
+            for (float[] q : new float[][] {{x0 - nx, y0 - ny}, {x0 + nx, y0 + ny}, {x1 + nx, y1 + ny}, {x1 - nx, y1 - ny}}) {
+                Vector3f v = new Vector3f(at).add(new Vector3f(dir).mul(-1)).add(new Vector3f(right).mul(q[0])).add(new Vector3f(up).mul(q[1]));
+                c.addVertex(v.x, v.y, v.z).setColor(1, .5f, .15f, .8f * pulse);
+            }
+        }
+        draw(c);
+    }
+
+    /** A square of the current texture facing {@code toward}, at {@code at}, {@code s} wide each way. */
+    private static void texQuad(BufferBuilder b, Vector3f at, Vector3f toward, float s, float r, float g, float bl, float a) {
+        Vector3f right = new Vector3f(toward).cross(0, 1, 0);
+        if (right.lengthSquared() < 1e-4f) {
+            right.set(1, 0, 0);
+        }
+        right.normalize().mul(s);
+        Vector3f up = new Vector3f(right).cross(toward).normalize().mul(s);
+        b.addVertex(at.x - right.x - up.x, at.y - right.y - up.y, at.z - right.z - up.z).setUv(0, 1).setColor(r, g, bl, a);
+        b.addVertex(at.x + right.x - up.x, at.y + right.y - up.y, at.z + right.z - up.z).setUv(1, 1).setColor(r, g, bl, a);
+        b.addVertex(at.x + right.x + up.x, at.y + right.y + up.y, at.z + right.z + up.z).setUv(1, 0).setColor(r, g, bl, a);
+        b.addVertex(at.x - right.x + up.x, at.y - right.y + up.y, at.z - right.z + up.z).setUv(0, 0).setColor(r, g, bl, a);
     }
 
     /** A little square facing {@code toward} (the way from the camera) at {@code at}. */
@@ -329,11 +417,13 @@ final class EluSky {
         RenderSystem.enableBlend();
         try {
             double time = EluClient.now() / 20.0;
-            if (cam.z < -20) {
+            if (Math.abs(cam.x) < 40 && cam.z < -80 && cam.z > -215) {
                 clocks(cam, time);
                 timeline(cam, time);
             }
-            loomLight(cam, time);
+            if (EluClient.fragment() < 0) {
+                loomLight(cam, time);
+            }
         } finally {
             RenderSystem.defaultBlendFunc();
             RenderSystem.disableBlend();
@@ -455,27 +545,17 @@ final class EluSky {
 
     // ---------------------------------------------------------------- the bureau's clocks and screen
 
-    /** Where the corridor's clocks hang, and which way they face. */
-    private static final float[][] CLOCKS = clocksAt();
-
-    private static float[][] clocksAt() {
-        float[][] out = new float[10][];
-        int i = 0;
-        for (int z = -133; z <= -69; z += 16) {
-            out[i++] = new float[] {-2.98f, 66.5f, z + .5f, 1};
-            out[i++] = new float[] {3.98f, 66.5f, z + .5f, -1};
-        }
-        return out;
-    }
-
     /** The clocks: cream faces, twelve marks, their hands running backwards. */
     private static void clocks(Vec3 cam, double time) {
         RenderSystem.defaultBlendFunc();
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
-        int k = 0;
-        for (float[] c : CLOCKS) {
-            float cx = c[0] - (float) cam.x, cy = c[1] - (float) cam.y, cz = c[2] - (float) cam.z, face = c[3];
+        int clock = EluClient.scene().clock();
+        boolean found = EluClient.has(Elu.F_CLOCK);
+        for (int k = 0; k < EluWorld.CLOCK_FACES.length; k++) {
+            Vec3 c = EluWorld.CLOCK_FACES[k];
+            float face = k % 2 == 0 ? 1 : -1;
+            float cx = (float) (c.x - cam.x), cy = (float) (c.y - cam.y), cz = (float) (c.z - cam.z);
             if (cx * cx + cy * cy + cz * cz > 60 * 60) {
                 continue;
             }
@@ -497,11 +577,12 @@ final class EluSky {
                 float a = Mth.TWO_PI * m / 12;
                 hand(b, ox, cy, cz, a, rad * .82f, rad * .95f, .02f, face, .15f, .12f, .1f);
             }
-            // Backwards: the minute hand fast, the hour hand slow
-            float minutes = (float) (-time * .9 + k * 1.7), hours = minutes / 12 + k;
+            // Backwards (the minute hand fast, the hour hand slow), but for one: the one running forwards; all of them
+            // once it is found
+            float way = found || k == clock ? 1 : -1;
+            float minutes = (float) (way * time * .9 + k * 1.7), hours = minutes / 12 + k;
             hand(b, ox + face * .01f, cy, cz, minutes, 0, rad * .8f, .025f, face, .1f, .08f, .07f);
             hand(b, ox + face * .01f, cy, cz, hours, 0, rad * .5f, .035f, face, .1f, .08f, .07f);
-            k++;
         }
         draw(b);
     }
@@ -527,8 +608,8 @@ final class EluSky {
      * cut away (a flash, gone) one after another.
      */
     private static void timeline(Vec3 cam, double time) {
-        float x = -17.97f - (float) cam.x;
-        float y0 = 71, y1 = 78, z0 = -54, z1 = -31;
+        float x = EluWorld.TIMELINE_X - (float) cam.x;
+        float y0 = EluWorld.TIMELINE_Y0, y1 = EluWorld.TIMELINE_Y1, z0 = EluWorld.TIMELINE_Z0, z1 = EluWorld.TIMELINE_Z1;
         if (Math.abs(cam.z - (z0 + z1) / 2) > 60) {
             return;
         }
@@ -579,6 +660,21 @@ final class EluSky {
         b.addVertex(x, ya + ny - oy, za + nz - oz).setColor(r, g, bl, a);
         b.addVertex(x, yb + ny - oy, zb + nz - oz).setColor(r, g, bl, a);
         b.addVertex(x, yb - ny - oy, zb - nz - oz).setColor(r, g, bl, a);
+    }
+
+    private static Matrix4f lastView, lastProjection;
+    private static Vec3 lastCam;
+
+    /** The view drawn last (for finding the heart on the screen). */
+    static void remember(RenderLevelStageEvent event) {
+        lastView = new Matrix4f(event.getModelViewMatrix());
+        lastProjection = new Matrix4f(event.getProjectionMatrix());
+        lastCam = event.getCamera().getPosition();
+    }
+
+    /** The loom's heart on the screen (-1 to 1 each way), or null when behind. */
+    static float[] heartOnScreen() {
+        return lastView == null ? null : heartOnScreen(lastView, lastProjection, lastCam);
     }
 
     /** Whether the loom's heart is in sight, for the lens: its place on the screen (-1 to 1), or null. */
