@@ -698,14 +698,15 @@ public class AlchemyRite extends SpellEffectEntity {
             return;
         }
         int phase = (int) (held(0) % HOLD_CYCLE);
-        if (phase < HOLD_PARALYSIS && phase % 10 == 0) {
+        if (phase < HOLD_PARALYSIS && (phase % 10 == 0 || !victim.hasEffect(ModEffects.PARALYSED))) {
+            // Paralysed (and poisoned) to the end of this part of the cycle, whatever took it off meanwhile
             int left = HOLD_PARALYSIS - phase;
-            effect(victim, ModEffects.PARALYSED, left, 0);
-            effect(victim, MobEffects.POISON, left, 0);
-            if (phase == 0) {
+            if (!victim.hasEffect(ModEffects.PARALYSED)) {
                 flash();
                 sound(SoundEvents.LIGHTNING_BOLT_IMPACT, 1, 1.5f);
             }
+            effect(victim, ModEffects.PARALYSED, left, 0);
+            effect(victim, MobEffects.POISON, left, 0);
         }
         if (tickCount % 30 == 0) {
             sound(SoundEvents.BEE_LOOP_AGGRESSIVE, .25f, .5f);

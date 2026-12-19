@@ -68,7 +68,7 @@ public final class AlchemyGameTests {
         return net.neoforged.neoforge.common.util.FakePlayerFactory.get(helper.getLevel(), new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), name));
     }
 
-    /** Six marks raise the dome; it casts the offensive runes at the pig inside; its caster can use no magic for ten minutes. */
+    /** Six marks raise the dome; it casts the offensive runes at the husk inside; its caster can use no magic for ten minutes. */
     @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "alchemy_dome", timeoutTicks = 200)
     public static void arcaneDomeRisesStrikesAndLocks(GameTestHelper helper) {
         GameTestSetup.clearLeftovers(helper);
@@ -79,7 +79,13 @@ public final class AlchemyGameTests {
         Vec3 c = at(helper, 4.5, 4.5);
         p.moveTo(c.x - 3, c.y, c.z);
         god.moveTo(c.x + 3, c.y, c.z);
-        Pig pig = pig(helper, 4.5, 4.5);
+        // A sturdy foe in the middle (a pig would fall at the first rune, and a dome casts only at those still inside)
+        net.minecraft.world.entity.monster.Husk pig = helper.spawnWithNoFreeWill(EntityType.HUSK, new Vec3(4.5, 2, 4.5));
+        var health = pig.getAttribute(Attributes.MAX_HEALTH);
+        if (health != null) {
+            health.setBaseValue(400);
+        }
+        pig.setHealth(400);
         ArcaneDomeSpell spell = (ArcaneDomeSpell) ModSpells.ARCANE_DOME.get();
         int need = ArcanesConfig.domeMarks();
         AlchemyRite dome = null;
@@ -121,8 +127,8 @@ public final class AlchemyGameTests {
         AlchemyRite witchDome = raised;
         helper.runAfterDelay(AlchemyRite.DOME_EVERY * 3 + 15, () -> {
             helper.assertTrue(witchDome.isAlive(), "the dome fell");
-            helper.assertTrue(witchDome.strikes() >= 2, "the dome cast " + witchDome.strikes() + " runes at the pig");
-            helper.assertTrue(hurt(pig) || pig.hasEffect(ModEffects.PETRIFIED) || !pig.getActiveEffects().isEmpty(), "the dome's runes did nothing to the pig");
+            helper.assertTrue(witchDome.strikes() >= 2, "the dome cast " + witchDome.strikes() + " runes at the husk");
+            helper.assertTrue(hurt(pig) || pig.hasEffect(ModEffects.PETRIFIED) || !pig.getActiveEffects().isEmpty(), "the dome's runes did nothing to the husk");
             done(helper);
         });
     }
@@ -215,6 +221,8 @@ public final class AlchemyGameTests {
         GameTestSetup.clearLeftovers(helper);
         Witch w = caster(helper, 1.5, 4.5);
         Pig pig = pig(helper, 6.5, 4.5);
+        // Who strikes the caster (the pig held cannot: paralysed, its blows are stopped)
+        Pig foe = pig(helper, 1.5, 8.5);
         PhilosophersStoneSpell spell = (PhilosophersStoneSpell) ModSpells.PHILOSOPHERS_STONE.get();
         Vec3 from = w.getEyePosition().add(0, -.2, 0);
         Vec3 dir = pig.position().add(0, pig.getBbHeight() * .5, 0).subtract(from).normalize();
@@ -231,7 +239,7 @@ public final class AlchemyGameTests {
             AlchemyRite held = hold;
             for (int i = 0; i < AlchemyRite.holdBlows(1); i++) {
                 w.invulnerableTime = 0;
-                w.hurt(helper.getLevel().damageSources().mobAttack(pig), 1);
+                w.hurt(helper.getLevel().damageSources().mobAttack(foe), 1);
             }
             helper.runAfterDelay(3, () -> {
                 helper.assertTrue(!held.isAlive(), "the hold did not break after " + AlchemyRite.holdBlows(1) + " blows on its caster");
