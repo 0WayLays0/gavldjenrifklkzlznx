@@ -749,6 +749,19 @@ public final class ClientSmokeTest {
                     sacrifice.toggle(level, SPELL_LEVEL, player);
                 }
             }
+            if (spell instanceof com.waylays.arcanes.spells.rune.JudgementPortalSpell portal) {
+                // Where the player looks is far behind the dummy, on this flat floor: the portal is opened near instead, to be seen
+                for (com.waylays.arcanes.entity.rune.AlchemyRite rite : level.getEntitiesOfClass(com.waylays.arcanes.entity.rune.AlchemyRite.class,
+                        player.getBoundingBox().inflate(64))) {
+                    rite.discard();
+                }
+                portal.place(level, SPELL_LEVEL, player, com.waylays.arcanes.spells.SpellUtil.groundAt(level, player.position().add(forward.scale(3.5)), 3, 1)
+                        .add(0, .02, 0), new Vec3(0, 1, 0));
+            }
+            if (spell instanceof com.waylays.arcanes.spells.rune.PhilosophersStoneSpell) {
+                // Its price (blinded now and then) would blacken the pictures: it is checked by the GameTests
+                player.removeEffect(com.waylays.arcanes.registry.ModEffects.STONE_PRICE);
+            }
             if (spell instanceof com.waylays.arcanes.spells.rune.ArcaneDomeSpell dome) {
                 // One cast lays one mark: the others are laid round the dummy, so the dome rises in the pictures
                 Vec3 mid = dummy != null ? dummy.position() : player.position().add(forward.scale(6));

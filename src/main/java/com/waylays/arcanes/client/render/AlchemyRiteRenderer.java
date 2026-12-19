@@ -34,7 +34,7 @@ import static com.waylays.arcanes.client.render.ElementFx.FULL;
 public class AlchemyRiteRenderer extends EntityRenderer<AlchemyRite> {
     private static final ResourceLocation MARK = tex("mark"), DOME = tex("dome"), BAND = tex("band"), FILL = tex("fill"), ALCHEMY = tex("alchemy"),
             SCRIPT = tex("script"), SMOKE = tex("smoke"), VORTEX = tex("vortex");
-    private static final int VIOLET = 0x9A4DFF, DEEP = 0x2A0840, NIGHT = 0x0C0414, RED = 0xFF2238, EMBER = 0xFF6070, WHITE = 0xFFFFFF,
+    private static final int VIOLET = 0x9A4DFF, LATTICE = 0x6A2FC8, DEEP = 0x2A0840, NIGHT = 0x08020E, RED = 0xFF1A2A, EMBER = 0xFF6070, WHITE = 0xFFFFFF,
             SMOKE_VIOLET = 0x4A1C70;
     private static final BlockState[] RUNESTONE = {Blocks.POLISHED_DEEPSLATE.defaultBlockState(), Blocks.DEEPSLATE_TILES.defaultBlockState(),
             Blocks.CHISELED_DEEPSLATE.defaultBlockState(), Blocks.DEEPSLATE_BRICKS.defaultBlockState()};
@@ -230,15 +230,16 @@ public class AlchemyRiteRenderer extends EntityRenderer<AlchemyRite> {
         PoseStack.Pose p = poseStack.last();
         float lit = 1 + .5f * (1 - BossMesh.ramp(e.sinceFlash(0), 0, 12));
         // The circle under it, written in red
-        circle(poseStack, buffer, ALCHEMY, new Vector3f(), size * 2.05f, age * .002f, BossMesh.glow(RED, .85f * fade));
-        circle(poseStack, buffer, RuneRender.RING_GLOW, new Vector3f(), size * 2.2f, -age * .004f, BossMesh.glow(VIOLET, .7f * fade));
+        circle(poseStack, buffer, ALCHEMY, new Vector3f(), size * 2.05f, age * .002f, BossMesh.glow(RED, .7f * fade));
+        circle(poseStack, buffer, RuneRender.RING_GLOW, new Vector3f(), size * 2.2f, -age * .004f, BossMesh.glow(VIOLET, .45f * fade));
         Vector3f c = new Vector3f();
         // Black glass, the violet lattice, the red writing running round it
-        BossMesh.sphere(BossMesh.see(buffer, FILL), p, c, r, 18, 32, 0, 0, .5f, BossMesh.argb(NIGHT, .42f * fade), FULL);
-        BossMesh.sphere(BossMesh.light(buffer, DOME), p, c, r, 18, 32, age * .0015f, 0, .5f, BossMesh.glow(VIOLET, .55f * fade), FULL);
+        // Dark enough that inside it the day goes violet-black
+        BossMesh.sphere(BossMesh.see(buffer, FILL), p, c, r, 18, 32, 0, 0, .5f, BossMesh.argb(NIGHT, .78f * fade), FULL);
+        BossMesh.sphere(BossMesh.light(buffer, DOME), p, c, r, 18, 32, age * .0015f, 0, .5f, BossMesh.glow(LATTICE, .5f * fade), FULL);
         for (int k = 0; k < 4; k++) {
             float lat = .1f + k * .33f;
-            band(buffer, p, c, r * .99f, lat, lat + .13f, k, age * (k % 2 == 0 ? .0015f : -.002f), BossMesh.glow(RED, .85f * lit * fade));
+            band(buffer, p, c, r * .99f, lat, lat + .13f, k, age * (k % 2 == 0 ? .0015f : -.002f), BossMesh.glow(RED, Math.min(1, .9f * lit) * fade));
         }
         BossMesh.sphere(BossMesh.light(buffer, DOME), p, c, r * .97f, 18, 32, -age * .002f + .5f, 0, .5f, BossMesh.glow(DEEP, .6f * fade), FULL);
         // Rows of red writing floating in it, turning
