@@ -623,6 +623,23 @@ plus (s'il manque du mana pour l'opérateur, le sort part sans lui). Gardé avec
 
 Traits, bandes de symboles, icônes et codex dessinés pour l'addon (`tools/arithmancy_assets.py`).
 
+### Chronomancie (Chronomancy)
+
+La magie du **temps** : **or, blanc, bronze et bleu pâle** ; horloges flottantes, aiguilles, engrenages, sabliers et
+cercles temporels ; mystérieuse, élégante, précise (d'après la planche donnée : formes et couleurs originales). Symbole :
+un cadran entouré de cercles concentriques. Livre : **Codex of Chronomancy** (couvertures de bronze, un cadran doré en
+cercles concentriques, une gemme bleu pâle ; 8 emplacements) ; focus : horloge, lingot de cuivre, pépite d'or, fiole
+vide. Aucune invocation.
+
+| Sort | Effet |
+|---|---|
+| **Chronos** (ralentissement, peu commun) | Un **cadran temporel** se dessine au sol sous la cible (24 blocs ; rayon 4,4 à 6,4 blocs, 7 à 12 s) : chiffres romains, aiguilles qui se traînent, engrenages au bord, un sablier qui flotte au-dessus. Dedans, le temps s'écoule bien plus lentement : les ennemis ont **Lenteur IV** et **Fatigue III** (réactions lentes), leur élan est freiné, les **projectiles** ennemis qui le traversent **ralentissent**. |
+| **Tempus** (accélération, rare) | Le lanceur **accélère son propre temps** (8 à 16 s) : **Vitesse** II à IV, **Célérité II**, saut, **coups plus rapides** (+60 % de vitesse d'attaque) ; un cadran rapide sous ses pieds, des engrenages qui tournent autour de lui. **À ses yeux, le monde semble presque immobile** : son écran se teinte de bleu pâle, assombri aux bords, les chiffres d'une grande horloge tournent lentement autour. |
+| **Ruptura** (faille chronologique, rare) | Une **faille temporelle** se déchire devant le lanceur (0,7 s, des éclats d'horloges en jaillissent), puis libère une **vague** d'énergie et de chiffres qui file droit devant (20 à 28 blocs). Les ennemis touchés subissent des dégâts et sont pris dans une **boucle temporelle** : pendant 3 s, ils sont **ramenés là où la vague les a frappés**, encore et encore (toutes les 0,75 s). |
+| **Vestigium** (rémanence, épique) | Le lanceur laisse derrière lui des **rémanences temporelles** (3 à 5, 7,5 à 12 s) : des **silhouettes pâles** de lui-même qui **rejouent ses gestes** avec un temps de retard (sa démarche, ses coups). Les monstres qui le visaient **perdent sa trace** et partent vers l'endroit où il était (toutes les 1,5 s). |
+
+Cadran en chiffres romains, engrenage, sablier, icônes et codex dessinés pour l'addon (`tools/chronomancy_assets.py`).
+
 **`/marchesurleau`** (staff) : l'eau porte le joueur comme un sol (comme la lave pour un arpenteur) ; accroupi, il y entre
 normalement. Seul : bascule pour soi ; `/marchesurleau <joueurs> [oui|non]` pour d'autres.
 

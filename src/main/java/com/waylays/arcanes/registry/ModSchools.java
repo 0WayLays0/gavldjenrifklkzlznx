@@ -571,6 +571,25 @@ public final class ModSchools {
             ARITHMANCY_MAGIC
     ));
 
+    /**
+     * Chronomancy: the magic of time, gold, white, bronze and pale blue: floating clocks, hands, gears, hourglasses and
+     * circles of time. Four spells. Nothing summoned.
+     */
+    public static final ResourceLocation CHRONOMANCY_RESOURCE = ArcanesOublies.id("chronomancy");
+    public static final TagKey<Item> CHRONOMANCY_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("chronomancy_focus"));
+    public static final ResourceKey<DamageType> CHRONOMANCY_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("chronomancy_magic"));
+    public static final int CHRONOMANCY_COLOR = 0x9FD8F0;
+
+    public static final DeferredHolder<SchoolType, SchoolType> CHRONOMANCY = SCHOOLS.register(CHRONOMANCY_RESOURCE.getPath(), () -> new SchoolType(
+            CHRONOMANCY_RESOURCE,
+            CHRONOMANCY_FOCUS,
+            Component.translatable("school." + ArcanesOublies.MODID + ".chronomancy").withStyle(Style.EMPTY.withColor(CHRONOMANCY_COLOR)),
+            ModAttributes.CHRONOMANCY_SPELL_POWER,
+            ModAttributes.CHRONOMANCY_MAGIC_RESIST,
+            sound(SoundEvents.AMETHYST_BLOCK_CHIME),
+            CHRONOMANCY_MAGIC
+    ));
+
     private ModSchools() {}
 
     /** A school's default cast sound, as the holder Iron's asks for. */

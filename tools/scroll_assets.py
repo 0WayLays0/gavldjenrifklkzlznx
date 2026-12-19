@@ -79,6 +79,8 @@ PALETTES = {
     "obsidian": ["2a1838", "342044", "402a52", "1c1026", "241430", "ff5ab8", "d02890", "6a0c48", "a09aa8", "6e6878", "3c3844"],
     # Black paper, the writing in gold, gold rod ends
     "arithmancy": ["1c1812", "26201a", "302a20", "12100c", "18140e", "fff1c8", "f2c75c", "96682a", "f2c75c", "c8963c", "7a5820"],
+    # Pale parchment, the writing in pale blue and gold, bronze rod ends
+    "chronomancy": ["e8dcc0", "f0e6cc", "f8f0dc", "cfc0a0", "dccfb0", "9fd8f0", "5aa8d0", "2a5878", "c88a48", "b0703a", "603a1c"],
 }
 
 

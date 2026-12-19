@@ -329,6 +329,7 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.CLAW_SCENE.get(), com.waylays.arcanes.client.render.ClawSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.OBSIDIAN_SCENE.get(), com.waylays.arcanes.client.render.ObsidianSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.ARITHMANCY_SCENE.get(), com.waylays.arcanes.client.render.ArithmancySceneRenderer::new);
+        event.registerEntityRenderer(ModEntities.CHRONOMANCY_SCENE.get(), com.waylays.arcanes.client.render.ChronomancySceneRenderer::new);
         event.registerEntityRenderer(ModEntities.FIST_SCENE.get(), com.waylays.arcanes.client.render.FistSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.AMETHYST_BRIDGE.get(), com.waylays.arcanes.client.render.AmethystBridgeRenderer::new);
 
@@ -466,6 +467,7 @@ public final class ClientSetup {
             CuriosRendererRegistry.register(ModItems.PLAGUE_CLAWS_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.DISASTER_OBSIDIAN_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.ARITHMANCY_CODEX.get(), SpellBookCurioRenderer::new);
+            CuriosRendererRegistry.register(ModItems.CHRONOMANCY_CODEX.get(), SpellBookCurioRenderer::new);
         });
     }
 }

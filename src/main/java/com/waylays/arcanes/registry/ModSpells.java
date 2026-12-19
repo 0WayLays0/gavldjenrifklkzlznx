@@ -639,6 +639,12 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> EUCLID_THEOREM = register(new com.waylays.arcanes.spells.arithmancy.EuclidSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> INFINITY = register(new com.waylays.arcanes.spells.arithmancy.InfinitySpell());
 
+    // Chronomancy: clocks, hands, gears, hourglasses and circles of time, gold, bronze and pale blue
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> CHRONOS = register(new com.waylays.arcanes.spells.chronomancy.ChronosSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> TEMPUS = register(new com.waylays.arcanes.spells.chronomancy.TempusSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> RUPTURA = register(new com.waylays.arcanes.spells.chronomancy.RupturaSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> VESTIGIUM = register(new com.waylays.arcanes.spells.chronomancy.VestigiumSpell());
+
 
     // Plant Magic
     public static final DeferredHolder<AbstractSpell, AbstractSpell> THORN_BLOOM = register(new com.waylays.arcanes.spells.plant.ThornBloomSpell());

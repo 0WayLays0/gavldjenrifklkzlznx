@@ -108,6 +108,9 @@ public final class ModItems {
     /** Arithmancy's spellbook: 8 slots, +10% Arithmancy Spell Power, +200 max mana; with it equipped, its operator can be changed. */
     public static final DeferredHolder<Item, Item> ARITHMANCY_CODEX = ITEMS.register("arithmancy_codex",
             () -> spellbook(8, ModAttributes.ARITHMANCY_SPELL_POWER));
+    /** Chronomancy's spellbook: 8 slots, +10% Chronomancy Spell Power, +200 max mana. */
+    public static final DeferredHolder<Item, Item> CHRONOMANCY_CODEX = ITEMS.register("chronomancy_codex",
+            () -> spellbook(8, ModAttributes.CHRONOMANCY_SPELL_POWER));
 
 
     /** A white cane (see CaneItem): its tap, right click, lights a blind player's surroundings (/ecran ... aveugle). */
