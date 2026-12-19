@@ -24,18 +24,17 @@ import java.util.Locale;
 public class ScriptScreen extends Screen {
     private static final int W = 330, H = 236;
     private static final int PARCHMENT = 0xFFEDE3CC, INK = 0xFF2A2018, GOLD = 0xFFB8862A, VIOLET = 0xFF7A4FD0, RED = 0xFFB0302A;
-    private final InteractionHand hand;
     private EditBox field;
     private Inscription ins = Inscription.NONE;
     private final List<String> unknown = new ArrayList<>();
 
-    private ScriptScreen(InteractionHand hand) {
+    private ScriptScreen() {
         super(Component.translatable("gui.arcanes_oublies.scriptomancy.title"));
-        this.hand = hand;
     }
 
-    public static void open(InteractionHand hand) {
-        Minecraft.getInstance().setScreen(new ScriptScreen(hand));
+    /** Its page opened, for the codex held or equipped. */
+    public static void open() {
+        Minecraft.getInstance().setScreen(new ScriptScreen());
     }
 
     @Override
@@ -44,7 +43,7 @@ public class ScriptScreen extends Screen {
         field = new EditBox(font, x0 + 14, y0 + 26, W - 28, 16, Component.translatable("gui.arcanes_oublies.scriptomancy.sentence"));
         field.setMaxLength(90);
         Minecraft mc = Minecraft.getInstance();
-        ItemStack codex = mc.player == null ? ItemStack.EMPTY : mc.player.getItemInHand(hand);
+        ItemStack codex = mc.player == null ? ItemStack.EMPTY : Inscription.codex(mc.player).orElse(ItemStack.EMPTY);
         field.setValue(Inscription.of(codex).text());
         field.setResponder(s -> refresh());
         addRenderableWidget(field);
@@ -86,7 +85,7 @@ public class ScriptScreen extends Screen {
 
     private void inscribe() {
         refresh();
-        PacketDistributor.sendToServer(new Inscription.Inscribe(hand == InteractionHand.OFF_HAND, ins.text()));
+        PacketDistributor.sendToServer(new Inscription.Inscribe(ins.text()));
         onClose();
     }
 

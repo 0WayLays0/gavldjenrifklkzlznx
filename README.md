@@ -649,10 +649,11 @@ lumineuses (mystique, ancienne, intellectuelle). Symbole : une plume traversant 
 **Codex of Scriptomancy** (couvertures ivoire, ferrures dorées, la plume et le cercle de caractères, une gemme violette ;
 8 emplacements) ; focus : plume, poche d'encre, poche d'encre luisante, papier. Aucune invocation.
 
-**Écrire dans le codex.** **Clic droit** sur le Codex de Scriptomancie (en main) : sa page s'ouvre. On y **écrit une
+**Écrire dans le codex.** **Touche K** (réglable dans Options → Commandes, comme la touche R de l'Arithmancie), avec le
+Codex de Scriptomancie **en main ou équipé** : sa page s'ouvre. On y **écrit une
 phrase de 4 mots au plus** (au clavier, ou en cliquant sur les mots), parmi les mots magiques ; la page dit ce que fera
 chaque mot, les fusions, le surcoût de mana ; **« Inscrire »** la grave dans le codex (gardée avec lui, lisible dans son
-infobulle). **Accroupi + clic droit** : l'équiper comme tout grimoire. La phrase agit sur **les 4 sorts** de l'école
+infobulle). **Clic droit** : l'équiper comme tout grimoire. La phrase agit sur **les 4 sorts** de l'école
 lancés avec le codex équipé ou en main (pas depuis un parchemin) ; chaque mot coûte **+10 % de mana** (s'il en manque, le
 sort part sans ses mots). **Un mot répété est plus fort.**
 

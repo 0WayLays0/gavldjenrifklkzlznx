@@ -247,19 +247,18 @@ public record Inscription(List<Word> words, Map<Word, Integer> counts, Set<Fusio
     // ---------------------------------------------------------------- writing it (from the codex's page)
 
     /** From the client: the sentence written in the codex held in {@code hand}. */
-    public record Inscribe(boolean offhand, String text) implements CustomPacketPayload {
+    public record Inscribe(String text) implements CustomPacketPayload {
         public static final Type<Inscribe> TYPE = new Type<>(ArcanesOublies.id("scriptomancy_inscribe"));
-        public static final StreamCodec<FriendlyByteBuf, Inscribe> CODEC = CustomPacketPayload.codec((i, b) -> {
-            b.writeBoolean(i.offhand);
-            b.writeUtf(i.text, 256);
-        }, b -> new Inscribe(b.readBoolean(), b.readUtf(256)));
+        public static final StreamCodec<FriendlyByteBuf, Inscribe> CODEC = CustomPacketPayload.codec((i, b) -> b.writeUtf(i.text, 256),
+                b -> new Inscribe(b.readUtf(256)));
 
         static void handle(Inscribe i, IPayloadContext ctx) {
             ctx.enqueueWork(() -> {
                 if (!(ctx.player() instanceof ServerPlayer p)) {
                     return;
                 }
-                ItemStack codex = p.getItemInHand(i.offhand ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
+                // The codex held, else the one equipped
+                ItemStack codex = codex(p).orElse(ItemStack.EMPTY);
                 if (!codex.is(ModItems.SCRIPTOMANCY_CODEX.get())) {
                     return;
                 }

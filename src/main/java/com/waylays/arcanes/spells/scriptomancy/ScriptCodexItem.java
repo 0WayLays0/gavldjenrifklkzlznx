@@ -13,23 +13,13 @@ import net.minecraft.world.level.Level;
 import java.util.List;
 
 /**
- * The Codex of Scriptomancy: a spellbook one can write in. Right-click opens its page, where a sentence of magic words is
- * written (see {@link Inscription}); sneaking, right-click equips it as any spellbook. Its tooltip reads the sentence.
+ * The Codex of Scriptomancy: a spellbook one can write in. Its key (K by default, ScriptomancyClient) opens its page while
+ * it is held or equipped, where a sentence of magic words is written (see {@link Inscription}); right-click equips it as
+ * any spellbook. Its tooltip reads the sentence.
  */
 public class ScriptCodexItem extends SpellBook {
     public ScriptCodexItem(int slots, Properties properties) {
         super(slots, properties);
-    }
-
-    @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        if (player.isShiftKeyDown()) {
-            return super.use(level, player, hand);
-        }
-        if (level.isClientSide) {
-            com.waylays.arcanes.client.ScriptScreen.open(hand);
-        }
-        return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);
     }
 
     @Override
