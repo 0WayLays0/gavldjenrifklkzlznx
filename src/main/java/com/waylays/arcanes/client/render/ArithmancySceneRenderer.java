@@ -304,6 +304,10 @@ public class ArithmancySceneRenderer extends EntityRenderer<ArithmancyScene> {
         Vector3f centre = new Vector3f(0, r > 2.5f ? 1 : .95f, 0);
         VertexConsumer c = BossMesh.light(buffer, LINE);
         boolean root = e.operator() == Operator.ROOT;
+        // The camera, as the barrier stands (whom it shelters often looks out from inside it: what passes right before
+        // their eyes fades, or it would fill the picture)
+        Vec3 camAt = this.entityRenderDispatcher.camera.getPosition().subtract(e.getPosition(partialTicks));
+        Vector3f eye = new Vector3f((float) camAt.x, (float) camAt.y, (float) camAt.z);
         for (int layer = 0; layer < Math.max(1, e.count()); layer++) {
             float lr = r * (1 + .18f * layer) * (.6f + .4f * up);
             float turn = age * (layer % 2 == 0 ? .01f : -.014f);
@@ -314,14 +318,16 @@ public class ArithmancySceneRenderer extends EntityRenderer<ArithmancyScene> {
                 float[] ed = EDGES[i];
                 Vector3f a = q.transform(new Vector3f(ed[0], ed[1], ed[2])).mul(lr).add(centre);
                 Vector3f b = q.transform(new Vector3f(ed[3], ed[4], ed[5])).mul(lr).add(centre);
-                Vector3f n = new Vector3f(a).add(b).mul(.5f).sub(centre).normalize();
-                stroke(c, p, a, b, n, w, glow(i % 7 == 0 ? PALE : GOLD, k * (i % 3 == 0 ? .9f : .6f)));
+                Vector3f mid = new Vector3f(a).add(b).mul(.5f);
+                Vector3f n = new Vector3f(mid).sub(centre).normalize();
+                float near = BossMesh.ramp(mid.distance(eye), .8f, 2.6f);
+                stroke(c, p, a, b, n, w, glow(i % 7 == 0 ? PALE : GOLD, k * near * (i % 3 == 0 ? .9f : .6f)));
             }
             // Rings turning about it, and a band of symbols round its middle
             for (int ring = 0; ring < 3; ring++) {
                 float tilt = ring * Mth.PI / 3 + age * .02f * (ring + 1);
                 Vector3f u = new Vector3f(Mth.cos(tilt), 0, Mth.sin(tilt)), v = new Vector3f(-Mth.sin(tilt) * .4f, 1, Mth.cos(tilt) * .4f).normalize();
-                arc(c, p, centre, u, v, lr * 1.04f, w, 0, Mth.TWO_PI, glow(GOLD, k * .5f));
+                arc(c, p, centre, u, v, lr * 1.04f, w, 0, Mth.TWO_PI, glow(GOLD, k * .5f * BossMesh.ramp(eye.distance(centre), lr * .5f, lr * 1.6f)));
             }
             band(buffer, p, SYMBOLS, centre, X, Z, lr * .96f, lr * 1.12f, age * .02f, Math.max(2, (int) lr), glow(GOLD, k * .6f));
         }

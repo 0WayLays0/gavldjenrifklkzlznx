@@ -56,7 +56,7 @@ def numerals_band(w=1024, h=64):
 
 
 def gear_texture(s=128, teeth=14):
-    """A gear seen flat: toothed rim, spokes, a hub (white on alpha: the game tints it bronze or gold)."""
+    """A gear seen flat: toothed rim, spokes, a hub (white on black, drawn added: the game tints it bronze or gold)."""
     k = 4
     S = s * k
     img = Image.new("L", (S, S), 0)
@@ -77,13 +77,15 @@ def gear_texture(s=128, teeth=14):
     d.ellipse((c - S * .04, c - S * .04, c + S * .04, c + S * .04), fill=0)
     a = np.asarray(img.resize((s, s), Image.LANCZOS))
     out = np.zeros((s, s, 4), np.uint8)
-    out[..., :3] = 255
-    out[..., 3] = a
+    # Drawn added (alpha ignored): its brightness carries its shape
+    out[..., 0] = out[..., 1] = out[..., 2] = a
+    out[..., 3] = 255
     return Image.fromarray(out, "RGBA")
 
 
 def hourglass_texture(w=64, h=128):
-    """An hourglass: two glass bulbs (faint), sand in them (bright), a frame of turned posts and caps (white on alpha)."""
+    """An hourglass: two glass bulbs (faint), sand in them (bright), a frame of turned posts and caps (white on black, drawn
+    added)."""
     k = 4
     W, H = w * k, h * k
     img = Image.new("L", (W, H), 0)
@@ -114,8 +116,9 @@ def hourglass_texture(w=64, h=128):
     d.polygon([(cx - W * .3, H * .9), (cx, H * .74), (cx + W * .3, H * .9)], fill=255)
     a = np.asarray(img.resize((w, h), Image.LANCZOS))
     out = np.zeros((h, w, 4), np.uint8)
-    out[..., :3] = 255
-    out[..., 3] = a
+    # Drawn added (alpha ignored): its brightness carries its shape
+    out[..., 0] = out[..., 1] = out[..., 2] = a
+    out[..., 3] = 255
     return Image.fromarray(out, "RGBA")
 
 
