@@ -719,6 +719,12 @@ public final class ClientSmokeTest {
                     level.setBlockAndUpdate(pos, Blocks.WATER.defaultBlockState());
                 }
             }
+            // What the runes of Alchemy left on the player (the Sacrifice's legs, the Stone's blindness) goes before the next cast
+            for (com.waylays.arcanes.entity.rune.AlchemyRite rite : level.getEntitiesOfClass(com.waylays.arcanes.entity.rune.AlchemyRite.class,
+                    player.getBoundingBox().inflate(64))) {
+                rite.discard();
+            }
+            com.waylays.arcanes.spells.rune.AlchemyPrices.pardon(player);
             MagicData magicData = MagicData.getPlayerMagicData(player);
             if (!spell.checkPreCastConditions(level, SPELL_LEVEL, player, magicData)) {
                 log("{}: pre-cast conditions not met (no target in sight?), casting anyway", spell.getSpellId());
@@ -731,6 +737,27 @@ public final class ClientSmokeTest {
             Vec3 before = player.position();
             spell.onCast(level, SPELL_LEVEL, player, CastSource.COMMAND, magicData);
             log("cast {}", spell.getSpellId());
+            if (spell instanceof com.waylays.arcanes.spells.rune.SacrificeSpell sacrifice) {
+                // A sense that leaves the pictures readable (not the sight, not the balance): given up again until it is one
+                for (int k = 0; k < 12; k++) {
+                    var legs = com.waylays.arcanes.entity.rune.AlchemyRite.legsOf(player);
+                    if (legs == null || legs.sense() == com.waylays.arcanes.entity.rune.AlchemyRite.Sense.SLOWNESS
+                            || legs.sense() == com.waylays.arcanes.entity.rune.AlchemyRite.Sense.HEALTH) {
+                        break;
+                    }
+                    legs.discard();
+                    sacrifice.toggle(level, SPELL_LEVEL, player);
+                }
+            }
+            if (spell instanceof com.waylays.arcanes.spells.rune.ArcaneDomeSpell dome) {
+                // One cast lays one mark: the others are laid round the dummy, so the dome rises in the pictures
+                Vec3 mid = dummy != null ? dummy.position() : player.position().add(forward.scale(6));
+                int others = com.waylays.arcanes.ArcanesConfig.domeMarks() - 1;
+                for (int k = 0; k < others; k++) {
+                    double a = k * Math.PI * 2 / others;
+                    dome.lay(level, SPELL_LEVEL, player, com.waylays.arcanes.spells.SpellUtil.groundAt(level, mid.add(Math.cos(a) * 7, 0, Math.sin(a) * 7), 4, 1));
+                }
+            }
             if (spell == ModSpells.LONGSWORD_PARRY.get() && dummy != null) {
                 // The dummy swings at the player: the guard must catch it, and the riposte plays its animation. In
                 // survival for the blow: a creative player shrugs damage off before anything can parry it

@@ -15,6 +15,7 @@ import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
@@ -117,6 +118,36 @@ public abstract class RuneSpell extends AbstractSpell {
 
     /** Which of the four kinds it is. */
     public abstract RuneCategory category();
+
+    /**
+     * Cast at {@code target} by {@code caster}'s Arcane Dome, from inside it (the offensive runes do it, each its own
+     * way, aimed at the one inside rather than where the caster looks). False if it cannot be cast at them.
+     */
+    public boolean domeStrike(Level level, int spellLevel, LivingEntity caster, LivingEntity target) {
+        return false;
+    }
+
+    @Nullable
+    private static List<RuneSpell> domeRunes;
+
+    /** The runes an Arcane Dome casts: every offensive one. */
+    public static List<RuneSpell> domeRunes() {
+        if (domeRunes == null) {
+            List<RuneSpell> out = new ArrayList<>();
+            for (var entry : com.waylays.arcanes.registry.ModSpells.SPELLS.getEntries()) {
+                if (entry.get() instanceof RuneSpell r && r.category() == RuneCategory.OFFENSIVE) {
+                    out.add(r);
+                }
+            }
+            domeRunes = List.copyOf(out);
+        }
+        return domeRunes;
+    }
+
+    /** The ground under {@code target}. */
+    protected static Vec3 groundUnder(LivingEntity target) {
+        return SpellUtil.groundAt(target.level(), target.position(), 3, 1);
+    }
 
     /** Its own lines in the tooltip (under its kind). */
     protected List<MutableComponent> info(int spellLevel, LivingEntity caster) {

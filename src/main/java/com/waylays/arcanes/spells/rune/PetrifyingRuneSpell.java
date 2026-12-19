@@ -84,4 +84,14 @@ public class PetrifyingRuneSpell extends RuneSpell {
         }
         super.onCast(level, spellLevel, entity, castSource, playerMagicData);
     }
+
+    /** In an Arcane Dome: the one inside is turned to stone up to the knees (not one already stone). */
+    @Override
+    public boolean domeStrike(Level level, int spellLevel, LivingEntity caster, LivingEntity target) {
+        if (target.hasEffect(com.waylays.arcanes.registry.ModEffects.PETRIFIED)) {
+            return false;
+        }
+        PetrifyBind.bind(level, caster, target, duration(spellLevel), GRIND_DAMAGE, getPower(spellLevel, caster));
+        return true;
+    }
 }

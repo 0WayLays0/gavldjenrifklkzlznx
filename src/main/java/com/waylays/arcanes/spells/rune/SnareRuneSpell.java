@@ -65,4 +65,12 @@ public class SnareRuneSpell extends RuneSpell {
         RuneFx.sound(level, at, SoundEvents.AMETHYST_BLOCK_PLACE, 1f, .7f);
         super.onCast(level, spellLevel, entity, castSource, playerMagicData);
     }
+
+    /** In an Arcane Dome: the snare is carved under the one inside. */
+    @Override
+    public boolean domeStrike(Level level, int spellLevel, LivingEntity caster, LivingEntity target) {
+        RuneSigil.carve(level, caster, RuneSigil.Kind.SNARE, groundUnder(target), level.random.nextFloat() * 360, RuneSigil.SNARE_RADIUS, 0, LIFE, spellLevel,
+                getPower(spellLevel, caster));
+        return true;
+    }
 }

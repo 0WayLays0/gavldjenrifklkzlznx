@@ -68,4 +68,12 @@ public class RuneRuptureSpell extends RuneSpell {
         SpellUtil.cameraShake(level, at, 10, 12);
         super.onCast(level, spellLevel, entity, castSource, playerMagicData);
     }
+
+    /** In an Arcane Dome: the spikes burst out under the one inside. */
+    @Override
+    public boolean domeStrike(net.minecraft.world.level.Level level, int spellLevel, LivingEntity caster, LivingEntity target) {
+        RuneArt.spawn(level, caster, this, RuneArt.Kind.RUPTURE, groundUnder(target), direction(level.random.nextFloat() * 360),
+                Math.min(radius(spellLevel), 2.5f), RuneArt.RUPTURE_TIME, getPower(spellLevel, caster));
+        return true;
+    }
 }

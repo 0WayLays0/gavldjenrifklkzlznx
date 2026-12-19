@@ -1,13 +1,9 @@
 package com.waylays.arcanes.gametest;
 
-import com.waylays.arcanes.ArcanesConfig;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.entity.rune.RuneArt;
 import com.waylays.arcanes.registry.ModSpells;
-import com.waylays.arcanes.spells.rune.ArcaneDomeSpell;
-import com.waylays.arcanes.spells.rune.EquivalentExchangeSpell;
 import com.waylays.arcanes.spells.rune.RuneCategory;
-import com.waylays.arcanes.spells.rune.RuneDebts;
 import com.waylays.arcanes.spells.rune.RuneSpell;
 import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
@@ -32,12 +28,10 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * Server-side checks run by CI for the newer Rune Magic spells (RuneArt): every rune spell has its kind, at least three
- * of each and five of Alchemy; the crows strike what is in their line; the chains hold their prey; the rupture throws up
+ * Server-side checks run by CI for the newer Rune Magic spells (RuneArt): every rune spell has its kind, at least six
+ * of each and four of Alchemy; the crows strike what is in their line; the chains hold their prey; the rupture throws up
  * what it reaches; the aegis stops arrows; the counter rune takes a blow and answers it; the soul link moves half a blow
- * onto the caster; the transmutation circle takes a foe's strength for two points of the caster's life; the equivalent
- * exchange gives back more than was given; the philosopher's ward keeps its bearer from dying once; the Arcane Dome rises
- * from its marks, poisons the foe inside, and its price is taken (maximum health and no spell). Each test runs alone.
+ * onto the caster. (The runes of Alchemy: AlchemyGameTests.) Each test runs alone.
  */
 @GameTestHolder(ArcanesOublies.MODID)
 @PrefixGameTestTemplate(false)
@@ -82,7 +76,7 @@ public final class RuneArtGameTests {
         }
         for (RuneCategory c : RuneCategory.values()) {
             int n = count.getOrDefault(c, 0);
-            helper.assertTrue(c == RuneCategory.ALCHEMY ? n == 5 : n >= 6, "expected more " + c + " rune spells, found " + n);
+            helper.assertTrue(c == RuneCategory.ALCHEMY ? n == 4 : n >= 6, "expected more " + c + " rune spells, found " + n);
         }
         helper.succeed();
     }
@@ -176,90 +170,6 @@ public final class RuneArtGameTests {
             float allyLost = allyBefore - ally.getHealth(), casterLost = casterBefore - w.getHealth();
             helper.assertTrue(allyLost > 3.5f && allyLost < 4.5f, "the ally lost " + allyLost + ", not half the blow");
             helper.assertTrue(casterLost > 3.5f, "the caster took " + casterLost + " of the blow");
-            done(helper);
-        });
-    }
-
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "rune_transmute", timeoutTicks = 60)
-    public static void transmutationTakesAFoesStrength(GameTestHelper helper) {
-        GameTestSetup.clearLeftovers(helper);
-        Witch w = caster(helper, .5, .5);
-        Husk h = husk(helper, 4.5, 4.5);
-        h.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 600, 1));
-        float before = w.getHealth();
-        RuneArt.spawn(helper.getLevel(), w, spell(ModSpells.TRANSMUTATION_CIRCLE), RuneArt.Kind.TRANSMUTE, at(helper, 4.5, 4.5), new Vec3(0, 0, 1),
-                RuneArt.TRANSMUTE_R, 100, 1);
-        helper.runAfterDelay(RuneArt.TRANSMUTE_EVERY + 2, () -> {
-            helper.assertTrue(!h.hasEffect(MobEffects.DAMAGE_BOOST), "the husk kept its strength");
-            helper.assertTrue(w.hasEffect(MobEffects.DAMAGE_BOOST), "the caster did not get the strength");
-            helper.assertTrue(w.getHealth() <= before - 1.9f, "the strength was not paid for");
-            done(helper);
-        });
-    }
-
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "rune_exchange", timeoutTicks = 40)
-    public static void equivalentExchangeGivesBackMore(GameTestHelper helper) {
-        GameTestSetup.clearLeftovers(helper);
-        Witch w = caster(helper, 2.5, 2.5);
-        Witch ally = caster(helper, 6.5, 6.5);
-        ally.setHealth(4);
-        ally.addEffect(new MobEffectInstance(MobEffects.POISON, 200, 0));
-        float casterBefore = w.getHealth();
-        float given = ((EquivalentExchangeSpell) ModSpells.EQUIVALENT_EXCHANGE.get()).exchange(helper.getLevel(), 1, w, ally);
-        helper.assertTrue(Math.abs(casterBefore - w.getHealth() - given) < .01f, "the caster did not give what was given");
-        helper.assertTrue(ally.getHealth() - 4 > given * 1.4f, "the ally did not get back more than was given (" + (ally.getHealth() - 4) + " for " + given + ")");
-        helper.assertTrue(!ally.hasEffect(MobEffects.POISON), "the ally was not cleansed");
-        done(helper);
-    }
-
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "rune_philosopher", timeoutTicks = 20)
-    public static void philosophersWardKeepsFromDyingOnce(GameTestHelper helper) {
-        GameTestSetup.clearLeftovers(helper);
-        Husk h = husk(helper, 4.5, 4.5);
-        h.getPersistentData().putLong(RuneDebts.WARD, helper.getLevel().getGameTime() + 200);
-        h.hurt(helper.getLevel().damageSources().generic(), 500);
-        helper.assertTrue(h.isAlive() && h.getHealth() > 0, "the ward did not keep the husk from dying");
-        h.invulnerableTime = 0;
-        h.hurt(helper.getLevel().damageSources().generic(), 500);
-        helper.assertTrue(!h.isAlive(), "the ward kept the husk from dying twice");
-        done(helper);
-    }
-
-    /** The dome rises from its marks, poisons the foe inside; its caster pays: maximum health and no spell. */
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "rune_dome", timeoutTicks = 80)
-    public static void arcaneDomeRisesAndIsPaidFor(GameTestHelper helper) {
-        GameTestSetup.clearLeftovers(helper);
-        ServerPlayer p = net.neoforged.neoforge.common.util.FakePlayerFactory.get(helper.getLevel(),
-                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "dome_tester"));
-        Vec3 c = at(helper, 4.5, 4.5);
-        p.moveTo(c.x - 3, c.y, c.z);
-        // A pig: a husk, undead, is immune to poison
-        Pig h = helper.spawnWithNoFreeWill(EntityType.PIG, new Vec3(4.5, 2, 4.5));
-        ArcaneDomeSpell dome = (ArcaneDomeSpell) ModSpells.ARCANE_DOME.get();
-        int need = ArcanesConfig.domeMarks();
-        RuneArt raised = null;
-        double maxBefore = p.getAttributeValue(Attributes.MAX_HEALTH);
-        try {
-            for (int k = 0; k < need; k++) {
-                double a = k * Math.PI * 2 / need;
-                raised = dome.lay(helper.getLevel(), 1, p, c.add(Math.cos(a) * 4.5, 0, Math.sin(a) * 4.5));
-                helper.assertTrue((raised == null) == (k < need - 1), "the dome rose after mark " + (k + 1) + " of " + need);
-            }
-            helper.assertTrue(raised != null && raised.getKind() == RuneArt.Kind.DOME, "no dome rose");
-            helper.assertTrue(ArcaneDomeSpell.marks(helper.getLevel(), p).isEmpty(), "the marks are still there");
-            double maxAfter = p.getAttributeValue(Attributes.MAX_HEALTH);
-            helper.assertTrue(maxBefore - maxAfter >= Math.min(ArcanesConfig.domeHealthLoss(), maxBefore - 2) - .01,
-                    "the dome's price was not taken from the caster's health (" + maxBefore + " -> " + maxAfter + ")");
-            helper.assertTrue(ArcanesConfig.domeLockHours() <= 0 || RuneDebts.lockedUntil(helper.getLevel().getServer(), p.getUUID()) > System.currentTimeMillis(),
-                    "the caster can still cast");
-        } catch (RuntimeException e) {
-            RuneDebts.data(helper.getLevel().getServer()).forgive(p.getUUID());
-            throw e;
-        }
-        helper.runAfterDelay(RuneArt.DOME_EVERY + 2, () -> {
-            RuneDebts.data(helper.getLevel().getServer()).forgive(p.getUUID());
-            p.getAttribute(Attributes.MAX_HEALTH).removeModifier(ArcanesOublies.id("rune_debt"));
-            helper.assertTrue(h.hasEffect(MobEffects.POISON), "the dome did not poison the pig inside");
             done(helper);
         });
     }

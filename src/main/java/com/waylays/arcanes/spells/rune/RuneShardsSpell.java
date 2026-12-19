@@ -73,4 +73,19 @@ public class RuneShardsSpell extends RuneSpell {
         RuneFx.sound(level, origin, SoundEvents.AMETHYST_BLOCK_RESONATE, .8f, 1.8f);
         super.onCast(level, spellLevel, entity, castSource, playerMagicData);
     }
+
+    /** In an Arcane Dome: the shards fall on the one inside from the dome's height. */
+    @Override
+    public boolean domeStrike(net.minecraft.world.level.Level level, int spellLevel, LivingEntity caster, LivingEntity target) {
+        float damage = getPower(spellLevel, caster);
+        Vec3 chest = target.position().add(0, target.getBbHeight() * .5, 0);
+        for (int i = 0; i < shards(spellLevel); i++) {
+            Vec3 origin = target.position().add((level.random.nextDouble() - .5) * 4, 4.5, (level.random.nextDouble() - .5) * 4);
+            RuneShard shard = new RuneShard(level, caster, damage, PIERCE);
+            shard.setPos(origin.x, origin.y, origin.z);
+            shard.shoot(chest.subtract(origin).normalize(), SPEED);
+            level.addFreshEntity(shard);
+        }
+        return true;
+    }
 }

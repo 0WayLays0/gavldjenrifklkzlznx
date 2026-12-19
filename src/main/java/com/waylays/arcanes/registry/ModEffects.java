@@ -44,6 +44,10 @@ public final class ModEffects {
     public static final DeferredHolder<MobEffect, MobEffect> PINNED = EFFECTS.register("pinned", PinnedEffect::new);
     public static final DeferredHolder<MobEffect, MobEffect> PETRIFIED = EFFECTS.register("petrified", PetrifiedEffect::new);
     public static final DeferredHolder<MobEffect, MobEffect> RUNE_EDGE = EFFECTS.register("rune_edge", RuneEdgeEffect::new);
+    /** The runes of Alchemy: the Philosopher's Stone's paralysis and price, the Portal of Judgement's void. */
+    public static final DeferredHolder<MobEffect, MobEffect> PARALYSED = EFFECTS.register("paralysed", com.waylays.arcanes.effect.ParalysedEffect::new);
+    public static final DeferredHolder<MobEffect, MobEffect> STONE_PRICE = EFFECTS.register("stone_price", com.waylays.arcanes.effect.StonePriceEffect::new);
+    public static final DeferredHolder<MobEffect, MobEffect> VOID_BOUND = EFFECTS.register("void_bound", com.waylays.arcanes.effect.VoidBoundEffect::new);
     /** Glyph Magic: an element's glyph inscribed on a creature, one effect per element (in {@link GlyphElement} order). */
     public static final List<DeferredHolder<MobEffect, MobEffect>> GLYPH_MARKS = Arrays.stream(GlyphElement.values())
             .map(element -> EFFECTS.register("glyph_" + element.id, () -> (MobEffect) new GlyphMarkEffect(element))).toList();

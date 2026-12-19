@@ -325,6 +325,7 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.SMOKE_SCENE.get(), com.waylays.arcanes.client.render.SmokeSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.ABERRATION_SCENE.get(), com.waylays.arcanes.client.render.AberrationSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.RUNE_ART.get(), com.waylays.arcanes.client.render.RuneArtRenderer::new);
+        event.registerEntityRenderer(ModEntities.ALCHEMY_RITE.get(), com.waylays.arcanes.client.render.AlchemyRiteRenderer::new);
         event.registerEntityRenderer(ModEntities.POLLUTED_SCENE.get(), com.waylays.arcanes.client.render.PollutedSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.CLAW_SCENE.get(), com.waylays.arcanes.client.render.ClawSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.OBSIDIAN_SCENE.get(), com.waylays.arcanes.client.render.ObsidianSceneRenderer::new);

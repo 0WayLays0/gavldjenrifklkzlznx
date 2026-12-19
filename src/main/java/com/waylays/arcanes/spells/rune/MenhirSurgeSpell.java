@@ -82,4 +82,11 @@ public class MenhirSurgeSpell extends RuneSpell {
         SpellUtil.cameraShake(level, entity.position(), 10, 10);
         super.onCast(level, spellLevel, entity, castSource, playerMagicData);
     }
+
+    /** In an Arcane Dome: a standing stone bursts up under the one inside. */
+    @Override
+    public boolean domeStrike(Level level, int spellLevel, LivingEntity caster, LivingEntity target) {
+        Runestone.menhir(level, caster, groundUnder(target), (int) level.getGameTime() + 4, .85f, getPower(spellLevel, caster));
+        return true;
+    }
 }

@@ -218,19 +218,20 @@ couleurs du Feu Stellaire) et une ligne « Catégorie » dans l'infobulle du sor
 | **Rune de Célérité** (Haste Rune, peu commun) | Des runes de vitesse s'allument aux pieds et aux mains du lanceur et de ses alliés proches (6 blocs) : Vitesse et Célérité (II à partir du niveau 3), 12 à 20 s. |
 | **Phare Runique** (Rune Beacon, rare) | Une pierre levée de deepslate sculptée sort du sol là où l'on vise, entourée de pierres plus petites et cerclée de runes (18 à 30 s) : les alliés autour (7 blocs) régénèrent (Régénération II au niveau 5), les ennemis autour brillent et se voient à travers les murs. |
 
-**Alchimie** : l'échange équivalent. Ces runes sont très puissantes, mais chacune **demande quelque chose** en retour :
-de la vie, de l'expérience, du temps.
+**Alchimie** : les runes écrites en rouge. Violettes et noires comme toutes les runes, leur écriture est rouge ; elles
+sont très puissantes, et chacune **se paie**. Les quatre sont **INSPIRÉES** d'œuvres connues (le dôme d'une « extension
+du territoire » de Jujutsu Kaisen, le kagune de Tokyo Ghoul, les portails des Éliatropes de Wakfu, la sphère noire d'All
+For One dans My Hero Academia) : l'idée seulement ; les runes, leur dessin et leurs règles sont originaux.
 
 | Sort | Effet | Prix |
 |---|---|---|
-| **Dôme des Arcanes** (Arcane Dome, légendaire) | On lance le sort **plusieurs fois** : chaque fois, une marque de transmutation se pose là où l'on vise (pas à moins de 3 blocs d'une autre). Quand assez de marques (4 par défaut) entourent un endroit, elles se lèvent en un **dôme** au-dessus (rayon de 5 à 16 blocs selon l'écart des marques, 40 s) : les ennemis dedans sont **empoisonnés** tant qu'il tient (sauf les morts-vivants, que le poison n'atteint pas), et toutes les 3 s la rune frappe certains d'entre eux (pics de deepslate sous leurs pieds). Si les marques ne l'entourent pas (trop serrées), le dôme ne se lève pas. | Au moment où le dôme se lève : **5 cœurs de vie maximum en moins pendant 3 heures** et **aucun sort pendant 1 heure** (les techniques de combat restent). En temps réel : le temps court même hors ligne. Réglable par le staff (`rune_alchemy` dans la config serveur). |
-| **Prix du Sang** (Blood Price, épique) | Un champ de pics de pierre noire (blackstone) jaillit tout autour du lanceur (6 blocs) : chaque ennemi atteint reçoit 1,5 à 2 fois ce qui a été payé. | Les deux cinquièmes de la vie qu'il reste au lanceur (impossible sous 2 cœurs). |
-| **Échange Équivalent** (Equivalent Exchange, rare) | L'allié regardé récupère 1,6 à 2 fois ce qui a été donné, et toutes ses mauvaises altérations sont retirées. Deux cercles de transmutation, un flot d'or entre eux. | La moitié de la vie qu'il reste au lanceur. |
-| **Cercle de Transmutation** (Transmutation Circle, épique) | Un cercle de transmutation se grave là où l'on vise (5 blocs, 10 à 14 s) : les bonus que portent les ennemis dedans (force, vitesse, régénération…) leur sont pris et passent au lanceur ; les ennemis dedans sont ralentis. | Deux points de vie par bonus pris. |
-| **Rune Philosophale** (Philosopher's Rune, légendaire) | L'allié regardé (ou le lanceur) est soigné entièrement, purifié, et pendant une minute **ne peut pas mourir une fois** (il se relève avec un quart de sa vie). | 15 niveaux d'expérience, et 2 cœurs de vie maximum en moins pendant 1 heure (réglable). |
+| **Dôme Arcanique** (Arcane Dome, légendaire, l'ultime) | On lance le sort **6 fois, chaque fois ailleurs** (pas à moins de 3 blocs d'une autre marque, jusqu'à 24 blocs) : une marque écrite en rouge se pose là où l'on vise. À la sixième, les marques se lèvent en un **dôme** violet et noir au-dessus d'elles, **d'autant plus grand qu'elles étaient écartées** (rayon de 6 à 28 blocs, 40 à 60 s) : rangées d'écriture runique rouge sur sa structure et flottant dedans, runes qui montent (décor). À l'intérieur, **les runes offensives** (Corbeaux, Chaînes, Rupture, Piège, Éclats, Menhirs, Pétrification) sont lancées encore et encore sur **tous sauf le lanceur et ses alliés**, et aucun ennemi n'en sort (la paroi le renvoie dedans). Il tombe si son lanceur meurt ou s'en va. | **Aucune magie du tout pendant 10 minutes** (temps réel, même hors ligne ; les techniques de combat restent). Jamais en créatif. Le staff le lève avec **`/pardonrunes [joueurs]`** ; réglable (`rune_alchemy` dans la config serveur). |
+| **Sacrifice** (épique, s'active et se coupe) | Le lanceur **sacrifie un sens au hasard** : la vue (cécité), la vitesse (lenteur), l'équilibre (nausée) ou 3 cœurs de vie maximum. En échange, **8 pattes d'araignée en pierre runique** (deepslate) sortent de son dos : elles frappent qui s'approche (4,5 blocs), le **repoussent** et lui laissent **Wither ou Obscurité** au hasard ; elles frappent aussi **plus loin** (7,5 blocs) celui que le lanceur regarde (portée des pattes seulement, pas de la main). Fumée violette des pattes et du corps, petits éclairs rouges, écriture runique qui flotte autour. Relancer le sort le coupe et rend le sens. | **Pas de durée**, mais plus on le garde, plus les éclairs rouges grossissent ; **après 2 minutes** ils frappent le lanceur, de plus en plus fort chaque minute (puis Faiblesse, puis Wither). |
+| **Portail du Jugement** (épique) | Un portail s'ouvre là où l'on vise : **au sol ou sur un mur** (debout contre le mur, comme une porte). Qui marche dessus ou entre dedans (sauf les alliés) est **aspiré dans le vide** : 4 s hors du monde, écran noir et violet, il **suffoque** (barre d'air qui se vide, dégâts chaque seconde), puis il est **remis à sa place**, au bord du portail. Si le **lanceur** y entre : **purifié** de toutes ses altérations néfastes ; **accroupi**, le portail **explose** à la place (5 blocs, plusieurs ennemis, **aucun bloc cassé**). Dans les deux cas il se referme. Un portail à la fois (30 à 50 s). Écriture runique autour, fumée qui en sort, petits éclairs violets. | **Lenteur et Fatigue de minage** tant qu'un portail est ouvert. |
+| **Pierre Philosophale** (légendaire, se charge 2 s) | Une **sphère violette pleine de pierres runiques** se forme dans la main ; des éclairs rouges y naissent et deviennent de plus en plus violents jusqu'au lancer. Qui est touché reçoit des **éclairs rouges** qui restent sur lui : **paralysé 5 s toutes les 10 s** (ni marcher, ni sauter, ni frapper, ni lancer de sort), **empoisonné pendant la paralysie**. Ils tiennent **jusqu'à ce que le lanceur ait pris assez de coups** (4 à 6 selon le niveau ; au plus 3 minutes). | Pendant **3 minutes**, le lanceur devient **aveugle 10 s de temps en temps**, au hasard. |
 
-Le lanceur voit sur sa barre d'action pourquoi une rune ne prend pas (pas d'allié regardé, pas assez de vie ou de
-niveaux, marque trop proche, temps restant sans sort). Livre : **Codex des Runes Anciennes** (couvertures de pierre grise
+Le lanceur voit sur sa barre d'action pourquoi une rune ne prend pas (pas d'allié regardé, marque trop proche, temps
+restant sans magie). Livre : **Codex des Runes Anciennes** (couvertures de pierre grise
 gravée, cercle de runes lumineux, coins de fer, gemme violette). Focus de l'école : briques de pierre sculptées. Les runes
 et les cercles de transmutation sont dessinés pour l'addon (aucun alphabet réel).
 
@@ -686,6 +687,9 @@ lumière.
 **`/marchesurleau`** (staff) : l'eau porte le joueur comme un sol (comme la lave pour un arpenteur) ; accroupi, il y entre
 normalement. Seul : bascule pour soi ; `/marchesurleau <joueurs> [oui|non]` pour d'autres.
 
+**`/pardonrunes [joueurs]`** (staff) : lève les prix des runes d'Alchimie (les 10 minutes sans magie du Dôme Arcanique, la
+cécité de la Pierre Philosophale, le vide du Portail du Jugement). Seul : pour soi.
+
 **Meule** : la lame est maintenant posée sur la meule, le long de sa jante, et va et vient pendant qu'on appuie.
 
 ### Pièges
@@ -974,7 +978,7 @@ lui, ces actions ne font rien.
 `/global`, `/setname`, `/rp`, `/taille` seul pour voir sa taille, `/porter lacher`) sont
 à tout le monde. Toutes les autres (narrations, `/horreur`, `/peur`, `/ecrire`, `/declencheur`, `/voix`, `/ecran`,
 `/arme`, `/taille <joueurs>`, `/vitesse`, `/hp`, `/porter <porteur> <porté>`, `/voir`, `/pseudos`, `/warp`, `/warplist`,
-`/warpgrp`, `/setwarp`, `/delwarp`, `/back`, `/invsee`, `/repair`, `/meule`, `/piege`, `/marchesurleau`, `/arcanes sorts`,
+`/warpgrp`, `/setwarp`, `/delwarp`, `/back`, `/invsee`, `/repair`, `/meule`, `/piege`, `/marchesurleau`, `/pardonrunes`, `/arcanes sorts`,
 `/arcanes metiers`, `/rp qui`, `/rp nom`) et le lecteur de musique sont au staff : il faut être **opérateur** (`/op`,
 niveau 2). Dans `serverconfig/arcanes_oublies-roleplay-server.toml` (partie `roleplay`), les réglages `voirPermission`,
 `horreurPermission`, `warpPermission`, `setwarpPermission`, `backPermission`, `invseePermission`, `repairPermission`,

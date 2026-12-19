@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Rune Magic art: the runes (a sheet of glyphs, the carved and glowing circles, a path tile), the light effects
 (pulse ring, glow, lightning arc, the ward's curtain), the newer spells' pieces (crows, slash, the circle and
-mark of transmutation, the dome's lattice), spell icons, the Elder Rune Codex, its affinity ring and the
-effect icons.
+mark of transmutation, the dome's lattice), the runes of Alchemy's (a band of runic writing, a puff of smoke, the
+portal's whirl), spell icons, the Elder Rune Codex, its affinity ring and the effect icons.
 
 Called by gen_assets.py (run that one). All art is original: the runes are drawn here, stave and branches, after no
 real alphabet. Additive textures (drawn with RenderType.eyes) are greyscale on black, tinted by the renderers. Carved
@@ -719,6 +719,7 @@ GOLDC = (240, 192, 96)
 GOLD_DARK = (150, 100, 30)
 MINTC = (140, 240, 192)
 CRIM = (255, 32, 80)
+RUNE_RED = (255, 34, 56)
 
 
 def rune_crows_icon():
@@ -906,91 +907,181 @@ def rune_beacon_icon():
 
 
 def arcane_dome_icon():
-    img = _icon_base((80, 60, 30), NIGHT, 8, 10)
+    """The dome: a violet lattice over the ground, its runes red."""
+    img = _icon_base((70, 14, 60), NIGHT, 8, 10)
     return _grid(img, [
         "................",
-        "......rrrr......",
-        "....rr.vv.rr....",
-        "...r..v..v..r...",
-        "..r..v....v..r..",
-        "..r.v......v.r..",
-        ".r..v......v..r.",
-        ".r.v........v.r.",
-        ".r.v........v.r.",
-        "gGgggggGgggggGg.",
-        ".G.....G.....G..",
-        "................",
-    ], {"r": ROSE, "v": VIO, "g": GOLD_DARK, "G": GOLDC}, 0, 2)
+        "......vvvv......",
+        "....vv.rr.vv....",
+        "...v..r..r..v...",
+        "..v.r..vv..r.v..",
+        "..v..r....r..v..",
+        ".v..v.r..r.v..v.",
+        ".v.r..v..v..r.v.",
+        ".v..r......r..v.",
+        "dRdddRddddRdddR.",
+        ".R.....R.....R..",
+    ], {"v": VIO, "r": RUNE_RED, "d": DEEPV, "R": RUNE_RED}, 0, 2)
 
 
-def blood_price_icon():
-    img = _icon_base((90, 10, 30), NIGHT, 8, 11)
+def sacrifice_icon():
+    """Spider legs of rune-stone fanning out of a back, red at their claws."""
+    img = _icon_base((60, 10, 40), NIGHT, 8, 8)
     return _grid(img, [
-        ".......c........",
-        "......cc........",
-        "......cC...c....",
-        "..c...CC..cc....",
-        "..cc..CC..cC....",
-        "..CC.cCC..CC..c.",
-        ".cCC.CCd.cCd.cc.",
-        ".CCd.Cdd.Cdd.CC.",
-        ".Cdd.ddd.ddd.Cd.",
-        "gggggggggggggggg",
-        "..G....G....G...",
-    ], {"c": CRIM, "C": (58, 46, 54), "d": (24, 16, 22), "g": GOLD_DARK, "G": GOLDC}, 0, 1)
+        "..r..........r..",
+        "...s........s...",
+        "r..s.s....s.s..r",
+        ".s..s.s..s.s..s.",
+        "..s..sVVVVs..s..",
+        "...ss.VvvV.ss...",
+        ".....sVvvVs.....",
+        "...ss.VvvV.ss...",
+        "..s..sVVVVs..s..",
+        ".s..s......s..s.",
+        "r..s........s..r",
+        "...r........r...",
+    ], {"s": (96, 92, 110), "V": VIO, "v": (60, 20, 90), "r": RUNE_RED}, 0, 2)
 
 
-def equivalent_exchange_icon():
-    img = _icon_base((80, 60, 30), NIGHT)
-    return _grid(img, [
-        "................",
-        "..GG........rr..",
-        ".GggG......rRRr.",
-        ".GggG..>...rRRr.",
-        "..GG...>>...rr..",
-        "......>>>>......",
-        ".......>>.......",
-        ".......>........",
-        "..gggg....rrrr..",
-        ".g....g..r....r.",
-        "..gggg....rrrr..",
-    ], {"G": GOLDC, "g": GOLD_DARK, "r": ROSE, "R": PINK, ">": (255, 230, 180)}, 0, 2)
-
-
-def transmutation_circle_icon():
-    img = _icon_base((80, 60, 30), NIGHT)
+def judgement_portal_icon():
+    """A portal on the void: a black hole in a violet ring, runes round it, smoke rising."""
+    img = _icon_base((40, 8, 60), NIGHT)
     d = ImageDraw.Draw(img)
-    d.ellipse((1, 1, 14, 14), outline=GOLDC + (255,))
-    d.polygon([(8, 3), (13, 11), (3, 11)], outline=ROSE + (255,))
-    d.polygon([(8, 13), (13, 5), (3, 5)], outline=GOLD_DARK + (255,))
-    img.putpixel((8, 8), (255, 255, 255, 255))
+    d.ellipse((2, 3, 13, 14), fill=(6, 2, 10, 255), outline=VIO + (255,))
+    d.arc((4, 5, 11, 12), 200, 470, fill=(120, 60, 200, 255))
+    for x, y in ((1, 8), (14, 8), (7, 1), (8, 15), (3, 3), (12, 3)):
+        img.putpixel((x, y), RUNE_RED + (255,))
+    img.putpixel((7, 0), (120, 90, 140, 255))
+    img.putpixel((9, 1), (120, 90, 140, 255))
     return img
 
 
-def philosophers_rune_icon():
-    img = _icon_base((90, 70, 30), NIGHT)
+def philosophers_stone_icon():
+    """A violet sphere with rune-stones in it, red lightning round it."""
+    img = _icon_base((60, 10, 50), NIGHT)
     return _grid(img, [
-        "................",
-        ".....GGGGGG.....",
-        "................",
-        ".......rr.......",
-        "......rRRr......",
-        ".....rRwwRr.....",
-        ".....rRwwRr.....",
-        "......rRRr......",
-        ".......rr.......",
-        "................",
-        "...gGGGGGGGGg...",
-        "..g..........g..",
-        "...gGGGGGGGGg...",
-    ], {"G": GOLDC, "g": GOLD_DARK, "r": ROSE, "R": (255, 120, 200), "w": (255, 250, 230)}, 0, 1)
+        "..r..........r..",
+        "...r..VVVV..r...",
+        "....VVvvvvVV....",
+        "...VvsSvvsSvV...",
+        "..rVvSSvvSSvVr..",
+        "..VvvvvsSvvvvV..",
+        "..VvsSvSSvsSvV..",
+        "..VvSSvvvvSSvV..",
+        "...VvvvsSvvvV...",
+        "..r.VVvvvvVV.r..",
+        ".r....VVVV....r.",
+    ], {"V": VIO, "v": (70, 24, 110), "s": (88, 86, 98), "S": (130, 128, 140), "r": RUNE_RED}, 0, 2)
+
+
+def paralysed_effect_icon():
+    """18x18: red lightning round a figure that cannot move."""
+    img = Image.new("RGBA", (18, 18), (0, 0, 0, 0))
+    return _grid_any(img, [
+        "..r...............",
+        "...r.....oo....r..",
+        "..r.....oSSo..r...",
+        "...r....oSSo...r..",
+        ".........oo.......",
+        "......ooSSSSoo....",
+        ".r...oSSSSSSSSo.r.",
+        "..r..oSoSSSSoSo..r",
+        ".r...oSooSSooSo.r.",
+        ".........SS.......",
+        "........oSSo......",
+        ".......oS..So.....",
+        "..r...oS....So..r.",
+        "...r..oo....oo.r..",
+    ], {"o": NIGHT, "S": (150, 140, 160), "r": RUNE_RED}, 0, 2)
+
+
+def stone_price_effect_icon():
+    """18x18: an eye closed under a red rune."""
+    img = Image.new("RGBA", (18, 18), (0, 0, 0, 0))
+    return _grid_any(img, [
+        "........r.........",
+        ".......rrr........",
+        "........r.........",
+        "......r.r.r.......",
+        "..................",
+        "...oooooooooooo...",
+        "..oVVVVVVVVVVVVo..",
+        ".oVVoooooooooVVVo.",
+        "..oo.o.o.o.o.ooo..",
+    ], {"o": NIGHT, "V": VIO, "r": RUNE_RED}, 0, 4)
+
+
+def void_bound_effect_icon():
+    """18x18: a black hole ringed with violet, a red rune in it."""
+    img = Image.new("RGBA", (18, 18), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse((2, 2, 15, 15), fill=(6, 2, 10, 255), outline=VIO + (255,))
+    d.arc((4, 4, 13, 13), 30, 300, fill=(110, 50, 180, 255))
+    for y in range(6, 12):
+        img.putpixel((8, y), RUNE_RED + (255,))
+    img.putpixel((9, 7), RUNE_RED + (255,))
+    img.putpixel((10, 8), RUNE_RED + (255,))
+    return img
+
+
+def script_texture():
+    """512 x 128 band of runic writing: four rows of runes, tiling along its length (greyscale on black, additive)."""
+    W, H = 2048, 512
+    big = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(big)
+    rng = random.Random(9090)
+    rows = 4
+    for row in range(rows):
+        cy = (row + .5) * H / rows
+        x = 30
+        while x < W - 60:
+            h = rng.uniform(70, 95)
+            rune(d, x, cy, h, rng.randint(0, 99999), 11)
+            x += h * rng.uniform(.62, .85)
+            if rng.random() < .12:
+                x += 40
+    img = big.filter(ImageFilter.GaussianBlur(2)).resize((512, 128), Image.LANCZOS)
+    rgb = Image.merge("RGB", [img] * 3)
+    return bloom(rgb, 2, .9)
+
+
+def smoke_texture():
+    """64 x 64 puff of smoke: white, its alpha a soft cloud (drawn see-through, tinted by the renderer)."""
+    n = 64
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    for y in range(n):
+        for x in range(n):
+            r = math.hypot(x + .5 - n / 2, y + .5 - n / 2) / (n / 2)
+            cloud = .55 + .45 * fbm(x / 14, y / 14, 4, 4242)
+            a = max(0.0, 1 - r) ** 1.4 * cloud
+            px[x, y] = (255, 255, 255, int(min(1, a * 1.3) * 255))
+    return img
+
+
+def vortex_texture():
+    """128 x 128 whirl: arms of light curling into the middle (greyscale on black, additive)."""
+    n = 128
+    img = Image.new("RGB", (n, n))
+    px = img.load()
+    for y in range(n):
+        for x in range(n):
+            dx, dy = (x + .5 - n / 2) / (n / 2), (y + .5 - n / 2) / (n / 2)
+            r = math.hypot(dx, dy)
+            if r > 1:
+                continue
+            a = math.atan2(dy, dx)
+            arms = .5 + .5 * math.cos(3 * a + 7 * r)
+            v = arms ** 3 * (1 - r) ** .6 * min(1, r * 3) + .25 * (1 - r) ** 4
+            px[x, y] = (int(min(1, v) * 255),) * 3
+    return img.convert("RGBA")
 
 
 NEW_ICONS = (("rune_crows", rune_crows_icon), ("spectral_chains", spectral_chains_icon), ("rune_rupture", rune_rupture_icon),
              ("rune_aegis", rune_aegis_icon), ("chain_ward", chain_ward_icon), ("counter_rune", counter_rune_icon),
              ("soul_link", soul_link_icon), ("haste_rune", haste_rune_icon), ("rune_beacon", rune_beacon_icon),
-             ("arcane_dome", arcane_dome_icon), ("blood_price", blood_price_icon), ("equivalent_exchange", equivalent_exchange_icon),
-             ("transmutation_circle", transmutation_circle_icon), ("philosophers_rune", philosophers_rune_icon))
+             ("arcane_dome", arcane_dome_icon), ("sacrifice", sacrifice_icon), ("judgement_portal", judgement_portal_icon),
+             ("philosophers_stone", philosophers_stone_icon))
 
 
 def art_main():
@@ -1002,6 +1093,12 @@ def art_main():
     g.save(dome_texture(), "textures/entity/rune/dome.png")
     g.save(band_texture(), "textures/entity/rune/band.png")
     g.save(fill_texture(), "textures/entity/rune/fill.png")
+    g.save(script_texture(), "textures/entity/rune/script.png")
+    g.save(smoke_texture(), "textures/entity/rune/smoke.png")
+    g.save(vortex_texture(), "textures/entity/rune/vortex.png")
+    g.save(paralysed_effect_icon(), "textures/mob_effect/paralysed.png")
+    g.save(stone_price_effect_icon(), "textures/mob_effect/stone_price.png")
+    g.save(void_bound_effect_icon(), "textures/mob_effect/void_bound.png")
     for name, icon in NEW_ICONS:
         g.save(icon(), f"textures/gui/spell_icons/{name}.png")
 

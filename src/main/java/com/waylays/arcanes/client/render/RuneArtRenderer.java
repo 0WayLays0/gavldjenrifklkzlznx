@@ -28,14 +28,12 @@ import static com.waylays.arcanes.client.render.ElementFx.FULL;
 /**
  * The newer Rune Magic spells, drawn (see {@link RuneArt}): crows of dark rune-light with magenta trails, chains of
  * interlocked rings of light, spikes and standing stones of real deepslate (never crystal), a sphere and a dome of rune lattice, sigils and circles of
- * transmutation laid flat (whole textures on flat squares, never wrapped round a ring), slashes. Violet and magenta;
- * the Alchemy spells gold and magenta, the Blood Price crimson.
+ * transmutation laid flat (whole textures on flat squares, never wrapped round a ring), slashes. Violet and magenta.
  */
 public class RuneArtRenderer extends EntityRenderer<RuneArt> {
     private static final ResourceLocation CROW_UP = tex("crow_up"), CROW_DOWN = tex("crow_down"), SLASH = tex("slash"),
-            ALCHEMY = tex("alchemy"), MARK = tex("mark"), DOME = tex("dome"), BAND = tex("band"), FILL = tex("fill");
-    private static final int VIOLET = 0x9A4DFF, MAGENTA = 0xFF3FB0, PINK = 0xFF9BE0, DEEP = 0x2A0840, GOLD = 0xF0C060, WHITE = 0xFFFFFF,
-            CRIMSON = 0xFF2050, BLOOD_DEEP = 0x48001A, MINT = 0x8CF0C0;
+            MARK = tex("mark"), DOME = tex("dome"), BAND = tex("band"), FILL = tex("fill");
+    private static final int VIOLET = 0x9A4DFF, MAGENTA = 0xFF3FB0, PINK = 0xFF9BE0, DEEP = 0x2A0840, WHITE = 0xFFFFFF, MINT = 0x8CF0C0;
     private static final Vector3f UP = new Vector3f(0, 1, 0);
     /** The stone of the spikes and the beacon: deepslate in its kinds; the Blood Price's, blackstone. */
     private static final BlockState[] DEEPSLATE = {Blocks.DEEPSLATE.defaultBlockState(), Blocks.COBBLED_DEEPSLATE.defaultBlockState(),
@@ -62,21 +60,12 @@ public class RuneArtRenderer extends EntityRenderer<RuneArt> {
             case CROWS -> crows(e, poseStack, buffer, view, age);
             case CHAINS -> chains(e, poseStack, buffer, age, partialTicks, fade);
             case RUPTURE -> spikes(e, poseStack, buffer, view, age, e.getSize(), DEEP, MAGENTA, 18, false, packedLight);
-            case BLOOD -> {
-                circle(poseStack, buffer, ALCHEMY, new Vector3f(), e.getSize() * 2.1f, age * .01f, BossMesh.glow(CRIMSON, .8f * fade));
-                spikes(e, poseStack, buffer, view, age, e.getSize(), BLOOD_DEEP, CRIMSON, 28, true, packedLight);
-            }
             case AEGIS -> aegis(e, poseStack, buffer, age, partialTicks, fade);
             case CHAIN_WARD -> chainWard(e, poseStack, buffer, age, partialTicks, fade);
             case COUNTER -> counter(e, poseStack, buffer, view, age, partialTicks);
             case LINK -> link(e, poseStack, buffer, age, partialTicks, fade);
             case HASTE -> haste(e, poseStack, buffer, view, age, partialTicks);
             case BEACON -> beacon(e, poseStack, buffer, view, age, fade, packedLight);
-            case MARK -> mark(poseStack, buffer, view, age, fade);
-            case DOME -> dome(e, poseStack, buffer, age, fade);
-            case EXCHANGE -> exchange(e, poseStack, buffer, view, age, partialTicks, fade);
-            case TRANSMUTE -> transmute(e, poseStack, buffer, view, age, fade);
-            case PHILOSOPHER -> philosopher(e, poseStack, buffer, view, age, partialTicks, fade);
         }
         buffer.flush(out);
         super.render(e, entityYaw, partialTicks, poseStack, out, packedLight);
@@ -245,7 +234,7 @@ public class RuneArtRenderer extends EntityRenderer<RuneArt> {
         }
     }
 
-    // ---------------------------------------------------------------- Rune Rupture, Blood Price
+    // ---------------------------------------------------------------- Rune Rupture
 
     private void spikes(RuneArt e, PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age, float r, int root, int tip, int count,
                         boolean blood, int light) {
@@ -426,71 +415,6 @@ public class RuneArtRenderer extends EntityRenderer<RuneArt> {
             RitualMesh.billboard(BossMesh.light(buffer, RuneRender.GLYPHS), poseStack, view, new Vector3f(Mth.cos(a) * 1.3f, 1.2f + bob + Mth.sin(age * .1f + i) * .2f,
                     Mth.sin(a) * 1.3f), .45f, 0, (i * 5 + e.getId()) & 15, BossMesh.glow(PINK, .8f * fade), FULL);
         }
-    }
-
-    // ---------------------------------------------------------------- Arcane Dome
-
-    private void mark(PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age, float fade) {
-        float pulse = .75f + .25f * Mth.sin(age * .15f);
-        circle(poseStack, buffer, MARK, new Vector3f(), 2.4f, age * .01f, BossMesh.glow(GOLD, .9f * pulse * fade));
-        circle(poseStack, buffer, RuneRender.RING_GLOW, new Vector3f(), 3.2f, -age * .02f, BossMesh.glow(MAGENTA, .5f * fade));
-        RitualMesh.shaft(BossMesh.light(buffer, BAND), poseStack.last(), view.eye(), new Vector3f(0, 0, 0), new Vector3f(0, 3.5f, 0), .25f,
-                BossMesh.glow(GOLD, .45f * pulse * fade), FULL);
-    }
-
-    private void dome(RuneArt e, PoseStack poseStack, MultiBufferSource buffer, float age, float fade) {
-        float r = e.getSize() * BossMesh.ramp(age, 0, 20);
-        PoseStack.Pose p = poseStack.last();
-        circle(poseStack, buffer, ALCHEMY, new Vector3f(), e.getSize() * 2.05f, age * .003f, BossMesh.glow(GOLD, .9f * fade));
-        circle(poseStack, buffer, RuneRender.RING_GLOW, new Vector3f(), e.getSize() * 1.2f, -age * .005f, BossMesh.glow(MAGENTA, .7f * fade));
-        Vector3f c = new Vector3f();
-        // Only its upper half: a dome standing on the ground
-        BossMesh.sphere(BossMesh.see(buffer, FILL), p, c, r, 16, 28, 0, 0, .5f, BossMesh.argb(0x3A0A50, .16f * fade), FULL);
-        BossMesh.sphere(BossMesh.light(buffer, DOME), p, c, r, 16, 28, age * .002f, 0, .5f, BossMesh.glow(MAGENTA, .6f * fade), FULL);
-        BossMesh.sphere(BossMesh.light(buffer, DOME), p, c, r * .985f, 16, 28, -age * .003f + .5f, 0, .5f, BossMesh.glow(VIOLET, .4f * fade), FULL);
-    }
-
-    // ---------------------------------------------------------------- Equivalent Exchange, Transmutation, Philosopher's Rune
-
-    private void exchange(RuneArt e, PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age, float pt, float fade) {
-        Entity t = e.target();
-        circle(poseStack, buffer, ALCHEMY, new Vector3f(), 2.6f, age * .03f, BossMesh.glow(GOLD, .9f * fade));
-        if (t == null) {
-            return;
-        }
-        Vector3f to = rel(e, t, pt, 0);
-        circle(poseStack, buffer, ALCHEMY, to, 2.6f, -age * .03f, BossMesh.glow(MAGENTA, .9f * fade));
-        Vector3f a = new Vector3f(0, 1.1f, 0), b = new Vector3f(to).add(0, t.getBbHeight() * .55f, 0);
-        for (int i = 0; i < 14; i++) {
-            float s = (age * .05f + i / 14f) % 1;
-            Vector3f at = new Vector3f(a).lerp(b, s).add(0, Mth.sin(s * Mth.PI) * 1.2f, 0);
-            bloom(poseStack, buffer, view, at, .5f, BossMesh.mix(GOLD, MAGENTA, s), .9f * fade);
-        }
-    }
-
-    private void transmute(RuneArt e, PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age, float fade) {
-        float r = e.getSize();
-        float lit = .7f + .3f * (1 - BossMesh.ramp(e.sinceFlash(0), 0, 10));
-        circle(poseStack, buffer, ALCHEMY, new Vector3f(), r * 2.1f, age * .01f, BossMesh.glow(GOLD, .95f * lit * fade));
-        circle(poseStack, buffer, MARK, new Vector3f(0, .02f, 0), r * 1.1f, -age * .02f, BossMesh.glow(MAGENTA, .8f * lit * fade));
-        PoseStack.Pose p = poseStack.last();
-        for (int k = 0; k < 8; k++) {
-            float a = k * Mth.TWO_PI / 8 + age * .01f;
-            Vector3f base = new Vector3f(Mth.cos(a) * r, 0, Mth.sin(a) * r);
-            float h = 1.5f + Mth.sin(age * .2f + k) * .5f;
-            RitualMesh.shaft(BossMesh.light(buffer, BAND), p, view.eye(), base, new Vector3f(base).add(0, h, 0), .18f, BossMesh.glow(GOLD, .5f * fade), FULL);
-        }
-    }
-
-    private void philosopher(RuneArt e, PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age, float pt, float fade) {
-        Entity t = e.target();
-        Vector3f at = t == null ? new Vector3f() : rel(e, t, pt, 0);
-        float height = t == null ? 1.8f : t.getBbHeight();
-        circle(poseStack, buffer, ALCHEMY, at, 3.2f, age * .02f, BossMesh.glow(GOLD, fade));
-        BossMesh.annulus(BossMesh.light(buffer, BAND), poseStack.last(), new Vector3f(at).add(0, height + .35f, 0), new Vector3f(1, 0, 0), new Vector3f(0, 0, 1),
-                .32f, .42f, 28, 1, age * .05f, 0, BossMesh.glow(GOLD, fade), BossMesh.glow(GOLD, fade), FULL, true);
-        RitualMesh.shaft(BossMesh.light(buffer, BAND), poseStack.last(), view.eye(), at, new Vector3f(at).add(0, 5, 0), .9f, BossMesh.glow(GOLD, .45f * fade), FULL);
-        bloom(poseStack, buffer, view, new Vector3f(at).add(0, height * .6f, 0), 2.4f, GOLD, .4f * fade);
     }
 
     @Override

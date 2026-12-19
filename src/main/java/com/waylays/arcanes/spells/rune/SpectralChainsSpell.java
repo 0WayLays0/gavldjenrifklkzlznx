@@ -68,4 +68,12 @@ public class SpectralChainsSpell extends RuneSpell {
                 getPower(spellLevel, entity));
         super.onCast(level, spellLevel, entity, castSource, playerMagicData);
     }
+
+    /** In an Arcane Dome: the chains rise round the one inside. */
+    @Override
+    public boolean domeStrike(net.minecraft.world.level.Level level, int spellLevel, LivingEntity caster, LivingEntity target) {
+        RuneArt.spawn(level, caster, this, RuneArt.Kind.CHAINS, groundUnder(target), direction(level.random.nextFloat() * 360), RuneArt.CHAINS_R * .7f,
+                RuneArt.CHAINS_RISE + hold(spellLevel), getPower(spellLevel, caster));
+        return true;
+    }
 }

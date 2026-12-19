@@ -743,6 +743,10 @@ public final class ModEntities {
             "chronomancy_scene", EntityType.Builder.<com.waylays.arcanes.entity.chronomancy.ChronomancyScene>of(
                     com.waylays.arcanes.entity.chronomancy.ChronomancyScene::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(16).updateInterval(1)
                     .fireImmune());
+    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.rune.AlchemyRite>> ALCHEMY_RITE = register(
+            "alchemy_rite", EntityType.Builder.<com.waylays.arcanes.entity.rune.AlchemyRite>of(
+                    com.waylays.arcanes.entity.rune.AlchemyRite::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(16).updateInterval(1)
+                    .fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.scriptomancy.ScriptScene>> SCRIPT_SCENE = register(
             "script_scene", EntityType.Builder.<com.waylays.arcanes.entity.scriptomancy.ScriptScene>of(
                     com.waylays.arcanes.entity.scriptomancy.ScriptScene::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(16).updateInterval(1)

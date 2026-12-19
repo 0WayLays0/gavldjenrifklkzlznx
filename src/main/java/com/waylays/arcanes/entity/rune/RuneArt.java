@@ -35,18 +35,16 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The newer Rune Magic spells at work, in the school's violet and magenta (the Alchemy ones in gold and magenta), each
+ * The newer Rune Magic spells at work, in the school's violet and magenta, each
  * a kind of this scene. Offensive: a flock of rune-crows streaking ahead ({@link Kind#CROWS}), spectral chains rising
  * from a circle to bind ({@link Kind#CHAINS}), spikes of deepslate bursting from the ground in a wave ({@link Kind#RUPTURE}).
  * Defensive: a sphere that stops what is thrown at it ({@link Kind#AEGIS}), chains circling the caster and lashing out
  * ({@link Kind#CHAIN_WARD}), a sigil that turns the next blow back in slashes ({@link Kind#COUNTER}). Support: a chain
  * binding the caster's life to an ally's ({@link Kind#LINK}), runes of speed ({@link Kind#HASTE}), a standing stone of deepslate as a beacon
- * ({@link Kind#BEACON}). Alchemy: the Arcane Dome's marks and the dome itself ({@link Kind#MARK}, {@link Kind#DOME}),
- * the field of spikes paid in blood ({@link Kind#BLOOD}), the exchange of life ({@link Kind#EXCHANGE}), the circle that
- * transmutes ({@link Kind#TRANSMUTE}), the philosopher's rune ({@link Kind#PHILOSOPHER}). None summons anything.
+ * ({@link Kind#BEACON}). None summons anything. (The Alchemy runes have their own scene, {@link AlchemyRite}.)
  */
 public class RuneArt extends SpellEffectEntity {
-    public enum Kind { CROWS, CHAINS, RUPTURE, AEGIS, CHAIN_WARD, COUNTER, LINK, HASTE, BEACON, MARK, DOME, BLOOD, EXCHANGE, TRANSMUTE, PHILOSOPHER }
+    public enum Kind { CROWS, CHAINS, RUPTURE, AEGIS, CHAIN_WARD, COUNTER, LINK, HASTE, BEACON }
 
     /** Rune Crows: how far and how wide they sweep, how fast, how long they are seen after. */
     public static final float CROWS_REACH = 14, CROWS_WIDTH = 1.7f;
@@ -70,14 +68,6 @@ public class RuneArt extends SpellEffectEntity {
     /** Rune Beacon: its radius, how often it acts. */
     public static final float BEACON_R = 7;
     public static final int BEACON_EVERY = 20;
-    /** Arcane Dome: how long a mark waits; how often the dome poisons, how often it strikes. */
-    public static final int MARK_TIME = 2400, DOME_EVERY = 20, DOME_STRIKE_EVERY = 60;
-    /** Blood Price: its radius, how long the spikes stand. */
-    public static final float BLOOD_R = 6;
-    public static final int BLOOD_TIME = 40;
-    /** Transmutation Circle: its radius, how often it transmutes. */
-    public static final float TRANSMUTE_R = 5;
-    public static final int TRANSMUTE_EVERY = 20;
 
     private static final EntityDataAccessor<Integer> DATA_KIND = SynchedEntityData.defineId(RuneArt.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_LIFE = SynchedEntityData.defineId(RuneArt.class, EntityDataSerializers.INT);
@@ -233,7 +223,7 @@ public class RuneArt extends SpellEffectEntity {
         return (h & 0xFFFFFF) / (float) 0x1000000;
     }
 
-    /** Where the {@code k}-th spike of a Rune Rupture or a Blood Price stands, relative to its middle (the same on every side). */
+    /** Where the {@code k}-th spike of a Rune Rupture stands, relative to its middle (the same on every side). */
     public static Vec3 spike(int id, int k, float radius) {
         float a = hash(id * 613 + k * 37) * Mth.TWO_PI;
         float r = radius * (.2f + .8f * Mth.sqrt(hash(id * 911 + k * 53)));
@@ -308,15 +298,7 @@ public class RuneArt extends SpellEffectEntity {
             }
             case LINK -> link(caster);
             case BEACON -> beacon();
-            case MARK -> {
-                if (caster == null || !caster.isAlive()) {
-                    discard();
-                }
-            }
-            case DOME -> dome(caster);
-            case BLOOD -> rupture(BLOOD_R);
-            case TRANSMUTE -> transmute(caster);
-            case HASTE, EXCHANGE, PHILOSOPHER -> {
+            case HASTE -> {
                 // Only seen: their work was done at the cast
             }
         }
@@ -515,78 +497,6 @@ public class RuneArt extends SpellEffectEntity {
         }
         for (LivingEntity e : enemies(BEACON_R, c)) {
             effect(e, MobEffects.GLOWING, 30, 0);
-        }
-    }
-
-    private void dome(@Nullable LivingEntity caster) {
-        float r = getSize();
-        Vec3 c = position();
-        if (tickCount == 1) {
-            sound(SoundEvents.END_PORTAL_SPAWN, 1.5f, 1.4f);
-            sound(SoundEvents.AMETHYST_BLOCK_RESONATE, 2, .5f);
-        }
-        if (tickCount % DOME_EVERY == 0) {
-            for (LivingEntity e : enemies(r, c)) {
-                effect(e, MobEffects.POISON, 60, 1);
-            }
-        }
-        if (tickCount % DOME_STRIKE_EVERY == 0) {
-            // The rune strikes: spikes burst under a few of those inside
-            List<LivingEntity> inside = enemies(r, c);
-            for (int k = 0; k < Math.min(3, inside.size()); k++) {
-                LivingEntity e = inside.get((tickCount / DOME_STRIKE_EVERY + k) % inside.size());
-                RuneArt burst = spawn(level(), caster, spell, Kind.RUPTURE, e.position(), new Vec3(0, 0, 1), 1.8f, RUPTURE_TIME, power);
-                burst.strikesInto(this);
-            }
-            sound(SoundEvents.DEEPSLATE_BREAK, 2, .7f);
-        }
-    }
-
-    @Nullable
-    private RuneArt counts;
-
-    /** Its strikes counted on {@code parent} too (the dome counts what its spikes struck). */
-    private void strikesInto(RuneArt parent) {
-        this.counts = parent;
-    }
-
-    @Override
-    public void remove(RemovalReason reason) {
-        if (counts != null) {
-            counts.strikes += strikes;
-        }
-        super.remove(reason);
-    }
-
-    private void transmute(@Nullable LivingEntity caster) {
-        if (caster == null || !caster.isAlive()) {
-            discard();
-            return;
-        }
-        if (tickCount == 1) {
-            sound(SoundEvents.ENCHANTMENT_TABLE_USE, 2, .6f);
-            sound(SoundEvents.AMETHYST_BLOCK_RESONATE, 1.5f, 1.2f);
-        }
-        if (tickCount % TRANSMUTE_EVERY != 0) {
-            return;
-        }
-        for (LivingEntity e : enemies(TRANSMUTE_R, position())) {
-            effect(e, MobEffects.MOVEMENT_SLOWDOWN, 30, 1);
-            for (MobEffectInstance fx : new ArrayList<>(e.getActiveEffects())) {
-                if (!fx.getEffect().value().isBeneficial()) {
-                    continue;
-                }
-                // Equivalent exchange: each power taken costs the caster two points of life, and none is taken that the caster cannot pay for
-                if (caster.getHealth() <= 3) {
-                    return;
-                }
-                e.removeEffect(fx.getEffect());
-                caster.addEffect(new MobEffectInstance(fx.getEffect(), fx.getDuration(), fx.getAmplifier(), fx.isAmbient(), true, true));
-                caster.setHealth(caster.getHealth() - 2);
-                strikes++;
-                flash();
-                sound(SoundEvents.ENCHANTMENT_TABLE_USE, 1, 1.5f);
-            }
         }
     }
 

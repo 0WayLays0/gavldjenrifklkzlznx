@@ -63,4 +63,15 @@ public class RuneCrowsSpell extends RuneSpell {
         RuneArt.spawn(level, entity, this, RuneArt.Kind.CROWS, from, look, 1, RuneArt.CROWS_FLIGHT + RuneArt.CROWS_AFTER, getPower(spellLevel, entity));
         super.onCast(level, spellLevel, entity, castSource, playerMagicData);
     }
+
+    /** In an Arcane Dome: the crows sweep in from the dome's side, through the one inside. */
+    @Override
+    public boolean domeStrike(net.minecraft.world.level.Level level, int spellLevel, LivingEntity caster, LivingEntity target) {
+        float a = level.random.nextFloat() * net.minecraft.util.Mth.TWO_PI;
+        Vec3 chest = target.position().add(0, target.getBbHeight() * .6, 0);
+        Vec3 from = chest.add(net.minecraft.util.Mth.cos(a) * 8, 1.5, net.minecraft.util.Mth.sin(a) * 8);
+        RuneArt.spawn(level, caster, this, RuneArt.Kind.CROWS, from, chest.subtract(from), 1, RuneArt.CROWS_FLIGHT + RuneArt.CROWS_AFTER,
+                getPower(spellLevel, caster));
+        return true;
+    }
 }

@@ -9,8 +9,8 @@ public final class ArcanesConfig {
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.BooleanValue EXPLOSIONS_BREAK_BLOCKS;
     public static final ModConfigSpec.IntValue MIN_CAST_TICKS;
-    public static final ModConfigSpec.IntValue DOME_MARKS, DOME_HEALTH_LOSS, PHILOSOPHER_LEVELS, PHILOSOPHER_HEALTH_LOSS;
-    public static final ModConfigSpec.DoubleValue DOME_HEALTH_HOURS, DOME_LOCK_HOURS, PHILOSOPHER_HOURS;
+    public static final ModConfigSpec.IntValue DOME_MARKS;
+    public static final ModConfigSpec.DoubleValue DOME_LOCK_MINUTES;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -28,26 +28,12 @@ public final class ArcanesConfig {
         builder.pop();
         builder.push("rune_alchemy");
         DOME_MARKS = builder
-                .comment("How many marks the Arcane Dome needs around a place before it forms.")
-                .defineInRange("arcaneDomeMarks", 4, 3, 8);
-        DOME_HEALTH_LOSS = builder
-                .comment("The Arcane Dome's price: how much maximum health its caster loses (2 = one heart)...")
-                .defineInRange("arcaneDomeHealthLoss", 10, 0, 18);
-        DOME_HEALTH_HOURS = builder
-                .comment("... and for how long, in real hours (it runs on while the player is away).")
-                .defineInRange("arcaneDomeHealthHours", 3.0, 0, 48);
-        DOME_LOCK_HOURS = builder
-                .comment("How long, in real hours, its caster can cast no spell at all after the dome forms (fighting moves stay).")
-                .defineInRange("arcaneDomeLockHours", 1.0, 0, 48);
-        PHILOSOPHER_LEVELS = builder
-                .comment("The Philosopher's Rune's price: the experience levels it takes...")
-                .defineInRange("philosophersRuneLevels", 15, 0, 100);
-        PHILOSOPHER_HEALTH_LOSS = builder
-                .comment("... the maximum health its caster loses...")
-                .defineInRange("philosophersRuneHealthLoss", 4, 0, 18);
-        PHILOSOPHER_HOURS = builder
-                .comment("... and for how long, in real hours.")
-                .defineInRange("philosophersRuneHours", 1.0, 0, 48);
+                .comment("How many marks the Arcane Dome needs, each laid by a cast somewhere else, before it rises.")
+                .defineInRange("arcaneDomeMarks", 6, 3, 12);
+        DOME_LOCK_MINUTES = builder
+                .comment("The Arcane Dome's price: for how long, in real minutes (it runs on while the player is away), its caster can use no",
+                        "magic at all once it rises (fighting moves stay). Never in creative; /pardonrunes lifts it. 0 turns it off.")
+                .defineInRange("arcaneDomeLockMinutes", 10.0, 0, 1440);
         builder.pop();
         SPEC = builder.build();
     }
@@ -62,31 +48,11 @@ public final class ArcanesConfig {
 
     /** A value of the rune_alchemy part, or its default while the config is not loaded (the tests). */
     public static int domeMarks() {
-        return SPEC.isLoaded() ? DOME_MARKS.get() : 4;
+        return SPEC.isLoaded() ? DOME_MARKS.get() : 6;
     }
 
-    public static int domeHealthLoss() {
-        return SPEC.isLoaded() ? DOME_HEALTH_LOSS.get() : 10;
-    }
-
-    public static double domeHealthHours() {
-        return SPEC.isLoaded() ? DOME_HEALTH_HOURS.get() : 3;
-    }
-
-    public static double domeLockHours() {
-        return SPEC.isLoaded() ? DOME_LOCK_HOURS.get() : 1;
-    }
-
-    public static int philosopherLevels() {
-        return SPEC.isLoaded() ? PHILOSOPHER_LEVELS.get() : 15;
-    }
-
-    public static int philosopherHealthLoss() {
-        return SPEC.isLoaded() ? PHILOSOPHER_HEALTH_LOSS.get() : 4;
-    }
-
-    public static double philosopherHours() {
-        return SPEC.isLoaded() ? PHILOSOPHER_HOURS.get() : 1;
+    public static double domeLockMinutes() {
+        return SPEC.isLoaded() ? DOME_LOCK_MINUTES.get() : 10;
     }
 
     public static boolean explosionsBreakBlocks() {

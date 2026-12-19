@@ -37,19 +37,18 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * What the runes of Alchemy cost, and the runes that answer blows. The price of a great rune is a debt the caster
- * carries in real time (it runs on while they are away): maximum health taken for so many hours, and for the Arcane
- * Dome no spell at all for a while (fighting moves stay, they are not magic). Kept with the world, by player.
+ * What the great runes cost, and the runes that answer blows. The price of a great rune is a debt the caster carries
+ * in real time (it runs on while they are away): for the Arcane Dome, no magic at all for a while (fighting moves stay,
+ * they are not magic; a player in creative is never held back). Kept with the world, by player. (Debts of maximum
+ * health, from older versions, are still paid off.)
  * <p>
  * Also here: the Counter Rune takes the first blow its bearer is dealt and answers it; a Soul Link moves half of what
- * its ally is dealt onto the caster; the Philosopher's Rune keeps its bearer from dying once.
+ * its ally is dealt onto the caster.
  */
 @EventBusSubscriber(modid = ArcanesOublies.MODID)
 public final class RuneDebts {
     /** The maximum health taken by the debts, on the player's health. */
     private static final ResourceLocation MODIFIER = ArcanesOublies.id("rune_debt");
-    /** Where the Philosopher's Rune keeps the game tick its ward ends at, on its bearer. */
-    public static final String WARD = ArcanesOublies.MODID + ":philosopher_ward";
     private static final long HOUR = 3_600_000L;
 
     /** A debt: which rune, the health it takes and until when, and until when no spell can be cast (milliseconds since 1970). */
@@ -228,10 +227,10 @@ public final class RuneDebts {
         }
     }
 
-    /** No spell while the Arcane Dome's price runs (fighting moves are not magic). */
+    /** No spell while the Arcane Dome's price runs (fighting moves are not magic; creative is free). */
     @SubscribeEvent
     public static void onPreCast(SpellPreCastEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer p) || event.getSchoolType() == ModSchools.PHYSICAL.get()) {
+        if (!(event.getEntity() instanceof ServerPlayer p) || event.getSchoolType() == ModSchools.PHYSICAL.get() || p.getAbilities().instabuild) {
             return;
         }
         long left = lockedUntil(p.server, p.getUUID()) - System.currentTimeMillis();
@@ -290,26 +289,6 @@ public final class RuneDebts {
                     moving = false;
                 }
                 return;
-            }
-        }
-    }
-
-    /** The Philosopher's Rune keeps its bearer from dying once while it lasts: they stand again with a little life. */
-    @SubscribeEvent
-    public static void onDeath(LivingDeathEvent event) {
-        LivingEntity e = event.getEntity();
-        if (e.level().isClientSide) {
-            return;
-        }
-        long until = e.getPersistentData().getLong(WARD);
-        if (until > e.level().getGameTime()) {
-            event.setCanceled(true);
-            e.getPersistentData().remove(WARD);
-            e.setHealth(Math.max(1, e.getMaxHealth() * .25f));
-            e.removeAllEffects();
-            e.level().playSound(null, e.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 1, 1.2f);
-            if (e instanceof ServerPlayer p) {
-                p.sendSystemMessage(Component.translatable("ui.arcanes_oublies.philosopher.saved").withStyle(ChatFormatting.GOLD));
             }
         }
     }
