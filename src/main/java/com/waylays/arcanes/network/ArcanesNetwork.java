@@ -30,6 +30,7 @@ public final class ArcanesNetwork {
         com.waylays.arcanes.metier.MetierNet.register(registrar);
         com.waylays.arcanes.rp.RpNet.register(registrar);
         com.waylays.arcanes.spells.arithmancy.Operator.register(registrar);
+        com.waylays.arcanes.spells.scriptomancy.Inscription.register(registrar);
         com.waylays.arcanes.piege.Pieges.registerPayloads(registrar);
         com.waylays.arcanes.entity.creature.CreatureNet.register(registrar);
         com.waylays.arcanes.compat.epicnpc.EpicNpcNet.register(registrar);

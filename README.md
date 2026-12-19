@@ -640,6 +640,49 @@ vide. Aucune invocation.
 
 Cadran en chiffres romains, engrenage, sablier, icônes et codex dessinés pour l'addon (`tools/chronomancy_assets.py`).
 
+### Scriptomancie (Scriptomancy)
+
+La magie de l'**écriture** : lettres, symboles et mots prennent une existence magique ; **tout ce qui peut être écrit peut
+être matérialisé**. Couleurs : **blanc lumineux, or, violet et bleu électrique** ; lettres flottantes, inscriptions
+lumineuses (mystique, ancienne, intellectuelle). Symbole : une plume traversant un cercle de caractères anciens. Livre :
+**Codex of Scriptomancy** (couvertures ivoire, ferrures dorées, la plume et le cercle de caractères, une gemme violette ;
+8 emplacements) ; focus : plume, poche d'encre, poche d'encre luisante, papier. Aucune invocation.
+
+**Écrire dans le codex.** **Clic droit** sur le Codex de Scriptomancie (en main) : sa page s'ouvre. On y **écrit une
+phrase de 4 mots au plus** (au clavier, ou en cliquant sur les mots), parmi les mots magiques ; la page dit ce que fera
+chaque mot, les fusions, le surcoût de mana ; **« Inscrire »** la grave dans le codex (gardée avec lui, lisible dans son
+infobulle). **Accroupi + clic droit** : l'équiper comme tout grimoire. La phrase agit sur **les 4 sorts** de l'école
+lancés avec le codex équipé ou en main (pas depuis un parchemin) ; chaque mot coûte **+10 % de mana** (s'il en manque, le
+sort part sans ses mots). **Un mot répété est plus fort.**
+
+| Mot | Sens | Effet sur les sorts |
+|---|---|---|
+| CREARE | créer | **un de plus** : une lame de plus (Verbum), une explosion plus grande (Detonatio), une pointe plus large (Penetratio) |
+| RUPTURA | briser | **+20 % de dégâts** |
+| VINCULUM | lier | les touchés sont **presque immobilisés** 1,5 s |
+| MUTATIO | changer | les touchés sont **affaiblis** (Faiblesse) |
+| PROTEGERE | protéger | **Absorption** en lançant le sort |
+| MOVERE | déplacer | les touchés sont **repoussés** |
+| LUMEN | lumière | les touchés **brillent** ; **+30 %** contre les morts-vivants |
+| UMBRA | ombre | les touchés sont **aveuglés** ; le lanceur **invisible** un instant |
+| FLUXUS | flux | chaque touche **rend du mana** |
+| FINIS | fin | retire **un effet bénéfique** aux touchés (tous avec deux FINIS) |
+
+**Fusions** (deux mots **côte à côte**, dans un sens ou l'autre) : **Éclipse** (LUMEN UMBRA : ténèbres sur les
+touchés), **Prolifération** (RUPTURA CREARE : chaque touche éclate en caractères autour), **Attraction** (VINCULUM
+MOVERE : les touchés sont tirés vers le lanceur), **Rempart vivant** (PROTEGERE FLUXUS : chaque touche donne un cœur
+d'absorption et du mana), **Effacement** (MUTATIO FINIS : tous leurs effets bénéfiques effacés, Faiblesse II).
+
+| Sort | Effet |
+|---|---|
+| **Verbum** (verbe créateur, peu commun ; CREARE) | Le lanceur écrit un mot dans les airs et lui donne une forme : une **lame de caractères lumineux** qui **tranche trois fois** devant lui (4,5 blocs). |
+| **Vinculum** (sentence éternelle, rare ; NON MOVERE) | Une phrase devient des **chaînes de lettres** qui s'enroulent autour de l'ennemi visé (24 blocs) : petits dégâts, puis **immobilisé** sur place (3 à 5 s). |
+| **Detonatio** (explosion lexicale, rare ; RUPTURA) | Un mot s'écrit en grand au-dessus de la cible, **tremble**, puis **explose** en une multitude de **caractères tranchants** projetés dans tous les sens (rayon 3,8 à 5 blocs) : dégâts et projection. |
+| **Penetratio** (phrase perforante, épique ; TRANSFIGERE) | Une phrase se **condense** en une immense **pointe de caractères** (0,6 s), puis est **projetée** droit devant (36 à 48 blocs) : elle **transperce tous les ennemis** sur son passage jusqu'à ce qu'un mur l'arrête. |
+
+Icônes et codex dessinés pour l'addon (`tools/scriptomancy_assets.py`) ; les lettres en jeu sont la police du jeu, en
+lumière.
+
 **`/marchesurleau`** (staff) : l'eau porte le joueur comme un sol (comme la lave pour un arpenteur) ; accroupi, il y entre
 normalement. Seul : bascule pour soi ; `/marchesurleau <joueurs> [oui|non]` pour d'autres.
 

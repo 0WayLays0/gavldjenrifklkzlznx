@@ -30,6 +30,7 @@ public final class RpRegistry {
 
     public static void register(IEventBus bus) {
         com.waylays.arcanes.rp.arms.Arms.init();
+        com.waylays.arcanes.spells.scriptomancy.Inscription.init();
         ENTITIES.register(bus);
         SOUNDS.register(bus);
         COMPONENTS.register(bus);

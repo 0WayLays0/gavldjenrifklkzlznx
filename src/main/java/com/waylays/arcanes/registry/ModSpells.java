@@ -645,6 +645,12 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> RUPTURA = register(new com.waylays.arcanes.spells.chronomancy.RupturaSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> VESTIGIUM = register(new com.waylays.arcanes.spells.chronomancy.VestigiumSpell());
 
+    // Scriptomancy: letters of light written in the air and given a body; the words written in its codex change them
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> VERBUM = register(new com.waylays.arcanes.spells.scriptomancy.VerbumSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> VINCULUM = register(new com.waylays.arcanes.spells.scriptomancy.VinculumSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> DETONATIO = register(new com.waylays.arcanes.spells.scriptomancy.DetonatioSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> PENETRATIO = register(new com.waylays.arcanes.spells.scriptomancy.PenetratioSpell());
+
 
     // Plant Magic
     public static final DeferredHolder<AbstractSpell, AbstractSpell> THORN_BLOOM = register(new com.waylays.arcanes.spells.plant.ThornBloomSpell());

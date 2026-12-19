@@ -36,7 +36,8 @@
         "arcanes_claws": "arcanes_oublies:item/scroll_palettes/claws",
         "arcanes_obsidian": "arcanes_oublies:item/scroll_palettes/obsidian",
         "arcanes_arithmancy": "arcanes_oublies:item/scroll_palettes/arithmancy",
-        "arcanes_chronomancy": "arcanes_oublies:item/scroll_palettes/chronomancy"
+        "arcanes_chronomancy": "arcanes_oublies:item/scroll_palettes/chronomancy",
+        "arcanes_scriptomancy": "arcanes_oublies:item/scroll_palettes/scriptomancy"
       }
     }
   ]

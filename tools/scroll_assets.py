@@ -81,6 +81,8 @@ PALETTES = {
     "arithmancy": ["1c1812", "26201a", "302a20", "12100c", "18140e", "fff1c8", "f2c75c", "96682a", "f2c75c", "c8963c", "7a5820"],
     # Pale parchment, the writing in pale blue and gold, bronze rod ends
     "chronomancy": ["e8dcc0", "f0e6cc", "f8f0dc", "cfc0a0", "dccfb0", "9fd8f0", "5aa8d0", "2a5878", "c88a48", "b0703a", "603a1c"],
+    # Ivory paper, the writing in violet and electric blue, gold rod ends
+    "scriptomancy": ["ece4d0", "f4eedc", "fcf8ec", "d8ccb0", "e4dac0", "a070ff", "4fa8ff", "3a2a80", "f2c75c", "c8963c", "7a5820"],
 }
 
 
