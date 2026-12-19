@@ -731,19 +731,6 @@ public final class ModEntities {
             "rune_art", EntityType.Builder.<com.waylays.arcanes.entity.rune.RuneArt>of(
                     com.waylays.arcanes.entity.rune.RuneArt::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(16).updateInterval(1)
                     .fireImmune());
-    /** An incursion's meteor (see rp.incursion.IncursionMeteor): seen from far, never saved. */
-    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.rp.incursion.IncursionMeteor>> INCURSION_METEOR = register(
-            "incursion_meteor", EntityType.Builder.<com.waylays.arcanes.rp.incursion.IncursionMeteor>of(
-                    com.waylays.arcanes.rp.incursion.IncursionMeteor::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(20).updateInterval(1)
-                    .fireImmune());
-    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.rp.incursion.IncursionBolt>> INCURSION_BOLT = register(
-            "incursion_bolt", EntityType.Builder.<com.waylays.arcanes.rp.incursion.IncursionBolt>of(
-                    com.waylays.arcanes.rp.incursion.IncursionBolt::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(16).updateInterval(20)
-                    .fireImmune());
-    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.rp.incursion.elu.EluSeat>> ELU_SEAT = register(
-            "elu_seat", EntityType.Builder.<com.waylays.arcanes.rp.incursion.elu.EluSeat>of(
-                    com.waylays.arcanes.rp.incursion.elu.EluSeat::new, MobCategory.MISC).sized(.4f, .4f).clientTrackingRange(10).updateInterval(20)
-                    .fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.obsidian.ObsidianScene>> OBSIDIAN_SCENE = register(
             "obsidian_scene", EntityType.Builder.<com.waylays.arcanes.entity.obsidian.ObsidianScene>of(
                     com.waylays.arcanes.entity.obsidian.ObsidianScene::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(16).updateInterval(1)

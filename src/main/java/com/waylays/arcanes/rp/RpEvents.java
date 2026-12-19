@@ -87,6 +87,5 @@ public final class RpEvents {
         com.waylays.arcanes.rp.admin.AdminCommands.register(event.getDispatcher());
         com.waylays.arcanes.rp.sheet.Fiches.register(event.getDispatcher());
         com.waylays.arcanes.rp.medical.Consequences.register(event.getDispatcher());
-        com.waylays.arcanes.rp.incursion.Incursion.register(event.getDispatcher());
     }
 }

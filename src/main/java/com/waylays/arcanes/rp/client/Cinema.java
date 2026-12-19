@@ -4,7 +4,7 @@ import net.minecraft.client.gui.GuiGraphics;
 
 /**
  * The screen as a film frames it, shared by everything that tells a scene: the black bands at the top and the bottom
- * (/narration's, an incursion's climax), and a dark frame round the edges.
+ * (/narration's), and a dark frame round the edges.
  */
 public final class Cinema {
     private Cinema() {}

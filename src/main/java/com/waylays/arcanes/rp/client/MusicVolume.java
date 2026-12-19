@@ -17,7 +17,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * How loud this player hears the music the staff plays (an incursion's music, the zone triggers' music): a key (N by
+ * How loud this player hears the music the staff plays (the zone triggers' music): a key (N by
  * default, to change in the controls) steps it 100 %, 75 %, 50 %, 25 %, silent, and round again, saying so above the
  * hotbar. Kept on this computer (config/arcanes_oublies_music_volume.txt).
  */

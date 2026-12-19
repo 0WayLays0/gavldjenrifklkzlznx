@@ -30,32 +30,6 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> UMBRELIN_DEATH = register("umbrelin.death");
     public static final DeferredHolder<SoundEvent, SoundEvent> UMBRELIN_DODGE = register("umbrelin.dodge");
     public static final DeferredHolder<SoundEvent, SoundEvent> UMBRELIN_ROAR = register("umbrelin.roar");
-    /** An incursion's sound (original, from tools/incursion_assets.py): the drone, the hits, quakes, cracks, thunder, the rush, the impact, the ringing. */
-    public static final DeferredHolder<SoundEvent, SoundEvent> INCURSION_DRONE = register("incursion.drone");
-    public static final DeferredHolder<SoundEvent, SoundEvent> INCURSION_BRAAM = register("incursion.braam");
-    public static final DeferredHolder<SoundEvent, SoundEvent> INCURSION_QUAKE = register("incursion.quake");
-    public static final DeferredHolder<SoundEvent, SoundEvent> INCURSION_CRACK = register("incursion.crack");
-    public static final DeferredHolder<SoundEvent, SoundEvent> INCURSION_THUNDER = register("incursion.thunder");
-    public static final DeferredHolder<SoundEvent, SoundEvent> INCURSION_RUSH = register("incursion.rush");
-    public static final DeferredHolder<SoundEvent, SoundEvent> INCURSION_IMPACT = register("incursion.impact");
-    public static final DeferredHolder<SoundEvent, SoundEvent> INCURSION_RING = register("incursion.ring");
-    public static final DeferredHolder<SoundEvent, SoundEvent> INCURSION_HEARTBEAT = register("incursion.heartbeat");
-    public static final DeferredHolder<SoundEvent, SoundEvent> INCURSION_WIND = register("incursion.wind");
-    public static final DeferredHolder<SoundEvent, SoundEvent> INCURSION_METEOR_FALL = register("incursion.meteor_fall");
-    public static final DeferredHolder<SoundEvent, SoundEvent> INCURSION_METEOR_IMPACT = register("incursion.meteor_impact");
-    public static final DeferredHolder<SoundEvent, SoundEvent> INCURSION_GLASS = register("incursion.glass");
-    public static final DeferredHolder<SoundEvent, SoundEvent> INCURSION_TYPE = register("incursion.type");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ELU_HUM = register("elu.hum");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ELU_ALARM = register("elu.alarm");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ELU_TICK = register("elu.tick");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ELU_GLITCH = register("elu.glitch");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ELU_DOOR = register("elu.door");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ELU_EXPLOSION = register("elu.explosion");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ELU_REWIND = register("elu.rewind");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ELU_SURGE = register("elu.surge");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ELU_BRANCHES = register("elu.branches");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ELU_THRONE = register("elu.throne");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ELU_STRAIN = register("elu.strain");
 
     private ModSounds() {}
 

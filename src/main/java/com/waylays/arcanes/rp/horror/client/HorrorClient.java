@@ -259,7 +259,7 @@ public final class HorrorClient {
         if (f <= 0) {
             return;
         }
-        // The film's bands (shared with an incursion's climax)
+        // The film's bands
         com.waylays.arcanes.rp.client.Cinema.bars(g, w, h, f);
         int band = com.waylays.arcanes.rp.client.Cinema.band(h, f);
         float scale = Math.max(1, Math.min(2, w / 300f));

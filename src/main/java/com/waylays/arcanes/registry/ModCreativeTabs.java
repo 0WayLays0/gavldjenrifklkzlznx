@@ -113,7 +113,6 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.ALEMBIC.get());
                 output.accept(ModItems.MEDICAL_TABLE.get());
                 output.accept(ModItems.CANE.get());
-                output.accept(ModItems.HORNED_CROWN.get());
                 output.accept(ModItems.GOBLIN_SPAWN_EGG.get());
                 output.accept(ModItems.OZMEK_SPAWN_EGG.get());
                 output.accept(ModItems.UMBRELIN_FIGHTER_SPAWN_EGG.get());

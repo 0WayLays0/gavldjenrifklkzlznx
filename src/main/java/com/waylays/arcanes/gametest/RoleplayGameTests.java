@@ -428,128 +428,6 @@ public final class RoleplayGameTests {
         helper.succeed();
     }
 
-    /**
-     * An incursion (/incursion): it starts in the dimension it was called in (one world or two, red or green), is not
-     * over while it comes, fades out after a stop (and then cannot strike), and is cleared once its impact has played out.
-     */
-    @GameTest(template = "platform", skyAccess = true)
-    public static void incursionComesAndGoes(GameTestHelper helper) {
-        net.minecraft.server.MinecraftServer server = helper.getLevel().getServer();
-        net.minecraft.server.level.ServerLevel level = helper.getLevel();
-        long now = server.overworld().getGameTime();
-        try {
-            com.waylays.arcanes.rp.incursion.Incursion.start(level, 1200, 90, now, 2, com.waylays.arcanes.rp.incursion.Incursion.GREEN);
-            var s = com.waylays.arcanes.rp.incursion.Incursion.state(server);
-            helper.assertTrue(s.on() && s.duration() == 1200 && s.worlds() == 2 && s.style() == com.waylays.arcanes.rp.incursion.Incursion.GREEN
-                    && s.dimension().equals(level.dimension().location().toString()), "the incursion did not start as asked");
-            helper.assertTrue(!s.over(now + 100000), "an incursion that is coming is over before its end was called");
-            helper.assertTrue(com.waylays.arcanes.rp.incursion.Incursion.stop(server), "it could not be stopped");
-            helper.assertTrue(!com.waylays.arcanes.rp.incursion.Incursion.impact(server), "it struck after it was stopped");
-            s = com.waylays.arcanes.rp.incursion.Incursion.state(server);
-            helper.assertTrue(!s.over(s.stop() + 10) && s.over(s.stop() + com.waylays.arcanes.rp.incursion.Incursion.FADE_OUT + 1),
-                    "a stopped incursion does not fade out as it should");
-            com.waylays.arcanes.rp.incursion.Incursion.start(level, 1200, 0, now, 1, com.waylays.arcanes.rp.incursion.Incursion.RED);
-            helper.assertTrue(com.waylays.arcanes.rp.incursion.Incursion.impact(server), "it could not strike");
-            s = com.waylays.arcanes.rp.incursion.Incursion.state(server);
-            int strike = com.waylays.arcanes.rp.incursion.Incursion.STRIKE;
-            // Its warning signs first, then it shows and comes all the way in its time
-            helper.assertTrue(s.reveal() == s.start() + com.waylays.arcanes.rp.incursion.Incursion.PRELUDE && s.approach(s.reveal()) == 0
-                    && s.approach(s.reveal() + s.duration()) == 1, "it does not show after its warning signs, or does not come in its time");
-            // The slowed last seconds and the silence, then the strike; its ashes stay until the game master clears them
-            helper.assertTrue(!s.struck(s.impact() + strike - 1) && s.struck(s.impact() + strike), "it does not strike after its silence");
-            helper.assertTrue(!s.over(s.impact() + strike + com.waylays.arcanes.rp.incursion.Incursion.WHITE + 100000),
-                    "its white does not stay until it is stopped");
-            // The end's words: kept, sent with it, cut to their longest
-            com.waylays.arcanes.rp.incursion.Incursion.ending(server, "C'est donc comme ça ?|Oui.");
-            helper.assertTrue(com.waylays.arcanes.rp.incursion.Incursion.state(server).ending().equals("C'est donc comme ça ?|Oui."),
-                    "the end's words did not reach the incursion going on");
-            com.waylays.arcanes.rp.incursion.Incursion.ending(server, "x".repeat(com.waylays.arcanes.rp.incursion.Incursion.ENDING_MAX + 50));
-            helper.assertTrue(com.waylays.arcanes.rp.incursion.Incursion.state(server).ending().length() == com.waylays.arcanes.rp.incursion.Incursion.ENDING_MAX,
-                    "the end's words are not cut to their longest");
-            com.waylays.arcanes.rp.incursion.Incursion.ending(server, "");
-            helper.assertTrue(com.waylays.arcanes.rp.incursion.Incursion.stop(server), "its white could not be ended");
-            s = com.waylays.arcanes.rp.incursion.Incursion.state(server);
-            helper.assertTrue(s.impact() > 0 && !s.over(s.stop() + com.waylays.arcanes.rp.incursion.Incursion.FADE_OUT + 1)
-                    && s.over(s.stop() + com.waylays.arcanes.rp.incursion.Incursion.WAKE + 1), "the waking up after its white does not last as it should");
-        } finally {
-            com.waylays.arcanes.rp.incursion.Incursion.clear(server);
-        }
-        helper.succeed();
-    }
-
-    @GameTest(template = "platform", skyAccess = true)
-    public static void incursionHurtsButNeverKillsAndRazes(GameTestHelper helper) {
-        net.minecraft.server.level.ServerLevel level = helper.getLevel();
-        // Hurt, never killed: whatever the blow, half a heart is left
-        net.minecraft.world.entity.animal.Pig pig = helper.spawn(net.minecraft.world.entity.EntityType.PIG, new BlockPos(1, 2, 1));
-        pig.setHealth(3);
-        com.waylays.arcanes.rp.incursion.IncursionWorld.hurtSafely(pig, level.damageSources().generic(), 100);
-        helper.assertTrue(pig.isAlive() && pig.getHealth() >= 1 && pig.getHealth() < 3, "the incursion did not hurt, or killed: " + pig.getHealth());
-        pig.setHealth(1);
-        com.waylays.arcanes.rp.incursion.IncursionWorld.hurtSafely(pig, level.damageSources().generic(), 100);
-        helper.assertTrue(pig.isAlive() && pig.getHealth() >= 1, "the incursion killed what had half a heart left");
-        pig.discard();
-        // The impact razes what stands on the land, down to the land, and keeps the land (scorched): a grass block on the
-        // platform (its floor is at y 1), a little house on it
-        BlockPos ground = new BlockPos(5, 2, 5);
-        helper.setBlock(ground, net.minecraft.world.level.block.Blocks.GRASS_BLOCK);
-        for (int y = 1; y <= 4; y++) {
-            helper.setBlock(ground.above(y), y == 4 ? net.minecraft.world.level.block.Blocks.OAK_SLAB : net.minecraft.world.level.block.Blocks.OAK_PLANKS);
-        }
-        BlockPos at = helper.absolutePos(ground);
-        com.waylays.arcanes.rp.incursion.IncursionWorld.razeColumn(level, at.getX(), at.getZ());
-        for (int y = 1; y <= 4; y++) {
-            net.minecraft.world.level.block.state.BlockState st = level.getBlockState(at.above(y));
-            helper.assertTrue(!st.is(net.minecraft.world.level.block.Blocks.OAK_PLANKS) && !st.is(net.minecraft.world.level.block.Blocks.OAK_SLAB),
-                    "the impact left a house standing at " + y + ": " + st);
-        }
-        helper.assertTrue(!level.getBlockState(at).isAir() && !level.getBlockState(at).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK),
-                "the impact took the land away, or did not scorch it: " + level.getBlockState(at));
-        helper.assertTrue(level.getBlockState(at.below()).is(net.minecraft.world.level.block.Blocks.SMOOTH_STONE), "the impact dug under the land");
-        helper.succeed();
-    }
-
-    @GameTest(template = "platform", skyAccess = true, timeoutTicks = 200)
-    public static void eluEndOfTimeIsBuilt(GameTestHelper helper) {
-        net.minecraft.server.MinecraftServer server = helper.getLevel().getServer();
-        helper.assertTrue(com.waylays.arcanes.rp.incursion.elu.EluWorld.buildsFound(server), "the End of Time's builds are missing");
-        net.minecraft.server.level.ServerLevel level = com.waylays.arcanes.rp.incursion.elu.EluWorld.level(server);
-        if (level == null) {
-            // The test server makes no dimension of a mod's own (the game bakes it only the built-in ones): the builds
-            // are tried in its own world, at the same places
-            level = helper.getLevel();
-        }
-        com.waylays.arcanes.rp.incursion.elu.EluWorld.build(level);
-        BlockPos door = new BlockPos(com.waylays.arcanes.rp.incursion.elu.EluWorld.DOOR_X, com.waylays.arcanes.rp.incursion.elu.EluWorld.DOOR_Y,
-                com.waylays.arcanes.rp.incursion.elu.EluWorld.DOOR_Z);
-        helper.assertTrue(level.getBlockState(door).is(Blocks.OCHRE_FROGLIGHT), "the great door is not there: " + level.getBlockState(door));
-        helper.assertTrue(!level.getBlockState(BlockPos.containing(com.waylays.arcanes.rp.incursion.elu.EluWorld.ARRIVAL).below()).isAir(),
-                "there is no floor where the chosen one arrives");
-        helper.assertTrue(!level.getBlockState(BlockPos.containing(com.waylays.arcanes.rp.incursion.elu.EluWorld.PLATFORM).below()).isAir(),
-                "there is no platform before the loom");
-        helper.assertTrue(!level.getBlockState(BlockPos.containing(com.waylays.arcanes.rp.incursion.elu.EluWorld.GANTRY_START).below()).isAir(),
-                "the gantry does not start behind the great door");
-        com.waylays.arcanes.rp.incursion.elu.EluWorld.openDoorRing(level, 0, level.random);
-        helper.assertTrue(level.getBlockState(door).isAir(), "the great door does not open");
-        com.waylays.arcanes.rp.incursion.elu.EluWorld.build(level);
-        helper.assertTrue(level.getBlockState(door).is(Blocks.OCHRE_FROGLIGHT), "the great door is not put back for the next time");
-        // The chosen one: kept with the incursion, sent with it
-        net.minecraft.server.level.ServerPlayer p = net.neoforged.neoforge.common.util.FakePlayerFactory.get(helper.getLevel(),
-                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "chosen_tester"));
-        try {
-            com.waylays.arcanes.rp.incursion.Incursion.chooseElu(server, p);
-            com.waylays.arcanes.rp.incursion.Incursion.start(helper.getLevel(), 1200, 0, server.overworld().getGameTime(), 1, com.waylays.arcanes.rp.incursion.Incursion.RED);
-            helper.assertTrue(com.waylays.arcanes.rp.incursion.Incursion.state(server).elu().equals(p.getUUID().toString()),
-                    "the incursion does not know its chosen one");
-            com.waylays.arcanes.rp.incursion.Incursion.chooseElu(server, null);
-            helper.assertTrue(com.waylays.arcanes.rp.incursion.Incursion.state(server).elu().isEmpty(), "the chosen one could not be taken off");
-        } finally {
-            com.waylays.arcanes.rp.incursion.Incursion.chooseElu(server, null);
-            com.waylays.arcanes.rp.incursion.Incursion.clear(server);
-        }
-        helper.succeed();
-    }
-
     @GameTest(template = "platform", skyAccess = true)
     public static void staffCommandsNeedAnOperator(GameTestHelper helper) {
         net.minecraft.server.MinecraftServer server = helper.getLevel().getServer();
@@ -571,7 +449,7 @@ public final class RoleplayGameTests {
         for (String gm : new String[] {"narration", "narrationalone", "narrationchat", "narrationchatalone", "horreur", "peur", "ecrire",
                 "declencheur", "voix", "ecran", "arme", "vitesse", "hp", "voir", "pseudos", "invsee", "repair", "back", "warp", "warplist", "warpgrp",
                 "setwarp", "delwarp", "meule", "piege", "marchesurleau", "creature",
-                "setconsequence", "setconséquence", "setitemconsequence", "setitemconséquence", "seteffetconsequence", "seteffetconséquence", "incursion"}) {
+                "setconsequence", "setconséquence", "setitemconsequence", "setitemconséquence", "seteffetconsequence", "seteffetconséquence"}) {
             com.mojang.brigadier.tree.CommandNode<net.minecraft.commands.CommandSourceStack> n = root.getChild(gm);
             helper.assertTrue(n != null, "/" + gm + " is missing");
             helper.assertTrue(!n.canUse(player), "/" + gm + " is open to a player who is not an operator");

@@ -938,6 +938,9 @@ Exemple : `/declencheur action ruelle son rire`, `/declencheur action ruelle att
 
 **Important :** les joueurs en **créatif** ou spectateur ne déclenchent rien (pour que le staff puisse circuler). Pour essayer une zone toi-même : `/declencheur moi` (tu la déclenches même en créatif ; à nouveau pour arrêter), ou `/declencheur tester <nom>`, ou passe en survie. En mode `une_fois`, la zone ne part qu'une fois : `reset <nom>` pour la réarmer. Quand une zone part, le staff le voit au-dessus de sa barre (« Déclencheur X lancé par Y »).
 
+Touche **N** (à changer dans les contrôles) : le volume de la musique des déclencheurs pour ce joueur, 100 %, 75 %,
+50 %, 25 % ou coupée, gardé sur son ordinateur.
+
 ### Taille des joueurs : `/taille`
 
 `/taille <joueurs> <cm>` (de 50 à 400 cm, 180 = normal), `/taille <joueurs> normale`, `/taille` (sa propre taille, pour tout le monde). Tout suit la taille : le corps dessiné, la hitbox, la hauteur des yeux (donc ce qu'on voit), la caméra à la 3e personne, la portée des mains, la marche qu'on peut monter, un peu la vitesse et le saut, la chute sans se blesser. Gardé même après la mort et la déconnexion. Permission : comme `/horreur`.
@@ -1165,90 +1168,6 @@ quoi »), noms au-dessus des têtes, bulles au-dessus des têtes (désactivées 
 | `/horreur vertige <joueurs> [secondes]` | Le monde tangue autour d'eux. |
 | `/horreur tremblement <joueurs> [secondes]` | Le sol tremble et gronde. |
 | `/horreur stop <joueurs>` | Arrête tout pour eux (sons à venir, visions, vertige ; ceux qui flottent redescendent doucement). |
-
-### `/incursion` : un autre monde s'écrase sur le vôtre
-
-Une incursion entre univers, racontée comme un film (inspirée des incursions des comics et de *Doomsday* ; tout est
-fait pour le mod). Une autre Terre (ou deux) apparaît dans le ciel et fonce sur la vôtre. Tous les joueurs de la
-dimension la voient, au même endroit du ciel. **Cette fois le monde n'est pas épargné** : météores, éclairs, gravité
-folle, et à l'impact tout est rasé sur 150 blocs autour des joueurs. **Personne n'est jamais tué** : tout le monde est
-blessé, jamais en dessous d'un demi-cœur. Staff (op 2).
-
-| Commande | Ce qu'elle fait |
-| --- | --- |
-| `/incursion lancer [minutes] [mondes] [rouge\|vert]` | Une minute de **signes avant-coureurs**, puis l'autre monde apparaît là où regarde le staff et met ce temps (10 min par défaut, 1 à 120) à arriver au plus près. `mondes` : 1 ou 2 (deux Terres côte à côte). `rouge` : le ciel rouge sang des incursions ; `vert` : une lumière de sorcier. |
-| `/incursion impact` | Les dernières secondes au **vrai ralenti** (le monde entier ralentit jusqu'à 10 fois moins vite), filmées **de face**, la planète qui remplit le ciel derrière le joueur ; le cœur qui bat, la musique coupée, le **silence total**, l'écran qui **se brise en éclats** qui tombent, l'impact, puis **le blanc, qui reste** jusqu'à `/incursion stop` : le sifflement d'oreilles, puis le silence, et ton **texte de fin** qui s'écrit à la machine à écrire. Pendant ce temps tout est rasé autour des joueurs. |
-| `/incursion stop` | Avant l'impact : il s'efface du ciel. Après : **le réveil** — le blanc se dissipe, la vue floue redevient nette, les sons étouffés reviennent, le cœur bat, on découvre le monde rasé sous les cendres qui tombent ; puis tout redevient normal. |
-| `/incursion fin [texte\|aucune]` | Le **texte de fin** écrit dans le blanc (par ex. `/incursion fin C'est donc comme ça que tout va se finir ?\|Ensemble, au moins.` ; `\|` sépare les phrases). Gardé pour les incursions suivantes ; `aucune` remet celui par défaut ; sans argument : dit lequel est choisi. |
-| `/incursion musique [piste\|aucune]` | La musique de l'incursion : une piste envoyée depuis l'écran des déclencheurs (ton propre fichier MP3, OGG ou WAV). Elle joue pour tous, en boucle, pendant l'incursion, et est coupée net au silence de l'impact. Sans argument : dit laquelle est choisie. |
-
-Le déroulé :
-- **Les signes** (1 min) : le soleil vacille, des étoiles apparaissent en plein jour, le sol gronde.
-- **L'apparition** : la caméra est dirigée vers elle, les **bandes cinéma** de `/narration`, le titre « I N C U R S I O N ».
-- **L'approche** : comptes à rebours « CONTACT DANS mm:ss », puis « LES MONDES SE TOUCHENT » ; à la fin, **son ombre avance
-  sur le sol** et avale le paysage.
-- **La planète** : une vraie Terre vue de l'espace (les continents de Natural Earth, domaine public ; océans, déserts,
-  forêts, montagnes enneigées, glaces, nuages avec cyclones), éclairée comme au cinéma (la plus grande part de sa face
-  au soleil, un croissant de nuit où brillent **ses villes**). Elle est **énorme** dès son apparition (un quart de ce
-  qu'on voit) et grossit de plus en plus vite jusqu'à **couvrir tout le ciel** bien avant l'impact ; de près, le relief
-  de son sol apparaît. En approchant : sa **croûte se fend** (des failles de lave), **ses villes
-  brûlent**, son **atmosphère et ses océans sont arrachés** en longues traînées ; son air **s'embrase** au contact du nôtre.
-- **Notre ciel** : il vire au rouge (ou au vert), un **orage** s'installe (les nuages carrés du jeu sont cachés), des
-  **rayons** tombent de l'autre monde, des **éclairs ramifiés** relient sa surface à notre horizon (ou les deux mondes
-  entre eux), des débris en feu le traversent ; l'orage a trois couches de nuages, éclairées de l'intérieur par les
-  éclairs ; à la fin il **se déchire** : six déchirures aux bords incandescents qui s'ouvrent et pulsent, à travers
-  lesquelles on voit **notre propre monde à l'envers**, en éclats, comme un miroir brisé vers un univers jumeau.
-- **Le monde** : des **météores** géants en 3D (roche de magma, d'obsidienne, de basalte, enveloppés de feu, une
-  traînée de flammes et une **colonne de fumée noire qui reste dans le ciel**) creusent des cratères de roche fondue, avec
-  un flash et une secousse d'autant plus forts qu'ils tombent près ; des **éclairs ramifiés frappent le sol** et
-  illuminent tout le paysage (le sable devient du verre, des feux) ; la **gravité déraille** (feuilles, sable, fleurs
-  s'arrachent et montent un moment vers l'autre monde, les joueurs sont soulevés par à-coups) ; les **animaux et
-  villageois fuient**, les monstres hurlent vers le ciel ; à la fin, une **pluie de pierres en feu** qui allument le sol.
-- **L'image** : étalonnée comme un film (contraste, ombres bleu-vert, lumières chaudes, halo, grain, vignettage,
-  aberration chromatique quand ça tremble), la lumière chaude de l'autre monde sur tout, reflet d'objectif et longue
-  traînée de lumière façon objectif de cinéma ; au réveil, un ciel gris, des flocons de cendre qui tournoient, l'image
-  désaturée.
-- **Le son** (composé pour le mod) : le grondement des mondes (en boucle), des coups de cuivres graves, les séismes, le
-  ciel qui se déchire, le tonnerre, le sifflement des météores et leurs impacts, le cœur qui bat, le verre qui se brise,
-  l'impact, le sifflement dans les oreilles, la machine à écrire dans le silence, puis le vent sur les cendres.
-
-#### L'élu : un autre dénouement, à la Fin des Temps (INSPIRÉ de la série *Loki* ; tout est fait pour le mod)
-
-| Commande | Ce qu'elle fait |
-| --- | --- |
-| `/incursion elu <joueur>` | Choisit **l'élu** de l'incursion (gardé pour les suivantes). Sans argument : dit qui c'est. |
-| `/incursion elu aucun` | Plus d'élu : tout le monde vit la même fin. |
-| `/incursion elu ramener` | Ramène l'élu de la Fin des Temps tout de suite. |
-
-Pendant que tous les autres restent dans le blanc avec ton texte de fin, l'élu vit **un film de 10 à 12 minutes** :
-- **Avant l'impact** : son écran verdit, des fils verts s'y accrochent, des alertes « ANOMALIE TEMPORELLE » le traversent.
-- **À l'impact** : au lieu du blanc, le vert, puis il se réveille **à la Fin des Temps** (une dimension à part), titre
-  « LA FIN DES TEMPS », la caméra descend sur lui.
-- **Le Bureau des Temps** : un hall rétro orange (bois, terre cuite, cuivre, écrans ambre et verts, tubes), un **couloir
-  d'horloges qui reculent**, dont les lampes s'allument autour de lui et qui **boucle une fois sur lui-même**, la **salle
-  des archives** (des registres de chaque monde, l'écran où la ligne du temps se ramifie et se fait couper), puis
-  **la grande porte** ronde qui s'ouvre sur le vide.
-- **La passerelle** : une longue passerelle dans le vide vers **le Métier**, la machine immense qui tisse tous les mondes,
-  ses milliers de **fils dorés** qui partent dans le vide. Un terminal orange affiche la surcharge, la tentative et le
-  **compte à rebours** ; l'alarme hurle. Plus il approche, plus son corps est déchiré (lumière qui s'arrache, image
-  qui se fend en couleurs).
-- **Les tentatives** : sur la plateforme, il doit **viser le cœur du Métier et maintenir clic droit** pendant que les fils
-  lui arrachent la vue (secousses, poussées). **La première tentative échoue toujours**, la deuxième une fois sur deux,
-  la troisième tient. À l'échec : le Métier explose, la passerelle est soufflée dans le vide, puis **le temps se
-  rembobine** et il recommence.
-- **La réussite** : les fils **deviennent verts** depuis ses mains, il **fait exploser le Métier**, est soulevé jusqu'à son
-  centre où **un trône** se forme sous lui, les fils deviennent **un arbre de branches vertes** derrière lui, la caméra
-  recule sur l'arbre, titre « DESSEIN GLORIEUX ». Il reste assis sur le trône jusqu'à ton `/incursion stop`.
-- **Au stop** : il se réveille avec les autres, **la couronne à cornes** sur la tête (deux grandes cornes d'or dessinées,
-  une lueur verte autour de lui ; il peut l'enlever et la remettre comme un casque).
-
-Il ne peut pas être blessé là-bas, il y est en mode aventure (son mode de jeu lui est rendu), et s'il tombe dans le
-vide il est remis à sa place.
-
-Touche **N** (à changer dans les contrôles) : le volume de la musique du staff (incursion et déclencheurs) pour ce joueur,
-100 %, 75 %, 50 %, 25 % ou coupée, gardé sur son ordinateur.
-
-L'incursion est gardée avec le monde (elle continue après un redémarrage) et envoyée à chaque joueur qui arrive.
 
 ### `/ecran` : la couleur de l'écran
 

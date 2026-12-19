@@ -16,9 +16,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class ModItems {
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(Registries.ITEM, ArcanesOublies.MODID);
 
-    /** The horned crown an incursion's chosen one brings back from the End of Time (worn on the head). */
-    public static final DeferredHolder<Item, Item> HORNED_CROWN = ITEMS.register("horned_crown",
-            () -> new com.waylays.arcanes.rp.incursion.elu.HornedCrownItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
 
     /** Gold school spellbook: 10 slots, +10% Gold Spell Power, +200 max mana. */
     public static final DeferredHolder<Item, Item> GOLDEN_GRIMOIRE = ITEMS.register("golden_grimoire",
