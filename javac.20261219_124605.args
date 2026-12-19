@@ -1,6 +1,0 @@
--proc:none
--d
-/tmp/claude-0/s/126190771735/scratchpad/jcout
--Xmaxerrs
-100000
-@/tmp/claude-0/s/126190771735/scratchpad/srcs.txt
