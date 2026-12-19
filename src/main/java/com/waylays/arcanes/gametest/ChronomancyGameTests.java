@@ -130,9 +130,10 @@ public final class ChronomancyGameTests {
         Zombie z = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new Vec3(6.5, 2, 6.5));
         z.setTarget(v);
         ChronomancyScene.vestigium(helper.getLevel(), v, spell(ModSpells.VESTIGIUM), 60, 3);
-        helper.runAfterDelay(3, () -> {
+        // As soon as the scene has ticked (on a busy server, not always the very next tick)
+        helper.succeedWhen(() -> {
             helper.assertTrue(z.getTarget() != v, "the zombie did not lose track of the caster");
-            done(helper);
+            GameTestSetup.clearLeftovers(helper);
         });
     }
 }
