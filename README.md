@@ -602,6 +602,27 @@ crème de magma. Aucune invocation.
 
 Obsidienne, anneaux et icônes dessinés pour l'addon (`tools/obsidian_assets.py`).
 
+### Arithmancie (Arithmancy)
+
+Une magie **mathématique**, **or sur noir** : cercles, polygones, bandes de symboles et d'équations (π, Σ, ∞, ∫,
+e^iπ+1=0…) tracés dans les airs, dessinés trait par trait (d'après la planche donnée : formes et couleurs originales).
+Livre : **Codex of Arithmancy** (couvertures noires, ferrures dorées, un diagramme doré de cercles et de polygones ;
+8 emplacements) ; focus : horloge, boussole, lingot d'or, éclat d'améthyste. Aucune invocation.
+
+**L'opérateur** change la **structure** des sorts. Touche **R** (réglable dans les contrôles) : **×** → **÷** → **√** ;
+il s'affiche à côté de la barre d'objets et en grand quand il change. La touche ne marche **que si le Codex
+d'Arithmancie est équipé** (emplacement du grimoire) **ou en main** ; sans lui (ou depuis un parchemin), les sorts se
+lancent dans leur forme de base, sans opérateur. **×** coûte 80 % de mana en plus, **÷** 40 % de moins, **√** 25 % de
+plus (s'il manque du mana pour l'opérateur, le sort part sans lui). Gardé avec le joueur (revient à × après une mort).
+
+| Sort | Effet | × multiplication | ÷ division | √ racine carrée |
+|---|---|---|---|---|
+| **Singularity** (singularité, peu commun) | Un **cercle mathématique** se dessine dans les airs autour de la cible (24 blocs) ; une **singularité** lumineuse se comprime en son centre et **attire** les ennemis (0,6 s), puis se **libère** en une onde : dégâts et projection tout autour (rayon 3,3 à 4,8 blocs). | **3 singularités** côte à côte (80 % des dégâts chacune) | **7 petites** dispersées (40 %, rayon moitié) | **une seule**, petite (rayon 60 %) mais **×2,2** dégâts, attraction plus forte |
+| **Euclid's Theorem** (théorème d'Euclide, rare) | Une immense **figure géométrique** (dôme de triangles, anneaux, polygones au sol) forme une **barrière** qui **suit** le lanceur (8 à 15,5 s) : elle **encaisse les coups** à sa place et arrête les projectiles ennemis ; elle **s'adapte** : chaque coup d'un type déjà reçu lui coûte moins (−18 % par coup, jusqu'à −65 %). Elle se brise quand elle est usée. | **2 couches**, deux fois plus solide | une **petite barrière** sur le lanceur et sur **chaque allié** à 10 blocs (6 au plus), 45 % chacune | **serrée** autour du lanceur, **×2,2** plus solide, **renvoie** les projectiles |
+| **Infinity** (infini, épique ; 1,5 s d'incantation) | Un **gigantesque cercle** se déploie dans le ciel au-dessus de la cible (40 blocs), symboles et équations tournant autour ; des **points d'énergie** frappent l'un après l'autre (14 à 22), de plus en plus près d'un même point, puis une **grande décharge** lumineuse tombe là (rayon 6 à 8). | **2× plus d'impacts**, plus rapides, décharge plus forte | impacts **2× plus étalés**, plus faibles, **sans décharge** | **aucun impact** : toute l'énergie en **une décharge colossale** (×7,5) sur un petit point |
+
+Traits, bandes de symboles, icônes et codex dessinés pour l'addon (`tools/arithmancy_assets.py`).
+
 **`/marchesurleau`** (staff) : l'eau porte le joueur comme un sol (comme la lave pour un arpenteur) ; accroupi, il y entre
 normalement. Seul : bascule pour soi ; `/marchesurleau <joueurs> [oui|non]` pour d'autres.
 

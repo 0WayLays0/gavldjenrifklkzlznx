@@ -77,6 +77,8 @@ PALETTES = {
     "claws": ["6a1a22", "7c222c", "8e2c36", "4e1018", "5c161e", "c8ff60", "8cd83a", "3e6a14", "c8a070", "9a7848", "5c4422"],
     # Black-violet paper, the writing in magenta, iron rod ends
     "obsidian": ["2a1838", "342044", "402a52", "1c1026", "241430", "ff5ab8", "d02890", "6a0c48", "a09aa8", "6e6878", "3c3844"],
+    # Black paper, the writing in gold, gold rod ends
+    "arithmancy": ["1c1812", "26201a", "302a20", "12100c", "18140e", "fff1c8", "f2c75c", "96682a", "f2c75c", "c8963c", "7a5820"],
 }
 
 

@@ -34,7 +34,8 @@
         "arcanes_spirit_fists": "arcanes_oublies:item/scroll_palettes/spirit_fists",
         "arcanes_polluted": "arcanes_oublies:item/scroll_palettes/polluted",
         "arcanes_claws": "arcanes_oublies:item/scroll_palettes/claws",
-        "arcanes_obsidian": "arcanes_oublies:item/scroll_palettes/obsidian"
+        "arcanes_obsidian": "arcanes_oublies:item/scroll_palettes/obsidian",
+        "arcanes_arithmancy": "arcanes_oublies:item/scroll_palettes/arithmancy"
       }
     }
   ]

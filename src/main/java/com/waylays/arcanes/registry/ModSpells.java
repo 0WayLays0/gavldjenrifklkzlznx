@@ -634,6 +634,11 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> TORMENT_CIRCLE = register(new com.waylays.arcanes.spells.obsidian.TormentCircleSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> CATACLYSM_LANCE = register(new com.waylays.arcanes.spells.obsidian.CataclysmLanceSpell());
 
+    // Arithmancy: circles, polygons and equations of gold, their structure changed by an operator
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> SINGULARITY = register(new com.waylays.arcanes.spells.arithmancy.SingularitySpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> EUCLID_THEOREM = register(new com.waylays.arcanes.spells.arithmancy.EuclidSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> INFINITY = register(new com.waylays.arcanes.spells.arithmancy.InfinitySpell());
+
 
     // Plant Magic
     public static final DeferredHolder<AbstractSpell, AbstractSpell> THORN_BLOOM = register(new com.waylays.arcanes.spells.plant.ThornBloomSpell());

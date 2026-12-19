@@ -735,6 +735,10 @@ public final class ModEntities {
             "obsidian_scene", EntityType.Builder.<com.waylays.arcanes.entity.obsidian.ObsidianScene>of(
                     com.waylays.arcanes.entity.obsidian.ObsidianScene::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(16).updateInterval(1)
                     .fireImmune());
+    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.arithmancy.ArithmancyScene>> ARITHMANCY_SCENE = register(
+            "arithmancy_scene", EntityType.Builder.<com.waylays.arcanes.entity.arithmancy.ArithmancyScene>of(
+                    com.waylays.arcanes.entity.arithmancy.ArithmancyScene::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(16).updateInterval(1)
+                    .fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.claws.ClawScene>> CLAW_SCENE = register(
             "claw_scene", EntityType.Builder.<com.waylays.arcanes.entity.claws.ClawScene>of(
                     com.waylays.arcanes.entity.claws.ClawScene::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(16).updateInterval(1)

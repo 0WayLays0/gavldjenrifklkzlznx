@@ -552,6 +552,25 @@ public final class ModSchools {
             OBSIDIAN_MAGIC
     ));
 
+    /**
+     * Arithmancy: magic drawn as mathematics, gold on black: circles, polygons and equations traced in the air, their
+     * structure changed by an operator (multiplied, divided, rooted). Three spells. Nothing summoned.
+     */
+    public static final ResourceLocation ARITHMANCY_RESOURCE = ArcanesOublies.id("arithmancy");
+    public static final TagKey<Item> ARITHMANCY_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("arithmancy_focus"));
+    public static final ResourceKey<DamageType> ARITHMANCY_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("arithmancy_magic"));
+    public static final int ARITHMANCY_COLOR = 0xF2C75C;
+
+    public static final DeferredHolder<SchoolType, SchoolType> ARITHMANCY = SCHOOLS.register(ARITHMANCY_RESOURCE.getPath(), () -> new SchoolType(
+            ARITHMANCY_RESOURCE,
+            ARITHMANCY_FOCUS,
+            Component.translatable("school." + ArcanesOublies.MODID + ".arithmancy").withStyle(Style.EMPTY.withColor(ARITHMANCY_COLOR)),
+            ModAttributes.ARITHMANCY_SPELL_POWER,
+            ModAttributes.ARITHMANCY_MAGIC_RESIST,
+            sound(SoundEvents.AMETHYST_BLOCK_RESONATE),
+            ARITHMANCY_MAGIC
+    ));
+
     private ModSchools() {}
 
     /** A school's default cast sound, as the holder Iron's asks for. */
