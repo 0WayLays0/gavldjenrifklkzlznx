@@ -644,6 +644,18 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> RUPTURA = register(new com.waylays.arcanes.spells.chronomancy.RupturaSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> VESTIGIUM = register(new com.waylays.arcanes.spells.chronomancy.VestigiumSpell());
 
+    // Alphard, Hydra's arsenal of transfiguration: flesh, bone and a world that twists where it is touched
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> PARASITE_LIMB = register(new com.waylays.arcanes.spells.alphard.ParasiteLimbSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> TWISTED_SPINE = register(new com.waylays.arcanes.spells.alphard.TwistedSpineSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> MALLEABLE_FLESH = register(new com.waylays.arcanes.spells.alphard.MalleableFleshSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> CARNIVOROUS_GROUND = register(new com.waylays.arcanes.spells.alphard.CarnivorousGroundSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> REINTERPRETATION = register(new com.waylays.arcanes.spells.alphard.ReinterpretationSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> FORCED_MUTATION = register(new com.waylays.arcanes.spells.alphard.ForcedMutationSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> ABERRANT_CARAPACE = register(new com.waylays.arcanes.spells.alphard.AberrantCarapaceSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> GARDEN_OF_ABERRATIONS = register(new com.waylays.arcanes.spells.alphard.GardenOfAberrationsSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> MONSTROUS_BLOOM = register(new com.waylays.arcanes.spells.alphard.MonstrousBloomSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> INCOHERENT_WORLD = register(new com.waylays.arcanes.spells.alphard.IncoherentWorldSpell());
+
     // Scriptomancy: letters of light written in the air and given a body; the words written in its codex change them
     public static final DeferredHolder<AbstractSpell, AbstractSpell> VERBUM = register(new com.waylays.arcanes.spells.scriptomancy.VerbumSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> VINCULUM = register(new com.waylays.arcanes.spells.scriptomancy.VinculumSpell());

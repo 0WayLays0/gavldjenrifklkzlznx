@@ -331,6 +331,10 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.OBSIDIAN_SCENE.get(), com.waylays.arcanes.client.render.ObsidianSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.ARITHMANCY_SCENE.get(), com.waylays.arcanes.client.render.ArithmancySceneRenderer::new);
         event.registerEntityRenderer(ModEntities.CHRONOMANCY_SCENE.get(), com.waylays.arcanes.client.render.ChronomancySceneRenderer::new);
+        event.registerEntityRenderer(ModEntities.ALPHARD_SCENE.get(), com.waylays.arcanes.client.render.AlphardSceneRenderer::new);
+        event.registerEntityRenderer(ModEntities.PARASITE_LIMB.get(), com.waylays.arcanes.client.render.ParasiteLimbRenderer::new);
+        event.registerEntityRenderer(ModEntities.ABERRANT_BEAST.get(), com.waylays.arcanes.client.render.AberrantBeastRenderer::new);
+        event.registerEntityRenderer(ModEntities.ALPHARD_HEART.get(), com.waylays.arcanes.client.render.AlphardHeartRenderer::new);
         event.registerEntityRenderer(ModEntities.SCRIPT_SCENE.get(), com.waylays.arcanes.client.render.ScriptSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.FIST_SCENE.get(), com.waylays.arcanes.client.render.FistSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.AMETHYST_BRIDGE.get(), com.waylays.arcanes.client.render.AmethystBridgeRenderer::new);
@@ -471,6 +475,7 @@ public final class ClientSetup {
             CuriosRendererRegistry.register(ModItems.ARITHMANCY_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.CHRONOMANCY_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.SCRIPTOMANCY_CODEX.get(), SpellBookCurioRenderer::new);
+            CuriosRendererRegistry.register(ModItems.ALPHARD_CODEX.get(), SpellBookCurioRenderer::new);
         });
     }
 }

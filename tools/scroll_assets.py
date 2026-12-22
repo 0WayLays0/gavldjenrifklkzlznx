@@ -83,6 +83,8 @@ PALETTES = {
     "chronomancy": ["e8dcc0", "f0e6cc", "f8f0dc", "cfc0a0", "dccfb0", "9fd8f0", "5aa8d0", "2a5878", "c88a48", "b0703a", "603a1c"],
     # Ivory paper, the writing in violet and electric blue, gold rod ends
     "scriptomancy": ["ece4d0", "f4eedc", "fcf8ec", "d8ccb0", "e4dac0", "a070ff", "4fa8ff", "3a2a80", "f2c75c", "c8963c", "7a5820"],
+    # Dark flesh-coloured paper veined in red, the writing in blood red and bone, bone rod ends
+    "alphard": ["5c2a30", "6a3238", "7a3c42", "441c22", "50242a", "ff4a5a", "c82838", "5a0a14", "e2d4b8", "b0a080", "6e5a40"],
 }
 
 

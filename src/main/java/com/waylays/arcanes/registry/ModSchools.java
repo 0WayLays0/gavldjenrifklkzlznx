@@ -609,6 +609,25 @@ public final class ModSchools {
             SCRIPTOMANCY_MAGIC
     ));
 
+    /**
+     * Alphard, Hydra's arsenal of transfiguration: flesh that grows, bone that bursts out, the world twisting where it is
+     * touched; dark flesh, pale bone, red veins. Ten spells; two of them summon (a parasite limb, an aberrant beast).
+     */
+    public static final ResourceLocation ALPHARD_RESOURCE = ArcanesOublies.id("alphard");
+    public static final TagKey<Item> ALPHARD_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("alphard_focus"));
+    public static final ResourceKey<DamageType> ALPHARD_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("alphard_magic"));
+    public static final int ALPHARD_COLOR = 0xC0485A;
+
+    public static final DeferredHolder<SchoolType, SchoolType> ALPHARD = SCHOOLS.register(ALPHARD_RESOURCE.getPath(), () -> new SchoolType(
+            ALPHARD_RESOURCE,
+            ALPHARD_FOCUS,
+            Component.translatable("school." + ArcanesOublies.MODID + ".alphard").withStyle(Style.EMPTY.withColor(ALPHARD_COLOR)),
+            ModAttributes.ALPHARD_SPELL_POWER,
+            ModAttributes.ALPHARD_MAGIC_RESIST,
+            sound(SoundEvents.SCULK_BLOCK_SPREAD),
+            ALPHARD_MAGIC
+    ));
+
     private ModSchools() {}
 
     /** A school's default cast sound, as the holder Iron's asks for. */

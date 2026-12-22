@@ -22,6 +22,7 @@ public final class RpNet {
         com.waylays.arcanes.rp.screen.ScreenFilter.payloads(r);
         com.waylays.arcanes.rp.arms.Arms.register(r);
         com.waylays.arcanes.rp.carry.Carry.payloads(r);
+        com.waylays.arcanes.entity.alphard.AlphardEvents.payloads(r);
         com.waylays.arcanes.rp.triggers.Triggers.payloads(r);
         com.waylays.arcanes.rp.sheet.Fiches.payloads(r);
         com.waylays.arcanes.rp.medical.Consequences.payloads(r);

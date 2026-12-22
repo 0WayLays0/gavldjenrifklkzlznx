@@ -112,6 +112,9 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> CHRONOMANCY_CODEX = ITEMS.register("chronomancy_codex",
             () -> spellbook(8, ModAttributes.CHRONOMANCY_SPELL_POWER));
     /** Scriptomancy's spellbook: 8 slots, +10% Scriptomancy Spell Power, +200 max mana; written in with a right-click. */
+    /** Alphard's spellbook, Hydra's arsenal: 8 slots, +10% Alphard Spell Power, +200 max mana. */
+    public static final DeferredHolder<Item, Item> ALPHARD_CODEX = ITEMS.register("alphard_codex",
+            () -> spellbook(8, ModAttributes.ALPHARD_SPELL_POWER));
     public static final DeferredHolder<Item, Item> SCRIPTOMANCY_CODEX = ITEMS.register("scriptomancy_codex",
             () -> new com.waylays.arcanes.spells.scriptomancy.ScriptCodexItem(8, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant())
                     .withSpellbookAttributes(new AttributeContainer(ModAttributes.SCRIPTOMANCY_SPELL_POWER, .10, AttributeModifier.Operation.ADD_MULTIPLIED_BASE),

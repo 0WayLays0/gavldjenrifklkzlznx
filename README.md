@@ -674,6 +674,28 @@ cécité de la Pierre Philosophale, le vide du Portail du Jugement). Seul : pour
 
 **Meule** : la lame est maintenant posée sur la meule, le long de sa jante, et va et vient pendant qu'on appuie.
 
+### Alphard (Arsenal de Transfiguration d'Hydra)
+
+INSPIRÉ de la description donnée (Hydra et l'Autorité d'Alphard) : **mutations organiques, excroissances osseuses, chair
+sombre, textures vivantes, transformations brutales**, le monde qui se déforme au contact d'Hydra (formes, couleurs et
+textures originales). Livre : **Codex of Alphard** (cuir sombre envahi d'os, un œil rouge ; 8 emplacements) ; focus : os,
+chair putréfiée, œil d'araignée (fermenté ou non). Deux invocations (le membre parasite, la bête aberrante).
+
+| Sort | Effet |
+|---|---|
+| **Membre parasite** (invocation, peu commun) | Un appendice de chair et d'os **surgit du sol** là où l'on vise (sous l'ennemi visé). Enraciné, il **frappe**, **agrippe** (attire et retient) ou **projette** ce qui passe à sa portée (5,5 blocs). 1 membre, 2 au niveau 3, 3 au niveau 5 (18 à 30 s) ; relancer le sort les renvoie sous terre. |
+| **Épine dénaturée** (commun) | Deux formes. **Accroupi** : une épine d'os jaillit du sol sous la cible (après un craquement de chair) et la projette en l'air. **Debout** : on lance l'épine comme une **lance organique** qui transperce les ennemis sur sa trajectoire (2, puis 3 au niveau 3, 4 au niveau 6) et se plante dans le mur. |
+| **Chair malléable** (rare) | Une masse de chair **enveloppe** la cible et tord ses membres : ni marche, ni saut, ni coup, ni sort tant qu'elle tient (4 à 8 s), et elle serre. **QTE** : un joueur pris s'en arrache en appuyant **gauche et droite en alternance** (les touches s'affichent à l'écran avec une jauge ; 10 à 18 fois selon le niveau). |
+| **Sol carnassier** (peu commun) | Le sol visé devient **chair vivante** (rayon 3,5 à 5,5 blocs, 10 à 18 s) : les ennemis qui le traversent sont ralentis, et ses excroissances **les agrippent** (enracinés un moment, mordus) toutes les 2,5 s. |
+| **Réinterprétation** (rare) | Pointé sur un **mur** : le mur devient chair et s'ouvre en **deux gueules reliées**, une de chaque côté (murs jusqu'à 5 à 9 blocs d'épaisseur, 12 à 20 s) : **qui entre dans l'une ressort par l'autre** (Hydra, un allié, un ennemi). Pointé sur un **ennemi** : son **arme se tord** (Faiblesse II et coups maladroits un moment). Les blocs ne sont pas modifiés : la chair n'est qu'un rendu. |
+| **Mutation forcée** (rare) | La cible est enfermée 3 s dans une **coque de chair** (tenue, serrée) ; quand elle éclate, la victime en sort **mutée** pour 12 à 20 s : **enflée** (plus grande, lourde, lente), **rabougrie** (petite, faible) ou **tordue** (coups lents, pas maladroits). |
+| **Carapace aberrante** (rare) | Plaques, os et excroissances recouvrent Hydra (18 à 30 s) : elle **absorbe 35 à 55 % de chaque coup** et, toutes les 2 s, **projette des épines** sur les ennemis trop proches (5 blocs) en les repoussant. |
+| **Jardin des Aberrations** (sort supérieur, épique) | **Extension de territoire** : un **dôme de racines et de chair** se referme autour d'Hydra (rayon 9 à 13 blocs, 23 à 35 s). Aucun ennemi n'en sort (la paroi les renvoie dedans) ; des tentacules et des épines jaillissent du sol sur eux toutes les 2 s. **Trois cœurs** battent à l'intérieur : quand les trois sont brisés, **le jardin se détruit instantanément**. |
+| **Floraison monstrueuse** (sort supérieur, épique) | Une immense excroissance de chair gonfle devant Hydra en battant, 3 s, puis **éclate** : une **bête aberrante** (quadrupède de chair, épines d'os sur le dos, mâchoires trop larges) en sort et combat à ses côtés (36 à 60 s), avec des bonds sur les ennemis éloignés. Relancer le sort la renvoie. |
+| **Monde incohérent** (ultime, légendaire) | Hydra libère l'**Autorité d'Alphard** : **à ciel ouvert**, une portion du monde autour de lui devient vivante, **de pire en pire à chaque niveau** : **9×9 blocs au niveau 1, puis 12×12, 15×15, 18×18, 21×21**. Niv. 1 : le sol vivant ralentit et ronge ; niv. 2 : + épines d'os qui jaillissent ; niv. 3 : + excroissances qui agrippent tout le monde ; niv. 4 : + membres aberrants qui sortent du sol ; niv. 5 : + pourriture (Wither, Ténèbres). Pas de paroi : **chaque coup reçu par Hydra raccourcit le sort** (0,5 s par point de dégât) : il faut viser Hydra. Les blocs ne sont pas modifiés : le monde vivant n'est qu'un rendu. |
+
+Chair, os, gueule, icônes et codex dessinés pour l'addon (`tools/alphard_assets.py`).
+
 ### Pièges
 
 Douze **blocs-pièges** au style médiéval (onglet créatif du mod, ou craft) ; ils ne touchent ni les spectateurs ni les
