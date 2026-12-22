@@ -19,7 +19,8 @@ import java.util.Map;
  * The scenes behind the trades' minigames and stations, built from the game's own block textures (so they follow the
  * resource pack): a little piece of the world seen from the side, 22 blocks across and 10 high. A back wall, darkened;
  * the blocks in front, lit by the torches, lanterns, lava and furnaces in them (their light flickers); a few blocks
- * drawn whole as items (an anvil, a grindstone, a brewing stand). One per trade, in {@code MetierDefs.Game} order.
+ * drawn whole as items (an anvil, a grindstone, a brewing stand). One per trade, in {@code MetierDefs.Game} order (the two
+ * cooking games share the kitchen).
  */
 final class PixelScene {
     static final int COLS = 22, ROWS = 10;
@@ -58,6 +59,15 @@ final class PixelScene {
         LEGEND.put('k', Tile.block("block/bricks"));
         LEGEND.put('p', Tile.block("block/oak_planks"));
         LEGEND.put('P', Tile.block("block/spruce_planks"));
+        // Earth gathering and the kitchen
+        LEGEND.put('g', Tile.block("block/gravel"));
+        LEGEND.put('C', Tile.block("block/clay"));
+        LEGEND.put('x', Tile.block("block/coarse_dirt"));
+        LEGEND.put('R', Tile.block("block/rooted_dirt"));
+        LEGEND.put('S', Tile.block("block/mud_bricks"));
+        LEGEND.put('V', Tile.block("block/hay_block_side"));
+        LEGEND.put('M', Tile.lamp("block/smoker_front_on", false, .8f, WARM));
+        LEGEND.put('H', Tile.lamp("block/campfire_fire", true, 1f, WARM));
         LEGEND.put('q', Tile.block("block/dark_oak_planks"));
         LEGEND.put('K', Tile.block("block/birch_planks"));
         LEGEND.put('l', Tile.block("block/oak_log"));
@@ -272,12 +282,56 @@ final class PixelScene {
                     "......................",
                     "O.....................",
                     "KKKKKKKKKKKKKKKKKKKKKK",
-                    "KKKKKKKKKKKKKKKKKKKKKK"}, List.of(new Prop(Items.BREWING_STAND, 21, 7, 20)), true)
+                    "KKKKKKKKKKKKKKKKKKKKKK"}, List.of(new Prop(Items.BREWING_STAND, 21, 7, 20)), true),
+            // Earth gathering: a dig in a field under the sky, clay and gravel in its walls, the spoil heaped beside it
+            new Scene(new String[] {
+                    "......................",
+                    "......................",
+                    "......................",
+                    "......................",
+                    "...vv.............vvv.",
+                    "..vvvv...........vvvvv",
+                    "mmmmmmmmmmmmmmmmmmmmmm",
+                    "hhhhhhhhhhhhhhhhhhhhhh",
+                    "hhhhhhhhhhhhhhhhhhhhhh",
+                    "hhhhhhhhhhhhhhhhhhhhhh"}, new String[] {
+                    "......................",
+                    "......................",
+                    "......................",
+                    "......................",
+                    "......................",
+                    "2.4..x...........1..5.",
+                    "mmmmxx............mmmm",
+                    "hxhhg..............Rxh",
+                    "hhgCCxhhgggxxhhCChhhgh",
+                    "xhhhhCChhhhhxhhhhgghhh"}, List.of(), true),
+            // The kitchen: brick walls, two windows, a smoker and a campfire, barrels and hay, lanterns
+            new Scene(new String[] {
+                    "kkkkkkkkkkkkkkkkkkkkkk",
+                    "kkkkGGkkkkkkkkkkGGkkkk",
+                    "kkkkGGkkkkkkkkkkGGkkkk",
+                    "kkkkkkkkkkkkkkkkkkkkkk",
+                    "SSSSSSSSSSSSSSSSSSSSSS",
+                    "SSSSSSSSSSSSSSSSSSSSSS",
+                    "SSSSSSSSSSSSSSSSSSSSSS",
+                    "SSSSSSSSSSSSSSSSSSSSSS",
+                    "PPPPPPPPPPPPPPPPPPPPPP",
+                    "PPPPPPPPPPPPPPPPPPPPPP"}, new String[] {
+                    "qqqqqqqqqqqqqqqqqqqqqq",
+                    "...+..............+...",
+                    "......................",
+                    "......................",
+                    "......................",
+                    "......................",
+                    "kM..................aV",
+                    "kkH.................aV",
+                    "PPPPPPPPPPPPPPPPPPPPPP",
+                    "PPPPPPPPPPPPPPPPPPPPPP"}, List.of(new Prop(Items.CAULDRON, 18.5f, 7, 22)), false)
     };
 
     /** The material the frame of each trade's window is made of. */
     private static final String[] FRAME = {"block/deepslate_bricks", "block/spruce_planks", "block/oak_planks", "block/polished_blackstone_bricks",
-            "block/deepslate_tiles", "block/cobblestone", "block/stripped_oak_log", "block/birch_planks"};
+            "block/deepslate_tiles", "block/cobblestone", "block/stripped_oak_log", "block/birch_planks", "block/coarse_dirt", "block/bricks"};
 
     private PixelScene() {}
 

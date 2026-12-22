@@ -56,7 +56,13 @@ public final class MetierDefs {
         /** Saw a plank along its pencil line: stroke after stroke, the blade kept on the line. */
         CARPENTRY,
         /** Stitch a wound: each stitch where and when its ring closes, before the bleeding or the pain is too much. */
-        MEDICINE
+        MEDICINE,
+        /** Sift the earth: the sieve moved under the good clods thrown up, away from the stones. */
+        EARTH,
+        /** Cook in a pot: the ladle's mark followed round it, before the dish catches and burns. */
+        STIR,
+        /** Chop on a board: a clean cut at each mark as the food slides under the knife, never on the fingers. */
+        CHOP
     }
 
     /** How an attempt ended. */
@@ -248,7 +254,7 @@ public final class MetierDefs {
     }
 
     /** The version of the file the mod writes: trades it brought in since are added to an older file (see {@link #load}). */
-    public static final int VERSION = 3;
+    public static final int VERSION = 4;
 
     /** The whole file. */
     public static final class Config {
@@ -619,6 +625,14 @@ public final class MetierDefs {
                 }
             }
         }
+        if (c.version < 4) {
+            // Earth gathering and the kitchen came in version 4
+            for (Def d : defaults().metiers) {
+                if ((d.id.equals("terrassement") || d.id.equals("cuisine")) && byIdIn(c, d.id) == null) {
+                    c.metiers.add(d);
+                }
+            }
+        }
         c.version = VERSION;
         sanitize(c);
     }
@@ -637,7 +651,7 @@ public final class MetierDefs {
 
     /**
      * The trades the mod starts with: copper, torchflowers, the crafting table, the smithing table, the still, the saw
-     * (the stonecutter) and the medical table.
+     * (the stonecutter), the medical table, earth gathering (clay and rooted dirt, sifted) and the kitchen (the smoker).
      */
     public static Config defaults() {
         Config c = new Config();
@@ -802,6 +816,63 @@ public final class MetierDefs {
         medic.durability = 0;
         medic.durabilityCritical = 0;
         c.metiers.add(medic);
+
+        Def earth = new Def();
+        earth.id = "terrassement";
+        earth.name = "Récolte de terre";
+        earth.game = Game.EARTH;
+        earth.blocks = new ArrayList<>(List.of("minecraft:clay", "minecraft:rooted_dirt"));
+        earth.tools = new ArrayList<>(List.of(new Tool("minecraft:wooden_shovel", 1.4), new Tool("minecraft:stone_shovel", 1.2),
+                new Tool("minecraft:iron_shovel", 1), new Tool("minecraft:diamond_shovel", .85), new Tool("minecraft:netherite_shovel", .75)));
+        earth.partial = new ArrayList<>(List.of(new Reward("minecraft:clay_ball", 2, 3)));
+        Reward flint = new Reward("minecraft:flint", 1, 1);
+        flint.chance = .5;
+        Reward nugget = new Reward("minecraft:gold_nugget", 1, 2);
+        nugget.chance = .25;
+        earth.perfect = new ArrayList<>(List.of(new Reward("minecraft:clay_ball", 4, 5), flint, nugget));
+        earth.critical = new ArrayList<>(List.of(new Reward("minecraft:dirt", 1, 1)));
+        earth.depletedBlock = "minecraft:dirt";
+        earth.respawnSeconds = 300;
+        earth.uses = 2;
+        c.metiers.add(earth);
+
+        Def kitchen = new Def();
+        kitchen.id = "cuisine";
+        kitchen.name = "Cuisine";
+        kitchen.game = Game.STIR;
+        kitchen.blocks = new ArrayList<>(List.of("minecraft:smoker"));
+        Recipe stew = new Recipe();
+        stew.name = "Ragoût de champignons";
+        stew.difficulty = .8;
+        stew.game = Game.STIR;
+        stew.inputs = new ArrayList<>(List.of(new Ingredient("minecraft:bowl", 1), new Ingredient("minecraft:brown_mushroom", 1),
+                new Ingredient("minecraft:red_mushroom", 1)));
+        stew.partial = new ArrayList<>(List.of(new Reward("minecraft:mushroom_stew", 1, 1)));
+        Reward hearty = new Reward("minecraft:rabbit_stew", 1, 1);
+        hearty.components = parseObject("{\"minecraft:custom_name\":\"{\\\"text\\\":\\\"Ragoût du chef\\\",\\\"italic\\\":false,\\\"color\\\":\\\"gold\\\"}\"}");
+        stew.perfect = new ArrayList<>(List.of(hearty));
+        Recipe soup = new Recipe();
+        soup.name = "Soupe de betterave";
+        soup.game = Game.CHOP;
+        soup.inputs = new ArrayList<>(List.of(new Ingredient("minecraft:bowl", 1), new Ingredient("minecraft:beetroot", 4)));
+        soup.partial = new ArrayList<>(List.of(new Reward("minecraft:beetroot_soup", 1, 1)));
+        soup.perfect = new ArrayList<>(List.of(new Reward("minecraft:beetroot_soup", 2, 2)));
+        Recipe skewer = new Recipe();
+        skewer.name = "Brochettes";
+        skewer.difficulty = 1.2;
+        skewer.game = Game.CHOP;
+        skewer.inputs = new ArrayList<>(List.of(new Ingredient("minecraft:beef", 1), new Ingredient("minecraft:carrot", 2), new Ingredient("minecraft:stick", 2)));
+        Reward kebab = new Reward("minecraft:cooked_beef", 2, 2);
+        kebab.components = parseObject("{\"minecraft:custom_name\":\"{\\\"text\\\":\\\"Brochette\\\",\\\"italic\\\":false}\"}");
+        Reward feast = new Reward("minecraft:cooked_beef", 3, 3);
+        feast.components = parseObject("{\"minecraft:custom_name\":\"{\\\"text\\\":\\\"Brochette du chef\\\",\\\"italic\\\":false,\\\"color\\\":\\\"gold\\\"}\"}");
+        skewer.partial = new ArrayList<>(List.of(kebab));
+        skewer.perfect = new ArrayList<>(List.of(feast));
+        skewer.critical = new ArrayList<>(List.of(new Reward("minecraft:stick", 2, 2)));
+        kitchen.recipes = new ArrayList<>(List.of(stew, soup, skewer));
+        kitchen.durability = 0;
+        kitchen.durabilityCritical = 0;
+        c.metiers.add(kitchen);
         return sanitize(c);
     }
 

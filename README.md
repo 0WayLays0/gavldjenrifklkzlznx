@@ -1121,7 +1121,8 @@ de jeu il y a **le lieu du métier**, construit avec les vraies textures de bloc
 ressources) : une grotte avec ses minerais, ses torches et une mare de lave ; un champ sous le ciel avec des arbres, des
 fleurs et la terre labourée ; un atelier de chêne avec sa fenêtre, ses bibliothèques et l'établi ; une forge en briques
 avec son foyer de lave, le haut fourneau et l'enclume ; une cave d'alchimiste avec ses lanternes des âmes, l'alambic et
-le chaudron ; l'atelier de la meule ; une scierie avec ses tas de bûches ; une infirmerie de quartz et de bouleau. Les
+le chaudron ; l'atelier de la meule ; une scierie avec ses tas de bûches ; une infirmerie de quartz et de bouleau ; un
+chantier de fouille dans un champ ; une cuisine de briques avec son fumoir, son feu de camp, ses tonneaux et sa marmite. Les
 torches, la lave et les fourneaux éclairent les blocs autour d'eux, et leur lumière vacille. Les pièces du jeu sont
 posées sur des plaques sombres bordées de violet comme les infobulles du jeu, les barres sont biseautées comme la barre
 d'expérience, les cases comme celles de l'inventaire.
@@ -1136,6 +1137,9 @@ d'expérience, les cases comme celles de l'inventaire.
 | Meule | Garder la pression dans la bande (clic ou Espace maintenu). | La jauge de pression, l'aiguisement qui remonte, la chaleur de la lame ; la lame posée sur la meule, pointe sur la pierre, et ses étincelles. |
 | Menuiserie | Pousser du bon côté (flèche, Q / D ou bouton de la souris) quand la barre est dans le vert. | La planche entre les deux cases, la scie qui va et vient. |
 | Médecine | Verser (clic ou Espace maintenu) et relâcher au trait vert, trois doses. | Trois fioles de verre, la bouteille qui verse un filet rouge dans celle qu'on remplit. |
+| Récolte de terre | Déplacer le tamis (souris, ou ← → / Q D) sous la bonne terre jetée en l'air, loin des cailloux ; trop de cailloux déchirent le tamis. | Un chantier de fouille sous le ciel (argile, gravier, terre) ; la pelle qui lance chaque pelletée, les mottes et les cailloux qui tournent en l'air, le tamis qui tremble quand un caillou le frappe. |
+| Cuisine : mijoter | Garder la souris sur la marque de la louche qui tourne dans la marmite (elle change de sens et de vitesse) ; laissé seul, le plat accroche et brûle. | La marmite vue d'en haut : le plat qui passe de la couleur de ses ingrédients au brun cuit (noir s'il brûle), les bulles, la vapeur (fumée s'il brûle), les ingrédients emportés par la louche. |
+| Cuisine : découpe | Couper (clic ou Espace) quand chaque marque passe sous la lame ; jamais sur les doigts (erreur double). | La planche, l'aliment (sa couleur selon ce qu'il est) qui glisse, ses tranches qui s'écartent, la main qui pousse, le couteau qui s'abat. |
 
 Les règles, la difficulté et les récompenses n'ont pas changé : seul l'aspect est nouveau. La station (table de craft,
 forge, alambic…) montre le même lieu, assombri, derrière son titre.
@@ -1145,6 +1149,13 @@ tonneau), la **médecine** sur la **Table de soins**, un bloc du mod (une table 
 à croix rouge, un mortier et son pilon, une fiole, un rouleau de bandage et un bouquet d'herbes ; recettes de départ :
 cataplasme de soin, élixir de régénération, antidote au miel). Un serveur qui avait déjà son fichier des métiers reçoit
 ces deux métiers en plus au démarrage, sans rien perdre du reste.
+
+**Récolte de terre** (sur l'**argile** et la **terre racinée**, à la pelle : la pelle en bois la rend plus dure, la
+netherite plus facile) : de l'argile ; parfait, plus d'argile, du silex et parfois des pépites d'or ; le gisement
+s'épuise en terre après deux récoltes. **Cuisine** (sur le **fumoir**, qui devient la station du cuisinier) : ragoût de
+champignons (*mijoter* ; parfait : « Ragoût du chef »), soupe de betterave et brochettes (*découpe* ; parfait : deux
+fois plus, ou « Brochette du chef »). Comme toujours, tout se règle dans `/arcanes metiers`, et chaque recette peut
+avoir son propre mini-jeu. Un serveur qui avait déjà son fichier reçoit ces deux métiers en plus au démarrage.
 
 ### Système médical : les conséquences
 

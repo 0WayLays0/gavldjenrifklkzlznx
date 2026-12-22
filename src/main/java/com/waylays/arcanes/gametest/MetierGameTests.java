@@ -80,6 +80,12 @@ public final class MetierGameTests {
         helper.assertTrue(saw != null && saw.isStation() && saw.game == MetierDefs.Game.CARPENTRY, "the stonecutter is not the carpenter's saw");
         MetierDefs.Def medic = MetierDefs.forBlock(ModBlocks.MEDICAL_TABLE.get().defaultBlockState());
         helper.assertTrue(medic != null && medic.isStation() && medic.game == MetierDefs.Game.MEDICINE, "the medical table is not the healers' station");
+        // Earth gathering (sifted) and the kitchen (stirring and chopping, each recipe its own)
+        MetierDefs.Def earth = MetierDefs.forBlock(Blocks.CLAY.defaultBlockState());
+        helper.assertTrue(earth != null && !earth.isStation() && earth.game == MetierDefs.Game.EARTH, "clay is not gathered from the earth");
+        MetierDefs.Def kitchen = MetierDefs.forBlock(Blocks.SMOKER.defaultBlockState());
+        helper.assertTrue(kitchen != null && kitchen.isStation() && kitchen.game == MetierDefs.Game.STIR, "the smoker is not the kitchen");
+        helper.assertTrue(kitchen.recipes.stream().anyMatch(r -> r.game == MetierDefs.Game.CHOP), "the kitchen has nothing to chop");
         ItemStack poultice = MetierDefs.stack(medic.recipes.get(0).partial.get(0), 1, helper.getLevel().registryAccess());
         helper.assertTrue(poultice.is(Items.SUSPICIOUS_STEW) && poultice.has(DataComponents.SUSPICIOUS_STEW_EFFECTS), "the poultice lost its effect: " + poultice);
         // A file from before the two new trades gets them, and keeps its own
@@ -89,7 +95,7 @@ public final class MetierGameTests {
         mine.id = "ma_mine";
         old.metiers.add(mine);
         MetierDefs.upgrade(old);
-        helper.assertTrue(old.metiers.size() == 3 && old.metiers.get(0).id.equals("ma_mine") && old.version == MetierDefs.VERSION,
+        helper.assertTrue(old.metiers.size() == 5 && old.metiers.get(0).id.equals("ma_mine") && old.version == MetierDefs.VERSION,
                 "an old file was not brought up to date: " + old.metiers.stream().map(d -> d.id).toList());
         // A file of 1.8.0: the healers' golden apple becomes the antidote, the rest of the trade kept
         MetierDefs.Config v2 = MetierDefs.copy(MetierDefs.defaults());

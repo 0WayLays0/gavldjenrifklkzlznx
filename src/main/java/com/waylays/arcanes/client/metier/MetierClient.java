@@ -27,6 +27,9 @@ public final class MetierClient {
             case GRIND -> new GrindGame(start, difficulty, seed, subject, tool, inputs, heading, sub, perfectAt, criticalBelow);
             case CARPENTRY -> new CarpentryGame(start, difficulty, seed, subject, tool, inputs, heading, sub, perfectAt, criticalBelow);
             case MEDICINE -> new MedicineGame(start, difficulty, seed, subject, tool, inputs, heading, sub, perfectAt, criticalBelow);
+            case EARTH -> new EarthGame(start, difficulty, seed, subject, tool, heading, sub, perfectAt, criticalBelow);
+            case STIR -> new StirGame(start, difficulty, seed, subject, tool, inputs, heading, sub, perfectAt, criticalBelow);
+            case CHOP -> new ChopGame(start, difficulty, seed, subject, tool, inputs, heading, sub, perfectAt, criticalBelow);
         };
     }
 

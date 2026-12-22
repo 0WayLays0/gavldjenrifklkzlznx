@@ -1310,7 +1310,9 @@ public final class ClientSmokeTest {
                     com.waylays.arcanes.metier.MetierDefs.Game[] others = {com.waylays.arcanes.metier.MetierDefs.Game.HARVEST,
                             com.waylays.arcanes.metier.MetierDefs.Game.ASSEMBLY, com.waylays.arcanes.metier.MetierDefs.Game.FORGE,
                             com.waylays.arcanes.metier.MetierDefs.Game.DISTILL, com.waylays.arcanes.metier.MetierDefs.Game.CARPENTRY,
-                            com.waylays.arcanes.metier.MetierDefs.Game.MEDICINE, com.waylays.arcanes.metier.MetierDefs.Game.GRIND};
+                            com.waylays.arcanes.metier.MetierDefs.Game.MEDICINE, com.waylays.arcanes.metier.MetierDefs.Game.GRIND,
+                            com.waylays.arcanes.metier.MetierDefs.Game.EARTH, com.waylays.arcanes.metier.MetierDefs.Game.STIR,
+                            com.waylays.arcanes.metier.MetierDefs.Game.CHOP};
                     int index = metierTrial;
                     if (index >= others.length) {
                         // Last, a station's recipe list (built here: no station block is right-clicked)
@@ -1353,7 +1355,10 @@ public final class ClientSmokeTest {
                                 new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.POTION),
                                 new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.OAK_DOOR),
                                 new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLDEN_APPLE),
-                                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_AXE)};
+                                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_AXE),
+                                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CLAY_BALL),
+                                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.MUSHROOM_STEW),
+                                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BEETROOT_SOUP)};
                         List<net.minecraft.world.item.ItemStack> inputs = List.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_NUGGET, 8),
                                 new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TORCH));
                         mc.setScreen(com.waylays.arcanes.client.metier.MetierClient.create(others[index], null, 1, 42L + index, subjects[index],
