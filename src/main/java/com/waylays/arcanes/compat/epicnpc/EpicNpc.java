@@ -81,7 +81,7 @@ public final class EpicNpc {
 
     private static void onPackFinders(AddPackFindersEvent event) {
         if (event.getPackType() == PackType.SERVER_DATA) {
-            event.addPackFinders(ArcanesOublies.id("epicfight_npc"), PackType.SERVER_DATA, Component.literal("Arcanes Oubliés × Epic Fight"),
+            event.addPackFinders(ArcanesOublies.id("epicfight_npc"), PackType.SERVER_DATA, Component.literal("Eclipse × Epic Fight"),
                     PackSource.BUILT_IN, true, Pack.Position.TOP);
         }
     }

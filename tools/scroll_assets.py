@@ -85,6 +85,8 @@ PALETTES = {
     "scriptomancy": ["ece4d0", "f4eedc", "fcf8ec", "d8ccb0", "e4dac0", "a070ff", "4fa8ff", "3a2a80", "f2c75c", "c8963c", "7a5820"],
     # Dark flesh-coloured paper veined in red, the writing in blood red and bone, bone rod ends
     "alphard": ["5c2a30", "6a3238", "7a3c42", "441c22", "50242a", "ff4a5a", "c82838", "5a0a14", "e2d4b8", "b0a080", "6e5a40"],
+    # Paper black as the void, the writing in starlight, silver rod ends
+    "umbra": ["12142a", "181b36", "20244a", "0a0b1a", "0e1022", "f0f6ff", "a8c0ff", "4a5a9a", "dee6f4", "9aa4c0", "545c7c"],
 }
 
 

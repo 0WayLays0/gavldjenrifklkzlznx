@@ -5,6 +5,7 @@ import com.waylays.arcanes.ritual.AltarOfRitesBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -28,6 +29,18 @@ public final class ModBlocks {
     public static final DeferredHolder<Block, Block> MEDICAL_TABLE = BLOCKS.register("medical_table",
             () -> new com.waylays.arcanes.metier.MedicalTableBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2f, 3)
                     .sound(SoundType.WOOD).noOcclusion().ignitedByLava()));
+
+    /** The two potions set down (see umbra/FlaskBlock): drawn in 3D by the game's code, lit from within. */
+    public static final DeferredHolder<Block, Block> ROOTBOUND_FLASK = BLOCKS.register("rootbound_flask",
+            () -> new com.waylays.arcanes.umbra.FlaskBlock(com.waylays.arcanes.umbra.FlaskBlock.Kind.ROOTBOUND, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GREEN).strength(.4f).sound(SoundType.GLASS).lightLevel(state -> 6).noOcclusion()));
+    public static final DeferredHolder<Block, Block> CHAINED_PHYLACTERY = BLOCKS.register("chained_phylactery",
+            () -> new com.waylays.arcanes.umbra.FlaskBlock(com.waylays.arcanes.umbra.FlaskBlock.Kind.CHAINED, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_PURPLE).strength(.4f).sound(SoundType.CHAIN).lightLevel(state -> 9).noOcclusion()));
+
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ArcanesOublies.MODID);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.waylays.arcanes.umbra.FlaskBlockEntity>> FLASK = BLOCK_ENTITIES.register("flask",
+            () -> BlockEntityType.Builder.of(com.waylays.arcanes.umbra.FlaskBlockEntity::new, ROOTBOUND_FLASK.get(), CHAINED_PHYLACTERY.get()).build(null));
 
     private ModBlocks() {}
 }

@@ -112,6 +112,9 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> CHRONOMANCY_CODEX = ITEMS.register("chronomancy_codex",
             () -> spellbook(8, ModAttributes.CHRONOMANCY_SPELL_POWER));
     /** Scriptomancy's spellbook: 8 slots, +10% Scriptomancy Spell Power, +200 max mana; written in with a right-click. */
+    /** The Void's spellbook: 8 slots, +10% Void Spell Power, +200 max mana. */
+    public static final DeferredHolder<Item, Item> ECLIPSE_CODEX = ITEMS.register("eclipse_codex",
+            () -> spellbook(8, ModAttributes.UMBRA_SPELL_POWER));
     /** Alphard's spellbook, Hydra's arsenal: 8 slots, +10% Alphard Spell Power, +200 max mana. */
     public static final DeferredHolder<Item, Item> ALPHARD_CODEX = ITEMS.register("alphard_codex",
             () -> spellbook(8, ModAttributes.ALPHARD_SPELL_POWER));
@@ -146,6 +149,12 @@ public final class ModItems {
             () -> new net.minecraft.world.item.BlockItem(ModBlocks.ALEMBIC.get(), new Item.Properties()));
     public static final DeferredHolder<Item, Item> MEDICAL_TABLE = ITEMS.register("medical_table",
             () -> new net.minecraft.world.item.BlockItem(ModBlocks.MEDICAL_TABLE.get(), new Item.Properties()));
+
+    /** The two potions (see umbra/FlaskItem): drunk, or set down as an ornament (sneaking). */
+    public static final DeferredHolder<Item, Item> ROOTBOUND_FLASK = ITEMS.register("rootbound_flask",
+            () -> new com.waylays.arcanes.umbra.FlaskItem(ModBlocks.ROOTBOUND_FLASK.get(), new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
+    public static final DeferredHolder<Item, Item> CHAINED_PHYLACTERY = ITEMS.register("chained_phylactery",
+            () -> new com.waylays.arcanes.umbra.FlaskItem(ModBlocks.CHAINED_PHYLACTERY.get(), new Item.Properties().stacksTo(4).rarity(Rarity.EPIC)));
 
     private ModItems() {}
 

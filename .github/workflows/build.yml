@@ -60,8 +60,8 @@ jobs:
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: arcanes-oublies-jar
-          path: build/libs/arcanes-oublies-*.jar
+          name: eclipse-jar
+          path: build/libs/eclipse-*.jar
           if-no-files-found: error
 
       - name: Report
@@ -160,7 +160,7 @@ jobs:
           export LIBGL_ALWAYS_SOFTWARE=1
           set +e
           # Spells photographed into the log (see ClientSmokeTest), for a look at how they render
-          SHOTS="alphard,metiers"
+          SHOTS="school:umbra,school:alphard,flasks,metiers"
           timeout --kill-after=30s 2040 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient -Parcanes.autotest=true "-Parcanes.shots=$SHOTS" "-Parcanes.jfr=$GITHUB_WORKSPACE/casts.jfr" --console=plain > client.log 2>&1
           code=$?
           set -e

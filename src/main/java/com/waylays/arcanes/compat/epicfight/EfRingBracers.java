@@ -132,7 +132,7 @@ public final class EfRingBracers extends PatchedLayer<LivingEntity, LivingEntity
                 return switch (method.getName()) {
                     case "hashCode" -> System.identityHashCode(proxy);
                     case "equals" -> args != null && args.length == 1 && proxy == args[0];
-                    default -> "Arcanes Oubliés: the Rings' rings on Epic Fight's arms";
+                    default -> "Eclipse: the Rings' rings on Epic Fight's arms";
                 };
             }
             if (method.isDefault()) {

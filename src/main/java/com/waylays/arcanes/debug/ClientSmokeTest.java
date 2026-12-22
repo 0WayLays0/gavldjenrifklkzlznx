@@ -110,6 +110,8 @@ public final class ClientSmokeTest {
     private static final int[] TREE_END_SHOTS = {6, 28, 50, 72};
     private static final int TREE_END_AFTER = 50;
     private static final int TREE_END_LIFE = 40;
+    /** With {@code flasks} in {@code arcanes.shots}: how long after the last spell the two potions are set down and photographed. */
+    private static final int FLASKS_AFTER = 130;
     private static final int SHOT_WIDTH = 640;
     private static final int SHOT_CHUNK = 8000;
 
@@ -285,7 +287,8 @@ public final class ClientSmokeTest {
             shotName = SHOTS.stream().anyMatch(s -> s.endsWith("*") ? name.startsWith(s.substring(0, s.length() - 1)) : s.equals(name) || s.equals(school))
                     ? name : null;
             shotCastTick = ticks;
-            shotDelays = SHOT_DELAYS;
+            // Total Eclipse: the night fallen, its foe marked, then struck
+            shotDelays = name.equals("total_eclipse") ? new int[]{29, 53, 58} : SHOT_DELAYS;
             java.util.UUID id = mc.player.getUUID();
             // The piranha needs its pool dug in solid ground: it is always cast on the photo floor
             boolean alone = shotName != null || spell == ModSpells.MANA_PIRANHA.get();
@@ -348,8 +351,50 @@ public final class ClientSmokeTest {
                 }
             }
         }
+        if (SHOTS.contains("flasks") && spellIndex >= spells.size()) {
+            int since = ticks - ((spells.size() - 1) * TICKS_PER_SPELL + 1 + FLASKS_AFTER);
+            if (since == 0) {
+                java.util.UUID id = mc.player.getUUID();
+                server.execute(() -> setFlasksDown(server, id));
+            } else if (since > 0 && since <= 56) {
+                mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+                aim(mc, since < 24 ? 24 : since < 40 ? -24 : 0, since < 40 ? 34 : 8);
+                if (since == 22 || since == 38 || since == 56) {
+                    screenshot(mc, "flasks_" + (since == 22 ? 1 : since == 38 ? 2 : 3));
+                }
+            } else if (since == 57) {
+                mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            }
+        }
         if (spellIndex >= spells.size() && ticks > (spells.size() - 1) * TICKS_PER_SPELL + FINAL_TICKS) {
             finish(mc);
+        }
+    }
+
+    /** The two potions set down on the photo floor just before the player, and held in both hands. */
+    private static void setFlasksDown(IntegratedServer server, java.util.UUID id) {
+        ServerPlayer player = server.getPlayerList().getPlayer(id);
+        if (player == null) {
+            return;
+        }
+        try {
+            ServerLevel level = player.serverLevel();
+            player.stopRiding();
+            toPhotoFloor(level, player);
+            for (Entity e : level.getEntities((Entity) null, player.getBoundingBox().inflate(64), x -> !(x instanceof Player))) {
+                e.discard();
+            }
+            lastDummy = null;
+            player.removeAllEffects();
+            BlockPos at = player.blockPosition();
+            level.setBlockAndUpdate(at.offset(-1, 0, 2), com.waylays.arcanes.registry.ModBlocks.ROOTBOUND_FLASK.get().defaultBlockState());
+            level.setBlockAndUpdate(at.offset(1, 0, 2), com.waylays.arcanes.registry.ModBlocks.CHAINED_PHYLACTERY.get().defaultBlockState());
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.CHAINED_PHYLACTERY.get()));
+            player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.ROOTBOUND_FLASK.get()));
+            log("set the two flasks down");
+        } catch (Throwable t) {
+            failures.incrementAndGet();
+            ArcanesOublies.LOGGER.error("[SmokeTest] FAIL setting the flasks down", t);
         }
     }
 
@@ -681,7 +726,8 @@ public final class ClientSmokeTest {
                     : school.equals(ModSchools.ARITHMANCY_RESOURCE) ? ModItems.ARITHMANCY_CODEX.get()
                     : school.equals(ModSchools.CHRONOMANCY_RESOURCE) ? ModItems.CHRONOMANCY_CODEX.get()
                     : school.equals(ModSchools.SCRIPTOMANCY_RESOURCE) ? ModItems.SCRIPTOMANCY_CODEX.get()
-                    : school.equals(ModSchools.ALPHARD_RESOURCE) ? ModItems.ALPHARD_CODEX.get() : ModItems.GOLDEN_GRIMOIRE.get();
+                    : school.equals(ModSchools.ALPHARD_RESOURCE) ? ModItems.ALPHARD_CODEX.get()
+                    : school.equals(ModSchools.UMBRA_RESOURCE) ? ModItems.ECLIPSE_CODEX.get() : ModItems.GOLDEN_GRIMOIRE.get();
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(book));
             // A sturdy target dummy 6 blocks in front of the player, at eye level of the raycast
             Vec3 forward = Vec3.directionFromRotation(0, player.getYRot());

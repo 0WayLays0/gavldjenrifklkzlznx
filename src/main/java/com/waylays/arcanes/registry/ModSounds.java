@@ -31,6 +31,13 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> UMBRELIN_DODGE = register("umbrelin.dodge");
     public static final DeferredHolder<SoundEvent, SoundEvent> UMBRELIN_ROAR = register("umbrelin.roar");
 
+    /** Void Magic's own sounds (made by tools/umbra_assets.py): a body given up, a foe erased, the bubble, the river, the eclipse. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> VOID_RISE = register("void.rise");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VOID_ERASE = register("void.erase");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VOID_ORB = register("void.orb");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VOID_RIVER = register("void.river");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VOID_ECLIPSE = register("void.eclipse");
+
     private ModSounds() {}
 
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {

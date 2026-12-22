@@ -21,7 +21,7 @@ import java.util.List;
 public class HeatGame extends MinigameScreen {
     private static final float CX = (AX0 + AX1) / 2f - 20;
     /** The thermometer: its tube from top to bottom, between the oven and the dish's gauge (clear of the words above it). */
-    private static final float TX = AX1 - 62, TY0 = AY0 + 38, TY1 = AY1 - 44;
+    private static final float TX = AX1 - 92, TY0 = AY0 + 38, TY1 = AY1 - 44;
 
     private final float duration, band, rate;
     private float heat = .2f, fire, target = .45f, aim = .45f, nextChange = 3.5f, nextGust = 5, cooked, burn, sparkAt;

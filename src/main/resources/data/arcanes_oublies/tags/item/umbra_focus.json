@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:ender_eye",
+    "minecraft:crying_obsidian",
+    "minecraft:echo_shard",
+    "minecraft:black_dye"
+  ]
+}

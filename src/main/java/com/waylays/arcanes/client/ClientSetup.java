@@ -331,6 +331,8 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.OBSIDIAN_SCENE.get(), com.waylays.arcanes.client.render.ObsidianSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.ARITHMANCY_SCENE.get(), com.waylays.arcanes.client.render.ArithmancySceneRenderer::new);
         event.registerEntityRenderer(ModEntities.CHRONOMANCY_SCENE.get(), com.waylays.arcanes.client.render.ChronomancySceneRenderer::new);
+        event.registerEntityRenderer(ModEntities.UMBRA_SCENE.get(), com.waylays.arcanes.client.render.umbra.UmbraSceneRenderer::new);
+        event.registerBlockEntityRenderer(com.waylays.arcanes.registry.ModBlocks.FLASK.get(), com.waylays.arcanes.client.render.umbra.FlaskRenderer.Block::new);
         event.registerEntityRenderer(ModEntities.ALPHARD_SCENE.get(), com.waylays.arcanes.client.render.AlphardSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.PARASITE_LIMB.get(), com.waylays.arcanes.client.render.ParasiteLimbRenderer::new);
         event.registerEntityRenderer(ModEntities.ABERRANT_BEAST.get(), com.waylays.arcanes.client.render.AberrantBeastRenderer::new);
@@ -415,6 +417,13 @@ public final class ClientSetup {
                 return com.waylays.arcanes.client.render.CodexOutOfTimeRenderer.get();
             }
         }, ModItems.CODEX_OUT_OF_TIME.get());
+        // The two potions, drawn whole by their own renderer
+        event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
+            @Override
+            public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                return com.waylays.arcanes.client.render.umbra.FlaskRenderer.item();
+            }
+        }, ModItems.ROOTBOUND_FLASK.get(), ModItems.CHAINED_PHYLACTERY.get());
     }
 
     @SubscribeEvent
@@ -476,6 +485,7 @@ public final class ClientSetup {
             CuriosRendererRegistry.register(ModItems.CHRONOMANCY_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.SCRIPTOMANCY_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.ALPHARD_CODEX.get(), SpellBookCurioRenderer::new);
+            CuriosRendererRegistry.register(ModItems.ECLIPSE_CODEX.get(), SpellBookCurioRenderer::new);
         });
     }
 }

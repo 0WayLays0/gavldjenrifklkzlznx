@@ -312,5 +312,45 @@
         "pitch": 1.3
       }
     ]
+  },
+  "void.rise": {
+    "subtitle": "subtitles.arcanes_oublies.void.rise",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:umbra/rise"
+      }
+    ]
+  },
+  "void.erase": {
+    "subtitle": "subtitles.arcanes_oublies.void.erase",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:umbra/erase"
+      }
+    ]
+  },
+  "void.orb": {
+    "subtitle": "subtitles.arcanes_oublies.void.orb",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:umbra/orb"
+      }
+    ]
+  },
+  "void.river": {
+    "subtitle": "subtitles.arcanes_oublies.void.river",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:umbra/river"
+      }
+    ]
+  },
+  "void.eclipse": {
+    "subtitle": "subtitles.arcanes_oublies.void.eclipse",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:umbra/eclipse"
+      }
+    ]
   }
 }

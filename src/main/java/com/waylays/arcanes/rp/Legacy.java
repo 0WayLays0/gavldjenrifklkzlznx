@@ -62,7 +62,7 @@ public final class Legacy {
     public static void warnOldEpoqueRp() {
         try {
             Class.forName("com.waylays.eraphones.rp.RpService", false, Legacy.class.getClassLoader());
-            ArcanesOublies.LOGGER.warn("This Époque RP still has the role play commands (/setname, /me, /horreur...), now in Arcanes Oubliés: "
+            ArcanesOublies.LOGGER.warn("This Époque RP still has the role play commands (/setname, /me, /horreur...), now in Eclipse: "
                     + "update it to 1.6.0 or later");
         } catch (ClassNotFoundException | LinkageError e) {
             // A recent Époque RP, or none

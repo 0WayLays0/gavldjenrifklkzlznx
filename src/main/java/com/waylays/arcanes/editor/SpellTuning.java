@@ -269,7 +269,7 @@ public final class SpellTuning {
 
     static JsonObject toJson(Map<ResourceLocation, Map<Stat, Double>> data) {
         JsonObject root = new JsonObject();
-        root.addProperty("_comment", "Arcanes Oubliés spell editor (/arcanes sorts). Per spell: " + String.join(", ",
+        root.addProperty("_comment", "Eclipse spell editor (/arcanes sorts). Per spell: " + String.join(", ",
                 java.util.Arrays.stream(Stat.values()).map(s -> s.key).toList()) + ".");
         data.entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(e -> {
             JsonObject o = new JsonObject();

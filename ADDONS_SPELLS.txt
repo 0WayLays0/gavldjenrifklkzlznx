@@ -3,7 +3,7 @@
 ================================================================================
 
 Version Minecraft / loader : 1.21.1 NeoForge (1.20.1 Forge jusqu'à la 0.9.0)
-Nom du mod / modid       : Arcanes Oubliés / arcanes_oublies (provisoire)
+Nom du mod / modid       : Eclipse (anciennement Arcanes Oubliés) / arcanes_oublies
 
 Contenu prévu pour chaque école :
   - 10 sorts (le n°10 est l'ultime)

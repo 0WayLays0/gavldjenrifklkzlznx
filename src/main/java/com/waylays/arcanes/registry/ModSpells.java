@@ -656,6 +656,13 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> MONSTROUS_BLOOM = register(new com.waylays.arcanes.spells.alphard.MonstrousBloomSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> INCOHERENT_WORLD = register(new com.waylays.arcanes.spells.alphard.IncoherentWorldSpell());
 
+    // The Void, the school of the Eclipse: a body full of stars, shadows burned on the ground, the sun put out
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> UMBRAL_ASCENSION = register(new com.waylays.arcanes.spells.umbra.UmbralAscensionSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> ERASURE = register(new com.waylays.arcanes.spells.umbra.ErasureSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> WORLD_IN_HAND = register(new com.waylays.arcanes.spells.umbra.WorldInHandSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> RIVER_OF_STARS = register(new com.waylays.arcanes.spells.umbra.RiverOfStarsSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> TOTAL_ECLIPSE = register(new com.waylays.arcanes.spells.umbra.TotalEclipseSpell());
+
     // Scriptomancy: letters of light written in the air and given a body; the words written in its codex change them
     public static final DeferredHolder<AbstractSpell, AbstractSpell> VERBUM = register(new com.waylays.arcanes.spells.scriptomancy.VerbumSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> VINCULUM = register(new com.waylays.arcanes.spells.scriptomancy.VinculumSpell());

@@ -1,4 +1,8 @@
-# Arcanes Oubliés
+# Eclipse
+
+**Anciennement « Arcanes Oubliés »** : seul le nom a changé. L'identifiant reste `arcanes_oublies` : mondes, objets,
+configurations et commandes (`/arcanes`…) continuent de marcher. **Enlever l'ancien `arcanes-oublies-….jar`** du dossier `mods`
+avant de mettre `eclipse-….jar` (les deux ensemble, le jeu refuse de démarrer).
 
 Addon pour **Iron's Spells 'n Spellbooks** (Minecraft 1.21.1, NeoForge 21.1.221+), pour notre serveur RP.
 La dernière version pour Minecraft 1.20.1 (Forge) est la 0.9.0 (commit `6359b13` de l'historique).
@@ -11,7 +15,7 @@ Quatre nouvelles écoles complètes dans Iron's Spells, chacune avec ses attribu
 12 pour le Grimoire Vivant), plus l'école d'invocation Errethys (5 sorts, pas encore de livre) et les techniques de
 combat de Caractéristique Physique (38 techniques pour 9 styles d'armes, ce n'est pas de la magie).
 
-**Onglet créatif** : un seul onglet « Arcanes Oubliés », rangé école par école (le livre de l'école puis le parchemin
+**Onglet créatif** : un seul onglet « Eclipse », rangé école par école (le livre de l'école puis le parchemin
 de chacun de ses sorts à tous les niveaux, dans l'ordre ; style par style pour Caractéristique Physique). Une colonne de
 boutons à gauche de l'inventaire (toutes les écoles, puis une par école) n'affiche qu'une école à la fois.
 
@@ -696,6 +700,30 @@ chair putréfiée, œil d'araignée (fermenté ou non). Deux invocations (le mem
 
 Chair, os, gueule, icônes et codex dessinés pour l'addon (`tools/alphard_assets.py`).
 
+### Vide (Void, l'école de l'Éclipse)
+
+INSPIRÉ de l'idée d'un être d'ombre cosmique et des images données (formes, textures et sons originaux ; aucun nom ni logo
+repris). La matière de l'école est une **fenêtre sur l'espace** : étoiles et nébuleuses y restent fixes, loin derrière, quand
+la forme bouge. Livre : **Eclipse Codex** ; focus : œil de l'Ender, obsidienne pleureuse, éclat d'écho, teinture noire.
+
+| Sort | Effet |
+|---|---|
+| **Umbral Ascension** (épique) | Le corps du lanceur devient une nuit étoilée (yeux de lumière, cape d'ombre), 25 à 45 s : il **vole** lentement, encaisse mieux, et l'ombre autour de lui **fouette** toutes les 1,25 s l'ennemi le plus proche (4,5 blocs). Relancer le sort pour redevenir soi-même. |
+| **Erasure** (rare) | L'ennemi visé (24 blocs) est **réduit à son ombre**, plaquée au sol : hors du monde 2,8 à 4,3 s, il ne peut ni agir ni être touché. Plus il est blessé, plus l'effacement fait mal (jusqu'à ×2,5) ; s'il en meurt, il ne reste que l'ombre, sinon il en ressort blessé. Un boss se relève presque aussitôt. |
+| **World in Hand** (épique) | L'ennemi visé (14 blocs) est **enfermé, minuscule, dans une bulle** au-dessus de la paume, avec de petites planètes, 4 à 8 s. Relancer le sort la **jette** : elle éclate à l'impact (4 blocs). Pas sur les boss. |
+| **River of Stars** (rare, maintenu) | Un **torrent de lumière** tombé du ciel, saisi à pleine main, qui suit le regard (24 blocs) et brûle tout ce qu'il balaie ; des galaxies tournent autour du lanceur. |
+| **Total Eclipse** (ultime, légendaire) | La **nuit tombe** en dôme (22 à 30 blocs, 15 à 23 s) sous un **soleil noir**. Ses ennemis y sont ralentis et affaiblis ; toutes les 1,5 s, il en **marque** jusqu'à 8 (un trou s'ouvre sous eux, un anneau se referme), puis leur jette une **lance de vide**, des épines d'ombre jaillissant du sol. Le lanceur s'y régénère. Au retour du jour, la nuit se referme sur tous ceux qu'elle tient. |
+
+**Deux potions en 3D** (à boire, ou à poser accroupi : décor que l'on peut reprendre en le cassant). INSPIRÉES des
+images données, modèles originaux :
+
+| Potion | Effet | Recette (établi) |
+|---|---|---|
+| **Rootbound Flask** : bouteille de verre vert torsadée dans des racines (mousse, champignons lumineux), qui fume | 1 min : armure +8, robustesse +4, plus aucun recul, un demi-cœur toutes les 0,75 s ; mais marche un tiers moins vite et saute moins haut | racines suspendues, baies lumineuses, racines ; racines de palétuvier, fiole vide, bloc de mousse |
+| **Chained Phylactery** : cristal enchaîné et cadenassé, de la foudre violette dedans, un soleil noir en médaillon | 1 min 30 : chaque coup porté à la main **saute en éclair** sur 3 ennemis proches (la moitié des dégâts) ; et **une fois**, la mort est refusée : on reste avec 40 % de sa vie et la foudre éclate autour | chaînes, lingot de fer, éclats d'améthyste, souffle de dragon, paratonnerre |
+
+Textures et sons : `tools/umbra_assets.py` ; matières (vide, verre, liquide, foudre, métal, fumée) : `shaders/core/`.
+
 ### Pièges
 
 Douze **blocs-pièges** au style médiéval (onglet créatif du mod, ou craft) ; ils ne touchent ni les spectateurs ni les
@@ -872,12 +900,12 @@ leurs modèles sur mesure). Ce mode ne les rend donc pas compatibles avec les ar
 
 ### Téléphones (mod à part)
 
-Les téléphones ne font plus partie d'Arcanes Oubliés : ils sont dans le mod séparé **Téléphones d'Époque & RP**
+Les téléphones ne font plus partie d'Eclipse : ils sont dans le mod séparé **Téléphones d'Époque & RP**
 (dossier `era-phones/`, son propre `.jar`), avec les commandes de jeu de rôle.
 
 ### Lecteur de musique
 
-Un lecteur de musique en jeu, ouvert avec la touche **M** (modifiable dans les commandes, catégorie Arcanes Oublies).
+Un lecteur de musique en jeu, ouvert avec la touche **M** (modifiable dans les commandes, catégorie Eclipse).
 **Réservé au staff** depuis la 1.16.6 : seuls les opérateurs (niveau 2, réglage `musiquePermission` de la config du
 serveur, partie `roleplay`) l'ouvrent et font entendre leur musique ; pour les autres, la touche M affiche « réservé au
 staff ». Tout le monde entend la musique du staff qui est à portée.
@@ -957,7 +985,7 @@ sort instantané réglé à 40 ticks se charge 2 s, réglé à 0 il redevient in
 Chaque push lance le workflow GitHub Actions **Build & Test** :
 - il compile le mod et lance des tests sur un serveur sans écran (chaque sort fait ce qu'il doit) ;
 - il lance un vrai client Minecraft sans écran qui lance chaque sort devant la caméra (détecte les crashs d'affichage) ;
-- il publie le `.jar` dans l'artefact **arcanes-oublies-jar** de l'exécution.
+- il publie le `.jar` dans l'artefact **eclipse-jar** de l'exécution.
 
 ## Installer
 
@@ -1348,7 +1376,7 @@ dans `serverconfig/arcanes_oublies-roleplay-server.toml`.
 
 ## Custom NPCs avec Epic Fight
 
-Si **Epic Fight** et **Custom NPCs** (NeoForge 1.21.1) sont installés avec Arcanes Oubliés, les PNJ humains de
+Si **Epic Fight** et **Custom NPCs** (NeoForge 1.21.1) sont installés avec Eclipse, les PNJ humains de
 Custom NPCs (types `customnpc`, `customnpc64x32`, `customnpcalex`, `customnpcclassic`) prennent le corps d'Epic Fight :
 
 - **démarche** : attente, marche, course, chute, mort et réactions aux coups d'Epic Fight, avec la tenue des armes à

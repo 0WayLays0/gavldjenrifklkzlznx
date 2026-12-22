@@ -628,6 +628,26 @@ public final class ModSchools {
             ALPHARD_MAGIC
     ));
 
+    /**
+     * The Void, the school of the Eclipse: darkness with stars in it; a body given up to it, foes turned to their shadows
+     * or shut in a bubble, a river of light held in the hand, the sun put out. Five spells. ("void" is a word of Java's:
+     * the school is "umbra" in the code.)
+     */
+    public static final ResourceLocation UMBRA_RESOURCE = ArcanesOublies.id("umbra");
+    public static final TagKey<Item> UMBRA_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("umbra_focus"));
+    public static final ResourceKey<DamageType> UMBRA_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("umbra_magic"));
+    public static final int UMBRA_COLOR = 0x8FA6F0;
+
+    public static final DeferredHolder<SchoolType, SchoolType> UMBRA = SCHOOLS.register(UMBRA_RESOURCE.getPath(), () -> new SchoolType(
+            UMBRA_RESOURCE,
+            UMBRA_FOCUS,
+            Component.translatable("school." + ArcanesOublies.MODID + ".umbra").withStyle(Style.EMPTY.withColor(UMBRA_COLOR)),
+            ModAttributes.UMBRA_SPELL_POWER,
+            ModAttributes.UMBRA_MAGIC_RESIST,
+            sound(SoundEvents.ILLUSIONER_PREPARE_BLINDNESS),
+            UMBRA_MAGIC
+    ));
+
     private ModSchools() {}
 
     /** A school's default cast sound, as the holder Iron's asks for. */

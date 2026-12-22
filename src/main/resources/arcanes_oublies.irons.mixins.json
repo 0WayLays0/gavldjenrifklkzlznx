@@ -8,7 +8,9 @@
   ],
   "client": [
     "CastBarOverlayMixin",
-    "ClientSpellCastHelperMixin"
+    "ClientSpellCastHelperMixin",
+    "LivingEntityRendererInvoker",
+    "PlayerRendererInvoker"
   ],
   "injectors": {
     "defaultRequire": 1

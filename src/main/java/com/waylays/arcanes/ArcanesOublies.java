@@ -19,7 +19,7 @@ import net.neoforged.fml.config.ModConfig;
 import org.slf4j.Logger;
 
 /**
- * Arcanes Oubliés: an addon for Iron's Spells 'n Spellbooks that adds new schools of magic.
+ * Eclipse (once "Arcanes Oubliés", whose id it keeps so that worlds, configs and commands go on working): an addon for Iron's Spells 'n Spellbooks that adds new schools of magic.
  * Content so far: the Gold and Explosion schools (10 spells and a spellbook each), the Book school (16 spells and a
  * spellbook), Errethys, the school of summoned mana creatures (5 spells), and Physical Prowess, fighting moves that
  * are not magic (37 moves, with weapons from fists to crossbows).
@@ -34,6 +34,7 @@ public class ArcanesOublies {
         ModSchools.SCHOOLS.register(modBus);
         ModSpells.SPELLS.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
+        ModBlocks.BLOCK_ENTITIES.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModEntities.ENTITIES.register(modBus);
         ModEffects.EFFECTS.register(modBus);

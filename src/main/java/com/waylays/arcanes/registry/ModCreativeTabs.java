@@ -104,11 +104,12 @@ public final class ModCreativeTabs {
             new Section(ModSchools.ARITHMANCY, () -> new ItemStack(ModItems.ARITHMANCY_CODEX.get()), List.of(ModItems.ARITHMANCY_CODEX)),
             new Section(ModSchools.CHRONOMANCY, () -> new ItemStack(ModItems.CHRONOMANCY_CODEX.get()), List.of(ModItems.CHRONOMANCY_CODEX)),
             new Section(ModSchools.SCRIPTOMANCY, () -> new ItemStack(ModItems.SCRIPTOMANCY_CODEX.get()), List.of(ModItems.SCRIPTOMANCY_CODEX)),
-            new Section(ModSchools.ALPHARD, () -> new ItemStack(ModItems.ALPHARD_CODEX.get()), List.of(ModItems.ALPHARD_CODEX)));
+            new Section(ModSchools.ALPHARD, () -> new ItemStack(ModItems.ALPHARD_CODEX.get()), List.of(ModItems.ALPHARD_CODEX)),
+            new Section(ModSchools.UMBRA, () -> new ItemStack(ModItems.ECLIPSE_CODEX.get()), List.of(ModItems.ECLIPSE_CODEX)));
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup." + ArcanesOublies.MODID))
-            .icon(() -> new ItemStack(ModItems.GOLDEN_GRIMOIRE.get()))
+            .icon(() -> new ItemStack(ModItems.ECLIPSE_CODEX.get()))
             // Minecraft's own creative background: only the bar of schools beside it is the addon's
             .displayItems((parameters, output) -> {
                 // The rituals are not a school: their chalk comes first
@@ -117,6 +118,8 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.ALEMBIC.get());
                 output.accept(ModItems.MEDICAL_TABLE.get());
                 output.accept(ModItems.CANE.get());
+                output.accept(ModItems.ROOTBOUND_FLASK.get());
+                output.accept(ModItems.CHAINED_PHYLACTERY.get());
                 output.accept(ModItems.GOBLIN_SPAWN_EGG.get());
                 output.accept(ModItems.OZMEK_SPAWN_EGG.get());
                 output.accept(ModItems.UMBRELIN_FIGHTER_SPAWN_EGG.get());

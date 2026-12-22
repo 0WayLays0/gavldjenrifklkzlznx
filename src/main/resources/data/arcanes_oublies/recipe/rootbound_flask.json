@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "HGH",
+    "RBR",
+    "MRM"
+  ],
+  "key": {
+    "H": {
+      "item": "minecraft:hanging_roots"
+    },
+    "G": {
+      "item": "minecraft:glow_berries"
+    },
+    "R": {
+      "item": "minecraft:mangrove_roots"
+    },
+    "B": {
+      "item": "minecraft:glass_bottle"
+    },
+    "M": {
+      "item": "minecraft:moss_block"
+    }
+  },
+  "result": {
+    "id": "arcanes_oublies:rootbound_flask",
+    "count": 1
+  }
+}
