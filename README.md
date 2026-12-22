@@ -749,6 +749,8 @@ tire de son ombre des doubles entièrement noirs aux yeux blancs, et donne au vi
 | **Oblivion** (épique) | Une **sphère de néant** (5,5 à 7,5 blocs) avale projectiles, sorts et invocations ennemis, fait taire ceux qui y sont et leur prend leurs bénédictions (rendues en mana). Les **objets** qui y tombent disparaissent et sont **rendus** quand elle se ferme. |
 | **Thousand Faces** (ultime, légendaire) | Le lanceur se **disperse** en 12 à 20 lui-même, noirs, et devient noir parmi eux. Chacun court et se bat de son côté ; un sur trois a un corps. Relancer (3 fois) : on **prend la place** de celui qu'on regarde. |
 
+La **lame abyssale** est un vrai modèle 3D (en main, dans l'inventaire, au sol, dans la forge) : lame de vide aux bords fumants, traînée violette qui jaillit de la garde et se perd avant la pointe, garde de métal vert-de-gris creusée de trous et armée de deux cornes, poignée torsadée hérissée d'épines, cristal noir dans une griffe au pommeau. *Modèle original, INSPIRÉ de l'image fournie (`AbyssalBlade`, shader `umbra_blade`).*
+
 **Deux potions en 3D** (à boire, ou à poser accroupi : décor que l'on peut reprendre en le cassant). INSPIRÉES des
 images données, modèles originaux :
 

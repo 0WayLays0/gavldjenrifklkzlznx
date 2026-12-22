@@ -438,6 +438,13 @@ public final class ClientSetup {
                 return com.waylays.arcanes.client.render.umbra.FlaskRenderer.item();
             }
         }, ModItems.ROOTBOUND_FLASK.get(), ModItems.CHAINED_PHYLACTERY.get(), ModItems.BLOODGLASS_BOTTLE.get(), ModItems.NIGHTCUT_FLACON.get());
+        // The Abyssal Forge's blade, likewise
+        event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
+            @Override
+            public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                return com.waylays.arcanes.client.render.umbra.AbyssalBlade.item();
+            }
+        }, ModItems.ABYSSAL_BLADE.get());
     }
 
     @SubscribeEvent

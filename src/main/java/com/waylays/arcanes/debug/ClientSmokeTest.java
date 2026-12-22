@@ -94,7 +94,7 @@ public final class ClientSmokeTest {
     private static final int TICKS_PER_SPELL = 80;
     private static final int RECAST_DELAY = 60;
     /** Let the last spells (the ultimates, about 8 s) finish before stopping. */
-    private static final int FINAL_TICKS = 220;
+    private static final int FINAL_TICKS = 260;
     private static final long WATCHDOG_SECONDS = 1950;
     /** Spells (ids without the namespace, or prefixes ending in *) whose casts are photographed into the log. */
     private static final List<String> SHOTS = Arrays.stream(System.getProperty("arcanes.shots", "").split(","))
@@ -112,6 +112,8 @@ public final class ClientSmokeTest {
     private static final int TREE_END_LIFE = 40;
     /** With {@code flasks} in {@code arcanes.shots}: how long after the last spell the potions are set down and photographed. */
     private static final int FLASKS_AFTER = 130;
+    /** With {@code blade} in {@code arcanes.shots}: how long after the last spell the Abyssal Blade is taken in hand and photographed. */
+    private static final int BLADE_AFTER = 190;
     private static final int SHOT_WIDTH = 640;
     private static final int SHOT_CHUNK = 8000;
 
@@ -390,6 +392,9 @@ public final class ClientSmokeTest {
                 mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
             }
         }
+        if (SHOTS.contains("blade") && spellIndex >= spells.size()) {
+            blade(mc, server, ticks - ((spells.size() - 1) * TICKS_PER_SPELL + 1 + BLADE_AFTER));
+        }
         if (spellIndex >= spells.size() && ticks > (spells.size() - 1) * TICKS_PER_SPELL + FINAL_TICKS) {
             finish(mc);
         }
@@ -418,6 +423,45 @@ public final class ClientSmokeTest {
                 mc.setScreen(null);
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             }
+            default -> {
+            }
+        }
+    }
+
+    /** The Abyssal Blade in hand: as its bearer sees it, from the front, from behind, and in a slot of the inventory. */
+    private static void blade(Minecraft mc, IntegratedServer server, int since) {
+        switch (since) {
+            case 0 -> {
+                java.util.UUID id = mc.player.getUUID();
+                server.execute(() -> {
+                    ServerPlayer player = server.getPlayerList().getPlayer(id);
+                    if (player != null) {
+                        player.stopRiding();
+                        toPhotoFloor(player.serverLevel(), player);
+                        player.removeAllEffects();
+                        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.ABYSSAL_BLADE.get()));
+                        player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+                    }
+                });
+            }
+            case 12 -> {
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                aim(mc, 0, 4);
+            }
+            case 24 -> screenshot(mc, "blade_1");
+            case 25 -> {
+                mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+                aim(mc, 30, 8);
+            }
+            case 34 -> screenshot(mc, "blade_2");
+            case 35 -> {
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                aim(mc, -40, 10);
+            }
+            case 44 -> screenshot(mc, "blade_3");
+            case 45 -> mc.setScreen(new InventoryScreen(mc.player));
+            case 54 -> screenshot(mc, "blade_4");
+            case 55 -> mc.setScreen(null);
             default -> {
             }
         }

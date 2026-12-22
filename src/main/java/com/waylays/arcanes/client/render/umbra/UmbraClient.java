@@ -62,6 +62,7 @@ public final class UmbraClient {
             event.registerShader(new ShaderInstance(event.getResourceProvider(), ArcanesOublies.id("void_body"), DefaultVertexFormat.NEW_ENTITY), VoidBody::loaded);
             Dark.load(event);
             FlaskLook.load(event);
+            AbyssalLook.load(event);
         }
 
         /** The abyssal shield raised is held as a shield is. */

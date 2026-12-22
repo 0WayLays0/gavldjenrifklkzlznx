@@ -761,25 +761,27 @@ def flask_models():
 
 # ---------------------------------------------------------------- the Abyssal Forge's things
 
-# Each 16 by 16: "#" the void, "o" its lit edge (a hairline of cold light), "+" an edge half in the dark, "g" the grip
+# Each 16 by 16: "#" the void, "o" its lit edge (a hairline of cold light), "+" an edge half in the dark, "g" the grip. The blade's
+# is only its picture on the forge's panel (in hand and in a slot it is client/render/umbra/AbyssalBlade, in 3D): "v" and "w" the
+# violet and its white heat, "T", "t" and "d" its verdigris, light to dark, "c" its crystal
 ABYSSAL = {
     "abyssal_blade": """
-.............oo.
-............o##o
-...........o##+.
-..........o##+..
-.........o##+...
-........o##+....
-.......o##+.....
-.+....o##+......
-.+#..o##+.......
-..##o##+........
-..+###+.........
-...###+.........
-..gg+##+........
-.gg...++........
-gg..............
-g...............""",
+..............##
+............####
+...........####.
+..........#v###.
+.........#vv##..
+........#vw##...
+.T.....#vwv#....
+.Tt...#vwv#.....
+..tt.#vwv#......
+..dttvwv#.......
+...tdwt#........
+...ttdtt........
+..Tt.dttt.......
+.tt....tTT......
+ct..............
+cc..............""",
     "abyssal_axe": """
 ................
 .......oo.......
@@ -819,7 +821,8 @@ g...............
 
 def _abyssal(rows, seed):
     rng = np.random.default_rng(seed)
-    tone = {"#": (9, 9, 12), "o": (176, 188, 208), "+": (52, 56, 66), "g": (30, 32, 39)}
+    tone = {"#": (9, 9, 12), "o": (176, 188, 208), "+": (52, 56, 66), "g": (30, 32, 39), "v": (104, 34, 146), "w": (226, 128, 246),
+            "T": (150, 214, 208), "t": (72, 134, 132), "d": (18, 40, 46), "c": (74, 28, 104)}
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     lines = rows.strip("\n").split("\n")
     for y, line in enumerate(lines):
@@ -870,6 +873,16 @@ def abyssal_items():
     for i, (name, rows) in enumerate(ABYSSAL.items()):
         g.save(_abyssal(rows, 991 + i), f"textures/item/{name}.png")
         g.write_json(f"models/item/{name}.json", {"parent": "minecraft:item/handheld", "textures": {"layer0": f"arcanes_oublies:item/{name}"}})
+    # The blade is drawn by the game's code, in 3D, held as any sword is
+    third, first = {"translation": [0, 4, .5], "scale": [.85, .85, .85]}, {"translation": [1.13, 3.2, 1.13], "scale": [.68, .68, .68]}
+    g.write_json("models/item/abyssal_blade.json", {
+        "parent": "minecraft:builtin/entity", "gui_light": "front", "textures": {"particle": "arcanes_oublies:block/void_matter"},
+        "display": {
+            "ground": {"translation": [0, 2, 0], "scale": [.5, .5, .5]},
+            "fixed": {"rotation": [0, 180, 0], "scale": [1, 1, 1]},
+            "head": {"rotation": [0, 180, 0], "translation": [0, 13, 7]},
+            "thirdperson_righthand": {"rotation": [0, -90, 55], **third}, "thirdperson_lefthand": {"rotation": [0, 90, -55], **third},
+            "firstperson_righthand": {"rotation": [0, -90, 25], **first}, "firstperson_lefthand": {"rotation": [0, 90, -25], **first}}})
     g.save(shield_texture(), "textures/item/abyssal_shield.png")
     # Held as the game's own shield is, but a model of its own: a slab, its two horned corners, a spike below, a handle
     face = {"uv": [0, 0, 7, 12], "texture": "#0"}
@@ -939,7 +952,7 @@ def forge_panel():
     for name in ("blade", "axe", "pickaxe"):
         img = _abyssal(ABYSSAL["abyssal_" + name], 1)
         lit = np.asarray(img, float).copy()
-        lit[..., :3] = np.clip(lit[..., :3] * 1.12 + 46, 0, 255)
+        lit[..., :3] = np.clip(lit[..., :3] * 1.12 + (22 if name == "blade" else 46), 0, 255)
         g.save(Image.fromarray(lit.astype(np.uint8), "RGBA").resize((S, S), Image.NEAREST), f"textures/gui/forge/{name}.png")
     def flat(draw):
         img = Image.new("RGBA", (S * 4, S * 4), (0, 0, 0, 0))

@@ -24,7 +24,8 @@ record Darkened(MultiBufferSource out, int look) implements MultiBufferSource {
     public VertexConsumer getBuffer(RenderType type) {
         int kind = KINDS.computeIfAbsent(type, t -> {
             String name = t.toString();
-            return name.contains("glint") ? NONE : name.contains(BLOCKS.getPath()) ? ATLAS : OTHER;
+            // Light, and what floats about a thing, have no place on its shadow
+            return name.contains("glint") || name.contains("_aura") || name.contains("lightning_transparency") ? NONE : name.contains(BLOCKS.getPath()) ? ATLAS : OTHER;
         });
         // A new one each time: what draws an enchanted thing wants two that are not the same
         return kind == NONE ? new Point(null, 0) : new Point(kind == ATLAS ? out.getBuffer(Dark.of(BLOCKS)) : Dark.plain(out), look);

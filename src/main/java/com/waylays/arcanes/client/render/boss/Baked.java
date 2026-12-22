@@ -43,6 +43,14 @@ public final class Baked implements VertexConsumer {
         return count / 4;
     }
 
+    /** Its texture stretched: every place on it times {@code k}. */
+    public Baked stretch(float k) {
+        for (int i = 0; i < 2 * count; i++) {
+            uv[i] *= k;
+        }
+        return this;
+    }
+
     // ---------------------------------------------------------------- recording
 
     @Override
