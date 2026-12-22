@@ -743,6 +743,13 @@ images données, modèles originaux :
 | **Rootbound Flask** : bouteille de verre vert torsadée dans des racines (mousse, champignons lumineux), qui fume | 1 min : armure +8, robustesse +4, plus aucun recul, un demi-cœur toutes les 0,75 s ; mais marche un tiers moins vite et saute moins haut | racines suspendues, baies lumineuses, racines ; racines de palétuvier, fiole vide, bloc de mousse |
 | **Chained Phylactery** : cristal enchaîné et cadenassé, de la foudre violette dedans, un soleil noir en médaillon | 1 min 30 : chaque coup porté à la main **saute en éclair** sur 3 ennemis proches (la moitié des dégâts) ; et **une fois**, la mort est refusée : on reste avec 40 % de sa vie et la foudre éclate autour | chaînes, lingot de fer, éclats d'améthyste, souffle de dragon, paratonnerre |
 
+**Deux potions simples**, sur le même principe (à boire, ou à poser accroupi) :
+
+| Potion | Effet | Recette (établi) |
+|---|---|---|
+| **Bloodglass Bottle** : haute bouteille carrée au verre fêlé, liquide rouge presque noir en haut et incandescent au fond, bouchon, cordelette et étiquette | rend 5 cœurs d'un coup, puis Force I pendant 45 s | ficelle ; verrue du Nether, fiole vide, verrue du Nether ; tranche de pastèque scintillante |
+| **Nightcut Flacon** : flacon de verre noir à huit pans, col et pied d'argent ciselé, bouchon taillé en pointe | 1 min d'Invisibilité, de Vision nocturne et de Vitesse I | lingot de fer ; obsidienne, fiole vide, obsidienne ; œil d'araignée fermenté |
+
 Textures et sons : `tools/umbra_assets.py` ; matières (vide, verre, liquide, foudre, métal, fumée) : `shaders/core/`.
 
 ### Pièges

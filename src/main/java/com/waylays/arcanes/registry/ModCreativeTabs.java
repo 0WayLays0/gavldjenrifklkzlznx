@@ -121,6 +121,8 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.CANE.get());
                 output.accept(ModItems.ROOTBOUND_FLASK.get());
                 output.accept(ModItems.CHAINED_PHYLACTERY.get());
+                output.accept(ModItems.BLOODGLASS_BOTTLE.get());
+                output.accept(ModItems.NIGHTCUT_FLACON.get());
                 output.accept(ModItems.GOBLIN_SPAWN_EGG.get());
                 output.accept(ModItems.OZMEK_SPAWN_EGG.get());
                 output.accept(ModItems.UMBRELIN_FIGHTER_SPAWN_EGG.get());

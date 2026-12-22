@@ -431,7 +431,7 @@ public final class ClientSetup {
             public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
                 return com.waylays.arcanes.client.render.umbra.FlaskRenderer.item();
             }
-        }, ModItems.ROOTBOUND_FLASK.get(), ModItems.CHAINED_PHYLACTERY.get());
+        }, ModItems.ROOTBOUND_FLASK.get(), ModItems.CHAINED_PHYLACTERY.get(), ModItems.BLOODGLASS_BOTTLE.get(), ModItems.NIGHTCUT_FLACON.get());
     }
 
     @SubscribeEvent

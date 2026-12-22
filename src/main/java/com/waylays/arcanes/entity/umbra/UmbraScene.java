@@ -209,7 +209,7 @@ public class UmbraScene extends SpellEffectEntity {
     }
 
     public float sinceFlash(float partialTicks) {
-        return (int) level().getGameTime() + partialTicks - this.entityData.get(DATA_FLASH);
+        return ((int) level().getGameTime() - this.entityData.get(DATA_FLASH)) + partialTicks;
     }
 
     private void flash() {

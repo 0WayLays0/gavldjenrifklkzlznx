@@ -216,7 +216,7 @@ public class TerraScene extends SpellEffectEntity {
 
     /** Ticks since its state last changed. */
     public float sinceFlash(float partialTicks) {
-        return (int) level().getGameTime() + partialTicks - this.entityData.get(DATA_FLASH);
+        return ((int) level().getGameTime() - this.entityData.get(DATA_FLASH)) + partialTicks;
     }
 
     /** The dance: whom shard {@code i} goes to (-1: no one), and the age it left at. */

@@ -110,7 +110,7 @@ public final class ClientSmokeTest {
     private static final int[] TREE_END_SHOTS = {6, 28, 50, 72};
     private static final int TREE_END_AFTER = 50;
     private static final int TREE_END_LIFE = 40;
-    /** With {@code flasks} in {@code arcanes.shots}: how long after the last spell the two potions are set down and photographed. */
+    /** With {@code flasks} in {@code arcanes.shots}: how long after the last spell the potions are set down and photographed. */
     private static final int FLASKS_AFTER = 130;
     private static final int SHOT_WIDTH = 640;
     private static final int SHOT_CHUNK = 8000;
@@ -378,7 +378,7 @@ public final class ClientSmokeTest {
         }
     }
 
-    /** The two potions set down on the photo floor just before the player, and held in both hands. */
+    /** The potions set down on the photo floor just before the player, the two simple ones held in both hands. */
     private static void setFlasksDown(IntegratedServer server, java.util.UUID id) {
         ServerPlayer player = server.getPlayerList().getPlayer(id);
         if (player == null) {
@@ -396,9 +396,11 @@ public final class ClientSmokeTest {
             BlockPos at = player.blockPosition();
             level.setBlockAndUpdate(at.offset(-1, 0, 2), com.waylays.arcanes.registry.ModBlocks.ROOTBOUND_FLASK.get().defaultBlockState());
             level.setBlockAndUpdate(at.offset(1, 0, 2), com.waylays.arcanes.registry.ModBlocks.CHAINED_PHYLACTERY.get().defaultBlockState());
-            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.CHAINED_PHYLACTERY.get()));
-            player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.ROOTBOUND_FLASK.get()));
-            log("set the two flasks down");
+            level.setBlockAndUpdate(at.offset(-1, 0, 3), com.waylays.arcanes.registry.ModBlocks.BLOODGLASS_BOTTLE.get().defaultBlockState());
+            level.setBlockAndUpdate(at.offset(1, 0, 3), com.waylays.arcanes.registry.ModBlocks.NIGHTCUT_FLACON.get().defaultBlockState());
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.BLOODGLASS_BOTTLE.get()));
+            player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.NIGHTCUT_FLACON.get()));
+            log("set the four flasks down");
         } catch (Throwable t) {
             failures.incrementAndGet();
             ArcanesOublies.LOGGER.error("[SmokeTest] FAIL setting the flasks down", t);

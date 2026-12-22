@@ -153,11 +153,15 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> MEDICAL_TABLE = ITEMS.register("medical_table",
             () -> new net.minecraft.world.item.BlockItem(ModBlocks.MEDICAL_TABLE.get(), new Item.Properties()));
 
-    /** The two potions (see umbra/FlaskItem): drunk, or set down as an ornament (sneaking). */
+    /** The potions (see umbra/FlaskItem): drunk, or set down as an ornament (sneaking). */
     public static final DeferredHolder<Item, Item> ROOTBOUND_FLASK = ITEMS.register("rootbound_flask",
             () -> new com.waylays.arcanes.umbra.FlaskItem(ModBlocks.ROOTBOUND_FLASK.get(), new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
     public static final DeferredHolder<Item, Item> CHAINED_PHYLACTERY = ITEMS.register("chained_phylactery",
             () -> new com.waylays.arcanes.umbra.FlaskItem(ModBlocks.CHAINED_PHYLACTERY.get(), new Item.Properties().stacksTo(4).rarity(Rarity.EPIC)));
+    public static final DeferredHolder<Item, Item> BLOODGLASS_BOTTLE = ITEMS.register("bloodglass_bottle",
+            () -> new com.waylays.arcanes.umbra.FlaskItem(ModBlocks.BLOODGLASS_BOTTLE.get(), new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
+    public static final DeferredHolder<Item, Item> NIGHTCUT_FLACON = ITEMS.register("nightcut_flacon",
+            () -> new com.waylays.arcanes.umbra.FlaskItem(ModBlocks.NIGHTCUT_FLACON.get(), new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
 
     private ModItems() {}
 

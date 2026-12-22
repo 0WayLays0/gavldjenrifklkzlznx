@@ -103,7 +103,7 @@ public class MendScene extends SpellEffectEntity {
 
     /** Ticks since it last healed (or bloomed, or answered a wound), by the level's clock. */
     public float sinceFlash(float partialTicks) {
-        return (int) level().getGameTime() + partialTicks - this.entityData.get(DATA_FLASH);
+        return ((int) level().getGameTime() - this.entityData.get(DATA_FLASH)) + partialTicks;
     }
 
     @Nullable

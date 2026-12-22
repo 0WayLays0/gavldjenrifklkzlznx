@@ -196,7 +196,7 @@ public class FistScene extends SpellEffectEntity {
 
     /** Ticks since it struck, landed or crushed (with the partial tick), huge before. */
     public float sinceBurst(float partialTicks) {
-        return (int) level().getGameTime() + partialTicks - this.entityData.get(DATA_BURST);
+        return ((int) level().getGameTime() - this.entityData.get(DATA_BURST)) + partialTicks;
     }
 
     public boolean burst() {

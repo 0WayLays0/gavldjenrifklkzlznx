@@ -13,6 +13,8 @@ import com.waylays.arcanes.spells.umbra.WorldInHandSpell;
 import com.waylays.arcanes.umbra.FlaskBlockEntity;
 import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
+import com.waylays.arcanes.registry.ModItems;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -208,12 +210,27 @@ public final class UmbraGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "umbra_simple_flasks")
+    public static void simpleFlasksHealAndHide(GameTestHelper helper) {
+        GameTestSetup.clearLeftovers(helper);
+        Pig p = pig(helper, 4.5, 4.5);
+        p.setHealth(1);
+        ItemStack red = new ItemStack(ModItems.BLOODGLASS_BOTTLE.get()), black = new ItemStack(ModItems.NIGHTCUT_FLACON.get());
+        red.getItem().finishUsingItem(red, helper.getLevel(), p);
+        helper.assertTrue(p.getHealth() >= Math.min(p.getMaxHealth(), 11) && p.hasEffect(MobEffects.DAMAGE_BOOST), "the Bloodglass Bottle did not heal: " + p.getHealth());
+        black.getItem().finishUsingItem(black, helper.getLevel(), p);
+        helper.assertTrue(p.hasEffect(MobEffects.INVISIBILITY) && p.hasEffect(MobEffects.MOVEMENT_SPEED), "the Nightcut Flacon did not hide the pig");
+        helper.assertTrue(red.isEmpty() && black.isEmpty(), "a flask drunk is still full");
+        helper.succeed();
+    }
+
     @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true)
     public static void flasksStandAsBlocks(GameTestHelper helper) {
-        BlockPos a = new BlockPos(3, 2, 4), b = new BlockPos(5, 2, 4);
-        helper.setBlock(a, ModBlocks.ROOTBOUND_FLASK.get());
-        helper.setBlock(b, ModBlocks.CHAINED_PHYLACTERY.get());
-        for (BlockPos at : new BlockPos[]{a, b}) {
+        int x = 1;
+        for (var flask : java.util.List.of(ModBlocks.ROOTBOUND_FLASK, ModBlocks.CHAINED_PHYLACTERY, ModBlocks.BLOODGLASS_BOTTLE, ModBlocks.NIGHTCUT_FLACON)) {
+            BlockPos at = new BlockPos(x, 2, 4);
+            x += 2;
+            helper.setBlock(at, flask.get());
             helper.assertTrue(helper.getLevel().getBlockEntity(helper.absolutePos(at)) instanceof FlaskBlockEntity, "a flask set down has nothing to draw it");
         }
         helper.succeed();

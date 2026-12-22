@@ -123,7 +123,7 @@ public class TrapScene extends SpellEffectEntity {
     }
 
     public float sinceStruck(float partialTicks) {
-        return (int) level().getGameTime() + partialTicks - this.entityData.get(DATA_STRUCK);
+        return ((int) level().getGameTime() - this.entityData.get(DATA_STRUCK)) + partialTicks;
     }
 
     /** The enemy it last sprang on (for the leech's and the plague's threads). */

@@ -19,9 +19,12 @@ import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.level.ChunkPos;
@@ -88,6 +91,9 @@ public final class TerraGameTests {
         GameTestSetup.clearLeftovers(helper);
         Witch w = caster(helper, 4.5, 1);
         Pig near = pig(helper, 4.5, 3), far = pig(helper, 4.5, 7.5);
+        // Thrown into the air, they come down softly: only the wave is counted
+        near.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 200));
+        far.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 200));
         SeismicStrikeSpell.strike(helper.getLevel(), w, ModSpells.SEISMIC_STRIKE.get(), 1, 10);
         helper.runAtTickTime(30, () -> {
             helper.assertTrue(lost(near) > 0 && lost(far) > 0, "the wave did not hurt both pigs: " + lost(near) + ", " + lost(far));
@@ -132,14 +138,11 @@ public final class TerraGameTests {
             }
         }
         Witch w = caster(helper, 4.5, .5);
-        Pig p = pig(helper, 4.5, 7.5);
-        // It looks at the pig, through the pane
-        Vec3 to = p.getBoundingBox().getCenter().subtract(w.getEyePosition());
-        w.setXRot((float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance())));
-        w.xRotO = w.getXRot();
+        // One as tall as the witch's own eyes: she looks straight ahead (the game levels a creature's head every tick)
+        IronGolem p = helper.spawnWithNoFreeWill(EntityType.IRON_GOLEM, new Vec3(4.5, 2, 7));
         SchistLanceSpell.raise(helper.getLevel(), w, ModSpells.SCHIST_LANCE.get(), 1, 12);
         helper.runAtTickTime(TerraScene.LANCE_FORM + 25, () -> {
-            helper.assertTrue(lost(p) > 0, "the lance did not go through the glass to the pig");
+            helper.assertTrue(lost(p) > 0, "the lance did not go through the glass to the golem");
             done(helper);
         });
     }

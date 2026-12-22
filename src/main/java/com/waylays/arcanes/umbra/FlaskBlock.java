@@ -20,16 +20,18 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import javax.annotation.Nullable;
 
 /**
- * One of the two potions set down: the Rootbound Flask (green glass in the grip of old roots, smoking) or the Chained
- * Phylactery (a coffin of crystal wound in chains and padlocked, lightning shut in it). An ornament: broken, it can be
+ * One of the potions set down: the Rootbound Flask (green glass in the grip of old roots, smoking), the Chained
+ * Phylactery (a coffin of crystal wound in chains and padlocked, lightning shut in it), the Bloodglass Bottle (tall, square,
+ * cracked, red) or the Nightcut Flacon (black cut glass and silver). An ornament: broken, it can be
  * picked up again and drunk. Drawn in 3D by the game's code (client/render/umbra/FlaskRenderer).
  */
 public class FlaskBlock extends BaseEntityBlock {
-    public enum Kind {ROOTBOUND, CHAINED}
+    public enum Kind {ROOTBOUND, CHAINED, BLOODGLASS, NIGHTCUT}
 
     public static final MapCodec<FlaskBlock> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             Codec.STRING.xmap(Kind::valueOf, Kind::name).fieldOf("kind").forGetter(b -> b.kind), propertiesCodec()).apply(i, FlaskBlock::new));
-    private static final VoxelShape ROOTS = Block.box(3, 0, 3, 13, 14, 13), CRYSTAL = Block.box(4.5, 0, 4.5, 11.5, 15, 11.5);
+    private static final VoxelShape ROOTS = Block.box(3, 0, 3, 13, 14, 13), CRYSTAL = Block.box(4.5, 0, 4.5, 11.5, 15, 11.5),
+            BOTTLE = Block.box(5.5, 0, 5.5, 10.5, 15, 10.5);
 
     private final Kind kind;
 
@@ -54,7 +56,11 @@ public class FlaskBlock extends BaseEntityBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return kind == Kind.ROOTBOUND ? ROOTS : CRYSTAL;
+        return switch (kind) {
+            case ROOTBOUND -> ROOTS;
+            case CHAINED, NIGHTCUT -> CRYSTAL;
+            case BLOODGLASS -> BOTTLE;
+        };
     }
 
     /** It stands on something. */

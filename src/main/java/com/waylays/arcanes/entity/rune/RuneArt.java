@@ -199,7 +199,7 @@ public class RuneArt extends SpellEffectEntity {
 
     /** Ticks since it last flashed (struck or was struck), with the partial tick. */
     public float sinceFlash(float partialTicks) {
-        return (int) level().getGameTime() + partialTicks - this.entityData.get(DATA_FLASH);
+        return ((int) level().getGameTime() - this.entityData.get(DATA_FLASH)) + partialTicks;
     }
 
     private void flash() {

@@ -38,7 +38,7 @@ public final class FlaskModels {
     private static final int DEPTHS = VoidBody.look(.45f, .15f, 1, 1);
     private static final Vector3f UP = new Vector3f(0, 1, 0);
     /** The metals (their alpha: how worn bright they are): silver, old iron, brass, gold. */
-    private static final int SILVER = 0xD8D4D6E4, OLD_IRON = 0x50787C8A, BRASS = 0xB0C89A50, GOLD = 0xFFF2CC74;
+    static final int SILVER = 0xD8D4D6E4, OLD_IRON = 0x50787C8A, BRASS = 0xB0C89A50, GOLD = 0xFFF2CC74;
 
     /** The bottle's outline: height, half width, from its foot to its lip and a little way back inside. */
     private static final float[][] BOTTLE = {{.070f, .001f}, {.066f, .10f}, {.075f, .150f}, {.105f, .188f}, {.16f, .218f}, {.24f, .238f}, {.32f, .240f}, {.39f, .230f}, {.44f, .212f},
@@ -57,7 +57,7 @@ public final class FlaskModels {
 
     private FlaskModels() {}
 
-    private static Vector3f v(double x, double y, double z) {
+    static Vector3f v(double x, double y, double z) {
         return new Vector3f((float) x, (float) y, (float) z);
     }
 
@@ -66,14 +66,14 @@ public final class FlaskModels {
     }
 
     /** Asks for every stuff in the order they must be drawn in: what is inside, then the glass over it, then the smoke. */
-    private static void inOrder(MultiBufferSource buffer) {
+    static void inOrder(MultiBufferSource buffer) {
         for (Stuff s : Stuff.values()) {
             buffer.getBuffer(FlaskLook.of(s));
         }
     }
 
     /** Glass and metal in the dark still show a little: never less lit than this. */
-    private static int atLeast(int light, int least) {
+    static int atLeast(int light, int least) {
         return LightTexture.pack(Math.max(least, LightTexture.block(light)), LightTexture.sky(light));
     }
 
@@ -104,7 +104,7 @@ public final class FlaskModels {
      * A skin over a grid of points, {@code pts[i][j]}, closed round j (its last column is its first): smooth, its texture
      * {@code around} times round it and {@code along} per block up it; {@code argb} gives each row its colour.
      */
-    private static void skin(VertexConsumer c, PoseStack.Pose p, Vector3f[][] pts, float around, float along, int[] argb, int light) {
+    static void skin(VertexConsumer c, PoseStack.Pose p, Vector3f[][] pts, float around, float along, int[] argb, int light) {
         int ni = pts.length, nj = pts[0].length - 1;
         Vector3f[][] n = new Vector3f[ni][nj + 1];
         float[] v = new float[ni];
@@ -130,11 +130,11 @@ public final class FlaskModels {
         }
     }
 
-    private static void put(VertexConsumer c, PoseStack.Pose p, Vector3f at, float u, float v, int argb, int light, Vector3f n) {
+    static void put(VertexConsumer c, PoseStack.Pose p, Vector3f at, float u, float v, int argb, int light, Vector3f n) {
         RenderHelper.vertex(c, p, at.x, at.y, at.z, u, v, argb, light, n.x, n.y, n.z);
     }
 
-    private static int[] all(int n, int argb) {
+    static int[] all(int n, int argb) {
         int[] out = new int[n];
         java.util.Arrays.fill(out, argb);
         return out;
@@ -167,12 +167,12 @@ public final class FlaskModels {
         skin(c, p, pts, around, along, all(segs + 1, argb), light);
     }
 
-    private static void ball(VertexConsumer c, PoseStack.Pose p, Vector3f at, float rx, float ry, int segs, int rings, int argb, int light) {
+    static void ball(VertexConsumer c, PoseStack.Pose p, Vector3f at, float rx, float ry, int segs, int rings, int argb, int light) {
         BoneRender.blob(c, p, at, v(rx, 0, 0), v(0, ry, 0), v(0, 0, rx), segs, rings, light, argb);
     }
 
     /** A closed ring round {@code centre} in the plane of u and w, {@code ru} by {@code rw}. */
-    private static void loop(VertexConsumer c, PoseStack.Pose p, Vector3f centre, Vector3f u, Vector3f w, float ru, float rw, float thick, int n, int sides, int argb, int light) {
+    static void loop(VertexConsumer c, PoseStack.Pose p, Vector3f centre, Vector3f u, Vector3f w, float ru, float rw, float thick, int n, int sides, int argb, int light) {
         Vector3f[] pts = new Vector3f[n + 1];
         float[] radii = new float[n + 1];
         for (int k = 0; k <= n; k++) {
@@ -184,7 +184,7 @@ public final class FlaskModels {
     }
 
     /** An outline (x, y; round, anticlockwise) cut out of metal, {@code deep} thick, its edges bevelled, its middle at {@code at}, facing +Z. */
-    private static void cut(VertexConsumer c, PoseStack.Pose p, Vector3f at, float[][] shape, float size, float deep, int argb, int light) {
+    static void cut(VertexConsumer c, PoseStack.Pose p, Vector3f at, float[][] shape, float size, float deep, int argb, int light) {
         int n = shape.length;
         float in = .86f, z = deep / 2, edge = deep * .32f;
         for (int i = 0; i < n; i++) {
@@ -660,7 +660,7 @@ public final class FlaskModels {
     }
 
     /** A shape turned on a lathe, {@code outline} (height, half width) from its foot up. */
-    private static void turned(VertexConsumer c, PoseStack.Pose p, float[][] outline, int segs, int argb) {
+    static void turned(VertexConsumer c, PoseStack.Pose p, float[][] outline, int segs, int argb) {
         Vector3f[][] pts = new Vector3f[outline.length][segs + 1];
         for (int i = 0; i < outline.length; i++) {
             for (int j = 0; j <= segs; j++) {
@@ -672,7 +672,7 @@ public final class FlaskModels {
     }
 
     /** Two wires twisted together round {@code centre} ({@code n} points round; none: not drawn). */
-    private static void rope(VertexConsumer c, PoseStack.Pose p, Vector3f centre, Vector3f u, Vector3f w, float r, float thick, int n, int argb) {
+    static void rope(VertexConsumer c, PoseStack.Pose p, Vector3f centre, Vector3f u, Vector3f w, float r, float thick, int n, int argb) {
         if (n == 0) {
             return;
         }

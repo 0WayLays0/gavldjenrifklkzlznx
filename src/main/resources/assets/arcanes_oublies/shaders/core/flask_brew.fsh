@@ -1,7 +1,8 @@
 #version 150
 
 // What is in the Rootbound Flask: thick, lit from within, turning over slowly; its currents seem to lie at several depths.
-// The colour drawn with: red, how near its top (0 at the bottom); green, 1 on its open top.
+// The colour drawn with: red, how near its top (0 at the bottom); green, 1 on its open top; blue, 1 for the Bloodglass
+// Bottle's red instead: nearly black at its top, burning red lower down, white-hot at its foot.
 
 uniform sampler2D Sampler0;
 uniform vec4 ColorModulator;
@@ -57,6 +58,22 @@ void main() {
     n = dot(n, v) > 0.0 ? -n : n;
     float t = GameTime * 1200.0;
     float ndv = clamp(-dot(n, v), 0.0, 1.0);
+    if (tint.b > 0.5) {
+        float up = tint.r + (cloud(uv * vec2(5.0, 3.0) + vec2(0.0, -t * 0.03)) - 0.5) * 0.22;
+        vec3 red = mix(vec3(1.0, 0.80, 0.80), vec3(0.95, 0.05, 0.05), smoothstep(0.02, 0.24, up));
+        red = mix(red, vec3(0.42, 0.0, 0.012), smoothstep(0.22, 0.50, up));
+        red = mix(red, vec3(0.075, 0.0, 0.006), smoothstep(0.42, 0.78, up));
+        // Sparks hanging in its lower half
+        vec2 q = uv * vec2(22.0, 26.0) + vec2(0.0, -t * 0.10);
+        vec2 at = floor(q);
+        float k = hash(at);
+        red += vec3(1.0, 0.62, 0.55) * smoothstep(0.20, 0.0, length(fract(q) - 0.3 - 0.4 * vec2(k, fract(k * 7.0)))) * step(0.80, k)
+                * (0.5 + 0.5 * sin(t * 1.5 + k * 40.0)) * smoothstep(0.75, 0.25, up);
+        red = mix(red, vec3(0.50, 0.03, 0.03), tint.g * 0.75);
+        red += vec3(0.55, 0.05, 0.05) * pow(1.0 - ndv, 3.0) * 0.6 + room(reflect(v, n), 0.05) * (0.02 + 0.5 * pow(1.0 - ndv, 4.0)) * tint.g;
+        fragColor = vec4(red * (0.62 + 0.38 * lit), 1.0) * ColorModulator;
+        return;
+    }
     // How far aside one sees, for each step further in
     vec2 slide = (v - n * dot(v, n)).xy * 0.22;
     vec3 c = vec3(0.0);

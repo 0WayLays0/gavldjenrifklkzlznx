@@ -203,7 +203,7 @@ public class GemScene extends SpellEffectEntity {
     }
 
     public float sinceStruck(float partialTicks) {
-        return (int) level().getGameTime() + partialTicks - this.entityData.get(DATA_STRUCK);
+        return ((int) level().getGameTime() - this.entityData.get(DATA_STRUCK)) + partialTicks;
     }
 
     /** Server: how many times it has struck. */

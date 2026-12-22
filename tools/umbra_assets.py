@@ -555,11 +555,12 @@ def write_sounds():
 # ---------------------------------------------------------------- the potions' items and blocks
 
 def flask_models():
-    """The two potions are drawn by the game's code in 3D everywhere (client/render/umbra/FlaskModels): their models only
+    """The potions are drawn by the game's code in 3D everywhere (client/render/umbra/FlaskModels, PlainFlasks): their models only
     say so, and how they are held."""
     hand = {"rotation": [10, 45, 0], "translation": [0, 3, 1], "scale": [.62, .62, .62]}
     first = {"rotation": [0, 45, 0], "translation": [1.5, 3.5, 0], "scale": [.72, .72, .72]}
-    for name, glassy in (("rootbound_flask", "moss_block"), ("chained_phylactery", "amethyst_block")):
+    for name, glassy in (("rootbound_flask", "moss_block"), ("chained_phylactery", "amethyst_block"),
+                         ("bloodglass_bottle", "red_stained_glass"), ("nightcut_flacon", "black_concrete")):
         g.write_json(f"models/item/{name}.json", {
             "parent": "minecraft:builtin/entity", "gui_light": "front",
             "display": {
