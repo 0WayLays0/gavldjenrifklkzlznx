@@ -24,7 +24,7 @@ import static com.waylays.arcanes.client.render.ElementFx.FULL;
 /**
  * Dispersement's spells, drawn: smoke as in a painting, solid and hard-edged (never a see-through veil, which hid the
  * spells), night-blue outlines, royal blue, cyan where it is hottest, flecks of pink, a violet glow round it. Each wisp
- * forms, tears and disperses in four stages. A knot of smoke round a cyan flame with its trail, bursting; two bursts
+ * forms, tears and disperses in four stages, and each spell rolls clouds of blue smoke round it. A knot of smoke round a cyan flame with its trail, bursting; two bursts
  * where a step is taken and where it comes out, a torn ribbon between; a ring of smoke bursting out over the ground,
  * a cyan flame at its heart; a cyclone of ribbons and wisps; a great mist round the one who has become smoke, lost in
  * it.
@@ -104,13 +104,34 @@ public class SmokeSceneRenderer extends EntityRenderer<SmokeScene> {
         }
     }
 
+    /**
+     * A cloud of blue smoke round {@code at}: {@code count} billows of the mist sheet within {@code reach}, rising
+     * {@code rise} and each tearing apart in its own time (the more smoke asked for, the thicker).
+     */
+    private static void cloud(MultiBufferSource buffer, PoseStack poseStack, WaterMesh.View view, Vector3f at, float reach, float rise, float size, int count,
+                              float age, float shown, int seed) {
+        if (shown <= .01f) {
+            return;
+        }
+        VertexConsumer mist = buffer.getBuffer(RenderType.entityCutoutNoCull(MIST));
+        for (int k = 0; k < count; k++) {
+            float h1 = BossMesh.hash(seed + k * 7), h2 = BossMesh.hash(seed + k * 11), h3 = BossMesh.hash(seed + k * 17);
+            float t = RenderHelper.rem(age * (.018f + .012f * h3) + h1, 1);
+            float a = h2 * Mth.TWO_PI + age * .01f * (k % 2 == 0 ? 1 : -1);
+            float d = reach * Mth.sqrt(h1) * (.7f + .3f * t);
+            Vector3f p = new Vector3f(Mth.cos(a) * d, .2f + rise * t + .3f * h3, Mth.sin(a) * d).add(at);
+            billow(mist, poseStack, view, p, size * (.7f + .5f * h3) * (.8f + .4f * t) * shown, .3f * (h2 - .5f) + age * .004f, k, t);
+        }
+    }
+
     // ---------------------------------------------------------------- Wisp Shot
 
     private void shot(SmokeScene e, PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age, float pt, int seed) {
         VertexConsumer c = sheet(buffer);
         if (e.burst()) {
             float t = Math.min(.999f, e.sinceBurst(pt) / SmokeScene.SHOT_AFTER);
-            burst(c, poseStack, view, new Vector3f(), SmokeScene.SHOT_BURST_R * .8f, 1.4f, 16, t, seed);
+            burst(c, poseStack, view, new Vector3f(), SmokeScene.SHOT_BURST_R * .8f, 1.4f, 26, t, seed);
+            cloud(buffer, poseStack, view, new Vector3f(), SmokeScene.SHOT_BURST_R * .7f, 1.4f, 1.6f, 10, e.sinceBurst(pt) * 3, 1 - t * t, seed + 5);
             for (int k = 0; k < 4; k++) {
                 float a = k * Mth.HALF_PI + .4f;
                 sprite(c, poseStack, view, new Vector3f(Mth.cos(a) * 1.2f * t, .3f + t, Mth.sin(a) * 1.2f * t), .5f * (1 - t), a, FLECKS);
@@ -129,9 +150,15 @@ public class SmokeSceneRenderer extends EntityRenderer<SmokeScene> {
         sprite(c, poseStack, view, new Vector3f(0, .05f, 0), .55f * appear, 0, FLAME);
         sprite(c, poseStack, view, new Vector3f(), .4f * appear, age * .3f, SPARK);
         // Its trail: wisps left behind, tearing apart as they fall back
-        for (int i = 1; i <= 7; i++) {
-            Vector3f p = new Vector3f(f).mul(-i * .38f).add((BossMesh.hash(seed + i) - .5f) * .25f, (BossMesh.hash(seed + i * 3) - .5f) * .25f, 0);
-            wisp(c, poseStack, view, p, (.7f - i * .05f) * appear, i * 1.3f + age * .1f, i, Math.min(.999f, i / 8f));
+        for (int i = 1; i <= 14; i++) {
+            Vector3f p = new Vector3f(f).mul(-i * .3f).add((BossMesh.hash(seed + i) - .5f) * .35f, (BossMesh.hash(seed + i * 3) - .5f) * .35f, 0);
+            wisp(c, poseStack, view, p, (.8f - i * .035f) * appear, i * 1.3f + age * .1f, i, Math.min(.999f, i / 15f));
+        }
+        // And a thick blue smoke rolling off it
+        VertexConsumer mist = buffer.getBuffer(RenderType.entityCutoutNoCull(MIST));
+        for (int i = 1; i <= 6; i++) {
+            Vector3f p = new Vector3f(f).mul(-i * .55f).add(0, .1f * i * BossMesh.hash(seed + i * 5), 0);
+            billow(mist, poseStack, view, p, (.9f + i * .12f) * appear, i + age * .05f, i, Math.min(.999f, i / 7f));
         }
         ElementFx.bloom(poseStack, buffer, view, new Vector3f(), .6f, VIOLET, .7f * appear);
     }
@@ -145,8 +172,11 @@ public class SmokeSceneRenderer extends EntityRenderer<SmokeScene> {
         float t = Math.min(.999f, e.sinceBurst(pt) / SmokeScene.STEP_AFTER);
         Vector3f to = ElementFx.v(e.end());
         VertexConsumer c = sheet(buffer);
-        burst(c, poseStack, view, new Vector3f(0, .3f, 0), 1.5f, 1.6f, 12, t, seed);
-        burst(c, poseStack, view, new Vector3f(to).add(0, .3f, 0), 1.5f, 1.6f, 12, Math.max(0, t - .05f), seed + 99);
+        burst(c, poseStack, view, new Vector3f(0, .3f, 0), 1.7f, 1.7f, 20, t, seed);
+        burst(c, poseStack, view, new Vector3f(to).add(0, .3f, 0), 1.7f, 1.7f, 20, Math.max(0, t - .05f), seed + 99);
+        float lingering = 1 - BossMesh.ramp(t, .5f, .999f);
+        cloud(buffer, poseStack, view, new Vector3f(), 1.6f, 1.8f, 1.8f, 9, e.sinceBurst(pt) * 2, lingering, seed + 3);
+        cloud(buffer, poseStack, view, to, 1.6f, 1.8f, 1.8f, 9, e.sinceBurst(pt) * 2, lingering, seed + 31);
         for (Vector3f at : new Vector3f[]{new Vector3f(), to}) {
             sprite(c, poseStack, view, new Vector3f(at).add(0, .5f, 0), 1.2f * (1 - t), 0, FLAME);
             ElementFx.bloom(poseStack, buffer, view, new Vector3f(at).add(0, .8f, 0), 1.3f, VIOLET, 1 - t);
@@ -160,7 +190,11 @@ public class SmokeSceneRenderer extends EntityRenderer<SmokeScene> {
                 float k = (float) i / (pts.length - 1);
                 pts[i] = new Vector3f(to).mul(k).add(lift).add(0, .3f * Mth.sin(k * Mth.PI * 2 + seed), 0);
             }
-            ribbon(buffer, poseStack, view, pts, .5f * streak);
+            ribbon(buffer, poseStack, view, pts, .8f * streak);
+            VertexConsumer mist = buffer.getBuffer(RenderType.entityCutoutNoCull(MIST));
+            for (int i = 1; i < pts.length - 1; i++) {
+                billow(mist, poseStack, view, pts[i], 1.3f * streak, i * 1.7f, i, Math.min(.999f, t * 1.5f + i * .03f));
+            }
         }
     }
 
@@ -172,7 +206,7 @@ public class SmokeSceneRenderer extends EntityRenderer<SmokeScene> {
         float r = SmokeScene.NOVA_R * out;
         VertexConsumer c = sheet(buffer);
         // The ring of smoke bursting out, low over the ground, two rows deep
-        int n = 28;
+        int n = 40;
         for (int k = 0; k < n; k++) {
             float a = k * Mth.TWO_PI / n + BossMesh.hash(seed + k) * .2f;
             for (int row = 0; row < 2; row++) {
@@ -189,7 +223,9 @@ public class SmokeSceneRenderer extends EntityRenderer<SmokeScene> {
             float a = i * Mth.TWO_PI / (ring.length - 1) + age * .05f;
             ring[i] = new Vector3f(Mth.cos(a) * r * .9f, .15f, Mth.sin(a) * r * .9f);
         }
-        ribbon(buffer, poseStack, view, ring, .8f * (1 - t));
+        ribbon(buffer, poseStack, view, ring, 1.1f * (1 - t));
+        // Blue smoke left heaped where it passed, rising
+        cloud(buffer, poseStack, view, new Vector3f(), r * .95f, 2.2f, 2.4f, 24, age * 1.5f, 1 - t * t, seed + 13);
         // At its heart, a cyan flame and pink flecks thrown up
         sprite(c, poseStack, view, new Vector3f(0, 1, 0), 2.2f * (1 - t * .7f), 0, FLAME);
         for (int k = 0; k < 6; k++) {
@@ -222,7 +258,7 @@ public class SmokeSceneRenderer extends EntityRenderer<SmokeScene> {
             ribbon(buffer, poseStack, view, helix, .55f * shown);
         }
         // Wisps carried round it, forming, tearing and dispersing, each in its own time
-        for (int k = 0; k < 30; k++) {
+        for (int k = 0; k < 48; k++) {
             float h1 = BossMesh.hash(seed + k), h2 = BossMesh.hash(seed + k * 3);
             float t = RenderHelper.rem(age * .025f + h1, 1);
             float y = H * (RenderHelper.rem(h2 + age * .01f, 1));
@@ -231,10 +267,12 @@ public class SmokeSceneRenderer extends EntityRenderer<SmokeScene> {
             wisp(c, poseStack, view, new Vector3f(Mth.cos(a) * rr, y, Mth.sin(a) * rr), (1 + .6f * h2) * shown, a, k, t);
         }
         // Its foot: a ring of smoke on the ground; its eye: a cyan flame, sparks and pink flecks
-        for (int k = 0; k < 14; k++) {
-            float a = k * Mth.TWO_PI / 14 - age * .08f;
-            wisp(c, poseStack, view, new Vector3f(Mth.cos(a) * R, .4f, Mth.sin(a) * R), 1.4f * shown, a, k, RenderHelper.rem(age * .03f + k * .07f, 1));
+        for (int k = 0; k < 22; k++) {
+            float a = k * Mth.TWO_PI / 22 - age * .08f;
+            wisp(c, poseStack, view, new Vector3f(Mth.cos(a) * R, .4f, Mth.sin(a) * R), 1.6f * shown, a, k, RenderHelper.rem(age * .03f + k * .07f, 1));
         }
+        // Blue smoke churned up round its foot and thrown off it
+        cloud(buffer, poseStack, view, new Vector3f(), R * 1.1f, H * .5f, 2.4f, 26, age, shown, seed + 17);
         sprite(c, poseStack, view, new Vector3f(0, 1.2f, 0), 2f * shown, 0, FLAME);
         for (int k = 0; k < 5; k++) {
             float a = age * .2f + k * 1.3f;
@@ -247,7 +285,7 @@ public class SmokeSceneRenderer extends EntityRenderer<SmokeScene> {
     // ---------------------------------------------------------------- Dispersal Form
 
     /** The great mist's billows, how far it reaches round the caster and how high it heaps up over them. */
-    private static final int BILLOWS = 72;
+    private static final int BILLOWS = 110;
     private static final float MIST_R = 4.6f, MIST_HEIGHT = 2.8f;
 
     /** One billow of the mist sheet (kind 0 to 3), {@code t} (0 to 1) through its life: whole, holed, in shreds, gone. */
@@ -321,8 +359,8 @@ public class SmokeSceneRenderer extends EntityRenderer<SmokeScene> {
         float speed = back.length();
         if (speed > .02f && shown > .01f) {
             back.normalize();
-            for (int i = 0; i < 8; i++) {
-                float t = RenderHelper.rem(age * .05f + i / 8f, 1);
+            for (int i = 0; i < 14; i++) {
+                float t = RenderHelper.rem(age * .05f + i / 14f, 1);
                 Vector3f p = new Vector3f(back).mul(reach * .8f + t * 3f * Math.min(1, speed * 6))
                         .add((BossMesh.hash(seed + i) - .5f) * reach, .4f + .8f * BossMesh.hash(seed + i * 3) + t * .5f, (BossMesh.hash(seed + i * 5) - .5f) * reach);
                 if (!own || p.y < 1) {

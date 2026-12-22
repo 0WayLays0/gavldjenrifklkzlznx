@@ -681,13 +681,9 @@ public abstract class CreatureMob extends Monster {
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
         super.dropCustomDeathLoot(level, source, recentlyHit);
         for (CreatureProfile.DropEntry d : profile().drops) {
-            ResourceLocation rl = ResourceLocation.tryParse(d.id());
-            Item item = rl == null ? null : BuiltInRegistries.ITEM.getOptional(rl).orElse(null);
-            if (item != null && random.nextDouble() < d.chance()) {
-                int count = d.min() + random.nextInt(d.max() - d.min() + 1);
-                if (count > 0) {
-                    spawnAtLocation(new ItemStack(item, count));
-                }
+            ItemStack drop = d.roll(level.registryAccess(), random);
+            if (!drop.isEmpty()) {
+                spawnAtLocation(drop);
             }
         }
     }

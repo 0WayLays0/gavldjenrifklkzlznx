@@ -250,6 +250,17 @@ final class RoleplaySmoke {
             });
         });
         STEPS.add(mc -> mc.setScreen(new WorkshopScreen(mc.player.getMainHandItem())));
+        // The workshop's stats, enchantments and NBT tabs, each drawn (and photographed with "arme" in the shots)
+        for (int tab : new int[] {2, 3, 5}) {
+            STEPS.add(mc -> {
+                if (mc.screen instanceof WorkshopScreen w) {
+                    w.showTab(tab);
+                } else {
+                    fail.accept("the weapons' workshop did not open");
+                }
+            });
+            STEPS.add(mc -> ClientSmokeTest.shot(mc, "arme", "arme_tab_" + tab));
+        }
         STEPS.add(mc -> {
             mc.setScreen(null);
             server(mc, p -> {

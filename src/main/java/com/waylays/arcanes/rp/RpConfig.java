@@ -9,7 +9,7 @@ public final class RpConfig {
     public static final ModConfigSpec.IntValue LOCAL_RANGE;
     public static final ModConfigSpec.IntValue SAY_RANGE, ACTION_RANGE, WHISPER_RANGE, SHOUT_RANGE, HIDE_PERMISSION, HORROR_PERMISSION, VOICE_PERMISSION;
     public static final ModConfigSpec.IntValue ME_RANGE, MAX_RANGE, WARP_PERMISSION, SETWARP_PERMISSION, INVSEE_PERMISSION, REPAIR_PERMISSION,
-            BACK_PERMISSION, SCREEN_PERMISSION, MUSIC_PERMISSION, MUSIC_RATE;
+            BACK_PERMISSION, SCREEN_PERMISSION, MUSIC_PERMISSION, MUSIC_RATE, EC_PERMISSION, EC_OTHERS_PERMISSION, FLY_SPEED_PERMISSION;
     public static final ModConfigSpec.BooleanValue NAMEPLATES, BUBBLES;
 
     static {
@@ -38,6 +38,11 @@ public final class RpConfig {
         BACK_PERMISSION = b.comment("The permission level needed for /back").defineInRange("backPermission", 2, 2, 4);
         INVSEE_PERMISSION = b.comment("The permission level needed for /invsee").defineInRange("invseePermission", 2, 2, 4);
         REPAIR_PERMISSION = b.comment("The permission level needed for /repair").defineInRange("repairPermission", 2, 2, 4);
+        EC_PERMISSION = b.comment("The permission level needed for /ec (one's own ender chest, anywhere); 0 lets every player use it")
+                .defineInRange("ecPermission", 2, 0, 4);
+        EC_OTHERS_PERMISSION = b.comment("The permission level needed for /ec <player> (another player's ender chest)")
+                .defineInRange("ecOthersPermission", 2, 2, 4);
+        FLY_SPEED_PERMISSION = b.comment("The permission level needed for /vitessefly (how fast one flies)").defineInRange("vitesseflyPermission", 2, 0, 4);
         VOICE_PERMISSION = b.comment("The permission level needed for /voix (with Simple Voice Chat: a changed voice)").defineInRange("voixPermission", 2, 2, 4);
         SCREEN_PERMISSION = b.comment("The permission level needed for /ecran (a colour filter over players' screens: black and white, sepia...)")
                 .defineInRange("ecranPermission", 2, 2, 4);

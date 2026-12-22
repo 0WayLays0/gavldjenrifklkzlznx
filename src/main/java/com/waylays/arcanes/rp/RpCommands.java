@@ -28,9 +28,9 @@ public final class RpCommands {
     private RpCommands() {}
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
+        // Anything as a name (letters or not, accents, signs, numbers): the first word is the first name, the rest the last name
         d.register(Commands.literal("setname")
-                .then(Commands.argument("prenom", StringArgumentType.word()).then(Commands.argument("nom", StringArgumentType.greedyString())
-                        .executes(RpCommands::setName))));
+                .then(Commands.argument("nom", StringArgumentType.greedyString()).executes(RpCommands::setName)));
         // The game's own /me is replaced (it shows the account's name)
         if (remove(d, "me")) {
             d.register(Commands.literal("me").then(Commands.argument("action", StringArgumentType.greedyString())
@@ -87,8 +87,7 @@ public final class RpCommands {
         d.register(Commands.literal("rp").executes(RpCommands::help)
                 .then(Commands.literal("qui").requires(s -> s.hasPermission(2)).executes(RpCommands::who))
                 .then(Commands.literal("nom").requires(s -> s.hasPermission(2)).then(Commands.argument("cible", EntityArgument.player())
-                        .then(Commands.argument("prenom", StringArgumentType.word()).then(Commands.argument("nom", StringArgumentType.greedyString())
-                                .executes(RpCommands::nameOther))))));
+                        .then(Commands.argument("nom", StringArgumentType.greedyString()).executes(RpCommands::nameOther)))));
     }
 
     /** "/name [100 | 1d20 | 2d6]" and "/name <range> <dice>", a plain roll or one on {@code theme}. */
@@ -168,18 +167,18 @@ public final class RpCommands {
         return 1;
     }
 
-    private static boolean validName(String s) {
-        return s.length() >= 2 && s.length() <= 16 && s.matches("[\\p{L}][\\p{L}'\\- ]*");
-    }
+    /** The longest a character's whole name can be. */
+    static final int MAX_NAME = 48;
 
-    private static String capital(String s) {
+    /**
+     * A name as typed: any characters (letters or not, signs, numbers, other alphabets), only the invisible ones (control
+     * characters, the game's colour sign) left out and the spaces drawn together. Empty if nothing is left.
+     */
+    static String cleanName(String s) {
         StringBuilder b = new StringBuilder();
-        boolean up = true;
-        for (char ch : s.toCharArray()) {
-            b.append(up ? Character.toUpperCase(ch) : ch);
-            up = ch == ' ' || ch == '-' || ch == '\'';
-        }
-        return b.toString();
+        s.codePoints().filter(cp -> !Character.isISOControl(cp) && cp != '\u00A7' && Character.getType(cp) != Character.FORMAT)
+                .forEach(b::appendCodePoint);
+        return b.toString().strip().replaceAll("\\s+", " ");
     }
 
     private static int setName(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
@@ -191,12 +190,14 @@ public final class RpCommands {
     }
 
     private static int name(CommandContext<CommandSourceStack> c, ServerPlayer p) {
-        String first = StringArgumentType.getString(c, "prenom").strip(), last = StringArgumentType.getString(c, "nom").strip();
-        if (!validName(first) || !validName(last)) {
-            c.getSource().sendFailure(Component.translatable("rp.arcanes_oublies.bad_name"));
+        String full = cleanName(StringArgumentType.getString(c, "nom"));
+        if (full.isEmpty() || full.codePointCount(0, full.length()) > MAX_NAME) {
+            c.getSource().sendFailure(Component.translatable("rp.arcanes_oublies.bad_name", MAX_NAME));
             return 0;
         }
-        RpData.get(p.server).setName(p.getUUID(), capital(first), capital(last));
+        int space = full.indexOf(' ');
+        String first = space < 0 ? full : full.substring(0, space), last = space < 0 ? "" : full.substring(space + 1);
+        RpData.get(p.server).setName(p.getUUID(), first, last);
         RpService.syncName(p);
         c.getSource().sendSuccess(() -> Component.translatable("rp.arcanes_oublies.named", RpService.name(p)).withStyle(ChatFormatting.GRAY), false);
         return 1;

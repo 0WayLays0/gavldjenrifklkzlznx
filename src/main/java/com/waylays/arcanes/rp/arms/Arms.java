@@ -33,7 +33,15 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Equipable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.TagParser;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.component.Unbreakable;
 import net.minecraft.world.phys.Vec3;
@@ -51,20 +59,15 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * The weapons' workshop, for game masters: /arme opens it on the item in hand (its name, its lore, its stats, whether
- * it is unbreakable and shines, and its chance effects). The chance effects themselves: on a weapon, rolled when it
+ * The weapons' workshop, for game masters: /arme opens it on the item in hand (its name, its lore, any stats of the game
+ * or of a mod, its enchantments at any level, whether it is unbreakable and shines, its chance effects, and its raw
+ * data, NBT, to edit as text). Only ever the item in hand. The chance effects themselves: on a weapon, rolled when it
  * strikes; on armour (or anything held), when its bearer is struck.
  */
 @EventBusSubscriber(modid = ArcanesOublies.MODID)
 public final class Arms {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<Proc>>> PROCS = com.waylays.arcanes.rp.RpRegistry.COMPONENTS.register("effets_chance",
             () -> DataComponentType.<List<Proc>>builder().persistent(Proc.LIST_CODEC).networkSynchronized(Proc.LIST_STREAM).build());
-    /** The stats the workshop sets, in its order. */
-    public static final List<Holder<Attribute>> STATS = List.of(Attributes.ATTACK_DAMAGE, Attributes.ATTACK_SPEED, Attributes.ARMOR,
-            Attributes.ARMOR_TOUGHNESS, Attributes.KNOCKBACK_RESISTANCE, Attributes.MOVEMENT_SPEED, Attributes.MAX_HEALTH,
-            Attributes.ENTITY_INTERACTION_RANGE);
-    /** What the workshop shows a stat as, against the modifier: the hand's own attack damage (1) and speed (4) added. */
-    public static final double[] SHOWN_BASE = {1, 4, 0, 0, 0, 0, 0, 0};
     private static final Random RANDOM = new Random();
     private static final ThreadLocal<Boolean> BUSY = ThreadLocal.withInitial(() -> false);
 
@@ -80,36 +83,6 @@ public final class Arms {
             return EquipmentSlotGroup.bySlot(e.getEquipmentSlot());
         }
         return EquipmentSlotGroup.MAINHAND;
-    }
-
-    private static ResourceLocation idFor(int i, EquipmentSlotGroup g) {
-        // The hand's own damage and speed keep the game's ids: shown as the weapon's base, in green
-        if (g == EquipmentSlotGroup.MAINHAND && i == 0) {
-            return ResourceLocation.withDefaultNamespace("base_attack_damage");
-        }
-        if (g == EquipmentSlotGroup.MAINHAND && i == 1) {
-            return ResourceLocation.withDefaultNamespace("base_attack_speed");
-        }
-        return com.waylays.arcanes.rp.Legacy.id("atelier_" + i + "_" + g.getSerializedName());
-    }
-
-    /** The stats as the workshop shows them (NaN: not set). */
-    public static double[] stats(ItemStack stack) {
-        double[] out = new double[STATS.size()];
-        java.util.Arrays.fill(out, Double.NaN);
-        ItemAttributeModifiers mods = stack.getAttributeModifiers();
-        for (ItemAttributeModifiers.Entry e : mods.modifiers()) {
-            int i = STATS.indexOf(e.attribute());
-            if (i < 0) {
-                continue;
-            }
-            double v = e.modifier().amount();
-            if (i == 5 && e.modifier().operation() != AttributeModifier.Operation.ADD_VALUE) {
-                v *= 100;
-            }
-            out[i] = (Double.isNaN(out[i]) ? SHOWN_BASE[i] : out[i]) + v;
-        }
-        return out;
     }
 
     // ---------------------------------------------------------------- the workshop
@@ -131,6 +104,7 @@ public final class Arms {
     public static void register(PayloadRegistrar r) {
         r.playToClient(Open.TYPE, Open.CODEC, (o, c) -> c.enqueueWork(com.waylays.arcanes.rp.arms.client.WorkshopScreen::open));
         r.playToServer(Edit.TYPE, Edit.CODEC, (e, c) -> c.enqueueWork(() -> apply(e, c)));
+        r.playToServer(EditNbt.TYPE, EditNbt.CODEC, (e, c) -> c.enqueueWork(() -> applyNbt(e, c)));
     }
 
     private static void apply(Edit e, IPayloadContext c) {
@@ -167,23 +141,35 @@ public final class Arms {
             stack.remove(DataComponents.ENCHANTMENT_GLINT_OVERRIDE);
         }
         durability(stack, e.durability(), e.maxDurability());
-        // The stats: set ones replace the item's, unset ones are left out
-        EquipmentSlotGroup g = group(stack);
+        // The stats: the list replaces the item's (any stat of the game or of a mod, any amount, any slot)
         ItemAttributeModifiers.Builder b = ItemAttributeModifiers.builder();
-        for (int i = 0; i < STATS.size() && i < e.stats().size(); i++) {
-            float v = e.stats().get(i);
-            if (Float.isNaN(v)) {
+        java.util.Set<ResourceLocation> used = new java.util.HashSet<>();
+        for (int i = 0; i < e.attrs().size(); i++) {
+            Attr a = e.attrs().get(i);
+            ResourceLocation aid = ResourceLocation.tryParse(a.attribute());
+            Holder<Attribute> attribute = aid == null ? null : BuiltInRegistries.ATTRIBUTE.getHolder(aid).orElse(null);
+            if (attribute == null || !Double.isFinite(a.amount())) {
                 continue;
             }
-            double amount = v - SHOWN_BASE[i];
-            AttributeModifier.Operation op = AttributeModifier.Operation.ADD_VALUE;
-            if (i == 5) {
-                amount = v / 100.0;
-                op = AttributeModifier.Operation.ADD_MULTIPLIED_BASE;
+            ResourceLocation mid = a.id().isBlank() ? null : ResourceLocation.tryParse(a.id());
+            if (mid == null || !used.add(mid)) {
+                mid = com.waylays.arcanes.rp.Legacy.id("atelier_" + i);
+                used.add(mid);
             }
-            b.add(STATS.get(i), new AttributeModifier(idFor(i, g), amount, op), g);
+            AttributeModifier.Operation[] ops = AttributeModifier.Operation.values();
+            b.add(attribute, new AttributeModifier(mid, a.amount(), ops[Math.max(0, Math.min(ops.length - 1, a.op()))]), slot(a.slot()));
         }
         stack.set(DataComponents.ATTRIBUTE_MODIFIERS, b.build());
+        // The enchantments, at any level up to 255 (an enchanted book keeps them stored)
+        net.minecraft.core.Registry<Enchantment> enchantments = p.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
+        ItemEnchantments.Mutable m = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+        for (Ench en : e.enchants()) {
+            ResourceLocation id = ResourceLocation.tryParse(en.id());
+            if (id != null && en.level() > 0) {
+                enchantments.getHolder(id).ifPresent(h -> m.set(h, Math.min(255, en.level())));
+            }
+        }
+        stack.set(stack.is(Items.ENCHANTED_BOOK) ? DataComponents.STORED_ENCHANTMENTS : DataComponents.ENCHANTMENTS, m.toImmutable());
         List<Proc> procs = new ArrayList<>();
         for (Proc pr : e.procs()) {
             if (known(pr.type()) && pr.chance() > 0) {
@@ -197,6 +183,54 @@ public final class Arms {
             stack.set(PROCS.get(), procs);
         }
         p.displayClientMessage(Component.translatable("arms.arcanes_oublies.saved").withStyle(ChatFormatting.GOLD), true);
+    }
+
+    /** A slot group by its name ("mainhand", "armor"...), the main hand if unknown. */
+    public static EquipmentSlotGroup slot(String name) {
+        for (EquipmentSlotGroup g : EquipmentSlotGroup.values()) {
+            if (g.getSerializedName().equals(name)) {
+                return g;
+            }
+        }
+        return EquipmentSlotGroup.MAINHAND;
+    }
+
+    /** The longest NBT text the workshop sends (a packet to the server holds no more). */
+    public static final int MAX_NBT = 30000;
+
+    /**
+     * The item in hand's data (its components, as SNBT) replaced by what the workshop's NBT tab holds: the same item,
+     * as many, with those components. Refused, and said why, if it does not read.
+     */
+    private static void applyNbt(EditNbt e, IPayloadContext c) {
+        if (!(c.player() instanceof ServerPlayer p) || !p.hasPermissions(RpConfig.get(RpConfig.HORROR_PERMISSION, 2))) {
+            return;
+        }
+        ItemStack stack = p.getMainHandItem();
+        if (stack.isEmpty()) {
+            return;
+        }
+        try {
+            String text = e.snbt().isBlank() ? "{}" : e.snbt();
+            CompoundTag components = TagParser.parseTag(text);
+            CompoundTag full = new CompoundTag();
+            full.putString("id", BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+            full.putInt("count", stack.getCount());
+            if (!components.isEmpty()) {
+                full.put("components", components);
+            }
+            var read = ItemStack.CODEC.parse(p.registryAccess().createSerializationContext(NbtOps.INSTANCE), full);
+            if (read.error().isPresent() || read.result().isEmpty()) {
+                String why = read.error().map(x -> x.message()).orElse("?");
+                p.displayClientMessage(Component.translatable("arms.arcanes_oublies.nbt_error", why.length() > 200 ? why.substring(0, 200) + "…" : why)
+                        .withStyle(ChatFormatting.RED), false);
+                return;
+            }
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, read.result().get());
+            p.displayClientMessage(Component.translatable("arms.arcanes_oublies.nbt_saved").withStyle(ChatFormatting.GOLD), true);
+        } catch (CommandSyntaxException x) {
+            p.displayClientMessage(Component.translatable("arms.arcanes_oublies.nbt_error", x.getMessage()).withStyle(ChatFormatting.RED), false);
+        }
     }
 
     /**
@@ -342,30 +376,57 @@ public final class Arms {
         }
     }
 
+    /** A stat of the workshop: which (any of the game or a mod), its modifier's id (empty: a new one), how much, how, where worn. */
+    public record Attr(String attribute, String id, double amount, int op, String slot) {
+        static final StreamCodec<io.netty.buffer.ByteBuf, Attr> CODEC = StreamCodec.composite(
+                ByteBufCodecs.stringUtf8(200), Attr::attribute, ByteBufCodecs.stringUtf8(200), Attr::id, ByteBufCodecs.DOUBLE, Attr::amount,
+                ByteBufCodecs.VAR_INT, Attr::op, ByteBufCodecs.stringUtf8(32), Attr::slot, Attr::new);
+    }
+
+    /** An enchantment of the workshop: which (by its id), at what level. */
+    public record Ench(String id, int level) {
+        static final StreamCodec<io.netty.buffer.ByteBuf, Ench> CODEC = StreamCodec.composite(
+                ByteBufCodecs.stringUtf8(200), Ench::id, ByteBufCodecs.VAR_INT, Ench::level, Ench::new);
+    }
+
     /**
-     * What the workshop made of the item in hand (a stat NaN: left unset; {@code durability} the durability left and
-     * {@code maxDurability} the most, -1: left as they are).
+     * What the workshop made of the item in hand ({@code durability} the durability left and {@code maxDurability} the
+     * most, -1: left as they are).
      */
-    public record Edit(String name, List<String> lore, boolean unbreakable, boolean glint, List<Float> stats, List<Proc> procs,
+    public record Edit(String name, List<String> lore, boolean unbreakable, boolean glint, List<Attr> attrs, List<Ench> enchants, List<Proc> procs,
             int durability, int maxDurability) implements CustomPacketPayload {
         public static final Type<Edit> TYPE = new Type<>(ArcanesOublies.id("arms_edit"));
         private static final StreamCodec<io.netty.buffer.ByteBuf, String> NAME = ByteBufCodecs.stringUtf8(200);
         private static final StreamCodec<io.netty.buffer.ByteBuf, List<String>> LORE = ByteBufCodecs.stringUtf8(300).apply(ByteBufCodecs.list(16));
-        private static final StreamCodec<io.netty.buffer.ByteBuf, List<Float>> STATS_CODEC = ByteBufCodecs.FLOAT.apply(ByteBufCodecs.list(16));
+        private static final StreamCodec<io.netty.buffer.ByteBuf, List<Attr>> ATTRS = Attr.CODEC.apply(ByteBufCodecs.list(32));
+        private static final StreamCodec<io.netty.buffer.ByteBuf, List<Ench>> ENCHANTS = Ench.CODEC.apply(ByteBufCodecs.list(64));
         public static final StreamCodec<RegistryFriendlyByteBuf, Edit> CODEC = StreamCodec.of((b, e) -> {
             NAME.encode(b, e.name());
             LORE.encode(b, e.lore());
             b.writeBoolean(e.unbreakable());
             b.writeBoolean(e.glint());
-            STATS_CODEC.encode(b, e.stats());
+            ATTRS.encode(b, e.attrs());
+            ENCHANTS.encode(b, e.enchants());
             Proc.LIST_STREAM.encode(b, e.procs());
             b.writeVarInt(e.durability() + 1);
             b.writeVarInt(e.maxDurability() + 1);
-        }, b -> new Edit(NAME.decode(b), LORE.decode(b), b.readBoolean(), b.readBoolean(), STATS_CODEC.decode(b), Proc.LIST_STREAM.decode(b),
+        }, b -> new Edit(NAME.decode(b), LORE.decode(b), b.readBoolean(), b.readBoolean(), ATTRS.decode(b), ENCHANTS.decode(b), Proc.LIST_STREAM.decode(b),
                 b.readVarInt() - 1, b.readVarInt() - 1));
 
         @Override
         public Type<Edit> type() {
+            return TYPE;
+        }
+    }
+
+    /** The item in hand's data as text (SNBT), from the workshop's NBT tab. */
+    public record EditNbt(String snbt) implements CustomPacketPayload {
+        public static final Type<EditNbt> TYPE = new Type<>(ArcanesOublies.id("arms_edit_nbt"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, EditNbt> CODEC = StreamCodec.of((b, e) -> ByteBufCodecs.stringUtf8(MAX_NBT).encode(b, e.snbt()),
+                b -> new EditNbt(ByteBufCodecs.stringUtf8(MAX_NBT).decode(b)));
+
+        @Override
+        public Type<EditNbt> type() {
             return TYPE;
         }
     }

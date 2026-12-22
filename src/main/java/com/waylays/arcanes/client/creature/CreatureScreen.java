@@ -45,7 +45,9 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * /creature: everything about the addon's creatures, kind by kind. On the left, the creatures and every animation of
+ * /creature: everything about any creature, the addon's own and every other of the game and of the mods, kind by kind
+ * (the moves, the spells, the dodge and the way of fighting are the addon's creatures' alone). On the left, the
+ * creatures (searched, scrolled) and every animation of
  * the one chosen; in the middle, the creature itself playing the animation chosen (drag to turn it, scroll to bring it
  * closer); on the right, its profile in tabs: its stats, how often it dodges, whether it attacks on sight, whether it
  * fights with its own moves or as a plain mob with what it holds, its name; each of its moves (on or off, its cooldown,
@@ -60,7 +62,7 @@ public class CreatureScreen extends Screen {
 
     private enum Tab { STATS, MOVES, SPELLS, EFFECTS, GEAR, LOOT }
 
-    private enum Pick { ITEM, EFFECT, SPELL }
+    private enum Pick { ITEM, EFFECT, SPELL, INVENTORY }
 
     private record Label(int x, int y, Component text, int color, @Nullable Component tip) {}
 
@@ -86,6 +88,18 @@ public class CreatureScreen extends Screen {
     private Consumer<String> picked;
     private String search = "";
     private int pickScroll;
+    /** For a choice from the inventory: what is done with the whole entry (id, name, the item as SNBT, its slot, its count). */
+    @Nullable
+    private Consumer<String[]> pickedEntry;
+    /** The inventory's items, for the choice from it, by their slot. */
+    private final Map<String, ItemStack> pickStacks = new HashMap<>();
+    // The creatures' list: what is searched, the ones found (their places in kinds), how far it is scrolled
+    private String kindSearch = "";
+    private List<Integer> kindShown = new ArrayList<>();
+    private int kindScroll;
+    private final List<Flat> kindButtons = new ArrayList<>();
+    /** The names of drops taken from the inventory (their SNBT read once). */
+    private final Map<String, Component> dropNames = new HashMap<>();
     private List<String[]> pickAll = List.of();
     private List<String[]> pickShown = List.of();
     private Component status = Component.empty();
@@ -95,6 +109,7 @@ public class CreatureScreen extends Screen {
         super(Component.translatable("gui.arcanes_oublies.creature.title"));
         this.kinds = kinds;
         this.saved = saved;
+        filterKinds();
         choose(0);
     }
 
@@ -132,7 +147,13 @@ public class CreatureScreen extends Screen {
         Minecraft mc = Minecraft.getInstance();
         EntityType<?> type = type();
         if (type != null && mc.level != null) {
-            Entity e = type.create(mc.level);
+            Entity e;
+            try {
+                e = type.create(mc.level);
+            } catch (RuntimeException ex) {
+                // Some mods' creatures cannot be made away from their world: no picture of it, the rest still works
+                e = null;
+            }
             if (e instanceof LivingEntity living) {
                 preview = living;
                 EntityRenderer<?> r = mc.getEntityRenderDispatcher().getRenderer(living);
@@ -150,6 +171,76 @@ public class CreatureScreen extends Screen {
     @Nullable
     private CreatureMob mob() {
         return preview instanceof CreatureMob m ? m : null;
+    }
+
+    /** Whether the creature chosen is one of the addon's own (moves, spells, dodge, way of fighting). */
+    private boolean own() {
+        EntityType<?> t = type();
+        return t != null && CreatureNet.own().contains(t);
+    }
+
+    /** The tabs for the creature chosen: the addon's have them all, the others no moves nor spells. */
+    private List<Tab> tabs() {
+        return own() ? List.of(Tab.values()) : List.of(Tab.STATS, Tab.EFFECTS, Tab.GEAR, Tab.LOOT);
+    }
+
+    /** The creature's name, as the list and the tooltips show it. */
+    private Component kindName(int i) {
+        ResourceLocation id = ResourceLocation.tryParse(kinds.get(i));
+        EntityType<?> t = id == null ? null : BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElse(null);
+        return t == null ? Component.literal(kinds.get(i)) : Component.translatable(t.getDescriptionId());
+    }
+
+    private void filterKinds() {
+        String q = kindSearch.toLowerCase(Locale.ROOT).trim();
+        List<Integer> out = new ArrayList<>();
+        for (int i = 0; i < kinds.size(); i++) {
+            if (q.isEmpty() || kinds.get(i).toLowerCase(Locale.ROOT).contains(q) || kindName(i).getString().toLowerCase(Locale.ROOT).contains(q)) {
+                out.add(i);
+            }
+        }
+        kindShown = out;
+    }
+
+    private int kindsTop() {
+        return top + 26;
+    }
+
+    /** The creatures' rows in sight: all the column without animations, else at most half of it. */
+    private int kindRows() {
+        int room = Math.max(3, (bottom - kindsTop()) / ROW);
+        return clips.isEmpty() ? room : Math.max(3, Math.min(Math.max(1, kindShown.size()), room / 2));
+    }
+
+    /** The creatures found, laid out again (the search box keeps its focus). */
+    private void listKinds() {
+        kindButtons.forEach(this::removeWidget);
+        kindButtons.clear();
+        int rows = kindRows();
+        kindScroll = Mth.clamp(kindScroll, 0, Math.max(0, kindShown.size() - rows));
+        for (int r = 0; r < rows && kindScroll + r < kindShown.size(); r++) {
+            int k = kindShown.get(kindScroll + r);
+            Component name = kindName(k);
+            if (Boolean.TRUE.equals(dirty.get(kinds.get(k)))) {
+                name = Component.literal("• ").append(name);
+            } else if (saved.has(kinds.get(k))) {
+                name = Component.literal("◆ ").append(name);
+            }
+            Flat f = new Flat(listX, kindsTop() + r * ROW, listW, ROW - 2, name, b -> {
+                choose(k);
+                unselect();
+                picking = null;
+                refresh();
+            }, k == kind ? GREEN : ACCENT);
+            f.setTooltip(Tooltip.create(kindName(k).copy().append("\n").append(Component.literal(kinds.get(k)).withColor(DIM))));
+            addRenderableWidget(f);
+            kindButtons.add(f);
+        }
+    }
+
+    /** The place of {@code id} in the list (for the smoke test), or -1. */
+    public int indexOf(String id) {
+        return kinds.indexOf(id);
     }
 
     @Override
@@ -301,22 +392,15 @@ public class CreatureScreen extends Screen {
         rightW = x0 + w - 6 - rightX;
         top = y0 + 20;
         bottom = y0 + h - 22;
-        // The creatures
-        for (int i = 0; i < kinds.size(); i++) {
-            int k = i;
-            ResourceLocation id = ResourceLocation.tryParse(kinds.get(i));
-            EntityType<?> t = id == null ? null : BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElse(null);
-            Component name = t == null ? Component.literal(kinds.get(i)) : Component.translatable(t.getDescriptionId());
-            if (Boolean.TRUE.equals(dirty.get(kinds.get(i)))) {
-                name = Component.literal("• ").append(name);
-            }
-            button(listX, top + 10 + i * ROW, listW, name, b -> {
-                choose(k);
-                unselect();
-                picking = null;
-                refresh();
-            }, i == kind ? GREEN : ACCENT, name);
-        }
+        // The creatures: a search, then those found
+        EditBox find = field(listX, top + 10, listW, kindSearch, tr("search").getString(), false, v -> {
+            kindSearch = v;
+            kindScroll = 0;
+            filterKinds();
+            listKinds();
+        });
+        find.setMaxLength(48);
+        listKinds();
         // Its animations
         int clipsTop = clipsTop();
         int shown = Math.max(1, (bottom - clipsTop) / (ROW - 2));
@@ -338,11 +422,14 @@ public class CreatureScreen extends Screen {
             addRenderableWidget(f);
         }
         // The tabs
-        Tab[] tabs = Tab.values();
-        int perRow = tabRows() == 1 ? tabs.length : (tabs.length + 1) / 2;
+        List<Tab> tabs = tabs();
+        if (!tabs.contains(tab)) {
+            tab = Tab.STATS;
+        }
+        int perRow = tabRows() == 1 ? tabs.size() : (tabs.size() + 1) / 2;
         int tw = rightW / perRow;
-        for (int i = 0; i < tabs.length; i++) {
-            Tab t = tabs[i];
+        for (int i = 0; i < tabs.size(); i++) {
+            Tab t = tabs.get(i);
             button(rightX + (i % perRow) * tw, top + (i / perRow) * ROW, tw - 1, tr("tab." + t.name().toLowerCase(Locale.ROOT)), b -> {
                 tab = t;
                 unselect();
@@ -371,16 +458,16 @@ public class CreatureScreen extends Screen {
     }
 
     private int clipsTop() {
-        return top + 10 + kinds.size() * ROW + 14;
+        return kindsTop() + kindRows() * ROW + 14;
     }
 
     /** The tabs fit on one row when each has room for its name, else on two. */
     private int tabRows() {
         int widest = 0;
-        for (Tab t : Tab.values()) {
+        for (Tab t : tabs()) {
             widest = Math.max(widest, font.width(tr("tab." + t.name().toLowerCase(Locale.ROOT))));
         }
-        return rightW / Tab.values().length >= widest + 8 ? 1 : 2;
+        return rightW / tabs().size() >= widest + 8 ? 1 : 2;
     }
 
     private int contentTop() {
@@ -497,7 +584,7 @@ public class CreatureScreen extends Screen {
                 changed();
             });
         }
-        int y = rowY(i++);
+        int y = own() ? rowY(i++) : -1;
         if (y >= 0) {
             tipLabel(rightX, y + 3, tr("dodge"), TEXT, tr("dodge.tip"));
             CreatureMob m = mob();
@@ -518,7 +605,7 @@ public class CreatureScreen extends Screen {
                 refresh();
             }, ACCENT, tr("hostility.tip"));
         }
-        y = rowY(i++);
+        y = own() ? rowY(i++) : -1;
         if (y >= 0) {
             tipLabel(rightX, y + 3, tr("mode"), TEXT, tr("mode.tip"));
             button(fx, y, rightW - labelW, tr("mode." + p.mode.name().toLowerCase(Locale.ROOT)), b -> {
@@ -527,13 +614,27 @@ public class CreatureScreen extends Screen {
                 refresh();
             }, p.mode == CreatureProfile.Mode.PLAIN ? RED : ACCENT, tr("mode.tip"));
         }
-        y = rowY(i);
+        y = rowY(i++);
         if (y >= 0) {
             tipLabel(rightX, y + 3, tr("name"), TEXT, tr("name.tip"));
             field(fx, y, rightW - labelW, p.name, "", false, s -> {
                 p.name = s;
                 changed();
             });
+        }
+        y = rowY(i);
+        if (y >= 0) {
+            tipLabel(rightX, y + 3, tr("spared"), TEXT, tr("spared.tip"));
+            EditBox spared = field(fx, y, rightW - labelW, String.join(", ", p.spared), tr("spared.hint").getString(), false, s -> {
+                p.spared.clear();
+                for (String n : s.split("[,;\\s]+")) {
+                    if (!n.isBlank()) {
+                        p.spared.add(n.trim().toLowerCase(Locale.ROOT));
+                    }
+                }
+                changed();
+            });
+            spared.setMaxLength(256);
         }
     }
 
@@ -951,17 +1052,18 @@ public class CreatureScreen extends Screen {
         if (selDrop >= p.drops.size()) {
             selDrop = p.drops.size() - 1;
         }
-        row += list(row, p.drops.size(), i -> itemName(p.drops.get(i).id()), selDrop, i -> selDrop = i, i -> {
+        row += list(row, p.drops.size(), i -> dropName(p.drops.get(i)), selDrop, i -> selDrop = i, i -> {
             p.drops.remove(i);
             selDrop = -1;
         });
         y = rowY(row++);
         if (y >= 0) {
-            button(rightX, y, Math.min(rightW, 150), tr("loot.add"), b -> pick(Pick.ITEM, id -> {
-                p.drops.add(new CreatureProfile.DropEntry(id, 1, 1, 1));
+            button(rightX, y, Math.min(rightW, 170), tr("loot.add"), b -> pickInventory(e -> {
+                int count = Mth.clamp((int) parse(e[4], 1), 1, 64);
+                p.drops.add(new CreatureProfile.DropEntry(e[0], count, count, 1, e[2]));
                 selDrop = p.drops.size() - 1;
                 changed();
-            }), GREEN, null);
+            }), GREEN, tr("loot.add.tip"));
         }
         if (selDrop < 0 || selDrop >= p.drops.size()) {
             return;
@@ -970,10 +1072,10 @@ public class CreatureScreen extends Screen {
         CreatureProfile.DropEntry d = p.drops.get(k);
         y = rowY(row++);
         if (y >= 0) {
-            label(rightX, y + 3, itemName(d.id()), GREEN);
-            button(rightX + rightW - 70, y, 70, tr("change"), b -> pick(Pick.ITEM, id -> {
+            label(rightX, y + 3, fit(dropName(d), rightW - 76), GREEN);
+            button(rightX + rightW - 70, y, 70, tr("change"), b -> pickInventory(e -> {
                 CreatureProfile.DropEntry o = p.drops.get(k);
-                p.drops.set(k, new CreatureProfile.DropEntry(id, o.min(), o.max(), o.chance()));
+                p.drops.set(k, new CreatureProfile.DropEntry(e[0], o.min(), o.max(), o.chance(), e[2]));
                 changed();
             }), ACCENT, Component.literal(d.id()));
         }
@@ -985,7 +1087,7 @@ public class CreatureScreen extends Screen {
             field(fx, y, NUM_W, String.valueOf(d.min()), "1", true, v -> {
                 CreatureProfile.DropEntry o = p.drops.get(k);
                 int min = Mth.clamp((int) parse(v, 1), 0, 64);
-                p.drops.set(k, new CreatureProfile.DropEntry(o.id(), min, Math.max(min, o.max()), o.chance()));
+                p.drops.set(k, new CreatureProfile.DropEntry(o.id(), min, Math.max(min, o.max()), o.chance(), o.item()));
                 changed();
             });
             Component to = tr("set.range.to");
@@ -993,13 +1095,13 @@ public class CreatureScreen extends Screen {
             int tx = fx + NUM_W + 8 + font.width(to);
             field(tx, y, NUM_W, String.valueOf(d.max()), "1", true, v -> {
                 CreatureProfile.DropEntry o = p.drops.get(k);
-                p.drops.set(k, new CreatureProfile.DropEntry(o.id(), o.min(), Math.max(o.min(), Mth.clamp((int) parse(v, 1), 0, 64)), o.chance()));
+                p.drops.set(k, new CreatureProfile.DropEntry(o.id(), o.min(), Math.max(o.min(), Mth.clamp((int) parse(v, 1), 0, 64)), o.chance(), o.item()));
                 changed();
             });
         }
         setting(row, rightX, "chance", num(d.chance() * 100), "100", "percent", v -> {
             CreatureProfile.DropEntry o = p.drops.get(k);
-            p.drops.set(k, new CreatureProfile.DropEntry(o.id(), o.min(), o.max(), Mth.clamp(parse(v, 100) / 100, 0, 1)));
+            p.drops.set(k, new CreatureProfile.DropEntry(o.id(), o.min(), o.max(), Mth.clamp(parse(v, 100) / 100, 0, 1), o.item()));
             changed();
         });
     }
@@ -1038,6 +1140,55 @@ public class CreatureScreen extends Screen {
         pickAll = all;
         filter();
         refresh();
+    }
+
+    /** The choice of an item from the game master's own inventory (with all its data). */
+    private void pickInventory(Consumer<String[]> to) {
+        Minecraft mc = Minecraft.getInstance();
+        List<String[]> all = new ArrayList<>();
+        pickStacks.clear();
+        if (mc.player != null && mc.level != null) {
+            var inv = mc.player.getInventory();
+            for (int slot = 0; slot < inv.getContainerSize(); slot++) {
+                ItemStack st = inv.getItem(slot);
+                if (st.isEmpty()) {
+                    continue;
+                }
+                String key = String.valueOf(slot);
+                pickStacks.put(key, st.copy());
+                String snbt = st.save(mc.level.registryAccess()).toString();
+                all.add(new String[] {BuiltInRegistries.ITEM.getKey(st.getItem()).toString(), st.getHoverName().getString(), snbt, key,
+                        String.valueOf(st.getCount())});
+            }
+        }
+        picking = Pick.INVENTORY;
+        picked = null;
+        pickedEntry = to;
+        search = "";
+        pickScroll = 0;
+        pickAll = all;
+        filter();
+        if (all.isEmpty()) {
+            status = tr("loot.inventory_empty");
+            statusColor = RED;
+            picking = null;
+        }
+        refresh();
+    }
+
+    /** A drop's name: the item's own (its custom name too) when it was taken from the inventory. */
+    private Component dropName(CreatureProfile.DropEntry d) {
+        if (d.item().isEmpty()) {
+            return itemName(d.id());
+        }
+        return dropNames.computeIfAbsent(d.item(), k -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.level == null) {
+                return itemName(d.id());
+            }
+            ItemStack st = d.stack(mc.level.registryAccess(), 1);
+            return st.isEmpty() ? itemName(d.id()) : st.getHoverName();
+        });
     }
 
     private void filter() {
@@ -1081,15 +1232,21 @@ public class CreatureScreen extends Screen {
         int y = contentTop();
         int rows = pickRows();
         pickScroll = Mth.clamp(pickScroll, 0, Math.max(0, pickShown.size() - rows));
-        int indent = picking == Pick.ITEM ? 18 : 0;
+        int indent = picking == Pick.ITEM || picking == Pick.INVENTORY ? 18 : 0;
         for (int i = pickScroll; i < Math.min(pickShown.size(), pickScroll + rows); i++) {
             String[] e = pickShown.get(i);
             Component text = picking == Pick.SPELL ? Component.literal(e[0])
+                    : picking == Pick.INVENTORY ? Component.literal(e[1] + " ").append(Component.literal("×" + e[4]).withColor(DIM))
                     : Component.literal(e[1] + " ").append(Component.literal(shortId(e[0])).withColor(DIM));
             Flat f = new Flat(rightX + indent, y + ROW + (i - pickScroll) * (ROW - 2), rightW - indent, ROW - 3, text, b -> {
                 Consumer<String> to = picked;
+                Consumer<String[]> whole = pickedEntry;
+                boolean inventory = picking == Pick.INVENTORY;
                 picking = null;
-                if (to != null) {
+                pickedEntry = null;
+                if (inventory && whole != null) {
+                    whole.accept(e);
+                } else if (to != null) {
                     to.accept(e[0]);
                 }
                 refresh();
@@ -1140,6 +1297,11 @@ public class CreatureScreen extends Screen {
             return true;
         }
         int step = sy > 0 ? -1 : 1;
+        if (mx >= listX && mx < listX + listW && my >= kindsTop() && my < kindsTop() + kindRows() * ROW) {
+            kindScroll = Math.max(0, kindScroll + step * 2);
+            listKinds();
+            return true;
+        }
         if (mx >= listX && mx < listX + listW && my >= clipsTop()) {
             clipScroll = Math.max(0, clipScroll + step);
         } else if (picking != null) {
@@ -1184,7 +1346,15 @@ public class CreatureScreen extends Screen {
         super.render(g, mx, my, pt);
         g.drawString(font, title, x0 + 6, y0 + 4, ACCENT, false);
         g.drawString(font, tr("creatures"), listX, top, DIM, false);
-        g.drawString(font, tr("animations"), listX, clipsTop() - 11, DIM, false);
+        if (!clips.isEmpty()) {
+            g.drawString(font, tr("animations"), listX, clipsTop() - 11, DIM, false);
+        }
+        if (kindShown.size() > kindRows()) {
+            // Where the list is scrolled to
+            int track = kindRows() * ROW, bar = Math.max(8, track * kindRows() / kindShown.size());
+            int by = kindsTop() + (track - bar) * kindScroll / Math.max(1, kindShown.size() - kindRows());
+            g.fill(listX + listW + 1, by, listX + listW + 3, by + bar, ACCENT);
+        }
         Label hovered = null;
         for (Label l : labels) {
             g.drawString(font, l.text(), l.x(), l.y(), l.color(), false);
@@ -1192,13 +1362,21 @@ public class CreatureScreen extends Screen {
                 hovered = l;
             }
         }
-        if (picking == Pick.ITEM) {
+        if (picking == Pick.ITEM || picking == Pick.INVENTORY) {
             int y = contentTop() + ROW;
             int rows = pickRows();
             for (int i = pickScroll; i < Math.min(pickShown.size(), pickScroll + rows); i++) {
-                ResourceLocation rl = ResourceLocation.tryParse(pickShown.get(i)[0]);
+                String[] e = pickShown.get(i);
+                ItemStack own = picking == Pick.INVENTORY ? pickStacks.get(e[3]) : null;
+                ResourceLocation rl = ResourceLocation.tryParse(e[0]);
                 Item item = rl == null ? null : BuiltInRegistries.ITEM.getOptional(rl).orElse(null);
-                if (item != null) {
+                if (own != null) {
+                    g.pose().pushPose();
+                    g.pose().translate(rightX + 1, y + (i - pickScroll) * (ROW - 2) - 2, 0);
+                    g.pose().scale(.85f, .85f, 1);
+                    g.renderItem(own, 0, 0);
+                    g.pose().popPose();
+                } else if (item != null) {
                     g.pose().pushPose();
                     g.pose().translate(rightX + 1, y + (i - pickScroll) * (ROW - 2) - 2, 0);
                     g.pose().scale(.85f, .85f, 1);

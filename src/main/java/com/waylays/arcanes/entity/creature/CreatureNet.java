@@ -23,12 +23,13 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * /creature (game masters): opens the creature editor, with every creature of the addon that can be changed and its
- * profile; the editor sends back one creature's new profile (an empty one gives it back its own design), which the
+ * /creature (game masters): opens the creature editor, with every creature that can be changed (the addon's, the game's,
+ * every mod's) and the profiles set; the editor sends back one creature's new profile (an empty one gives it back its own design), which the
  * server saves and applies to every creature of that kind at once.
  */
 @EventBusSubscriber(modid = ArcanesOublies.MODID)
@@ -37,18 +38,50 @@ public final class CreatureNet {
 
     private CreatureNet() {}
 
-    /** The kinds the editor lists, in order. */
-    public static List<EntityType<?>> kinds() {
+    /** The addon's own creatures (with their moves, spells and animations), first in the editor's list. */
+    public static List<EntityType<?>> own() {
         return List.of(ModEntities.UMBRELIN_FIGHTER.get(), ModEntities.UMBRELIN_PROTECTOR.get(), ModEntities.OZMEK.get(), ModEntities.GOBLIN.get());
     }
 
-    public static boolean editable(ResourceLocation id) {
-        for (EntityType<?> t : kinds()) {
-            if (BuiltInRegistries.ENTITY_TYPE.getKey(t).equals(id)) {
-                return true;
+    @Nullable
+    private static List<EntityType<?>> kinds;
+
+    /**
+     * The kinds the editor lists, in order: the addon's own creatures, then every other living creature of the game
+     * and of every mod (the game's first, then by mod), players and armour stands left out.
+     */
+    public static List<EntityType<?>> kinds() {
+        if (kinds == null) {
+            List<EntityType<?>> own = own();
+            List<EntityType<?>> others = new ArrayList<>();
+            for (EntityType<?> t : BuiltInRegistries.ENTITY_TYPE) {
+                if (!own.contains(t) && t != EntityType.PLAYER && t != EntityType.ARMOR_STAND && living(t)) {
+                    others.add(t);
+                }
             }
+            others.sort(java.util.Comparator.comparing((EntityType<?> t) -> !BuiltInRegistries.ENTITY_TYPE.getKey(t).getNamespace().equals("minecraft"))
+                    .thenComparing(t -> BuiltInRegistries.ENTITY_TYPE.getKey(t).toString()));
+            List<EntityType<?>> all = new ArrayList<>(own);
+            all.addAll(others);
+            kinds = List.copyOf(all);
         }
-        return false;
+        return kinds;
+    }
+
+    /** Whether {@code t} is a living creature (it has the stats living creatures have). */
+    private static boolean living(EntityType<?> t) {
+        try {
+            @SuppressWarnings("unchecked")
+            EntityType<? extends net.minecraft.world.entity.LivingEntity> lt = (EntityType<? extends net.minecraft.world.entity.LivingEntity>) t;
+            return net.minecraft.world.entity.ai.attributes.DefaultAttributes.hasSupplier(lt);
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    public static boolean editable(ResourceLocation id) {
+        EntityType<?> t = BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElse(null);
+        return t != null && kinds().contains(t);
     }
 
     public static void register(PayloadRegistrar registrar) {
@@ -101,7 +134,10 @@ public final class CreatureNet {
             for (EntityType<?> t : CreatureNet.kinds()) {
                 ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(t);
                 ids.add(id.toString());
-                all.add(id.toString(), CreatureProfiles.json(id));
+                JsonObject p = CreatureProfiles.json(id);
+                if (p.size() > 0) {
+                    all.add(id.toString(), p);
+                }
             }
             return new Open(ids, all.toString());
         }

@@ -1,6 +1,7 @@
 package com.waylays.arcanes.rp.admin;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -12,11 +13,16 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.Collection;
+import java.util.List;
+
 /**
- * Game masters' tools: /invsee (a player's inventory, to look into, take from and put into) and /repair (the item in
- * hand's durability, back to full or to a given value).
+ * Game masters' tools: /invsee (a player's inventory, to look into, take from and put into), /repair (the item in
+ * hand's durability, back to full or to a given value), /ec (one's ender chest anywhere, or another player's) and
+ * /vitessefly (how fast one flies, oneself or other players).
  */
 public final class AdminCommands {
     private AdminCommands() {}
@@ -27,6 +33,45 @@ public final class AdminCommands {
         d.register(Commands.literal("repair").requires(s -> s.hasPermission(RpConfig.get(RpConfig.REPAIR_PERMISSION, 2)))
                 .then(Commands.literal("full").executes(c -> repair(c, -1)))
                 .then(Commands.argument("durabilite", IntegerArgumentType.integer(1)).executes(c -> repair(c, IntegerArgumentType.getInteger(c, "durabilite")))));
+        d.register(Commands.literal("ec").requires(s -> s.hasPermission(RpConfig.get(RpConfig.EC_PERMISSION, 2)))
+                .executes(c -> enderChest(c, c.getSource().getPlayerOrException()))
+                .then(Commands.argument("joueur", EntityArgument.player()).requires(s -> s.hasPermission(RpConfig.get(RpConfig.EC_OTHERS_PERMISSION, 2)))
+                        .executes(c -> enderChest(c, EntityArgument.getPlayer(c, "joueur")))));
+        d.register(Commands.literal("vitessefly").requires(s -> s.hasPermission(RpConfig.get(RpConfig.FLY_SPEED_PERMISSION, 2)))
+                .then(Commands.literal("normale").executes(c -> flySpeed(c, List.of(c.getSource().getPlayerOrException()), 1)))
+                .then(Commands.argument("fois", FloatArgumentType.floatArg(0, 10))
+                        .executes(c -> flySpeed(c, List.of(c.getSource().getPlayerOrException()), FloatArgumentType.getFloat(c, "fois"))))
+                .then(Commands.argument("joueurs", EntityArgument.players()).requires(s -> s.hasPermission(2))
+                        .then(Commands.literal("normale").executes(c -> flySpeed(c, EntityArgument.getPlayers(c, "joueurs"), 1)))
+                        .then(Commands.argument("fois", FloatArgumentType.floatArg(0, 10))
+                                .executes(c -> flySpeed(c, EntityArgument.getPlayers(c, "joueurs"), FloatArgumentType.getFloat(c, "fois"))))));
+    }
+
+    /** {@code owner}'s ender chest opened for whoever typed the command (their own, or another player's for the staff). */
+    private static int enderChest(CommandContext<CommandSourceStack> c, ServerPlayer owner) throws CommandSyntaxException {
+        ServerPlayer me = c.getSource().getPlayerOrException();
+        Component title = owner == me ? Component.translatable("container.enderchest")
+                : Component.translatable("rp.arcanes_oublies.ec.title", owner.getGameProfile().getName());
+        me.openMenu(new SimpleMenuProvider((id, inventory, player) -> ChestMenu.threeRows(id, inventory, owner.getEnderChestInventory()), title));
+        return 1;
+    }
+
+    /** How fast {@code who} fly: {@code times} the usual speed (it gives no flight, only its speed). */
+    private static int flySpeed(CommandContext<CommandSourceStack> c, Collection<ServerPlayer> who, float times) {
+        for (ServerPlayer p : who) {
+            setFlySpeed(p, times);
+            c.getSource().sendSuccess(() -> Component.translatable("rp.arcanes_oublies.fly_speed", p.getGameProfile().getName(), String.format("%.2f", times))
+                    .withStyle(ChatFormatting.GRAY), true);
+        }
+        return who.size();
+    }
+
+    /** The usual flying speed of a player. */
+    public static final float FLY_SPEED = .05f;
+
+    public static void setFlySpeed(ServerPlayer p, float times) {
+        p.getAbilities().setFlyingSpeed(FLY_SPEED * Math.max(0, times));
+        p.onUpdateAbilities();
     }
 
     private static int invsee(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {

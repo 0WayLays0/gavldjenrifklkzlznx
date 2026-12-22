@@ -12,12 +12,15 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * What a game master changed about one kind of the addon's creatures through /creature (everything left out keeps the
- * creature's own design): whether it attacks on sight, defends itself or never fights; whether it fights with its own
+ * What a game master changed about one kind of creature through /creature, the addon's or any other (the game's, a
+ * mod's; everything left out keeps the creature's own design): whether it attacks on sight, defends itself or never
+ * fights, and the players it never attacks; whether it fights with its own
  * moves or as a plain mob with whatever it holds (Epic Fight's movesets then, where Epic Fight drives it); its stats;
  * its chance to dodge; each of its moves (on or off, cooldown, wind-up, recovery, range, how often it picks it); the
  * spells it casts and what for; effects its blows leave and effects it always has; what it holds and wears; what it
- * drops; a name. Kept as JSON (CreatureProfiles), the same shape as the editor sends it.
+ * drops (items taken from the game master's inventory, with all their data, each its chance and how many); a name. The
+ * moves, the spells, the dodge and the way of fighting are the addon's creatures' alone. Kept as JSON
+ * (CreatureProfiles), the same shape as the editor sends it.
  */
 public final class CreatureProfile {
     /** How it meets players: as its design says, attacking on sight, only fighting back, or never fighting. */
@@ -107,11 +110,19 @@ public final class CreatureProfile {
         }
     }
 
-    /** A drop: an item, between min and max of it, with a chance (0 to 1). */
-    public record DropEntry(String id, int min, int max, double chance) {
+    /**
+     * A drop: an item, between min and max of it, with a chance (0 to 1). {@code item}: the whole item as it was in the
+     * game master's inventory (SNBT, with its name, enchantments and the rest), empty for a plain one of {@code id}.
+     */
+    public record DropEntry(String id, int min, int max, double chance, String item) {
+        public DropEntry(String id, int min, int max, double chance) {
+            this(id, min, max, chance, "");
+        }
+
         static DropEntry read(JsonObject o) {
             int min = Math.max(0, i(o, "min"));
-            return new DropEntry(s(o, "id"), min, Math.max(min, i(o, "max")), o.has("chance") ? Math.max(0, Math.min(1, o.get("chance").getAsDouble())) : 1);
+            return new DropEntry(s(o, "id"), min, Math.max(min, i(o, "max")), o.has("chance") ? Math.max(0, Math.min(1, o.get("chance").getAsDouble())) : 1,
+                    s(o, "item"));
         }
 
         JsonObject write() {
@@ -120,7 +131,36 @@ public final class CreatureProfile {
             o.addProperty("min", min);
             o.addProperty("max", max);
             o.addProperty("chance", chance);
+            if (!item.isEmpty()) {
+                o.addProperty("item", item);
+            }
             return o;
+        }
+
+        /** {@code count} of it, with the data it was taken with (empty if its item is unknown). */
+        public net.minecraft.world.item.ItemStack stack(net.minecraft.core.HolderLookup.Provider registries, int count) {
+            if (!item.isEmpty()) {
+                try {
+                    var full = net.minecraft.world.item.ItemStack.parse(registries, net.minecraft.nbt.TagParser.parseTag(item));
+                    if (full.isPresent()) {
+                        return full.get().copyWithCount(count);
+                    }
+                } catch (com.mojang.brigadier.exceptions.CommandSyntaxException | RuntimeException e) {
+                    // Falls back to a plain one of its id
+                }
+            }
+            net.minecraft.resources.ResourceLocation rl = net.minecraft.resources.ResourceLocation.tryParse(id);
+            var it = rl == null ? null : net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(rl).orElse(null);
+            return it == null ? net.minecraft.world.item.ItemStack.EMPTY : new net.minecraft.world.item.ItemStack(it, count);
+        }
+
+        /** What it drops this time (empty: nothing), by its chance and between its min and max. */
+        public net.minecraft.world.item.ItemStack roll(net.minecraft.core.HolderLookup.Provider registries, net.minecraft.util.RandomSource random) {
+            if (random.nextDouble() >= chance) {
+                return net.minecraft.world.item.ItemStack.EMPTY;
+            }
+            int count = min + random.nextInt(max - min + 1);
+            return count <= 0 ? net.minecraft.world.item.ItemStack.EMPTY : stack(registries, count);
         }
     }
 
@@ -140,6 +180,18 @@ public final class CreatureProfile {
     public boolean replaceLoot;
     /** A name shown over it, or empty. */
     public String name = "";
+    /** The players it never attacks (their names, in lower case), whatever its hostility. */
+    public final List<String> spared = new ArrayList<>();
+
+    /** Whether it spares {@code name}. */
+    public boolean spares(String name) {
+        return !spared.isEmpty() && spared.contains(name.toLowerCase(Locale.ROOT));
+    }
+
+    /** Whether it changes anything at all. */
+    public boolean isEmpty() {
+        return write().equals(new CreatureProfile().write());
+    }
 
     public static CreatureProfile read(@Nullable JsonObject o) {
         CreatureProfile p = new CreatureProfile();
@@ -184,6 +236,13 @@ public final class CreatureProfile {
         }
         p.replaceLoot = o.has("replace_loot") && o.get("replace_loot").getAsBoolean();
         p.name = s(o, "name");
+        if (o.has("spared") && o.get("spared").isJsonArray()) {
+            for (JsonElement e : o.getAsJsonArray("spared")) {
+                if (e.isJsonPrimitive() && !e.getAsString().isBlank()) {
+                    p.spared.add(e.getAsString().trim().toLowerCase(Locale.ROOT));
+                }
+            }
+        }
         return p;
     }
 
@@ -207,6 +266,9 @@ public final class CreatureProfile {
         o.add("drops", array(drops.stream().map(DropEntry::write).toList()));
         o.addProperty("replace_loot", replaceLoot);
         o.addProperty("name", name);
+        JsonArray sp = new JsonArray();
+        spared.forEach(sp::add);
+        o.add("spared", sp);
         return o;
     }
 

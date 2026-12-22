@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """Mending Magic art: the spell icons, the Codex of Mending (ivory leather, a green-gold tree of life on its covers, a
-heart of emerald) and its affinity ring.
+heart of emerald), its affinity ring, and the pieces its light is drawn with: a soft band for its rings (bright along
+its middle, the same all round them), a circle of healing laid on the ground, a petal of light.
 
 Called by gen_assets.py (run that one). Original art, drawn here.
 """
 import math
+import random
+
+from PIL import Image, ImageDraw, ImageFilter
 
 import codex_kit as ck
 import gen_assets as g
@@ -163,7 +167,73 @@ def _cover(d, img, W, H):
     d.polygon([(cx, H / 2 - 3), (cx + 2, H / 2), (cx, H / 2 + 3), (cx - 2, H / 2)], fill=MINT + (255,))
 
 
+def band_texture():
+    """16 x 32: bright along its middle row, dark at its edges, the same along its length (additive, greyscale)."""
+    img = Image.new("RGB", (16, 32))
+    for y in range(32):
+        d = abs(y + .5 - 16) / 16
+        v = int(255 * (math.exp(-(d / .28) ** 2) * .85 + .15 * max(0.0, 1 - d)))
+        for x in range(16):
+            img.putpixel((x, y), (v, v, v))
+    return img.convert("RGBA")
+
+
+def sigil_texture():
+    """256 x 256 circle of healing: two rings, eight leaves round them, a cross of four petals in its heart (additive)."""
+    S2 = 1024
+    big = Image.new("L", (S2, S2), 0)
+    d = ImageDraw.Draw(big)
+    c = S2 / 2
+    for r, w in ((480, 14), (430, 8), (250, 10)):
+        d.ellipse((c - r, c - r, c + r, c + r), outline=255, width=w)
+    for k in range(8):
+        a = k * math.tau / 8
+        # A leaf: two arcs from the inner ring outward, its vein down its middle
+        x0, y0 = c + math.cos(a) * 262, c + math.sin(a) * 262
+        x1, y1 = c + math.cos(a) * 418, c + math.sin(a) * 418
+        nx, ny = -math.sin(a), math.cos(a)
+        pts = []
+        for i in range(17):
+            t = i / 16
+            wdt = math.sin(t * math.pi) * 46
+            pts.append((x0 + (x1 - x0) * t + nx * wdt, y0 + (y1 - y0) * t + ny * wdt))
+        for i in range(16, -1, -1):
+            t = i / 16
+            wdt = math.sin(t * math.pi) * 46
+            pts.append((x0 + (x1 - x0) * t - nx * wdt, y0 + (y1 - y0) * t - ny * wdt))
+        d.polygon(pts, outline=255, width=8)
+        d.line((x0, y0, x1, y1), fill=200, width=5)
+        # Dots between the leaves
+        a2 = a + math.tau / 16
+        d.ellipse((c + math.cos(a2) * 455 - 9, c + math.sin(a2) * 455 - 9, c + math.cos(a2) * 455 + 9, c + math.sin(a2) * 455 + 9), fill=255)
+    for k in range(4):
+        a = k * math.tau / 4 + math.pi / 4
+        x, y = c + math.cos(a) * 110, c + math.sin(a) * 110
+        d.ellipse((x - 70, y - 70, x + 70, y + 70), outline=255, width=9)
+    d.ellipse((c - 34, c - 34, c + 34, c + 34), fill=255)
+    img = big.filter(ImageFilter.GaussianBlur(3)).resize((256, 256), Image.LANCZOS)
+    return Image.merge("RGB", (img, img, img)).convert("RGBA")
+
+
+def petal_texture():
+    """32 x 32 petal of light: a soft teardrop, brightest at its heart (additive, greyscale)."""
+    n = 32
+    img = Image.new("RGB", (n, n))
+    for y in range(n):
+        for x in range(n):
+            u, v = (x + .5) / n * 2 - 1, (y + .5) / n * 2 - 1
+            # Narrow at the top, round at the bottom
+            wdt = .55 * math.sqrt(max(0.0, (1 - v) / 2)) + .05
+            r = math.hypot(u / max(.05, wdt), v)
+            val = max(0.0, 1 - r) ** 1.5
+            img.putpixel((x, y), (int(val * 255),) * 3)
+    return img.convert("RGBA")
+
+
 def main():
+    g.save(band_texture(), "textures/entity/mend/band.png")
+    g.save(sigil_texture(), "textures/entity/mend/sigil.png")
+    g.save(petal_texture(), "textures/entity/mend/petal.png")
     for name, fn in ICONS:
         g.save(fn(), f"textures/gui/spell_icons/{name}.png")
     ivory = [(150, 132, 104), (206, 192, 160), (232, 222, 196), (246, 240, 222)]

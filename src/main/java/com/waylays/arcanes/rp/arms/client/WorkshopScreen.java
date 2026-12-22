@@ -12,9 +12,24 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.SnbtPrinterTagVisitor;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
@@ -23,15 +38,18 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The weapons' workshop: a dark steel panel with gold, the item at the top, four tabs, and beside them the item as it
- * will read (its name, its lore, its stats and effects, kept up to date while one types).
+ * The weapons' workshop: a dark steel panel with gold, the item at the top, six tabs, and beside them the item as it
+ * will read (its name, its lore, its stats, enchantments and effects, kept up to date while one types).
  * <ul>
- * <li>General: the name, unbreakable, shining.</li>
+ * <li>General: the name, unbreakable, shining, the durability.</li>
  * <li>Lore: a long text (sixteen lines), colour chips that put their code where one writes.</li>
- * <li>Stats: eight stats, each with its picture.</li>
+ * <li>Stats: any stats of the game or of a mod (chosen in a list), each its amount, how it counts and where it is worn.</li>
+ * <li>Enchantments: any enchantment, at any level up to 255.</li>
  * <li>Effects: up to eight lines: on a blow struck or taken, the effect (any effect of the game or of a mod, chosen
  * in a list one scrolls or searches), on the other one or on oneself, its chance, its level, its seconds.</li>
+ * <li>NBT: the item's own data as text, to change anything about it (applied alone, with its own button).</li>
  * </ul>
+ * Only ever the item in hand.
  */
 public class WorkshopScreen extends Screen {
     private static final int CW = 286, MAX_LORE = 16, MAX_PROCS = 8;
@@ -39,11 +57,12 @@ public class WorkshopScreen extends Screen {
     private int W = 448, H = 256;
     private static final int BG = 0xF2101418, HEAD = 0xFF1A2129, PANEL = 0xFF161C23, LINE = 0xFF2C3846, GOLD = 0xFFE8C677, GOLD_DIM = 0xFF8C7442;
     private static final int TEXT = 0xFFE6ECF2, DIM = 0xFF8592A0, FIELD = 0xFF0B0E12;
-    private static final String[] TABS = {"general", "lore", "stats", "effects"};
-    private static final String[] STAT_KEYS = {"damage", "attack_speed", "armor", "toughness", "knockback", "speed", "health", "reach"};
-    private static final ItemStack[] STAT_ICONS = {new ItemStack(Items.IRON_SWORD), new ItemStack(Items.CLOCK), new ItemStack(Items.IRON_CHESTPLATE),
-            new ItemStack(Items.DIAMOND), new ItemStack(Items.ANVIL), new ItemStack(Items.SUGAR), new ItemStack(Items.GOLDEN_APPLE),
-            new ItemStack(Items.ENDER_EYE)};
+    private static final String[] TABS = {"general", "lore", "stats", "enchants", "effects", "nbt"};
+    /** How a stat counts: added, times the base, times the total. */
+    private static final String[] OPS = {"+", "×B", "×T"};
+    private static final EquipmentSlotGroup[] SLOTS = EquipmentSlotGroup.values();
+    /** What the list being shown holds: effects, stats or enchantments. */
+    private static final int PICK_EFFECT = 0, PICK_STAT = 1, PICK_ENCHANT = 2;
     private static final String CODES = "0123456789abcdef";
     private static final int[] CODE_COLOURS = {0x000000, 0x0000AA, 0x00AA00, 0x00AAAA, 0xAA0000, 0xAA00AA, 0xFFAA00, 0xAAAAAA, 0x555555, 0x5555FF,
             0x55FF55, 0x55FFFF, 0xFF5555, 0xFF55FF, 0xFFFF55, 0xFFFFFF};
@@ -53,6 +72,17 @@ public class WorkshopScreen extends Screen {
         boolean guard, self;
     }
 
+    /** A stat: which, its modifier's id (kept from the item; empty for a new one), how much, how it counts, where worn. */
+    private static final class AttrRow {
+        String attribute = BuiltInRegistries.ATTRIBUTE.getKey(Attributes.ATTACK_DAMAGE.value()).toString(), id = "", amount = "1";
+        int op;
+        EquipmentSlotGroup slot = EquipmentSlotGroup.MAINHAND;
+    }
+
+    private static final class EnchRow {
+        String id = "minecraft:sharpness", level = "1";
+    }
+
     private final ItemStack stack;
     private int tab;
     private String name;
@@ -60,14 +90,19 @@ public class WorkshopScreen extends Screen {
     private boolean unbreakable, glint;
     /** The durability left and the most (empty: the item has none, or it is left as it is). */
     private String durability = "", maxDurability = "";
-    private final String[] stats = new String[Arms.STATS.size()];
+    private final List<AttrRow> attrs = new ArrayList<>();
+    private final List<EnchRow> enchants = new ArrayList<>();
     private final List<Row> rows = new ArrayList<>();
+    /** The NBT tab's text: the item's components, as SNBT. */
+    private String nbt;
+    private MultiLineEditBox nbtBox;
     private final List<int[]> fields = new ArrayList<>();
     private MultiLineEditBox loreBox;
     private int x0, y0;
     // The effect list, while one is being chosen for row {@code picking}
     private int picking = -1, pickScroll;
     private EditBox search;
+    private int pickKind = PICK_EFFECT;
     private List<Effects.Entry> all, shown = new ArrayList<>();
 
     public WorkshopScreen(ItemStack stack) {
@@ -92,10 +127,24 @@ public class WorkshopScreen extends Screen {
             maxDurability = String.valueOf(stack.getMaxDamage());
             durability = String.valueOf(stack.getMaxDamage() - stack.getDamageValue());
         }
-        double[] v = Arms.stats(stack);
-        for (int i = 0; i < stats.length; i++) {
-            stats[i] = Double.isNaN(v[i]) ? "" : trim(v[i]);
+        for (ItemAttributeModifiers.Entry e : stack.getAttributeModifiers().modifiers()) {
+            AttrRow r = new AttrRow();
+            r.attribute = e.attribute().unwrapKey().map(k -> k.location().toString()).orElse(r.attribute);
+            r.id = e.modifier().id().toString();
+            r.amount = trim(e.modifier().amount());
+            r.op = e.modifier().operation().ordinal();
+            r.slot = e.slot();
+            attrs.add(r);
         }
+        ItemEnchantments ench = stack.is(Items.ENCHANTED_BOOK) ? stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY)
+                : stack.getEnchantments();
+        for (Object2IntMap.Entry<Holder<Enchantment>> e : ench.entrySet()) {
+            EnchRow r = new EnchRow();
+            r.id = e.getKey().unwrapKey().map(k -> k.location().toString()).orElse(r.id);
+            r.level = String.valueOf(e.getIntValue());
+            enchants.add(r);
+        }
+        nbt = nbtText();
         List<Proc> list = stack.get(Arms.PROCS.get());
         if (list != null) {
             for (Proc raw : list) {
@@ -117,6 +166,24 @@ public class WorkshopScreen extends Screen {
         if (mc.player != null && !mc.player.getMainHandItem().isEmpty()) {
             mc.setScreen(new WorkshopScreen(mc.player.getMainHandItem()));
         }
+    }
+
+    /** The item's components as SNBT, the way the NBT tab shows them. */
+    private String nbtText() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) {
+            return "{}";
+        }
+        Tag saved = stack.save(mc.level.registryAccess());
+        Tag components = saved instanceof CompoundTag c ? c.get("components") : null;
+        return components == null ? "{}" : new SnbtPrinterTagVisitor().visit(components);
+    }
+
+    /** Shows tab {@code index} (for the client smoke test). */
+    public void showTab(int index) {
+        tab = Math.floorMod(index, TABS.length);
+        picking = -1;
+        init();
     }
 
     private static String trim(double d) {
@@ -178,6 +245,7 @@ public class WorkshopScreen extends Screen {
         clearWidgets();
         fields.clear();
         loreBox = null;
+        nbtBox = null;
         search = null;
         if (picking >= 0) {
             initPicker();
@@ -185,7 +253,7 @@ public class WorkshopScreen extends Screen {
         }
         for (int i = 0; i < TABS.length; i++) {
             int t = i;
-            Flat b = flat(x0 + 10 + i * 72, y0 + 40, 68, 16, Component.translatable("arms.arcanes_oublies.tab." + TABS[i]), x -> {
+            Flat b = flat(x0 + 10 + i * 48, y0 + 40, 46, 16, Component.translatable("arms.arcanes_oublies.tab." + TABS[i]), x -> {
                 tab = t;
                 init();
             }, GOLD);
@@ -195,7 +263,9 @@ public class WorkshopScreen extends Screen {
             case 0 -> general();
             case 1 -> loreTab();
             case 2 -> statsTab();
-            default -> effectsTab();
+            case 3 -> enchantsTab();
+            case 4 -> effectsTab();
+            default -> nbtTab();
         }
         // Saving and leaving, in the header: always on the screen, whatever the interface's scale
         Flat ok = flat(x0 + W - 186, y0 + 8, 86, 18, Component.translatable("arms.arcanes_oublies.save"), b -> save(), GOLD);
@@ -270,12 +340,157 @@ public class WorkshopScreen extends Screen {
         });
     }
 
-    private void statsTab() {
-        for (int i = 0; i < stats.length; i++) {
-            int k = i;
-            int col = i / 4, row = i % 4;
-            field(x0 + 10 + col * 146 + 92, y0 + 72 + row * 30, 46, stats[i], 10, s -> stats[k] = s);
+    /** How many lines of stats or enchantments fit. */
+    private int maxRows() {
+        return Math.max(3, (H - 8 - 78 - 22) / 20);
+    }
+
+    private void openPicker(int kind, int row) {
+        if (kind != pickKind) {
+            all = null;
         }
+        pickKind = kind;
+        picking = row;
+        pickScroll = 0;
+        init();
+    }
+
+    private void statsTab() {
+        int x = x0 + 10, y = y0 + 78;
+        for (int i = 0; i < attrs.size(); i++) {
+            AttrRow r = attrs.get(i);
+            int k = i, ry = y + i * 20;
+            flat(x, ry, 124, 17, Component.empty(), b -> openPicker(PICK_STAT, k), LINE)
+                    .setTooltip(Tooltip.create(statName(r.attribute).copy().append("\n").append(Component.literal(r.attribute).withColor(DIM))));
+            field(x + 126, ry, 44, r.amount, 12, v -> r.amount = v);
+            flat(x + 172, ry, 26, 17, Component.literal(OPS[Mth.clamp(r.op, 0, 2)]), b -> {
+                r.op = (r.op + 1) % OPS.length;
+                init();
+            }, LINE).setTooltip(Tooltip.create(Component.translatable("arms.arcanes_oublies.op." + r.op)));
+            flat(x + 200, ry, 72, 17, Component.translatable("arms.arcanes_oublies.slot." + r.slot.getSerializedName()), b -> {
+                r.slot = SLOTS[(r.slot.ordinal() + 1) % SLOTS.length];
+                init();
+            }, LINE);
+            flat(x + 274, ry, 12, 17, Component.literal("✕"), b -> {
+                attrs.remove(k);
+                init();
+            }, 0xFFAA4444);
+        }
+        if (attrs.size() < maxRows()) {
+            flat(x, y + attrs.size() * 20, 146, 17, Component.translatable("arms.arcanes_oublies.add_stat"), b -> {
+                attrs.add(new AttrRow());
+                openPicker(PICK_STAT, attrs.size() - 1);
+            }, GOLD);
+        }
+    }
+
+    private void enchantsTab() {
+        int x = x0 + 10, y = y0 + 78;
+        for (int i = 0; i < enchants.size(); i++) {
+            EnchRow r = enchants.get(i);
+            int k = i, ry = y + i * 20;
+            flat(x, ry, 214, 17, Component.empty(), b -> openPicker(PICK_ENCHANT, k), LINE)
+                    .setTooltip(Tooltip.create(Component.literal(r.id).withColor(DIM)));
+            field(x + 218, ry, 52, r.level, 3, v -> r.level = v);
+            flat(x + 274, ry, 12, 17, Component.literal("✕"), b -> {
+                enchants.remove(k);
+                init();
+            }, 0xFFAA4444);
+        }
+        if (enchants.size() < maxRows()) {
+            flat(x, y + enchants.size() * 20, 146, 17, Component.translatable("arms.arcanes_oublies.add_enchant"), b -> {
+                enchants.add(new EnchRow());
+                openPicker(PICK_ENCHANT, enchants.size() - 1);
+            }, GOLD);
+        }
+    }
+
+    private void nbtTab() {
+        int x = x0 + 10, y = y0 + 64;
+        nbtBox = new MultiLineEditBox(font, x, y, CW, H - 64 - 52, Component.translatable("arms.arcanes_oublies.nbt_hint"), Component.empty());
+        nbtBox.setCharacterLimit(Arms.MAX_NBT);
+        nbtBox.setValue(nbt);
+        nbtBox.setValueListener(v -> nbt = v);
+        addRenderableWidget(nbtBox);
+        flat(x, y0 + H - 40, CW / 2 - 2, 18, Component.translatable("arms.arcanes_oublies.nbt_apply"), b -> applyNbt(), GOLD)
+                .setTooltip(Tooltip.create(Component.translatable("arms.arcanes_oublies.nbt_apply_hint")));
+        flat(x + CW / 2 + 2, y0 + H - 40, CW / 2 - 2, 18, Component.translatable("arms.arcanes_oublies.nbt_reset"), b -> {
+            nbt = nbtText();
+            init();
+        }, LINE);
+    }
+
+    private void applyNbt() {
+        if (nbt.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > Arms.MAX_NBT) {
+            if (minecraft != null && minecraft.player != null) {
+                minecraft.player.displayClientMessage(Component.translatable("arms.arcanes_oublies.nbt_too_long", Arms.MAX_NBT), true);
+            }
+            return;
+        }
+        PacketDistributor.sendToServer(new Arms.EditNbt(nbt));
+        onClose();
+    }
+
+    /** A stat's name (any of the game or a mod), or its id. */
+    private static Component statName(String id) {
+        ResourceLocation rl = ResourceLocation.tryParse(id);
+        Attribute a = rl == null ? null : BuiltInRegistries.ATTRIBUTE.get(rl);
+        return a == null ? Component.literal(id) : Component.translatable(a.getDescriptionId());
+    }
+
+    @org.jetbrains.annotations.Nullable
+    private static Holder<Enchantment> enchantment(String id) {
+        Minecraft mc = Minecraft.getInstance();
+        ResourceLocation rl = ResourceLocation.tryParse(id);
+        if (mc.level == null || rl == null) {
+            return null;
+        }
+        return mc.level.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolder(rl).orElse(null);
+    }
+
+    /** An enchantment's name, with its level (or its id if it is not known here). */
+    private static Component enchantName(String id, int level) {
+        Holder<Enchantment> h = enchantment(id);
+        if (h == null) {
+            return Component.literal(id + (level > 0 ? " " + level : ""));
+        }
+        return level > 0 ? Enchantment.getFullname(h, level) : h.value().description();
+    }
+
+    /** What the list to choose from holds, for its kind. */
+    private List<Effects.Entry> pickEntries() {
+        if (pickKind == PICK_EFFECT) {
+            return Effects.all();
+        }
+        List<Effects.Entry> out = new ArrayList<>();
+        if (pickKind == PICK_STAT) {
+            for (var e : BuiltInRegistries.ATTRIBUTE.entrySet()) {
+                ResourceLocation id = e.getKey().location();
+                out.add(new Effects.Entry(id.toString(), Component.translatable(e.getValue().getDescriptionId()), id.getNamespace()));
+            }
+        } else {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.level != null) {
+                for (var e : mc.level.registryAccess().registryOrThrow(Registries.ENCHANTMENT).entrySet()) {
+                    ResourceLocation id = e.getKey().location();
+                    out.add(new Effects.Entry(id.toString(), e.getValue().description(), id.getNamespace()));
+                }
+            }
+        }
+        out.sort(java.util.Comparator.comparing((Effects.Entry x) -> !x.mod().equals("minecraft")).thenComparing(x -> x.name().getString()));
+        return out;
+    }
+
+    /** {@code id} chosen in the list, for the line it was opened for. */
+    private void choose(String id) {
+        if (pickKind == PICK_EFFECT && picking < rows.size()) {
+            rows.get(picking).type = id;
+        } else if (pickKind == PICK_STAT && picking < attrs.size()) {
+            attrs.get(picking).attribute = id;
+        } else if (pickKind == PICK_ENCHANT && picking < enchants.size()) {
+            enchants.get(picking).id = id;
+        }
+        closePicker();
     }
 
     private void effectsTab() {
@@ -288,11 +503,7 @@ public class WorkshopScreen extends Screen {
                 r.guard = !r.guard;
                 init();
             }, LINE);
-            Flat pick = flat(x + 48, ry, 98, 17, Component.empty(), b -> {
-                picking = k;
-                pickScroll = 0;
-                init();
-            }, LINE);
+            Flat pick = flat(x + 48, ry, 98, 17, Component.empty(), b -> openPicker(PICK_EFFECT, k), LINE);
             pick.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Effects.name(r.type).copy().append("\n").append(Component.literal(r.type)
                     .withColor(DIM))));
             flat(x + 148, ry, 34, 17, Component.translatable(r.self ? "arms.arcanes_oublies.self" : "arms.arcanes_oublies.other"), b -> {
@@ -310,9 +521,7 @@ public class WorkshopScreen extends Screen {
         if (rows.size() < MAX_PROCS) {
             flat(x0 + 10, y + rows.size() * 21, 146, 17, Component.translatable("arms.arcanes_oublies.add"), b -> {
                 rows.add(new Row());
-                picking = rows.size() - 1;
-                pickScroll = 0;
-                init();
+                openPicker(PICK_EFFECT, rows.size() - 1);
             }, GOLD);
         }
     }
@@ -329,12 +538,12 @@ public class WorkshopScreen extends Screen {
 
     private void initPicker() {
         if (all == null) {
-            all = Effects.all();
+            all = pickEntries();
         }
         search = new EditBox(font, px() + 26, py() + 30, 260, 12, Component.empty());
         search.setBordered(false);
         search.setTextColor(TEXT);
-        search.setHint(Component.translatable("arms.arcanes_oublies.search").withColor(DIM));
+        search.setHint(Component.translatable(pickKind == PICK_EFFECT ? "arms.arcanes_oublies.search" : "arms.arcanes_oublies.search_any").withColor(DIM));
         search.setResponder(s -> {
             filter(s);
             pickScroll = 0;
@@ -366,9 +575,8 @@ public class WorkshopScreen extends Screen {
             int lx = px() + 8, ly = py() + LIST_Y;
             if (mx >= lx && mx < lx + PICK_W - 22 && my >= ly && my < ly + visibleRows() * ROW_H) {
                 int i = pickScroll + (int) ((my - ly) / ROW_H);
-                if (i < shown.size() && picking < rows.size()) {
-                    rows.get(picking).type = shown.get(i).id();
-                    closePicker();
+                if (i < shown.size()) {
+                    choose(shown.get(i).id());
                 }
                 return true;
             }
@@ -401,8 +609,7 @@ public class WorkshopScreen extends Screen {
             return true;
         }
         if (picking >= 0 && (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) && !shown.isEmpty()) {
-            rows.get(picking).type = shown.get(0).id();
-            closePicker();
+            choose(shown.get(0).id());
             return true;
         }
         return super.keyPressed(key, scan, mods);
@@ -455,11 +662,20 @@ public class WorkshopScreen extends Screen {
     }
 
     private void save() {
-        List<Float> st = new ArrayList<>();
-        for (String s : stats) {
-            st.add(s.isBlank() ? Float.NaN : num(s, Float.NaN));
+        List<Arms.Attr> at = new ArrayList<>();
+        for (AttrRow r : attrs) {
+            float v = num(r.amount, Float.NaN);
+            if (!Float.isNaN(v)) {
+                at.add(new Arms.Attr(r.attribute, r.id, v, r.op, r.slot.getSerializedName()));
+            }
         }
-        PacketDistributor.sendToServer(new Arms.Edit(name, loreLines(), unbreakable, glint, st, procs(), whole(durability), whole(maxDurability)));
+        List<Arms.Ench> en = new ArrayList<>();
+        for (EnchRow r : enchants) {
+            if (whole(r.level) > 0) {
+                en.add(new Arms.Ench(r.id, Math.min(255, whole(r.level))));
+            }
+        }
+        PacketDistributor.sendToServer(new Arms.Edit(name, loreLines(), unbreakable, glint, at, en, procs(), whole(durability), whole(maxDurability)));
         onClose();
     }
 
@@ -508,15 +724,25 @@ public class WorkshopScreen extends Screen {
                 g.drawString(font, Component.translatable("arms.arcanes_oublies.lore_count", lines, MAX_LORE), x + CW - 70, y0 + 44, lines > MAX_LORE ? 0xFFFF8A80 : DIM, false);
             }
             case 2 -> {
-                for (int i = 0; i < STAT_KEYS.length; i++) {
-                    int col = i / 4, row = i % 4;
-                    int sx = x0 + 10 + col * 146, sy = y0 + 72 + row * 30;
-                    g.renderItem(STAT_ICONS[i], sx, sy);
-                    g.drawString(font, Component.translatable("arms.arcanes_oublies.stat." + STAT_KEYS[i]), sx + 20, sy + 4, TEXT, false);
+                g.drawString(font, Component.translatable("arms.arcanes_oublies.col.stat"), x + 2, y0 + 66, DIM, false);
+                g.drawString(font, Component.translatable("arms.arcanes_oublies.col.amount"), x + 128, y0 + 66, DIM, false);
+                g.drawString(font, Component.translatable("arms.arcanes_oublies.col.slot"), x + 202, y0 + 66, DIM, false);
+                for (int i = 0; i < attrs.size() && picking < 0; i++) {
+                    int ry = y0 + 78 + i * 20;
+                    g.drawString(font, font.plainSubstrByWidth(statName(attrs.get(i).attribute).getString(), 116), x + 4, ry + 5, TEXT, false);
                 }
-                g.drawWordWrap(font, Component.translatable("arms.arcanes_oublies.stats_help"), x, y0 + H - 58, CW, DIM);
+                g.drawWordWrap(font, Component.translatable("arms.arcanes_oublies.stats_help"), x, y0 + H - 28, CW, DIM);
             }
-            default -> {
+            case 3 -> {
+                g.drawString(font, Component.translatable("arms.arcanes_oublies.col.enchant"), x + 2, y0 + 66, DIM, false);
+                g.drawString(font, Component.translatable("arms.arcanes_oublies.col.level"), x + 220, y0 + 66, DIM, false);
+                for (int i = 0; i < enchants.size() && picking < 0; i++) {
+                    int ry = y0 + 78 + i * 20;
+                    g.drawString(font, font.plainSubstrByWidth(enchantName(enchants.get(i).id, 0).getString(), 206), x + 4, ry + 5, 0xFFB9A3FF, false);
+                }
+            }
+            case 5 -> g.drawWordWrap(font, Component.translatable("arms.arcanes_oublies.nbt_help"), x, y0 + H - 20, CW, DIM);
+            case 4 -> {
                 g.drawString(font, Component.translatable("arms.arcanes_oublies.col.when"), x + 2, y0 + 66, DIM, false);
                 g.drawString(font, Component.translatable("arms.arcanes_oublies.col.kind"), x + 50, y0 + 66, DIM, false);
                 g.drawString(font, Component.translatable("arms.arcanes_oublies.col.on"), x + 150, y0 + 66, DIM, false);
@@ -548,10 +774,17 @@ public class WorkshopScreen extends Screen {
         for (String l : loreLines()) {
             lines.add(Component.literal("§7" + l.replaceAll("&([0-9a-fk-or])", "§$1")));
         }
-        for (int i = 0; i < stats.length; i++) {
-            if (!stats[i].isBlank()) {
-                lines.add(Component.literal("§2" + stats[i] + (i == 5 ? "% " : " ")).append(Component.translatable("arms.arcanes_oublies.stat." + STAT_KEYS[i])
-                        .withColor(0xFF55AA55)));
+        for (EnchRow r : enchants) {
+            if (whole(r.level) > 0) {
+                lines.add(enchantName(r.id, whole(r.level)).copy().withColor(0xFFAAAAAA));
+            }
+        }
+        for (AttrRow r : attrs) {
+            float v = num(r.amount, Float.NaN);
+            if (!Float.isNaN(v)) {
+                String amount = (v >= 0 ? "+" : "") + (r.op == 0 ? trim(v) : trim(v * 100) + "%");
+                lines.add(Component.literal(amount + " ").append(statName(r.attribute)).withColor(v >= 0 ? 0xFF5555FF : 0xFFFF5555)
+                        .append(Component.literal(" · ").append(Component.translatable("arms.arcanes_oublies.slot." + r.slot.getSerializedName())).withColor(DIM)));
             }
         }
         if (unbreakable) {
@@ -584,8 +817,10 @@ public class WorkshopScreen extends Screen {
         g.fill(x0, y0, x0 + W, y0 + H, 0xB0000000);
         g.fill(x - 2, y - 2, x + PICK_W + 2, y + PICK_H + 2, GOLD_DIM);
         g.fill(x, y, x + PICK_W, y + PICK_H, 0xFF12171D);
-        g.drawString(font, Component.translatable("arms.arcanes_oublies.pick_title"), x + 8, y + 8, GOLD, false);
-        g.drawString(font, Component.translatable("arms.arcanes_oublies.pick_count", shown.size()), x + PICK_W - 70, y + 8, DIM, false);
+        String kind = pickKind == PICK_STAT ? "_stat" : pickKind == PICK_ENCHANT ? "_enchant" : "";
+        g.drawString(font, Component.translatable("arms.arcanes_oublies.pick_title" + kind), x + 8, y + 8, GOLD, false);
+        g.drawString(font, Component.translatable(pickKind == PICK_EFFECT ? "arms.arcanes_oublies.pick_count" : "arms.arcanes_oublies.pick_count_any", shown.size()),
+                x + PICK_W - 70, y + 8, DIM, false);
         g.fill(x + 8, y + 25, x + PICK_W - 8, y + 43, LINE);
         g.fill(x + 9, y + 26, x + PICK_W - 9, y + 42, FIELD);
         g.drawString(font, "⌕", x + 13, y + 30, DIM, false);
@@ -597,8 +832,10 @@ public class WorkshopScreen extends Screen {
             if (hover) {
                 g.fill(x + 8, ry, x + PICK_W - 14, ry + ROW_H, 0xFF26323F);
             }
-            Effects.icon(g, e.id(), x + 11, ry + 1, 16);
-            g.drawString(font, font.plainSubstrByWidth(e.name().getString(), 170), x + 32, ry + 5, Effects.colour(e.id()), false);
+            if (pickKind == PICK_EFFECT) {
+                Effects.icon(g, e.id(), x + 11, ry + 1, 16);
+            }
+            g.drawString(font, font.plainSubstrByWidth(e.name().getString(), 170), x + 32, ry + 5, pickKind == PICK_EFFECT ? Effects.colour(e.id()) : TEXT, false);
             String mod = e.mod();
             g.drawString(font, mod, x + PICK_W - 18 - font.width(mod), ry + 5, DIM, false);
         }

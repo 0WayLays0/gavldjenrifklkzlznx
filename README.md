@@ -434,7 +434,10 @@ bleue, glace compactée, poche d'encre luisante, boule de neige.
 ### Magie des Soins
 
 Des soins qui ne touchent qu'un seul allié à la fois, chacun à sa façon : on vise un allié (sinon soi-même). Lumière verte
-et dorée. Livre : **Codex de la Guérison** (cuir ivoire, un arbre de vie d'or aux feuilles vertes, un cœur d'émeraude) ;
+et dorée. À chaque soin : un **cercle de guérison** (feuilles et anneaux) s'allume au sol sous l'allié, des anneaux de
+lumière montent autour de lui (réguliers tout autour), une colonne de lumière et des **pétales de lumière** qui montent
+en spirale ; tout apparaît et disparaît en douceur et suit l'allié et le lanceur sans à-coups (le fil de vie est une
+tresse de deux brins où courent des perles de lumière ; le feu follet laisse une traînée continue). Livre : **Codex de la Guérison** (cuir ivoire, un arbre de vie d'or aux feuilles vertes, un cœur d'émeraude) ;
 focus : pomme d'or, tranche de pastèque scintillante, larme de ghast, baies sucrées.
 
 | Sort | Effet |
@@ -512,7 +515,8 @@ L'école des petites magies : les sorts qui n'avaient pas assez de compagnons po
 dans un seul livre, le **Codex of Others** (focus : verre teinté, vitre, œil de l'Ender, poudre d'os, bloc de mousse,
 azalée fleurie, sporophore, charbon de bois, charbon, feu de camp des âmes). Dix sorts, aucune invocation : les quatre
 sorts de **plantes**, les cinq sorts de **fumée** du Dispersement (fumée dessinée comme une peinture, pleine et
-dentelée, bleu nuit, bleu roi et cyan, touches de rose) et le **Couloir de lumière**, seul reste de l'Aberration.
+dentelée, bleu nuit, bleu roi et cyan, touches de rose ; chaque sort roule en plus des **nuages de fumée bleue**
+autour de lui) et le **Couloir de lumière**, seul reste de l'Aberration.
 
 | Sort | Effet |
 |---|---|
@@ -828,18 +832,26 @@ mouvements ; leurs flammes, runes et lames brillent dans le noir.
 
 ### /creature : l'éditeur des créatures (staff)
 
-`/creature` (ou `/créature`, réservé aux opérateurs) ouvre un éditeur pour les créatures du mod : **Gobelin, Ozmek,
-Umbrelin Combattant, Umbrelin Protecteur**. Les réglages valent pour **toutes les créatures de l'espèce, tout de
-suite** (et celles qui apparaîtront ensuite) ; ils sont enregistrés dans `config/arcanes_oublies/creatures.json` sur
-le serveur. « Par défaut » rend à l'espèce sa conception d'origine.
+`/creature` (ou `/créature`, réservé aux opérateurs) ouvre un éditeur pour **toutes les créatures** : celles du mod
+(**Gobelin, Ozmek, Umbrelin Combattant, Umbrelin Protecteur**, en tête de liste) et **toutes celles du jeu et des mods
+installés** (zombie, vache, villageois, les créatures d'autres mods…). Les réglages valent pour **toutes les créatures
+de l'espèce, tout de suite** (et celles qui apparaîtront ensuite) ; ils sont enregistrés dans
+`config/arcanes_oublies/creatures.json` sur le serveur. « Par défaut » rend à l'espèce sa conception d'origine. Une
+espèce réglée est marquée ◆ dans la liste.
 
-- **À gauche** : la liste des créatures, puis **toutes les animations** de celle choisie (garde, au calme, marche,
+Pour les créatures du jeu et des autres mods, on règle les **stats**, l'**hostilité**, les **joueurs épargnés**, le
+**nom**, les **effets**, l'**équipement** et le **butin** (les onglets Attaques et Sorts, l'esquive et le mode de combat
+sont propres aux créatures du mod). « Attaque à vue » donne la chasse aux joueurs aux créatures qui savent frapper
+(un zombie, un loup, un golem) ; une créature qui ne frappe pas (une vache) ne le peut pas.
+
+- **À gauche** : une **recherche** et la liste des créatures (molette pour la faire défiler), puis **toutes les animations** de celle choisie (garde, au calme, marche,
   marche arrière, pas de côté, course, en l'air, chaque préparation et chaque attaque, incantation, esquive, touché,
   mort). Cliquer une animation la joue en boucle dans l'aperçu.
 - **Au milieu** : la créature en 3D qui joue l'animation choisie (glisser pour la tourner, molette pour zoomer).
 - **Stats** : vie, armure, robustesse, vitesse, dégâts, recul infligé, résistance au recul, distance de détection,
   taille ; esquive (%) ; hostilité (par défaut, attaque à vue, se défend seulement, ne se bat jamais) ; mode de
-  combat ; nom affiché. Une case vide garde la valeur d'origine (affichée en gris).
+  combat ; nom affiché ; **épargne** : les pseudos des joueurs (séparés par des virgules) que l'espèce n'attaque jamais
+  et ne blesse pas, quelle que soit son hostilité. Une case vide garde la valeur d'origine (affichée en gris).
 - **Attaques** : chaque attaque peut être **coupée**, et on règle sa recharge, sa préparation et sa récupération (en
   secondes), la distance où elle sert (min et max, en blocs) et sa fréquence (poids).
 - **Sorts** : n'importe quel sort d'Iron's Spells (ceux du mod compris), avec son niveau, son **rôle** (attaque,
@@ -850,7 +862,9 @@ le serveur. « Par défaut » rend à l'espèce sa conception d'origine.
 - **Effets** : les effets laissés par ses coups (durée, niveau, chance) et des effets permanents.
 - **Équipement** : ce qu'elle tient et porte (main droite, main gauche, tête, torse, jambes, pieds), le nombre et la
   chance de le lâcher ; le bouton ✋ prend l'objet que vous tenez.
-- **Butin** : des objets lâchés à la mort (min, max, chance), en plus du butin normal ou à sa place.
+- **Butin** : **des objets pris dans ton inventaire** (« + Depuis mon inventaire ») : ils tombent **tels quels** (nom,
+  lore, enchantements, toutes leurs données), avec le **% de chance** et le **nombre** (min et max) que tu règles, en
+  plus du butin normal ou à sa place.
 
 **Mode « Mob normal »** : la créature n'utilise plus ses attaques ni ses animations d'attaque ; elle se bat au corps à
 corps comme un monstre ordinaire, avec l'objet qu'elle tient. Limites : les modèles des créatures ne dessinent pas les
@@ -979,7 +993,7 @@ lui, ces actions ne font rien.
 `/global`, `/setname`, `/rp`, `/taille` seul pour voir sa taille, `/porter lacher`) sont
 à tout le monde. Toutes les autres (narrations, `/horreur`, `/peur`, `/ecrire`, `/declencheur`, `/voix`, `/ecran`,
 `/arme`, `/taille <joueurs>`, `/vitesse`, `/hp`, `/porter <porteur> <porté>`, `/voir`, `/pseudos`, `/warp`, `/warplist`,
-`/warpgrp`, `/setwarp`, `/delwarp`, `/back`, `/invsee`, `/repair`, `/meule`, `/piege`, `/marchesurleau`, `/pardonrunes`, `/arcanes sorts`,
+`/warpgrp`, `/setwarp`, `/delwarp`, `/back`, `/invsee`, `/ec`, `/vitessefly`, `/repair`, `/meule`, `/piege`, `/marchesurleau`, `/pardonrunes`, `/arcanes sorts`,
 `/arcanes metiers`, `/rp qui`, `/rp nom`) et le lecteur de musique sont au staff : il faut être **opérateur** (`/op`,
 niveau 2). Dans `serverconfig/arcanes_oublies-roleplay-server.toml` (partie `roleplay`), les réglages `voirPermission`,
 `horreurPermission`, `warpPermission`, `setwarpPermission`, `backPermission`, `invseePermission`, `repairPermission`,
@@ -1038,10 +1052,12 @@ taille normale).
 ### Outils du staff
 
 ### Atelier d'armes : `/arme`
-Tiens un objet (épée, hache, armure, n'importe quoi) et tape `/arme`. L'atelier s'ouvre : l'objet en haut, quatre onglets, et à droite l'**aperçu** de l'objet tel qu'il sera (nom, lore, stats, effets), mis à jour pendant que tu écris.
+Tiens un objet (épée, hache, armure, n'importe quoi) et tape `/arme`. L'atelier s'ouvre : l'objet en haut, six onglets, et à droite l'**aperçu** de l'objet tel qu'il sera (nom, lore, enchantements, stats, effets), mis à jour pendant que tu écris. Il ne modifie **que l'objet que tu tiens en main**.
 - **Général** : son nom, incassable, brillance. Pastilles de couleur : un clic ajoute le code (`&c` rouge, `&6` or…), plus `&l` gras, `&o` italique, `&n` souligné, `&r` normal. **Durabilité** : restante et maximum (le bouton *Max* la remplit) ; un objet sans durabilité en reçoit une si on lui met un maximum (il ne s'empile plus). Cases vides : on n'y touche pas.
 - **Lore** : une grande zone de texte, jusqu'à **16 lignes** (Entrée pour changer de ligne), avec les mêmes pastilles de couleur.
-- **Stats** : dégâts, vitesse d'attaque (comme affichés sous l'objet : une main nue = 1 et 4), armure, robustesse, résistance au recul, vitesse (%), PV max (+), portée (+). Une case vide = rien.
+- **Stats** : plus de cases fixes : une liste de lignes, **n'importe quelle statistique du jeu ou d'un mod** (clic sur son nom : la liste de toutes, avec recherche), sa **valeur**, son **calcul** (`+` ajoute la valeur, `×B` multiplie la base, `×T` le total : 0,1 = +10 %) et **où l'objet la donne** (main, main gauche, tête, torse, jambes, pieds, armure, partout…). Les stats déjà sur l'objet sont reprises.
+- **Enchant.** : n'importe quel **enchantement** (du jeu ou d'un mod), à **n'importe quel niveau jusqu'à 255** (un livre enchanté les garde comme livre).
+- **NBT** : les **données de l'objet en main** en texte (SNBT, ses composants : nom, enchantements, stats, tout) à modifier librement ; **« Appliquer le NBT »** les remplace (et seulement elles : les autres onglets ne sont pas enregistrés par ce bouton) ; si le texte est faux, l'objet n'est pas touché et le message dit pourquoi. **« Recharger »** remet le texte de l'objet.
 - **Effets %** : jusqu'à 8 lignes. Pour chacune :
   - **Quand** : *Frappe* (quand celui qui le tient tape) ou *Défense* (quand celui qui le porte ou le tient est touché) ;
   - **l'effet** : clic dessus ouvre la liste de **tous les effets du jeu et de tous les mods installés**, avec leur icône, qu'on fait défiler à la molette, et une **barre de recherche** (Entrée prend le premier). En tête, les actions de l'atelier : enflamme, foudre, recul, vol de vie, dégâts ±, épines, soin, gel ;
@@ -1199,6 +1215,11 @@ elles servent au jeu de rôle, comme une fiche de blessures. Tout est gardé dan
   son inventaire change tout de suite. `invseePermission` (2).
 - `/repair full` : la durabilité de l'objet en main remise au maximum ; `/repair <n>` : remise à *n* (de 1 au maximum de
   l'objet). `repairPermission` (2).
+- `/ec` : ouvre **ton coffre de l'Ender**, où que tu sois ; `/ec <joueur>` : celui d'un autre joueur (en ligne), à
+  regarder et modifier. `ecPermission` (2 par défaut ; 0 pour que tout le monde ait `/ec`) et `ecOthersPermission` (2).
+- `/vitessefly <fois>` : ta **vitesse de vol** (1 = normale, de 0 à 10 ; `/vitessefly normale`) ;
+  `/vitessefly <joueurs> <fois>` pour d'autres. Elle ne donne pas le vol, seulement sa vitesse (créatif, spectateur ou
+  autre). `vitesseflyPermission` (2).
 
 ### Porter quelqu'un
 Accroupi + clic droit main vide sur un joueur : il est tout de suite porté dans les bras (sans demande), allongé, devant le porteur, qui marche plus lentement. Pour le **lâcher** : accroupi + clic droit, n'importe où (dans le vide, sur un bloc ou sur une créature) et quoi qu'on tienne en main (le clic n'ouvre rien et ne pose rien), ou `/porter lacher`. Le porté descend en s'accroupissant. Staff : `/porter <porteur> <porté>`.
@@ -1215,7 +1236,7 @@ en 1.16.7.)
 
 | Commande | Effet |
 | --- | --- |
-| `/setname Prénom Nom` | Le nom du personnage remplace le pseudo partout (au-dessus de la tête, liste des joueurs, tout ce qui est dit). |
+| `/setname Prénom Nom` | Le nom du personnage remplace le pseudo partout (au-dessus de la tête, liste des joueurs, tout ce qui est dit). **N'importe quels caractères** (lettres, accents, chiffres, signes, autres alphabets), jusqu'à 48 ; le premier mot est le prénom, le reste le nom (un seul mot suffit). |
 | *(chat normal)* | **Hors personnage (HRP)** depuis la 1.16.4 : `[HRP] pseudo : …`, à tout le monde ; après `/local`, seulement autour de toi (25 blocs). Pour jouer ton personnage : `/me`, `/chuchoter`, `/crier`. |
 | `/local [message]` | Hors personnage, autour de toi (25 blocs, `localRange`). Seul : ton chat normal passe en local (gardé à la reconnexion). |
 | `/global [message]` | Hors personnage, à tout le monde. Seul : ton chat normal repasse à tout le monde. |

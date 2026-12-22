@@ -1116,9 +1116,10 @@ public final class ClientSmokeTest {
                 return false;
             }
             creatureTick = ticks;
-            // Step 1: the list; 2 to 7: the Fighter's six tabs; 8 to 11: each creature with a blow's clip
+            // Step 1: the list; 2 to 7: the Fighter's six tabs; 8 to 11: each creature with a blow's clip; then a zombie's stats and loot
             String[][] shown = {{"0", "0", "IDLE"}, {"0", "1", "THRUST"}, {"0", "2", "SWEEP"}, {"0", "3", "SLAM"}, {"0", "4", "LUNGE"},
-                    {"0", "5", "RUNE_SPEARS"}, {"1", "1", "NOVA"}, {"1", "0", "WHIRL"}, {"2", "1", "FLIP"}, {"3", "1", "FAN"}, {"0", "0", "DEATH"}};
+                    {"0", "5", "RUNE_SPEARS"}, {"1", "1", "NOVA"}, {"1", "0", "WHIRL"}, {"2", "1", "FLIP"}, {"3", "1", "FAN"}, {"0", "0", "DEATH"},
+                    {"minecraft:zombie", "0", "STATS"}, {"minecraft:zombie", "5", "LOOT"}};
             int k = creatureStep - 1;
             if (k == 0) {
                 log("creature editor: open, {} creatures listed, {} animations for the first", screen.kindCount(), screen.clipCount());
@@ -1131,7 +1132,14 @@ public final class ClientSmokeTest {
                 if (k > 0) {
                     screenshot(mc, "creature_" + k + "_" + shown[k - 1][2].toLowerCase(java.util.Locale.ROOT), "creature");
                 }
-                screen.show(Integer.parseInt(shown[k][0]), Integer.parseInt(shown[k][1]), shown[k][2]);
+                // Any creature of the game too (by its id): a zombie, its stats and its loot
+                int index = shown[k][0].contains(":") ? screen.indexOf(shown[k][0]) : Integer.parseInt(shown[k][0]);
+                if (index < 0) {
+                    failures.incrementAndGet();
+                    ArcanesOublies.LOGGER.error("[SmokeTest] FAIL the creature editor does not list {}", shown[k][0]);
+                    index = 0;
+                }
+                screen.show(index, Integer.parseInt(shown[k][1]), shown[k][2]);
                 creatureStep++;
                 return false;
             }
