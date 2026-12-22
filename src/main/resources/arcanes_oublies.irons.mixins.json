@@ -9,6 +9,7 @@
   "client": [
     "CastBarOverlayMixin",
     "ClientSpellCastHelperMixin",
+    "HumanoidArmorLayerMixin",
     "LivingEntityRendererInvoker",
     "PlayerRendererInvoker"
   ],

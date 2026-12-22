@@ -26,6 +26,7 @@ public final class ArcanesNetwork {
         MusicPackets.register(registrar);
         SpellParticles.register(registrar);
         SpellAnchors.register(registrar);
+        ArmPackets.register(registrar);
         com.waylays.arcanes.editor.SpellEditorNet.register(registrar);
         com.waylays.arcanes.metier.MetierNet.register(registrar);
         com.waylays.arcanes.rp.RpNet.register(registrar);

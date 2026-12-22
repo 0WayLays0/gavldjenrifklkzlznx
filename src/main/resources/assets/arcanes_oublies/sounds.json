@@ -408,5 +408,125 @@
         "name": "arcanes_oublies:umbra/wave"
       }
     ]
+  },
+  "steam.assemble": {
+    "subtitle": "subtitles.arcanes_oublies.steam.assemble",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:steam/assemble"
+      }
+    ]
+  },
+  "steam.fold": {
+    "subtitle": "subtitles.arcanes_oublies.steam.fold",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:steam/fold"
+      }
+    ]
+  },
+  "steam.turn": {
+    "subtitle": "subtitles.arcanes_oublies.steam.turn",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:steam/turn"
+      }
+    ]
+  },
+  "steam.laser": {
+    "subtitle": "subtitles.arcanes_oublies.steam.laser",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:steam/laser"
+      }
+    ]
+  },
+  "steam.blade": {
+    "subtitle": "subtitles.arcanes_oublies.steam.blade",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:steam/blade"
+      }
+    ]
+  },
+  "steam.pincer": {
+    "subtitle": "subtitles.arcanes_oublies.steam.pincer",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:steam/pincer"
+      }
+    ]
+  },
+  "steam.spring": {
+    "subtitle": "subtitles.arcanes_oublies.steam.spring",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:steam/spring"
+      }
+    ]
+  },
+  "steam.clang": {
+    "subtitle": "subtitles.arcanes_oublies.steam.clang",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:steam/clang"
+      }
+    ]
+  },
+  "steam.pylon": {
+    "subtitle": "subtitles.arcanes_oublies.steam.pylon",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:steam/pylon"
+      }
+    ]
+  },
+  "steam.arc": {
+    "subtitle": "subtitles.arcanes_oublies.steam.arc",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:steam/arc"
+      }
+    ]
+  },
+  "steam.punch": {
+    "subtitle": "subtitles.arcanes_oublies.steam.punch",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:steam/punch"
+      }
+    ]
+  },
+  "steam.cog": {
+    "subtitle": "subtitles.arcanes_oublies.steam.cog",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:steam/cog"
+      }
+    ]
+  },
+  "steam.ram": {
+    "subtitle": "subtitles.arcanes_oublies.steam.ram",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:steam/ram"
+      }
+    ]
+  },
+  "steam.machine": {
+    "subtitle": "subtitles.arcanes_oublies.steam.machine",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:steam/machine"
+      }
+    ]
+  },
+  "steam.overload": {
+    "subtitle": "subtitles.arcanes_oublies.steam.overload",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:steam/overload"
+      }
+    ]
   }
 }

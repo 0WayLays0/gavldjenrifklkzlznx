@@ -39,6 +39,23 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> VOID_ECLIPSE = register("void.eclipse");
     public static final DeferredHolder<SoundEvent, SoundEvent> VOID_WAVE = register("void.wave");
 
+    /** Arcane Steampunk's own sounds (made by tools/steam_assets.py): machines put together and folded away, the arm's four hands, wheels, rams, a heart running away. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_ASSEMBLE = register("steam.assemble");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_FOLD = register("steam.fold");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_TURN = register("steam.turn");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_LASER = register("steam.laser");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_BLADE = register("steam.blade");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_PINCER = register("steam.pincer");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_SPRING = register("steam.spring");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_CLANG = register("steam.clang");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_PYLON = register("steam.pylon");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_ARC = register("steam.arc");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_PUNCH = register("steam.punch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_COG = register("steam.cog");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_MACHINE = register("steam.machine");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_RAM = register("steam.ram");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_OVERLOAD = register("steam.overload");
+
     /** Earth and Stone's own sounds (made by tools/terra_assets.py): the ground breaking, slabs locking, shards, crystals, a titan's hand and its fall. */
     public static final DeferredHolder<SoundEvent, SoundEvent> TERRA_QUAKE = register("terra.quake");
     public static final DeferredHolder<SoundEvent, SoundEvent> TERRA_SLABS = register("terra.slabs");

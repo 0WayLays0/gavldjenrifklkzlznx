@@ -332,6 +332,7 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.ARITHMANCY_SCENE.get(), com.waylays.arcanes.client.render.ArithmancySceneRenderer::new);
         event.registerEntityRenderer(ModEntities.CHRONOMANCY_SCENE.get(), com.waylays.arcanes.client.render.ChronomancySceneRenderer::new);
         event.registerEntityRenderer(ModEntities.UMBRA_SCENE.get(), com.waylays.arcanes.client.render.umbra.UmbraSceneRenderer::new);
+        event.registerEntityRenderer(ModEntities.STEAM_SCENE.get(), com.waylays.arcanes.client.render.steam.SteamSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.TERRA_SCENE.get(), com.waylays.arcanes.client.render.terra.TerraSceneRenderer::new);
         // The solid heart of a crystal: its cathedral's scene draws it
         event.registerEntityRenderer(ModEntities.CRYSTAL_PILLAR.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
@@ -396,6 +397,7 @@ public final class ClientSetup {
                 renderer.addLayer(new GoldCoatLayer(renderer));
                 if (renderer.getModel() instanceof net.minecraft.client.model.HumanoidModel<?>) {
                     renderer.addLayer(new com.waylays.arcanes.client.render.terra.StoneArmorLayer(renderer));
+                    renderer.addLayer(new com.waylays.arcanes.client.render.steam.SteamArmLayer(renderer));
                 }
             }
         }
@@ -406,6 +408,8 @@ public final class ClientSetup {
                 renderer.addLayer(new com.waylays.arcanes.client.render.RingBracersLayer(renderer));
                 // Earth and Stone's granite and basalt plates
                 renderer.addLayer(new com.waylays.arcanes.client.render.terra.StoneArmorLayer(renderer));
+                // Arcane Steampunk's prosthesis
+                renderer.addLayer(new com.waylays.arcanes.client.render.steam.SteamArmLayer(renderer));
             }
         }
     }

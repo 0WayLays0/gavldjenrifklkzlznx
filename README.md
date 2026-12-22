@@ -753,6 +753,24 @@ images données, modèles originaux :
 
 Textures et sons : `tools/umbra_assets.py` ; matières (vide, verre, liquide, foudre, métal, fumée) : `shaders/core/`.
 
+### École Arcane Steampunk
+
+INSPIRÉE du cahier des charges et de l'image donnés (un bras d'émail violet et d'or ciselé) ; modèles, textures et sons
+originaux. Laiton, cuivre, or et émail violet, rouages qui tournent vraiment, runes et cristaux allumés. Livre :
+**Gearwright's Codex** ; focus : horloge, lingot de cuivre, éclat d'améthyste, piston.
+
+| Sort | Effet |
+|---|---|
+| **Arcane Prosthesis** (renfort, transformation) | Le bras devient une **prothèse d'émail violet et d'or** : +4 dégâts, minage 60 % plus rapide. Relancer le sort pour la **replier**. Main vide, **clic droit** : un panneau de rouages transforme la main (clic, ou touches 1 à 4) ; **clic gauche** : l'utiliser (6 mana). **Canon** : un laser qui traverse et brûle (40 blocs). **Lame** : une large tranche. **Pince** : attrape une entité à 16 blocs et la tient (5 s) devant soi, un autre clic la lance ; ramène aussi les objets, actionne leviers, boutons et portes, et tire vers un boss. **Ressort** : repousse ; contre un mur ou le sol, c'est le lanceur qui est projeté. |
+| **Clockwork Aegis** (défense) | Un **bouclier de rouages** devant le lanceur arrête coups et projectiles venus de face ; chacun le remonte. Relancer, ou le remonter à fond, **lâche trois scies**, plus fortes de tout ce qu'il a encaissé. |
+| **Runic Circuit** (zone, à distance) | On plante **trois pylônes** (un par lancer, 16 blocs d'écart au plus). Des lignes de courant les relient et brûlent qui les franchit ; le triangle fermé **foudroie** ses ennemis chaque seconde, et donne vitesse, célérité et mana au lanceur et à ses alliés. |
+| **Gearwright's Harness** (corps à corps) | **Quatre bras de laiton** dans le dos : deux frappent seuls, un **attrape les projectiles** et les renvoie, le dernier tourne les pages d'un grimoire (mana). Chaque geste remonte le harnais : jusqu'à +30 % de vitesse d'attaque et +20 % de vitesse. |
+| **Cogwalk** (utilitaire) | Des **roues dentées** se lèvent sous les pieds : on marche dans les airs. Sauter pour monter, s'accroupir pour descendre, relancer pour arrêter (on redescend en douceur). |
+| **The Great Machine** (ultime) | Le sol s'ouvre sur une **machine immense** (9 blocs) autour d'un cristal : ses roues entraînent et broient, ses six pistons projettent en l'air ; à la fin son cœur s'emballe et elle **explose**. |
+
+Sous Epic Fight, en mode combat, la prothèse n'est pas encore posée sur ses os à lui : elle suit la pose de Minecraft.
+Textures et sons : `tools/steam_assets.py` ; matière : `shaders/core/steam_metal`.
+
 ### Pièges
 
 Douze **blocs-pièges** au style médiéval (onglet créatif du mod, ou craft) ; ils ne touchent ni les spectateurs ni les

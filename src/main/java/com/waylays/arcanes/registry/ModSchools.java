@@ -649,6 +649,25 @@ public final class ModSchools {
     ));
 
     /**
+     * Arcane Steampunk: meshed wheels, brass, copper and gold, violet crystals for engines, runes for circuits; an arm of
+     * enamel and gold that turns into weapons, a floor of wheels under foes' feet. Six spells ("steam" in the code).
+     */
+    public static final ResourceLocation STEAM_RESOURCE = ArcanesOublies.id("steam");
+    public static final TagKey<Item> STEAM_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("steam_focus"));
+    public static final ResourceKey<DamageType> STEAM_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("steam_magic"));
+    public static final int STEAM_COLOR = 0xE0A94A;
+
+    public static final DeferredHolder<SchoolType, SchoolType> STEAM = SCHOOLS.register(STEAM_RESOURCE.getPath(), () -> new SchoolType(
+            STEAM_RESOURCE,
+            STEAM_FOCUS,
+            Component.translatable("school." + ArcanesOublies.MODID + ".steam").withStyle(Style.EMPTY.withColor(STEAM_COLOR)),
+            ModAttributes.STEAM_SPELL_POWER,
+            ModAttributes.STEAM_MAGIC_RESIST,
+            sound(SoundEvents.PISTON_EXTEND),
+            STEAM_MAGIC
+    ));
+
+    /**
      * Earth and Stone: soil, granite, schist, obsidian, crystal; the ground split open, armour and cages of rock, a nave of
      * crystals, the hand of a titan. Eight spells.
      */

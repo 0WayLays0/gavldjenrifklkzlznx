@@ -40,6 +40,7 @@
         "arcanes_scriptomancy": "arcanes_oublies:item/scroll_palettes/scriptomancy",
         "arcanes_alphard": "arcanes_oublies:item/scroll_palettes/alphard",
         "arcanes_umbra": "arcanes_oublies:item/scroll_palettes/umbra",
+        "arcanes_steam": "arcanes_oublies:item/scroll_palettes/steam",
         "arcanes_terra": "arcanes_oublies:item/scroll_palettes/terra"
       }
     }

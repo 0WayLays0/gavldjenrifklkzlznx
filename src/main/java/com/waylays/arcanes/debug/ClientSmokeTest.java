@@ -296,6 +296,10 @@ public final class ClientSmokeTest {
                 case "titan_judgment" -> new int[]{34, 54, 66};
                 // Its crystals coming out, then grown
                 case "crystal_cathedral" -> new int[]{16, 36, 50};
+                // The arm on, its cannon firing, its panel open over the arm as its bearer sees it
+                case "arcane_prosthesis" -> new int[]{14, 33, 50};
+                // Rising, then its rams at work
+                case "great_machine" -> new int[]{18, 40, 56};
                 default -> SHOT_DELAYS;
             };
             java.util.UUID id = mc.player.getUUID();
@@ -323,6 +327,9 @@ public final class ClientSmokeTest {
                     holding.onServerCastTick(player.serverLevel(), SPELL_LEVEL, player, MagicData.getPlayerMagicData(player));
                 }
             });
+        }
+        if ("arcane_prosthesis".equals(shotName) && mc.player != null) {
+            prosthesis(mc, server, ticks - shotCastTick);
         }
         if (shotName != null && mc.player != null) {
             // Seen from a little to the right and looking down, then from the left, then looking up over the caster
@@ -377,6 +384,34 @@ public final class ClientSmokeTest {
         }
         if (spellIndex >= spells.size() && ticks > (spells.size() - 1) * TICKS_PER_SPELL + FINAL_TICKS) {
             finish(mc);
+        }
+    }
+
+    /** The arcane prosthesis photographed: the hand emptied, turned into a cannon and fired as a player would, then its panel opened. */
+    private static void prosthesis(Minecraft mc, IntegratedServer server, int since) {
+        switch (since) {
+            case 4 -> {
+                java.util.UUID id = mc.player.getUUID();
+                server.execute(() -> {
+                    ServerPlayer player = server.getPlayerList().getPlayer(id);
+                    if (player != null) {
+                        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                    }
+                });
+            }
+            case 18 -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+                    new com.waylays.arcanes.network.ArmPackets.Choose(com.waylays.arcanes.entity.steam.ArmForm.CANNON.ordinal()));
+            case 30 -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.waylays.arcanes.network.ArmPackets.Act());
+            case 36 -> {
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                mc.setScreen(new com.waylays.arcanes.client.render.steam.ArmScreen(com.waylays.arcanes.entity.steam.ArmForm.CANNON));
+            }
+            case 52 -> {
+                mc.setScreen(null);
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            }
+            default -> {
+            }
         }
     }
 
@@ -739,6 +774,7 @@ public final class ClientSmokeTest {
                     : school.equals(ModSchools.SCRIPTOMANCY_RESOURCE) ? ModItems.SCRIPTOMANCY_CODEX.get()
                     : school.equals(ModSchools.ALPHARD_RESOURCE) ? ModItems.ALPHARD_CODEX.get()
                     : school.equals(ModSchools.UMBRA_RESOURCE) ? ModItems.ECLIPSE_CODEX.get()
+                    : school.equals(ModSchools.STEAM_RESOURCE) ? ModItems.STEAM_CODEX.get()
                     : school.equals(ModSchools.TERRA_RESOURCE) ? ModItems.TERRA_CODEX.get() : ModItems.GOLDEN_GRIMOIRE.get();
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(book));
             // A sturdy target dummy 6 blocks in front of the player, at eye level of the raycast

@@ -663,6 +663,14 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> DEVOURING_TENDRILS = register(new com.waylays.arcanes.spells.umbra.DevouringTendrilsSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> TOTAL_ECLIPSE = register(new com.waylays.arcanes.spells.umbra.TotalEclipseSpell());
 
+    // Arcane Steampunk: an arm that turns into weapons, meshed wheels for a shield, pylons, arms on the back, steps in the air, a great machine
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> ARCANE_PROSTHESIS = register(new com.waylays.arcanes.spells.steam.ArcaneProsthesisSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> CLOCKWORK_AEGIS = register(new com.waylays.arcanes.spells.steam.ClockworkAegisSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> RUNIC_CIRCUIT = register(new com.waylays.arcanes.spells.steam.RunicCircuitSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> GEARWRIGHTS_HARNESS = register(new com.waylays.arcanes.spells.steam.GearwrightHarnessSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> COGWALK = register(new com.waylays.arcanes.spells.steam.CogwalkSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> GREAT_MACHINE = register(new com.waylays.arcanes.spells.steam.GreatMachineSpell());
+
     // Earth and Stone: the ground split open, stone worn, thrown, closed on foes, a nave of crystals, the hand of a titan
     public static final DeferredHolder<AbstractSpell, AbstractSpell> SEISMIC_STRIKE = register(new com.waylays.arcanes.spells.terra.SeismicStrikeSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> GRANITE_BASTION = register(new com.waylays.arcanes.spells.terra.GraniteBastionSpell());
