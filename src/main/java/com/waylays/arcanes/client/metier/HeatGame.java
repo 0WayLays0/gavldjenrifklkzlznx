@@ -12,7 +12,7 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /**
- * Cooking, "chauffe" (the oven, seen from the front, the dish on its top): keep the fire at the heat the dish asks for.
+ * Cooking, "chauffe" (the hearth, seen from the front, the pot hung over its fire): keep the fire at the heat the dish asks for.
  * Hold the button (or Space) to work the bellows and stoke the fire; let go and it dies down, slowly, for a fire takes
  * time to answer. The heat it asks for moves now and then ("more fire!", "less!"), and draughts and flare-ups knock the
  * fire about. Time spent at the right heat cooks the dish; too hot for too long and it burns, and is lost. Harder: a
@@ -20,8 +20,8 @@ import java.util.List;
  */
 public class HeatGame extends MinigameScreen {
     private static final float CX = (AX0 + AX1) / 2f - 20;
-    /** The thermometer: its tube from top to bottom, on the right. */
-    private static final float TX = AX1 - 44, TY0 = AY0 + 16, TY1 = AY1 - 16;
+    /** The thermometer: its tube from top to bottom, between the oven and the dish's gauge (clear of the words above it). */
+    private static final float TX = AX1 - 62, TY0 = AY0 + 38, TY1 = AY1 - 44;
 
     private final float duration, band, rate;
     private float heat = .2f, fire, target = .45f, aim = .45f, nextChange = 3.5f, nextGust = 5, cooked, burn, sparkAt;
@@ -139,71 +139,84 @@ public class HeatGame extends MinigameScreen {
     @Override
     protected void drawGame(GuiGraphics g, float mx, float my) {
         float roar = .25f + .55f * fire + .35f * heat;
-        // The oven: bricks, a slab of smooth stone on its top, a firebox of blackstone lit by its fire
-        float ox0 = CX - 72, ox1 = CX + 72, oy0 = AY0 + 80, oy1 = AY1 - 6;
+        // The oven: a hearth of bricks under a mantel of smooth stone, its chimney going up behind the words
+        float ox0 = CX - 78, ox1 = CX + 78, oy0 = AY0 + 40, oy1 = AY1 - 2;
+        McArt.tiles(g, "block/bricks", CX - 34, AY0, CX + 34, oy0, 17, .8f);
         McArt.tiles(g, "block/bricks", ox0, oy0, ox1, oy1, 18, .95f);
         McArt.tiles(g, "block/smooth_stone_slab_side", ox0 - 6, oy0 - 8, ox1 + 6, oy0, 8, 1f);
-        float fx0 = CX - 45, fx1 = CX + 45, fy0 = oy0 + 26, fy1 = oy1 - 10;
+        // Its mouth (kept clear of the words along the bottom): blackstone lit by the fire, a lintel of blackstone bricks
+        float fx0 = CX - 50, fx1 = CX + 50, fy0 = oy0 + 16, fy1 = AY1 - 26;
         McArt.tiles(g, "block/blackstone", fx0, fy0, fx1, fy1, 18, .22f + .4f * roar);
         McArt.tiles(g, "block/polished_blackstone_bricks", fx0 - 6, fy0 - 9, fx1 + 6, fy0, 9, .9f);
-        // Its glow on the bricks round the mouth
-        Draw.glow(g, CX, fy1 - 10, 46 * roar, Draw.argb((int) (110 * roar), 0xFFFF7A20));
-        // The embers (magma, brighter as the fire takes), and the flames: the game's own fire, as high as the fire burns
+        Draw.glow(g, CX, fy1 - 10, 50 * roar, Draw.argb((int) (110 * roar), 0xFFFF7A20));
+        // The cauldron hung over the fire on its chain, its dish showing at the rim (water tinted as the dish)
+        float done = liveScore();
+        int dish = Draw.lerp(Draw.lerp(0xFF7AA04A, 0xFFC0803A, done), 0xFF2A140A, burn * .8f) & 0xFFFFFF;
+        float px0 = CX - 20, px1 = CX + 20, py0 = fy0 + 26, py1 = py0 + 34;
+        McArt.block(g, "block/chain", CX - 4, fy0, 8, py0 - fy0 + 2, 1f);
+        McArt.block(g, "block/water_still", px0 + 3, py0 - 1, px1 - px0 - 6, 4, dish, 1f, 1);
+        McArt.block(g, "block/cauldron_side", px0, py0, px1 - px0, py1 - py0, .55f + .45f * Math.min(1, roar));
+        // The fire's light on the pot's belly
+        Draw.vgrad(g, px0 + 2, py1 - 12, px1 - 2, py1, 0x00FF7A20, Draw.argb((int) (120 * Math.min(1, roar)), 0xFFFF7A20));
+        Draw.itemAt(g, subject, CX, py0 - 6, 12);
+        // The embers (magma, brighter as the fire takes), and the flames under the pot: the game's own fire, as high as
+        // the fire burns
         McArt.tiles(g, "block/magma", fx0, fy1 - 9, fx1, fy1, 9, .45f + .55f * fire);
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 6; i++) {
             float flick = .8f + .2f * Mth.sin(time * (7 + i) + i * 1.7f);
-            float h = 18 * (.5f + 1.3f * roar) * flick * (i == 2 ? 1.15f : 1);
-            McArt.block(g, i % 2 == 0 ? "block/fire_0" : "block/fire_1", fx0 + i * 18, fy1 - 6 - h, 18, h, 1f);
+            float h = 16 * (.5f + 1.3f * roar) * flick * (i == 2 || i == 3 ? 1.15f : 1);
+            McArt.block(g, i % 2 == 0 ? "block/fire_0" : "block/fire_1", fx0 + 2 + i * 16, fy1 - 5 - h, 16, h, 1f);
         }
         if (heat > .65f) {
-            // Roaring: the campfire's tall flame in the middle
+            // Roaring: the campfire's tall flame licking round the pot
             float k = (heat - .65f) / .35f;
-            McArt.block(g, "block/campfire_fire", CX - 14, fy1 - 6 - 40 * k, 28, 40 * k, .9f + .1f * k);
+            McArt.block(g, "block/campfire_fire", CX - 16, fy1 - 6 - 44 * k, 32, 44 * k, .9f + .1f * k);
         }
         // Sparks thrown up by the bellows (the game's flame and lava particles)
         if (stoking) {
             for (int i = 0; i < 6; i++) {
                 float t = (time * 1.8f + i / 6f) % 1;
-                McArt.particle(g, i % 2 == 0 ? "flame" : "lava", CX - 40 + i * 16 + Mth.sin(time * 5 + i) * 6, fy1 - 10 - t * (fy1 - fy0 + 10), 6 * (1 - t * .5f),
+                McArt.particle(g, i % 2 == 0 ? "flame" : "lava", CX - 40 + i * 16 + Mth.sin(time * 5 + i) * 6, fy1 - 10 - t * (fy1 - fy0), 6 * (1 - t * .5f),
                         0xFFFFFF, 1 - t);
             }
         }
-        // The cauldron on the oven, its dish showing at the rim (water tinted as the dish), steam rising, smoke when it catches
-        float done = liveScore();
-        int dish = Draw.lerp(Draw.lerp(0xFF7AA04A, 0xFFC0803A, done), 0xFF2A140A, burn * .8f) & 0xFFFFFF;
-        float px0 = CX - 18, px1 = CX + 18, py1 = oy0 - 8, py0 = py1 - 36;
-        McArt.block(g, "block/water_still", px0 + 3, py0 + 2, px1 - px0 - 6, 7, dish, 1f, 1);
-        McArt.block(g, "block/cauldron_side", px0, py0, px1 - px0, py1 - py0, 1f);
-        Draw.itemAt(g, subject, CX, py0 - 6, 14);
+        // Steam out of the pot, up the chimney; smoke when it catches
         for (int i = 0; i < 6; i++) {
             float t = (time * (.35f + .5f * heat) + i / 6f) % 1;
             boolean smoke = burn > .45f;
             float a = smoke ? .85f : .75f * Mth.clamp(heat * 1.6f - .2f, 0, 1);
-            McArt.particle(g, McArt.smoke(t), px0 + 6 + i * 5 + Mth.sin(time * 2 + i) * 5, py0 - 12 - t * 18, 9 + t * 8, smoke ? 0x302828 : 0xF4F4F4, a * (1 - t));
+            McArt.particle(g, McArt.smoke(t), px0 + 6 + i * 5 + Mth.sin(time * 2 + i) * 4, py0 - 8 - t * 40, 8 + t * 8, smoke ? 0x302828 : 0xF4F4F4, a * (1 - t));
         }
-        // The bellows by the fire: two boards of oak, leather between them (squeezed as they blow), an iron nozzle
+        // The bellows beside the hearth: two boards of oak, leather between them (squeezed as they blow), an iron nozzle
+        // into the fire
         float squeeze = stoking ? .55f + .45f * Mth.sin(time * 14) : 1;
-        float bx = fx0 - 34, by = fy1 - 16;
+        float bx = ox0 - 12, by = fy1 - 16;
+        McArt.block(g, "block/iron_block", bx + 10, by - 2, fx0 + 6 - (bx + 10), 4, 1f);
         McArt.block(g, "block/oak_planks", bx - 14, by - 10 * squeeze - 3, 26, 4, 1f);
         McArt.block(g, "block/oak_planks", bx - 14, by + 10 * squeeze - 1, 26, 4, 1f);
         McArt.block(g, "block/brown_wool", bx - 12, by - 10 * squeeze + 1, 22, 20 * squeeze - 2, .9f);
-        McArt.block(g, "block/iron_block", bx + 10, by - 2, 12, 4, 1f);
         McArt.block(g, "block/stripped_oak_log", bx - 26, by - 2, 12, 4, 1f);
 
-        // The thermometer: a glass tube, lava in it as high as the heat, the heat asked for in green glass
-        McArt.tiles(g, "block/black_concrete", TX - 7, TY0 - 1, TX + 7, TY1 + 1, 14, .6f);
-        McArt.block(g, "block/lava_still", TX - 4, y(heat), 8, TY1 - y(heat), Draw.lerp(0xFF6A8AFF, 0xFFFFFFFF, Mth.clamp(heat * 1.5f, 0, 1)) & 0xFFFFFF, 1f, 1);
-        McArt.block(g, "block/lava_still", TX - 8, TY1 - 2, 16, 12, 1f);
-        McArt.block(g, "block/lime_stained_glass", TX - 10, y(target + band), 20, y(target - band) - y(target + band), right() ? 1f : .75f);
-        McArt.block(g, "block/emerald_block", TX - 12, y(target) - 1, 24, 2, 1f);
-        McArt.block(g, "block/gold_block", TX - 13, y(heat) - 1, 26, 2, 1f);
-        McArt.tiles(g, "block/glass", TX - 7, TY0 - 1, TX + 7, TY1 + 1, 14, 1f);
-        centered(g, tr("simple.heat.temp"), TX, TY0 - 10, TEXT, .7f);
+        // The thermometer, on its own between the oven and the dish's gauge: a tube in an iron frame, lava in it as high
+        // as the heat over a bulb of lava, the heat asked for marked in green glass, iron marks every tenth
+        McArt.block(g, "block/iron_block", TX - 7, TY0 - 3, 14, TY1 - TY0 + 6, .75f);
+        McArt.block(g, "block/black_concrete", TX - 4, TY0, 8, TY1 - TY0, .5f);
+        McArt.block(g, "block/lime_stained_glass", TX - 4, y(target + band), 8, y(target - band) - y(target + band), right() ? 1f : .7f);
+        McArt.block(g, "block/lava_still", TX - 2.5f, y(heat), 5, TY1 - y(heat), .6f + .4f * heat);
+        for (int i = 1; i < 10; i++) {
+            McArt.block(g, "block/iron_block", TX + 4, y(i / 10f) - .5f, i % 5 == 0 ? 5 : 3, 1, 1f);
+        }
+        McArt.block(g, "block/iron_block", TX - 9, TY1 - 1, 18, 16, .75f);
+        McArt.block(g, "block/lava_still", TX - 7, TY1 + 1, 14, 12, .7f + .3f * heat);
+        // The heat asked for (an emerald mark) and the heat now (a gold pointer), outside the tube
+        McArt.block(g, "block/emerald_block", TX - 12, y(target) - 1, 5, 2, 1f);
+        McArt.block(g, "block/gold_block", TX - 13, y(heat) - 1.5f, 7, 3, 1f);
+        centered(g, tr("simple.heat.temp"), TX, TY0 - 12, TEXT, .7f);
         float cx0 = AX0 + 22, cx1 = AX0 + 30;
         track(g, cx0, AY0 + 40, cx1, AY1 - 40);
         fill(g, cx0, AY1 - 40 - (AY1 - AY0 - 80) * burn, cx1, AY1 - 40, burn > .6f ? BAD : 0xFFE0A040);
         centered(g, tr("simple.stir.burn"), (cx0 + cx1) / 2, AY1 - 34, TEXT, .7f);
-        float dx0 = TX - 30, dx1 = TX - 22;
+        float dx0 = AX1 - 30, dx1 = AX1 - 22;
         track(g, dx0, AY0 + 40, dx1, AY1 - 40);
         fill(g, dx0, AY1 - 40 - (AY1 - AY0 - 80) * done, dx1, AY1 - 40, GOOD);
         centered(g, tr("simple.stir.mix"), (dx0 + dx1) / 2, AY1 - 34, TEXT, .7f);

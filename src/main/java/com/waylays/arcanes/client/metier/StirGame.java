@@ -141,6 +141,7 @@ public class StirGame extends MinigameScreen {
         fill(g, cx0, btop, cx1, AY1 - 40, burn > .6f ? BAD : 0xFFE0A040);
         centered(g, tr("simple.stir.mix"), (bx0 + bx1) / 2, AY1 - 34, TEXT, .7f);
         centered(g, tr("simple.stir.burn"), (cx0 + cx1) / 2, AY1 - 34, TEXT, .7f);
-        Draw.itemAt(g, subject, CX, CY + R + 22, 18);
+        // The dish being made, beside the pot (under it, it showed through the words along the bottom)
+        Draw.itemAt(g, subject, CX + half + 26, CY - half + 18, 18);
     }
 }

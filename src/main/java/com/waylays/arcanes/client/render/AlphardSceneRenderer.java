@@ -534,17 +534,17 @@ public class AlphardSceneRenderer extends EntityRenderer<AlphardScene> {
         // corner rises and falls with the corners it shares with the blocks round it (each block used to breathe on its
         // own, opening slits between them), and a wall of flesh hangs from each block down to a lower one beside it (the
         // steps of the ground used to be open, seen through)
-        boolean[] shown = new boolean[side * side];
+        boolean[] living = new boolean[side * side];
         for (int i = 0; i < side; i++) {
             for (int j = 0; j < side; j++) {
                 float h = hs[i * side + j];
                 float cx = ox + i + .5f, cz = oz + j + .5f;
-                shown[i * side + j] = !Float.isNaN(h) && Math.max(Math.abs(cx), Math.abs(cz)) / half <= spread * fade;
+                living[i * side + j] = !Float.isNaN(h) && Math.max(Math.abs(cx), Math.abs(cz)) / half <= spread * fade;
             }
         }
         for (int i = 0; i < side; i++) {
             for (int j = 0; j < side; j++) {
-                if (!shown[i * side + j]) {
+                if (!living[i * side + j]) {
                     continue;
                 }
                 float h = hs[i * side + j];
@@ -556,7 +556,7 @@ public class AlphardSceneRenderer extends EntityRenderer<AlphardScene> {
                 // Walls down to the lower ground beside it (or a block's depth at its edge)
                 for (int s = 0; s < 4; s++) {
                     int ni = i + (s == 0 ? -1 : s == 2 ? 1 : 0), nj = j + (s == 1 ? 1 : s == 3 ? -1 : 0);
-                    boolean inside = ni >= 0 && nj >= 0 && ni < side && nj < side && shown[ni * side + nj];
+                    boolean inside = ni >= 0 && nj >= 0 && ni < side && nj < side && living[ni * side + nj];
                     float below = inside ? hs[ni * side + nj] : h - 1;
                     if (below >= h - .01f) {
                         continue;
