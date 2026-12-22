@@ -630,8 +630,8 @@ public final class ModSchools {
 
     /**
      * The Void, the school of the Eclipse: a darkness with nothing in it; the world torn open, foes smashed into their shadows
-     * or shut in a ball of it, a torrent of black tendrils, the sun put out. Five spells. ("void" is a word of Java's:
-     * the school is "umbra" in the code.)
+     * or shut in a ball of it, a torrent of black tendrils, the sun put out; and their own reflection, black, given a body.
+     * Twelve spells. ("void" is a word of Java's: the school is "umbra" in the code.)
      */
     public static final ResourceLocation UMBRA_RESOURCE = ArcanesOublies.id("umbra");
     public static final TagKey<Item> UMBRA_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("umbra_focus"));

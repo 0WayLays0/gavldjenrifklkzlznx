@@ -747,6 +747,13 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.umbra.UmbraScene>> UMBRA_SCENE = register("umbra_scene",
             EntityType.Builder.<com.waylays.arcanes.entity.umbra.UmbraScene>of(com.waylays.arcanes.entity.umbra.UmbraScene::new, MobCategory.MISC)
                     .sized(.5f, .5f).clientTrackingRange(16).updateInterval(1).fireImmune());
+    // The Void's Reflection: its other spells' scene, and the caster's black doubles
+    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.umbra.ReflectScene>> REFLECT_SCENE = register("reflect_scene",
+            EntityType.Builder.<com.waylays.arcanes.entity.umbra.ReflectScene>of(com.waylays.arcanes.entity.umbra.ReflectScene::new, MobCategory.MISC)
+                    .sized(.5f, .5f).clientTrackingRange(16).updateInterval(1).fireImmune());
+    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.umbra.DarkDouble>> DARK_DOUBLE = register("dark_double",
+            EntityType.Builder.<com.waylays.arcanes.entity.umbra.DarkDouble>of(com.waylays.arcanes.entity.umbra.DarkDouble::new, MobCategory.MISC)
+                    .sized(.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(12).updateInterval(1).fireImmune());
     // Arcane Steampunk: each of its spells is a kind of this scene
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.steam.SteamScene>> STEAM_SCENE = register("steam_scene",
             EntityType.Builder.<com.waylays.arcanes.entity.steam.SteamScene>of(com.waylays.arcanes.entity.steam.SteamScene::new, MobCategory.MISC)
@@ -847,6 +854,7 @@ public final class ModEntities {
         event.put(RIDDEN_COMET.get(), RiddenComet.createAttributes().build());
         event.put(STAR_LION.get(), StarLion.createAttributes().build());
         event.put(WOOD_GUARDIAN.get(), WoodGuardian.createAttributes().build());
+        event.put(DARK_DOUBLE.get(), com.waylays.arcanes.entity.umbra.DarkDouble.createAttributes().build());
         event.put(PARASITE_LIMB.get(), com.waylays.arcanes.entity.alphard.ParasiteLimb.createAttributes().build());
         event.put(ABERRANT_BEAST.get(), com.waylays.arcanes.entity.alphard.AberrantBeast.createAttributes().build());
         event.put(ALPHARD_HEART.get(), com.waylays.arcanes.entity.alphard.AlphardHeart.createAttributes().build());

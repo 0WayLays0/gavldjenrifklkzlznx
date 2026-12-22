@@ -2,11 +2,13 @@ package com.waylays.arcanes.client.render.umbra;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.client.render.boss.BossMesh;
 import com.waylays.arcanes.spells.mixin.LivingEntityRendererInvoker;
 import com.waylays.arcanes.spells.mixin.PlayerRendererInvoker;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.ArmedModel;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HeadedModel;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -17,7 +19,10 @@ import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -44,8 +49,13 @@ public final class VoidBodies {
      * {@code e} drawn as a shape of darkness, the pose at its feet. {@code morph}: bends the whole of it (see
      * {@link #cast}), or null. {@code eyes}: how wide its eyes are open (0: none).
      */
-    @SuppressWarnings({"unchecked", "rawtypes"})
     public static void draw(LivingEntity e, float pt, PoseStack ps, MultiBufferSource buffer, int look, float eyes, @Nullable Matrix4f morph) {
+        draw(e, pt, ps, buffer, look, eyes, morph, false);
+    }
+
+    /** As above; {@code hands}: with what it holds, gone to darkness too. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void draw(LivingEntity e, float pt, PoseStack ps, MultiBufferSource buffer, int look, float eyes, @Nullable Matrix4f morph, boolean hands) {
         EntityRenderer<?> found = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(e);
         if (!(found instanceof LivingEntityRenderer renderer)) {
             return;
@@ -91,10 +101,31 @@ public final class VoidBodies {
                 eyes(ps, buffer, new Vector3f(), new Vector3f(1, 0, 0), new Vector3f(0, -1, 0), 2.05f * PX, 1.7f * PX, eyes, 1);
                 ps.popPose();
             }
+            if (hands && model instanceof ArmedModel armed) {
+                HumanoidArm main = e.getMainArm();
+                held(e, armed, main, e.getMainHandItem(), ps, buffer, look);
+                held(e, armed, main.getOpposite(), e.getOffhandItem(), ps, buffer, look);
+            }
         } finally {
             ps.popPose();
             e.deathTime = deathTime;
         }
+    }
+
+    /** What is in one hand, as ItemInHandLayer puts it there. */
+    private static void held(LivingEntity e, ArmedModel model, HumanoidArm arm, ItemStack stack, PoseStack ps, MultiBufferSource buffer, int look) {
+        if (stack.isEmpty()) {
+            return;
+        }
+        boolean left = arm == HumanoidArm.LEFT;
+        ps.pushPose();
+        model.translateToHand(arm, ps);
+        ps.mulPose(Axis.XP.rotationDegrees(-90));
+        ps.mulPose(Axis.YP.rotationDegrees(180));
+        ps.translate((left ? -1 : 1) * PX, .125f, -.625f);
+        Minecraft.getInstance().gameRenderer.itemInHandRenderer.renderItem(e, stack, left ? ItemDisplayContext.THIRD_PERSON_LEFT_HAND : ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
+                left, ps, new Darkened(buffer, look), FULL);
+        ps.popPose();
     }
 
     /**

@@ -332,6 +332,8 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.ARITHMANCY_SCENE.get(), com.waylays.arcanes.client.render.ArithmancySceneRenderer::new);
         event.registerEntityRenderer(ModEntities.CHRONOMANCY_SCENE.get(), com.waylays.arcanes.client.render.ChronomancySceneRenderer::new);
         event.registerEntityRenderer(ModEntities.UMBRA_SCENE.get(), com.waylays.arcanes.client.render.umbra.UmbraSceneRenderer::new);
+        event.registerEntityRenderer(ModEntities.REFLECT_SCENE.get(), com.waylays.arcanes.client.render.umbra.ReflectSceneRenderer::new);
+        event.registerEntityRenderer(ModEntities.DARK_DOUBLE.get(), com.waylays.arcanes.client.render.umbra.DoubleRenderer::new);
         event.registerEntityRenderer(ModEntities.STEAM_SCENE.get(), com.waylays.arcanes.client.render.steam.SteamSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.TERRA_SCENE.get(), com.waylays.arcanes.client.render.terra.TerraSceneRenderer::new);
         // The solid heart of a crystal: its cathedral's scene draws it

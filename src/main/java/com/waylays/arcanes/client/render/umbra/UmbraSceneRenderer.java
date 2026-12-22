@@ -32,7 +32,7 @@ import java.util.function.Consumer;
  * that comes off them, a hairline of cold light here and there, small white eyes in the dark.
  */
 public class UmbraSceneRenderer extends EntityRenderer<UmbraScene> {
-    private static final int FULL = VoidBodies.FULL, COLD = 0xC8D4E8;
+    static final int FULL = VoidBodies.FULL, COLD = 0xC8D4E8;
     private static final Vector3f X = new Vector3f(1, 0, 0), Z = new Vector3f(0, 0, 1);
 
     /** What light there is, drawn last of all, over the smoke. */
@@ -80,31 +80,31 @@ public class UmbraSceneRenderer extends EntityRenderer<UmbraScene> {
 
     // ---------------------------------------------------------------- what it is all made of
 
-    private static Vector3f v(double x, double y, double z) {
+    static Vector3f v(double x, double y, double z) {
         return new Vector3f((float) x, (float) y, (float) z);
     }
 
-    private static Vector3f v(Vec3 a) {
+    static Vector3f v(Vec3 a) {
         return a.toVector3f();
     }
 
-    private static float ramp(float x, float a, float b) {
+    static float ramp(float x, float a, float b) {
         return BossMesh.ramp(x, a, b);
     }
 
-    private static float hash(int seed) {
+    static float hash(int seed) {
         return BossMesh.hash(seed);
     }
 
     /** One puff of smoke. */
-    private static void puff(PoseStack ps, SceneBuffers buffer, WaterMesh.View view, Vector3f at, float size, float spin, int seed, float thick) {
+    static void puff(PoseStack ps, SceneBuffers buffer, WaterMesh.View view, Vector3f at, float size, float spin, int seed, float thick) {
         if (thick > .01f && size > .01f) {
             RitualMesh.billboard(Dark.smoke(buffer), ps, view, at, size, spin, -1, Dark.puff(seed, thick, 0), FULL);
         }
     }
 
     /** A blot of smoke lying on the ground. */
-    private static void blot(PoseStack ps, SceneBuffers buffer, Vector3f at, float size, float turn, int seed, float thick) {
+    static void blot(PoseStack ps, SceneBuffers buffer, Vector3f at, float size, float turn, int seed, float thick) {
         if (thick > .01f && size > .01f) {
             float c = Mth.cos(turn), s = Mth.sin(turn);
             BossMesh.plate(Dark.smoke(buffer), ps.last(), at, new Vector3f(c, 0, s), new Vector3f(-s, 0, c), size, Dark.puff(seed, thick, 0), FULL);
@@ -112,7 +112,7 @@ public class UmbraSceneRenderer extends EntityRenderer<UmbraScene> {
     }
 
     /** Smoke rising round (0, y, 0), within {@code r}, up to {@code h} above it, each puff {@code size} big at its widest. */
-    private static void rising(PoseStack ps, SceneBuffers buffer, WaterMesh.View view, int n, float r, float y, float h, float size, float age, float speed, int seed,
+    static void rising(PoseStack ps, SceneBuffers buffer, WaterMesh.View view, int n, float r, float y, float h, float size, float age, float speed, int seed,
                                float thick) {
         for (int i = 0; i < n; i++) {
             float t = (age * speed * (.7f + .6f * hash(seed + i * 5)) + hash(seed + i * 7)) % 1;
@@ -122,7 +122,7 @@ public class UmbraSceneRenderer extends EntityRenderer<UmbraScene> {
     }
 
     /** A strand of darkness along {@code pts}: {@code root} thick where it starts, {@code mid} on its way, drawn out to a point. */
-    private static void strand(PoseStack ps, SceneBuffers buffer, Vector3f[] pts, float root, float mid, int sides, int look) {
+    static void strand(PoseStack ps, SceneBuffers buffer, Vector3f[] pts, float root, float mid, int sides, int look) {
         int n = pts.length - 1;
         float[] radii = new float[n + 1];
         for (int i = 0; i <= n; i++) {
@@ -133,7 +133,7 @@ public class UmbraSceneRenderer extends EntityRenderer<UmbraScene> {
     }
 
     /** A strand from {@code a}, bent towards {@code m}, to {@code b}, writhing by {@code sway}. */
-    private static void whip(PoseStack ps, SceneBuffers buffer, Vector3f a, Vector3f m, Vector3f b, float thick, float sway, float age, int seed, int look) {
+    static void whip(PoseStack ps, SceneBuffers buffer, Vector3f a, Vector3f m, Vector3f b, float thick, float sway, float age, int seed, int look) {
         int segs = 14;
         Vector3f[] pts = new Vector3f[segs + 1];
         for (int i = 0; i <= segs; i++) {
@@ -145,7 +145,7 @@ public class UmbraSceneRenderer extends EntityRenderer<UmbraScene> {
     }
 
     /** A crack in the air (or the ground): a jagged black line, {@code thick} where it starts. */
-    private static void crack(PoseStack ps, SceneBuffers buffer, Vector3f a, Vector3f b, int points, float rough, float thick, int seed) {
+    static void crack(PoseStack ps, SceneBuffers buffer, Vector3f a, Vector3f b, int points, float rough, float thick, int seed) {
         Vector3f[] pts = BossMesh.jagged(a, b, points, rough, seed);
         float[] radii = new float[points];
         for (int i = 0; i < points; i++) {
@@ -183,7 +183,7 @@ public class UmbraSceneRenderer extends EntityRenderer<UmbraScene> {
         return 99;
     }
 
-    private static boolean own(LivingEntity e) {
+    static boolean own(LivingEntity e) {
         return e == Minecraft.getInstance().getCameraEntity() && Minecraft.getInstance().options.getCameraType().isFirstPerson();
     }
 
@@ -324,7 +324,7 @@ public class UmbraSceneRenderer extends EntityRenderer<UmbraScene> {
     }
 
     /** Coils of darkness round someone standing at {@code foot}. */
-    private static void coil(PoseStack ps, SceneBuffers buffer, Vector3f foot, float r, float h, float age, int seed, float k, float thick) {
+    static void coil(PoseStack ps, SceneBuffers buffer, Vector3f foot, float r, float h, float age, int seed, float k, float thick) {
         if (k < .3f) {
             return;
         }
@@ -506,7 +506,7 @@ public class UmbraSceneRenderer extends EntityRenderer<UmbraScene> {
      * A hairline ring of cold light round {@code at}, facing {@code to}: {@code r} its radius, {@code wide} its breadth,
      * brightest on one side ({@code turn}), at least {@code least} of that on the other.
      */
-    private static void ring(PoseStack ps, SceneBuffers buffer, Vector3f at, Vector3f to, float r, float wide, float turn, float least, float k) {
+    static void ring(PoseStack ps, SceneBuffers buffer, Vector3f at, Vector3f to, float r, float wide, float turn, float least, float k) {
         VertexConsumer c = BossMesh.light(buffer, VoidBody.WHITE);
         Vector3f s1 = BossMesh.across(to), s2 = new Vector3f(to).cross(s1);
         int n = 72;

@@ -86,13 +86,18 @@ public abstract class UmbraSpell extends AbstractSpell {
      * casting it for real (not from a scroll, which has nothing to cast again with).
      */
     static void openRecast(AbstractSpell spell, int spellLevel, LivingEntity caster, CastSource castSource, @Nullable MagicData data, int ticks) {
+        openRecast(spell, spellLevel, caster, castSource, data, 1, ticks);
+    }
+
+    /** As above, {@code again} more casts. */
+    static void openRecast(AbstractSpell spell, int spellLevel, LivingEntity caster, CastSource castSource, @Nullable MagicData data, int again, int ticks) {
         if (caster instanceof ServerPlayer && data != null && castSource != CastSource.SCROLL && !data.getPlayerRecasts().hasRecastForSpell(spell.getSpellId())) {
-            data.getPlayerRecasts().addRecast(new RecastInstance(spell.getSpellId(), spellLevel, 2, ticks, castSource, null), data);
+            data.getPlayerRecasts().addRecast(new RecastInstance(spell.getSpellId(), spellLevel, again + 1, ticks, castSource, null), data);
         }
     }
 
     /** What the second cast was for is over: it closes. */
-    static void closeRecast(AbstractSpell spell, LivingEntity caster) {
+    public static void closeRecast(AbstractSpell spell, LivingEntity caster) {
         if (caster instanceof ServerPlayer player) {
             var recasts = MagicData.getPlayerMagicData(player).getPlayerRecasts();
             if (recasts.hasRecastForSpell(spell.getSpellId())) {

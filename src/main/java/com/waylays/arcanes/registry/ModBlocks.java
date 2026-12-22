@@ -44,6 +44,11 @@ public final class ModBlocks {
             () -> new com.waylays.arcanes.umbra.FlaskBlock(com.waylays.arcanes.umbra.FlaskBlock.Kind.NIGHTCUT, BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_BLACK).strength(.4f).sound(SoundType.GLASS).noOcclusion()));
 
+    /** What the Abyssal Forge's bridges and walls are made of: there for a time only (see ReflectScene), and worth nothing. */
+    public static final DeferredHolder<Block, Block> VOID_MATTER = BLOCKS.register("void_matter",
+            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(3, 12).sound(SoundType.SCULK_SHRIEKER).noLootTable()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ArcanesOublies.MODID);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.waylays.arcanes.umbra.FlaskBlockEntity>> FLASK = BLOCK_ENTITIES.register("flask",
             () -> BlockEntityType.Builder.of(com.waylays.arcanes.umbra.FlaskBlockEntity::new, ROOTBOUND_FLASK.get(), CHAINED_PHYLACTERY.get(),

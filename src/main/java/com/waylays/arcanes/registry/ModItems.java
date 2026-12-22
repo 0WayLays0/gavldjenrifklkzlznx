@@ -156,6 +156,19 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> MEDICAL_TABLE = ITEMS.register("medical_table",
             () -> new net.minecraft.world.item.BlockItem(ModBlocks.MEDICAL_TABLE.get(), new Item.Properties()));
 
+    /** What the Abyssal Forge puts in a hand, for a time (see umbra/Abyssal). */
+    public static final DeferredHolder<Item, Item> ABYSSAL_BLADE = ITEMS.register("abyssal_blade",
+            () -> new com.waylays.arcanes.umbra.Abyssal.Blade(new Item.Properties().rarity(Rarity.RARE).fireResistant()
+                    .attributes(net.minecraft.world.item.DiggerItem.createAttributes(com.waylays.arcanes.umbra.Abyssal.TIER, 5, -2.2f))));
+    public static final DeferredHolder<Item, Item> ABYSSAL_AXE = ITEMS.register("abyssal_axe",
+            () -> new com.waylays.arcanes.umbra.Abyssal.Axe(new Item.Properties().rarity(Rarity.RARE).fireResistant()
+                    .attributes(net.minecraft.world.item.DiggerItem.createAttributes(com.waylays.arcanes.umbra.Abyssal.TIER, 8, -3.1f))));
+    public static final DeferredHolder<Item, Item> ABYSSAL_PICKAXE = ITEMS.register("abyssal_pickaxe",
+            () -> new com.waylays.arcanes.umbra.Abyssal.Pickaxe(new Item.Properties().rarity(Rarity.RARE).fireResistant()
+                    .attributes(net.minecraft.world.item.DiggerItem.createAttributes(com.waylays.arcanes.umbra.Abyssal.TIER, 1, -2.8f))));
+    public static final DeferredHolder<Item, Item> ABYSSAL_SHIELD = ITEMS.register("abyssal_shield",
+            () -> new com.waylays.arcanes.umbra.Abyssal.Shield(new Item.Properties().rarity(Rarity.RARE).fireResistant().durability(1200)));
+
     /** The potions (see umbra/FlaskItem): drunk, or set down as an ornament (sneaking). */
     public static final DeferredHolder<Item, Item> ROOTBOUND_FLASK = ITEMS.register("rootbound_flask",
             () -> new com.waylays.arcanes.umbra.FlaskItem(ModBlocks.ROOTBOUND_FLASK.get(), new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));

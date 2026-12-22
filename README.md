@@ -736,6 +736,19 @@ Codex** ; focus : œil de l'Ender, obsidienne pleureuse, éclat d'écho, teintur
 | **Devouring Tendrils** (rare, maintenu) | Des **tentacules noirs** montent de l'ombre du lanceur, passent ses épaules et jaillissent de sa main (22 blocs), là où il regarde. Ils broient ce qu'ils traversent, **saisissent** jusqu'à 4 ennemis, les promènent en l'air au gré du regard et les **fracassent au sol** quand on relâche. |
 | **Total Eclipse** (ultime, légendaire) | L'obscurité **déferle** autour du lanceur (22 à 30 blocs, 15 à 23 s) sous un **soleil noir**. Ses ennemis y sont ralentis et affaiblis ; toutes les 2,6 s, une nouvelle **vague** de ténèbres part du lanceur, les renverse et les aveugle. Le lanceur s'y régénère. À la fin, tout reflue en entraînant ceux qu'elle tient, et se referme sur eux. |
 
+**Le reflet : illusions obscures** (7 sorts, même école, même livre). ORIGINAL, d'après le cahier des charges donné. Le lanceur
+tire de son ombre des doubles entièrement noirs aux yeux blancs, et donne au vide un corps, une forme, une direction.
+
+| Sort | Effet |
+|---|---|
+| **Black Doppelgänger** (épique) | Un **double noir** sort du corps du lanceur et fait ce qu'il fait au même instant : il marche, frappe, s'accroupit, tient le même objet, ouvre portes et leviers devant lui. Il a un corps et de la vie (35 à 55 s). Relancer le **libère** : il se bat seul et rapporte les objets au sol. Relancer encore : on **échange sa place** avec lui. |
+| **False Presence** (rare) | Des **silhouettes noires** (4 à 6) se lèvent en cercle autour de 3 à 5 ennemis (16 blocs) et leur tombent dessus l'une après l'autre. Une sur trois a un corps et frappe vraiment ; rien ne les distingue. Les créatures qui visaient le lanceur s'en prennent à elles. |
+| **Void Grasp** (rare) | Des **bras noirs** sortent du sol, des murs et du plafond (26 blocs) et saisissent ennemis, objets, barques et wagonnets. Relancer : tout est **porté là où l'on regarde**, puis fracassé. Un boss est seulement ralenti. |
+| **Abyssal Forge** (rare) | Une **masse noire** attend devant le lanceur ; un panneau demande sa forme (clic, ou touches 1 à 6) : **lame, hache, pioche, bouclier, pont** (12 à 20 blocs) ou **mur** (5 × 3). Elle bouillonne, prend forme, durcit. Ce qu'elle fait dure 50 à 90 s ; lâché, il retourne au vide. |
+| **Void Shift** (épique) | L'espace se **plie** : la distance jusqu'au point visé (18 à 30 blocs, plus avec la puissance) disparaît, et deux **portes** restent ouvertes entre les deux lieux, pour tous. À 7 blocs du lanceur, les ennemis **ne vont plus où ils croient** et leurs tirs dévient. Relancer pour revenir. |
+| **Oblivion** (épique) | Une **sphère de néant** (5,5 à 7,5 blocs) avale projectiles, sorts et invocations ennemis, fait taire ceux qui y sont et leur prend leurs bénédictions (rendues en mana). Les **objets** qui y tombent disparaissent et sont **rendus** quand elle se ferme. |
+| **Thousand Faces** (ultime, légendaire) | Le lanceur se **disperse** en 12 à 20 lui-même, noirs, et devient noir parmi eux. Chacun court et se bat de son côté ; un sur trois a un corps. Relancer (3 fois) : on **prend la place** de celui qu'on regarde. |
+
 **Deux potions en 3D** (à boire, ou à poser accroupi : décor que l'on peut reprendre en le cassant). INSPIRÉES des
 images données, modèles originaux :
 

@@ -662,6 +662,14 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> WORLD_IN_HAND = register(new com.waylays.arcanes.spells.umbra.WorldInHandSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> DEVOURING_TENDRILS = register(new com.waylays.arcanes.spells.umbra.DevouringTendrilsSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> TOTAL_ECLIPSE = register(new com.waylays.arcanes.spells.umbra.TotalEclipseSpell());
+    // The Void's Reflection: the caster's black doubles, arms out of the walls, things forged of the dark, a distance folded away, a globe that forgets
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> BLACK_DOPPELGANGER = register(new com.waylays.arcanes.spells.umbra.BlackDoppelgangerSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> FALSE_PRESENCE = register(new com.waylays.arcanes.spells.umbra.FalsePresenceSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> VOID_GRASP = register(new com.waylays.arcanes.spells.umbra.VoidGraspSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> ABYSSAL_FORGE = register(new com.waylays.arcanes.spells.umbra.AbyssalForgeSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> VOID_SHIFT = register(new com.waylays.arcanes.spells.umbra.VoidShiftSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> OBLIVION = register(new com.waylays.arcanes.spells.umbra.OblivionSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> THOUSAND_FACES = register(new com.waylays.arcanes.spells.umbra.ThousandFacesSpell());
 
     // Arcane Steampunk: an arm that turns into weapons, meshed wheels for a shield, pylons, arms on the back, steps in the air, a great machine
     public static final DeferredHolder<AbstractSpell, AbstractSpell> ARCANE_PROSTHESIS = register(new com.waylays.arcanes.spells.steam.ArcaneProsthesisSpell());

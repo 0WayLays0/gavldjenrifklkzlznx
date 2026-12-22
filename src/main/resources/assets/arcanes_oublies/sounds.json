@@ -528,5 +528,61 @@
         "name": "arcanes_oublies:steam/overload"
       }
     ]
+  },
+  "void.double": {
+    "subtitle": "subtitles.arcanes_oublies.void.double",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:umbra/double"
+      }
+    ]
+  },
+  "void.faces": {
+    "subtitle": "subtitles.arcanes_oublies.void.faces",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:umbra/faces"
+      }
+    ]
+  },
+  "void.grasp": {
+    "subtitle": "subtitles.arcanes_oublies.void.grasp",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:umbra/grasp"
+      }
+    ]
+  },
+  "void.forge": {
+    "subtitle": "subtitles.arcanes_oublies.void.forge",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:umbra/forge"
+      }
+    ]
+  },
+  "void.harden": {
+    "subtitle": "subtitles.arcanes_oublies.void.harden",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:umbra/harden"
+      }
+    ]
+  },
+  "void.shift": {
+    "subtitle": "subtitles.arcanes_oublies.void.shift",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:umbra/shift"
+      }
+    ]
+  },
+  "void.oblivion": {
+    "subtitle": "subtitles.arcanes_oublies.void.oblivion",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:umbra/oblivion"
+      }
+    ]
   }
 }

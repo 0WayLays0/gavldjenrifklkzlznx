@@ -10,22 +10,30 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.client.render.SceneBuffers;
+import com.waylays.arcanes.entity.umbra.DarkDouble;
+import com.waylays.arcanes.entity.umbra.ReflectScene;
 import com.waylays.arcanes.entity.umbra.UmbraScene;
 import com.waylays.arcanes.entity.umbra.VoidForms;
 import com.waylays.arcanes.registry.ModEffects;
+import com.waylays.arcanes.registry.ModItems;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.player.Input;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -56,6 +64,13 @@ public final class UmbraClient {
             FlaskLook.load(event);
         }
 
+        /** The abyssal shield raised is held as a shield is. */
+        @SubscribeEvent
+        public static void shield(FMLClientSetupEvent event) {
+            event.enqueueWork(() -> ItemProperties.register(ModItems.ABYSSAL_SHIELD.get(), ResourceLocation.withDefaultNamespace("blocking"),
+                    (stack, level, holder, seed) -> holder != null && holder.isUsingItem() && holder.getUseItem() == stack ? 1 : 0));
+        }
+
         @SubscribeEvent
         public static void layers(RegisterGuiLayersEvent event) {
             event.registerBelowAll(ArcanesOublies.id("umbra_veil"), UmbraClient::veil);
@@ -77,6 +92,16 @@ public final class UmbraClient {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void before(RenderLivingEvent.Pre<?, ?> event) {
         LivingEntity e = event.getEntity();
+        if (VoidForms.shaded(e) && !(e instanceof DarkDouble)) {
+            // Among their thousand faces, nothing tells them from the others
+            event.setCanceled(true);
+            if (!e.isInvisible()) {
+                SceneBuffers buffer = SceneBuffers.begin();
+                DoubleRenderer.body(e, event.getPartialTick(), event.getPoseStack(), buffer, 1);
+                buffer.flush(event.getMultiBufferSource());
+            }
+            return;
+        }
         UmbraScene scene = VoidForms.of(e);
         if (scene != null && turned(scene, event.getPartialTick()) >= .995f
                 || e.getVehicle() instanceof UmbraScene ball && ball.getKind() == UmbraScene.Kind.ORB) {
@@ -97,6 +122,24 @@ public final class UmbraClient {
             SceneBuffers buffer = SceneBuffers.begin();
             VoidBodies.draw(e, event.getPartialTick(), event.getPoseStack(), buffer, Dark.left(Dark.BODY, k), 0, null);
             buffer.flush(event.getMultiBufferSource());
+        }
+    }
+
+    // ---------------------------------------------------------------- no way leads where it seems to
+
+    /** Led astray by a fold (Void Shift): one's own steps go another way than one means them to, and it changes. */
+    @SubscribeEvent
+    public static void astray(MovementInputUpdateEvent event) {
+        Player player = event.getEntity();
+        if (player.isSpectator() || player.isPassenger()) {
+            return;
+        }
+        for (ReflectScene s : player.level().getEntitiesOfClass(ReflectScene.class, player.getBoundingBox().inflate(96), s -> s.misleads(player))) {
+            Input in = event.getInput();
+            float a = (s.getId() % 2 == 0 ? 1 : -1) * (1.25f + .55f * Mth.sin(s.age(0) * .045f)), c = Mth.cos(a), n = Mth.sin(a), left = in.leftImpulse, on = in.forwardImpulse;
+            in.leftImpulse = left * c - on * n;
+            in.forwardImpulse = left * n + on * c;
+            return;
         }
     }
 

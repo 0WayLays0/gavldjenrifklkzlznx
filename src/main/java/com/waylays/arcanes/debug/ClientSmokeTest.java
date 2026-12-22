@@ -292,6 +292,10 @@ public final class ClientSmokeTest {
                 case "total_eclipse" -> new int[]{20, 52, 64};
                 // Struck, smashed flat, a shadow
                 case "erasure" -> new int[]{7, 10, 30};
+                // Its panel, the mass churning, the blade in hand
+                case "abyssal_forge" -> new int[]{10, 26, 52};
+                // Stepping out, round their foe, falling on them
+                case "black_doppelganger", "false_presence", "thousand_faces" -> new int[]{8, 22, 48};
                 // The hand out of the ground, over its foe, fallen
                 case "titan_judgment" -> new int[]{34, 54, 66};
                 // Its crystals coming out, then grown
@@ -330,6 +334,10 @@ public final class ClientSmokeTest {
         }
         if ("arcane_prosthesis".equals(shotName) && mc.player != null) {
             prosthesis(mc, server, ticks - shotCastTick);
+        }
+        // The Abyssal Forge asks what to be: told as a player would, or its panel would stay up over what comes next
+        if (mc.screen instanceof com.waylays.arcanes.client.render.umbra.ForgeScreen && ticks - shotCastTick >= 14) {
+            mc.screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_1, 0, 0);
         }
         if (shotName != null && mc.player != null) {
             // Seen from a little to the right and looking down, then from the left, then looking up over the caster

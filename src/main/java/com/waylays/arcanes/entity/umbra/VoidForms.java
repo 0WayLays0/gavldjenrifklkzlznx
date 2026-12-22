@@ -25,6 +25,23 @@ public final class VoidForms {
         }
     }
 
+    /** Those wholly black for now, as their doubles are (Thousand Faces), and when that was last said. */
+    private static final Map<Integer, Long> SHADES = new HashMap<>();
+
+    public static void shade(int entityId, long gameTime) {
+        SHADES.put(entityId, gameTime);
+        if (SHADES.size() > 128) {
+            SHADES.values().removeIf(t -> gameTime - t > 40);
+        }
+    }
+
+    /** Whether {@code e} goes as black as their doubles. */
+    public static boolean shaded(LivingEntity e) {
+        Long at = SHADES.get(e.getId());
+        long since = at == null ? -1 : e.level().getGameTime() - at;
+        return since >= 0 && since <= 2;
+    }
+
     /** The scene at work on {@code e}'s body, if any. */
     @Nullable
     public static UmbraScene of(LivingEntity e) {

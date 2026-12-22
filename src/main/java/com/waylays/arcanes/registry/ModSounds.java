@@ -38,6 +38,14 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> VOID_TENDRILS = register("void.tendrils");
     public static final DeferredHolder<SoundEvent, SoundEvent> VOID_ECLIPSE = register("void.eclipse");
     public static final DeferredHolder<SoundEvent, SoundEvent> VOID_WAVE = register("void.wave");
+    // Its Reflection: a double stepping out, a crowd of them, arms closing, the forge's mass and what comes of it, a distance folded, the globe that forgets
+    public static final DeferredHolder<SoundEvent, SoundEvent> VOID_DOUBLE = register("void.double");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VOID_FACES = register("void.faces");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VOID_GRASP = register("void.grasp");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VOID_FORGE = register("void.forge");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VOID_HARDEN = register("void.harden");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VOID_SHIFT = register("void.shift");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VOID_OBLIVION = register("void.oblivion");
 
     /** Arcane Steampunk's own sounds (made by tools/steam_assets.py): machines put together and folded away, the arm's four hands, wheels, rams, a heart running away. */
     public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_ASSEMBLE = register("steam.assemble");
