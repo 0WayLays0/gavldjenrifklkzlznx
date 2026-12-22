@@ -272,6 +272,24 @@ final class RoleplaySmoke {
                 p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             });
         });
+        // The screen effects, each given in turn and photographed (with "screen_fx" in the shots)
+        String[] fx = {"spotted_vision", "purple_veins", "red_veins", "green_veins", "blurred_vision", "crystals", "sweat", "stains"};
+        for (String name : fx) {
+            STEPS.add(mc -> server(mc, p -> {
+                for (String other : fx) {
+                    p.removeEffect(net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getHolder(com.waylays.arcanes.ArcanesOublies.id(other)).orElseThrow());
+                }
+                p.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getHolder(com.waylays.arcanes.ArcanesOublies.id(name)).orElseThrow(), 400, 1));
+            }));
+            STEPS.add(mc -> com.waylays.arcanes.rp.screen.client.ScreenFxClient.snap());
+            STEPS.add(mc -> ClientSmokeTest.shot(mc, "screen_fx", "screen_fx_" + name));
+        }
+        STEPS.add(mc -> server(mc, p -> {
+            for (String other : fx) {
+                p.removeEffect(net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getHolder(com.waylays.arcanes.ArcanesOublies.id(other)).orElseThrow());
+            }
+        }));
         // The character's sheet: /ficheedit opens it with its buttons, each press is kept and shown; /fiche shows it as kept
         int forge = Fiches.index("forge"), purete = Fiches.index("purete");
         STEPS.add(mc -> command(mc, "ficheedit " + mc.player.getGameProfile().getName()));

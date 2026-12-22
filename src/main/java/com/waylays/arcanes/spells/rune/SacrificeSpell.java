@@ -8,9 +8,13 @@ import io.redspace.ironsspellbooks.api.spells.CastType;
 import io.redspace.ironsspellbooks.api.spells.SpellAnimations;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.Utils;
+import io.redspace.ironsspellbooks.capabilities.magic.RecastInstance;
+import io.redspace.ironsspellbooks.capabilities.magic.RecastResult;
+import io.redspace.ironsspellbooks.api.spells.ICastDataSerializable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
@@ -24,7 +28,8 @@ import java.util.Optional;
 /**
  * Sacrifice (alchemy, on and off): one of the caster's senses, chosen at random, is given up (sight, speed, balance,
  * or some health) for spider legs of rune-stone on their back, which strike whoever comes near (or whom the caster looks
- * at, further than a hand reaches), throwing them back and leaving them withered or in darkness. Cast again to end it.
+ * at, further than a hand reaches), throwing them back and leaving them withered or in darkness. Cast again to end it:
+ * for a player that second cast is Iron's recast (free, at once, whatever their mana), open as long as the legs are on.
  * It has no end of its own, but the red lightning in the legs grows the longer they are kept, and after two minutes it
  * turns on the caster, harder each minute. INSPIRED by the "kagune" of a manga (Tokyo Ghoul): an original rune.
  */
@@ -57,10 +62,43 @@ public class SacrificeSpell extends RuneSpell {
         return Optional.of(SoundEvents.SPIDER_AMBIENT);
     }
 
+    /** How long the recast that ends the legs stays open (an hour: the legs have no end of their own). */
+    public static final int RECAST_TICKS = 20 * 60 * 60;
+
     @Override
     public void onCast(Level level, int spellLevel, LivingEntity entity, CastSource castSource, MagicData playerMagicData) {
-        toggle(level, spellLevel, entity);
+        AlchemyRite legs = toggle(level, spellLevel, entity);
+        // Called up: the cast that sends them away is open as a recast (no mana, no wait); sent away, Iron's closes it
+        if (legs != null && entity instanceof ServerPlayer && playerMagicData != null && castSource != CastSource.SCROLL
+                && !playerMagicData.getPlayerRecasts().hasRecastForSpell(getSpellId())) {
+            playerMagicData.getPlayerRecasts().addRecast(new RecastInstance(getSpellId(), spellLevel, 2, RECAST_TICKS, castSource, null), playerMagicData);
+        }
         super.onCast(level, spellLevel, entity, castSource, playerMagicData);
+    }
+
+    /** Sending them away takes no time. */
+    @Override
+    public int getEffectiveCastTime(int spellLevel, @javax.annotation.Nullable LivingEntity entity) {
+        return 0;
+    }
+
+    @Override
+    public void onRecastFinished(ServerPlayer serverPlayer, RecastInstance recastInstance, RecastResult recastResult, ICastDataSerializable castDataSerializable) {
+        // Only players get the recast, but the base would crash on a recast without one
+        if (serverPlayer != null) {
+            super.onRecastFinished(serverPlayer, recastInstance, recastResult, castDataSerializable);
+        }
+    }
+
+    /** The legs went on their own (their caster died, or left): the recast that would have sent them away closes. */
+    public static void closeRecast(LivingEntity caster) {
+        if (caster instanceof ServerPlayer player) {
+            var recasts = MagicData.getPlayerMagicData(player).getPlayerRecasts();
+            var id = com.waylays.arcanes.registry.ModSpells.SACRIFICE.get().getSpellId();
+            if (recasts.hasRecastForSpell(id)) {
+                recasts.removeRecast(recasts.getRecastInstance(id), RecastResult.TIMEOUT);
+            }
+        }
     }
 
     /** The legs called up, or sent away if they are on; null when they went. */
@@ -68,7 +106,7 @@ public class SacrificeSpell extends RuneSpell {
     public AlchemyRite toggle(Level level, int spellLevel, LivingEntity entity) {
         AlchemyRite on = AlchemyRite.legsOf(entity);
         if (on != null) {
-            on.discard();
+            on.sentAway();
             refuse(entity, "sacrifice_off");
             return null;
         }

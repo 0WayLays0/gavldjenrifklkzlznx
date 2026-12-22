@@ -26,8 +26,9 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Arcane Dome (alchemy, the ultimate rune): cast six times, each time a mark is laid where the caster looks, each mark
- * somewhere else; with the sixth, the marks rise into a dome over them, as big as they were spread. Inside it, the
+ * Arcane Dome (alchemy, the ultimate rune): cast six times, each time a mark is laid where the caster stands (under
+ * their feet), each mark somewhere else; with the sixth, the marks rise into a dome over them, as big as they were spread
+ * (up to {@link #MAX_RADIUS} blocks round: the caster walks the place out, then shuts it in). Inside it, the
  * offensive runes are cast again and again at everyone but the caster and their allies, and no foe walks out.
  * <p>
  * Its price: once the dome stands, its caster can use no magic at all for ten minutes (real time, kept with the world;
@@ -37,8 +38,14 @@ import java.util.Optional;
 @AutoSpellConfig
 @SuppressWarnings("unused")
 public class ArcaneDomeSpell extends RuneSpell {
-    /** How far the caster can lay a mark, how near two marks can be. */
-    public static final double RANGE = 24, APART = 3;
+    /** How near two marks can be; how big the dome can be (its radius, the smallest and the largest). */
+    public static final double APART = 3;
+    public static final float MIN_RADIUS = 6, MAX_RADIUS = 96;
+
+    /** Where a mark is laid: on the ground under the caster. */
+    public static Vec3 spot(Level level, LivingEntity caster) {
+        return SpellUtil.groundAt(level, caster.position(), 3, 1);
+    }
 
     public ArcaneDomeSpell() {
         super("arcane_dome", SpellRarity.LEGENDARY, 3, 2, CastType.INSTANT, SpellAnimations.TOUCH_GROUND_ANIMATION);
@@ -68,7 +75,7 @@ public class ArcaneDomeSpell extends RuneSpell {
 
     /** The caster's marks standing now. */
     public static List<AlchemyRite> marks(Level level, LivingEntity caster) {
-        return level.getEntitiesOfClass(AlchemyRite.class, caster.getBoundingBox().inflate(96),
+        return level.getEntitiesOfClass(AlchemyRite.class, caster.getBoundingBox().inflate(MAX_RADIUS * 2 + 8),
                 s -> s.isAlive() && s.getKind() == AlchemyRite.Kind.MARK && caster.getUUID().equals(s.getOwnerUUID()));
     }
 
@@ -77,7 +84,7 @@ public class ArcaneDomeSpell extends RuneSpell {
         if (level.isClientSide) {
             return true;
         }
-        Vec3 at = SpellUtil.aimedGround(level, entity, RANGE);
+        Vec3 at = spot(level, entity);
         for (AlchemyRite m : marks(level, entity)) {
             if (m.position().distanceTo(at) < APART) {
                 refuse(entity, "mark_too_close");
@@ -94,7 +101,7 @@ public class ArcaneDomeSpell extends RuneSpell {
 
     @Override
     public void onCast(Level level, int spellLevel, LivingEntity entity, CastSource castSource, MagicData playerMagicData) {
-        lay(level, spellLevel, entity, SpellUtil.aimedGround(level, entity, RANGE));
+        lay(level, spellLevel, entity, spot(level, entity));
         super.onCast(level, spellLevel, entity, castSource, playerMagicData);
     }
 
@@ -125,7 +132,7 @@ public class ArcaneDomeSpell extends RuneSpell {
             far = Math.max(far, Math.hypot(m.getX() - c.x, m.getZ() - c.z));
         }
         marks.forEach(AlchemyRite::discard);
-        float radius = (float) Math.min(28, Math.max(6, far + 1.5));
+        float radius = (float) Math.min(MAX_RADIUS, Math.max(MIN_RADIUS, far + 1.5));
         AlchemyRite dome = AlchemyRite.spawn(level, entity, this, spellLevel, AlchemyRite.Kind.DOME, SpellUtil.groundAt(level, c, 4, 1), new Vec3(0, 1, 0),
                 radius, domeTime(spellLevel), getPower(spellLevel, entity));
         if (entity instanceof ServerPlayer p && !p.getAbilities().instabuild && ArcanesConfig.domeLockMinutes() > 0) {

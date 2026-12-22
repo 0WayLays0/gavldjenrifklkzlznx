@@ -255,4 +255,35 @@ public final class AlchemyGameTests {
             return com.waylays.arcanes.spells.SpellUtil.groundAt(helper.getLevel(), at, 3, 1).add(0, .02, 0);
         }
     }
+
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "alchemy_wide_dome", timeoutTicks = 80)
+    public static void wideMarksRaiseAWideDome(GameTestHelper helper) {
+        GameTestSetup.clearLeftovers(helper);
+        Witch w = caster(helper, 4.5, 4.5);
+        Vec3 under = ArcaneDomeSpell.spot(helper.getLevel(), w);
+        helper.assertTrue(Math.hypot(under.x - w.getX(), under.z - w.getZ()) < .01 && Math.abs(under.y - w.getY()) < 1.5,
+                "a mark is not laid where its caster stands (" + under + " for " + w.position() + ")");
+        ArcaneDomeSpell spell = (ArcaneDomeSpell) ModSpells.ARCANE_DOME.get();
+        Vec3 c = at(helper, 4.5, 4.5);
+        // The chunks the far marks stand in, kept loaded (a mark in an unloaded chunk is not found)
+        var forced = GameTestSetup.forceChunksAround(helper, 3);
+        helper.runAfterDelay(10, () -> {
+            int need = ArcanesConfig.domeMarks();
+            AlchemyRite dome = null;
+            for (int k = 0; k < need; k++) {
+                double a = k * Math.PI * 2 / need;
+                dome = spell.lay(helper.getLevel(), 1, w, c.add(Math.cos(a) * 34, 0, Math.sin(a) * 34));
+            }
+            float size = dome == null ? 0 : dome.getSize();
+            if (dome != null) {
+                dome.discard();
+            }
+            for (var chunk : forced) {
+                helper.getLevel().setChunkForced(chunk.x, chunk.z, false);
+            }
+            helper.assertTrue(size > 34, "marks 68 blocks apart raised too small a dome: " + size);
+            GameTestSetup.clearLeftovers(helper);
+            helper.succeed();
+        });
+    }
 }

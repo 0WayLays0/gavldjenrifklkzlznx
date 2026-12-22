@@ -66,7 +66,7 @@ public class AlchemyRite extends SpellEffectEntity {
     public enum Sense { BLINDNESS, SLOWNESS, NAUSEA, HEALTH }
 
     /** Arcane Dome: how long a mark waits for the others, how often the dome casts its runes, at how many foes at once. */
-    public static final int MARK_TIME = 3600, DOME_EVERY = 40, DOME_TARGETS = 3;
+    public static final int MARK_TIME = 6000, DOME_EVERY = 40, DOME_TARGETS = 3;
     /** Sacrifice: how often the legs look for someone to strike, how often at the same one, how far, how far at the one looked at. */
     public static final int LEGS_EVERY = 8, LEGS_SAME = 20;
     public static final float LEGS_REACH = 4.5f, LEGS_AIM = 7.5f;
@@ -404,11 +404,23 @@ public class AlchemyRite extends SpellEffectEntity {
         }
     }
 
+    /** Whether the legs were sent away by their caster's cast (Iron's recast closes on its own then). */
+    private boolean sentAway;
+
+    /** The Sacrifice's caster sent the legs away (cast again). */
+    public void sentAway() {
+        sentAway = true;
+        discard();
+    }
+
     @Override
     public void remove(RemovalReason reason) {
         if (!level().isClientSide && getLivingOwner() instanceof LivingEntity caster) {
             if (getKind() == Kind.LEGS) {
                 giveBack(caster);
+                if (!sentAway) {
+                    com.waylays.arcanes.spells.rune.SacrificeSpell.closeRecast(caster);
+                }
             } else if (getKind() == Kind.PORTAL) {
                 lift(caster);
             }

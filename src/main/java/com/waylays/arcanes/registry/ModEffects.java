@@ -48,6 +48,23 @@ public final class ModEffects {
     public static final DeferredHolder<MobEffect, MobEffect> PARALYSED = EFFECTS.register("paralysed", com.waylays.arcanes.effect.ParalysedEffect::new);
     public static final DeferredHolder<MobEffect, MobEffect> STONE_PRICE = EFFECTS.register("stone_price", com.waylays.arcanes.effect.StonePriceEffect::new);
     public static final DeferredHolder<MobEffect, MobEffect> VOID_BOUND = EFFECTS.register("void_bound", com.waylays.arcanes.effect.VoidBoundEffect::new);
+    /** Seen on the player's screen only (see ScreenFxClient): for the consequences of the medical system, or /effect. */
+    public static final DeferredHolder<MobEffect, MobEffect> SPOTTED_VISION = EFFECTS.register("spotted_vision",
+            () -> new com.waylays.arcanes.effect.ScreenFxEffect(0x2A1838));
+    public static final DeferredHolder<MobEffect, MobEffect> PURPLE_VEINS = EFFECTS.register("purple_veins",
+            () -> new com.waylays.arcanes.effect.ScreenFxEffect(0x9A40E0));
+    public static final DeferredHolder<MobEffect, MobEffect> RED_VEINS = EFFECTS.register("red_veins",
+            () -> new com.waylays.arcanes.effect.ScreenFxEffect(0xD02030));
+    public static final DeferredHolder<MobEffect, MobEffect> GREEN_VEINS = EFFECTS.register("green_veins",
+            () -> new com.waylays.arcanes.effect.ScreenFxEffect(0x50B040));
+    public static final DeferredHolder<MobEffect, MobEffect> BLURRED_VISION = EFFECTS.register("blurred_vision",
+            () -> new com.waylays.arcanes.effect.ScreenFxEffect(0xB8C4D8));
+    public static final DeferredHolder<MobEffect, MobEffect> CRYSTALS = EFFECTS.register("crystals",
+            () -> new com.waylays.arcanes.effect.ScreenFxEffect(0xA8E0FF));
+    public static final DeferredHolder<MobEffect, MobEffect> SWEAT = EFFECTS.register("sweat",
+            () -> new com.waylays.arcanes.effect.ScreenFxEffect(0x9AC8F0));
+    public static final DeferredHolder<MobEffect, MobEffect> STAINS = EFFECTS.register("stains",
+            () -> new com.waylays.arcanes.effect.ScreenFxEffect(0x6A3018));
     /** Alphard: Malleable Flesh's hold, and the three mutations Forced Mutation leaves. */
     public static final DeferredHolder<MobEffect, MobEffect> ENGULFED = EFFECTS.register("engulfed", com.waylays.arcanes.effect.EngulfedEffect::new);
     public static final DeferredHolder<MobEffect, MobEffect> MUTATION_BLOAT = EFFECTS.register("mutation_bloat",

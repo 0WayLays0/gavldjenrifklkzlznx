@@ -1084,6 +1084,43 @@ NEW_ICONS = (("rune_crows", rune_crows_icon), ("spectral_chains", spectral_chain
              ("philosophers_stone", philosophers_stone_icon))
 
 
+def leg_texture(w=64, h=128):
+    """The Sacrifice's legs, wrapped round them (U round, V along): plates of dark violet chitin, a ridge at each joint,
+    lit as a rounded limb, thin red rune cracks running down them, violet specks (original art)."""
+    import numpy as np
+    rng = np.random.default_rng(9101)
+    u = (np.arange(w) + .5) / w
+    v = (np.arange(h) + .5) / h
+    U, V = np.meshgrid(u, v)
+    # Rounded: lit along one side of the limb, dark on the other
+    shade = .35 + .65 * np.clip(np.cos((U - .3) * 2 * np.pi) * .5 + .5, 0, 1) ** 1.5
+    seg = (V * 4) % 1
+    ridge = np.exp(-((seg - .04) / .05) ** 2) + .6 * np.exp(-((seg - .96) / .03) ** 2)
+    plate = .75 + .25 * np.sin(seg * np.pi)
+    base = np.array((14, 6, 22), float)
+    light = np.array((78, 44, 112), float)
+    rgb = base + (light - base) * (shade * plate)[..., None]
+    rgb = rgb * (1 - .55 * ridge[..., None]) + np.array((10, 4, 16)) * .55 * ridge[..., None]
+    # A glossy streak
+    rgb += np.array((150, 120, 190)) * (np.exp(-((U - .22) / .03) ** 2) * plate * .45)[..., None]
+    # Red rune cracks: jagged lines down each plate
+    img = np.zeros((h, w))
+    for k in range(6):
+        x = rng.random() * w
+        y0 = rng.integers(0, 4) * h / 4 + 3
+        for y in range(int(y0), int(y0 + h / 4 - 6)):
+            x += rng.normal(0, .8)
+            xi = int(x) % w
+            img[y % h, xi] = .85
+            img[y % h, (xi + 1) % w] = max(img[y % h, (xi + 1) % w], .3)
+    rgb = rgb * (1 - img[..., None]) + np.array((225, 30, 50)) * img[..., None]
+    specks = rng.random((h, w)) > .996
+    rgb[specks] = (170, 110, 255)
+    out = np.dstack([np.clip(rgb, 0, 255), np.full((h, w), 255)]).astype(np.uint8)
+    from PIL import Image as _I
+    return _I.fromarray(out, "RGBA")
+
+
 def art_main():
     g.save(_crow(True), "textures/entity/rune/crow_up.png")
     g.save(_crow(False), "textures/entity/rune/crow_down.png")
@@ -1096,6 +1133,7 @@ def art_main():
     g.save(script_texture(), "textures/entity/rune/script.png")
     g.save(smoke_texture(), "textures/entity/rune/smoke.png")
     g.save(vortex_texture(), "textures/entity/rune/vortex.png")
+    g.save(leg_texture(), "textures/entity/rune/leg.png")
     g.save(paralysed_effect_icon(), "textures/mob_effect/paralysed.png")
     g.save(stone_price_effect_icon(), "textures/mob_effect/stone_price.png")
     g.save(void_bound_effect_icon(), "textures/mob_effect/void_bound.png")

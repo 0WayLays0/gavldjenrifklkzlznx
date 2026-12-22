@@ -33,7 +33,7 @@ import static com.waylays.arcanes.client.render.ElementFx.FULL;
  */
 public class AlchemyRiteRenderer extends EntityRenderer<AlchemyRite> {
     private static final ResourceLocation MARK = tex("mark"), DOME = tex("dome"), BAND = tex("band"), FILL = tex("fill"), ALCHEMY = tex("alchemy"),
-            SCRIPT = tex("script"), SMOKE = tex("smoke"), VORTEX = tex("vortex");
+            SCRIPT = tex("script"), SMOKE = tex("smoke"), VORTEX = tex("vortex"), LEG = tex("leg");
     private static final int VIOLET = 0x9A4DFF, LATTICE = 0x6A2FC8, DEEP = 0x2A0840, NIGHT = 0x08020E, RED = 0xFF1A2A, EMBER = 0xFF6070, WHITE = 0xFFFFFF,
             SMOKE_VIOLET = 0x4A1C70;
     private static final BlockState[] RUNESTONE = {Blocks.POLISHED_DEEPSLATE.defaultBlockState(), Blocks.DEEPSLATE_TILES.defaultBlockState(),
@@ -235,13 +235,15 @@ public class AlchemyRiteRenderer extends EntityRenderer<AlchemyRite> {
         Vector3f c = new Vector3f();
         // Black glass, the violet lattice, the red writing running round it
         // Dark enough that inside it the day goes violet-black
-        BossMesh.sphere(BossMesh.see(buffer, FILL), p, c, r, 18, 32, 0, 0, .5f, BossMesh.argb(NIGHT, .78f * fade), FULL);
-        BossMesh.sphere(BossMesh.light(buffer, DOME), p, c, r, 18, 32, age * .0015f, 0, .5f, BossMesh.glow(LATTICE, .5f * fade), FULL);
+        // A larger dome is drawn finer, so that it stays round
+        int rings = Mth.clamp((int) (r * .8f), 16, 32), segs = Mth.clamp((int) (r * 1.4f), 32, 64);
+        BossMesh.sphere(BossMesh.see(buffer, FILL), p, c, r, rings, segs, 0, 0, .5f, BossMesh.argb(NIGHT, .78f * fade), FULL);
+        BossMesh.sphere(BossMesh.light(buffer, DOME), p, c, r, rings, segs, age * .0015f, 0, .5f, BossMesh.glow(LATTICE, .5f * fade), FULL);
         for (int k = 0; k < 4; k++) {
             float lat = .1f + k * .33f;
             band(buffer, p, c, r * .99f, lat, lat + .13f, k, age * (k % 2 == 0 ? .0015f : -.002f), BossMesh.glow(RED, Math.min(1, .9f * lit) * fade));
         }
-        BossMesh.sphere(BossMesh.light(buffer, DOME), p, c, r * .97f, 18, 32, -age * .002f + .5f, 0, .5f, BossMesh.glow(DEEP, .6f * fade), FULL);
+        BossMesh.sphere(BossMesh.light(buffer, DOME), p, c, r * .97f, rings, segs, -age * .002f + .5f, 0, .5f, BossMesh.glow(DEEP, .6f * fade), FULL);
         // Rows of red writing floating in it, turning
         for (int k = 0; k < 3; k++) {
             float h = r * (.18f + .2f * k), rr = r * (.78f - .17f * k);
@@ -264,12 +266,18 @@ public class AlchemyRiteRenderer extends EntityRenderer<AlchemyRite> {
     // ---------------------------------------------------------------- Sacrifice
 
     /** A leg's three joints (root on the back, knee high and out, foot down and out), in the caster's frame. */
+    /**
+     * A leg in the caster's frame (left, up, forward): its root on the upper back, its knee raised over and behind the
+     * shoulder, its next joint out over the shoulder, its point held forward, ahead of the caster, as if ready to strike;
+     * the four of a side fanned out, the higher inside, swaying.
+     */
     private static Vector3f[] leg(int side, int i, float age, int seed) {
-        float sway = Mth.sin(age * .12f + i * 1.3f + seed) * .18f, step = Mth.sin(age * .2f + i * 2.1f) * .12f;
-        Vector3f root = new Vector3f(side * .18f, 1.32f - i * .1f, -.2f - i * .04f);
-        Vector3f knee = new Vector3f(side * (1.05f + .1f * i), 2.15f - i * .12f + sway, -.55f + i * .32f);
-        Vector3f foot = new Vector3f(side * (1.9f + .15f * i), .35f + step, -.9f + i * .62f + sway);
-        return new Vector3f[]{root, knee, foot};
+        float sway = Mth.sin(age * .1f + i * 1.3f + seed) * .12f, poise = Mth.sin(age * .16f + i * 2.1f) * .08f;
+        Vector3f root = new Vector3f(side * (.12f + .04f * i), 1.45f - i * .1f, -.2f);
+        Vector3f knee = new Vector3f(side * (.5f + .2f * i), 2.3f - .14f * i + sway, -.6f + .05f * i);
+        Vector3f joint = new Vector3f(side * (.75f + .26f * i), 2.05f - .22f * i + sway * .6f, .35f + .14f * i);
+        Vector3f tip = new Vector3f(side * (.62f + .34f * i), 1.55f - .2f * i + poise, 1.45f + .22f * i);
+        return new Vector3f[]{root, knee, joint, tip};
     }
 
     /** From the caster's frame (left, up, forward) to the world's, for a body turned {@code yaw} degrees. */
@@ -301,24 +309,30 @@ public class AlchemyRiteRenderer extends EntityRenderer<AlchemyRite> {
             for (int i = 0; i < 4; i++) {
                 int n = (side < 0 ? 0 : 4) + i;
                 Vector3f[] j = leg(side, i, age, seed + n);
-                Vector3f root = world(j[0], yaw, at), knee = world(j[1], yaw, at), foot = world(j[2], yaw, at);
+                Vector3f root = world(j[0], yaw, at), knee = world(j[1], yaw, at), joint = world(j[2], yaw, at), foot = world(j[3], yaw, at);
                 if (n == striking && lunge > 0) {
-                    // The striking leg thrown out at its foe, the knee lifted
+                    // The striking leg thrown out at its foe, its joints following
                     Vector3f to = rel(e, target, pt, .6f);
                     foot.lerp(to, lunge);
-                    knee.lerp(new Vector3f(root).lerp(to, .5f).add(0, 1.1f, 0), lunge * .7f);
+                    joint.lerp(new Vector3f(knee).lerp(to, .55f).add(0, .5f, 0), lunge * .8f);
                 }
-                float w0 = .2f, w1 = .14f;
+                // Dark chitin, rune cracks down it, a ball at each joint, a red claw for its point
+                VertexConsumer chitin = buffer.getBuffer(net.minecraft.client.renderer.RenderType.entityCutoutNoCull(LEG));
                 if (!inside || new Vector3f(root).lerp(knee, .5f).distance(eye) > 1.1f) {
-                    stoneSegment(poseStack, buffer, light, root, knee, w0, seed + n * 3);
+                    BoneRender.tube(chitin, p, root, knee, .12f, .1f, 8, light, 0xFFFFFFFF);
                 }
-                stoneSegment(poseStack, buffer, light, knee, foot, w1, seed + n * 3 + 1);
-                // A red claw at its end, a rune glowing at the knee
-                stoneSegment(poseStack, buffer, light, foot, new Vector3f(foot).add(new Vector3f(foot).sub(knee).normalize().mul(.35f)), .06f, seed + n);
-                bloom(poseStack, buffer, view, foot, .55f + .4f * grow, RED, .55f + .3f * grow);
-                glyph(poseStack, buffer, view, new Vector3f(knee).add(0, .2f, 0), .32f, seed + n * 5, BossMesh.glow(VIOLET, .85f));
-                RitualMesh.shaft(BossMesh.light(buffer, BAND), p, eye, root, knee, .06f, BossMesh.glow(VIOLET, .55f), FULL);
-                RitualMesh.shaft(BossMesh.light(buffer, BAND), p, eye, knee, foot, .05f, BossMesh.glow(VIOLET, .5f), FULL);
+                BoneRender.ball(chitin, p, knee, .12f, light, 0xFFFFFFFF);
+                BoneRender.tube(chitin, p, knee, joint, .1f, .08f, 8, light, 0xFFFFFFFF);
+                BoneRender.ball(chitin, p, joint, .095f, light, 0xFFFFFFFF);
+                Vector3f reach = new Vector3f(foot).sub(joint);
+                float len = reach.length();
+                if (len > .05f) {
+                    BossMesh.horn(chitin, p, joint, reach.div(len), new Vector3f(0, -.08f, 0), len, .08f, 8, 6, 0xFFFFFFFF, 0xFFFF7080, light);
+                }
+                bloom(poseStack, buffer, view, foot, .45f + .4f * grow, RED, .55f + .3f * grow);
+                glyph(poseStack, buffer, view, new Vector3f(knee).add(0, .22f, 0), .3f, seed + n * 5, BossMesh.glow(VIOLET, .85f));
+                RitualMesh.shaft(BossMesh.light(buffer, BAND), p, eye, knee, joint, .05f, BossMesh.glow(VIOLET, .5f), FULL);
+                RitualMesh.shaft(BossMesh.light(buffer, BAND), p, eye, joint, foot, .045f, BossMesh.glow(RED, .45f), FULL);
                 // Violet smoke breathing out of the joints
                 for (int s = 0; s < 2; s++) {
                     float ph = (age * .018f + BossMesh.hash(seed + n * 11 + s * 5)) % 1;

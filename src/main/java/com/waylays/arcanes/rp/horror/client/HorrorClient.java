@@ -221,6 +221,14 @@ public final class HorrorClient {
         if (radius < .5f) {
             return;
         }
+        blur(g, radius, delta.getGameTimeDeltaPartialTick(false));
+    }
+
+    /**
+     * The game's own blur over what is drawn so far, {@code radius} strong (for fear here, and for blurred sight, see
+     * rp/screen/client/ScreenFxClient).
+     */
+    public static void blur(GuiGraphics g, float radius, float partialTick) {
         Minecraft mc = Minecraft.getInstance();
         g.flush();
         try {
@@ -232,11 +240,11 @@ public final class HorrorClient {
             Object chain = blurField == null ? null : blurField.get(mc.gameRenderer);
             if (chain instanceof net.minecraft.client.renderer.PostChain post) {
                 post.setUniform("Radius", radius);
-                post.process(delta.getGameTimeDeltaPartialTick(false));
+                post.process(partialTick);
             }
         } catch (Exception e) {
             blurField = null;
-            mc.gameRenderer.processBlurEffect(delta.getGameTimeDeltaPartialTick(false));
+            mc.gameRenderer.processBlurEffect(partialTick);
         }
         mc.getMainRenderTarget().bindWrite(false);
     }

@@ -426,7 +426,37 @@ def _cover(d, img, W, H):
         d.line((x, y, x + 3 * dx, y + 3 * dy), fill=BONE + (255,), width=1)
 
 
+def _effect_icon(draw):
+    img = Image.new("RGBA", (72, 72), (0, 0, 0, 0))
+    draw(ImageDraw.Draw(img), 72)
+    return img.resize((18, 18), Image.LANCZOS)
+
+
+def effect_icons():
+    """The effects' icons, 18 by 18: engulfed (a body wrapped in flesh), bloated, shrunk, twisted."""
+    def engulfed(d, S):
+        d.ellipse((22, 4, 50, 30), fill=(60, 50, 56, 255))
+        d.rounded_rectangle((18, 26, 54, 70), radius=10, fill=(60, 50, 56, 255))
+        for y in (32, 46, 60):
+            d.line([(10, y + 6), (36, y - 4), (62, y + 4)], fill=FLESH_LIGHT + (255,), width=9)
+    def bloat(d, S):
+        d.ellipse((8, 14, 64, 70), fill=FLESH_LIGHT + (255,), outline=FLESH_DARK + (255,), width=4)
+        d.ellipse((24, 2, 48, 26), fill=FLESH_LIGHT + (255,), outline=FLESH_DARK + (255,), width=4)
+    def shrink(d, S):
+        d.ellipse((28, 30, 44, 46), fill=FLESH_LIGHT + (255,), outline=FLESH_DARK + (255,), width=3)
+        d.rounded_rectangle((26, 44, 46, 68), radius=5, fill=FLESH_LIGHT + (255,), outline=FLESH_DARK + (255,), width=3)
+        for x0, x1 in ((6, 20), (66, 52)):
+            d.line([(x0, 20), (x1, 34)], fill=VEIN + (255,), width=5)
+    def twist(d, S):
+        pts = [(36 + 18 * math.sin(i * .5), 6 + i * 4.2) for i in range(16)]
+        d.line(pts, fill=FLESH_LIGHT + (255,), width=14)
+        d.line(pts, fill=VEIN + (255,), width=4)
+    return {"engulfed": engulfed, "mutation_bloat": bloat, "mutation_shrink": shrink, "mutation_twist": twist}
+
+
 def main():
+    for name, fn in effect_icons().items():
+        g.save(_effect_icon(fn), f"textures/mob_effect/{name}.png")
     g.save(flesh_texture(), "textures/entity/alphard/flesh.png")
     g.save(bone_texture(), "textures/entity/alphard/bone.png")
     g.save(vein_band(), "textures/entity/alphard/vein.png")
