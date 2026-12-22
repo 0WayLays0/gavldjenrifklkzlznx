@@ -445,6 +445,8 @@ public final class ClientSmokeTest {
                 });
             }
             case 12 -> {
+                // The last cast's gesture would hold it up before the eyes
+                com.waylays.arcanes.client.ClientAnimations.stop(mc.player);
                 mc.options.setCameraType(CameraType.FIRST_PERSON);
                 aim(mc, 0, 4);
             }

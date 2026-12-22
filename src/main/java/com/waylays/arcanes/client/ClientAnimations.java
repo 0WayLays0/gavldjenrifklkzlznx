@@ -46,4 +46,13 @@ public final class ClientAnimations {
         }
         layer.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(2, Ease.INOUTSINE), animationPlayer, true);
     }
+
+    /** Ends whatever body animation {@code player} is in. */
+    public static void stop(AbstractClientPlayer player) {
+        @SuppressWarnings("unchecked")
+        ModifierLayer<IAnimation> layer = (ModifierLayer<IAnimation>) PlayerAnimationAccess.getPlayerAssociatedData(player).get(SpellAnimations.ANIMATION_RESOURCE);
+        if (layer != null) {
+            layer.setAnimation(null);
+        }
+    }
 }

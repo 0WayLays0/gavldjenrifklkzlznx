@@ -874,7 +874,9 @@ def abyssal_items():
         g.save(_abyssal(rows, 991 + i), f"textures/item/{name}.png")
         g.write_json(f"models/item/{name}.json", {"parent": "minecraft:item/handheld", "textures": {"layer0": f"arcanes_oublies:item/{name}"}})
     # The blade is drawn by the game's code, in 3D, held as any sword is
-    third, first = {"translation": [0, 4, .5], "scale": [.85, .85, .85]}, {"translation": [1.13, 3.2, 1.13], "scale": [.68, .68, .68]}
+    third = {"translation": [0, 4, .5], "scale": [.85, .85, .85]}
+    # Before its bearer's eyes: turned a little to show its flat, the whole of it in sight, leaning in
+    first = {"translation": [-1, 3.4, -2.6], "scale": [.68, .68, .68]}
     g.write_json("models/item/abyssal_blade.json", {
         "parent": "minecraft:builtin/entity", "gui_light": "front", "textures": {"particle": "arcanes_oublies:block/void_matter"},
         "display": {
@@ -882,7 +884,7 @@ def abyssal_items():
             "fixed": {"rotation": [0, 180, 0], "scale": [1, 1, 1]},
             "head": {"rotation": [0, 180, 0], "translation": [0, 13, 7]},
             "thirdperson_righthand": {"rotation": [0, -90, 55], **third}, "thirdperson_lefthand": {"rotation": [0, 90, -55], **third},
-            "firstperson_righthand": {"rotation": [0, -90, 25], **first}, "firstperson_lefthand": {"rotation": [0, 90, -25], **first}}})
+            "firstperson_righthand": {"rotation": [27.4, -58.1, 45.4], **first}, "firstperson_lefthand": {"rotation": [27.4, -58.1, -44.6], **first}}})
     g.save(shield_texture(), "textures/item/abyssal_shield.png")
     # Held as the game's own shield is, but a model of its own: a slab, its two horned corners, a spike below, a handle
     face = {"uv": [0, 0, 7, 12], "texture": "#0"}
