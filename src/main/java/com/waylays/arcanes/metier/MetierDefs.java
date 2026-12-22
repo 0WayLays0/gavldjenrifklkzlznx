@@ -841,16 +841,16 @@ public final class MetierDefs {
         kitchen.name = "Cuisine";
         kitchen.game = Game.STIR;
         kitchen.blocks = new ArrayList<>(List.of("minecraft:smoker"));
-        Recipe stew = new Recipe();
-        stew.name = "Ragoût de champignons";
-        stew.difficulty = .8;
-        stew.game = Game.STIR;
-        stew.inputs = new ArrayList<>(List.of(new Ingredient("minecraft:bowl", 1), new Ingredient("minecraft:brown_mushroom", 1),
+        Recipe ragout = new Recipe();
+        ragout.name = "Ragoût de champignons";
+        ragout.difficulty = .8;
+        ragout.game = Game.STIR;
+        ragout.inputs = new ArrayList<>(List.of(new Ingredient("minecraft:bowl", 1), new Ingredient("minecraft:brown_mushroom", 1),
                 new Ingredient("minecraft:red_mushroom", 1)));
-        stew.partial = new ArrayList<>(List.of(new Reward("minecraft:mushroom_stew", 1, 1)));
+        ragout.partial = new ArrayList<>(List.of(new Reward("minecraft:mushroom_stew", 1, 1)));
         Reward hearty = new Reward("minecraft:rabbit_stew", 1, 1);
         hearty.components = parseObject("{\"minecraft:custom_name\":\"{\\\"text\\\":\\\"Ragoût du chef\\\",\\\"italic\\\":false,\\\"color\\\":\\\"gold\\\"}\"}");
-        stew.perfect = new ArrayList<>(List.of(hearty));
+        ragout.perfect = new ArrayList<>(List.of(hearty));
         Recipe soup = new Recipe();
         soup.name = "Soupe de betterave";
         soup.game = Game.CHOP;
@@ -869,7 +869,7 @@ public final class MetierDefs {
         skewer.partial = new ArrayList<>(List.of(kebab));
         skewer.perfect = new ArrayList<>(List.of(feast));
         skewer.critical = new ArrayList<>(List.of(new Reward("minecraft:stick", 2, 2)));
-        kitchen.recipes = new ArrayList<>(List.of(stew, soup, skewer));
+        kitchen.recipes = new ArrayList<>(List.of(ragout, soup, skewer));
         kitchen.durability = 0;
         kitchen.durabilityCritical = 0;
         c.metiers.add(kitchen);
