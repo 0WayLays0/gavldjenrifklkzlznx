@@ -172,16 +172,13 @@ public class EarthGame extends MinigameScreen {
             ItemStack it = c.stone ? (Math.floorMod((int) c.spin, 2) == 0 ? stone : gravel) : earth;
             Draw.itemRotated(g, it, c.x, c.y, c.stone ? .8f : .9f, c.spin * time * .05f);
         }
-        // The sieve: a wooden frame round a mesh, shaking when a stone hits it
+        // The sieve: a frame of oak round a mesh of iron bars, shaking when a stone hits it
         float sx = sieveX + (shake > 0 ? Mth.sin(time * 60) * 3 * shake : 0);
         float x0 = sx - SIEVE_W / 2, x1 = sx + SIEVE_W / 2;
-        Draw.rect(g, x0, SIEVE_Y, x1, SIEVE_Y + 8, 0xFF2A1E14);
-        for (float x = x0 + 4; x < x1 - 2; x += 5) {
-            Draw.rect(g, x, SIEVE_Y + 1, x + 1, SIEVE_Y + 7, 0xFF9A9A90);
-        }
-        Draw.rect(g, x0 + 2, SIEVE_Y + 3.5f, x1 - 2, SIEVE_Y + 4.5f, 0xFF9A9A90);
-        box(g, x0 - 3, SIEVE_Y - 2, x0 + 1, SIEVE_Y + 10, 0xFF8A6238, 0xFF000000);
-        box(g, x1 - 1, SIEVE_Y - 2, x1 + 3, SIEVE_Y + 10, 0xFF8A6238, 0xFF000000);
+        McArt.tiles(g, "block/iron_bars", x0, SIEVE_Y - 2, x1, SIEVE_Y + 10, 12, .95f);
+        McArt.block(g, "block/oak_planks", x0 - 4, SIEVE_Y + 8, x1 - x0 + 8, 4, 1f);
+        McArt.block(g, "block/stripped_oak_log", x0 - 4, SIEVE_Y - 4, 5, 16, 1f);
+        McArt.block(g, "block/stripped_oak_log", x1 - 1, SIEVE_Y - 4, 5, 16, 1f);
         // What it holds so far
         for (int i = 0; i < Math.min(caught, 6); i++) {
             Draw.itemAt(g, earth, x0 + 9 + i * 9, SIEVE_Y - 3, 9);

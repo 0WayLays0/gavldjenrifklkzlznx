@@ -96,36 +96,39 @@ public class StirGame extends MinigameScreen {
             lastMy = my;
         }
         float done = liveScore();
-        // The pot: its iron rim, the dish in it going from its ingredients' colour to a cooked brown, darker as it burns
-        Draw.disc(g, CX, CY, R + 8, 0xFF1C1C20);
-        Draw.ring(g, CX, CY, R + 8, 0xFF5A5A64, false);
+        // The cauldron seen from above: its iron inside, the dish in it (the game's water, tinted from its ingredients'
+        // colour to a cooked brown, darker as it burns), its rim over it
         int raw = 0xFF5A8A3A, cooked = 0xFFB0703A, burnt = 0xFF2A1408;
         int soup = Draw.lerp(Draw.lerp(raw, cooked, Mth.clamp(time / duration, 0, 1)), burnt, burn * .8f);
-        Draw.disc(g, CX, CY, R, soup);
-        // Bubbles rising and bursting, more as it boils
+        float half = R + 10, inner = half * 14 / 16f;
+        McArt.block(g, "block/cauldron_inner", CX - half, CY - half, 2 * half, 2 * half, .8f);
+        McArt.block(g, "block/water_still", CX - inner, CY - inner, 2 * inner, 2 * inner, soup & 0xFFFFFF, 1f, 1);
+        McArt.block(g, "block/cauldron_top", CX - half, CY - half, 2 * half, 2 * half, 1f);
+        // Bubbles rising and bursting (the game's bubble and its pop), more as it boils
         for (int i = 0; i < 10; i++) {
             float t = (time * (.6f + i * .07f) + i * .37f) % 1;
             float a = i * 2.39f + time * .3f, d = R * .8f * ((i * 37 % 10) / 10f);
-            Draw.ring(g, CX + Mth.cos(a) * d, CY + Mth.sin(a) * d, 2 + 3 * t, Draw.argb((int) (160 * (1 - t)), Draw.lerp(soup, 0xFFFFFFFF, .5f)), false);
+            String bubble = t < .7f ? "bubble" : "bubble_pop_" + Mth.clamp((int) ((t - .7f) / .3f * 5), 0, 4);
+            McArt.particle(g, bubble, CX + Mth.cos(a) * d, CY + Mth.sin(a) * d, 5 + 4 * t, Draw.lerp(soup, 0xFFFFFFFF, .6f) & 0xFFFFFF, .9f);
         }
         // Its ingredients carried round by the stirring
         for (int i = 0; i < inputs.size() && i < 4; i++) {
             float a = angle * .7f + i * Mth.TWO_PI / Math.min(4, inputs.size());
             Draw.itemRotated(g, inputs.get(i), CX + Mth.cos(a) * R * .45f, CY + Mth.sin(a) * R * .45f, .7f, a * 40);
         }
-        // Steam, or smoke when it catches
+        // Steam (the game's smoke), dark smoke when it catches
         for (int i = 0; i < 5; i++) {
             float t = (time * .5f + i * .2f) % 1;
-            int c = burn > .5f ? 0x2A2A2A : 0xF0F0F0;
-            Draw.disc(g, CX - 30 + i * 15 + Mth.sin(time * 2 + i) * 4, CY - R - 8 - t * 26, 4 + t * 6, Draw.argb((int) (110 * (1 - t)), c));
+            McArt.particle(g, McArt.smoke(t), CX - 30 + i * 15 + Mth.sin(time * 2 + i) * 4, CY - half - 6 - t * 22, 10 + t * 8, burn > .5f ? 0x2A2A2A : 0xF0F0F0,
+                    .8f * (1 - t));
         }
-        // The ladle's mark, and the ladle held where the hand is
+        // The ladle's mark, and the ladle held where the hand is: an oak handle from the middle, the bowl at the hand
         float k = .6f + .4f * follow;
         Draw.ring(g, markX(), markY(), reach, Draw.argb(200, Draw.lerp(0xFFFFD84A, 0xFF7CE07A, follow)), true);
         Draw.disc(g, markX(), markY(), 3, Draw.argb((int) (255 * k), 0xFFFFF4C0));
         float hx = lastMx < 0 ? markX() : lastMx, hy = lastMy < 0 ? markY() : lastMy;
         ItemStack ladle = tool.isEmpty() ? new ItemStack(Items.BOWL) : tool;
-        Draw.line(g, CX, CY, hx, hy, 3, 0xFF6A4A2A);
+        McArt.bar(g, "block/stripped_oak_log", CX, CY, hx, hy, 4, 1f);
         Draw.itemAt(g, ladle, hx, hy, 14);
         // How far the dish has come, and how far it has caught
         float bx0 = AX1 - 30, bx1 = AX1 - 22;
