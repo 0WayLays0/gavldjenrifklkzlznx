@@ -313,14 +313,6 @@
       }
     ]
   },
-  "void.rise": {
-    "subtitle": "subtitles.arcanes_oublies.void.rise",
-    "sounds": [
-      {
-        "name": "arcanes_oublies:umbra/rise"
-      }
-    ]
-  },
   "void.erase": {
     "subtitle": "subtitles.arcanes_oublies.void.erase",
     "sounds": [
@@ -334,14 +326,6 @@
     "sounds": [
       {
         "name": "arcanes_oublies:umbra/orb"
-      }
-    ]
-  },
-  "void.river": {
-    "subtitle": "subtitles.arcanes_oublies.void.river",
-    "sounds": [
-      {
-        "name": "arcanes_oublies:umbra/river"
       }
     ]
   },
@@ -398,6 +382,30 @@
     "sounds": [
       {
         "name": "arcanes_oublies:terra/impact"
+      }
+    ]
+  },
+  "void.rift": {
+    "subtitle": "subtitles.arcanes_oublies.void.rift",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:umbra/rift"
+      }
+    ]
+  },
+  "void.tendrils": {
+    "subtitle": "subtitles.arcanes_oublies.void.tendrils",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:umbra/tendrils"
+      }
+    ]
+  },
+  "void.wave": {
+    "subtitle": "subtitles.arcanes_oublies.void.wave",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:umbra/wave"
       }
     ]
   }

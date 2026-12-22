@@ -31,12 +31,13 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> UMBRELIN_DODGE = register("umbrelin.dodge");
     public static final DeferredHolder<SoundEvent, SoundEvent> UMBRELIN_ROAR = register("umbrelin.roar");
 
-    /** Void Magic's own sounds (made by tools/umbra_assets.py): a body given up, a foe erased, the bubble, the river, the eclipse. */
-    public static final DeferredHolder<SoundEvent, SoundEvent> VOID_RISE = register("void.rise");
+    /** Void Magic's own sounds (made by tools/umbra_assets.py): the world torn, a foe erased, the ball of darkness, the tendrils, the eclipse, its waves. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> VOID_RIFT = register("void.rift");
     public static final DeferredHolder<SoundEvent, SoundEvent> VOID_ERASE = register("void.erase");
     public static final DeferredHolder<SoundEvent, SoundEvent> VOID_ORB = register("void.orb");
-    public static final DeferredHolder<SoundEvent, SoundEvent> VOID_RIVER = register("void.river");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VOID_TENDRILS = register("void.tendrils");
     public static final DeferredHolder<SoundEvent, SoundEvent> VOID_ECLIPSE = register("void.eclipse");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VOID_WAVE = register("void.wave");
 
     /** Earth and Stone's own sounds (made by tools/terra_assets.py): the ground breaking, slabs locking, shards, crystals, a titan's hand and its fall. */
     public static final DeferredHolder<SoundEvent, SoundEvent> TERRA_QUAKE = register("terra.quake");

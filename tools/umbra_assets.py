@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Void Magic's art and sounds (the school of the Eclipse): eyes of white light and their rays, the corona of a black
-sun, the threads of a river of stars, a bubble of glass, the potions' glass, bark, moss, leaves, crystal and iron, the five spell
-icons, the effects' icons, the Codex of the Eclipse, its affinity ring, and five sounds made here from noise and sines.
-The bodies filled with stars are not a texture but a shader (shaders/core/void_body).
+"""Void Magic's art and sounds (the school of the Eclipse): the small white eyes in its dark, the potions' glass, bark,
+moss, leaves, crystal and iron, the five spell icons, the effects' icons, the smoke at the edge of sight, the Codex of the
+Eclipse, its affinity ring, and six sounds made here from noise and sines. The darkness itself, and its smoke, are not
+textures but shaders (shaders/core/umbra_dark, umbra_smoke; void_body: what the Chained Phylactery holds).
 Called by gen_assets.py (run that one, or this file alone; needs ffmpeg with libvorbis for the sounds). Original art,
-INSPIRED by the user's brief (a being of living darkness, starry skin, white eyes) and by the mood of the pictures they
-sent; nothing is copied from them.
+INSPIRED by the user's brief (a living darkness, matte black, white eyes) and by the mood of the pictures they sent;
+nothing is copied from them.
 """
 import json
 import math
@@ -21,12 +21,9 @@ import codex_kit as ck
 import gen_assets as g
 from alphard_assets import _tile_noise, _ridged, _ramp, _shade, _blend
 
-BG = (22, 26, 52)
-NIGHT = (3, 3, 10)
-STAR = (236, 242, 255)
-BLUE = (120, 160, 255)
-VIOLET = (170, 110, 255)
-ROSE = (255, 150, 170)
+BG = (124, 130, 142)
+NIGHT = (14, 15, 19)
+PALE = (232, 238, 248)
 DIR = "textures/entity/umbra/"
 
 
@@ -34,11 +31,6 @@ def _img(rgb, alpha=None):
     h, w = rgb.shape[:2]
     a = np.full((h, w), 255.0) if alpha is None else np.clip(alpha, 0, 255)
     return Image.fromarray(np.dstack([np.clip(rgb, 0, 255), a]).astype(np.uint8), "RGBA")
-
-
-def _light(k, colour=(255, 255, 255)):
-    """Light to be added: {k} (0 to 1) of {colour} on black."""
-    return _img(np.clip(k, 0, 1)[..., None] * np.array(colour, float))
 
 
 def _grid(w, h):
@@ -58,109 +50,14 @@ def eye():
     return _img(np.dstack([k * 238 + inside * 17, k * 244 + inside * 11, k * 255]))
 
 
-def ray():
-    """A ray of light: bright at its root (left), drawn out to nothing, soft across."""
-    x, y = _grid(256, 32)
-    t = (x + 1) / 2
-    width = .55 * (1 - t) ** .6 + .04
-    k = np.exp(-(y / width) ** 2 * 3) * (1 - t) ** 1.8 * np.clip(t / .02, 0, 1)
-    k += np.exp(-(y / (width * .22)) ** 2) * (1 - t) ** 2.6 * .6
-    return _light(k * np.clip((1 - np.abs(y)) / .3, 0, 1), (225, 236, 255))
-
-
-def flare():
-    """A star of light: a hot heart, four long points, a faint ring."""
-    x, y = _grid(128, 128)
-    r = np.hypot(x, y)
-    k = np.exp(-r * r * 60) + .45 * np.exp(-r * 7)
-    for a, b in ((x, y), (y, x)):
-        k += .8 * np.exp(-np.abs(a) * 46) * np.exp(-np.abs(b) * 4.2)
-    k += .1 * np.exp(-((r - .52) / .03) ** 2)
-    return _light(k * np.clip((1 - r) / .3, 0, 1), (232, 240, 255))
-
-
-def corona(size=512):
-    """The corona of an eclipsed sun: a thin blinding ring, streamers of all lengths thrown out from it, loops of fire at
-    its edge. The black disc before it is drawn by the game (its radius: .36 of the half width)."""
-    x, y = _grid(size, size)
-    r = np.hypot(x, y)
-    a = np.arctan2(y, x)
-    ro = .36
-    rng = np.random.default_rng(901)
-    # How far the streamers reach, by angle: a few long ones, many short
-    reach = np.zeros_like(a)
-    for f, amp in ((2, .30), (3, .2), (5, .16), (9, .12), (17, .1), (31, .08), (57, .06)):
-        reach += amp * np.cos(f * a + rng.random() * 6.28)
-    reach = .16 + .16 * np.clip(.5 + reach, 0, 1.6)
-    out = np.clip(r - ro, 0, None)
-    fine = np.zeros_like(a)
-    for f in (41, 73, 117, 171):
-        fine += np.cos(f * a + rng.random() * 6.28 + 5 * r)
-    k = np.exp(-out / reach * 1.7) * (.62 + .1 * fine) * .8
-    k += np.exp(-out / .022) * 1.2
-    k = np.where(r < ro, np.exp(-(ro - r) / .008) * 1.2, k)
-    # Loops of rose fire standing on its edge
-    fire = np.zeros_like(r)
-    for i in range(7):
-        ang, w, h = rng.random() * 6.28, .035 + .03 * rng.random(), .03 + .04 * rng.random()
-        px = (x * math.cos(ang) + y * math.sin(ang)) - ro
-        py = -x * math.sin(ang) + y * math.cos(ang)
-        d = np.abs(np.hypot(px / h, py / w) - 1)
-        fire = np.maximum(fire, np.exp(-(d / .22) ** 2) * (px > -.01))
-    k *= np.clip((1 - r) / .25, 0, 1)
-    cool = np.clip(out / .5, 0, 1)
-    rgb = k[..., None] * (np.array((255, 250, 244)) * (1 - cool[..., None]) + np.array((150, 178, 255)) * cool[..., None])
-    rgb += fire[..., None] * np.array((255, 96, 120)) * .8
-    return _img(rgb)
-
-
-def stream(w=64, h=256):
-    """The threads of a river of light, tiling along it (V): many fine lines of their own brightness, knots of light."""
-    rng = np.random.default_rng(902)
-    x = (np.arange(w) + .5) / w * 2 - 1
-    k = np.zeros((h, w))
-    v = np.arange(h) / h * 2 * math.pi
-    for _ in range(26):
-        c, amp, f, ph = rng.normal(0, .36), rng.random() * .06, rng.integers(1, 3), rng.random() * 6.28
-        width, bright = .012 + .03 * rng.random() ** 2, .25 + .75 * rng.random() ** 2
-        centre = c + amp * np.sin(f * v + ph)
-        beat = .55 + .45 * np.sin(rng.integers(1, 4) * v + rng.random() * 6.28)
-        k += np.exp(-((x[None, :] - centre[:, None]) / width) ** 2) * bright * beat[:, None]
-    k *= np.clip((1 - np.abs(x)) / .35, 0, 1)[None, :]
-    return _light(k)
-
-
-def bubble(size=256):
-    """A bubble seen from the front: a bright thin rim, a wide faint one, two highlights, threads of light inside it."""
-    x, y = _grid(size, size)
-    r = np.hypot(x, y)
-    a = np.arctan2(y, x)
-    rim = np.exp(-((r - .9) / .022) ** 2) * (.75 + .25 * np.sin(a * 2 + 1))
-    wide = np.clip((r - .35) / .55, 0, 1) ** 4 * (r < .9) * .5
-    out = np.exp(-np.clip(r - .9, 0, None) / .02) * (r >= .9) * .5
-    hi = np.exp(-(((x + .42) / .2) ** 2 + ((y + .58) / .07) ** 2 + (x * y * 1.2 - .3) ** 2)) * .9
-    lo = np.exp(-((r - .8) / .03) ** 2) * np.clip(np.cos(a - .9), 0, 1) ** 6 * .8
-    scratch = np.clip((_ridged(size, 4, 903, 4) - .93) / .06, 0, 1) * np.clip((r - .55) / .3, 0, 1) * (r < .9) * .5
-    return _light(rim + wide + out + hi + lo + scratch, (214, 232, 255))
-
-
 def veil(w=512, h=288):
-    """What is seen at the edge of sight with the void's eyes: darkness creeping in, ragged, stars in it."""
+    """What is seen at the edge of sight in the dark: black smoke creeping in, ragged."""
     x, y = _grid(w, h)
     n = np.asarray(Image.fromarray((_tile_noise(256, 4, 906, 5) * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC), float) / 255
-    d = np.hypot(x * .92, y * .98) + (n - .5) * .55
-    a = np.clip((d - .78) / .5, 0, 1) ** 1.4
-    rgb = np.full((h, w, 3), 1.0) * np.array((4, 6, 16)) + (np.clip(n - .5, 0, 1) * 60)[..., None] * np.array((.5, .6, 1.3))
-    img = _img(rgb, a * 245).copy()
-    rng = np.random.default_rng(907)
-    px = img.load()
-    for _ in range(620):
-        sx, sy = int(rng.random() * w), int(rng.random() * h)
-        k = a[sy, sx]
-        if k > .25:
-            b = (.3 + .7 * rng.random() ** 3)
-            px[sx, sy] = tuple(int(c * b) for c in STAR) + (int(min(1, k * 1.3) * 255),)
-    return img
+    m = np.asarray(Image.fromarray((_tile_noise(256, 7, 908, 4) * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC), float) / 255
+    d = np.hypot(x * .92, y * .98) + (n - .5) * .75 + (m - .5) * .25
+    a = np.clip((d - .74) / .5, 0, 1) ** 1.3
+    return _img(np.full((h, w, 3), 1.0) * (np.clip(m - .5, 0, 1) * 26)[..., None], a * 250)
 
 
 # ---------------------------------------------------------------- the potions
@@ -234,138 +131,139 @@ def moss(size=32):
 
 # ---------------------------------------------------------------- icons
 
-def _sky(img, S, seed, n=46, dark=None):
-    """Stars over the icon (only where {dark}, a mask, is lit)."""
-    rng = np.random.default_rng(seed)
-    px = img.load()
-    for _ in range(n):
-        x, y = int(rng.random() * S), int(rng.random() * S)
-        if dark is not None and dark.getpixel((x, y)) < 128:
-            continue
-        k = .35 + .65 * rng.random()
-        r, gg, b, a = px[x, y]
-        px[x, y] = tuple(int(c + (s - c) * k) for c, s in zip((r, gg, b), STAR)) + (a,)
-
-
-def _body(img, S, shape, rim=(150, 184, 255), seed=1, stars=60):
-    """A black shape edged in cold light, stars in it: {shape}(draw) draws it white on black."""
+def _body(img, S, shape, rim=(214, 224, 240), fray=0, seed=1):
+    """A black shape, a hairline of cold light round it, {fray} of its edge gone to smoke: {shape}(draw) draws it white on black."""
     m = Image.new("L", (S, S), 0)
     shape(ImageDraw.Draw(m))
-    soft = np.asarray(m.filter(ImageFilter.GaussianBlur(S / 24)), float) / 255
     hard = np.asarray(m, float) / 255
     base = np.asarray(img, float)
-    glow = np.clip(soft * (1 - hard) * 1.7, 0, 1)[..., None]
-    base[..., :3] = np.clip(base[..., :3] + glow * np.array(rim, float), 0, 255)
-    inner = np.clip(hard - np.asarray(m.filter(ImageFilter.MinFilter(3)), float) / 255, 0, 1)[..., None]
-    base[..., :3] = base[..., :3] * (1 - hard[..., None]) + np.array((4, 5, 12)) * hard[..., None]
-    base[..., :3] = base[..., :3] * (1 - inner * .8) + np.array(rim, float) * inner * .8
+    if fray:
+        soft = np.asarray(m.filter(ImageFilter.GaussianBlur(S / 14)), float) / 255
+        n = np.asarray(Image.fromarray((_tile_noise(128, 5, 900 + seed, 4) * 255).astype(np.uint8)).resize((S, S), Image.BICUBIC), float) / 255
+        smoke = np.clip((soft * 1.7 - n) * 2.2, 0, 1) * fray
+        base[..., :3] *= (1 - smoke[..., None])
+    wide = np.asarray(m.filter(ImageFilter.MaxFilter(3)), float) / 255
+    edge = np.clip(wide - hard, 0, 1)[..., None] * (.75 if not fray else .3)
+    base[..., :3] = base[..., :3] * (1 - edge) + np.array(rim, float) * edge
+    base[..., :3] = base[..., :3] * (1 - hard[..., None]) + np.array((3, 3, 5)) * hard[..., None]
     base[..., 3] = np.maximum(base[..., 3], hard * 255)
     img.paste(Image.fromarray(base.astype(np.uint8), "RGBA"))
-    _sky(img, S, seed, stars, m)
 
 
 def _eyes(img, d, S, cx, cy, gap, w, h):
     for s in (-1, 1):
         x = cx + s * gap
-        g.glow_spot(img, x * S, cy * S, w * 2.4 * S, STAR, 1.1)
+        g.glow_spot(img, x * S, cy * S, w * 2.0 * S, PALE, .7)
         d.polygon([((x - w) * S, (cy + s * .01) * S), (x * S, (cy - h) * S), ((x + w) * S, (cy - s * .01) * S), (x * S, (cy + h) * S)], fill=(255, 255, 255, 255))
 
 
-def ascension_icon():
+def _ragged(points, amp, seed, S):
+    """A closed outline with its sides made jagged."""
+    rng = np.random.default_rng(seed)
+    out = []
+    for (x0, y0), (x1, y1) in zip(points, points[1:] + points[:1]):
+        for k in range(4):
+            t = k / 4
+            out.append(((x0 + (x1 - x0) * t + (rng.random() - .5) * amp) * S, (y0 + (y1 - y0) * t + (rng.random() - .5) * amp * .5) * S))
+    return out
+
+
+def _tendril(q, S, pts, w0, w1=.01, n=40):
+    """A tapering strand through {pts} (a smooth curve)."""
+    p = np.array(pts, float)
+    for k in range(n):
+        t = k / (n - 1) * (len(p) - 1)
+        i = min(int(t), len(p) - 2)
+        f = t - i
+        a, b, c, d = p[max(i - 1, 0)], p[i], p[i + 1], p[min(i + 2, len(p) - 1)]
+        x, y = .5 * (2 * b + (c - a) * f + (2 * a - 5 * b + 4 * c - d) * f * f + (3 * b - a - 3 * c + d) * f ** 3)
+        r = (w0 + (w1 - w0) * k / (n - 1)) / 2
+        q.ellipse(((x - r) * S, (y - r) * S, (x + r) * S, (y + r) * S), fill=255)
+
+
+def rift_icon():
     def draw(d, img, S):
-        # Head and shoulders, close: at sixteen pixels a whole figure is a smudge
-        g.glow_spot(img, .5 * S, .42 * S, .7 * S, (120, 150, 240), 1.1)
-        def bust(q):
-            q.ellipse((.26 * S, .14 * S, .74 * S, .76 * S), fill=255)
-            for i in range(11):
-                a = math.pi * (1.02 + .96 * i / 10)
-                x, y = .5 + math.cos(a) * .22, .4 + math.sin(a) * .26
-                q.line([(x * S, y * S), ((x + math.cos(a) * .12) * S, (y + math.sin(a) * .1) * S), ((x + math.cos(a) * .17 + .06) * S, (y + math.sin(a) * .08) * S)],
-                       fill=255, width=int(.06 * S))
-            q.polygon([(0, S), (.06 * S, .84 * S), (.36 * S, .74 * S), (.64 * S, .74 * S), (.94 * S, .84 * S), (S, S)], fill=255)
-        _body(img, S, bust, seed=11, stars=36)
-        _eyes(img, d, S, .5, .47, .115, .095, .05)
-    return ck.icon(draw, (40, 48, 92), NIGHT)
+        gash = _ragged([(.54, .03), (.66, .22), (.72, .46), (.64, .7), (.44, .97), (.40, .74), (.28, .5), (.38, .24)], .05, 11, S)
+        def shape(q):
+            q.polygon(gash, fill=255)
+            for x0, y0, x1, y1, x2, y2 in ((.68, .4, .82, .3, .96, .34), (.68, .58, .84, .66, .93, .62), (.32, .42, .18, .36, .05, .44), (.35, .64, .2, .74, .08, .7), (.6, .18, .74, .1, .8, .13)):
+                q.line([(x0 * S, y0 * S), (x1 * S, y1 * S), (x2 * S, y2 * S)], fill=255, width=max(2, int(.035 * S)))
+        _body(img, S, shape, fray=.9, seed=11)
+        _body(img, S, lambda q: q.polygon(gash, fill=255))
+        _eyes(img, d, S, .52, .46, .075, .055, .028)
+    return ck.icon(draw, BG, NIGHT)
 
 
 def erasure_icon():
     def draw(d, img, S):
-        d.rectangle((0, .6 * S, S, S), fill=ck.a((150, 156, 176)))
-        g.glow_spot(img, .3 * S, .62 * S, .5 * S, STAR, .5)
-        # A shadow burned on the ground, and no one to cast it
+        d.rectangle((0, .66 * S, S, S), fill=ck.a((150, 154, 164)))
         def shape(q):
-            q.ellipse((.62 * S, .7 * S, .9 * S, .84 * S), fill=255)
-            q.polygon([(.16 * S, .9 * S), (.36 * S, .8 * S), (.7 * S, .72 * S), (.76 * S, .84 * S), (.4 * S, .92 * S), (.2 * S, .98 * S)], fill=255)
-            q.line([(.5 * S, .8 * S), (.56 * S, .66 * S)], fill=255, width=int(.05 * S))
-        _body(img, S, shape, rim=(60, 70, 110), seed=12, stars=24)
-        d.line([(.28 * S, 0), (.28 * S, .9 * S)], fill=ck.a(STAR), width=max(2, int(.05 * S)))
-        g.glow_spot(img, .28 * S, .85 * S, .24 * S, STAR, 1.2)
+            # A pillar come down, and what it has left: a shadow burned on the ground, thorns all round
+            q.polygon(_ragged([(.34, -.02), (.66, -.02), (.6, .4), (.62, .74), (.38, .74), (.4, .4)], .03, 12, S), fill=255)
+            q.ellipse((.1 * S, .66 * S, .9 * S, .92 * S), fill=255)
+            for x, y in ((.02, .44), (.16, .34), (.84, .34), (.98, .44), (.26, .5), (.74, .5)):
+                b = .5 + (x - .5) * .62
+                q.polygon([((b - .055) * S, .76 * S), ((b + .055) * S, .76 * S), (x * S, y * S)], fill=255)
+        _body(img, S, shape, fray=.8, seed=12)
     return ck.icon(draw, BG, NIGHT)
 
 
 def orb_icon():
     def draw(d, img, S):
         def hand(q):
-            q.polygon([(.1 * S, S), (.2 * S, .78 * S), (.42 * S, .72 * S), (.66 * S, .74 * S), (.82 * S, .84 * S), (.86 * S, S)], fill=255)
-            for x0, x1, y1 in ((.24, .08, .56), (.42, .36, .6), (.6, .62, .6), (.74, .9, .62)):
-                q.line([(x0 * S, .82 * S), (x1 * S, y1 * S)], fill=255, width=int(.1 * S))
-        _body(img, S, hand, seed=13, stars=40)
-        d.ellipse((.24 * S, .04 * S, .76 * S, .56 * S), fill=ck.a((8, 14, 26)), outline=ck.a(STAR), width=max(2, int(.03 * S)))
-        g.glow_spot(img, .5 * S, .3 * S, .36 * S, BLUE, .35)
-        for y, r, c in ((.13, .03, (120, 230, 180)), (.23, .045, (90, 200, 170)), (.34, .055, (150, 170, 255)), (.46, .035, (220, 220, 230))):
-            d.ellipse(((.5 - r) * S, (y - r) * S, (.5 + r) * S, (y + r) * S), fill=ck.a(c))
-        d.arc((.3 * S, .09 * S, .56 * S, .34 * S), 190, 260, fill=(255, 255, 255, 255), width=max(2, int(.03 * S)))
+            q.polygon([(.1 * S, S), (.2 * S, .8 * S), (.42 * S, .75 * S), (.66 * S, .76 * S), (.82 * S, .86 * S), (.86 * S, S)], fill=255)
+            for x0, x1, y1 in ((.24, .07, .58), (.42, .36, .65), (.6, .62, .65), (.74, .91, .62)):
+                q.line([(x0 * S, .84 * S), (x1 * S, y1 * S)], fill=255, width=int(.09 * S))
+        _body(img, S, hand)
+        _body(img, S, lambda q: q.ellipse((.25 * S, .07 * S, .75 * S, .57 * S), fill=255), fray=1, seed=13)
+        d.ellipse((.25 * S, .07 * S, .75 * S, .57 * S), fill=(2, 2, 4, 255), outline=ck.a(PALE), width=max(2, int(.022 * S)))
+        d.ellipse((.27 * S, .085 * S, .755 * S, .57 * S), fill=(2, 2, 4, 255))
     return ck.icon(draw, BG, NIGHT)
 
 
-def river_icon():
+def tendrils_icon():
     def draw(d, img, S):
-        _sky(img, S, 14, 50)
-        for i in range(17):
-            t = (i - 8) / 8
-            c = g.lerp((255, 226, 200), (240, 120, 190) if t < 0 else (110, 130, 255), min(1, abs(t) * 1.4))
-            o = t * .17
-            pts = [((x / 12), .1 + .8 * x / 12 + o * (.35 + .9 * abs(x / 12 - .42)) + .015 * math.sin(x + i)) for x in range(13)]
-            d.line([(x * S, y * S) for x, y in pts], fill=ck.a(c), width=max(1, int((.05 - .03 * abs(t)) * S)))
-        g.glow_spot(img, .46 * S, .47 * S, .34 * S, (255, 200, 210), .8)
-        def hand(q):
-            q.line([(1.0 * S, .12 * S), (.62 * S, .38 * S)], fill=255, width=int(.17 * S))
-            for x, y in ((.34, .5), (.42, .62), (.54, .68), (.66, .66)):
-                q.line([(.6 * S, .4 * S), (x * S, y * S)], fill=255, width=int(.075 * S))
-        _body(img, S, hand, seed=15, stars=26)
+        def shape(q):
+            for k, (x, y, cx) in enumerate(((.97, .08, .72), (.98, .34, .8), (.72, .03, .5), (.96, .62, .7), (.42, .05, .34), (.78, .92, .55))):
+                side = 1 if k % 2 else -1
+                _tendril(q, S, [(.02, .98), (.2, .74 + .03 * side), (.38 + .05 * k / 5, .5 + .05 * side * k / 3), (cx, (y + .42) / 2), (x, y), (x - .1, y + .09 * side)], .15, .025)
+            q.ellipse((-.14 * S, .78 * S, .24 * S, 1.14 * S), fill=255)
+        _body(img, S, shape, fray=.7, seed=14)
+        _body(img, S, shape)
     return ck.icon(draw, BG, NIGHT)
 
 
 def eclipse_icon():
     def draw(d, img, S):
-        c = corona(160).resize((S, S), Image.LANCZOS)
-        base, add = np.asarray(img, float), np.asarray(c, float)
-        base[..., :3] = np.clip(base[..., :3] + add[..., :3], 0, 255)
+        x, y = np.meshgrid((np.arange(S) + .5) / S, (np.arange(S) + .5) / S)
+        r = np.hypot(x - .5, y - .38)
+        a = np.arctan2(y - .38, x - .5)
+        side = .35 + .65 * (.5 + .5 * np.cos(a - .9)) ** 2
+        k = np.where(r < .27, 0, np.exp(-(r - .27) / .016) + .30 * np.exp(-(r - .27) / .09)) * side
+        base = np.asarray(img, float)
+        base[..., :3] = np.clip(k[..., None] * np.array(PALE, float) * 1.15, 0, 255)
         img.paste(Image.fromarray(base.astype(np.uint8), "RGBA"))
-        d.ellipse((.325 * S, .325 * S, .675 * S, .675 * S), fill=(0, 0, 4, 255))
-        def land(q):
-            q.polygon([(0, .86 * S), (.3 * S, .8 * S), (.7 * S, .84 * S), (S, .78 * S), (S, S), (0, S)], fill=255)
-        _body(img, S, land, seed=16, stars=18)
-        g.glow_spot(img, .62 * S, .36 * S, .14 * S, (255, 255, 255), 1.4)
-    return ck.icon(draw, (30, 30, 62), NIGHT)
+        def wave(q):
+            # The darkness rolling in under it, its crest in claws
+            q.polygon([(0, .74 * S), (.2 * S, .66 * S), (.42 * S, .72 * S), (.64 * S, .64 * S), (.86 * S, .7 * S), (S, .64 * S), (S, S), (0, S)], fill=255)
+            for i, x0 in enumerate((.12, .3, .48, .66, .84)):
+                top = .68 if i % 2 == 0 else .7
+                _tendril(q, S, [(x0, top + .06), (x0 + .05, top - .05), (x0 + .13, top - .06), (x0 + .17, top + .02)], .09, .015)
+        _body(img, S, wave, rim=(150, 158, 172))
+    return ck.icon(draw, (20, 21, 25), (2, 2, 3))
 
 
-ICONS = (("umbral_ascension", ascension_icon), ("erasure", erasure_icon), ("world_in_hand", orb_icon), ("river_of_stars", river_icon),
+ICONS = (("black_rift", rift_icon), ("erasure", erasure_icon), ("world_in_hand", orb_icon), ("devouring_tendrils", tendrils_icon),
          ("total_eclipse", eclipse_icon))
 
 
 def effect_icons():
-    """The effects' icons, 18 by 18: the void's body, held by the void, rootbound, the chained soul."""
-    def ascended(d, img, S):
-        d.ellipse((20, 4, 52, 40), fill=(8, 10, 24, 255), outline=(150, 184, 255, 255), width=3)
-        d.polygon([(10, 70), (22, 38), (50, 38), (62, 70)], fill=(8, 10, 24, 255), outline=(150, 184, 255, 255))
-        for x in (29, 43):
-            d.polygon([(x - 6, 23), (x, 19), (x + 6, 23), (x, 27)], fill=(255, 255, 255, 255))
+    """The effects' icons, 18 by 18: held by the void, rootbound, the chained soul."""
     def held(d, img, S):
-        d.ellipse((6, 6, 66, 66), fill=(12, 16, 40, 200), outline=(210, 226, 255, 255), width=5)
-        d.ellipse((30, 22, 42, 34), fill=(236, 242, 255, 255))
-        d.polygon([(27, 54), (31, 35), (41, 35), (45, 54)], fill=(236, 242, 255, 255))
-        d.arc((14, 14, 46, 46), 190, 250, fill=(255, 255, 255, 255), width=4)
+        d.ellipse((4, 4, 68, 68), fill=(226, 232, 244, 255))
+        d.ellipse((9, 8, 69, 68), fill=(4, 4, 6, 255))
+        for x in (27, 47):
+            d.polygon([(x - 7, 38), (x, 33), (x + 7, 38), (x, 43)], fill=(255, 255, 255, 255))
     def rooted(d, img, S):
         d.line([(36, 4), (36, 44)], fill=(120, 200, 70, 255), width=10)
         for x0, y0, x1, y1 in ((36, 40, 10, 66), (36, 40, 26, 70), (36, 40, 46, 70), (36, 40, 62, 64), (36, 28, 56, 14), (36, 34, 14, 22)):
@@ -377,7 +275,7 @@ def effect_icons():
         for i in range(5):
             d.ellipse((6 + i * 12, 40 - i * 5, 18 + i * 12, 48 - i * 5), outline=(190, 190, 200, 255), width=3)
     out = {}
-    for name, fn in (("umbral_form", ascended), ("void_held", held), ("rootbound", rooted), ("chained_soul", chained)):
+    for name, fn in (("void_held", held), ("rootbound", rooted), ("chained_soul", chained)):
         img = Image.new("RGBA", (72, 72), (0, 0, 0, 0))
         fn(ImageDraw.Draw(img), img, 72)
         out[name] = img.resize((18, 18), Image.LANCZOS)
@@ -385,18 +283,16 @@ def effect_icons():
 
 
 def _cover(d, img, W, H):
-    # A black sun and its corona over a field of stars
+    # A black sun, a thin ring of light behind it, its darkness running down the cover
+    cx, cy = W / 2, H / 2 - 6
+    d.ellipse((cx - 17, cy - 17, cx + 17, cy + 17), fill=(120, 128, 142, 255))
+    d.ellipse((cx - 16, cy - 16, cx + 16, cy + 16), fill=(238, 242, 250, 255))
+    d.ellipse((cx - 15, cy - 14.5, cx + 14, cy + 14.5), fill=(2, 2, 3, 255))
     rng = np.random.default_rng(931)
-    for _ in range(90):
-        x, y, k = int(rng.random() * W), int(rng.random() * H), rng.random()
-        d.point((x, y), fill=tuple(int(c * (.35 + .65 * k)) for c in STAR) + (255,))
-    cx, cy = W / 2, H / 2
-    for i in range(40):
-        a = i / 40 * 2 * math.pi
-        r1 = 15 + 9 * rng.random()
-        d.line((cx + math.cos(a) * 12, cy + math.sin(a) * 12, cx + math.cos(a) * r1, cy + math.sin(a) * r1), fill=(150, 176, 255, 255))
-    d.ellipse((cx - 13, cy - 13, cx + 13, cy + 13), fill=(250, 250, 255, 255))
-    d.ellipse((cx - 11, cy - 11, cx + 11, cy + 11), fill=(2, 2, 6, 255))
+    for i in range(9):
+        x = cx - 13 + i * 3.2
+        top = cy + math.sqrt(max(0, 15 ** 2 - (x - cx) ** 2)) - 2
+        d.line((x, top, x + rng.integers(-1, 2), top + 5 + rng.integers(0, 14)), fill=(2, 2, 3, 255), width=2 if i % 2 else 1)
 
 
 # ---------------------------------------------------------------- sounds
@@ -446,85 +342,102 @@ def _done(s, peak=.9, fade=.05):
     return s / (np.abs(s).max() + 1e-9) * peak
 
 
-def _choir(t, notes, seed, breath=.35):
-    """Voices with no words: each note a few detuned voices, hollow vowels, a breath."""
-    rng = np.random.default_rng(seed)
-    out = np.zeros_like(t)
-    for f in notes:
-        for _ in range(4):
-            drift = f * (1 + rng.normal(0, .004)) * (1 + .004 * np.sin(2 * np.pi * (4 + rng.random()) * t + rng.random() * 6))
-            ph = 2 * np.pi * np.cumsum(drift) / RATE
-            for h, amp in ((1, 1), (2, .55), (3, .32), (4, .12), (5, .08)):
-                out += amp * np.sin(h * ph + rng.random() * 6)
-    air = _band(rng.standard_normal(len(t)), 300, 1100) * breath * len(notes)
-    return out / (4 * len(notes)) + air * .3
-
-
-def sound_rise():
-    """3.4 s: a body giving way to the void: a breath drawn in, swelling, then a deep open chord."""
-    t = _t(3.4)
-    draw = _band(_noise(3.4, 941), 200, 3200) * np.clip(t / 1.0, 0, 1) ** 3 * (t < 1.02)
-    after = np.clip((t - 1.0) / .06, 0, 1) * np.exp(-np.clip(t - 1.0, 0, None) / 1.0)
-    sub = np.sin(2 * np.pi * np.cumsum(34 + 50 * np.exp(-np.clip(t - 1, 0, None) / .16)) / RATE) * after * 1.7
-    return _done(_hall(draw * .55 + sub + _choir(t, (110, 164.8, 220, 233.1), 942) * after * 1.1, 2.2, 943, .4, 2600))
+def sound_rift():
+    """2.6 s: the world torn: a long rip opening, a blow of air sucked in, a hollow tone left hanging."""
+    t = _t(2.6)
+    rng = np.random.default_rng(941)
+    rip = np.zeros_like(t)
+    for at in np.sort(rng.random(46)) ** 1.3 * .55:
+        s = np.clip(t - at, 0, None)
+        rip += _band(_noise(2.6, int(at * 1e6) + 3), 700 + 1800 * rng.random(), 6500) * np.exp(-s / .012) * (t >= at) * (.4 + .6 * rng.random())
+    suck = _band(_noise(2.6, 942), 120, 1500) * np.clip((t - .3) / .35, 0, 1) ** 2 * np.exp(-np.clip(t - .65, 0, None) / .3)
+    sub = np.sin(2 * np.pi * np.cumsum(30 + 60 * np.exp(-np.clip(t - .5, 0, None) / .12)) / RATE) * np.exp(-np.clip(t - .5, 0, None) / .55) * (t > .5) * 1.5
+    hollow = sum(np.sin(2 * np.pi * f * (1 + .003 * np.sin(2 * np.pi * 3.1 * t)) * t) / (i + 1) for i, f in enumerate((73.4, 110.6, 155.6, 233)))
+    hollow *= np.clip((t - .55) / .5, 0, 1) * np.clip((2.6 - t) / 1.4, 0, 1) * .4
+    return _done(_hall(rip * .9 + suck * .8 + sub + hollow, 1.8, 943, .35, 2600))
 
 
 def sound_erase():
-    """1.9 s: someone there, then not: a sharp intake that stops dead, a dull blow, dust settling."""
+    """1.9 s: someone there, then not: a short intake, a crushing blow, the ground cracking, dust settling."""
     t = _t(1.9)
-    suck = _band(_noise(1.9, 944), 500, 6500) * np.clip(t / .36, 0, 1) ** 4 * (t < .37)
-    ring = np.sin(2 * np.pi * np.cumsum(900 + 2600 * np.clip(t / .36, 0, 1) ** 3) / RATE) * np.clip(t / .36, 0, 1) ** 5 * (t < .37) * .3
-    hit = np.clip(t - .37, 0, None)
-    thud = np.sin(2 * np.pi * np.cumsum(40 + 95 * np.exp(-hit / .035)) / RATE) * np.exp(-hit / .2) * (t >= .37) * 1.6
-    dust = _band(_noise(1.9, 945), 1500, 7000) * np.exp(-hit / .4) * (t >= .37) * .12
-    return _done(_hall(suck + ring + thud + dust, 1.1, 946, .25, 3000))
+    at = .2
+    suck = _band(_noise(1.9, 944), 400, 5200) * np.clip(t / at, 0, 1) ** 4 * (t < at)
+    hit = np.clip(t - at, 0, None)
+    on = t >= at
+    thud = np.sin(2 * np.pi * np.cumsum(32 + 130 * np.exp(-hit / .03)) / RATE) * np.exp(-hit / .32) * on * 2.2
+    slam = _band(_noise(1.9, 945), 60, 1400) * np.exp(-hit / .07) * on * 1.4
+    rng = np.random.default_rng(954)
+    cracks = np.zeros_like(t)
+    for c in at + rng.random(26) ** 2 * .5:
+        s = np.clip(t - c, 0, None)
+        cracks += _band(_noise(1.9, int(c * 1e6)), 1200, 7000) * np.exp(-s / .008) * (t >= c) * rng.random()
+    dust = _band(_noise(1.9, 946), 700, 4200) * np.exp(-hit / .45) * on * .12
+    return _done(_hall(np.tanh((suck * .8 + thud + slam + cracks * .6 + dust) * 1.2), 1.2, 947, .25, 2400), .95)
 
 
 def sound_orb():
-    """1.8 s: a bubble of glass closing on a world: a rising ring, a clear chime, a shimmer."""
-    t = _t(1.8)
-    m = np.zeros_like(t)
-    for k, (f, at) in enumerate(((523.3, 0), (784, .09), (1174.7, .18), (1568, .27), (2349, .34))):
-        s = np.clip(t - at, 0, None)
-        for p, a in ((1, 1), (2.76, .4), (5.4, .16)):
-            m += np.sin(2 * np.pi * f * p * s) * np.exp(-s / (.5 / p)) * (t >= at) * a * (.9 - .12 * k)
-    whoosh = _band(_noise(1.8, 947), 700, 3000) * np.exp(-((t - .22) / .12) ** 2) * .6
-    return _done(_hall(m + whoosh, 1.5, 948, .4, 7000), .8)
+    """1.7 s: the dark closing on someone: a swirl drawn in and in, higher and tighter, shut with a deep dull note."""
+    t = _t(1.7)
+    k = np.clip(t / .55, 0, 1)
+    turn = .5 + .5 * np.sin(2 * np.pi * np.cumsum(4 + 26 * k ** 2) / RATE)
+    swirl = _band(_noise(1.7, 948), 250, 2600) * k ** 2 * (t < .56) * (.3 + .7 * turn)
+    hit = np.clip(t - .55, 0, None)
+    shut = np.sin(2 * np.pi * np.cumsum(48 + 60 * np.exp(-hit / .04)) / RATE) * np.exp(-hit / .45) * (t >= .55) * 1.6
+    hum = (np.sin(2 * np.pi * 69 * t) + .6 * np.sin(2 * np.pi * 73.5 * t)) * np.clip(hit / .1, 0, 1) * np.exp(-hit / .6) * .6
+    return _done(_hall(swirl * .9 + shut + hum, 1.2, 949, .3, 2200), .85)
 
 
-def sound_river():
-    """2.6 s: a torrent of light: rushing water made of glass, thick with harmonics (played again and again, overlapped)."""
-    t = _t(2.6)
-    flow = _band(_noise(2.6, 949), 350, 2400) * (.7 + .3 * np.sin(2 * np.pi * 7 * t + 2 * np.sin(2 * np.pi * 1.7 * t)))
+def sound_tendrils():
+    """2.4 s: something vast sliding over itself: wet coils, dull lashes, a low growl under it (played again and again, overlapped)."""
+    t = _t(2.4)
+    slide = np.zeros_like(t)
     rng = np.random.default_rng(950)
-    glass_ = np.zeros_like(t)
-    for _ in range(60):
-        f, at = rng.choice((880, 1108.7, 1318.5, 1760, 2217, 2637)) * rng.choice((1, 1, 2)), rng.random() * 2.3
+    for i in range(7):
+        f, ph = 1.1 + 2.2 * rng.random(), rng.random() * 6.28
+        lo = 140 + 260 * rng.random()
+        slide += _band(_noise(2.4, 960 + i), lo, lo * 3.4) * np.clip(np.sin(2 * np.pi * f * t + ph), 0, 1) ** 2
+    lash = np.zeros_like(t)
+    for at in rng.random(6) * 1.9 + .1:
         s = np.clip(t - at, 0, None)
-        glass_ += np.sin(2 * np.pi * f * s) * np.exp(-s / .07) * (t >= at) * rng.random() * .3
-    low = sum(np.sin(2 * np.pi * f * t + i) for i, f in enumerate((110, 164.8, 220.9))) * .3
-    e = np.clip(t / .35, 0, 1) * np.clip((2.6 - t) / .7, 0, 1)
-    return _done((flow * .8 + glass_ + low) * e, .75)
+        lash += _band(_noise(2.4, int(at * 1e5)), 500, 3000) * np.exp(-s / .03) * (t >= at) * .8
+    growl = np.tanh(3 * np.sin(2 * np.pi * 41 * t + 2.5 * np.sin(2 * np.pi * 23 * t))) * (.6 + .4 * np.sin(2 * np.pi * 1.3 * t))
+    e = np.clip(t / .25, 0, 1) * np.clip((2.4 - t) / .6, 0, 1)
+    return _done((slide * .8 + lash * .5 + _low(growl, 260) * .5) * e, .8)
+
+
+def sound_wave():
+    """3.2 s: a breaker of darkness: a roar that rises, topples, and runs out over the land."""
+    t = _t(3.2)
+    e = np.clip(t / .7, 0, 1) ** 2 * np.exp(-np.clip(t - .7, 0, None) / .8)
+    n = np.cumsum(_noise(3.2, 955))
+    roar = _band(n, 30, 420)
+    roar = roar / np.abs(roar).max() * e * 2.2
+    foam = _band(_noise(3.2, 956), 500, 2600) * np.clip((t - .55) / .25, 0, 1) * np.exp(-np.clip(t - .8, 0, None) / .55) * .3
+    hit = np.clip(t - .7, 0, None)
+    sub = np.sin(2 * np.pi * np.cumsum(27 + 38 * np.exp(-hit / .2)) / RATE) * np.exp(-hit / .7) * (t >= .7) * 1.3
+    return _done(_hall(np.tanh(roar + foam + sub), 2.2, 957, .3, 1800), .95, .3)
 
 
 def sound_eclipse():
-    """7 s: the sun going out: a great low horn, a choir opening over it, the ground answering."""
+    """7 s: the sun going out: a great low horn, bent down as it dies, the ground answering, then nothing but a hollow wind."""
     t = _t(7.0)
     horn = np.zeros_like(t)
-    fc = 130 + 1500 * np.exp(-t / .9) * (1 - np.exp(-t / .12))
-    for f in (36.7, 55.0, 73.4, 77.8):
+    fc = 110 + 1100 * np.exp(-t / .8) * (1 - np.exp(-t / .1))
+    sink = np.cumsum(1 - .13 * np.clip(t / 5, 0, 1)) / RATE
+    for f in (32.7, 49.0, 65.4, 69.3):
         for h in range(1, 40):
-            if f * h > 9000:
+            if f * h > 8000:
                 break
-            horn += np.sin(2 * np.pi * f * h * t + h * 1.3) / h / np.sqrt(1 + (f * h / fc) ** 4)
-    e = np.clip(t / .12, 0, 1) * np.exp(-t / 3.2)
-    voices = _choir(t, (146.8, 174.6, 220, 277.2), 951) * np.clip((t - .6) / 1.8, 0, 1) * np.clip((7 - t) / 3, 0, 1)
+            horn += np.sin(2 * np.pi * f * h * sink + h * 1.3) / h / np.sqrt(1 + (f * h / fc) ** 4)
+    e = np.clip(t / .08, 0, 1) * np.exp(-t / 2.8)
+    wind = _band(_noise(7.0, 951), 180, 700) * (.6 + .4 * np.sin(2 * np.pi * .4 * t)) * np.clip((t - .8) / 2, 0, 1) * np.clip((7 - t) / 3, 0, 1)
     rumble = _low(np.cumsum(_noise(7.0, 952)) * .02, 90) * np.clip((7 - t) / 4, 0, 1)
     rumble = _high(rumble, 18) / (np.abs(rumble).max() + 1e-9)
-    return _done(_hall(np.tanh(horn * 1.3) * e * 1.2 + voices * 1.3 + rumble * .6, 3.0, 953, .4, 2400), .95, .4)
+    return _done(_hall(np.tanh(horn * 1.6) * e * 1.3 + wind * .5 + rumble * .8, 3.0, 953, .4, 1800), .95, .4)
 
 
-SOUNDS = {"void.rise": sound_rise, "void.erase": sound_erase, "void.orb": sound_orb, "void.river": sound_river, "void.eclipse": sound_eclipse}
+SOUNDS = {"void.rift": sound_rift, "void.erase": sound_erase, "void.orb": sound_orb, "void.tendrils": sound_tendrils, "void.eclipse": sound_eclipse,
+          "void.wave": sound_wave}
 
 
 def write_ogg(s, rel):
@@ -576,18 +489,17 @@ def flask_models():
 
 def main():
     g.save(Image.new("RGBA", (8, 8), (255, 255, 255, 255)), DIR + "white.png")
-    for name, fn in (("eye", eye), ("ray", ray), ("flare", flare), ("corona", corona), ("stream", stream), ("bubble", bubble), ("glass", glass),
-                     ("leaf", leaf), ("moss", moss), ("bark", bark), ("crystal", crystal), ("iron", iron)):
+    for name, fn in (("eye", eye), ("glass", glass), ("leaf", leaf), ("moss", moss), ("bark", bark), ("crystal", crystal), ("iron", iron)):
         g.save(fn(), DIR + name + ".png")
     g.save(veil(), "textures/gui/umbra_veil.png")
     for name, fn in ICONS:
         g.save(fn(), f"textures/gui/spell_icons/{name}.png")
     for name, img in effect_icons().items():
         g.save(img, f"textures/mob_effect/{name}.png")
-    hide = [(4, 4, 12), (10, 12, 26), (18, 22, 44), (30, 36, 66)]
-    tex = ck.codex_texture(hide, (214, 222, 240), (92, 102, 134), (240, 246, 255), _cover, 9310)
-    ck.write_book("eclipse_codex", ck.codex_icon((6, 7, 18), (16, 20, 42), (34, 42, 78), (214, 222, 240), (92, 102, 134), (255, 255, 255)), tex)
-    ck.write_ring("umbra", ck.ring((8, 8, 20), (92, 102, 134), (214, 222, 240), (60, 66, 92), (20, 22, 50), (240, 246, 255)))
+    hide = [(5, 5, 7), (12, 13, 16), (22, 23, 28), (38, 40, 47)]
+    tex = ck.codex_texture(hide, (206, 212, 224), (84, 90, 102), (240, 244, 252), _cover, 9310)
+    ck.write_book("eclipse_codex", ck.codex_icon((6, 6, 8), (18, 19, 23), (44, 46, 54), (206, 212, 224), (84, 90, 102), (255, 255, 255)), tex)
+    ck.write_ring("umbra", ck.ring((8, 8, 10), (84, 90, 102), (206, 212, 224), (56, 60, 70), (18, 19, 23), (240, 244, 252)))
     flask_models()
     write_sounds()
 

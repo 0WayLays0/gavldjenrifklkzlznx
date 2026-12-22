@@ -723,17 +723,18 @@ peau et sons : `tools/terra_assets.py`.
 
 ### Vide (Void, l'école de l'Éclipse)
 
-INSPIRÉ de l'idée d'un être d'ombre cosmique et des images données (formes, textures et sons originaux ; aucun nom ni logo
-repris). La matière de l'école est une **fenêtre sur l'espace** : étoiles et nébuleuses y restent fixes, loin derrière, quand
-la forme bouge. Livre : **Eclipse Codex** ; focus : œil de l'Ender, obsidienne pleureuse, éclat d'écho, teinture noire.
+INSPIRÉ de l'idée d'une obscurité vivante et des images données (formes, textures et sons originaux ; aucun nom ni logo
+repris). La matière de l'école est un **noir absolu** qui ne prend aucune lumière, dont les bords partent en fumée ; ni
+étoile ni nébuleuse, seulement un filet de lumière froide ici et là et de petits yeux blancs dans le noir. Livre : **Eclipse
+Codex** ; focus : œil de l'Ender, obsidienne pleureuse, éclat d'écho, teinture noire.
 
 | Sort | Effet |
 |---|---|
-| **Umbral Ascension** (épique) | Le corps du lanceur devient une nuit étoilée (yeux de lumière, cape d'ombre), 25 à 45 s : il **vole** lentement, encaisse mieux, et l'ombre autour de lui **fouette** toutes les 1,25 s l'ennemi le plus proche (4,5 blocs). Relancer le sort pour redevenir soi-même. |
-| **Erasure** (rare) | L'ennemi visé (24 blocs) est **réduit à son ombre**, plaquée au sol : hors du monde 2,8 à 4,3 s, il ne peut ni agir ni être touché. Plus il est blessé, plus l'effacement fait mal (jusqu'à ×2,5) ; s'il en meurt, il ne reste que l'ombre, sinon il en ressort blessé. Un boss se relève presque aussitôt. |
-| **World in Hand** (épique) | L'ennemi visé (14 blocs) est **enfermé, minuscule, dans une bulle** au-dessus de la paume, avec de petites planètes, 4 à 8 s. Relancer le sort la **jette** : elle éclate à l'impact (4 blocs). Pas sur les boss. |
-| **River of Stars** (rare, maintenu) | Un **torrent de lumière** tombé du ciel, saisi à pleine main, qui suit le regard (24 blocs) et brûle tout ce qu'il balaie ; des galaxies tournent autour du lanceur. |
-| **Total Eclipse** (ultime, légendaire) | La **nuit tombe** en dôme (22 à 30 blocs, 15 à 23 s) sous un **soleil noir**. Ses ennemis y sont ralentis et affaiblis ; toutes les 1,5 s, il en **marque** jusqu'à 8 (un trou s'ouvre sous eux, un anneau se referme), puis leur jette une **lance de vide**, des épines d'ombre jaillissant du sol. Le lanceur s'y régénère. Au retour du jour, la nuit se referme sur tous ceux qu'elle tient. |
+| **Black Rift** (épique) | Le monde se **déchire** là où vise le lanceur (26 blocs) : une entaille noire, debout, 4,5 à 6,5 s. Elle **aspire** les ennemis (7 blocs), mord ceux qui la touchent et **avale les projectiles** qui passent près d'elle. Relancer le sort pour **en ressortir** : elle se referme d'un coup sur tous ceux qui sont autour (4,5 blocs), 20 % plus fort par projectile avalé (jusqu'à 5). |
+| **Erasure** (rare) | L'air se fend jusqu'à l'ennemi visé (24 blocs) et un pilier de noir l'**écrase dans sa propre ombre** : hors du monde 2,8 à 4,3 s, il ne peut ni agir ni être touché. Plus il est blessé, plus le coup est lourd (jusqu'à ×3) ; sous 20 % de sa vie, il ne se relève pas (sauf un boss). |
+| **World in Hand** (épique) | L'ennemi visé (14 blocs) est **enfermé, minuscule, dans une boule de noir** au-dessus de la paume, 4 à 8 s. Relancer le sort la **jette** : elle éclate à l'impact (4 blocs). Pas sur les boss. |
+| **Devouring Tendrils** (rare, maintenu) | Des **tentacules noirs** montent de l'ombre du lanceur, passent ses épaules et jaillissent de sa main (22 blocs), là où il regarde. Ils broient ce qu'ils traversent, **saisissent** jusqu'à 4 ennemis, les promènent en l'air au gré du regard et les **fracassent au sol** quand on relâche. |
+| **Total Eclipse** (ultime, légendaire) | L'obscurité **déferle** autour du lanceur (22 à 30 blocs, 15 à 23 s) sous un **soleil noir**. Ses ennemis y sont ralentis et affaiblis ; toutes les 2,6 s, une nouvelle **vague** de ténèbres part du lanceur, les renverse et les aveugle. Le lanceur s'y régénère. À la fin, tout reflue en entraînant ceux qu'elle tient, et se referme sur eux. |
 
 **Deux potions en 3D** (à boire, ou à poser accroupi : décor que l'on peut reprendre en le cassant). INSPIRÉES des
 images données, modèles originaux :

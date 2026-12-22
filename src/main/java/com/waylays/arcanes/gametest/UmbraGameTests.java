@@ -6,9 +6,9 @@ import com.waylays.arcanes.registry.ModBlocks;
 import com.waylays.arcanes.registry.ModEffects;
 import com.waylays.arcanes.registry.ModSchools;
 import com.waylays.arcanes.registry.ModSpells;
+import com.waylays.arcanes.spells.umbra.BlackRiftSpell;
 import com.waylays.arcanes.spells.umbra.ErasureSpell;
 import com.waylays.arcanes.spells.umbra.TotalEclipseSpell;
-import com.waylays.arcanes.spells.umbra.UmbralAscensionSpell;
 import com.waylays.arcanes.spells.umbra.WorldInHandSpell;
 import com.waylays.arcanes.umbra.FlaskBlockEntity;
 import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
@@ -25,6 +25,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.monster.Witch;
+import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -32,10 +33,11 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
- * Server-side checks run by CI for Void Magic and its two potions: five spells, all of the school; the void's body is
- * put on and left; one erased is held, hurt, then let go, and one it kills leaves their shadow; the bubble shrinks who is
- * in it, bursts where it is thrown and gives them back their size; the river burns who it runs over; the black sun marks
- * its foe, then strikes; the Rootbound Flask hardens and heals, the Phylactery saves from death once and no more; both
+ * Server-side checks run by CI for Void Magic and its potions: five spells, all of the school; the rift draws foes in,
+ * swallows shots, and brings its caster to it as it snaps shut; one erased is held, hurt, then let go, one it kills leaves
+ * their shadow, one nearly dead does not get up; the ball shrinks who is in it, breaks where it is thrown and gives them
+ * back their size; the tendrils crush, seize and lift who they run over; the eclipse's darkness, then its waves, strike
+ * its foes; the Rootbound Flask hardens and heals, the Phylactery saves from death once and no more; both
  * stand as blocks. Pigs stand in for foes.
  */
 @GameTestHolder(ArcanesOublies.MODID)
@@ -71,18 +73,32 @@ public final class UmbraGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "umbra_ascension", timeoutTicks = 80)
-    public static void ascensionIsPutOnAndLeft(GameTestHelper helper) {
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "umbra_rift", timeoutTicks = 100)
+    public static void riftDrawsInThenSnapsShut(GameTestHelper helper) {
         GameTestSetup.clearLeftovers(helper);
-        Witch w = caster(helper, 4.5, 4.5);
-        UmbralAscensionSpell spell = (UmbralAscensionSpell) ModSpells.UMBRAL_ASCENSION.get();
-        helper.assertTrue(spell.toggle(helper.getLevel(), 1, w) != null, "the void's body was not put on");
+        Witch w = caster(helper, 1.5, 1.5);
+        Pig p = pig(helper, 7.5, 7.5);
+        Vec3 middle = helper.absoluteVec(new Vec3(4.5, 2, 4.5));
+        double far = p.position().distanceTo(middle);
+        UmbraScene s = BlackRiftSpell.tear(helper.getLevel(), w, ModSpells.BLACK_RIFT.get(), 1, middle, 4);
+        Arrow[] shot = new Arrow[1];
         helper.runAtTickTime(12, () -> {
-            helper.assertTrue(w.hasEffect(ModEffects.UMBRAL_FORM), "the caster has not the void's body");
-            helper.assertTrue(spell.toggle(helper.getLevel(), 1, w) == null, "a second cast did not leave the void's body");
+            shot[0] = new Arrow(EntityType.ARROW, helper.getLevel());
+            shot[0].setOwner(p);
+            shot[0].setPos(middle.add(0, 2, 1.5));
+            helper.getLevel().addFreshEntity(shot[0]);
+        });
+        helper.runAtTickTime(24, () -> {
+            helper.assertTrue(shot[0].isRemoved(), "the rift did not swallow the arrow");
+            helper.assertTrue(!p.isAlive() || p.position().distanceTo(middle) < far - .5, "the rift did not draw the pig in");
+            helper.assertTrue(UmbraScene.riftOf(w) == s, "the caster has no rift open");
+            s.stepThrough(w);
+            helper.assertTrue(w.position().distanceTo(middle) < 1.5, "the caster did not step out of the rift");
         });
         helper.runAtTickTime(40, () -> {
-            helper.assertTrue(!w.hasEffect(ModEffects.UMBRAL_FORM), "the caster still has the void's body");
+            helper.assertTrue(s.isRemoved(), "the rift did not shut");
+            helper.assertTrue(hurt(p), "the rift did not hurt the pig as it shut");
+            helper.assertTrue(!hurt(w), "the rift hurt its own caster");
             GameTestSetup.clearLeftovers(helper);
             helper.succeed();
         });
@@ -118,8 +134,23 @@ public final class UmbraGameTests {
         });
     }
 
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "umbra_erasure_good", timeoutTicks = 60)
+    public static void nearlyDeadDoNotGetUp(GameTestHelper helper) {
+        GameTestSetup.clearLeftovers(helper);
+        Witch w = caster(helper, 1.5, 1.5);
+        Pig p = pig(helper, 6.5, 6.5);
+        p.setHealth(p.getMaxHealth() * .15f);
+        // A blow far too light to kill it by itself
+        ErasureSpell.erase(helper.getLevel(), w, ModSpells.ERASURE.get(), 1, p, .1f);
+        helper.runAtTickTime(20, () -> {
+            helper.assertTrue(!p.isAlive(), "the pig, nearly dead, was spared");
+            GameTestSetup.clearLeftovers(helper);
+            helper.succeed();
+        });
+    }
+
     @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "umbra_orb", timeoutTicks = 100)
-    public static void bubbleShrinksThenBursts(GameTestHelper helper) {
+    public static void ballShrinksThenBreaks(GameTestHelper helper) {
         GameTestSetup.clearLeftovers(helper);
         for (int x = 0; x < 9; x++) {
             for (int y = 2; y < 7; y++) {
@@ -132,49 +163,55 @@ public final class UmbraGameTests {
         UmbraScene s = WorldInHandSpell.hold(helper.getLevel(), w, ModSpells.WORLD_IN_HAND.get(), 1, p, 3);
         helper.runAtTickTime(25, () -> {
             helper.assertTrue(p.getBbHeight() < tall * .7f, "the pig was not shrunk: " + p.getBbHeight());
-            helper.assertTrue(UmbraScene.orbOf(w) == s, "the caster holds no bubble");
+            helper.assertTrue(UmbraScene.orbOf(w) == s, "the caster holds no ball");
             s.hurl(w);
         });
         helper.runAtTickTime(70, () -> {
-            helper.assertTrue(s.isRemoved(), "the bubble did not burst");
-            helper.assertTrue(hurt(p), "the burst did not hurt the pig");
+            helper.assertTrue(s.isRemoved(), "the ball did not break");
+            helper.assertTrue(hurt(p), "its breaking did not hurt the pig");
             helper.assertTrue(!p.isAlive() || Math.abs(p.getBbHeight() - tall) < .01f, "the pig did not get its size back: " + p.getBbHeight());
-            helper.assertTrue(!p.isPassenger(), "the pig is still in the bubble");
+            helper.assertTrue(!p.isPassenger(), "the pig is still in the ball");
             GameTestSetup.clearLeftovers(helper);
             helper.succeed();
         });
     }
 
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "umbra_river", timeoutTicks = 80)
-    public static void riverBurnsWhoItRunsOver(GameTestHelper helper) {
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "umbra_tendrils", timeoutTicks = 100)
+    public static void tendrilsCrushSeizeAndLift(GameTestHelper helper) {
         GameTestSetup.clearLeftovers(helper);
         Witch w = caster(helper, 4.5, 1.5);
         Pig p = pig(helper, 4.5, 6.5);
+        double ground = p.getY();
+        boolean[] lifted = {false};
         helper.onEachTick(() -> {
-            if (!hurt(p)) {
-                UmbraScene.holdRiver(helper.getLevel(), w, ModSpells.RIVER_OF_STARS.get(), 1, 1);
+            if (!lifted[0]) {
+                UmbraScene.holdTendrils(helper.getLevel(), w, ModSpells.DEVOURING_TENDRILS.get(), 1, .5f);
+                lifted[0] = p.getY() > ground + .4 && hurt(p);
             }
         });
         helper.succeedWhen(() -> {
-            helper.assertTrue(hurt(p), "the river did not hurt the pig before it");
+            helper.assertTrue(hurt(p), "the tendrils did not hurt the pig before them");
+            helper.assertTrue(lifted[0], "the tendrils did not lift the pig");
+            helper.assertTrue(!hurt(w), "the tendrils hurt their own caster");
             GameTestSetup.clearLeftovers(helper);
         });
     }
 
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "umbra_eclipse", timeoutTicks = 100)
-    public static void blackSunMarksThenStrikes(GameTestHelper helper) {
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "umbra_eclipse", timeoutTicks = 160)
+    public static void darknessRollsOverFoes(GameTestHelper helper) {
         GameTestSetup.clearLeftovers(helper);
         Witch w = caster(helper, 1.5, 1.5);
         Pig p = pig(helper, 6.5, 6.5);
-        UmbraScene s = TotalEclipseSpell.darken(helper.getLevel(), w, ModSpells.TOTAL_ECLIPSE.get(), 1, 4);
-        helper.runAtTickTime(UmbraScene.NIGHTFALL - 5, () -> {
-            helper.assertTrue(java.util.Arrays.stream(s.struck()).anyMatch(id -> id == p.getId()), "the black sun did not mark the pig");
-            helper.assertTrue(!hurt(p), "the pig was hurt before the lance fell");
-            helper.assertTrue(p.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "the night does not slow the pig");
+        TotalEclipseSpell.darken(helper.getLevel(), w, ModSpells.TOTAL_ECLIPSE.get(), 1, 4);
+        float[] left = new float[1];
+        helper.runAtTickTime(UmbraScene.NIGHTFALL + 4, () -> {
+            helper.assertTrue(hurt(p) && p.isAlive(), "the darkness did not strike the pig as it rolled over it: " + p.getHealth());
+            helper.assertTrue(p.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "the darkness does not slow the pig");
+            left[0] = p.getHealth();
         });
-        helper.runAtTickTime(UmbraScene.NIGHTFALL + 8, () -> {
-            helper.assertTrue(hurt(p), "the lance did not strike the pig");
-            helper.assertTrue(!hurt(w), "the lance struck its own caster");
+        helper.runAtTickTime(UmbraScene.NIGHTFALL + UmbraScene.FIRST_WAVE + UmbraScene.WAVE_RUN + 4, () -> {
+            helper.assertTrue(!p.isAlive() || p.getHealth() < left[0], "the first wave did not strike the pig");
+            helper.assertTrue(!hurt(w), "the waves struck their own caster");
             GameTestSetup.clearLeftovers(helper);
             helper.succeed();
         });

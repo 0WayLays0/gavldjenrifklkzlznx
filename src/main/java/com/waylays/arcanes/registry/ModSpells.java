@@ -656,11 +656,11 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> MONSTROUS_BLOOM = register(new com.waylays.arcanes.spells.alphard.MonstrousBloomSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> INCOHERENT_WORLD = register(new com.waylays.arcanes.spells.alphard.IncoherentWorldSpell());
 
-    // The Void, the school of the Eclipse: a body full of stars, shadows burned on the ground, the sun put out
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> UMBRAL_ASCENSION = register(new com.waylays.arcanes.spells.umbra.UmbralAscensionSpell());
+    // The Void, the school of the Eclipse: the world torn open, shadows burned on the ground, black tendrils, the sun put out
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> BLACK_RIFT = register(new com.waylays.arcanes.spells.umbra.BlackRiftSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> ERASURE = register(new com.waylays.arcanes.spells.umbra.ErasureSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> WORLD_IN_HAND = register(new com.waylays.arcanes.spells.umbra.WorldInHandSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> RIVER_OF_STARS = register(new com.waylays.arcanes.spells.umbra.RiverOfStarsSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> DEVOURING_TENDRILS = register(new com.waylays.arcanes.spells.umbra.DevouringTendrilsSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> TOTAL_ECLIPSE = register(new com.waylays.arcanes.spells.umbra.TotalEclipseSpell());
 
     // Earth and Stone: the ground split open, stone worn, thrown, closed on foes, a nave of crystals, the hand of a titan

@@ -8,9 +8,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Whose body the void has taken right now, on the client: marked every tick by the scene at work on them (Umbral
- * Ascension on its caster, Erasure on its victim). Their body is then drawn as a window on space, or as a shadow on the
- * ground (client/render/umbra). Plain data, safe to touch from common code on the client's side.
+ * Whose body the void has taken right now, on the client: marked every tick by the scene at work on them (Erasure
+ * on its victim). Their body is then drawn black, or as a shadow on the ground (client/render/umbra). Plain data, safe to touch from common code on the client's side.
  */
 public final class VoidForms {
     private record Mark(int scene, long time) {}

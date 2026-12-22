@@ -2,39 +2,41 @@ package com.waylays.arcanes.client.render.umbra;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 import com.waylays.arcanes.client.render.BoneRender;
-import com.waylays.arcanes.client.render.CosmosRender;
 import com.waylays.arcanes.client.render.SceneBuffers;
+import com.waylays.arcanes.client.render.WaterViews;
 import com.waylays.arcanes.client.render.boss.BossMesh;
 import com.waylays.arcanes.client.render.ritual.RitualMesh;
 import com.waylays.arcanes.client.render.water.WaterMesh;
-import com.waylays.arcanes.client.render.WaterViews;
 import com.waylays.arcanes.entity.umbra.UmbraScene;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+
 /**
- * Void Magic, drawn: the darkness round one who has given their body to it; a foe gone to their shadow on the ground; a
- * bubble with small worlds and a small enemy in it; a river of light in the hand, galaxies turning round; and the
- * eclipse: a night with its own stars, a black sun, its lances falling, thorns of the void round those they strike.
+ * Draws the void at work ({@link UmbraScene}): shapes of an absolute black that take no light ({@link Dark}), the smoke
+ * that comes off them, a hairline of cold light here and there, small white eyes in the dark.
  */
 public class UmbraSceneRenderer extends EntityRenderer<UmbraScene> {
-    private static final ResourceLocation CORONA = VoidBodies.tex("corona"), STREAM = VoidBodies.tex("stream"), BUBBLE = VoidBodies.tex("bubble");
-    private static final int FULL = VoidBodies.FULL;
-    private static final Vector3f UP = new Vector3f(0, 1, 0), X = new Vector3f(1, 0, 0), Z = new Vector3f(0, 0, 1);
-    private static final int COLD = 0xB8D0FF, PALE = 0xEEF4FF;
-    /** The river's colours, from its heart out. */
-    private static final int[] RIVER = {0xFFE8D0, 0xFFB47C, 0xFF6E96, 0xD848C8, 0x7A4CF0, 0x3C6CF0, 0x34B4C0};
-    /** Under its light, the deep colours it is seen by against a bright sky. */
-    private static final int[] DEEP = {0xE8547C, 0x7A2CC8, 0x2C3CC4, 0xF08850, 0xB02CA8, 0x1C2A8C};
+    private static final int FULL = VoidBodies.FULL, COLD = 0xC8D4E8;
+    private static final Vector3f X = new Vector3f(1, 0, 0), Z = new Vector3f(0, 0, 1);
+
+    /** What light there is, drawn last of all, over the smoke. */
+    private final List<Consumer<SceneBuffers>> lights = new ArrayList<>();
 
     public UmbraSceneRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -52,23 +54,38 @@ public class UmbraSceneRenderer extends EntityRenderer<UmbraScene> {
 
     @Override
     public void render(UmbraScene e, float entityYaw, float pt, PoseStack ps, MultiBufferSource out, int light) {
+        lights.clear();
         SceneBuffers buffer = SceneBuffers.begin();
         WaterMesh.View view = WaterViews.of(this.entityRenderDispatcher, e, pt);
         float age = e.age(pt);
         switch (e.getKind()) {
-            case ASCENSION -> ascension(e, ps, buffer, view, age, pt);
+            case RIFT -> rift(e, ps, buffer, view, age, pt);
             case ERASURE -> erasure(e, ps, buffer, view, age, pt);
             case ORB -> orb(e, ps, buffer, view, age, pt);
-            case RIVER -> river(e, ps, buffer, view, age, pt);
+            case TENDRILS -> tendrils(e, ps, buffer, view, age, pt);
             case ECLIPSE -> eclipse(e, ps, buffer, view, age, pt);
             case BURST -> burst(e, ps, buffer, view, age);
         }
         buffer.flush(out);
+        if (!lights.isEmpty()) {
+            SceneBuffers bright = SceneBuffers.begin();
+            for (Consumer<SceneBuffers> l : lights) {
+                l.accept(bright);
+            }
+            bright.flush(out);
+            lights.clear();
+        }
         super.render(e, entityYaw, pt, ps, out, light);
     }
 
+    // ---------------------------------------------------------------- what it is all made of
+
     private static Vector3f v(double x, double y, double z) {
         return new Vector3f((float) x, (float) y, (float) z);
+    }
+
+    private static Vector3f v(Vec3 a) {
+        return a.toVector3f();
     }
 
     private static float ramp(float x, float a, float b) {
@@ -79,98 +96,85 @@ public class UmbraSceneRenderer extends EntityRenderer<UmbraScene> {
         return BossMesh.hash(seed);
     }
 
-    private static void spot(PoseStack ps, SceneBuffers buffer, WaterMesh.View view, ResourceLocation texture, Vector3f at, float size, float spin, int rgb, float k) {
-        if (k > .004f) {
-            RitualMesh.billboard(BossMesh.light(buffer, texture), ps, view, at, size, spin, -1, BossMesh.glow(rgb, k), FULL);
+    /** One puff of smoke. */
+    private static void puff(PoseStack ps, SceneBuffers buffer, WaterMesh.View view, Vector3f at, float size, float spin, int seed, float thick) {
+        if (thick > .01f && size > .01f) {
+            RitualMesh.billboard(Dark.smoke(buffer), ps, view, at, size, spin, -1, Dark.puff(seed, thick, 0), FULL);
         }
     }
 
-    /** Grains of starlight adrift round (0, y, 0), within {@code r} and {@code h} up, rising. */
-    private static void motes(PoseStack ps, SceneBuffers buffer, WaterMesh.View view, int n, float r, float h, float age, float speed, int seed, float k) {
+    /** A blot of smoke lying on the ground. */
+    private static void blot(PoseStack ps, SceneBuffers buffer, Vector3f at, float size, float turn, int seed, float thick) {
+        if (thick > .01f && size > .01f) {
+            float c = Mth.cos(turn), s = Mth.sin(turn);
+            BossMesh.plate(Dark.smoke(buffer), ps.last(), at, new Vector3f(c, 0, s), new Vector3f(-s, 0, c), size, Dark.puff(seed, thick, 0), FULL);
+        }
+    }
+
+    /** Smoke rising round (0, y, 0), within {@code r}, up to {@code h} above it, each puff {@code size} big at its widest. */
+    private static void rising(PoseStack ps, SceneBuffers buffer, WaterMesh.View view, int n, float r, float y, float h, float size, float age, float speed, int seed,
+                               float thick) {
         for (int i = 0; i < n; i++) {
-            float t = (age * speed * (.6f + .8f * hash(seed + i * 5)) + hash(seed + i * 7)) % 1;
-            float a = hash(seed + i * 11) * Mth.TWO_PI + age * .01f * (i % 2 == 0 ? 1 : -1), rr = r * Mth.sqrt(hash(seed + i * 13));
-            spot(ps, buffer, view, i % 6 == 0 ? VoidBodies.FLARE : BossMesh.MOTE, v(Mth.cos(a) * rr, t * h, Mth.sin(a) * rr),
-                    (i % 6 == 0 ? .34f : .09f) * (.6f + .8f * hash(seed + i * 17)), 0, i % 5 == 0 ? 0xFFDCB4 : COLD, k * Mth.sin(t * Mth.PI));
+            float t = (age * speed * (.7f + .6f * hash(seed + i * 5)) + hash(seed + i * 7)) % 1;
+            float a = hash(seed + i * 11) * Mth.TWO_PI + t * 1.3f, rr = r * Mth.sqrt(hash(seed + i * 13)) * (1 + .3f * t);
+            puff(ps, buffer, view, v(Mth.cos(a) * rr, y + t * h, Mth.sin(a) * rr), size * (.5f + .7f * t), a, seed + i * 17, thick * Mth.sin(t * Mth.PI));
         }
     }
 
-    /** Tongues of darkness writhing out of a point on the ground, {@code r} far. */
-    private static void tendrils(PoseStack ps, SceneBuffers buffer, int n, float r, float rise, float age, int seed, float grown) {
-        VertexConsumer c = VoidBody.plain(buffer);
-        for (int i = 0; i < n; i++) {
-            float a = i * Mth.TWO_PI / n + hash(seed + i) * .7f, reach = r * (.6f + .5f * hash(seed + i * 3)) * grown;
-            int segs = 9;
-            Vector3f[] pts = new Vector3f[segs + 1];
-            float[] radii = new float[segs + 1];
-            for (int s = 0; s <= segs; s++) {
-                float t = (float) s / segs;
-                float turn = a + .55f * Mth.sin(age * .07f + i * 2.1f - t * 3) * t;
-                pts[s] = v(Mth.cos(turn) * reach * t, .03 + rise * t * t * (.6f + .5f * Mth.sin(age * .09f + i * 1.7f)), Mth.sin(turn) * reach * t);
-                radii[s] = .09f * (1 - t) + .008f;
-            }
-            BoneRender.sweep(c, ps.last(), pts, radii, 5, FULL, VoidBody.CLOTH);
+    /** A strand of darkness along {@code pts}: {@code root} thick where it starts, {@code mid} on its way, drawn out to a point. */
+    private static void strand(PoseStack ps, SceneBuffers buffer, Vector3f[] pts, float root, float mid, int sides, int look) {
+        int n = pts.length - 1;
+        float[] radii = new float[n + 1];
+        for (int i = 0; i <= n; i++) {
+            float t = (float) i / n;
+            radii[i] = Mth.lerp(Math.min(1, t * 2.5f), root, mid) * Mth.sqrt(Math.max(0, 1 - t * t * t)) + .004f;
         }
+        BoneRender.sweep(Dark.plain(buffer), ps.last(), pts, radii, sides, FULL, look);
     }
 
-    // ---------------------------------------------------------------- Umbral Ascension
+    /** A strand from {@code a}, bent towards {@code m}, to {@code b}, writhing by {@code sway}. */
+    private static void whip(PoseStack ps, SceneBuffers buffer, Vector3f a, Vector3f m, Vector3f b, float thick, float sway, float age, int seed, int look) {
+        int segs = 14;
+        Vector3f[] pts = new Vector3f[segs + 1];
+        for (int i = 0; i <= segs; i++) {
+            float t = (float) i / segs, w = 1 - t, k = sway * Mth.sin(t * Mth.PI);
+            pts[i] = new Vector3f(a).mul(w * w).add(new Vector3f(m).mul(2 * w * t)).add(new Vector3f(b).mul(t * t))
+                    .add(k * Mth.sin(t * 9 - age * .5f + seed), k * Mth.sin(t * 7 - age * .4f + seed * 2.3f), k * Mth.cos(t * 8 - age * .45f + seed * 1.7f));
+        }
+        strand(ps, buffer, pts, thick, thick * .8f, 5, look);
+    }
 
-    private void ascension(UmbraScene e, PoseStack ps, SceneBuffers buffer, WaterMesh.View view, float age, float pt) {
-        LivingEntity caster = e.caster();
-        if (caster == null) {
+    /** A crack in the air (or the ground): a jagged black line, {@code thick} where it starts. */
+    private static void crack(PoseStack ps, SceneBuffers buffer, Vector3f a, Vector3f b, int points, float rough, float thick, int seed) {
+        Vector3f[] pts = BossMesh.jagged(a, b, points, rough, seed);
+        float[] radii = new float[points];
+        for (int i = 0; i < points; i++) {
+            radii[i] = thick * (1 - (float) i / (points - 1)) + .003f;
+        }
+        BoneRender.sweep(Dark.plain(buffer), ps.last(), pts, radii, 4, FULL, Dark.BLACK);
+    }
+
+    /** Eyes opening in the dark at {@code at}, looking at the one who looks: now and then, for a while. */
+    private void eyes(PoseStack ps, WaterMesh.View view, Vector3f at, float w, float age, int seed, float k) {
+        float beat = (age + 211 * hash(seed)) % 150, open = ramp(beat, 20, 25) * (1 - ramp(beat, 128, 133));
+        // A blink on the way
+        open *= Mth.clamp(Math.abs(beat - 70 - 30 * hash(seed + 1)) / 2.5f, 0, 1);
+        if (open * k < .03f) {
             return;
         }
-        int seed = e.getId() * 31;
-        float h = caster.getBbHeight(), turned = ramp(age, 2, UmbraScene.TURNING), fade = 1 - ramp(age, e.getLife() - 8, e.getLife());
-        boolean own = caster == net.minecraft.client.Minecraft.getInstance().getCameraEntity()
-                && net.minecraft.client.Minecraft.getInstance().options.getCameraType().isFirstPerson();
-        // A pool of the void under them while they stand near the ground, its tongues feeling about
-        double drop = drop(caster);
-        float near = (float) Mth.clamp(1 - drop / 3, 0, 1) * turned * fade;
-        if (near > .02f) {
-            ps.pushPose();
-            ps.translate(0, .02 - drop, 0);
-            pool(ps, buffer, 1.35f * h / 1.8f, near, age, seed);
-            tendrils(ps, buffer, 9, 2 * h / 1.8f, .32f, age, seed, near);
-            ps.popPose();
-        }
-        if (!own) {
-            motes(ps, buffer, view, 26, .95f * h / 1.8f, h * 1.25f, age, .012f, seed, .8f * turned * fade);
-            // Behind them, a faint cold light, so that a body of darkness stands out even at night
-            spot(ps, buffer, view, BossMesh.GLOW, v(0, h * .55, 0), h * 2.6f, 0, 0x33489A, .34f * turned * fade);
-        }
-        if (age < UmbraScene.TURNING + 6) {
-            // As they turn: light torn out of them, a ring thrown out along the ground
-            float k = Mth.sin(Mth.clamp(age / (UmbraScene.TURNING + 6), 0, 1) * Mth.PI);
-            spot(ps, buffer, view, VoidBodies.FLARE, v(0, h * .6, 0), h * (1 + 2.4f * k), age * .04f, PALE, k * .9f);
-            float r = (age / UmbraScene.TURNING) * 4.5f;
-            int c = BossMesh.glow(COLD, .8f * (1 - Mth.clamp(age / (UmbraScene.TURNING + 6), 0, 1)));
-            BossMesh.annulus(BossMesh.light(buffer, VoidBody.WHITE), ps.last(), v(0, .06, 0), X, Z, Math.max(0, r - .5f), r, 40, 6, 0, 0, 0xFF000000, c, FULL, true);
-        }
-        // Its darkness lashing out at the last one struck
-        LivingEntity struck = e.target();
-        float since = e.sinceFlash(pt);
-        if (struck != null && since >= 0 && since < 9) {
-            Vec3 d = struck.getPosition(pt).subtract(e.getPosition(pt));
-            Vector3f from = v(0, h * .72, 0), to = v(d.x, d.y + struck.getBbHeight() * .55, d.z);
-            float k = Mth.sin(since / 9 * Mth.PI);
-            for (int i = 0; i < 4; i++) {
-                Vector3f tip = new Vector3f(from).lerp(to, k), mid = new Vector3f(from).add(tip).mul(.5f)
-                        .add((hash(seed + i * 3) - .5f) * 1.8f, .3f + .9f * hash(seed + i * 5), (hash(seed + i * 7) - .5f) * 1.8f);
-                whip(ps, buffer, from, mid, tip, .1f, VoidBody.CLOTH);
-            }
-            spot(ps, buffer, view, VoidBodies.FLARE, to, 1.6f * k, 0, PALE, k);
-        }
+        Vector3f to = new Vector3f(view.eye()).sub(at).normalize(), right = BossMesh.across(to), up = new Vector3f(right).cross(to);
+        float wide = open;
+        lights.add(b -> VoidBodies.eyes(ps, b, at, right, up.y < 0 ? up.negate() : up, w * 1.35f, w, wide, k));
     }
 
     /** How far {@code e}'s feet are above the ground (99: further than a few blocks). */
     private static double drop(LivingEntity e) {
-        net.minecraft.core.BlockPos.MutableBlockPos at = new net.minecraft.core.BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         for (int dy = 0; dy <= 4; dy++) {
             at.set(e.getX(), e.getY() - dy + (dy == 0 ? .01 : 0), e.getZ());
             var floor = e.level().getBlockState(at).getCollisionShape(e.level(), at);
             if (!floor.isEmpty()) {
-                double top = at.getY() + floor.max(net.minecraft.core.Direction.Axis.Y);
+                double top = at.getY() + floor.max(Direction.Axis.Y);
                 if (top <= e.getY() + .05) {
                     return e.getY() - top;
                 }
@@ -179,44 +183,167 @@ public class UmbraSceneRenderer extends EntityRenderer<UmbraScene> {
         return 99;
     }
 
-    /** A strand of darkness from {@code a} through towards {@code m} to {@code b}. */
-    private static void whip(PoseStack ps, SceneBuffers buffer, Vector3f a, Vector3f m, Vector3f b, float thick, int look) {
-        int segs = 12;
-        Vector3f[] pts = new Vector3f[segs + 1];
-        float[] radii = new float[segs + 1];
-        for (int i = 0; i <= segs; i++) {
-            float t = (float) i / segs, w = 1 - t;
-            pts[i] = new Vector3f(a).mul(w * w).add(new Vector3f(m).mul(2 * w * t)).add(new Vector3f(b).mul(t * t));
-            radii[i] = thick * (1 - t * .85f);
-        }
-        BoneRender.sweep(VoidBody.plain(buffer), ps.last(), pts, radii, 5, FULL, look);
+    private static boolean own(LivingEntity e) {
+        return e == Minecraft.getInstance().getCameraEntity() && Minecraft.getInstance().options.getCameraType().isFirstPerson();
     }
 
-    /** A hole in the ground onto space, {@code r} across its half, its edge ragged and moving. */
-    private static void pool(PoseStack ps, SceneBuffers buffer, float r, float k, float age, int seed) {
-        int n = 40;
-        Vector3f[][] pts = new Vector3f[3][n + 1];
-        float[][] u = new float[3][n + 1], w = new float[3][n + 1];
-        int[][] c = new int[3][n + 1];
-        for (int j = 0; j <= n; j++) {
-            float a = (j % n) * Mth.TWO_PI / n;
-            float edge = r * k * (.86f + .1f * Mth.sin(a * 5 + age * .06f + seed) + .07f * Mth.sin(a * 9 - age * .09f) + .05f * Mth.sin(a * 14 + age * .13f));
-            for (int i = 0; i < 3; i++) {
-                float rr = i == 0 ? 0 : i == 1 ? edge * .85f : edge;
-                pts[i][j] = v(Mth.cos(a) * rr, i == 2 ? 0 : .012, Mth.sin(a) * rr);
-                u[i][j] = Mth.cos(a) * rr * .12f + .5f;
-                w[i][j] = Mth.sin(a) * rr * .12f + .5f;
-                c[i][j] = VoidBody.look(1, i == 2 ? 1 : .15f, .7f, 1);
+    // ---------------------------------------------------------------- Black Rift
+
+    private void rift(UmbraScene e, PoseStack ps, SceneBuffers buffer, WaterMesh.View view, float age, float pt) {
+        float open = ramp(age, 2, UmbraScene.RIFT_OPENING), h = e.getSize(), slit = ramp(age, 0, 2);
+        if (e.state() == 1) {
+            float s = Mth.clamp(e.sinceFlash(pt) / UmbraScene.RIFT_SHUT, 0, 1);
+            open *= 1 - s * s;
+        }
+        int seed = e.getId() * 31;
+        Vec3 aim = e.aim();
+        Vector3f front = v(aim.x, 0, aim.z).normalize(), side = new Vector3f(-front.z, 0, front.x);
+        // The cut itself: a gash, wide in its middle, ragged on both sides, bent like a crack; not quite flat, so that it is
+        // still there from the side
+        int rows = 36, round = 16;
+        Vector3f[][] pts = new Vector3f[rows + 1][round + 1];
+        float[][] u = new float[rows + 1][round + 1], w = new float[rows + 1][round + 1];
+        int[][] c = new int[rows + 1][round + 1];
+        Vector3f[] left = new Vector3f[rows + 1], right = new Vector3f[rows + 1];
+        for (int i = 0; i <= rows; i++) {
+            float t = (float) i / rows * 2 - 1, body = (float) Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t), 1.7)), .85);
+            float mid = bend(t, seed), wl = half(t, body, open, slit, age, seed), wr = half(t, body, open, slit, age, seed + 77);
+            float deep = .16f * body * open + .012f * slit;
+            for (int j = 0; j <= round; j++) {
+                float a = (j % round) * Mth.TWO_PI / round, cx = Mth.cos(a), sx = Mth.sin(a);
+                pts[i][j] = new Vector3f(side).mul(mid + cx * (cx > 0 ? wr : wl)).add(new Vector3f(front).mul(sx * deep)).add(0, t * h * slit, 0);
+                c[i][j] = Dark.look(.8f, .12f, .55f, 1);
+            }
+            left[i] = new Vector3f(side).mul(mid - wl).add(0, t * h * slit, 0);
+            right[i] = new Vector3f(side).mul(mid + wr).add(0, t * h * slit, 0);
+        }
+        WaterMesh.grid(Dark.plain(buffer), ps.last(), pts, u, w, c, FULL);
+        // The world cracked all round it
+        for (int i = 0; i < 14; i++) {
+            boolean r = i % 2 == 0;
+            int row = 3 + (int) (hash(seed + i * 3) * (rows - 6));
+            Vector3f from = r ? right[row] : left[row];
+            float lift = (float) row / rows * 2 - 1, far = (.45f + 1.1f * hash(seed + i * 5)) * open;
+            Vector3f to = new Vector3f(side).mul((r ? 1 : -1) * far).add(0, far * (lift * 1.1f + hash(seed + i * 7) - .5f), 0)
+                    .add(new Vector3f(front).mul((hash(seed + i * 9) - .5f) * .5f * far)).add(from);
+            crack(ps, buffer, from, to, 7, .3f, .035f * open, seed + i * 13);
+        }
+        for (int s = -1; s <= 1; s += 2) {
+            Vector3f from = new Vector3f(side).mul(bend(s, seed)).add(0, s * h * slit * .97f, 0);
+            crack(ps, buffer, from, new Vector3f(from).add(side.x * .3f * s, s * (s < 0 ? .1f : 1.1f) * slit, side.z * .3f * s), 7, .35f, .03f * slit, seed + s * 5);
+        }
+        // Smoke coming off its edges
+        for (int i = 0; i < 34; i++) {
+            float t = (age * .022f * (.7f + .6f * hash(seed + i * 3)) + hash(seed + i * 5)) % 1;
+            int row = 2 + (int) (hash(seed + i * 7) * (rows - 4));
+            boolean r = i % 2 == 0;
+            Vector3f at = new Vector3f(side).mul((r ? 1 : -1) * t * .55f).add(new Vector3f(front).mul((hash(seed + i * 9) - .5f) * .5f)).add(0, t * .8f, 0)
+                    .add(r ? right[row] : left[row]);
+            puff(ps, buffer, view, at, (.55f + .8f * t) * open, i + t, seed + i * 11, .8f * Mth.sin(t * Mth.PI) * open);
+        }
+        // All that is loose drawn into it: smoke, and splinters of the ground gone black, winding in
+        for (int i = 0; i < 30; i++) {
+            float t = (age * .025f * (.7f + .6f * hash(seed + i * 15)) + hash(seed + i * 17)) % 1, r = 4.2f * (1 - t) * (1 - t) + .15f, a = hash(seed + i * 19) * Mth.TWO_PI + t * 5;
+            Vector3f at = new Vector3f(side).mul(Mth.cos(a) * r).add(new Vector3f(front).mul(Mth.sin(a) * r)).add(0, Mth.lerp(t * t, -h + .5f * hash(seed + i * 21), (hash(seed + i * 23) - .5f) * h), 0);
+            if (i % 3 == 0) {
+                puff(ps, buffer, view, at, .9f * (1.1f - t), a, seed + i * 25, .55f * Mth.sin(t * Mth.PI) * open);
+            } else {
+                Vector3f d = v(hash(seed + i * 27) - .5, hash(seed + i * 29) - .5, hash(seed + i * 31) - .5).normalize();
+                BossMesh.horn(Dark.plain(buffer), ps.last(), at, d, v(0, 0, 0), .24f * Mth.sin(t * Mth.PI) * open, .05f * Mth.sin(t * Mth.PI) * open, 4, 1, Dark.TENDRIL, Dark.TENDRIL, FULL);
             }
         }
-        WaterMesh.grid(VoidBody.plain(buffer), ps.last(), pts, u, w, c, FULL);
+        // What lies in it reaches out: for those near it, or feeling about
+        int[] prey = e.struck();
+        for (int i = 0; i < 10; i++) {
+            int row = 8 + (int) (hash(seed + i * 33) * (rows - 16));
+            boolean r = i % 2 == 0;
+            Vector3f from = new Vector3f(r ? right[row] : left[row]).mul(.85f, 1, .85f), out = new Vector3f(side).mul(r ? 1 : -1).add(new Vector3f(front).mul((hash(seed + i * 35) - .5f) * 2.2f));
+            float far = (.9f + .8f * hash(seed + i * 37)) * open;
+            Vector3f tip = new Vector3f(out).mul(far).add(0, far * .7f * Mth.sin(age * .06f + i * 2), 0).add(from);
+            float thick = .042f;
+            if (i < prey.length && e.level().getEntity(prey[i]) instanceof LivingEntity f) {
+                Vec3 d = f.getPosition(pt).add(0, f.getBbHeight() * .55, 0).subtract(e.getPosition(pt));
+                float reach = open * ramp(age, 6, 14);
+                tip = new Vector3f(from).lerp(v(d), reach);
+                coil(ps, buffer, v(f.getPosition(pt).subtract(e.getPosition(pt))), f.getBbWidth() * .5f + .08f, f.getBbHeight(), age, seed + i, reach, .045f);
+                thick = .06f;
+            }
+            Vector3f mid = new Vector3f(from).add(tip).mul(.5f).add(new Vector3f(out).mul(.4f)).add(0, .35f, 0);
+            whip(ps, buffer, from, mid, tip, thick * open, .12f, age, seed + i * 3, Dark.TENDRIL);
+        }
+        // Its shadow on the ground
+        for (int i = 0; i < 5; i++) {
+            float a = i * 2.4f + seed;
+            blot(ps, buffer, v(Mth.cos(a) * .7f * Math.min(1, i), -h - .07 + i * .004, Mth.sin(a) * .7f * Math.min(1, i)), (i == 0 ? 3.4f : 2.6f) * open, a + age * .01f, seed + i, .85f * open);
+        }
+        // Something looks out of it
+        float near = Math.signum(new Vector3f(view.eye()).dot(front));
+        for (int i = 0; i < 2; i++) {
+            float t = i == 0 ? .30f : -.16f, y = t * h;
+            Vector3f at = new Vector3f(side).mul(bend(t, seed) + (i == 0 ? .26f : -.24f)).add(new Vector3f(front).mul(near * .22f)).add(0, y, 0);
+            eyes(ps, view, at, i == 0 ? .085f : .055f, age + 25, seed + i * 45, open);
+        }
+        // The light of the world, cut: a hairline of it down each of the lips
+        float lip = open * (.5f + .08f * Mth.sin(age * .17f));
+        if (lip > .02f) {
+            int[] col = new int[rows + 1];
+            for (int i = 0; i <= rows; i++) {
+                float t = (float) i / rows * 2 - 1;
+                col[i] = BossMesh.glow(COLD, lip * (1 - t * t) * (.45f + .55f * hash(seed + i * 47)));
+            }
+            Vector3f lift = new Vector3f(front).mul(near * .03f);
+            for (int i = 0; i <= rows; i++) {
+                left[i].add(lift);
+                right[i].add(lift);
+            }
+            lights.add(b -> {
+                RitualMesh.thread(BossMesh.light(b, BossMesh.BEAM), ps.last(), view.eye(), left, .075f, col, FULL);
+                RitualMesh.thread(BossMesh.light(b, BossMesh.BEAM), ps.last(), view.eye(), right, .075f, col, FULL);
+            });
+        }
+        // The first instant: a line of light, before there is nothing there
+        float flash = Math.max(1 - Mth.clamp(age / 7, 0, 1), e.state() == 1 ? 1 - open : 0);
+        if (flash > .02f) {
+            lights.add(b -> RitualMesh.shaft(BossMesh.light(b, BossMesh.BEAM), ps.last(), view.eye(), v(0, -h * 1.1f, 0), v(0, h * 1.25f, 0), .16f * flash, BossMesh.glow(COLD, flash), FULL));
+        }
+    }
+
+    /** How far the rift's middle strays to the side, {@code t} (-1 to 1) of the way up it. */
+    private static float bend(float t, int seed) {
+        float x = (t + 1) * 4.5f;
+        int i = (int) x;
+        return .3f * (Mth.lerp(x - i, hash(seed + i * 101), hash(seed + i * 101 + 101)) - .5f);
+    }
+
+    /** How far one of the rift's sides stands from its middle. */
+    private static float half(float t, float body, float open, float slit, float age, int seed) {
+        float x = (t + 1) * 11 + seed % 7;
+        int i = (int) x;
+        float rag = Mth.lerp(x - i, hash(seed + i * 53), hash(seed + i * 53 + 53));
+        return body * open * (.46f + .62f * rag + .05f * Mth.sin(age * .11f + t * 6 + seed)) + .015f * slit * (1 - Math.abs(t));
+    }
+
+    /** Coils of darkness round someone standing at {@code foot}. */
+    private static void coil(PoseStack ps, SceneBuffers buffer, Vector3f foot, float r, float h, float age, int seed, float k, float thick) {
+        if (k < .3f) {
+            return;
+        }
+        for (int s = 0; s < 2; s++) {
+            int segs = 30;
+            Vector3f[] pts = new Vector3f[segs + 1];
+            for (int i = 0; i <= segs; i++) {
+                float t = (float) i / segs * (k - .3f) / .7f, a = seed + s * 2.8f + t * (13 - 5 * s) + age * .05f, rr = r * (1.1f + .12f * Mth.sin(t * 11 + age * .2f));
+                pts[i] = v(Mth.cos(a) * rr, h * (.08f + (s == 0 ? .78f : .5f) * t), Mth.sin(a) * rr).add(foot);
+            }
+            strand(ps, buffer, pts, thick, thick, 5, Dark.TENDRIL);
+        }
     }
 
     // ---------------------------------------------------------------- Erasure
 
     /** How a foe being erased looks at {@code age}: how much has turned, how far down their shadow they are. */
     static float[] erased(UmbraScene e, float age, float pt) {
-        float turned = ramp(age, 0, UmbraScene.ERASED), fallen = ramp(age, UmbraScene.ERASED - 1, UmbraScene.FLAT);
+        float turned = ramp(age, 0, UmbraScene.ERASED), fallen = ramp(age, UmbraScene.ERASED, UmbraScene.FLAT);
         if (e.state() == 1) {
             float since = e.sinceFlash(pt);
             fallen = 1 - ramp(since, 0, UmbraScene.RISING);
@@ -229,230 +356,292 @@ public class UmbraSceneRenderer extends EntityRenderer<UmbraScene> {
     }
 
     private void erasure(UmbraScene e, PoseStack ps, SceneBuffers buffer, WaterMesh.View view, float age, float pt) {
-        LivingEntity t = e.seen;
-        LivingEntity caster = e.caster();
+        LivingEntity t = e.seen, caster = e.caster();
         int seed = e.getId() * 17;
-        float h = t == null ? 1.8f : t.getBbHeight();
-        if (caster != null && age < 10) {
-            // From the hand raised at them, a thread of nothing
-            Vec3 d = UmbraScene.palm(caster, pt).subtract(e.getPosition(pt));
-            float k = ramp(age, 0, 3) * (1 - ramp(age, 6, 10));
-            Vector3f from = v(d.x, d.y, d.z), to = v(0, h * .6, 0);
-            whip(ps, buffer, from, new Vector3f(from).add(to).mul(.5f).add(0, .25f, 0), to, .05f * k, VoidBody.BLACK);
-            spot(ps, buffer, view, VoidBodies.FLARE, from, 1.1f * k, age * .1f, PALE, k);
+        float h = t == null ? 1.8f : t.getBbHeight(), wide = t == null ? .6f : t.getBbWidth();
+        if (caster != null && age < 9) {
+            // The air cracks from the hand raised at them to where they stand
+            Vector3f from = v(UmbraScene.palm(caster, pt).subtract(e.getPosition(pt))), to = v(0, h * .6, 0);
+            float reach = ramp(age, -1, 2), left = 1 - ramp(age, 5, 9);
+            for (int i = 0; i < 3; i++) {
+                crack(ps, buffer, from, new Vector3f(from).lerp(to, reach).add(0, (i - 1) * .3f, 0), 14, .09f + .05f * i, (i == 0 ? .075f : .035f) * left, seed + i * 7);
+            }
+            puff(ps, buffer, view, from, .7f * left, age * .1f, seed, .9f * left);
         }
         float[] how = erased(e, age, pt);
-        if (how[0] >= .995f && t != null) {
-            // The whole of them gone to darkness, falling along the ground as the shadow they cast
-            VoidBodies.draw(t, pt, ps, buffer, how[1] > .5f ? VoidBody.SHADOW : VoidBody.BODY, 0, how[1] < .6f ? 1 - how[1] : 0,
-                    VoidBodies.cast(e.aim(), how[1], 1.25f));
-        } else if (e.state() == 2 && t != null && how[0] > .01f) {
-            // A shadow with no one left to cast it, fading at last
-            VoidBodies.draw(t, pt, ps, buffer, VoidBody.turned(VoidBody.SHADOW, how[0]), 0, 0, VoidBodies.cast(e.aim(), 1, 1.25f));
+        float down = how[1], stays = e.state() == 1 ? 1 - ramp(e.sinceFlash(pt), 2, UmbraScene.RISING + 6) : e.state() == 2 ? how[0] : 1;
+        if (t != null && (how[0] >= .995f || e.state() == 2 && how[0] > .01f)) {
+            // The whole of them gone to darkness, beaten down flat into the shadow they cast
+            VoidBodies.draw(t, pt, ps, buffer, down > .5f ? Dark.left(Dark.BLACK, how[0]) : Dark.BODY, down < .5f ? 1 - 2 * down : 0, VoidBodies.cast(e.aim(), down, 1.25f));
         }
-        // The instant they fall: a blade of white light where they stood, a ring over the ground, dust going up
-        float flash = 1 - Mth.clamp(Math.abs(age - UmbraScene.FLAT + 2) / 5, 0, 1);
+        float hit = age - UmbraScene.FLAT;
+        // What strikes them: a pillar of darkness come down from nowhere, thinning to nothing after the blow
+        float fall = ramp(age, UmbraScene.ERASED - 1, UmbraScene.FLAT), thin = hit < 0 ? 1 : 1 - ramp(hit, 0, 6);
+        if (fall > .01f && thin > .01f && e.state() == 0) {
+            int n = 14;
+            Vector3f[] pts = new Vector3f[n + 1];
+            float[] radii = new float[n + 1];
+            float foot = Mth.lerp(fall * fall, 9, 0);
+            for (int i = 0; i <= n; i++) {
+                float q = (float) i / n;
+                pts[i] = v(.12f * Mth.sin(q * 9 + age), foot + q * 9, .12f * Mth.cos(q * 7 + age));
+                radii[i] = (wide * .62f + .22f) * thin * (hit < 0 ? .55f + .45f * Mth.sin(Math.min(1, q * 5) * Mth.HALF_PI) : 1) * (1 - q * q) * (1 + .12f * Mth.sin(q * 23 - age * 2)) + .003f;
+            }
+            BoneRender.sweep(Dark.plain(buffer), ps.last(), pts, radii, 14, FULL, Dark.look(.5f, .5f, .2f, 1));
+            for (int i = 0; i < 12; i++) {
+                float a = i * 2.4f, y = foot + 7.5f * hash(seed + i);
+                puff(ps, buffer, view, v(Mth.cos(a) * wide * .7f, y, Mth.sin(a) * wide * .7f), 1.5f, a, seed + i * 3, .75f * thin);
+            }
+        }
+        if (hit > -1) {
+            // The ground broken by it, thorns of darkness thrown up all round, the smoke of it driven outwards
+            float out = 1 - (1 - Mth.clamp(hit / 5, 0, 1)) * (1 - Mth.clamp(hit / 5, 0, 1)), gone = 1 - ramp(hit, 3, 13);
+            for (int i = 0; i < 13; i++) {
+                float a = i * Mth.TWO_PI / 13 + hash(seed + i) * .4f, far = (1.3f + 2.1f * hash(seed + i * 3)) * out;
+                crack(ps, buffer, v(Mth.cos(a) * .2, .02, Mth.sin(a) * .2), v(Mth.cos(a) * far, .02, Mth.sin(a) * far), 8, .22f, .055f * stays, seed + i * 5);
+            }
+            if (gone > .01f) {
+                VertexConsumer c = Dark.plain(buffer);
+                for (int i = 0; i < 20; i++) {
+                    float a = i * 2.39996f, r = wide * .5f + (.2f + 1.1f * hash(seed + i * 9)) * out, tall = (.7f + 1.3f * hash(seed + i * 7)) * out * gone;
+                    Vector3f dir = v(Mth.cos(a) * .75, 1, Mth.sin(a) * .75).normalize();
+                    BossMesh.horn(c, ps.last(), v(Mth.cos(a) * r, -.05, Mth.sin(a) * r), dir, v(0, .15, 0), tall, .10f * gone, 5, 4, Dark.TENDRIL, Dark.TENDRIL, FULL);
+                }
+            }
+            float run = Mth.clamp(hit / 16, 0, 1), far = 3.6f * (1 - (1 - run) * (1 - run));
+            for (int i = 0; i < 18 && run < 1; i++) {
+                float a = i * Mth.TWO_PI / 18 + hash(seed + i * 11) * .3f;
+                puff(ps, buffer, view, v(Mth.cos(a) * far, .35 + .3 * hash(seed + i * 13), Mth.sin(a) * far), 1.1f + 1.3f * run, a, seed + i * 15, .9f * (1 - run));
+            }
+            // The burnt place they are in, smoking
+            float lies = h * .62f;
+            for (int i = 0; i < 4; i++) {
+                float q = i / 3f * lies * down;
+                blot(ps, buffer, v(e.aim().x * q, .012 + i * .003, e.aim().z * q), 1.5f + wide, i * 2 + seed, seed + i * 19, .8f * stays);
+            }
+            ps.pushPose();
+            ps.translate(e.aim().x * lies * .7, 0, e.aim().z * lies * .7);
+            rising(ps, buffer, view, 12, .75f, .05f, 1.5f, .85f, age, .018f, seed, .6f * stays);
+            ps.popPose();
+        }
         if (e.state() == 1) {
-            flash = Math.max(flash, .6f * (1 - Mth.clamp(e.sinceFlash(pt) / 8, 0, 1)));
+            rising(ps, buffer, view, 14, .5f, 0, h * 1.2f, 1.1f, age, .05f, seed + 5, .8f * how[0]);
         }
-        if (flash > .01f) {
-            RitualMesh.shaft(BossMesh.light(buffer, BossMesh.BEAM), ps.last(), view.eye(), v(0, -.1, 0), v(0, h * 2.6, 0), .5f * flash, BossMesh.glow(PALE, flash), FULL);
-            spot(ps, buffer, view, VoidBodies.FLARE, v(0, h * .45, 0), 3.4f * flash, 0, PALE, flash);
-        }
-        float ring = (age - UmbraScene.FLAT + 2) / 12;
-        if (ring > 0 && ring < 1) {
-            float r = 3.4f * (1 - (1 - ring) * (1 - ring));
-            BossMesh.annulus(BossMesh.light(buffer, VoidBody.WHITE), ps.last(), v(0, .05, 0), X, Z, r * .82f, r, 36, 5, 0, 0, 0xFF000000,
-                    BossMesh.glow(COLD, .9f * (1 - ring)), FULL, true);
-        }
-        if (age > UmbraScene.FLAT - 4 && e.state() != 2) {
-            motes(ps, buffer, view, 14, .5f, h * 1.3f, age, .02f, seed, .7f);
+        // The blow itself, one white instant along the ground
+        float flash = 1 - Mth.clamp(Math.abs(hit - .5f) / 3, 0, 1);
+        if (flash > .02f) {
+            float r = 1.2f + Math.max(0, hit) * .9f;
+            lights.add(b -> BossMesh.annulus(BossMesh.light(b, VoidBody.WHITE), ps.last(), v(0, .06, 0), X, Z, r, r + .07f, 48, 5, 0, 0, BossMesh.glow(COLD, .9f * flash), 0xFF000000, FULL, true));
         }
     }
 
     // ---------------------------------------------------------------- World in Hand
 
     private void orb(UmbraScene e, PoseStack ps, SceneBuffers buffer, WaterMesh.View view, float age, float pt) {
-        float closed = ramp(age, 0, UmbraScene.CLOSING);
-        boolean thrown = e.state() == 1;
-        float r = Mth.lerp(closed, 1.3f, .33f) * (thrown ? 1.25f : 1) * (1 + .02f * Mth.sin(age * .25f));
-        int seed = e.getId();
-        // The dark of space in it, on its far side only (what is in it stands before that); then the glass, its rim turned
-        // to the eye
-        inside(ps, buffer, view, r, closed);
-        spot(ps, buffer, view, BUBBLE, v(0, 0, 0), r * 2.22f, 0, 0xFFFFFF, .95f);
-        spot(ps, buffer, view, BossMesh.GLOW, v(0, 0, 0), r * 4.2f, 0, 0x5C78E0, .28f);
-        // Five small worlds strung one over the other, turning, a thread of green light through them
-        ResourceLocation[] worlds = {CosmosRender.MOON, CosmosRender.PLANET_ICE, CosmosRender.PLANET_OCEAN, CosmosRender.PLANET_GAS, CosmosRender.PLANET_EMBER};
-        float[] at = {.74f, .44f, .06f, -.36f, -.76f}, big = {.07f, .1f, .13f, .16f, .09f};
-        ps.pushPose();
-        ps.mulPose(Axis.YP.rotation(age * .02f + seed));
-        ps.mulPose(Axis.ZP.rotation(.18f));
-        for (int i = 0; i < worlds.length; i++) {
-            ps.pushPose();
-            float a = i * 2.4f + age * .013f * (1 + i * .3f);
-            ps.translate(r * .42f * Mth.cos(a), r * at[i] * .82f, r * .42f * Mth.sin(a));
-            CosmosRender.planet(ps, buffer, worlds[i], r * big[i], age * .02f, v(-.6, .7, .4), .35f, 0xFFFFFF);
-            CosmosRender.atmosphere(ps, buffer, r * big[i], i % 2 == 0 ? 0x64E0B0 : 0x7CA8FF, .8f);
-            ps.popPose();
-        }
-        ps.popPose();
-        if (thrown) {
-            // Its wake
-            Vec3 d = e.aim();
-            for (int i = 1; i <= 7; i++) {
-                float k = 1 - i / 8f;
-                spot(ps, buffer, view, BossMesh.GLOW, v(-d.x * i * .3, -d.y * i * .3, -d.z * i * .3), r * 3.4f * k, 0, i % 2 == 0 ? 0x8C9CFF : 0xC48CFF, .5f * k);
-            }
-            BossMesh.annulus(BossMesh.light(buffer, VoidBody.WHITE), ps.last(), v(-d.x * .3, -d.y * .3, -d.z * .3), BossMesh.across(d.toVector3f()),
-                    new Vector3f(d.toVector3f()).cross(BossMesh.across(d.toVector3f())), r * 1.1f, r * 1.7f, 28, 4, age * .3f, 0, BossMesh.glow(PALE, .7f), 0xFF000000, FULL, true);
-        } else if (closed >= 1) {
-            motes(ps, buffer, view, 8, r * 1.5f, r * 1.6f, age, .02f, seed * 3, .6f);
-        }
-        if (age < UmbraScene.CLOSING + 4) {
-            float k = 1 - age / (UmbraScene.CLOSING + 4);
-            spot(ps, buffer, view, VoidBodies.FLARE, v(0, 0, 0), 2.6f * k + .4f, age * .1f, PALE, k);
-        }
-    }
-
-    /** The far side of a bubble {@code r} round, a window on space, always turned to the eye. */
-    private static void inside(PoseStack ps, SceneBuffers buffer, WaterMesh.View view, float r, float closed) {
-        Vector3f away = new Vector3f(view.eye()).negate();
-        if (away.lengthSquared() < 1.0E-6f) {
+        if (e.target() != null && own(e.target())) {
+            // One's own eyes, inside it: nothing to be seen but the dark (UmbraClient)
             return;
         }
-        away.normalize();
-        Vector3f u = BossMesh.across(away), w = new Vector3f(away).cross(u);
-        int look = VoidBody.look(1, 0, 1, .3f + .7f * closed);
-        BossMesh.annulus(VoidBody.plain(buffer), ps.last(), new Vector3f(away).mul(r * .5f), u, w, 0, r * .9f, 36, 1, 0, 0, look, look, FULL, false);
+        float closed = ramp(age, 1, UmbraScene.CLOSING);
+        boolean thrown = e.state() == 1;
+        float r = .31f * closed * (thrown ? 1.3f : 1) * (1 + .03f * Mth.sin(age * .23f));
+        int seed = e.getId() * 23;
+        if (age < UmbraScene.CLOSING + 4) {
+            // Where they stood, the darkness that has closed on them runs to the hand
+            Vector3f from = v(e.end().subtract(e.getPosition(pt)));
+            float k = ramp(age, 0, 2) * (1 - ramp(age, UmbraScene.CLOSING - 2, UmbraScene.CLOSING + 4)), head = ramp(age, 0, UmbraScene.CLOSING * .7f), tail = ramp(age, 3, UmbraScene.CLOSING + 3);
+            for (int i = 0; i < 7; i++) {
+                Vector3f a = new Vector3f(from).mul(1 - tail).add((hash(seed + i) - .5f) * 1.2f * (1 - tail), (hash(seed + i * 3) - .5f) * 1.6f * (1 - tail), (hash(seed + i * 5) - .5f) * 1.2f * (1 - tail));
+                Vector3f b = new Vector3f(from).mul(1 - head), m = new Vector3f(a).add(b).mul(.5f).add((hash(seed + i * 7) - .5f) * 2.4f, .5f + hash(seed + i * 9), (hash(seed + i * 11) - .5f) * 2.4f);
+                whip(ps, buffer, b, m, a, .10f * k, .15f, age, seed + i, Dark.TENDRIL);
+            }
+            for (int i = 0; i < 16; i++) {
+                float q = Mth.clamp(Mth.lerp(i / 15f, tail, head) + .04f * (hash(seed + i * 13) - .5f), 0, 1);
+                puff(ps, buffer, view, new Vector3f(from).mul(1 - q).add(0, .3f * Mth.sin(q * Mth.PI), 0), 1.6f * (1.1f - q), i, seed + i * 15, .8f * k);
+            }
+        }
+        if (r < .01f) {
+            return;
+        }
+        // It: a ball of nothing
+        BossMesh.sphere(Dark.plain(buffer), ps.last(), v(0, 0, 0), r, 18, 28, 0, 0, 1, Dark.look(0, .22f, 0, 1), FULL);
+        // The smoke hanging about it, and shreds of darkness on their way round
+        for (int i = 0; i < 12; i++) {
+            float a = i * 2.39996f + age * .02f, y = (i + .5f) / 6 - 1, rr = Mth.sqrt(Math.max(0, 1 - y * y));
+            puff(ps, buffer, view, v(Mth.cos(a) * rr, y, Mth.sin(a) * rr).mul(r * .85f), r * (1.7f + .5f * Mth.sin(age * .07f + i * 2)), a, seed + i * 17, .7f);
+        }
+        for (int i = 0; i < 7; i++) {
+            int segs = 14;
+            Vector3f[] pts = new Vector3f[segs + 1];
+            Vector3f axis = v(hash(seed + i * 19) - .5, .9 - .5 * hash(seed + i * 21), hash(seed + i * 23) - .5).normalize(), s1 = BossMesh.across(axis), s2 = new Vector3f(axis).cross(s1);
+            for (int q = 0; q <= segs; q++) {
+                float t = (float) q / segs, a = i * 1.7f + age * (.09f + .03f * hash(seed + i * 25)) - t * 2.6f, rr = r * (1.08f + .42f * t + .06f * Mth.sin(t * 9 + age * .2f));
+                pts[q] = new Vector3f(s1).mul(Mth.cos(a) * rr).add(new Vector3f(s2).mul(Mth.sin(a) * rr));
+            }
+            strand(ps, buffer, pts, r * .045f, r * .04f, 4, Dark.TENDRIL);
+        }
+        if (thrown) {
+            // What trails behind it
+            Vector3f back = v(e.aim()).negate(), s1 = BossMesh.across(back), s2 = new Vector3f(back).cross(s1);
+            for (int i = 0; i < 9; i++) {
+                float a = i * 2.4f + age * .3f, far = 1.2f + 1.6f * hash(seed + i * 27);
+                Vector3f from = new Vector3f(s1).mul(Mth.cos(a) * r * .7f).add(new Vector3f(s2).mul(Mth.sin(a) * r * .7f)), to = new Vector3f(back).mul(far).add(new Vector3f(from).mul(.8f));
+                whip(ps, buffer, from, new Vector3f(from).mul(1.8f).add(new Vector3f(back).mul(far * .5f)), to, r * .22f, .08f, age * 2, seed + i, Dark.TENDRIL);
+            }
+            for (int i = 1; i < 12; i++) {
+                float k = 1 - i / 12f;
+                puff(ps, buffer, view, new Vector3f(back).mul(i * .3f), r * 3.4f * (.6f + .5f * k), age + i * 2, seed + i * 29, .85f * k);
+            }
+        }
+        // Light bent round its rim
+        Vector3f to = new Vector3f(view.eye());
+        if (to.lengthSquared() > .01f) {
+            to.normalize();
+            float lit = closed * (.55f + .1f * Mth.sin(age * .13f));
+            lights.add(b -> ring(ps, b, v(0, 0, 0), to, r * 1.02f, r * .05f, age * .02f, .45f, lit));
+        }
     }
 
-    // ---------------------------------------------------------------- River of Stars
+    /**
+     * A hairline ring of cold light round {@code at}, facing {@code to}: {@code r} its radius, {@code wide} its breadth,
+     * brightest on one side ({@code turn}), at least {@code least} of that on the other.
+     */
+    private static void ring(PoseStack ps, SceneBuffers buffer, Vector3f at, Vector3f to, float r, float wide, float turn, float least, float k) {
+        VertexConsumer c = BossMesh.light(buffer, VoidBody.WHITE);
+        Vector3f s1 = BossMesh.across(to), s2 = new Vector3f(to).cross(s1);
+        int n = 72;
+        Vector3f[][] p = new Vector3f[4][n + 1];
+        int[][] col = new int[4][n + 1];
+        float[] far = {r, r + wide, r + wide * 2.2f, r + wide * 11}, bright = {.35f, 1, .16f, 0};
+        for (int i = 0; i <= n; i++) {
+            float a = i * Mth.TWO_PI / n, x = Mth.cos(a), y = Mth.sin(a);
+            float lit = k * (least + (1 - least) * (float) Math.pow(.5 + .5 * Mth.cos(a - turn), 3));
+            for (int j = 0; j < 4; j++) {
+                p[j][i] = new Vector3f(s1).mul(x * far[j]).add(new Vector3f(s2).mul(y * far[j])).add(at);
+                col[j][i] = BossMesh.glow(COLD, lit * bright[j]);
+            }
+        }
+        for (int j = 0; j < 3; j++) {
+            for (int i = 0; i < n; i++) {
+                BossMesh.faced(c, ps.last(), p[j][i], p[j + 1][i], p[j + 1][i + 1], p[j][i + 1], UV, col[j][i], col[j + 1][i], col[j + 1][i + 1], col[j][i + 1], FULL, to);
+            }
+        }
+    }
 
-    private void river(UmbraScene e, PoseStack ps, SceneBuffers buffer, WaterMesh.View view, float age, float pt) {
+    private static final float[] UV = {0, 0, 0, 1, 1, 1, 1, 0};
+
+    // ---------------------------------------------------------------- Devouring Tendrils
+
+    private void tendrils(UmbraScene e, PoseStack ps, SceneBuffers buffer, WaterMesh.View view, float age, float pt) {
         LivingEntity caster = e.caster();
         if (caster == null || e.end == null || e.endO == null) {
             return;
         }
-        Vec3 here = e.getPosition(pt), hand = UmbraScene.palm(caster, pt), look = caster.getViewVector(pt);
-        Vec3 end = e.endO.lerp(e.end, pt);
-        float grown = ramp(age, 0, 8);
+        Vec3 here = e.getPosition(pt), hand = UmbraScene.palm(caster, pt), look = caster.getViewVector(pt), end = e.endO.lerp(e.end, pt);
+        boolean own = own(caster);
+        float grown = ramp(age, 1, 8), risen = ramp(age, -2, 4);
         int seed = e.getId() * 7;
-        // Its way: down out of the sky behind the caster, through their hand, out to where it burns
-        int back = 9, on = 26, n = back + on;
+        float s = caster.getBbHeight() / 1.8f;
+        Vec3 foot = caster.getPosition(pt).subtract(here);
         Vec3 right = look.cross(new Vec3(0, 1, 0));
         right = right.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : right.normalize();
-        Vec3 rise = right.scale(.7).add(0, .5, 0).subtract(look.scale(.8)).normalize();
-        Vector3f[] way = new Vector3f[n + 1];
-        float[] along = new float[n + 1];
-        for (int i = 0; i <= n; i++) {
-            Vec3 at;
-            if (i < back) {
-                float t = 1 - (float) i / back;
-                at = hand.add(rise.scale(9 * t)).subtract(look.scale(2.2 * t * t));
-            } else {
-                at = UmbraScene.riverAt(hand, look, end, (i - back) / (double) on * grown);
-            }
-            way[i] = v(at.x - here.x, at.y - here.y, at.z - here.z);
-            along[i] = (float) (i - back) / on;
+        Vec3 level = new Vec3(0, 1, 0).cross(right);
+        // The torrent's way, and what lies square to it
+        int on = 24;
+        Vector3f[] way = new Vector3f[on + 1], s1 = new Vector3f[on + 1], s2 = new Vector3f[on + 1];
+        for (int i = 0; i <= on; i++) {
+            way[i] = v(UmbraScene.torrentAt(hand, look, end, (double) i / on * grown).subtract(here));
         }
-        Vector3f[] s1 = new Vector3f[n + 1], s2 = new Vector3f[n + 1];
-        for (int i = 0; i <= n; i++) {
-            Vector3f d = new Vector3f(way[Math.min(n, i + 1)]).sub(way[Math.max(0, i - 1)]);
-            d = d.lengthSquared() < 1.0E-8f ? new Vector3f(0, 0, 1) : d.normalize();
+        for (int i = 0; i <= on; i++) {
+            Vector3f d = new Vector3f(way[Math.min(on, i + 1)]).sub(way[Math.max(0, i - 1)]);
+            d = d.lengthSquared() < 1.0E-8f ? v(look) : d.normalize();
             s1[i] = i == 0 ? BossMesh.across(d) : new Vector3f(s1[i - 1]).sub(new Vector3f(d).mul(s1[i - 1].dot(d))).normalize();
             s2[i] = new Vector3f(d).cross(s1[i]);
         }
-        // Its colours first, as a body one cannot see through (light alone, added to a bright sky, only bleaches it): bands
-        // of rose, violet and blue wound together
-        VertexConsumer body = BossMesh.see(buffer, BossMesh.BEAM);
-        int bands = 9;
-        for (int k = 0; k < bands; k++) {
-            Vector3f[] pts = new Vector3f[n + 1];
-            int[] c = new int[n + 1];
-            float out = Mth.sqrt((k + .5f) / bands);
-            for (int i = 0; i <= n; i++) {
-                float a = k * 2.39996f + along[i] * 2.6f - age * .04f, r = out * .5f * spread(along[i]);
-                pts[i] = new Vector3f(way[i]).add(new Vector3f(s1[i]).mul(Mth.cos(a) * r)).add(new Vector3f(s2[i]).mul(Mth.sin(a) * r));
-                c[i] = BossMesh.argb(DEEP[k % DEEP.length], .5f * bright(along[i]) * grown);
+        float len = (float) hand.distanceTo(end) * grown;
+        int strands = 18, back = own ? 0 : 9;
+        for (int k = 0; k < strands; k++) {
+            float h1 = hash(seed + k * 3), h2 = hash(seed + k * 5), h3 = hash(seed + k * 7), out = Mth.sqrt((k + .5f) / strands);
+            int far = Math.max(4, Math.round(on * (k % 3 == 0 ? 1 : .62f + .38f * h1)));
+            Vector3f[] pts = new Vector3f[back + far + 1];
+            float[] radii = new float[back + far + 1];
+            // Out of the shadow at the caster's feet, up over their shoulders, down the arm
+            float a0 = k * 2.39996f;
+            Vec3 p0 = foot.add(Math.cos(a0) * (.5 + .7 * h2) * s, .02, Math.sin(a0) * (.5 + .7 * h2) * s);
+            Vec3 p1 = foot.add(Math.cos(a0) * (.9 + .5 * h1) * s, (.9 + .6 * h3) * s, Math.sin(a0) * (.9 + .5 * h1) * s);
+            Vec3 p2 = foot.add(right.scale((k % 2 == 0 ? .55 : -.45) * s)).add(level.scale(-.55 * s)).add(0, (1.75 + .7 * h2) * s, 0);
+            for (int i = 0; i < back; i++) {
+                double t = (double) i / back * risen, u = 1 - t;
+                Vec3 p = p0.scale(u * u * u).add(p1.scale(3 * u * u * t)).add(p2.scale(3 * u * t * t)).add(v3(way[0]).scale(t * t * t));
+                float sway = .09f * Mth.sin((float) t * Mth.PI);
+                pts[i] = v(p).add(sway * Mth.sin(age * .2f + k * 2 + (float) t * 5), sway * Mth.cos(age * .17f + k), sway * Mth.cos(age * .23f + k * 3 + (float) t * 6));
+                radii[i] = (.05f + .035f * (float) t) * s * (.7f + .6f * h3);
             }
-            RitualMesh.thread(body, ps.last(), view.eye(), pts, .75f * (1.1f - .4f * out), c, FULL);
-        }
-        // Then its light: three broad ribbons of threads, crossing, flowing fast
-        VertexConsumer stream = BossMesh.light(buffer, STREAM);
-        for (int b = 0; b < 3; b++) {
-            Vector3f[] side = new Vector3f[n + 1];
-            float[] wide = new float[n + 1];
-            int[] c = new int[n + 1];
-            for (int i = 0; i <= n; i++) {
-                float a = b * Mth.PI / 3 + age * .02f + along[i] * 1.4f;
-                side[i] = new Vector3f(s1[i]).mul(Mth.cos(a)).add(new Vector3f(s2[i]).mul(Mth.sin(a)));
-                wide[i] = 2.1f * spread(along[i]);
-                c[i] = BossMesh.glow(RIVER[(b * 2 + 1) % RIVER.length], .5f * bright(along[i]) * grown);
+            // Then out, wound loosely round one another, spreading as they go, each coming to its own point
+            for (int i = 0; i <= far; i++) {
+                float t = (float) i / on, along = t * len, q = (float) i / far;
+                float a = a0 + t * (3.5f + 3 * h1) - age * (.05f + .05f * h2) * (k % 2 == 0 ? 1 : -.6f);
+                float wide = (.05f + 1.0f * (float) Math.pow(t, .75) * Math.min(1, len / 10)) * out;
+                wide *= 1 + .35f * Mth.sin(along * 1.3f - age * .55f + k * 2.1f);
+                float squirm = .13f * Math.min(1, along * .4f);
+                pts[back + i] = new Vector3f(s1[i]).mul(Mth.cos(a) * wide + squirm * Mth.sin(along * 1.9f - age * .7f + k)).add(new Vector3f(s2[i]).mul(Mth.sin(a) * wide + squirm * Mth.cos(along * 2.2f - age * .6f + k * 3)))
+                        .add(way[i]);
+                float big = .075f + (.05f + .13f * h3) * Math.min(1, along * .3f);
+                radii[back + i] = big * Mth.sqrt(Math.max(0, 1 - q * q * q)) * (1 + .13f * Mth.sin(along * 3.1f - age * .9f + k)) * grown + .004f;
             }
-            WaterMesh.ribbon(stream, ps.last(), way, side, wide, c, .16f, age * .22f + b * .3f, FULL);
-            Vector3f[] flip = new Vector3f[n + 1];
-            for (int i = 0; i <= n; i++) {
-                flip[i] = new Vector3f(side[i]).negate();
+            BoneRender.sweep(Dark.plain(buffer), ps.last(), pts, radii, 6, FULL, Dark.look(.6f, .22f, 0, 1));
+        }
+        // Smoke carried along it
+        for (int i = 0; i < 26; i++) {
+            float t = (age * (.035f + .02f * hash(seed + i * 11)) + hash(seed + i * 13)) % 1, f = t * on;
+            int j = Math.min(on - 1, (int) f);
+            float a = i * 2.4f, r = .7f * t;
+            Vector3f at = new Vector3f(way[j]).lerp(way[j + 1], f - j).add(new Vector3f(s1[j]).mul(Mth.cos(a) * r)).add(new Vector3f(s2[j]).mul(Mth.sin(a) * r));
+            float clear = own ? ramp(t * len, .8f, 3) : 1;
+            puff(ps, buffer, view, at, .5f + 1.7f * t, a + t * 2, seed + i * 15, .7f * Mth.sin(Math.min(1, t * 1.6f + .1f) * Mth.HALF_PI) * (1 - .5f * t) * grown * clear);
+        }
+        for (int i = 0; i < 6 && !own; i++) {
+            puff(ps, buffer, view, new Vector3f(way[0]).add((hash(seed + i * 17) - .5f) * .3f, (hash(seed + i * 19) - .5f) * .3f, (hash(seed + i * 21) - .5f) * .3f), .65f, age * .05f + i, seed + i * 23, .7f * risen);
+        }
+        // Where they strike, clawing at it
+        ps.pushPose();
+        ps.translate(way[on].x, way[on].y, way[on].z);
+        rising(ps, buffer, view, 10, 1.1f, -.5f, 1.8f, 1.8f, age, .05f, seed + 3, .75f * grown);
+        ps.popPose();
+        for (int i = 0; i < 9; i++) {
+            float a = i * 2.4f + age * .03f, beat = .5f + .5f * Mth.sin(age * .5f + i * 1.9f);
+            Vector3f d = new Vector3f(s1[on]).mul(Mth.cos(a)).add(new Vector3f(s2[on]).mul(Mth.sin(a))), fwd = new Vector3f(way[on]).sub(way[on - 2]).normalize();
+            BossMesh.horn(Dark.plain(buffer), ps.last(), new Vector3f(d).mul(.25f).add(way[on]), new Vector3f(d).add(new Vector3f(fwd).mul(.35f)).normalize(), new Vector3f(fwd).mul(.7f),
+                    (.8f + .7f * beat) * grown, .10f, 5, 6, Dark.TENDRIL, Dark.TENDRIL, FULL);
+        }
+        // Those they hold
+        for (int id : e.struck()) {
+            if (e.level().getEntity(id) instanceof LivingEntity f) {
+                Vector3f at = v(f.getPosition(pt).subtract(here));
+                coil(ps, buffer, at, f.getBbWidth() * .5f + .10f, f.getBbHeight(), age, id, 1, .075f);
+                for (int i = 0; i < 4; i++) {
+                    puff(ps, buffer, view, new Vector3f(at).add(0, f.getBbHeight() * (i + .5f) / 4, 0), f.getBbWidth() * 1.7f, age * .03f + i, id + i * 7, .5f);
+                }
             }
-            WaterMesh.ribbon(stream, ps.last(), way, flip, wide, c, .16f, age * .22f + b * .3f, FULL);
         }
-        // Its threads, each its own colour, winding loosely about the others
-        VertexConsumer beam = BossMesh.light(buffer, BossMesh.BEAM);
-        int threads = 30;
-        for (int k = 0; k < threads; k++) {
-            float h1 = hash(seed + k * 3), h2 = hash(seed + k * 5), out = Mth.sqrt((k + .5f) / threads);
-            int colour = RIVER[Math.min(RIVER.length - 1, (int) (out * RIVER.length))];
-            Vector3f[] pts = new Vector3f[n + 1];
-            int[] c = new int[n + 1];
-            for (int i = 0; i <= n; i++) {
-                float a = k * 2.39996f + along[i] * (2 + 2 * h1) - age * (.03f + .04f * h2);
-                float r = out * .72f * spread(along[i]) * (1 + .25f * Mth.sin(along[i] * 9 + age * .2f + k));
-                pts[i] = new Vector3f(way[i]).add(new Vector3f(s1[i]).mul(Mth.cos(a) * r)).add(new Vector3f(s2[i]).mul(Mth.sin(a) * r));
-                float pulse = .55f + .45f * Mth.sin(along[i] * 14 - age * (.5f + .3f * h1) + k * 1.9f);
-                c[i] = BossMesh.glow(colour, bright(along[i]) * pulse * grown * (.95f - .35f * out));
+        // The shadow at the caster's feet, that all of it comes out of
+        double drop = drop(caster);
+        if (drop < 4) {
+            for (int i = 0; i < 5; i++) {
+                float a = i * 2.4f, r = i == 0 ? 0 : .7f * s;
+                blot(ps, buffer, v(foot.x + Mth.cos(a) * r, foot.y - drop + .02 + i * .004, foot.z + Mth.sin(a) * r), (i == 0 ? 3.6f : 2.4f) * s * risen, a - age * .012f, seed + i * 27, .9f * risen);
             }
-            RitualMesh.thread(beam, ps.last(), view.eye(), pts, .05f + .07f * (1 - out), c, FULL);
-        }
-        // White-hot at its heart
-        int[] core = new int[n + 1];
-        for (int i = 0; i <= n; i++) {
-            core[i] = BossMesh.glow(0xFFE6D2, .6f * bright(along[i]) * grown);
-        }
-        RitualMesh.thread(beam, ps.last(), view.eye(), way, .2f, core, FULL);
-        // Stars carried down it
-        for (int k = 0; k < 34; k++) {
-            float t = (age * (.02f + .03f * hash(seed + k * 7)) + hash(seed + k * 11)) % 1, f = t * n;
-            int i = Math.min(n - 1, (int) f);
-            float a = k * 2.4f + age * .05f, r = .8f * spread(along[i]) * hash(seed + k * 13);
-            Vector3f at = new Vector3f(way[i]).lerp(way[i + 1], f - i).add(new Vector3f(s1[i]).mul(Mth.cos(a) * r)).add(new Vector3f(s2[i]).mul(Mth.sin(a) * r));
-            spot(ps, buffer, view, k % 4 == 0 ? VoidBodies.FLARE : BossMesh.MOTE, at, k % 4 == 0 ? .5f : .13f, 0, PALE, .9f * bright(along[i]) * grown);
-        }
-        // The hand closed on it, and where it strikes
-        spot(ps, buffer, view, BossMesh.GLOW, way[back], 1.5f, 0, 0xFFC0B0, .55f * grown);
-        spot(ps, buffer, view, VoidBodies.FLARE, way[n], 3.6f + .5f * Mth.sin(age * .9f), age * .06f, 0xFFE2D8, .9f * grown);
-        spot(ps, buffer, view, BossMesh.GLOW, way[n], 4.6f, 0, 0xB070FF, .5f * grown);
-        // Galaxies come to see, turning about the caster
-        for (int k = 0; k < 6; k++) {
-            float a = k * Mth.TWO_PI / 6 + age * .008f, d = 2.6f + 1.7f * hash(seed + k * 23), up = 1.2f + 2.4f * hash(seed + k * 29);
-            Vec3 at = caster.getPosition(pt).subtract(here).add(Mth.cos(a) * d, up + .15 * Mth.sin(age * .03f + k), Mth.sin(a) * d);
-            ps.pushPose();
-            ps.translate(at.x, at.y, at.z);
-            ps.mulPose(Axis.XP.rotation(.7f + hash(seed + k * 31) * 1.2f));
-            ps.mulPose(Axis.YP.rotation(age * .02f * (k % 2 == 0 ? 1 : -1)));
-            float size = .55f + .5f * hash(seed + k * 37);
-            BossMesh.plate(BossMesh.light(buffer, CosmosRender.GALAXY), ps.last(), v(0, 0, 0), X, Z, size, BossMesh.glow(k % 2 == 0 ? 0xFFE2C8 : 0xC4D4FF, .85f * grown), FULL);
-            ps.popPose();
+            if (!own) {
+                ps.pushPose();
+                ps.translate(foot.x, foot.y - drop, foot.z);
+                rising(ps, buffer, view, 9, 1.1f * s, 0, 1.1f * s, .9f * s, age, .025f, seed + 9, .5f * risen);
+                ps.popPose();
+            }
         }
     }
 
-    /** How wide the river is along its way (0 at the hand, 1 at its end; under 0 behind the caster): gathered in the fist. */
-    private static float spread(float t) {
-        return t < 0 ? .22f - t * 2.6f : .22f + .95f * (float) Math.pow(t, .7);
-    }
-
-    private static float bright(float t) {
-        return t < 0 ? Math.max(0, 1 + t * 2.9f) : 1;
+    private static Vec3 v3(Vector3f a) {
+        return new Vec3(a.x, a.y, a.z);
     }
 
     // ---------------------------------------------------------------- Total Eclipse
@@ -463,205 +652,164 @@ public class UmbraSceneRenderer extends EntityRenderer<UmbraScene> {
             return;
         }
         int seed = e.getId() * 13;
-        float night = r / full, ending = e.state() == 1 ? Mth.clamp(e.sinceFlash(pt) / UmbraScene.DAWN, 0, 1) : 0;
+        float ending = e.state() == 1 ? Mth.clamp(e.sinceFlash(pt) / UmbraScene.DAWN, 0, 1) : 0, whole = r / full;
         Vec3 aim = e.aim();
-        // The night itself: a dome that is a window on space from inside, a hill of stars from outside
-        BossMesh.sphere(VoidBody.plain(buffer), ps.last(), v(0, 0, 0), r, 28, 56, 0, 0, .66f, VoidBody.NIGHT, FULL);
-        // Its edge running over the ground
-        BossMesh.annulus(BossMesh.light(buffer, VoidBody.WHITE), ps.last(), v(0, .08, 0), X, Z, r * .985f, r * 1.02f, 90, 40, 0, 0, BossMesh.glow(COLD, .7f),
-                0xFF000000, FULL, true);
-        // The black sun, high before the caster, near enough that its corona keeps within the dome (which would hide it)
-        float up = .95f, flat = Mth.cos(up), dist = r * .66f;
-        Vector3f sun = v(aim.x * flat * dist, Mth.sin(up) * dist, aim.z * flat * dist);
-        float disc = r * .15f, lit = ramp(age, UmbraScene.NIGHTFALL * .5f, UmbraScene.NIGHTFALL + 14) * (1 - ending);
-        float beat = age - UmbraScene.NIGHTFALL, strike = beat < 0 ? 99 : beat % UmbraScene.STRIKE_EVERY;
-        // It swells before each blow, and falls back with it
-        float gather = beat < 0 ? 0 : ramp(strike, UmbraScene.STRIKE_EVERY - UmbraScene.MARKED, UmbraScene.STRIKE_EVERY) + (1 - ramp(strike, 0, 9));
-        disc *= 1 + .07f * gather;
-        BossMesh.sphere(VoidBody.plain(buffer), ps.last(), sun, disc, 22, 36, 0, 0, 1, VoidBody.BLACK, FULL);
-        Vector3f past = new Vector3f(sun).sub(view.eye()).normalize().mul(disc * .3f).add(sun);
-        float breathe = 1 + .02f * Mth.sin(age * .07f) + .05f * gather;
-        spot(ps, buffer, view, CORONA, past, disc * 2 / .345f * breathe, age * .0016f, 0xFFFFFF, lit);
-        spot(ps, buffer, view, CORONA, past, disc * 2 / .345f * 1.2f, -age * .0011f + 1, 0x8FA8FF, (.5f + .3f * gather) * lit);
-        spot(ps, buffer, view, BossMesh.GLOW, past, disc * 7.6f, 0, 0x4058B8, .55f * lit);
-        prominences(ps, buffer, view, sun, disc, age, seed, lit);
-        // The diamond: the last of the sun going out at its rim, then its first light as day comes back
-        float diamond = Math.max((1 - Mth.clamp(Math.abs(age - UmbraScene.NIGHTFALL) / 16, 0, 1)), ending * (1 - ending) * 3);
-        if (diamond > .01f) {
-            Vector3f rim = new Vector3f(sun).add(new Vector3f(BossMesh.across(new Vector3f(sun).normalize())).mul(disc * .75f)).add(0, disc * .7f, 0);
-            spot(ps, buffer, view, VoidBodies.FLARE, rim, disc * 6 * diamond, 0, 0xFFFFFF, diamond);
+        // The darkness itself, over all of its land: no sky, no horizon, only slow smoke in the black
+        BossMesh.sphere(Dark.plain(buffer), ps.last(), v(0, 0, 0), r, 28, 56, 0, 0, .66f, Dark.look(0, .3f, .75f, 1), FULL);
+        float[] ground = new float[STEPS];
+        // What it rolls out with (and, at the end, back in with): a breaker of darkness; then others, over the land it covers
+        float front = e.state() == 1 ? r - .8f : e.front(age);
+        int wave = UmbraScene.waveAt(age);
+        if (front > .8f && front < full + 1) {
+            float high = (wave == 0 || e.state() == 1 ? 4.2f : 3.2f) * Mth.clamp(front / 4, .3f, 1) * (e.state() == 1 || wave == 0 ? 1 : 1 - ramp(front, full * .86f, full));
+            breaker(e, ps, buffer, view, pt, Math.min(front, r - .6f), high, age, seed + wave * 7, e.state() == 1 ? -1 : 1, ground);
         }
-        // Pale shafts falling from the corona
-        for (int i = 0; i < 9; i++) {
-            float a = i * Mth.TWO_PI / 9 + hash(seed + i) * .5f, rr = full * (.2f + .5f * hash(seed + i * 3));
-            Vector3f foot = v(Mth.cos(a) * rr, 0, Mth.sin(a) * rr);
-            float k = lit * (.06f + .06f * Mth.sin(age * .03f + i * 1.7f));
-            RitualMesh.shaft(BossMesh.light(buffer, BossMesh.BEAM), ps.last(), view.eye(), sun, foot, 1.6f + 1.6f * hash(seed + i * 5), BossMesh.glow(0x8CA4FF, k), FULL);
-        }
-        falling(ps, buffer, view, sun, disc, full, age, seed, lit * night);
-        lances(e, ps, buffer, view, age, pt, sun, disc, r, 1 - ending);
-        motes(ps, buffer, view, 70, full * .8f, full * .4f, age, .003f, seed, .85f * night * (1 - ending));
-    }
-
-    /** Arches of fire standing on the black sun's rim, rising and falling back. */
-    private static void prominences(PoseStack ps, SceneBuffers buffer, WaterMesh.View view, Vector3f sun, float disc, float age, int seed, float lit) {
-        if (lit < .01f) {
-            return;
-        }
-        Vector3f d = new Vector3f(sun).sub(view.eye()).normalize(), s1 = BossMesh.across(d), s2 = new Vector3f(d).cross(s1);
-        VertexConsumer c = BossMesh.light(buffer, STREAM);
-        for (int i = 0; i < 9; i++) {
-            float t = (age * (.006f + .004f * hash(seed + i * 3)) + hash(seed + i * 5)) % 1, k = Mth.sin(t * Mth.PI);
-            int turn = (int) (age * (.006f + .004f * hash(seed + i * 3)) + hash(seed + i * 5));
-            float a = hash(seed + i * 7 + turn * 13) * Mth.TWO_PI, half = .07f + .15f * hash(seed + i * 11 + turn), high = (.10f + .30f * hash(seed + i * 13 + turn)) * k;
-            for (int strand = 0; strand < 2; strand++) {
-                int n = 14;
-                Vector3f[] pts = new Vector3f[n + 1];
-                int[] col = new int[n + 1];
-                for (int q = 0; q <= n; q++) {
-                    float u = q / (float) n * 2 - 1, b = a + half * u * (1 + .25f * strand), far = disc * (.99f + high * (1 - u * u) * (1 - .3f * strand));
-                    pts[q] = new Vector3f(sun).add(new Vector3f(s1).mul(Mth.cos(b) * far)).add(new Vector3f(s2).mul(Mth.sin(b) * far));
-                    col[q] = BossMesh.glow(strand == 0 ? 0xFFB6A0 : 0xB48CFF, lit * k * (.95f - .3f * strand));
-                }
-                RitualMesh.thread(c, ps.last(), view.eye(), pts, disc * (.055f - .02f * strand), col, FULL);
+        if (view.eye().length() > r) {
+            // From outside: the foot of it boiling
+            heights(e, pt, r, ground);
+            for (int i = 0; i < STEPS; i++) {
+                float a = i * Mth.TWO_PI / STEPS, t = (age * .02f + hash(seed + i)) % 1;
+                puff(ps, buffer, view, v(Mth.cos(a) * (r + .4f), ground[i] + 1.4 + 2.2 * t, Mth.sin(a) * (r + .4f)), 4.5f, a + t, seed + i * 3, .9f * Mth.sin(t * Mth.PI));
             }
+            // and all of it smoking
+            for (int i = 0; i < 46; i++) {
+                float t = (age * .012f * (.7f + .6f * hash(seed + i * 23)) + hash(seed + i * 25)) % 1, a = i * 2.39996f, y = (i + .5f) / 46, rr = Mth.sqrt(1 - y * y), far = r * (.98f + .07f * t);
+                puff(ps, buffer, view, v(Mth.cos(a) * rr * far, y * far + r * .06f * t, Mth.sin(a) * rr * far), r * (.24f + .22f * t), a + t, seed + i * 27, .95f * Mth.sin(t * Mth.PI));
+            }
+        } else {
+            // Within: smoke lying over the land
+            heights(e, pt, full * .55f, ground);
+            for (int i = 0; i < 24; i++) {
+                float a = i * 2.39996f + age * .0025f, rr = r * .9f * Mth.sqrt((i + .5f) / 24);
+                Vector3f at = v(Mth.cos(a) * rr, ground[Math.floorMod(Math.round(a / Mth.TWO_PI * STEPS), STEPS)] * Math.min(1, rr / (full * .55f)) + 1.9, Mth.sin(a) * rr);
+                // Never one over the eyes of the one who looks
+                float clear = ramp(at.distance(view.eye()), 3, 7);
+                puff(ps, buffer, view, at, 4.6f, a, seed + i * 5, .42f * whole * (1 - ending) * clear);
+            }
+        }
+        // The black sun: nothing to be seen of it but the thin cold light behind it, and what drips from it
+        float up = .82f, flat = Mth.cos(up), dist = r * .7f, disc = r * .15f, lit = ramp(age, UmbraScene.NIGHTFALL * .55f, UmbraScene.NIGHTFALL + 8) * (1 - ramp(ending, .5f, 1));
+        Vector3f sun = v(aim.x * flat * dist, Mth.sin(up) * dist, aim.z * flat * dist), to = new Vector3f(view.eye()).sub(sun).normalize();
+        BossMesh.sphere(Dark.plain(buffer), ps.last(), sun, disc, 22, 36, 0, 0, 1, Dark.BLACK, FULL);
+        for (int i = 0; i < 9; i++) {
+            float a = i * Mth.TWO_PI / 9 + .3f, long_ = disc * (.6f + 1.5f * hash(seed + i * 7)) * lit;
+            Vector3f s1 = BossMesh.across(to), from = new Vector3f(s1).mul(Mth.cos(a) * disc * .93f).add(new Vector3f(to).mul(disc * .3f)).add(sun).add(0, -Math.abs(Mth.sin(a)) * disc * .8f, 0);
+            whip(ps, buffer, from, new Vector3f(from).add(disc * .12f * Mth.sin(age * .03f + i), -long_ * .5f, 0), new Vector3f(from).add(0, -long_, 0), disc * .055f, disc * .03f, age * .3f, seed + i, Dark.BLACK);
+        }
+        if (lit > .01f) {
+            // It draws in before each wave, and flares as it rolls
+            float since = age - UmbraScene.NIGHTFALL - UmbraScene.FIRST_WAVE, beat = since < 0 ? UmbraScene.WAVE_EVERY + since : since % UmbraScene.WAVE_EVERY;
+            float swell = since < -8 ? 0 : (1 - ramp(beat, 0, 12)) + ramp(beat, UmbraScene.WAVE_EVERY - 8, UmbraScene.WAVE_EVERY);
+            lights.add(b -> {
+                ring(ps, b, sun, to, disc * 1.005f, disc * (.026f + .02f * swell), 2.2f + age * .004f, .30f, lit * (.85f + .15f * swell));
+                // Seen on the ground, too: a cold gleam over what lies below it
+                RitualMesh.billboard(BossMesh.light(b, BossMesh.GLOW), ps, view, sun, disc * 5.5f, 0, -1, BossMesh.glow(0x5C6878, .16f * lit * (1 + swell)), FULL);
+            });
+        }
+        // Eyes, far off in the dark, all round
+        for (int i = 0; i < 9; i++) {
+            float a = i * Mth.TWO_PI / 9 + hash(seed + i * 9) * .5f, rr = r * (.72f + .2f * hash(seed + i * 11));
+            eyes(ps, view, v(Mth.cos(a) * rr, 1.2 + r * .16f * hash(seed + i * 13), Mth.sin(a) * rr), .16f + .12f * hash(seed + i * 15), age, seed + i * 17, ramp(age, UmbraScene.NIGHTFALL, UmbraScene.NIGHTFALL + 10) * (1 - ending));
         }
     }
 
-    /** What light is left in the land drawn off it, in threads winding up into the sun. */
-    private static void falling(PoseStack ps, SceneBuffers buffer, WaterMesh.View view, Vector3f sun, float disc, float full, float age, int seed, float lit) {
-        if (lit < .01f) {
-            return;
-        }
-        VertexConsumer c = BossMesh.light(buffer, BossMesh.BEAM);
-        for (int i = 0; i < 16; i++) {
-            float a = i * Mth.TWO_PI / 16 + hash(seed + i * 3) * .4f, far = full * (.35f + .45f * hash(seed + i * 7)), at = (age * (.009f + .006f * hash(seed + i * 5)) + hash(seed + i * 11)) % 1.5f;
-            Vector3f foot = v(Mth.cos(a) * far, 0, Mth.sin(a) * far), side = new Vector3f(sun).sub(foot).normalize();
-            Vector3f s1 = BossMesh.across(side), s2 = new Vector3f(side).cross(s1);
-            int n = 22;
-            Vector3f[] pts = new Vector3f[n + 1];
-            int[] col = new int[n + 1];
-            for (int q = 0; q <= n; q++) {
-                // A length of it only, running up
-                float t = Mth.clamp(at - .5f + .5f * q / n, 0, 1), w = t * 7 + a * 3, wide = full * .11f * Mth.sin(t * Mth.PI) * (1 - .4f * t);
-                pts[q] = new Vector3f(foot).lerp(sun, t * t * (1.6f - .6f * t)).add(new Vector3f(s1).mul(Mth.cos(w) * wide)).add(new Vector3f(s2).mul(Mth.sin(w) * wide));
-                col[q] = BossMesh.glow(i % 3 == 0 ? 0xFFD0B4 : 0x9CB4FF, lit * .5f * Mth.sin(q / (float) n * Mth.PI) * Mth.sin(Mth.clamp(at / 1.5f, 0, 1) * Mth.PI));
-            }
-            RitualMesh.thread(c, ps.last(), view.eye(), pts, .09f + .05f * hash(seed + i * 13), col, FULL);
+    /** How many places round the caster the height of the ground is looked up at. */
+    private static final int STEPS = 48;
+
+    /** How high the ground is (from the scene's own height) all round, {@code r} out. Under a roof, or far below: as at the middle. */
+    private static void heights(UmbraScene e, float pt, float r, float[] into) {
+        Vec3 at = e.getPosition(pt);
+        for (int i = 0; i < STEPS; i++) {
+            float a = i * Mth.TWO_PI / STEPS;
+            double h = e.level().getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(at.x + Mth.cos(a) * r), Mth.floor(at.z + Mth.sin(a) * r)) - at.y;
+            into[i] = h > 7 ? 0 : (float) Math.max(h, -7);
         }
     }
 
     /**
-     * The sun's blows: a hole opening onto the void under each one marked, a ring of light closing on them, then a lance of
-     * the void thrown down from the sun, and thorns of it breaking out of the ground round them.
+     * A breaker of darkness, a ring of it {@code r} out rolling outwards ({@code way} 1) or in (-1), {@code high} at its
+     * crest, which curls over and comes apart in claws and smoke.
      */
-    private void lances(UmbraScene e, PoseStack ps, SceneBuffers buffer, WaterMesh.View view, float age, float pt, Vector3f sun, float disc, float r, float k) {
-        float beat = age - UmbraScene.NIGHTFALL, first = beat + UmbraScene.MARKED;
-        if (first < 0 || k < .02f) {
-            return;
-        }
-        // How far into its mark (0 to 1), and since the blow (ticks; none yet: under 0)
-        float strike = beat < 0 ? -1 : beat % UmbraScene.STRIKE_EVERY;
-        float mark = beat < 0 ? first / UmbraScene.MARKED : (strike - UmbraScene.STRIKE_EVERY + UmbraScene.MARKED) / UmbraScene.MARKED;
-        Vec3 here = e.getPosition(pt);
-        for (int id : e.struck()) {
-            if (!(e.level().getEntity(id) instanceof LivingEntity f)) {
-                continue;
-            }
-            Vec3 d = f.getPosition(pt).subtract(here);
-            if (d.lengthSqr() > r * r) {
-                continue;
-            }
-            int seed = id * 17;
-            double drop = drop(f);
-            float wide = Math.max(.9f, f.getBbWidth() * .5f + .55f), tall = f.getBbHeight();
-            Vector3f foot = v(d.x, d.y - (drop > 5 ? 0 : drop) + .03, d.z), from = new Vector3f(foot).sub(sun).normalize().mul(disc * .9f).add(sun);
-            float open = mark >= 0 ? ramp(mark, 0, .8f) : strike >= 0 && strike < 18 ? 1 - ramp(strike, 9, 18) : 0;
-            if (open > .02f && drop < 5) {
-                ps.pushPose();
-                ps.translate(foot.x, foot.y, foot.z);
-                pool(ps, buffer, wide * 1.35f, open * k, age, seed);
-                ps.popPose();
-            }
-            if (mark >= 0) {
-                // Closing in
-                float ring = wide * (1.3f + 2.6f * (1 - mark) * (1 - mark));
-                BossMesh.annulus(BossMesh.light(buffer, VoidBody.WHITE), ps.last(), new Vector3f(foot).add(0, .03f, 0), X, Z, ring, ring + .3f, 44, 6, 0, 0, BossMesh.glow(COLD, .9f * mark * k),
-                        0xFF000000, FULL, true);
-                RitualMesh.shaft(BossMesh.light(buffer, BossMesh.BEAM), ps.last(), view.eye(), from, foot, .10f + .30f * mark, BossMesh.glow(0x9CB0FF, .5f * mark * k), FULL);
-            }
-            // The lance: thrown in the last moment of the mark, there with the blow, thinning after it
-            float reach = mark >= 0 ? ramp(mark, .8f, 1) : 1, body = (mark >= .8f ? reach : strike >= 0 && strike < 13 ? 1 - ramp(strike, 3, 13) : 0) * k;
-            if (body > .02f) {
-                Vector3f tip = new Vector3f(from).lerp(foot, reach);
-                int n = 12;
-                Vector3f[] pts = new Vector3f[n + 1];
-                float[] radii = new float[n + 1];
-                for (int q = 0; q <= n; q++) {
-                    float t = (float) q / n;
-                    pts[q] = new Vector3f(from).lerp(tip, t);
-                    radii[q] = wide * body * (.20f + .55f * t * t) * (1 + .08f * Mth.sin(t * 19 - age * 1.7f)) * (reach < 1 ? 1 - .9f * t : 1);
-                }
-                BoneRender.sweep(VoidBody.plain(buffer), ps.last(), pts, radii, 12, FULL, VoidBody.BODY);
-                RitualMesh.shaft(BossMesh.light(buffer, BossMesh.BEAM), ps.last(), view.eye(), from, tip, wide * 3.4f * body, BossMesh.glow(0x6C86FF, .8f * body), FULL);
-                Vector3f way = new Vector3f(tip).sub(from).normalize(), s1 = BossMesh.across(way), s2 = new Vector3f(way).cross(s1);
-                for (int s = 0; s < 3; s++) {
-                    int m = 30;
-                    Vector3f[] coil = new Vector3f[m + 1];
-                    int[] col = new int[m + 1];
-                    for (int q = 0; q <= m; q++) {
-                        float t = (float) q / m, w = t * 11 - age * .9f + s * Mth.TWO_PI / 3, rr = wide * (.35f + .75f * t * t) * (1.25f - .35f * body);
-                        coil[q] = new Vector3f(from).lerp(tip, t).add(new Vector3f(s1).mul(Mth.cos(w) * rr)).add(new Vector3f(s2).mul(Mth.sin(w) * rr));
-                        col[q] = BossMesh.glow(s == 0 ? 0xFFC8B0 : COLD, body * (.3f + .7f * t));
-                    }
-                    RitualMesh.thread(BossMesh.light(buffer, STREAM), ps.last(), view.eye(), coil, .13f, col, FULL);
-                }
-            }
-            if (mark < 0 && strike < 20) {
-                float flash = 1 - ramp(strike, 0, 9), out = 1 - (1 - Mth.clamp(strike / 11, 0, 1)) * (1 - Mth.clamp(strike / 11, 0, 1));
-                Vector3f mid = new Vector3f(foot).add(0, tall * .4f, 0);
-                spot(ps, buffer, view, VoidBodies.FLARE, mid, wide * 5.5f * (.5f + .5f * flash), age * .05f, 0xFFFFFF, flash * k);
-                spot(ps, buffer, view, BossMesh.GLOW, mid, wide * 5, 0, 0x5C74F0, .9f * flash * k);
-                float ring = wide * (.8f + 4.2f * out);
-                BossMesh.annulus(BossMesh.light(buffer, VoidBody.WHITE), ps.last(), new Vector3f(foot).add(0, .04f, 0), X, Z, Math.max(0, ring - .7f), ring, 44, 6, 0, 0, 0xFF000000,
-                        BossMesh.glow(COLD, (1 - out) * k), FULL, true);
-                // The thorns: out at once, back into the ground slowly
-                float stand = Math.min(ramp(strike, -.5f, 2.5f), 1 - ramp(strike, 9, 19)) * k;
-                if (stand > .02f && drop < 5) {
-                    VertexConsumer c = VoidBody.plain(buffer);
-                    for (int i = 0; i < 13; i++) {
-                        float a = i * Mth.TWO_PI / 13 + .3f * hash(seed + i), rr = wide * (.75f + .55f * hash(seed + i * 3)), len = (.8f + .9f * hash(seed + i * 5)) * (.6f + .4f * tall / 1.8f) * stand;
-                        Vector3f lean = v(Mth.cos(a) * (.35f + .4f * hash(seed + i * 7)), 1, Mth.sin(a) * (.35f + .4f * hash(seed + i * 7))).normalize();
-                        BossMesh.horn(c, ps.last(), v(foot.x + Mth.cos(a) * rr, foot.y - .05, foot.z + Mth.sin(a) * rr), lean, v(-Mth.cos(a) * .25, .1, -Mth.sin(a) * .25), len,
-                                .15f * (.6f + .4f * stand), 6, 5, VoidBody.BODY, VoidBody.CLOTH, FULL);
-                    }
-                }
+    private static void breaker(UmbraScene e, PoseStack ps, SceneBuffers buffer, WaterMesh.View view, float pt, float r, float high, float age, int seed, int way, float[] ground) {
+        heights(e, pt, r, ground);
+        int n = STEPS * 2;
+        Vector3f[][] pts = new Vector3f[PROFILE.length][n + 1];
+        float[][] u = new float[PROFILE.length][n + 1], w = new float[PROFILE.length][n + 1];
+        int[][] c = new int[PROFILE.length][n + 1];
+        int look = Dark.look(.45f, .12f, 1, 1), crest = Dark.look(1, 0, 1, 1);
+        for (int j = 0; j <= n; j++) {
+            float a = (j % n) * Mth.TWO_PI / n, y = floor(ground, (j % n) * .5f), h = high * rough(a, age, seed);
+            for (int i = 0; i < PROFILE.length; i++) {
+                float rr = Math.max(.05f, r + way * PROFILE[i][0] * high * .42f * (.8f + .4f * Mth.sin(a * 9 + age * .15f + i * .5f)));
+                pts[i][j] = v(Mth.cos(a) * rr, y + PROFILE[i][1] * h - (PROFILE[i][1] < .01f ? .6f : 0), Mth.sin(a) * rr);
+                c[i][j] = i >= 3 && i <= 6 ? crest : look;
             }
         }
+        WaterMesh.grid(Dark.plain(buffer), ps.last(), pts, u, w, c, FULL);
+        VertexConsumer solid = Dark.plain(buffer);
+        int claws = Mth.clamp(Math.round(r * 5), 20, 110);
+        for (int i = 0; i < claws; i++) {
+            float a = (i + hash(seed + i * 3) * .8f) * Mth.TWO_PI / claws, h = high * rough(a, age, seed), y = floor(ground, a / Mth.TWO_PI * STEPS), rr = r + way * .4f * high * .42f;
+            Vector3f out = v(Mth.cos(a) * way, 0, Mth.sin(a) * way);
+            Vector3f dir = new Vector3f(out).add(0, .75f + .3f * Mth.sin(age * .2f + i), 0).normalize();
+            BossMesh.horn(solid, ps.last(), v(Mth.cos(a) * rr, y + h * .93f, Mth.sin(a) * rr), dir, new Vector3f(out).mul(.35f).add(0, -.75f, 0), high * (.25f + .45f * hash(seed + i * 5)), high * .055f, 5, 6,
+                    Dark.TENDRIL, Dark.TENDRIL, FULL);
+        }
+        int smoke = Mth.clamp(Math.round(r * 2.6f), 16, 64);
+        for (int i = 0; i < smoke; i++) {
+            float a = (i + hash(seed + i * 7)) * Mth.TWO_PI / smoke, t = (age * .05f + hash(seed + i * 9)) % 1, y = floor(ground, a / Mth.TWO_PI * STEPS), rr = Math.max(0, r - way * (t * 2.6f - .5f));
+            Vector3f at = v(Mth.cos(a) * rr, y + high * rough(a, age, seed) * (.95f - .5f * t), Mth.sin(a) * rr);
+            puff(ps, buffer, view, at, high * (.55f + .6f * t), a + t, seed + i * 11, .85f * Mth.sin(Math.min(1, t * 1.2f + .15f) * Mth.PI) * ramp(at.distance(view.eye()), 1.5f, 4));
+        }
+    }
+
+    /** A breaker cut across: how far out, and how high (of its crest), from its back to its foot in front. */
+    private static final float[][] PROFILE = {{-3.2f, 0}, {-2.3f, .24f}, {-1.4f, .60f}, {-.7f, .88f}, {-.05f, 1}, {.5f, .98f}, {.9f, .82f}, {.62f, .72f}, {.30f, .52f}, {.16f, .28f}, {.22f, .1f}, {.4f, 0}};
+
+    /** How high a breaker is there, of its mean. */
+    private static float rough(float a, float age, int seed) {
+        return 1 + .16f * Mth.sin(a * 5 + age * .06f + seed) + .12f * Mth.sin(a * 11 - age * .09f) + .08f * Mth.sin(a * 23 + age * .13f);
+    }
+
+    private static float floor(float[] ground, float at) {
+        int i = Mth.floor(at);
+        return Mth.lerp(at - i, ground[Math.floorMod(i, STEPS)], ground[Math.floorMod(i + 1, STEPS)]);
     }
 
     // ---------------------------------------------------------------- the void closing
 
     private void burst(UmbraScene e, PoseStack ps, SceneBuffers buffer, WaterMesh.View view, float age) {
-        float size = e.getSize(), t = Mth.clamp(age / e.getLife(), 0, 1), out = 1 - (1 - t) * (1 - t), k = 1 - t;
-        int seed = e.getId() * 19;
-        VertexConsumer c = VoidBody.plain(buffer);
-        // Splinters of the void thrown out, going to nothing
-        for (int i = 0; i < 18; i++) {
-            float a = i * 2.39996f, y = 1 - (i + .5f) / 9;
-            float rr = Mth.sqrt(Math.max(0, 1 - y * y));
-            Vector3f d = v(Mth.cos(a) * rr, y, Mth.sin(a) * rr);
-            float far = size * out * (.5f + .7f * hash(seed + i));
-            BossMesh.horn(c, ps.last(), new Vector3f(d).mul(far * .7f), d, v(0, 0, 0), size * .42f * k * (.6f + .6f * hash(seed + i * 3)), size * .07f * k, 5, 2, VoidBody.BODY,
-                    VoidBody.CLOTH, FULL);
+        float t = Mth.clamp(age / e.getLife(), 0, 1), size = e.getSize();
+        if (t >= 1) {
+            return;
         }
-        spot(ps, buffer, view, VoidBodies.FLARE, v(0, 0, 0), size * 3 * (.4f + out), t, 0xFFFFFF, k * k);
-        spot(ps, buffer, view, BossMesh.GLOW, v(0, 0, 0), size * 3.2f * (.5f + out), 0, 0x6A80F0, .8f * k);
-        float r = size * 1.7f * out;
-        spot(ps, buffer, view, BUBBLE, v(0, 0, 0), r * 2, t * 2, COLD, .8f * k * k);
-        for (int i = 0; i < 26; i++) {
-            float a = hash(seed + i * 7) * Mth.TWO_PI, y = hash(seed + i * 9) * 2 - 1, rr = Mth.sqrt(1 - y * y), far = size * 1.5f * out * (.4f + .8f * hash(seed + i * 11));
-            spot(ps, buffer, view, i % 5 == 0 ? VoidBodies.FLARE : BossMesh.MOTE, v(Mth.cos(a) * rr * far, y * far, Mth.sin(a) * rr * far), i % 5 == 0 ? .5f : .14f, 0, PALE, k);
+        float out = 1 - (1 - t) * (1 - t) * (1 - t), k = 1 - t, thorns = Mth.sin(Mth.clamp(t * 1.7f, 0, 1) * Mth.PI);
+        int seed = e.getId() * 19;
+        // A last clot of it, gone at once; thorns flung out on every side and drawn back; its smoke blown away
+        float clot = size * .42f * (1 - ramp(t, 0, .3f));
+        if (clot > .02f) {
+            BossMesh.sphere(Dark.plain(buffer), ps.last(), v(0, 0, 0), clot, 14, 22, 0, 0, 1, Dark.look(0, .5f, 0, 1), FULL);
+        }
+        if (thorns > .02f) {
+            for (int i = 0; i < 26; i++) {
+                float a = i * 2.39996f, y = 1 - (i + .5f) / 13, rr = Mth.sqrt(Math.max(0, 1 - y * y));
+                Vector3f d = v(Mth.cos(a) * rr, y, Mth.sin(a) * rr);
+                BossMesh.horn(Dark.plain(buffer), ps.last(), new Vector3f(d).mul(size * .05f), d, v((hash(seed + i) - .5) * .5, (hash(seed + i * 3) - .5) * .5, (hash(seed + i * 5) - .5) * .5),
+                        size * (.6f + .95f * hash(seed + i * 7)) * thorns, size * .075f * thorns, 5, 4, Dark.TENDRIL, Dark.TENDRIL, FULL);
+            }
+        }
+        int puffs = size > 1.2f ? 24 : 12;
+        for (int i = 0; i < puffs; i++) {
+            float a = i * 2.39996f, y = 1 - (i + .5f) / (puffs * .5f), rr = Mth.sqrt(Math.max(0, 1 - y * y)), far = size * (.2f + (.5f + .6f * hash(seed + i * 9)) * out);
+            puff(ps, buffer, view, v(Mth.cos(a) * rr * far, Math.max(-.12f * size, y * far) + .4f * t * size * .5f, Mth.sin(a) * rr * far), size * (.7f + .8f * out), a, seed + i * 11, .9f * k);
+        }
+        float flash = 1 - ramp(t, 0, .4f);
+        if (flash > .02f && size > .9f) {
+            Vector3f to = new Vector3f(view.eye());
+            if (to.lengthSquared() > .01f) {
+                to.normalize();
+                lights.add(b -> ring(ps, b, v(0, 0, 0), to, size * 1.5f * out, size * .02f, seed, .5f, flash * .8f));
+            }
         }
     }
 }

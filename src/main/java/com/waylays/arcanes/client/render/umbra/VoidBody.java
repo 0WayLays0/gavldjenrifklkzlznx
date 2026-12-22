@@ -16,17 +16,13 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * What the void is drawn with: a shader of the addon's (shaders/core/void_body) that turns any shape into a window on
- * space, its stars fixed far behind it whatever it does. The colour given to each point says how it looks: see
- * {@link #look}.
+ * What the Chained Phylactery holds: a shader of the addon's (shaders/core/void_body) that turns any shape into a window
+ * on the depths of space. The colour given to each point says how it looks: see {@link #look}. (The Void's spells have no
+ * stars: they are drawn with {@link Dark}.)
  */
 public abstract class VoidBody extends RenderType {
     /** A plain white texture, for shapes that have none of their own. */
     public static final ResourceLocation WHITE = ArcanesOublies.id("textures/entity/umbra/white.png");
-    /** The looks used most: a body, hair and cape (fewer stars, their edges bright), a flat shadow, the night of an eclipse, pure black. */
-    public static final int BODY = look(1, .9f, .55f, 1), CLOTH = look(.75f, 1, .4f, 1), SHADOW = look(.55f, .3f, .3f, 1), NIGHT = look(1, .35f, 1, 1),
-            BLACK = look(0, 0, 0, 1);
-
     private static final Map<ResourceLocation, RenderType> BODIES = new HashMap<>();
     @Nullable
     private static ShaderInstance shader;
@@ -63,11 +59,6 @@ public abstract class VoidBody extends RenderType {
      */
     public static int look(float stars, float edges, float nebula, float turned) {
         return b(turned) << 24 | b(stars) << 16 | b(edges) << 8 | b(nebula);
-    }
-
-    /** {@code look}, only {@code turned} (0 to 1) of it there. */
-    public static int turned(int look, float turned) {
-        return look & 0xFFFFFF | b(turned) << 24;
     }
 
     private static int b(float k) {

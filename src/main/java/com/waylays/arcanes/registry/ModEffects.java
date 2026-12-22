@@ -65,8 +65,7 @@ public final class ModEffects {
             () -> new com.waylays.arcanes.effect.ScreenFxEffect(0x9AC8F0));
     public static final DeferredHolder<MobEffect, MobEffect> STAINS = EFFECTS.register("stains",
             () -> new com.waylays.arcanes.effect.ScreenFxEffect(0x6A3018));
-    /** The Void: the body it gives, its hold on those it takes out of the world; and what the two potions do. */
-    public static final DeferredHolder<MobEffect, MobEffect> UMBRAL_FORM = EFFECTS.register("umbral_form", com.waylays.arcanes.effect.UmbralFormEffect::new);
+    /** The Void: its hold on those it takes out of the world; and what the two potions do. */
     public static final DeferredHolder<MobEffect, MobEffect> VOID_HELD = EFFECTS.register("void_held", com.waylays.arcanes.effect.VoidHeldEffect::new);
     public static final DeferredHolder<MobEffect, MobEffect> ROOTBOUND = EFFECTS.register("rootbound", com.waylays.arcanes.effect.RootboundEffect::new);
     public static final DeferredHolder<MobEffect, MobEffect> CHAINED_SOUL = EFFECTS.register("chained_soul", com.waylays.arcanes.effect.ChainedSoulEffect::new);

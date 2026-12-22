@@ -20,9 +20,9 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Total Eclipse, the school's last word: the sun goes out. A night full of stars falls round the caster, a black sun
- * burning in it; in it every foe is slowed and weakened, and the sun marks them and throws lances of the void down at them,
- * over and over. When day comes back, the night closes on all it holds.
+ * Total Eclipse, the school's last word: the sun goes out. Darkness rolls out from the caster over the land like a tide,
+ * swallowing it, a black sun over it; every foe in it is slowed and weakened, and wave after wave of it rolls over them. When
+ * day comes back, the darkness rolls back in on all it holds.
  */
 @AutoSpellConfig
 @SuppressWarnings("unused")
@@ -65,7 +65,7 @@ public class TotalEclipseSpell extends UmbraSpell {
         float p = getPower(spellLevel, caster);
         return List.of(Component.translatable("ui.irons_spellbooks.duration", Utils.timeFromTicks(duration(spellLevel), 1)),
                 Component.translatable("ui.irons_spellbooks.radius", Utils.stringTruncation(radius(spellLevel), 1)),
-                Component.translatable("ui.arcanes_oublies.umbra.lances", Utils.stringTruncation(p * .5f, 1), UmbraScene.STRIKES),
+                Component.translatable("ui.arcanes_oublies.umbra.waves", Utils.stringTruncation(p * UmbraScene.WAVE_BLOW, 1)),
                 Component.translatable("ui.arcanes_oublies.umbra.dawn", Utils.stringTruncation(p * 1.5f, 1)));
     }
 

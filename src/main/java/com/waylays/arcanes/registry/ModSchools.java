@@ -629,14 +629,14 @@ public final class ModSchools {
     ));
 
     /**
-     * The Void, the school of the Eclipse: darkness with stars in it; a body given up to it, foes turned to their shadows
-     * or shut in a bubble, a river of light held in the hand, the sun put out. Five spells. ("void" is a word of Java's:
+     * The Void, the school of the Eclipse: a darkness with nothing in it; the world torn open, foes smashed into their shadows
+     * or shut in a ball of it, a torrent of black tendrils, the sun put out. Five spells. ("void" is a word of Java's:
      * the school is "umbra" in the code.)
      */
     public static final ResourceLocation UMBRA_RESOURCE = ArcanesOublies.id("umbra");
     public static final TagKey<Item> UMBRA_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("umbra_focus"));
     public static final ResourceKey<DamageType> UMBRA_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("umbra_magic"));
-    public static final int UMBRA_COLOR = 0x8FA6F0;
+    public static final int UMBRA_COLOR = 0xAAB4C4;
 
     public static final DeferredHolder<SchoolType, SchoolType> UMBRA = SCHOOLS.register(UMBRA_RESOURCE.getPath(), () -> new SchoolType(
             UMBRA_RESOURCE,

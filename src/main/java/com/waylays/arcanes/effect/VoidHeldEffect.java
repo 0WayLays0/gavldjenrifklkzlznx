@@ -20,13 +20,13 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 
 /**
- * Held by the void: turned to a shadow on the ground (Erasure) or shut in a bubble (World in Hand). No step, no jump, no
+ * Held by the void: turned to a shadow on the ground (Erasure) or shut in a ball of darkness (World in Hand). No step, no jump, no
  * blow, no spell; and, out of the world as they are, nothing but the void itself can hurt them either.
  */
 @EventBusSubscriber(modid = ArcanesOublies.MODID)
 public class VoidHeldEffect extends MobEffect {
     public VoidHeldEffect() {
-        super(MobEffectCategory.HARMFUL, 0x141830);
+        super(MobEffectCategory.HARMFUL, 0x0A0B0F);
         addAttributeModifier(Attributes.MOVEMENT_SPEED, ArcanesOublies.id("effect.void_held.movement_speed"), -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
     }
 
@@ -80,7 +80,7 @@ public class VoidHeldEffect extends MobEffect {
         }
     }
 
-    /** No one steps out of the bubble they are held in. */
+    /** No one steps out of the ball they are held in. */
     @SubscribeEvent
     public static void onDismount(EntityMountEvent event) {
         if (event.isDismounting() && !event.getLevel().isClientSide() && event.getEntityBeingMounted() instanceof UmbraScene scene

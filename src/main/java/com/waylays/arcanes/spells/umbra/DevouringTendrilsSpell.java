@@ -18,15 +18,15 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * River of Stars: the caster closes their hand on a torrent of light that runs through the sky, galaxies turning round
- * them, and holds on to it: it pours where they look, its end trailing behind like a whip's, burning and carrying off all
- * it passes over, for as long as they hold the spell.
+ * Devouring Tendrils: the darkness at the caster's feet rises over their shoulders and pours out of their hand, a torrent
+ * of black tendrils that goes where they look. It crushes those it runs over, seizes a few of them, swings them about in
+ * the air for as long as the spell is held, and dashes them down when it is let go.
  */
 @AutoSpellConfig
 @SuppressWarnings("unused")
-public class RiverOfStarsSpell extends UmbraSpell {
-    public RiverOfStarsSpell() {
-        super("river_of_stars", SpellRarity.RARE, 8, 16, CastType.CONTINUOUS, null);
+public class DevouringTendrilsSpell extends UmbraSpell {
+    public DevouringTendrilsSpell() {
+        super("devouring_tendrils", SpellRarity.RARE, 8, 18, CastType.CONTINUOUS, null);
         this.manaCostPerLevel = 1;
         this.baseSpellPower = 5;
         this.spellPowerPerLevel = 1;
@@ -35,25 +35,26 @@ public class RiverOfStarsSpell extends UmbraSpell {
     }
 
     public float damage(int spellLevel, @Nullable LivingEntity caster) {
-        return getPower(spellLevel, caster) * .45f;
+        return getPower(spellLevel, caster) * .6f;
     }
 
     @Override
     public void onCast(Level level, int spellLevel, LivingEntity entity, CastSource castSource, MagicData playerMagicData) {
-        UmbraScene.holdRiver(level, entity, this, spellLevel, damage(spellLevel, entity));
+        UmbraScene.holdTendrils(level, entity, this, spellLevel, damage(spellLevel, entity));
         super.onCast(level, spellLevel, entity, castSource, playerMagicData);
     }
 
     @Override
     public void onServerCastTick(Level level, int spellLevel, LivingEntity entity, @Nullable MagicData playerMagicData) {
-        UmbraScene.holdRiver(level, entity, this, spellLevel, damage(spellLevel, entity));
+        UmbraScene.holdTendrils(level, entity, this, spellLevel, damage(spellLevel, entity));
     }
 
     @Override
     protected List<MutableComponent> info(int spellLevel, LivingEntity caster) {
-        return List.of(Component.translatable("ui.arcanes_oublies.damage_per_second",
-                        Utils.stringTruncation(damage(spellLevel, caster) * 20f / UmbraScene.RIVER_EVERY, 1)),
-                Component.translatable("ui.irons_spellbooks.distance", Utils.stringTruncation(UmbraScene.RIVER_RANGE, 1)));
+        float d = damage(spellLevel, caster);
+        return List.of(Component.translatable("ui.arcanes_oublies.damage_per_second", Utils.stringTruncation(d * 20f / UmbraScene.TENDRILS_EVERY, 1)),
+                Component.translatable("ui.arcanes_oublies.umbra.seizes", UmbraScene.SEIZED, Utils.stringTruncation(d * 2.5f, 1)),
+                Component.translatable("ui.irons_spellbooks.distance", Utils.stringTruncation(UmbraScene.TENDRILS_RANGE, 1)));
     }
 
     @Override

@@ -7,7 +7,7 @@ import com.waylays.arcanes.registry.ModEntities;
 import com.waylays.arcanes.registry.ModSounds;
 import com.waylays.arcanes.spells.SpellUtil;
 import com.waylays.arcanes.spells.cosmos.Cosmos;
-import com.waylays.arcanes.spells.umbra.UmbralAscensionSpell;
+import com.waylays.arcanes.spells.umbra.BlackRiftSpell;
 import com.waylays.arcanes.spells.umbra.WorldInHandSpell;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.damage.DamageSources;
@@ -32,6 +32,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -40,48 +41,54 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 import javax.annotation.Nullable;
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * The void at work (Void Magic, the school of the Eclipse). Each spell is a kind of this scene: its renderer draws the
  * kind, it does the kind's work as it ticks.
  * <ul>
- * <li>{@link Kind#ASCENSION}: the caster's body become a window on space (Umbral Ascension): they fly, are harder to
- * hurt, and the darkness round them lashes at whoever comes near.</li>
- * <li>{@link Kind#ERASURE}: a foe turned to nothing but their shadow, burned on the ground (Erasure): out of reach of
+ * <li>{@link Kind#RIFT}: the world torn open (Black Rift): a cut of nothing standing in the air, that draws in those near it
+ * and swallows what is shot past it, till its caster steps out of it, or its time is up, and it snaps shut.</li>
+ * <li>{@link Kind#ERASURE}: a foe smashed flat into their own shadow, burned on the ground (Erasure): out of reach of
  * all until they rise from it, or never, if the blow was their last.</li>
- * <li>{@link Kind#ORB}: a foe shrunk into a bubble over the caster's palm (World in Hand), held, then thrown.</li>
- * <li>{@link Kind#RIVER}: a torrent of light seized in the hand (River of Stars), swung like a whip while it is held.</li>
- * <li>{@link Kind#ECLIPSE}: the sun put out (Total Eclipse): a dome of night and a black sun, which throws a lance of
- * the void down at each foe, over and over.</li>
- * <li>{@link Kind#BURST}: the void closing again (a form left, a bubble broken).</li>
+ * <li>{@link Kind#ORB}: a foe shut in a ball of pure darkness over the caster's palm (World in Hand), held, then thrown.</li>
+ * <li>{@link Kind#TENDRILS}: a torrent of black tendrils poured from the hand (Devouring Tendrils): it seizes those it
+ * meets, swings them about as the caster looks about, and dashes them down when it is let go.</li>
+ * <li>{@link Kind#ECLIPSE}: the sun put out (Total Eclipse): darkness rolls out over the land under a black sun, wave after
+ * wave, then rolls back in on all it holds.</li>
+ * <li>{@link Kind#BURST}: the void closing again (a cut snapped shut, a ball broken).</li>
  * </ul>
  */
 public class UmbraScene extends SpellEffectEntity {
-    public enum Kind { ASCENSION, ERASURE, ORB, RIVER, ECLIPSE, BURST }
+    public enum Kind { RIFT, ERASURE, ORB, TENDRILS, ECLIPSE, BURST }
 
-    /** Umbral Ascension: how long the body takes to turn; how often, and how far, its darkness lashes. */
-    public static final int TURNING = 22, LASH_EVERY = 25;
-    public static final float LASH_REACH = 4.5f;
-    /** Erasure: the body gone to darkness, fallen flat (the blow lands then), and how long it takes to rise again. */
-    public static final int ERASED = 9, FLAT = 15, RISING = 9;
-    /** How long the shadow of one it killed stays on the ground. */
+    /** Black Rift: how long it takes to open, and to snap shut; half its height; how far it draws from, bites, swallows shots, and strikes as it shuts. */
+    public static final int RIFT_OPENING = 9, RIFT_SHUT = 5;
+    public static final float RIFT_HALF = 2.2f, RIFT_PULL = 7, RIFT_BITE = 2.4f, RIFT_SWALLOW = 3.2f, RIFT_SNAP = 4.5f;
+    /** Erasure: the body gone to darkness, smashed flat (the blow lands then), and how long it takes to rise again. */
+    public static final int ERASED = 4, FLAT = 8, RISING = 9;
+    /** How long the shadow of one it killed stays on the ground; under what share of their life it erases for good. */
     public static final int BURNT = 200;
-    /** World in Hand: how long the bubble takes to close, how fast it is thrown, how far it can go. */
+    public static final float FOR_GOOD = .2f;
+    /** World in Hand: how long the ball takes to close, how fast it is thrown, how far it can go. */
     public static final int CLOSING = 10, THROWN_LIFE = 36;
     public static final float THROW_SPEED = 1.5f, BURST_R = 4;
     /** How tall the one held is made. */
     public static final float HELD_TALL = .34f;
-    /** River of Stars: how far it runs, how often it burns, how near it must pass. */
-    public static final float RIVER_RANGE = 24, RIVER_R = 1.25f;
-    public static final int RIVER_EVERY = 4;
+    /** Devouring Tendrils: how far they run, how near they must pass, how often they crush, how many they can hold up at once. */
+    public static final float TENDRILS_RANGE = 22, TENDRILS_R = 1.25f;
+    public static final int TENDRILS_EVERY = 10, SEIZED = 4;
     /**
-     * Total Eclipse: how long the night takes to fall, how often the black sun strikes, how many at most, how long before the
-     * blow those are marked, the end's length.
+     * Total Eclipse: how long the darkness takes to cover its land, how long a wave after it takes, how often one rolls (the
+     * first how long after the land is covered), and the end's length.
      */
-    public static final int NIGHTFALL = 26, STRIKE_EVERY = 30, STRIKES = 8, MARKED = 12, DAWN = 18;
+    public static final int NIGHTFALL = 34, WAVE_RUN = 30, WAVE_EVERY = 52, FIRST_WAVE = 12, DAWN = 22;
 
     private static final EntityDataAccessor<Integer> DATA_KIND = SynchedEntityData.defineId(UmbraScene.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_LIFE = SynchedEntityData.defineId(UmbraScene.class, EntityDataSerializers.INT);
@@ -92,11 +99,11 @@ public class UmbraScene extends SpellEffectEntity {
     /** When its state last changed, or it last struck. */
     private static final EntityDataAccessor<Integer> DATA_FLASH = SynchedEntityData.defineId(UmbraScene.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_BORN = SynchedEntityData.defineId(UmbraScene.class, EntityDataSerializers.INT);
-    /** Erasure: 0 falling or down, 1 rising, 2 never to rise. The bubble: 0 held, 1 thrown. The eclipse: 1 ending. */
+    /** Erasure: 0 falling or down, 1 rising, 2 never to rise. The ball: 0 held, 1 thrown. The rift, the eclipse: 1 closing. */
     private static final EntityDataAccessor<Integer> DATA_STATE = SynchedEntityData.defineId(UmbraScene.class, EntityDataSerializers.INT);
-    /** The river: where it runs to. */
+    /** The tendrils: where they run to. The ball: where the one in it stood. */
     private static final EntityDataAccessor<Vector3f> DATA_END = SynchedEntityData.defineId(UmbraScene.class, EntityDataSerializers.VECTOR3);
-    /** The eclipse: those marked for the next blow, or just struck. */
+    /** Those the rift draws in, or the tendrils hold up. */
     private static final EntityDataAccessor<CompoundTag> DATA_STRUCK = SynchedEntityData.defineId(UmbraScene.class, EntityDataSerializers.COMPOUND_TAG);
 
     private static final net.minecraft.resources.ResourceLocation SHRUNK = ArcanesOublies.id("world_in_hand");
@@ -107,9 +114,16 @@ public class UmbraScene extends SpellEffectEntity {
     private float power = 1;
     private int strikes;
     private int heldUntil;
-    /** The bubble: the one in it is let go (until then nothing takes them out). */
+    /** The rift: how many shots it has swallowed. */
+    private int swallowed;
+    /** The tendrils: those they hold, and how far along each is held. */
+    private final Map<Integer, Double> seized = new HashMap<>();
+    /** The eclipse: those the wave rolling now has gone over already, and which wave that is. */
+    private final Set<Integer> swept = new HashSet<>();
+    private int wave = -1;
+    /** The ball: the one in it is let go (until then nothing takes them out). */
     private boolean lettingGo;
-    /** Client: the one it works on, kept once they are gone (their shadow stays), and the river's end as drawn. */
+    /** Client: the one it works on, kept once they are gone (their shadow stays), and the tendrils' end as drawn. */
     @Nullable
     public LivingEntity seen;
     public Vec3 endO, end;
@@ -216,14 +230,27 @@ public class UmbraScene extends SpellEffectEntity {
         this.entityData.set(DATA_FLASH, (int) level().getGameTime());
     }
 
-    /** The ids of those the black sun has marked, or struck last. */
+    /** The ids of those the rift draws in, or the tendrils hold up. */
     public int[] struck() {
         return this.entityData.get(DATA_STRUCK).getIntArray("Ids");
     }
 
-    /** Where the river runs to. */
-    public Vec3 riverEnd() {
+    private void setStruck(List<Integer> ids) {
+        int[] now = ids.stream().mapToInt(Integer::intValue).toArray();
+        if (!Arrays.equals(now, struck())) {
+            CompoundTag tag = new CompoundTag();
+            tag.putIntArray("Ids", now);
+            this.entityData.set(DATA_STRUCK, tag);
+        }
+    }
+
+    /** Where the tendrils run to; where the one in the ball stood. */
+    public Vec3 end() {
         return new Vec3(this.entityData.get(DATA_END));
+    }
+
+    public void setEnd(Vec3 at) {
+        this.entityData.set(DATA_END, at.toVector3f());
     }
 
     public int strikes() {
@@ -246,13 +273,14 @@ public class UmbraScene extends SpellEffectEntity {
         return null;
     }
 
-    /** Server: the void's body {@code e} wears, if they do. */
+    /** Server: the rift {@code e} has open (not one already snapping shut), if any. */
     @Nullable
-    public static UmbraScene ascensionOf(LivingEntity e) {
-        return find(e, Kind.ASCENSION, 6);
+    public static UmbraScene riftOf(LivingEntity e) {
+        UmbraScene s = find(e, Kind.RIFT, 64);
+        return s != null && s.state() == 0 ? s : null;
     }
 
-    /** Server: the bubble {@code e} holds over their palm (not one already thrown), if any. */
+    /** Server: the ball of darkness {@code e} holds over their palm (not one already thrown), if any. */
     @Nullable
     public static UmbraScene orbOf(LivingEntity e) {
         UmbraScene s = find(e, Kind.ORB, 8);
@@ -287,8 +315,8 @@ public class UmbraScene extends SpellEffectEntity {
         e.addEffect(new MobEffectInstance(effect, ticks, amplifier, false, false, true));
     }
 
-    private void motes(Vec3 at, int count, double spread) {
-        SpellUtil.particles(level(), ParticleTypes.END_ROD, at.x, at.y, at.z, count, spread, spread, spread, .02);
+    private void ink(Vec3 at, int count, double spread) {
+        SpellUtil.particles(level(), ParticleTypes.SQUID_INK, at.x, at.y, at.z, count, spread, spread, spread, .02);
     }
 
     private void burst(Vec3 at, float size) {
@@ -311,14 +339,14 @@ public class UmbraScene extends SpellEffectEntity {
             return;
         }
         if (kind != Kind.ERASURE && (caster == null || !caster.isAlive())) {
-            end();
+            over();
             return;
         }
         switch (kind) {
-            case ASCENSION -> ascension(caster);
+            case RIFT -> rift(caster);
             case ERASURE -> erasure();
             case ORB -> orb(caster);
-            case RIVER -> river(caster);
+            case TENDRILS -> tendrils(caster);
             case ECLIPSE -> eclipse(caster);
             default -> {
             }
@@ -328,12 +356,6 @@ public class UmbraScene extends SpellEffectEntity {
     private void clientTick(Kind kind) {
         long now = level().getGameTime();
         switch (kind) {
-            case ASCENSION -> {
-                LivingEntity caster = caster();
-                if (caster != null) {
-                    VoidForms.mark(caster.getId(), getId(), now);
-                }
-            }
             case ERASURE -> {
                 LivingEntity t = target();
                 if (t != null) {
@@ -354,9 +376,9 @@ public class UmbraScene extends SpellEffectEntity {
                     setPos(at.x, at.y, at.z);
                 }
             }
-            case RIVER -> {
+            case TENDRILS -> {
                 endO = end;
-                end = riverEnd();
+                end = end();
                 if (endO == null) {
                     endO = end;
                 }
@@ -367,7 +389,7 @@ public class UmbraScene extends SpellEffectEntity {
     }
 
     /** It is over: what it held is let go. */
-    private void end() {
+    private void over() {
         if (getKind() == Kind.ORB) {
             letGo(position());
         }
@@ -379,8 +401,8 @@ public class UmbraScene extends SpellEffectEntity {
         if (!level().isClientSide && !isRemoved()) {
             if (getKind() == Kind.ORB && !lettingGo) {
                 letGo(position());
-            } else if (getKind() == Kind.ASCENSION) {
-                leaveForm();
+            } else if (getKind() == Kind.RIFT && getLivingOwner() != null) {
+                BlackRiftSpell.closeRecast(getLivingOwner());
             } else if (getKind() == Kind.ERASURE && target() != null) {
                 target().removeEffect(ModEffects.VOID_HELD);
             }
@@ -388,79 +410,111 @@ public class UmbraScene extends SpellEffectEntity {
         super.remove(reason);
     }
 
-    // ---------------------------------------------------------------- Umbral Ascension
+    // ---------------------------------------------------------------- Black Rift
 
-    private void ascension(LivingEntity caster) {
-        follow(caster, 0);
+    private void rift(LivingEntity caster) {
         if (tickCount == 1) {
-            sound(ModSounds.VOID_RISE.get(), 2, 1);
+            sound(ModSounds.VOID_RIFT.get(), 2.5f, 1);
+            SpellUtil.cameraShake(level(), position(), 6, 14);
         }
-        if (tickCount > getLife()) {
-            end();
+        if (state() == 1) {
+            if (sinceFlash(0) >= RIFT_SHUT) {
+                snap();
+            }
             return;
         }
-        if (tickCount % 10 == 1) {
-            effect(caster, ModEffects.UMBRAL_FORM, 30, Math.min(4, spellLevel - 1));
+        if (tickCount >= getLife()) {
+            shut(caster);
+            return;
         }
-        if (caster instanceof ServerPlayer player && !player.getAbilities().mayfly && !player.isPassenger()) {
-            // The void carries them up, then they fly
-            if (tickCount == TURNING - 4 && player.onGround()) {
-                player.setDeltaMovement(player.getDeltaMovement().add(0, .55, 0));
-                player.hurtMarked = true;
-            } else if (tickCount == TURNING + 3) {
-                player.getAbilities().flying = true;
-                player.onUpdateAbilities();
+        if (tickCount < RIFT_OPENING / 2) {
+            return;
+        }
+        Vec3 heart = position();
+        List<LivingEntity> near = enemies(RIFT_PULL, heart);
+        near.sort(Comparator.comparingDouble(e -> e.distanceToSqr(heart)));
+        for (LivingEntity e : near) {
+            Vec3 in = heart.subtract(e.getBoundingBox().getCenter());
+            double d = in.length();
+            if (!tooVast(e) && d > .5) {
+                double pull = (.07 + .13 * Math.max(0, 1 - d / RIFT_PULL)) * (1 - .8 * Math.min(1, e.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)));
+                e.setDeltaMovement(e.getDeltaMovement().scale(.86).add(in.x / d * pull, in.y / d * pull * .7, in.z / d * pull));
+                e.hurtMarked = true;
+                e.resetFallDistance();
             }
-        }
-        if (tickCount > TURNING && tickCount % LASH_EVERY == 0) {
-            LivingEntity near = null;
-            for (LivingEntity e : enemies(LASH_REACH, caster.position().add(0, caster.getBbHeight() * .5, 0))) {
-                if (near == null || e.distanceToSqr(caster) < near.distanceToSqr(caster)) {
-                    near = e;
+            if (tickCount % 10 == 0) {
+                effect(e, MobEffects.MOVEMENT_SLOWDOWN, 20, 1);
+                if (d <= RIFT_BITE + e.getBbWidth() * .5) {
+                    hurt(e, power * .35f);
                 }
             }
-            if (near != null && hurt(near, power)) {
-                setTarget(near);
-                flash();
-                Vec3 away = near.position().subtract(caster.position()).multiply(1, 0, 1);
-                away = away.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : away.normalize();
-                near.setDeltaMovement(near.getDeltaMovement().add(away.scale(.7)).add(0, .25, 0));
-                near.hurtMarked = true;
-                effect(near, MobEffects.MOVEMENT_SLOWDOWN, 40, 1);
-                sound(SoundEvents.PHANTOM_BITE, .8f, .5f);
+        }
+        if (tickCount % 4 == 0) {
+            setStruck(near.stream().limit(6).map(Entity::getId).toList());
+        }
+        // What is shot past it goes in, and does not come out: it shuts the harder for it
+        for (Projectile shot : level().getEntitiesOfClass(Projectile.class, new AABB(heart, heart).inflate(RIFT_SWALLOW))) {
+            Entity by = shot.getOwner();
+            if (by != null && by != caster && !SpellUtil.isAlly(caster, by) && !shot.isRemoved()) {
+                swallowed++;
+                ink(shot.position(), 4, .1);
+                shot.discard();
+                sound(SoundEvents.SOUL_ESCAPE.value(), 1.4f, .5f);
             }
         }
+        if (tickCount % 40 == 20) {
+            sound(SoundEvents.WARDEN_AMBIENT, .7f, .5f);
+        }
     }
 
-    /** The caster comes back to their own body (cast again, or its time run out). */
-    public void sentAway() {
-        end();
-    }
-
-    private void leaveForm() {
-        LivingEntity caster = getLivingOwner();
-        if (caster == null) {
+    /** Cast again: the caster is gone from where they stand, and steps out of the rift, which snaps shut behind them. */
+    public void stepThrough(LivingEntity caster) {
+        if (getKind() != Kind.RIFT || state() != 0) {
             return;
         }
-        UmbralAscensionSpell.closeRecast(caster);
-        caster.removeEffect(ModEffects.UMBRAL_FORM);
-        if (caster instanceof ServerPlayer player && !player.getAbilities().mayfly && player.getAbilities().flying) {
-            player.getAbilities().flying = false;
-            player.onUpdateAbilities();
+        burst(caster.position().add(0, caster.getBbHeight() * .5, 0), 1);
+        if (caster.isPassenger()) {
+            caster.stopRiding();
         }
-        if (caster.isAlive() && !caster.onGround()) {
-            effect(caster, MobEffects.SLOW_FALLING, 120, 0);
-        }
+        Vec3 out = SpellUtil.groundAt(level(), position().subtract(0, RIFT_HALF, 0), 4, Mth.ceil(caster.getBbHeight()));
+        caster.teleportTo(out.x, out.y, out.z);
         caster.resetFallDistance();
-        burst(caster.position().add(0, caster.getBbHeight() * .5, 0), 1.6f);
-        sound(SoundEvents.BEACON_DEACTIVATE, 1, 1.5f);
+        shut(caster);
+    }
+
+    private void shut(LivingEntity caster) {
+        setState(1);
+        BlackRiftSpell.closeRecast(caster);
+    }
+
+    /** It snaps shut on those it has drawn in. */
+    private void snap() {
+        Vec3 heart = position();
+        float blow = power * (1 + .2f * Math.min(5, swallowed));
+        for (LivingEntity e : enemies(RIFT_SNAP, heart)) {
+            if (hurt(e, blow)) {
+                Vec3 away = e.position().subtract(heart).multiply(1, 0, 1);
+                away = away.lengthSqr() < 1.0E-4 ? aim() : away.normalize();
+                e.setDeltaMovement(away.scale(.9).add(0, .5, 0));
+                e.hurtMarked = true;
+            }
+        }
+        burst(heart, 2.4f);
+        SpellUtil.cameraShake(level(), heart, 10, 18);
+        sound(ModSounds.VOID_ERASE.get(), 3, .7f);
+        discard();
     }
 
     // ---------------------------------------------------------------- Erasure
 
-    /** How much harder the blow falls on one already wounded: from 1 (unhurt) to 2.5 (about to die). */
+    /** How much harder the blow falls on one already wounded: from 1 (unhurt) to 3 (about to die). */
     public static float weight(LivingEntity e) {
-        return 1 + 1.5f * Mth.clamp(1 - e.getHealth() / Math.max(1, e.getMaxHealth()), 0, 1);
+        return 1 + 2 * Mth.clamp(1 - e.getHealth() / Math.max(1, e.getMaxHealth()), 0, 1);
+    }
+
+    /** What the blow does to {@code e}: under a fifth of their life, no one but a boss is spared. */
+    private float blow(LivingEntity e) {
+        return !tooVast(e) && e.getHealth() <= e.getMaxHealth() * FOR_GOOD ? Math.max(power * 3, e.getMaxHealth() * 20) : power * weight(e);
     }
 
     private void erasure() {
@@ -483,16 +537,17 @@ public class UmbraScene extends SpellEffectEntity {
         }
         follow(t, 0);
         if (tickCount == 1) {
-            sound(ModSounds.VOID_ERASE.get(), 1.8f, 1);
+            sound(ModSounds.VOID_ERASE.get(), 2.2f, 1);
         }
         if (state() == 0) {
             if (tickCount % 5 == 1) {
                 effect(t, ModEffects.VOID_HELD, 14, 0);
             }
             if (tickCount == FLAT) {
-                SpellUtil.cameraShake(level(), position(), 6, 10);
-                motes(t.position().add(0, t.getBbHeight() * .5, 0), 14, .3);
-                hurt(t, power * weight(t));
+                SpellUtil.cameraShake(level(), position(), 12, 16);
+                ink(t.position().add(0, .2, 0), 24, .45);
+                sound(SoundEvents.WARDEN_ATTACK_IMPACT, 1.6f, .5f);
+                hurt(t, blow(t));
             } else if (tickCount >= getSize()) {
                 // Out of the ground they come
                 setState(1);
@@ -512,7 +567,7 @@ public class UmbraScene extends SpellEffectEntity {
 
     // ---------------------------------------------------------------- World in Hand
 
-    /** Where the bubble hangs: over the caster's open hand, before them and a little to their right. */
+    /** Where the ball hangs: over the caster's open hand, before them and a little to their right. */
     public static Vec3 palm(LivingEntity caster, float partialTicks) {
         Vec3 look = caster.getViewVector(partialTicks);
         float yaw = caster.getViewYRot(partialTicks) * Mth.DEG_TO_RAD;
@@ -547,7 +602,7 @@ public class UmbraScene extends SpellEffectEntity {
             setPos(at.x, at.y, at.z);
         }
         if (tickCount == 1) {
-            sound(ModSounds.VOID_ORB.get(), 1.6f, 1);
+            sound(ModSounds.VOID_ORB.get(), 1.8f, 1);
             burst(t.position().add(0, t.getBbHeight() * .5, 0), 1);
         }
         if (t.getVehicle() != this) {
@@ -585,14 +640,14 @@ public class UmbraScene extends SpellEffectEntity {
         }
         setPos(stop.x, stop.y, stop.z);
         if (tickCount % 2 == 0) {
-            motes(stop, 1, .05);
+            ink(stop, 2, .08);
         }
         if (met || sinceFlash(0) > THROWN_LIFE) {
             shatter(stop, t);
         }
     }
 
-    /** The bubble leaves the hand the way its caster looks. */
+    /** The ball leaves the hand the way its caster looks. */
     public void hurl(LivingEntity caster) {
         if (getKind() != Kind.ORB || state() != 0) {
             return;
@@ -615,13 +670,12 @@ public class UmbraScene extends SpellEffectEntity {
             }
         }
         burst(at, 2.6f);
-        sound(SoundEvents.GLASS_BREAK, 2, .6f);
-        sound(ModSounds.VOID_ERASE.get(), 1.4f, 1.3f);
-        SpellUtil.cameraShake(level(), at, 8, 12);
+        sound(ModSounds.VOID_ERASE.get(), 2.4f, .85f);
+        SpellUtil.cameraShake(level(), at, 10, 14);
         discard();
     }
 
-    /** The one in the bubble comes out of it, their own size again, on the ground near {@code at}. */
+    /** The one in the ball comes out of it, their own size again, on the ground near {@code at}. */
     private void letGo(Vec3 at) {
         lettingGo = true;
         LivingEntity caster = getLivingOwner();
@@ -644,7 +698,7 @@ public class UmbraScene extends SpellEffectEntity {
         t.hurtMarked = true;
     }
 
-    /** Whether it keeps {@code rider} in (they cannot step out of the bubble). */
+    /** Whether it keeps {@code rider} in (they cannot step out of the ball). */
     public boolean keeps(Entity rider) {
         return !isRemoved() && !lettingGo && getKind() == Kind.ORB && rider == target();
     }
@@ -659,148 +713,212 @@ public class UmbraScene extends SpellEffectEntity {
         return false;
     }
 
-    // ---------------------------------------------------------------- River of Stars
+    // ---------------------------------------------------------------- Devouring Tendrils
 
-    /** Keeps the caster's river running a few more ticks (seizing it if it does not run yet). */
-    public static UmbraScene holdRiver(Level level, LivingEntity caster, AbstractSpell spell, int spellLevel, float damage) {
-        UmbraScene river = find(caster, Kind.RIVER, 6);
-        if (river == null) {
+    /** Keeps the caster's tendrils out a few more ticks (loosing them if they are not out yet). */
+    public static UmbraScene holdTendrils(Level level, LivingEntity caster, AbstractSpell spell, int spellLevel, float damage) {
+        UmbraScene out = find(caster, Kind.TENDRILS, 6);
+        if (out == null) {
             Vec3 at = palm(caster, 1);
-            river = spawn(level, caster, spell, spellLevel, Kind.RIVER, at, caster.getLookAngle(), RIVER_RANGE, 100000, damage);
-            river.entityData.set(DATA_END, at.add(caster.getLookAngle().scale(4)).toVector3f());
-            river.sound(ModSounds.VOID_ORB.get(), 1, .6f);
+            out = spawn(level, caster, spell, spellLevel, Kind.TENDRILS, at, caster.getLookAngle(), TENDRILS_RANGE, 100000, damage);
+            out.setEnd(at.add(caster.getLookAngle().scale(3)));
+            out.sound(ModSounds.VOID_TENDRILS.get(), 2, .8f);
+            SpellUtil.cameraShake(level, at, 6, 10);
         }
-        river.power = damage;
-        river.heldUntil = river.tickCount + 4;
-        return river;
+        out.power = damage;
+        out.heldUntil = out.tickCount + 4;
+        return out;
     }
 
-    /** A point of the river: from the hand, out along the caster's look, bent towards an end that lags behind it. */
-    public static Vec3 riverAt(Vec3 hand, Vec3 look, Vec3 end, double t) {
+    /** A point of the torrent: from the hand, out along the caster's look, bent towards an end that lags behind it. */
+    public static Vec3 torrentAt(Vec3 hand, Vec3 look, Vec3 end, double t) {
         double len = hand.distanceTo(end);
         Vec3 mid = hand.add(look.scale(len * .55));
         double u = 1 - t;
         return hand.scale(u * u).add(mid.scale(2 * u * t)).add(end.scale(t * t));
     }
 
-    private void river(LivingEntity caster) {
+    private void tendrils(LivingEntity caster) {
         if (tickCount > heldUntil) {
+            dash(caster);
             discard();
             return;
         }
         Vec3 hand = palm(caster, 1), look = caster.getLookAngle();
         setPos(hand.x, hand.y, hand.z);
-        Vec3 to = hand.add(look.scale(RIVER_RANGE));
+        Vec3 to = hand.add(look.scale(TENDRILS_RANGE));
         HitResult block = level().clip(new ClipContext(caster.getEyePosition(), to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
         Vec3 aimed = block.getType() == HitResult.Type.MISS ? to : block.getLocation();
-        // It is heavy: its end trails after the hand, and sweeps
-        Vec3 end = riverEnd().lerp(aimed, .3);
-        this.entityData.set(DATA_END, end.toVector3f());
+        // They are heavy: their end trails after the hand, and sweeps
+        Vec3 end = end().lerp(aimed, .3);
+        setEnd(end);
         if (tickCount % 30 == 1) {
-            sound(ModSounds.VOID_RIVER.get(), 1.6f, 1);
+            sound(ModSounds.VOID_TENDRILS.get(), 1.8f, 1);
         }
-        if (tickCount % RIVER_EVERY != 0) {
-            return;
+        double len = Math.max(1, hand.distanceTo(end));
+        // Those they hold are carried where the torrent goes, and drawn in along it
+        for (var it = seized.entrySet().iterator(); it.hasNext(); ) {
+            var held = it.next();
+            if (!(level().getEntity(held.getKey()) instanceof LivingEntity e) || !e.isAlive() || e.distanceToSqr(caster) > 34 * 34) {
+                it.remove();
+                continue;
+            }
+            held.setValue(Math.max(Math.min(4, len), held.getValue() - .1));
+            Vec3 place = torrentAt(hand, look, end, Math.min(1, held.getValue() / len)).subtract(0, e.getBbHeight() * .5, 0);
+            Vec3 pull = place.subtract(e.position()).scale(.35);
+            e.setDeltaMovement(pull.lengthSqr() > 1.2 * 1.2 ? pull.normalize().scale(1.2) : pull);
+            e.hurtMarked = true;
+            e.resetFallDistance();
+            effect(e, MobEffects.MOVEMENT_SLOWDOWN, 10, 4);
         }
-        int steps = 14;
-        Vec3 before = hand;
-        List<LivingEntity> burnt = new ArrayList<>();
-        for (int k = 1; k <= steps; k++) {
-            Vec3 at = riverAt(hand, look, end, k / (double) steps);
-            Vec3 a = before;
-            for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, new AABB(a, at).inflate(RIVER_R),
-                    e -> e.isAlive() && !burnt.contains(e) && !SpellUtil.isAlly(caster, e))) {
-                if (e.getBoundingBox().inflate(RIVER_R * .8).clip(a, at).isPresent() || e.getBoundingBox().inflate(RIVER_R * .8).contains(at)) {
-                    burnt.add(e);
-                    Vec3 flow = at.subtract(a).normalize();
-                    if (hurt(e, power)) {
-                        // Carried along by it
-                        e.setDeltaMovement(e.getDeltaMovement().scale(.6).add(flow.scale(.32)).add(0, .06, 0));
-                        e.hurtMarked = true;
+        if (tickCount % 2 == 0) {
+            int steps = 14;
+            Vec3 before = hand;
+            for (int k = 1; k <= steps; k++) {
+                Vec3 a = before, at = torrentAt(hand, look, end, k / (double) steps);
+                for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, new AABB(a, at).inflate(TENDRILS_R), e -> e.isAlive() && !SpellUtil.isAlly(caster, e))) {
+                    AABB body = e.getBoundingBox().inflate(TENDRILS_R * .8);
+                    if (!body.contains(at) && body.clip(a, at).isEmpty()) {
+                        continue;
+                    }
+                    if (tickCount % TENDRILS_EVERY == 0) {
+                        hurt(e, power);
+                    }
+                    if (!tooVast(e) && seized.size() < SEIZED && !seized.containsKey(e.getId())) {
+                        seized.put(e.getId(), (double) Mth.clamp((float) hand.distanceTo(e.getBoundingBox().getCenter()), 2, TENDRILS_RANGE));
+                        level().playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.SCULK_CLICKING_STOP, SoundSource.PLAYERS, 1.5f, .5f);
                     }
                 }
+                before = at;
             }
-            before = at;
         }
-        motes(end, 3, .35);
+        setStruck(seized.keySet().stream().sorted().toList());
+        if (tickCount % 5 == 0) {
+            ink(end, 3, .4);
+        }
+    }
+
+    /** Let go, they dash down whoever they hold. */
+    private void dash(LivingEntity caster) {
+        for (int id : seized.keySet()) {
+            if (level().getEntity(id) instanceof LivingEntity e && e.isAlive()) {
+                Vec3 fling = caster.getLookAngle().multiply(.5, 0, .5);
+                e.setDeltaMovement(fling.x, -1.4, fling.z);
+                e.hurtMarked = true;
+                e.resetFallDistance();
+                e.invulnerableTime = 0;
+                hurt(e, power * 2.5f);
+                burst(e.position().add(0, .3, 0), 1.3f);
+            }
+        }
+        if (!seized.isEmpty()) {
+            SpellUtil.cameraShake(level(), position(), 8, 24);
+            sound(ModSounds.VOID_ERASE.get(), 1.8f, .8f);
+        }
+        seized.clear();
     }
 
     // ---------------------------------------------------------------- Total Eclipse
 
     private void eclipse(LivingEntity caster) {
-        float r = getSize();
+        float r = getSize(), age = age(0);
         if (tickCount == 1) {
             level().playSound(null, getX(), getY(), getZ(), ModSounds.VOID_ECLIPSE.get(), SoundSource.PLAYERS, 5, 1);
             SpellUtil.cameraShake(level(), position(), 40, r);
         }
         int life = getLife();
-        if (tickCount == life - DAWN) {
+        if (state() == 0 && age >= life - DAWN) {
             setState(1);
+            sound(ModSounds.VOID_WAVE.get(), 4, .7f);
         }
-        if (tickCount >= life) {
-            // The night closes on all it holds
+        if (age >= life) {
+            // The darkness closes on all it holds
             for (LivingEntity e : enemies(r, position())) {
                 hurt(e, power * 1.5f);
-                Vec3 in = position().subtract(e.position()).multiply(1, 0, 1);
-                if (in.lengthSqr() > 1) {
-                    e.setDeltaMovement(in.normalize().scale(.9).add(0, .35, 0));
-                    e.hurtMarked = true;
-                }
             }
             burst(position().add(0, 1.5, 0), 6);
-            SpellUtil.cameraShake(level(), position(), 14, r);
+            SpellUtil.cameraShake(level(), position(), 16, r);
             sound(ModSounds.VOID_ERASE.get(), 4, .6f);
             discard();
             return;
         }
-        if (tickCount % 10 == 0 && tickCount >= NIGHTFALL / 2) {
+        if (state() == 1) {
+            // Rolling back in, it drags them along
             for (LivingEntity e : enemies(r, position())) {
+                Vec3 in = position().subtract(e.position()).multiply(1, 0, 1);
+                if (!tooVast(e) && in.lengthSqr() > 4) {
+                    e.setDeltaMovement(e.getDeltaMovement().scale(.7).add(in.normalize().scale(.22)));
+                    e.hurtMarked = true;
+                }
+            }
+            return;
+        }
+        roll(age, r);
+        if (tickCount % 10 == 0) {
+            float dark = radius(0);
+            for (LivingEntity e : enemies(dark, position())) {
                 effect(e, MobEffects.MOVEMENT_SLOWDOWN, 30, 1);
                 effect(e, MobEffects.WEAKNESS, 30, 0);
             }
-            if (caster.distanceTo(this) <= r) {
+            if (caster.distanceTo(this) <= dark) {
                 effect(caster, MobEffects.REGENERATION, 60, 1);
                 effect(caster, MobEffects.DAMAGE_RESISTANCE, 40, 0);
             }
         }
-        if (state() == 0) {
-            if (tickCount >= NIGHTFALL - MARKED && (tickCount - NIGHTFALL + MARKED) % STRIKE_EVERY == 0) {
-                mark(caster, r);
-            }
-            if (tickCount >= NIGHTFALL && (tickCount - NIGHTFALL) % STRIKE_EVERY == 0) {
-                strike(r);
-            }
-        }
     }
 
-    /** The black sun marks the foes it will strike: the nearest to the caster first. */
-    private void mark(LivingEntity caster, float r) {
-        List<LivingEntity> foes = enemies(r, position());
-        foes.sort(Comparator.comparingDouble(e -> e.distanceToSqr(caster)));
-        CompoundTag tag = new CompoundTag();
-        tag.putIntArray("Ids", foes.stream().limit(STRIKES).map(Entity::getId).toList());
-        this.entityData.set(DATA_STRUCK, tag);
-        if (!foes.isEmpty()) {
-            sound(SoundEvents.WARDEN_SONIC_CHARGE, 1.4f, 1.3f);
+    /** The wave rolling now goes over those its front has reached, each once. */
+    private void roll(float age, float r) {
+        int now = waveAt(age);
+        if (now != wave) {
+            wave = now;
+            swept.clear();
+            if (now > 0) {
+                sound(ModSounds.VOID_WAVE.get(), 4, 1);
+                SpellUtil.cameraShake(level(), position(), 14, r);
+            }
         }
-    }
-
-    /** Its lances land on those marked, wherever they have run to in its night. */
-    private void strike(float r) {
-        boolean any = false;
-        for (LivingEntity e : enemies(r, position())) {
-            for (int id : struck()) {
-                if (id == e.getId()) {
-                    hurt(e, power * .5f);
-                    effect(e, MobEffects.MOVEMENT_SLOWDOWN, 12, 5);
-                    any = true;
+        float front = front(age);
+        if (front < 0) {
+            return;
+        }
+        for (LivingEntity e : enemies(r + 2, position())) {
+            double d = Math.sqrt(Mth.square(e.getX() - getX()) + Mth.square(e.getZ() - getZ()));
+            if (d < front + .4 && d > front - 4 && swept.add(e.getId()) && hurt(e, power * WAVE_BLOW)) {
+                Vec3 out = e.position().subtract(position()).multiply(1, 0, 1);
+                out = out.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : out.normalize();
+                if (!tooVast(e)) {
+                    e.setDeltaMovement(out.scale(.55).add(0, .5, 0));
+                    e.hurtMarked = true;
+                }
+                effect(e, MobEffects.BLINDNESS, 40, 0);
+                if (swept.size() <= 10) {
+                    burst(e.position().add(0, e.getBbHeight() * .4, 0), .9f);
                 }
             }
         }
-        flash();
-        if (any) {
-            sound(SoundEvents.WARDEN_ATTACK_IMPACT, 1.6f, .6f);
+    }
+
+    /** What a wave does, of the spell's power. */
+    public static final float WAVE_BLOW = .7f;
+
+    /** Which wave rolls at {@code age}: 0 the one that brings the darkness, 1 and on those after it, -1 none. */
+    public static int waveAt(float age) {
+        if (age < NIGHTFALL) {
+            return 0;
         }
+        float since = age - NIGHTFALL - FIRST_WAVE;
+        return since >= 0 && since % WAVE_EVERY < WAVE_RUN ? 1 + (int) (since / WAVE_EVERY) : -1;
+    }
+
+    /** How far out the wave rolling at {@code age} is (none: under 0). */
+    public float front(float age) {
+        int k = waveAt(age);
+        if (k < 0) {
+            return -1;
+        }
+        float t = k == 0 ? age / NIGHTFALL : (age - NIGHTFALL - FIRST_WAVE) % WAVE_EVERY / WAVE_RUN;
+        return getSize() * (k == 0 ? 1 - (float) Math.pow(1 - Mth.clamp(t, 0, 1), 1.5) : t);
     }
 
     /** Who cannot be taken out of the world for long: bosses. */
@@ -819,11 +937,9 @@ public class UmbraScene extends SpellEffectEntity {
         return (float) Mth.clamp((r - d) / 3, 0, 1) * Mth.clamp(age / 10, 0, 1);
     }
 
-    /** How far the night reaches now: it falls, then closes at the end. */
+    /** How far the darkness reaches now: it rolls out, then back in at the end. */
     public float radius(float partialTicks) {
-        float t = Mth.clamp(age(partialTicks) / NIGHTFALL, 0, 1);
-        float out = 1 - (1 - t) * (1 - t) * (1 - t);
         float in = state() == 1 ? Mth.clamp(sinceFlash(partialTicks) / DAWN, 0, 1) : 0;
-        return getSize() * out * (1 - in * in * in);
+        return (age(partialTicks) < NIGHTFALL ? Math.max(0, front(age(partialTicks))) : getSize()) * (1 - in * in);
     }
 }

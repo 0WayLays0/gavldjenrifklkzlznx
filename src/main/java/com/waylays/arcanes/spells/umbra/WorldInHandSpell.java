@@ -23,9 +23,9 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * World in Hand: the foe looked at shrinks into a bubble of glass that hangs over the caster's open palm, small worlds
- * turning about them, squeezed now and then. Cast again to throw it: it breaks on the first wall or foe it meets, on all
- * those near. Held too long, it leaves the hand on its own. A boss will not fit.
+ * World in Hand: the darkness closes on the foe looked at and gathers over the caster's open palm, a small ball of pure
+ * black with them in it, squeezed now and then. Cast again to throw it: it breaks on the first wall or foe it meets, on
+ * all those near. Held too long, it leaves the hand on its own. A boss will not fit.
  */
 @AutoSpellConfig
 @SuppressWarnings("unused")
@@ -47,7 +47,7 @@ public class WorldInHandSpell extends UmbraSpell {
 
     @Override
     public boolean checkPreCastConditions(Level level, int spellLevel, LivingEntity entity, MagicData playerMagicData) {
-        // With a bubble in hand, there is nothing to aim at but where it goes
+        // With one in hand, there is nothing to aim at but where it goes
         if (UmbraScene.orbOf(entity) != null) {
             return true;
         }
@@ -81,15 +81,16 @@ public class WorldInHandSpell extends UmbraSpell {
         super.onCast(level, spellLevel, entity, castSource, playerMagicData);
     }
 
-    /** {@code target} shut in a bubble over the caster's palm. */
+    /** {@code target} shut in a ball of darkness over the caster's palm. */
     public static UmbraScene hold(Level level, LivingEntity caster, AbstractSpell spell, int spellLevel, LivingEntity target, float power) {
         UmbraScene s = UmbraScene.spawn(level, caster, spell, spellLevel, UmbraScene.Kind.ORB, UmbraScene.palm(caster, 1), caster.getLookAngle(), .3f,
                 hold(spellLevel), power);
+        s.setEnd(target.position().add(0, target.getBbHeight() * .5, 0));
         s.setTarget(target);
         return s;
     }
 
-    /** The bubble left the hand on its own: the cast that would have thrown it closes. */
+    /** It left the hand on its own: the cast that would have thrown it closes. */
     public static void closeRecast(LivingEntity caster) {
         closeRecast(ModSpells.WORLD_IN_HAND.get(), caster);
     }

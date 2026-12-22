@@ -288,8 +288,10 @@ public final class ClientSmokeTest {
                     ? name : null;
             shotCastTick = ticks;
             shotDelays = switch (name) {
-                // The night fallen, its foe marked, then struck
-                case "total_eclipse" -> new int[]{29, 53, 58};
+                // The darkness rolling out, the first wave after it starting, then well on its way
+                case "total_eclipse" -> new int[]{20, 52, 64};
+                // Struck, smashed flat, a shadow
+                case "erasure" -> new int[]{7, 10, 30};
                 // The hand out of the ground, over its foe, fallen
                 case "titan_judgment" -> new int[]{34, 54, 66};
                 // Its crystals coming out, then grown

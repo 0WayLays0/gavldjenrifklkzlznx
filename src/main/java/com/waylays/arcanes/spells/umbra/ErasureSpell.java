@@ -22,9 +22,10 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Erasure: a hand raised, and the foe it points at is gone: nothing left of them but their shadow, burned on the ground.
- * The blow weighs more the more they were already hurt (up to two and a half times). If they live, they rise out of
- * their shadow after a while, hurt once more; if not, the shadow stays where they stood.
+ * Erasure: a black crack runs from the raised hand to the foe it points at, and they are smashed out of the world: nothing
+ * left of them but their shadow, burned on the ground. The blow weighs more the more they were already hurt (up to three
+ * times), and spares no one under a fifth of their life but a boss. If they live, they rise out of their shadow after a
+ * while, hurt once more; if not, the shadow stays where they stood.
  */
 @AutoSpellConfig
 @SuppressWarnings("unused")
@@ -34,7 +35,7 @@ public class ErasureSpell extends UmbraSpell {
     public ErasureSpell() {
         super("erasure", SpellRarity.RARE, 6, 22, CastType.INSTANT, SpellAnimations.ANIMATION_INSTANT_CAST);
         this.manaCostPerLevel = 10;
-        this.baseSpellPower = 8;
+        this.baseSpellPower = 10;
         this.spellPowerPerLevel = 2;
         this.castTime = 0;
         this.baseManaCost = 60;
@@ -74,7 +75,8 @@ public class ErasureSpell extends UmbraSpell {
     @Override
     protected List<MutableComponent> info(int spellLevel, LivingEntity caster) {
         float p = getPower(spellLevel, caster);
-        return List.of(Component.translatable("ui.arcanes_oublies.umbra.erasure", Utils.stringTruncation(p, 1), Utils.stringTruncation(p * 2.5f, 1)),
+        return List.of(Component.translatable("ui.arcanes_oublies.umbra.erasure", Utils.stringTruncation(p, 1), Utils.stringTruncation(p * 3, 1)),
+                Component.translatable("ui.arcanes_oublies.umbra.for_good", Math.round(UmbraScene.FOR_GOOD * 100)),
                 Component.translatable("ui.arcanes_oublies.umbra.shadow", Utils.timeFromTicks(hold(spellLevel), 1)),
                 Component.translatable("ui.irons_spellbooks.distance", Utils.stringTruncation(RANGE, 1)));
     }
