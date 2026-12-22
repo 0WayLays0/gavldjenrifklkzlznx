@@ -34,8 +34,8 @@ public class TelluricPrisonSpell extends TerraSpell {
     public TelluricPrisonSpell() {
         super("telluric_prison", SpellRarity.RARE, 6, 30, CastType.LONG, SpellAnimations.TOUCH_GROUND_ANIMATION);
         this.manaCostPerLevel = 10;
-        this.baseSpellPower = 6;
-        this.spellPowerPerLevel = 1.5;
+        this.baseSpellPower = 5;
+        this.spellPowerPerLevel = 2;
         this.castTime = 12;
         this.baseManaCost = 60;
     }
