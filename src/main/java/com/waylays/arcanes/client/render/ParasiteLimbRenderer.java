@@ -49,7 +49,7 @@ public class ParasiteLimbRenderer extends EntityRenderer<ParasiteLimb> {
         if (prey != null && since >= 0 && since < 22) {
             Vector3f to = new Vector3f((float) (prey.getX() - limb.getX()), (float) (prey.getY() - limb.getY()) + prey.getBbHeight() * .5f,
                     (float) (prey.getZ() - limb.getZ()));
-            float reach = Math.min(to.length(), ParasiteLimb.REACH);
+            float reach = Math.min(to.length(), (float) ParasiteLimb.REACH);
             if (to.lengthSquared() > 1.0E-4f) {
                 to.normalize().mul(reach);
             }

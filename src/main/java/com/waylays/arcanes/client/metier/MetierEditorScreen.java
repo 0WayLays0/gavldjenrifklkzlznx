@@ -57,7 +57,7 @@ public class MetierEditorScreen extends Screen {
     private static final ItemStack[] GAME_ICONS = {new ItemStack(Items.IRON_PICKAXE), new ItemStack(Items.TORCHFLOWER),
             new ItemStack(Items.CRAFTING_TABLE), new ItemStack(Items.SMITHING_TABLE), new ItemStack(Items.BREWING_STAND),
             new ItemStack(Items.GRINDSTONE), new ItemStack(Items.STONECUTTER), new ItemStack(com.waylays.arcanes.registry.ModItems.MEDICAL_TABLE.get()),
-            new ItemStack(Items.IRON_SHOVEL), new ItemStack(Items.CAULDRON), new ItemStack(Items.SMOKER)};
+            new ItemStack(Items.IRON_SHOVEL), new ItemStack(Items.CAULDRON), new ItemStack(Items.CAMPFIRE)};
 
     private enum Tab {SETTINGS, BLOCKS, REWARDS, RECIPES}
 

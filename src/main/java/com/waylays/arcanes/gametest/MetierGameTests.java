@@ -85,7 +85,7 @@ public final class MetierGameTests {
         helper.assertTrue(earth != null && !earth.isStation() && earth.game == MetierDefs.Game.EARTH, "clay is not gathered from the earth");
         MetierDefs.Def kitchen = MetierDefs.forBlock(Blocks.SMOKER.defaultBlockState());
         helper.assertTrue(kitchen != null && kitchen.isStation() && kitchen.game == MetierDefs.Game.STIR, "the smoker is not the kitchen");
-        helper.assertTrue(kitchen.recipes.stream().anyMatch(r -> r.game == MetierDefs.Game.CHOP), "the kitchen has nothing to chop");
+        helper.assertTrue(kitchen.recipes.stream().anyMatch(r -> r.game == MetierDefs.Game.HEAT), "the kitchen has nothing to heat");
         ItemStack poultice = MetierDefs.stack(medic.recipes.get(0).partial.get(0), 1, helper.getLevel().registryAccess());
         helper.assertTrue(poultice.is(Items.SUSPICIOUS_STEW) && poultice.has(DataComponents.SUSPICIOUS_STEW_EFFECTS), "the poultice lost its effect: " + poultice);
         // A file from before the two new trades gets them, and keeps its own

@@ -1313,7 +1313,7 @@ public final class ClientSmokeTest {
                             com.waylays.arcanes.metier.MetierDefs.Game.DISTILL, com.waylays.arcanes.metier.MetierDefs.Game.CARPENTRY,
                             com.waylays.arcanes.metier.MetierDefs.Game.MEDICINE, com.waylays.arcanes.metier.MetierDefs.Game.GRIND,
                             com.waylays.arcanes.metier.MetierDefs.Game.EARTH, com.waylays.arcanes.metier.MetierDefs.Game.STIR,
-                            com.waylays.arcanes.metier.MetierDefs.Game.CHOP};
+                            com.waylays.arcanes.metier.MetierDefs.Game.HEAT};
                     int index = metierTrial;
                     if (index >= others.length) {
                         // Last, a station's recipe list (built here: no station block is right-clicked)

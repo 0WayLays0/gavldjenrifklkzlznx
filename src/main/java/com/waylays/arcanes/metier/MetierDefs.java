@@ -61,8 +61,13 @@ public final class MetierDefs {
         EARTH,
         /** Cook in a pot: the ladle's mark followed round it, before the dish catches and burns. */
         STIR,
-        /** Chop on a board: a clean cut at each mark as the food slides under the knife, never on the fingers. */
-        CHOP
+        /**
+         * Heat an oven: the fire stoked (bellows held) or left to die down so that its heat stays where the dish asks,
+         * which moves; too hot too long and it burns. Read as well from a file that still says CHOP (the chopping board it
+         * replaced).
+         */
+        @com.google.gson.annotations.SerializedName(value = "HEAT", alternate = "CHOP")
+        HEAT
     }
 
     /** How an attempt ended. */
@@ -853,14 +858,14 @@ public final class MetierDefs {
         ragout.perfect = new ArrayList<>(List.of(hearty));
         Recipe soup = new Recipe();
         soup.name = "Soupe de betterave";
-        soup.game = Game.CHOP;
+        soup.game = Game.HEAT;
         soup.inputs = new ArrayList<>(List.of(new Ingredient("minecraft:bowl", 1), new Ingredient("minecraft:beetroot", 4)));
         soup.partial = new ArrayList<>(List.of(new Reward("minecraft:beetroot_soup", 1, 1)));
         soup.perfect = new ArrayList<>(List.of(new Reward("minecraft:beetroot_soup", 2, 2)));
         Recipe skewer = new Recipe();
         skewer.name = "Brochettes";
         skewer.difficulty = 1.2;
-        skewer.game = Game.CHOP;
+        skewer.game = Game.HEAT;
         skewer.inputs = new ArrayList<>(List.of(new Ingredient("minecraft:beef", 1), new Ingredient("minecraft:carrot", 2), new Ingredient("minecraft:stick", 2)));
         Reward kebab = new Reward("minecraft:cooked_beef", 2, 2);
         kebab.components = parseObject("{\"minecraft:custom_name\":\"{\\\"text\\\":\\\"Brochette\\\",\\\"italic\\\":false}\"}");
