@@ -754,6 +754,13 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.umbra.DarkDouble>> DARK_DOUBLE = register("dark_double",
             EntityType.Builder.<com.waylays.arcanes.entity.umbra.DarkDouble>of(com.waylays.arcanes.entity.umbra.DarkDouble::new, MobCategory.MISC)
                     .sized(.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(12).updateInterval(1).fireImmune());
+    // Illusion Magic: its spells' scene, and the persons who are not there
+    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.illusion.IllusionScene>> ILLUSION_SCENE = register("illusion_scene",
+            EntityType.Builder.<com.waylays.arcanes.entity.illusion.IllusionScene>of(com.waylays.arcanes.entity.illusion.IllusionScene::new, MobCategory.MISC)
+                    .sized(.5f, .5f).clientTrackingRange(16).updateInterval(1).fireImmune());
+    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.illusion.Figment>> FIGMENT = register("figment",
+            EntityType.Builder.<com.waylays.arcanes.entity.illusion.Figment>of(com.waylays.arcanes.entity.illusion.Figment::new, MobCategory.MISC)
+                    .sized(.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(12).updateInterval(1).fireImmune());
     // Arcane Steampunk: each of its spells is a kind of this scene
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.steam.SteamScene>> STEAM_SCENE = register("steam_scene",
             EntityType.Builder.<com.waylays.arcanes.entity.steam.SteamScene>of(com.waylays.arcanes.entity.steam.SteamScene::new, MobCategory.MISC)
@@ -855,6 +862,7 @@ public final class ModEntities {
         event.put(STAR_LION.get(), StarLion.createAttributes().build());
         event.put(WOOD_GUARDIAN.get(), WoodGuardian.createAttributes().build());
         event.put(DARK_DOUBLE.get(), com.waylays.arcanes.entity.umbra.DarkDouble.createAttributes().build());
+        event.put(FIGMENT.get(), com.waylays.arcanes.entity.illusion.Figment.createAttributes().build());
         event.put(PARASITE_LIMB.get(), com.waylays.arcanes.entity.alphard.ParasiteLimb.createAttributes().build());
         event.put(ABERRANT_BEAST.get(), com.waylays.arcanes.entity.alphard.AberrantBeast.createAttributes().build());
         event.put(ALPHARD_HEART.get(), com.waylays.arcanes.entity.alphard.AlphardHeart.createAttributes().build());

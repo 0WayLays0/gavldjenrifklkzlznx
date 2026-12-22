@@ -3,6 +3,7 @@ package com.waylays.arcanes.client.render.umbra;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.entity.umbra.ReflectScene;
+import com.waylays.arcanes.registry.ModEffects;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.PostChain;
 import net.minecraft.util.Mth;
@@ -29,7 +30,7 @@ import java.util.Set;
 
 /**
  * Space bent, on the picture itself (shaders/post/space_bend): turned about the doorways of a Void Shift and round its
- * caster, drawn in about the globe of Oblivion; and all of it swaying, for one whom a fold leads astray. If it cannot be
+ * caster, drawn in about the globe of Oblivion; and all of it swaying, for one whom a fold or a Distortion leads astray. If it cannot be
  * drawn, the game goes on without it.
  */
 @EventBusSubscriber(modid = ArcanesOublies.MODID, value = Dist.CLIENT)
@@ -59,7 +60,9 @@ public final class SpaceBend {
         Vec3 cam = event.getCamera().getPosition();
         List<ReflectScene> scenes = mc.level.getEntitiesOfClass(ReflectScene.class, new AABB(cam, cam).inflate(RANGE),
                 s -> s.getKind() == ReflectScene.Kind.SHIFT || s.getKind() == ReflectScene.Kind.OBLIVION);
-        if (scenes.isEmpty() && astray < .01f) {
+        // The same sway for one whose sight is distorted (Illusion Magic)
+        boolean led = mc.player.hasEffect(ModEffects.DISTORTED);
+        if (scenes.isEmpty() && astray < .01f && !led) {
             SEEN.clear();
             return;
         }
@@ -68,7 +71,6 @@ public final class SpaceBend {
         float zoom = Math.abs(event.getProjectionMatrix().m11());
         List<Lens> all = new ArrayList<>();
         Set<Long> known = new HashSet<>();
-        boolean led = false;
         for (ReflectScene s : scenes) {
             long id = (long) s.getId() << 2;
             float age = s.age(pt), sway = Mth.sin(age * .09f);

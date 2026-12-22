@@ -584,5 +584,117 @@
         "name": "arcanes_oublies:umbra/oblivion"
       }
     ]
+  },
+  "illusion.double": {
+    "subtitle": "subtitles.arcanes_oublies.illusion.double",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:illusion/double"
+      }
+    ]
+  },
+  "illusion.mask": {
+    "subtitle": "subtitles.arcanes_oublies.illusion.mask",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:illusion/mask"
+      }
+    ]
+  },
+  "illusion.mirage": {
+    "subtitle": "subtitles.arcanes_oublies.illusion.mirage",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:illusion/mirage"
+      }
+    ]
+  },
+  "illusion.vanish": {
+    "subtitle": "subtitles.arcanes_oublies.illusion.vanish",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:illusion/vanish"
+      }
+    ]
+  },
+  "illusion.reality": {
+    "subtitle": "subtitles.arcanes_oublies.illusion.reality",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:illusion/reality"
+      }
+    ]
+  },
+  "illusion.warp": {
+    "subtitle": "subtitles.arcanes_oublies.illusion.warp",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:illusion/warp"
+      }
+    ]
+  },
+  "illusion.voice": {
+    "subtitle": "subtitles.arcanes_oublies.illusion.voice",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:illusion/voice"
+      }
+    ]
+  },
+  "illusion.scream": {
+    "subtitle": "subtitles.arcanes_oublies.illusion.scream",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:illusion/scream"
+      }
+    ]
+  },
+  "illusion.blind": {
+    "subtitle": "subtitles.arcanes_oublies.illusion.blind",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:illusion/blind"
+      }
+    ]
+  },
+  "illusion.project": {
+    "subtitle": "subtitles.arcanes_oublies.illusion.project",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:illusion/project"
+      }
+    ]
+  },
+  "illusion.echo": {
+    "subtitle": "subtitles.arcanes_oublies.illusion.echo",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:illusion/echo"
+      }
+    ]
+  },
+  "illusion.master": {
+    "subtitle": "subtitles.arcanes_oublies.illusion.master",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:illusion/master"
+      }
+    ]
+  },
+  "illusion.shatter": {
+    "subtitle": "subtitles.arcanes_oublies.illusion.shatter",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:illusion/shatter"
+      }
+    ]
+  },
+  "illusion.miss": {
+    "subtitle": "subtitles.arcanes_oublies.illusion.miss",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:illusion/miss"
+      }
+    ]
   }
 }

@@ -829,6 +829,7 @@ public final class ClientSmokeTest {
                     : school.equals(ModSchools.ALPHARD_RESOURCE) ? ModItems.ALPHARD_CODEX.get()
                     : school.equals(ModSchools.UMBRA_RESOURCE) ? ModItems.ECLIPSE_CODEX.get()
                     : school.equals(ModSchools.STEAM_RESOURCE) ? ModItems.STEAM_CODEX.get()
+                    : school.equals(ModSchools.ILLUSION_RESOURCE) ? ModItems.ILLUSION_CODEX.get()
                     : school.equals(ModSchools.TERRA_RESOURCE) ? ModItems.TERRA_CODEX.get() : ModItems.GOLDEN_GRIMOIRE.get();
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(book));
             // A sturdy target dummy 6 blocks in front of the player, at eye level of the raycast
@@ -939,6 +940,9 @@ public final class ClientSmokeTest {
             }
             if (spell instanceof SummoningSpell) {
                 toRecast = spell;
+                // Some have a single heart's half (a mana rat): out here a fall or a passing mob would end them, and close
+                // the recast, before the second cast that is to send them away
+                SummoningSpell.summonsOf(level, id, spell).forEach(summon -> ((Entity) summon).setInvulnerable(true));
             }
         } catch (Throwable t) {
             failures.incrementAndGet();
@@ -1656,9 +1660,11 @@ public final class ClientSmokeTest {
         try {
             ServerLevel level = player.serverLevel();
             MagicData magicData = MagicData.getPlayerMagicData(player);
-            if (!magicData.getPlayerRecasts().hasRecastForSpell(spell.getSpellId()) || SummoningSpell.summonsOf(level, id, spell).isEmpty()) {
+            boolean open = magicData.getPlayerRecasts().hasRecastForSpell(spell.getSpellId());
+            int around = SummoningSpell.summonsOf(level, id, spell).size();
+            if (!open || around == 0) {
                 failures.incrementAndGet();
-                ArcanesOublies.LOGGER.error("[SmokeTest] FAIL {}: no recast open or no summons to send away", spell.getSpellId());
+                ArcanesOublies.LOGGER.error("[SmokeTest] FAIL {}: nothing to send away (recast open: {}, summons: {})", spell.getSpellId(), open, around);
                 return;
             }
             spell.castSpell(level, SPELL_LEVEL, player, CastSource.COMMAND, true);

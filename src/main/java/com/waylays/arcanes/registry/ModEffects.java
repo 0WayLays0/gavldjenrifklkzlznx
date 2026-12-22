@@ -101,6 +101,8 @@ public final class ModEffects {
             com.waylays.arcanes.effect.CrushingGravityEffect::new);
     /** Arcane Steampunk: walking on the air, wheels turning up underfoot. */
     public static final DeferredHolder<MobEffect, MobEffect> COGWALK = EFFECTS.register("cogwalk", com.waylays.arcanes.effect.CogwalkEffect::new);
+    /** Illusion Magic: nothing is where it seems to be. */
+    public static final DeferredHolder<MobEffect, MobEffect> DISTORTED = EFFECTS.register("distorted", com.waylays.arcanes.effect.DistortedEffect::new);
     /** Walking on water (/marchesurleau, for the staff). */
     public static final DeferredHolder<MobEffect, MobEffect> WATER_WALKING = EFFECTS.register("water_walking",
             com.waylays.arcanes.effect.WaterWalkingEffect::new);

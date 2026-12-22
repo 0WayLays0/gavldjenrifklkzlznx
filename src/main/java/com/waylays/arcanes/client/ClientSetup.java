@@ -335,6 +335,8 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.REFLECT_SCENE.get(), com.waylays.arcanes.client.render.umbra.ReflectSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.DARK_DOUBLE.get(), com.waylays.arcanes.client.render.umbra.DoubleRenderer::new);
         event.registerEntityRenderer(ModEntities.STEAM_SCENE.get(), com.waylays.arcanes.client.render.steam.SteamSceneRenderer::new);
+        event.registerEntityRenderer(ModEntities.ILLUSION_SCENE.get(), com.waylays.arcanes.client.render.illusion.IllusionSceneRenderer::new);
+        event.registerEntityRenderer(ModEntities.FIGMENT.get(), com.waylays.arcanes.client.render.illusion.FigmentRenderer::new);
         event.registerEntityRenderer(ModEntities.TERRA_SCENE.get(), com.waylays.arcanes.client.render.terra.TerraSceneRenderer::new);
         // The solid heart of a crystal: its cathedral's scene draws it
         event.registerEntityRenderer(ModEntities.CRYSTAL_PILLAR.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
@@ -508,6 +510,8 @@ public final class ClientSetup {
             CuriosRendererRegistry.register(ModItems.ALPHARD_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.ECLIPSE_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.TERRA_CODEX.get(), SpellBookCurioRenderer::new);
+            CuriosRendererRegistry.register(ModItems.STEAM_CODEX.get(), SpellBookCurioRenderer::new);
+            CuriosRendererRegistry.register(ModItems.ILLUSION_CODEX.get(), SpellBookCurioRenderer::new);
         });
     }
 }

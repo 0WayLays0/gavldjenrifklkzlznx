@@ -679,6 +679,20 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> COGWALK = register(new com.waylays.arcanes.spells.steam.CogwalkSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> GREAT_MACHINE = register(new com.waylays.arcanes.spells.steam.GreatMachineSpell());
 
+    // Illusion Magic (the Reflection before the Nexus): what the senses are told, and nothing else
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> DOPPELGANGER = register(new com.waylays.arcanes.spells.illusion.DoppelgangerSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> DISGUISE = register(new com.waylays.arcanes.spells.illusion.DisguiseSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> MIRAGE = register(new com.waylays.arcanes.spells.illusion.MirageSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> VANISHING_ACT = register(new com.waylays.arcanes.spells.illusion.VanishingActSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> FALSE_REALITY = register(new com.waylays.arcanes.spells.illusion.FalseRealitySpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> DISTORTION = register(new com.waylays.arcanes.spells.illusion.DistortionSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> PHANTOM_SOUND = register(new com.waylays.arcanes.spells.illusion.PhantomSoundSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> BLIND_SPOT = register(new com.waylays.arcanes.spells.illusion.BlindSpotSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> REMOTE_PROJECTION = register(new com.waylays.arcanes.spells.illusion.RemoteProjectionSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> MULTIPLE_REFLECTIONS = register(new com.waylays.arcanes.spells.illusion.MultipleReflectionsSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> ECHO = register(new com.waylays.arcanes.spells.illusion.EchoSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> MASTER_OF_ILLUSIONS = register(new com.waylays.arcanes.spells.illusion.MasterOfIllusionsSpell());
+
     // Earth and Stone: the ground split open, stone worn, thrown, closed on foes, a nave of crystals, the hand of a titan
     public static final DeferredHolder<AbstractSpell, AbstractSpell> SEISMIC_STRIKE = register(new com.waylays.arcanes.spells.terra.SeismicStrikeSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> GRANITE_BASTION = register(new com.waylays.arcanes.spells.terra.GraniteBastionSpell());

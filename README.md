@@ -786,6 +786,33 @@ originaux. Laiton, cuivre, or et émail violet, rouages qui tournent vraiment, r
 Sous Epic Fight, en mode combat, la prothèse n'est pas encore posée sur ses os à lui : elle suit la pose de Minecraft.
 Textures et sons : `tools/steam_assets.py` ; matière : `shaders/core/steam_metal`.
 
+### École Illusion (le Reflet, phase 1 : Asta Selfort, avant le Nexus)
+
+École **INSPIRÉE** du personnage et du cahier des charges de l'utilisateur ; textures, sons, runes et modèles **ORIGINAUX**.
+Vert et or, **sans rien du Void** : aucune énergie noire, aucun bloc posé, aucun dégât, personne n'est déplacé. Ces sorts
+ne font que **tromper** : ce qu'on voit, ce qu'on entend, où l'on croit que sont les choses. Les créatures y croient aussi.
+
+Les copies du lanceur (et *Disguise* en joueur) portent **le skin que le jeu lui voit** : si le mod **Quick Skin** est
+installé et qu'un skin HD y est choisi, c'est celui-là, avec son modèle (fin ou large) et sa cape. Les sorts du Void, eux,
+gardent leurs doubles noirs.
+
+| Sort | Ce qu'il fait |
+|---|---|
+| **Doppelgänger** | Un **double illusoire** sort du lanceur, court sur les ennemis et les attire. Il ne blesse pas ; un ou plusieurs coups le défont, et qui l'a brisé voit tout de travers un moment. Relancer l'envoie où l'on regarde. |
+| **Disguise** | On prend **l'apparence** de la cible, joueur ou créature : forme, skin, équipement, nom. En monstre, les monstres vous laissent tranquille tant que vous ne les frappez pas. Le masque glisse un instant quand on est blessé. Relancer le retire. |
+| **Mirage** | Une **roue de choix** : trésor, gardes, bête, incendie, mur ou gouffre. Rien n'est là : on passe à travers. Trésor et gardes attirent les créatures, bête, feu et gouffre les font fuir, le mur cache qui est derrière. |
+| **Vanishing Act** | Le lanceur, son armure et ce qu'il tient **ne se voient plus** et ses pas ne s'entendent plus. Frapper le trahit. Relancer pour réapparaître. |
+| **False Reality** | Autour du lanceur, **un autre lieu** : une salle de marbre vert sans fin, un ciel sous les pieds ou une nuit de runes. De dehors, un dôme de lumière. Les créatures y oublient leur proie. |
+| **Distortion** | Une onde trompe **distances et positions** : les créatures ratent 65 % de leurs coups, les joueurs voient chacun ailleurs qu'il n'est. |
+| **Phantom Sound** | Une **roue de choix** : pas, voix, grondement, explosion, porte ou cri, entendu au loin. Les créatures vont voir. |
+| **Blind Spot** | **Une** cible ne remarque plus le lanceur, quoi qu'il fasse à côté d'elle, tant qu'il ne la frappe pas. |
+| **Remote Projection** | Une image de lumière **au loin** fait tout ce que fait le lanceur, au même instant. Relancer la déplace. |
+| **Multiple Reflections** | **Plusieurs doubles** côte à côte, tous en même temps ; un coup en défait un. |
+| **Echo** | Les **trois dernières secondes** du lanceur se revoient sur place, plusieurs fois. |
+| **Master of Illusions** (ultime) | Un **grand anneau de runes** s'ouvre au-dessus du lanceur : disparition, reflets, distorsion, sons et mirages **tous ensemble**. |
+
+Textures et sons : `tools/illusion_assets.py` ; matières : `shaders/core/illusion_*`.
+
 ### Pièges
 
 Douze **blocs-pièges** au style médiéval (onglet créatif du mod, ou craft) ; ils ne touchent ni les spectateurs ni les
