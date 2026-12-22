@@ -778,11 +778,11 @@ public final class FlaskModels {
             // Up to its shoulder, or down its long point
             float b = i * 2.4f + hash(tick) * 1.6f, yb = i % 2 == 0 ? .54f + .06f * hash(tick + 3) : .19f + .20f * hash(tick + 3);
             Vector3f to = v(Mth.cos(b) * wideCoffin(yb) * .74f, yb, Mth.sin(b) * wideCoffin(yb) * .74f);
-            Vector3f[] main = BossMesh.jagged(heart, to, plain ? 7 : 12, .42f, tick);
+            Vector3f[] main = inside(BossMesh.jagged(heart, to, plain ? 7 : 12, .42f, tick));
             bolt(glow, p, main, 1, alive * beat, plain);
             for (int f = 0; f < (plain ? 0 : 2); f++) {
                 Vector3f root = main[3 + f * 3], end = new Vector3f(root).add((hash(tick + f * 5) - .5f) * .10f, (to.y - heart.y) * .3f + (hash(tick + f * 7) - .5f) * .07f, (hash(tick + f * 9) - .5f) * .10f);
-                bolt(glow, p, BossMesh.jagged(root, end, 6, .6f, tick + f * 31), .55f, alive * beat, false);
+                bolt(glow, p, inside(BossMesh.jagged(root, end, 6, .6f, tick + f * 31)), .55f, alive * beat, false);
             }
         }
         // Its breath about it, and the corona behind the black sun
@@ -800,6 +800,18 @@ public final class FlaskModels {
         lock.draw(buffer.getBuffer(FlaskLook.of(Stuff.METAL)), ps.last(), 1, WHITE, lit);
         keyhole.draw(buffer.getBuffer(RenderType.entityCutoutNoCull(VoidBody.WHITE)), ps.last(), 1, WHITE, light);
         ps.popPose();
+    }
+
+    /** {@code way} kept within the crystal's walls. */
+    private static Vector3f[] inside(Vector3f[] way) {
+        for (Vector3f at : way) {
+            float r = Mth.sqrt(at.x * at.x + at.z * at.z), most = wideCoffin(at.y) * .80f;
+            if (r > most) {
+                at.x *= most / r;
+                at.z *= most / r;
+            }
+        }
+        return way;
     }
 
     /** A bolt along {@code way}: a white thread in a violet halo, both with no hard edge. */

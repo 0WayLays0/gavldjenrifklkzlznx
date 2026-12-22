@@ -87,6 +87,8 @@ PALETTES = {
     "alphard": ["5c2a30", "6a3238", "7a3c42", "441c22", "50242a", "ff4a5a", "c82838", "5a0a14", "e2d4b8", "b0a080", "6e5a40"],
     # Paper black as the void, the writing in starlight, silver rod ends
     "umbra": ["12142a", "181b36", "20244a", "0a0b1a", "0e1022", "f0f6ff", "a8c0ff", "4a5a9a", "dee6f4", "9aa4c0", "545c7c"],
+    # Clay-brown paper, the writing in amber, granite rod ends
+    "terra": ["b08a64", "c09a72", "d2b08a", "8e6c4c", "a07c58", "ffd070", "d88a28", "5a3010", "d8b8a4", "a07c6c", "5c4238"],
 }
 
 

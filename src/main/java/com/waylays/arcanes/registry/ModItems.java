@@ -115,6 +115,9 @@ public final class ModItems {
     /** The Void's spellbook: 8 slots, +10% Void Spell Power, +200 max mana. */
     public static final DeferredHolder<Item, Item> ECLIPSE_CODEX = ITEMS.register("eclipse_codex",
             () -> spellbook(8, ModAttributes.UMBRA_SPELL_POWER));
+    /** Earth and Stone's spellbook: 8 slots, +10% Earth and Stone Spell Power, +200 max mana. */
+    public static final DeferredHolder<Item, Item> TERRA_CODEX = ITEMS.register("terra_codex",
+            () -> spellbook(8, ModAttributes.TERRA_SPELL_POWER));
     /** Alphard's spellbook, Hydra's arsenal: 8 slots, +10% Alphard Spell Power, +200 max mana. */
     public static final DeferredHolder<Item, Item> ALPHARD_CODEX = ITEMS.register("alphard_codex",
             () -> spellbook(8, ModAttributes.ALPHARD_SPELL_POWER));

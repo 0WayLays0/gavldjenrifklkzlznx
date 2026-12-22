@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:granite",
+    "minecraft:clay_ball",
+    "minecraft:deepslate",
+    "minecraft:flint"
+  ]
+}

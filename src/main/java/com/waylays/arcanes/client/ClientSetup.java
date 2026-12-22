@@ -332,6 +332,9 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.ARITHMANCY_SCENE.get(), com.waylays.arcanes.client.render.ArithmancySceneRenderer::new);
         event.registerEntityRenderer(ModEntities.CHRONOMANCY_SCENE.get(), com.waylays.arcanes.client.render.ChronomancySceneRenderer::new);
         event.registerEntityRenderer(ModEntities.UMBRA_SCENE.get(), com.waylays.arcanes.client.render.umbra.UmbraSceneRenderer::new);
+        event.registerEntityRenderer(ModEntities.TERRA_SCENE.get(), com.waylays.arcanes.client.render.terra.TerraSceneRenderer::new);
+        // The solid heart of a crystal: its cathedral's scene draws it
+        event.registerEntityRenderer(ModEntities.CRYSTAL_PILLAR.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerBlockEntityRenderer(com.waylays.arcanes.registry.ModBlocks.FLASK.get(), com.waylays.arcanes.client.render.umbra.FlaskRenderer.Block::new);
         event.registerEntityRenderer(ModEntities.ALPHARD_SCENE.get(), com.waylays.arcanes.client.render.AlphardSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.PARASITE_LIMB.get(), com.waylays.arcanes.client.render.ParasiteLimbRenderer::new);
@@ -391,6 +394,9 @@ public final class ClientSetup {
         for (EntityType<?> type : event.getEntityTypes()) {
             if (event.getRenderer((EntityType) type) instanceof LivingEntityRenderer renderer) {
                 renderer.addLayer(new GoldCoatLayer(renderer));
+                if (renderer.getModel() instanceof net.minecraft.client.model.HumanoidModel<?>) {
+                    renderer.addLayer(new com.waylays.arcanes.client.render.terra.StoneArmorLayer(renderer));
+                }
             }
         }
         for (PlayerSkin.Model skin : event.getSkins()) {
@@ -398,6 +404,8 @@ public final class ClientSetup {
                 renderer.addLayer(new GoldCoatLayer(renderer));
                 // The Rings' eight rings worn on the forearms while their spells are at work
                 renderer.addLayer(new com.waylays.arcanes.client.render.RingBracersLayer(renderer));
+                // Earth and Stone's granite and basalt plates
+                renderer.addLayer(new com.waylays.arcanes.client.render.terra.StoneArmorLayer(renderer));
             }
         }
     }
@@ -486,6 +494,7 @@ public final class ClientSetup {
             CuriosRendererRegistry.register(ModItems.SCRIPTOMANCY_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.ALPHARD_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.ECLIPSE_CODEX.get(), SpellBookCurioRenderer::new);
+            CuriosRendererRegistry.register(ModItems.TERRA_CODEX.get(), SpellBookCurioRenderer::new);
         });
     }
 }

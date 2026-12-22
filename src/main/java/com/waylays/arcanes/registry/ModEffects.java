@@ -70,6 +70,13 @@ public final class ModEffects {
     public static final DeferredHolder<MobEffect, MobEffect> VOID_HELD = EFFECTS.register("void_held", com.waylays.arcanes.effect.VoidHeldEffect::new);
     public static final DeferredHolder<MobEffect, MobEffect> ROOTBOUND = EFFECTS.register("rootbound", com.waylays.arcanes.effect.RootboundEffect::new);
     public static final DeferredHolder<MobEffect, MobEffect> CHAINED_SOUL = EFFECTS.register("chained_soul", com.waylays.arcanes.effect.ChainedSoulEffect::new);
+    /** Earth and Stone: granite worn, a cage's hold, a colossus's strength and its roots, and what a titan's hand costs. */
+    public static final DeferredHolder<MobEffect, MobEffect> GRANITE_BASTION = EFFECTS.register("granite_bastion", com.waylays.arcanes.effect.GraniteBastionEffect::new);
+    public static final DeferredHolder<MobEffect, MobEffect> STONE_HELD = EFFECTS.register("stone_held", com.waylays.arcanes.effect.StoneHeldEffect::new);
+    public static final DeferredHolder<MobEffect, MobEffect> COLOSSUS = EFFECTS.register("colossus", com.waylays.arcanes.effect.ColossusEffect::new);
+    public static final DeferredHolder<MobEffect, MobEffect> ANCHORED = EFFECTS.register("anchored", com.waylays.arcanes.effect.AnchoredEffect::new);
+    public static final DeferredHolder<MobEffect, MobEffect> TELLURIC_FATIGUE = EFFECTS.register("telluric_fatigue",
+            com.waylays.arcanes.effect.TelluricFatigueEffect::new);
     /** Alphard: Malleable Flesh's hold, and the three mutations Forced Mutation leaves. */
     public static final DeferredHolder<MobEffect, MobEffect> ENGULFED = EFFECTS.register("engulfed", com.waylays.arcanes.effect.EngulfedEffect::new);
     public static final DeferredHolder<MobEffect, MobEffect> MUTATION_BLOAT = EFFECTS.register("mutation_bloat",

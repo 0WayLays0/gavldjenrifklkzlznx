@@ -700,6 +700,27 @@ chair putréfiée, œil d'araignée (fermenté ou non). Deux invocations (le mem
 
 Chair, os, gueule, icônes et codex dessinés pour l'addon (`tools/alphard_assets.py`).
 
+### Terre et Roche (Earth and Stone)
+
+Huit sorts de pierre, d'après la fiche donnée. Tout ce qui sort du sol porte **les textures de Minecraft** (granit, ardoise,
+basalte, obsidienne, améthyste, or brut, lave, minerais…), donc celles du pack de ressources du joueur ; les blocs soulevés
+sont ceux du terrain. Livre : **Codex of Earth and Stone** ; focus : granit, boule d'argile, ardoise des abîmes, silex.
+Aucun sort ne modifie le terrain, sauf la lance, qui casse le verre, les feuilles et la glace si la casse est permise.
+
+| Sort | Effet |
+|---|---|
+| **Seismic Strike** (peu commun) | Un coup au sol : la terre se **fend** devant le lanceur (14 à 21 blocs), les blocs se soulèvent l'un après l'autre et projettent ceux qui s'y tiennent (ralentis 2,5 s). L'onde perd de sa force en avançant : 65 % de dégâts en moins au bout. |
+| **Granite Bastion** (rare) | Des plaques de granit se referment sur les bras, les jambes et le torse, 24 à 44 s. Relancer près de roches ajoute une **couche** (3 au plus) : chacune donne +6 d'armure, +2 de robustesse et 25 % de résistance au recul, mais ralentit de 9 %. Relancer accroupi laisse tout tomber. |
+| **Schist Lance** (rare) | Des dalles s'assemblent en une **grande lance** au-dessus de l'épaule, puis elle part (48 blocs) et traverse jusqu'à 6 blocs fragiles (verre, feuilles, glace). Relancer avant l'impact la **brise en 7 éclats** (30 % des dégâts chacun). |
+| **Telluric Prison** (rare) | Des piliers de roche jaillissent et se referment en **cage** sur la cible (5 à 8 s) : elle ne peut ni bouger ni sauter, mais peut encore lancer des sorts. Accroupi : un **enclos** de 4,5 blocs de rayon pour plusieurs ennemis. À la fin, la prison s'écroule sur ceux qui y sont. Un boss n'est que ralenti. |
+| **Obsidian Dance** (épique) | **8 éclats d'obsidienne** tournent autour du lanceur, 16 à 26 s. Relancer envoie 3 éclats sur l'ennemi regardé, ou un sur chacun des ennemis proches ; accroupi, ils se fondent en une **grande lame** qui balaie devant lui (150 % des dégâts, 6,5 blocs). |
+| **Colossus Stride** (épique) | Bras et jambes de basalte, veines d'or sous la peau, 24 à 40 s : coups plus forts, armure +4, marches montées sans sauter. **Atterrir fait trembler le sol** (d'autant plus que la chute est haute). Immobile, on **s'ancre** : au bout de 3 s, plus rien ne fait reculer. Relancer pour y mettre fin. |
+| **Crystal Cathedral** (épique) | Des **cristaux géants** (améthyste violette et turquoise) sortent du sol en forme de cathédrale, 16 à 24 s : ils projettent ceux qui s'y tiennent, sont **solides** et ralentissent les ennemis dans la nef. Relancer près d'un cristal (3 à 7 fois) envoie une **veine** qui en fait pousser d'autres. |
+| **Titan's Judgment** (ultime, légendaire) | Le sol craque et une **main de pierre géante** aux veines d'or en sort, puis **s'abat** sur les ennemis (rayon de 6 à 10 blocs). Plus il y a de roche et de terre dessous, plus elle est grande et forte (de 60 à 150 % des dégâts). Le lanceur en sort épuisé 12 s : mana, sorts et gestes ralentis. |
+
+Avec Epic Fight, les plaques du bastion et du colosse suivent les bras et les jambes qu'il anime. Icônes, codex, veines de la
+peau et sons : `tools/terra_assets.py`.
+
 ### Vide (Void, l'école de l'Éclipse)
 
 INSPIRÉ de l'idée d'un être d'ombre cosmique et des images données (formes, textures et sons originaux ; aucun nom ni logo

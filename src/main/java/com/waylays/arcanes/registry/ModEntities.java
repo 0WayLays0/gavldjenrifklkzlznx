@@ -747,6 +747,13 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.umbra.UmbraScene>> UMBRA_SCENE = register("umbra_scene",
             EntityType.Builder.<com.waylays.arcanes.entity.umbra.UmbraScene>of(com.waylays.arcanes.entity.umbra.UmbraScene::new, MobCategory.MISC)
                     .sized(.5f, .5f).clientTrackingRange(16).updateInterval(1).fireImmune());
+    // Earth and Stone: each of its spells is a kind of this scene; and what one runs into in the Crystal Cathedral
+    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.terra.TerraScene>> TERRA_SCENE = register("terra_scene",
+            EntityType.Builder.<com.waylays.arcanes.entity.terra.TerraScene>of(com.waylays.arcanes.entity.terra.TerraScene::new, MobCategory.MISC)
+                    .sized(.5f, .5f).clientTrackingRange(16).updateInterval(1).fireImmune());
+    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.terra.CrystalPillar>> CRYSTAL_PILLAR = register("crystal_pillar",
+            EntityType.Builder.<com.waylays.arcanes.entity.terra.CrystalPillar>of(com.waylays.arcanes.entity.terra.CrystalPillar::new, MobCategory.MISC)
+                    .sized(1.2f, 4).clientTrackingRange(10).updateInterval(20).fireImmune());
     // Alphard: Hydra's transfigurations (the scene draws each spell), its parasite limb, its aberrant beast and the garden's hearts
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.alphard.AlphardScene>> ALPHARD_SCENE = register(
             "alphard_scene", EntityType.Builder.<com.waylays.arcanes.entity.alphard.AlphardScene>of(

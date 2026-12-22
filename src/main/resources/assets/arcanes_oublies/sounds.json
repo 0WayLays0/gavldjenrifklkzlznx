@@ -352,5 +352,53 @@
         "name": "arcanes_oublies:umbra/eclipse"
       }
     ]
+  },
+  "terra.quake": {
+    "subtitle": "subtitles.arcanes_oublies.terra.quake",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:terra/quake"
+      }
+    ]
+  },
+  "terra.slabs": {
+    "subtitle": "subtitles.arcanes_oublies.terra.slabs",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:terra/slabs"
+      }
+    ]
+  },
+  "terra.shards": {
+    "subtitle": "subtitles.arcanes_oublies.terra.shards",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:terra/shards"
+      }
+    ]
+  },
+  "terra.crystal": {
+    "subtitle": "subtitles.arcanes_oublies.terra.crystal",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:terra/crystal"
+      }
+    ]
+  },
+  "terra.titan": {
+    "subtitle": "subtitles.arcanes_oublies.terra.titan",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:terra/titan"
+      }
+    ]
+  },
+  "terra.impact": {
+    "subtitle": "subtitles.arcanes_oublies.terra.impact",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:terra/impact"
+      }
+    ]
   }
 }

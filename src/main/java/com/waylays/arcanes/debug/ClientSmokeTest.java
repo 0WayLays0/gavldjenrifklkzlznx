@@ -287,8 +287,15 @@ public final class ClientSmokeTest {
             shotName = SHOTS.stream().anyMatch(s -> s.endsWith("*") ? name.startsWith(s.substring(0, s.length() - 1)) : s.equals(name) || s.equals(school))
                     ? name : null;
             shotCastTick = ticks;
-            // Total Eclipse: the night fallen, its foe marked, then struck
-            shotDelays = name.equals("total_eclipse") ? new int[]{29, 53, 58} : SHOT_DELAYS;
+            shotDelays = switch (name) {
+                // The night fallen, its foe marked, then struck
+                case "total_eclipse" -> new int[]{29, 53, 58};
+                // The hand out of the ground, over its foe, fallen
+                case "titan_judgment" -> new int[]{34, 54, 66};
+                // Its crystals coming out, then grown
+                case "crystal_cathedral" -> new int[]{16, 36, 50};
+                default -> SHOT_DELAYS;
+            };
             java.util.UUID id = mc.player.getUUID();
             // The piranha needs its pool dug in solid ground: it is always cast on the photo floor
             boolean alone = shotName != null || spell == ModSpells.MANA_PIRANHA.get();
@@ -727,7 +734,8 @@ public final class ClientSmokeTest {
                     : school.equals(ModSchools.CHRONOMANCY_RESOURCE) ? ModItems.CHRONOMANCY_CODEX.get()
                     : school.equals(ModSchools.SCRIPTOMANCY_RESOURCE) ? ModItems.SCRIPTOMANCY_CODEX.get()
                     : school.equals(ModSchools.ALPHARD_RESOURCE) ? ModItems.ALPHARD_CODEX.get()
-                    : school.equals(ModSchools.UMBRA_RESOURCE) ? ModItems.ECLIPSE_CODEX.get() : ModItems.GOLDEN_GRIMOIRE.get();
+                    : school.equals(ModSchools.UMBRA_RESOURCE) ? ModItems.ECLIPSE_CODEX.get()
+                    : school.equals(ModSchools.TERRA_RESOURCE) ? ModItems.TERRA_CODEX.get() : ModItems.GOLDEN_GRIMOIRE.get();
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(book));
             // A sturdy target dummy 6 blocks in front of the player, at eye level of the raycast
             Vec3 forward = Vec3.directionFromRotation(0, player.getYRot());

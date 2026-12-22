@@ -38,6 +38,14 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> VOID_RIVER = register("void.river");
     public static final DeferredHolder<SoundEvent, SoundEvent> VOID_ECLIPSE = register("void.eclipse");
 
+    /** Earth and Stone's own sounds (made by tools/terra_assets.py): the ground breaking, slabs locking, shards, crystals, a titan's hand and its fall. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> TERRA_QUAKE = register("terra.quake");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TERRA_SLABS = register("terra.slabs");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TERRA_SHARDS = register("terra.shards");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TERRA_CRYSTAL = register("terra.crystal");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TERRA_TITAN = register("terra.titan");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TERRA_IMPACT = register("terra.impact");
+
     private ModSounds() {}
 
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {

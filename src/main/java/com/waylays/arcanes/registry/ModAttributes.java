@@ -84,6 +84,8 @@ public final class ModAttributes {
     public static final DeferredHolder<Attribute, Attribute> ALPHARD_MAGIC_RESIST = resistanceAttribute("alphard");
     public static final DeferredHolder<Attribute, Attribute> UMBRA_SPELL_POWER = powerAttribute("umbra");
     public static final DeferredHolder<Attribute, Attribute> UMBRA_MAGIC_RESIST = resistanceAttribute("umbra");
+    public static final DeferredHolder<Attribute, Attribute> TERRA_SPELL_POWER = powerAttribute("terra");
+    public static final DeferredHolder<Attribute, Attribute> TERRA_MAGIC_RESIST = resistanceAttribute("terra");
 
     private ModAttributes() {}
 

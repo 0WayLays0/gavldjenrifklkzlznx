@@ -648,6 +648,25 @@ public final class ModSchools {
             UMBRA_MAGIC
     ));
 
+    /**
+     * Earth and Stone: soil, granite, schist, obsidian, crystal; the ground split open, armour and cages of rock, a nave of
+     * crystals, the hand of a titan. Eight spells.
+     */
+    public static final ResourceLocation TERRA_RESOURCE = ArcanesOublies.id("terra");
+    public static final TagKey<Item> TERRA_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("terra_focus"));
+    public static final ResourceKey<DamageType> TERRA_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("terra_magic"));
+    public static final int TERRA_COLOR = 0xD9A860;
+
+    public static final DeferredHolder<SchoolType, SchoolType> TERRA = SCHOOLS.register(TERRA_RESOURCE.getPath(), () -> new SchoolType(
+            TERRA_RESOURCE,
+            TERRA_FOCUS,
+            Component.translatable("school." + ArcanesOublies.MODID + ".terra").withStyle(Style.EMPTY.withColor(TERRA_COLOR)),
+            ModAttributes.TERRA_SPELL_POWER,
+            ModAttributes.TERRA_MAGIC_RESIST,
+            sound(SoundEvents.DEEPSLATE_PLACE),
+            TERRA_MAGIC
+    ));
+
     private ModSchools() {}
 
     /** A school's default cast sound, as the holder Iron's asks for. */

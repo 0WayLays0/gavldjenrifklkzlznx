@@ -663,6 +663,16 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> RIVER_OF_STARS = register(new com.waylays.arcanes.spells.umbra.RiverOfStarsSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> TOTAL_ECLIPSE = register(new com.waylays.arcanes.spells.umbra.TotalEclipseSpell());
 
+    // Earth and Stone: the ground split open, stone worn, thrown, closed on foes, a nave of crystals, the hand of a titan
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> SEISMIC_STRIKE = register(new com.waylays.arcanes.spells.terra.SeismicStrikeSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> GRANITE_BASTION = register(new com.waylays.arcanes.spells.terra.GraniteBastionSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> SCHIST_LANCE = register(new com.waylays.arcanes.spells.terra.SchistLanceSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> TELLURIC_PRISON = register(new com.waylays.arcanes.spells.terra.TelluricPrisonSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> OBSIDIAN_DANCE = register(new com.waylays.arcanes.spells.terra.ObsidianDanceSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> COLOSSUS_STRIDE = register(new com.waylays.arcanes.spells.terra.ColossusStrideSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> CRYSTAL_CATHEDRAL = register(new com.waylays.arcanes.spells.terra.CrystalCathedralSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> TITAN_JUDGMENT = register(new com.waylays.arcanes.spells.terra.TitanJudgmentSpell());
+
     // Scriptomancy: letters of light written in the air and given a body; the words written in its codex change them
     public static final DeferredHolder<AbstractSpell, AbstractSpell> VERBUM = register(new com.waylays.arcanes.spells.scriptomancy.VerbumSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> VINCULUM = register(new com.waylays.arcanes.spells.scriptomancy.VinculumSpell());

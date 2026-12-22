@@ -26,11 +26,13 @@ import java.util.function.Consumer;
  * with its idle playing, then forces its moves one after another (stabs, a throw, a fan, a pin): during each wind-up
  * the game must be playing the wind-up's clip (with the knife, or the fan of knives, in hand for those), then the blow's
  * clip; then the goblin is killed and its fall must play. With {@code -Darcanes.shots=goblin} each is photographed. One
- * step after another, each a set number of ticks after the last.
+ * step after another, each a set number of ticks after the last. The world runs at a quarter of its pace meanwhile: a
+ * wind-up lasts eight ticks, and on a slow machine the server, catching up, was past it before the client drew a frame.
  */
 final class GoblinPhotos {
     private record Step(int after, Consumer<Minecraft> action) {}
 
+    private static final float SLOW = 5, NORMAL = 20;
     private static final List<Step> STEPS = new ArrayList<>();
     private static int step = -1;
     private static int lastTick;
@@ -46,6 +48,7 @@ final class GoblinPhotos {
             plan(fail);
             step = 0;
             lastTick = ticks;
+            pace(mc, SLOW);
         }
         if (step >= STEPS.size()) {
             return true;
@@ -64,9 +67,16 @@ final class GoblinPhotos {
             step = STEPS.size();
         }
         if (step >= STEPS.size()) {
+            pace(mc, NORMAL);
             ArcanesOublies.LOGGER.info("[SmokeTest] goblin: {} steps done{}", STEPS.size(), failed ? " (with failures)" : "");
         }
         return step >= STEPS.size();
+    }
+
+    /** The world's ticks each second, on the server and so on its client. */
+    private static void pace(Minecraft mc, float rate) {
+        IntegratedServer server = mc.getSingleplayerServer();
+        server.execute(() -> server.tickRateManager().setTickRate(rate));
     }
 
     private static void server(Minecraft mc, Consumer<ServerPlayer> action) {

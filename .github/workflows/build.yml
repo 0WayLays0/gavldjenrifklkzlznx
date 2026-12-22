@@ -124,7 +124,7 @@ jobs:
     # Real client under xvfb + Mesa software rendering: creative world, every addon spell cast in front of the
     # camera (debug/ClientSmokeTest). Fails on a client crash, a spell that throws, or no PASS line.
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -152,7 +152,7 @@ jobs:
           sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils > /dev/null
 
       - name: Run client smoke test
-        timeout-minutes: 38
+        timeout-minutes: 50
         run: |
           chmod +x gradlew
           mkdir -p run
@@ -160,8 +160,8 @@ jobs:
           export LIBGL_ALWAYS_SOFTWARE=1
           set +e
           # Spells photographed into the log (see ClientSmokeTest), for a look at how they render
-          SHOTS="school:umbra,school:alphard,flasks,metiers"
-          timeout --kill-after=30s 2040 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient -Parcanes.autotest=true "-Parcanes.shots=$SHOTS" "-Parcanes.jfr=$GITHUB_WORKSPACE/casts.jfr" --console=plain > client.log 2>&1
+          SHOTS="school:terra,school:alphard,flasks"
+          timeout --kill-after=30s 2700 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient -Parcanes.autotest=true "-Parcanes.shots=$SHOTS" "-Parcanes.jfr=$GITHUB_WORKSPACE/casts.jfr" --console=plain > client.log 2>&1
           code=$?
           set -e
           echo "CLIENT_EXIT=$code" >> "$GITHUB_ENV"
