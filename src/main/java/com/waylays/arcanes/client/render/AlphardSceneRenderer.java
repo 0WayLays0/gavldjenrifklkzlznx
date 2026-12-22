@@ -40,6 +40,28 @@ public class AlphardSceneRenderer extends EntityRenderer<AlphardScene> {
         return true;
     }
 
+    /**
+     * The light on it: the brightest of its block and the blocks round it. A maw sits on a wall's face, and its point
+     * can fall just inside the wall, where there is no light at all: it was drawn black, as if it were not there.
+     */
+    @Override
+    protected int getBlockLightLevel(AlphardScene e, BlockPos pos) {
+        int best = super.getBlockLightLevel(e, pos);
+        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
+            best = Math.max(best, e.level().getBrightness(net.minecraft.world.level.LightLayer.BLOCK, pos.relative(d)));
+        }
+        return best;
+    }
+
+    @Override
+    protected int getSkyLightLevel(AlphardScene e, BlockPos pos) {
+        int best = super.getSkyLightLevel(e, pos);
+        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
+            best = Math.max(best, e.level().getBrightness(net.minecraft.world.level.LightLayer.SKY, pos.relative(d)));
+        }
+        return best;
+    }
+
     @Override
     public void render(AlphardScene e, float entityYaw, float pt, PoseStack poseStack, MultiBufferSource out, int light) {
         SceneBuffers buffer = SceneBuffers.begin();
@@ -74,11 +96,12 @@ public class AlphardSceneRenderer extends EntityRenderer<AlphardScene> {
             return;
         }
         VertexConsumer f = AlphardRender.flesh(buffer);
-        BossMesh.annulus(f, p, at, X, Z, 0, r * .55f, 20, Math.max(1, r), turn, 0, AlphardRender.RAW, AlphardRender.RAW, light, false);
-        BossMesh.annulus(f, p, at, X, Z, r * .55f, r, Math.max(20, (int) (r * 10)), Math.max(2, r * 2), turn, 0, AlphardRender.RAW, AlphardRender.DARK, light,
+        Vector3f lifted = new Vector3f(at).add(0, .03f, 0);
+        BossMesh.annulus(f, p, lifted, X, Z, 0, r * .55f, 20, Math.max(1, r), turn, 0, AlphardRender.RAW, AlphardRender.RAW, light, false);
+        BossMesh.annulus(f, p, lifted, X, Z, r * .55f, r, Math.max(20, (int) (r * 10)), Math.max(2, r * 2), turn, 0, AlphardRender.RAW, AlphardRender.DARK, light,
                 false);
         if (k > .01f) {
-            AlphardRender.veinRing(AlphardRender.veins(buffer), p, new Vector3f(at).add(0, .02f, 0), X, Z, r * .35f, r * .95f, turn, k);
+            AlphardRender.veinRing(AlphardRender.veins(buffer), p, new Vector3f(at).add(0, .06f, 0), X, Z, r * .35f, r * .95f, turn, k);
         }
     }
 
@@ -246,9 +269,9 @@ public class AlphardSceneRenderer extends EntityRenderer<AlphardScene> {
         float r = AlphardScene.MAW_R * open * breathe;
         // The wall gone to flesh round it, ragged, its veins glowing; then the maw itself, its teeth
         VertexConsumer flesh = AlphardRender.flesh(buffer);
-        Vector3f face = new Vector3f(n).mul(.02f);
+        Vector3f face = new Vector3f(n).mul(.05f);
         BossMesh.annulus(flesh, p, face, u, up, r * .9f, r * 1.9f, 28, 3, age * .005f, 0, AlphardRender.RAW, AlphardRender.DARK, light, true);
-        AlphardRender.veinRing(AlphardRender.veins(buffer), p, new Vector3f(n).mul(.04f), u, up, r * 1.1f, r * 1.8f, age * .01f, .8f * open);
+        AlphardRender.veinRing(AlphardRender.veins(buffer), p, new Vector3f(n).mul(.075f), u, up, r * 1.1f, r * 1.8f, age * .01f, .8f * open);
         // Tendrils of flesh spreading over the wall
         VertexConsumer bone = AlphardRender.bone(buffer);
         for (int k = 0; k < 7; k++) {
@@ -260,9 +283,9 @@ public class AlphardSceneRenderer extends EntityRenderer<AlphardScene> {
             AlphardRender.tentacle(flesh, bone, p, base, mid, tip, .1f * open, .02f, 5, .05f, age, 0, seed + k, light);
         }
         // The maw: lips, teeth and the dark beyond, drawn on the wall's face
-        WoodRender.disc(AlphardRender.maw(buffer), p, new Vector3f(n).mul(.06f), u, up, r, 32, light, AlphardRender.RAW);
+        WoodRender.disc(AlphardRender.maw(buffer), p, new Vector3f(n).mul(.1f), u, up, r, 32, light, AlphardRender.RAW);
         if (e.sinceFlash(0) < 10) {
-            AlphardRender.veinRing(AlphardRender.veins(buffer), p, new Vector3f(n).mul(.08f), u, up, r * .5f, r * 1.2f, 0, 1 - e.sinceFlash(0) / 10);
+            AlphardRender.veinRing(AlphardRender.veins(buffer), p, new Vector3f(n).mul(.13f), u, up, r * .5f, r * 1.2f, 0, 1 - e.sinceFlash(0) / 10);
         }
     }
 
@@ -492,6 +515,11 @@ public class AlphardSceneRenderer extends EntityRenderer<AlphardScene> {
         return hs;
     }
 
+    /** How far the living ground stands over the block at corner ({@code i}, {@code j}), breathing (the same for every block sharing it). */
+    private static float breath(float age, int i, int j) {
+        return .04f + .035f * (1 + Mth.sin(age * .12f + i * .7f + j * .5f));
+    }
+
     private static void world(AlphardScene e, PoseStack ps, MultiBufferSource buffer, float age, float fade, int seed, int light) {
         int side = Math.max(3, (int) e.getSize());
         int tier = e.state();
@@ -502,24 +530,73 @@ public class AlphardSceneRenderer extends EntityRenderer<AlphardScene> {
         PoseStack.Pose p = ps.last();
         VertexConsumer flesh = AlphardRender.flesh(buffer), bone = AlphardRender.bone(buffer), veins = AlphardRender.veins(buffer);
         float hitK = Math.max(0, 1 - e.sinceFlash(0) / 10);
-        // The ground, block by block, spreading out from Hydra: flesh breathing over it, veins pulsing
+        // The ground, block by block, spreading out from Hydra: flesh breathing over it, veins pulsing. One skin: each
+        // corner rises and falls with the corners it shares with the blocks round it (each block used to breathe on its
+        // own, opening slits between them), and a wall of flesh hangs from each block down to a lower one beside it (the
+        // steps of the ground used to be open, seen through)
+        boolean[] shown = new boolean[side * side];
         for (int i = 0; i < side; i++) {
             for (int j = 0; j < side; j++) {
                 float h = hs[i * side + j];
-                if (Float.isNaN(h)) {
-                    continue;
-                }
                 float cx = ox + i + .5f, cz = oz + j + .5f;
-                float d = Math.max(Math.abs(cx), Math.abs(cz)) / half;
-                if (d > spread * fade) {
+                shown[i * side + j] = !Float.isNaN(h) && Math.max(Math.abs(cx), Math.abs(cz)) / half <= spread * fade;
+            }
+        }
+        for (int i = 0; i < side; i++) {
+            for (int j = 0; j < side; j++) {
+                if (!shown[i * side + j]) {
                     continue;
                 }
-                float y = h + .03f + .04f * (1 + Mth.sin(age * .12f + i * .7f + j * .5f));
-                Vector3f a = v(cx - .5f, y, cz - .5f), b = v(cx - .5f, y, cz + .5f), c = v(cx + .5f, y, cz + .5f), dd = v(cx + .5f, y, cz - .5f);
+                float h = hs[i * side + j];
+                float cx = ox + i + .5f, cz = oz + j + .5f;
+                // Corners: 0 (-x, -z), 1 (-x, +z), 2 (+x, +z), 3 (+x, -z)
+                float b0 = breath(age, i, j), b1 = breath(age, i, j + 1), b2 = breath(age, i + 1, j + 1), b3 = breath(age, i + 1, j);
+                Vector3f a = v(cx - .5f, h + b0, cz - .5f), b = v(cx - .5f, h + b1, cz + .5f), c = v(cx + .5f, h + b2, cz + .5f), dd = v(cx + .5f, h + b3, cz - .5f);
                 BossMesh.quad(flesh, p, a, b, c, dd, 0, 0, 0, 1, 1, 1, 1, 0, AlphardRender.RAW, AlphardRender.RAW, light, UP);
+                // Walls down to the lower ground beside it (or a block's depth at its edge)
+                for (int s = 0; s < 4; s++) {
+                    int ni = i + (s == 0 ? -1 : s == 2 ? 1 : 0), nj = j + (s == 1 ? 1 : s == 3 ? -1 : 0);
+                    boolean inside = ni >= 0 && nj >= 0 && ni < side && nj < side && shown[ni * side + nj];
+                    float below = inside ? hs[ni * side + nj] : h - 1;
+                    if (below >= h - .01f) {
+                        continue;
+                    }
+                    Vector3f e0, e1;
+                    float f0, f1;
+                    switch (s) {
+                        case 0 -> {
+                            e0 = a;
+                            e1 = b;
+                            f0 = b0;
+                            f1 = b1;
+                        }
+                        case 1 -> {
+                            e0 = b;
+                            e1 = c;
+                            f0 = b1;
+                            f1 = b2;
+                        }
+                        case 2 -> {
+                            e0 = c;
+                            e1 = dd;
+                            f0 = b2;
+                            f1 = b3;
+                        }
+                        default -> {
+                            e0 = dd;
+                            e1 = a;
+                            f0 = b3;
+                            f1 = b0;
+                        }
+                    }
+                    float drop = inside ? 0 : .02f;
+                    Vector3f l0 = v(e0.x, below + (inside ? f0 : drop), e0.z), l1 = v(e1.x, below + (inside ? f1 : drop), e1.z);
+                    Vector3f out = v(s == 0 ? -1 : s == 2 ? 1 : 0, 0, s == 1 ? 1 : s == 3 ? -1 : 0);
+                    BossMesh.quad(flesh, p, e0, l0, l1, e1, 0, 0, 0, h - below, 1, h - below, 1, 0, AlphardRender.DARK, AlphardRender.DARK, light, out);
+                }
                 float vein = .25f + .25f * Mth.sin(age * .15f - (Math.abs(cx) + Math.abs(cz)) * .6f) + hitK * .5f;
                 if ((i * 7 + j * 3 + seed) % 4 == 0 && vein > .3f) {
-                    Vector3f up = v(0, .01f, 0);
+                    Vector3f up = v(0, .015f, 0);
                     BossMesh.quad(veins, p, new Vector3f(a).add(up), new Vector3f(b).add(up), new Vector3f(c).add(up), new Vector3f(dd).add(up), 0, 0, 0, 1, 1, 1, 1, 0,
                             AlphardRender.glow(vein * .6f), AlphardRender.glow(vein * .6f), AlphardRender.FULL, UP);
                 }

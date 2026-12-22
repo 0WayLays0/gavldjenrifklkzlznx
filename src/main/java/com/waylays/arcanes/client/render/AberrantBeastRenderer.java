@@ -24,6 +24,12 @@ public class AberrantBeastRenderer extends EntityRenderer<AberrantBeast> {
         this.shadowRadius = 1;
     }
 
+    /** Seen as long as its tail, head or legs are (they reach past its box). */
+    @Override
+    public boolean shouldRender(AberrantBeast beast, net.minecraft.client.renderer.culling.Frustum frustum, double x, double y, double z) {
+        return beast.shouldRender(x, y, z) && frustum.isVisible(beast.getBoundingBox().inflate(1.5));
+    }
+
     @Override
     public ResourceLocation getTextureLocation(AberrantBeast beast) {
         return AlphardRender.FLESH;
@@ -91,6 +97,9 @@ public class AberrantBeastRenderer extends EntityRenderer<AberrantBeast> {
             BoneRender.tube(flesh, p, root, k, .2f, .14f, 7, light, tint);
             BoneRender.tube(flesh, p, k, foot, .13f, .09f, 7, light, tint);
             BoneRender.ball(flesh, p, k, .14f, light, tint);
+            // Its ends closed (a tube is open at both ends)
+            BoneRender.ball(flesh, p, root, .2f, light, tint);
+            BoneRender.ball(flesh, p, foot, .09f, light, tint);
             // Bone claws at the foot
             for (int c = -1; c <= 1; c++) {
                 AlphardRender.spike(bone, p, foot, v(c * .35f, -.15f, 1).normalize(), .22f, .04f, v(0, -.05f, 0), light);

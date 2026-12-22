@@ -126,26 +126,124 @@ public final class BoneRender {
 
     /** A spike from {@code base} to {@code tip}, {@code r} thick at its foot, bowed by {@code bend} at its middle. */
     public static void spike(VertexConsumer c, PoseStack.Pose p, Vector3f base, Vector3f tip, float r, Vector3f bend, int light, int argb) {
+        // One skin from its foot to its point (bent stretches used to part at each bend)
         int segs = 5;
-        Vector3f prev = new Vector3f(base);
-        float prevR = r;
-        for (int k = 1; k <= segs; k++) {
+        Vector3f[] pts = new Vector3f[segs + 1];
+        float[] radii = new float[segs + 1];
+        for (int k = 0; k <= segs; k++) {
             float t = (float) k / segs;
-            Vector3f at = new Vector3f(tip).sub(base).mul(t).add(base).add(new Vector3f(bend).mul(4 * t * (1 - t)));
-            float rr = r * (float) Math.pow(1 - t, .85);
-            tube(c, p, prev, at, prevR, rr, 6, light, argb);
-            prev = at;
-            prevR = rr;
+            pts[k] = new Vector3f(tip).sub(base).mul(t).add(base).add(new Vector3f(bend).mul(4 * t * (1 - t)));
+            radii[k] = r * (float) Math.pow(1 - t, .85);
         }
+        sweep(c, p, pts, radii, 6, light, argb);
         // A rounded foot so it sits on the ground
         ball(c, p, base, r * 1.05f, light, argb);
     }
 
-    /** A tube along {@code points}, {@code r0} thick at the first and {@code r1} at the last. */
+    /**
+     * A tube along {@code points}, {@code r0} thick at the first and {@code r1} at the last: one skin, its rings shared
+     * from one stretch to the next (each stretch used to be a tube of its own, turned its own way, which opened a gap at
+     * every bend, moving as the curve moved), closed at both ends; a loop (its last point on its first) closes on itself.
+     */
     public static void curve(VertexConsumer c, PoseStack.Pose p, Vector3f[] points, float r0, float r1, int sides, int light, int argb) {
-        for (int i = 0; i + 1 < points.length; i++) {
-            float ta = (float) i / (points.length - 1), tb = (float) (i + 1) / (points.length - 1);
-            tube(c, p, points[i], points[i + 1], Mth.lerp(ta, r0, r1), Mth.lerp(tb, r0, r1), sides, light, argb);
+        int n = points.length;
+        if (n < 2) {
+            return;
+        }
+        float[] radii = new float[n];
+        for (int i = 0; i < n; i++) {
+            radii[i] = Mth.lerp((float) i / (n - 1), r0, r1);
+        }
+        sweep(c, p, points, radii, sides, light, argb);
+    }
+
+    /** A tube along {@code points}, {@code radii} thick at each: see {@link #curve}. */
+    public static void sweep(VertexConsumer c, PoseStack.Pose p, Vector3f[] points, float[] radii, int sides, int light, int argb) {
+        int n = points.length;
+        if (n < 2) {
+            return;
+        }
+        boolean loop = n > 3 && points[0].distanceSquared(points[n - 1]) < 1.0E-6f;
+        // The way along at each point
+        Vector3f[] along = new Vector3f[n];
+        for (int i = 0; i < n; i++) {
+            Vector3f a = i > 0 ? points[i - 1] : loop ? points[n - 2] : points[0];
+            Vector3f b = i < n - 1 ? points[i + 1] : loop ? points[1] : points[n - 1];
+            Vector3f d = new Vector3f(b).sub(a);
+            if (d.lengthSquared() < 1.0E-10f) {
+                d = i > 0 ? new Vector3f(along[i - 1]) : new Vector3f(0, 1, 0);
+            }
+            along[i] = d.normalize();
+        }
+        // A frame carried along without turning (each ring set the way the one before it was, bent only as the curve bends)
+        Vector3f[] side1 = new Vector3f[n], side2 = new Vector3f[n];
+        side1[0] = basis(along[0])[0];
+        for (int i = 0; i < n; i++) {
+            if (i > 0) {
+                Vector3f prev = side1[i - 1];
+                Vector3f s1 = new Vector3f(prev).sub(new Vector3f(along[i]).mul(prev.dot(along[i])));
+                side1[i] = s1.lengthSquared() < 1.0E-8f ? basis(along[i])[0] : s1.normalize();
+            }
+            side2[i] = new Vector3f(along[i]).cross(side1[i]).normalize();
+        }
+        // The rings
+        float[][] ring = new float[n][(sides + 1) * 6];
+        float[] vAt = new float[n];
+        float mean = 0;
+        for (float r : radii) {
+            mean += r;
+        }
+        mean = Math.max(.03f, mean / n);
+        float perimeter = Mth.TWO_PI * mean;
+        for (int i = 0; i < n; i++) {
+            if (i > 0) {
+                vAt[i] = vAt[i - 1] + points[i].distance(points[i - 1]) / perimeter;
+            }
+            int src = loop && i == n - 1 ? 0 : i;
+            for (int k = 0; k <= sides; k++) {
+                float t = k * Mth.TWO_PI / sides;
+                float cx = Mth.cos(t), sx = Mth.sin(t);
+                float nx = side1[src].x * cx + side2[src].x * sx, ny = side1[src].y * cx + side2[src].y * sx, nz = side1[src].z * cx + side2[src].z * sx;
+                float r = radii[src];
+                int o = k * 6;
+                ring[i][o] = points[src].x + nx * r;
+                ring[i][o + 1] = points[src].y + ny * r;
+                ring[i][o + 2] = points[src].z + nz * r;
+                ring[i][o + 3] = nx;
+                ring[i][o + 4] = ny;
+                ring[i][o + 5] = nz;
+            }
+        }
+        for (int i = 0; i + 1 < n; i++) {
+            for (int k = 0; k < sides; k++) {
+                float u0 = (float) k / sides, u1 = (float) (k + 1) / sides;
+                ringVertex(c, p, ring[i], k, u0, vAt[i], light, argb);
+                ringVertex(c, p, ring[i + 1], k, u0, vAt[i + 1], light, argb);
+                ringVertex(c, p, ring[i + 1], k + 1, u1, vAt[i + 1], light, argb);
+                ringVertex(c, p, ring[i], k + 1, u1, vAt[i], light, argb);
+            }
+        }
+        if (loop) {
+            return;
+        }
+        // Its ends closed: flat at its root, a short rounded point at its tip (no hollow end to see into)
+        cap(c, p, ring[0], points[0], new Vector3f(along[0]).negate(), sides, vAt[0], light, argb);
+        cap(c, p, ring[n - 1], new Vector3f(along[n - 1]).mul(radii[n - 1] * .7f).add(points[n - 1]), along[n - 1], sides, vAt[n - 1], light, argb);
+    }
+
+    private static void ringVertex(VertexConsumer c, PoseStack.Pose p, float[] ring, int k, float u, float v, int light, int argb) {
+        int o = k * 6;
+        RenderHelper.vertex(c, p, ring[o], ring[o + 1], ring[o + 2], u, v, argb, light, ring[o + 3], ring[o + 4], ring[o + 5]);
+    }
+
+    /** A ring closed to the point {@code tip}: a fan of triangles (each a quad with a doubled corner). */
+    private static void cap(VertexConsumer c, PoseStack.Pose p, float[] ring, Vector3f tip, Vector3f out, int sides, float v, int light, int argb) {
+        for (int k = 0; k < sides; k++) {
+            float u0 = (float) k / sides, u1 = (float) (k + 1) / sides;
+            ringVertex(c, p, ring, k, u0, v, light, argb);
+            ringVertex(c, p, ring, k + 1, u1, v, light, argb);
+            RenderHelper.vertex(c, p, tip.x, tip.y, tip.z, (u0 + u1) * .5f, v + .05f, argb, light, out.x, out.y, out.z);
+            RenderHelper.vertex(c, p, tip.x, tip.y, tip.z, (u0 + u1) * .5f, v + .05f, argb, light, out.x, out.y, out.z);
         }
     }
 

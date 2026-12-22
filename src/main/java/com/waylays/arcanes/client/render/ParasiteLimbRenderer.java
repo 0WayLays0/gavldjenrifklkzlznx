@@ -23,6 +23,12 @@ public class ParasiteLimbRenderer extends EntityRenderer<ParasiteLimb> {
         this.shadowRadius = .6f;
     }
 
+    /** Seen as long as any of its reach is (its box is only its foot: lashing out, it left it and vanished from view). */
+    @Override
+    public boolean shouldRender(ParasiteLimb limb, net.minecraft.client.renderer.culling.Frustum frustum, double x, double y, double z) {
+        return limb.shouldRender(x, y, z) && frustum.isVisible(limb.getBoundingBox().inflate(ParasiteLimb.REACH + 1, 2, ParasiteLimb.REACH + 1));
+    }
+
     @Override
     public ResourceLocation getTextureLocation(ParasiteLimb limb) {
         return AlphardRender.FLESH;
