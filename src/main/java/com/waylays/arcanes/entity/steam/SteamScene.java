@@ -392,7 +392,12 @@ public class SteamScene extends SpellEffectEntity {
 
     /** Thrown hard along {@code way}, whoever steers them. */
     private static void fling(Entity e, Vec3 way) {
-        double hold = e instanceof LivingEntity l ? 1 - .8 * Math.min(1, l.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)) : 1;
+        fling(e, way, .8);
+    }
+
+    /** As {@link #fling(Entity, Vec3)}, {@code footing} being how much standing firm counts for (0: nothing). */
+    private static void fling(Entity e, Vec3 way, double footing) {
+        double hold = e instanceof LivingEntity l ? 1 - footing * Math.min(1, l.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)) : 1;
         e.setDeltaMovement(way.scale(hold));
         e.hurtMarked = true;
         e.hasImpulse = true;
@@ -635,7 +640,8 @@ public class SteamScene extends SpellEffectEntity {
             if (held instanceof LivingEntity e && !SpellUtil.isAlly(caster, e)) {
                 hurt(e, power * .5f);
             }
-            fling(held, look.scale(1.9).add(0, .28, 0));
+            // Lifted off its feet, even one who stands firm goes far
+            fling(held, look.scale(1.9).add(0, .28, 0), .35);
             sound(ModSounds.STEAM_SPRING.get(), 1, 1.2f);
             return;
         }
