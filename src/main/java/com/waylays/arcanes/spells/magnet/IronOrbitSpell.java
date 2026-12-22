@@ -45,7 +45,7 @@ public class IronOrbitSpell extends MagnetSpell {
     @Override
     public boolean checkPreCastConditions(Level level, int spellLevel, LivingEntity entity, MagicData playerMagicData) {
         MagnetScene orbit = MagnetScene.of(entity, MagnetScene.Kind.ORBIT);
-        return orbit == null || MagnetScene.thrown(orbit.sinceAct(0)) <= 0;
+        return orbit == null || !orbit.away();
     }
 
     @Override

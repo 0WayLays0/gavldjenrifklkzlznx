@@ -716,9 +716,15 @@ public class MagnetScene extends SpellEffectEntity {
         return at;
     }
 
+    /** Whether what turns was sent and is not back yet (from the very tick it was sent). */
+    public boolean away() {
+        float since = sinceAct(0);
+        return since >= 0 && since < ORBIT_BACK;
+    }
+
     /** Sends all of it at {@code at}; false if it is on its way already. */
     public boolean hurl(Vec3 at) {
-        if (thrown(sinceAct(0)) > 0) {
+        if (away()) {
             return false;
         }
         this.entityData.set(DATA_END, at.toVector3f());
