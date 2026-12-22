@@ -119,6 +119,11 @@ public final class MetierService {
         if (event.getHand() != InteractionHand.MAIN_HAND) {
             return;
         }
+        // A reserved trade, for the players given it only (/metier)
+        if (!MetierAccess.allowed(player, def)) {
+            player.displayClientMessage(Component.translatable("metier.arcanes_oublies.access.denied", def.name).withStyle(ChatFormatting.RED), true);
+            return;
+        }
         if (SESSIONS.containsKey(player.getUUID())) {
             return;
         }
@@ -237,7 +242,7 @@ public final class MetierService {
             return;
         }
         BlockState state = level.getBlockState(pos);
-        if (!def.matches(state) || SESSIONS.containsKey(player.getUUID())) {
+        if (!def.matches(state) || SESSIONS.containsKey(player.getUUID()) || !MetierAccess.allowed(player, def)) {
             return;
         }
         // A station is only used through its trade's recipes (its own screen is never opened)

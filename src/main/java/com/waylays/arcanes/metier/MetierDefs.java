@@ -163,6 +163,17 @@ public final class MetierDefs {
         public boolean depleteOnCritical = true;
         /** Whether players in survival may not simply break it (nor the worked-out block). */
         public boolean protectBlocks = true;
+        /**
+         * Whether only the players given this trade (/metier) may work it; null: as by default, the stations reserved and
+         * the deposits open to all.
+         */
+        @Nullable
+        public Boolean reserved;
+
+        /** Whether only the players given this trade may work it. */
+        public boolean isReserved() {
+            return reserved != null ? reserved : isStation();
+        }
         // Stations (with recipes)
         public List<Recipe> recipes = new ArrayList<>();
         /** The station's folders, in the order they are listed (recipes name theirs, see {@link Recipe#folder}). */

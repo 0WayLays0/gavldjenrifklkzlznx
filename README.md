@@ -1104,6 +1104,18 @@ Minage sans pioche : « *Il semble qu'une pioche soit nécessaire pour récupér
 Les stations (table de craft, forge, alambic…) n'ont plus de bouton « Utilisation classique » : on ne s'en sert que par
 les recettes du métier. Les cartes de recettes sont plus compactes (jusqu'à six visibles d'un coup).
 
+### Métiers : qui peut les exercer (`/metier`)
+
+Un métier **réservé** ne s'exerce que par les joueurs à qui on l'a donné ; les autres voient « Tu n'as pas accès au métier
+… ». Par défaut, **les stations sont réservées** (artisanat, forge, alchimie, menuiserie, médecine, cuisine) et **les
+gisements ouverts à tous** (minage, cueillette, récolte de terre) ; chaque métier se règle dans l'éditeur
+(`/arcanes metiers`, carte **Règles**, « Réservé aux joueurs qui ont ce métier »). Un maître du jeu en créatif exerce tout.
+
+| Commande | Qui | Effet |
+|---|---|---|
+| `/metier <métier> <joueurs> <true\|false>` | Staff (op 2) | Donne (`true`) ou retire (`false`) un métier : son identifiant, proposé par Tab (`forge`, `alchimie`, `medecine`, `cuisine`, `artisanat`, `menuiserie`…), ou son nom entre guillemets (`"Médecine"`), ou `tous`. Marche aussi pour un joueur hors ligne déjà venu. Le joueur est prévenu s'il est connecté. Gardé avec le monde. |
+| `/metier list` | Staff (op 2) | La liste des joueurs avec leurs métiers, et les métiers réservés que personne n'a encore. |
+
 ### Métiers : dossiers de recettes
 
 Dans l'éditeur des métiers (`/arcanes metiers`), les recettes d'une station (artisanat, forge, alchimie, menuiserie,

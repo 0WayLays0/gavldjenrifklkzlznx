@@ -202,6 +202,12 @@ public final class MetierGameTests {
         ServerPlayer p = player(helper, ItemStack.EMPTY);
         p.getInventory().add(new ItemStack(Items.IRON_NUGGET, 8));
         p.getInventory().add(new ItemStack(Items.TORCH, 1));
+        // A station is reserved: not without the trade
+        com.waylays.arcanes.metier.MetierAccess access = com.waylays.arcanes.metier.MetierAccess.get(helper.getLevel().getServer());
+        access.set(p.getUUID(), p.getGameProfile().getName(), "artisanat", false);
+        MetierService.pickForTest(p, "artisanat", helper.absolutePos(ORE), 0);
+        helper.assertTrue(MetierService.sessionOf(p) < 0, "a player without the trade worked the reserved station");
+        access.set(p.getUUID(), p.getGameProfile().getName(), "artisanat", true);
         MetierService.pickForTest(p, "artisanat", helper.absolutePos(ORE), 0);
         helper.assertTrue(MetierService.sessionOf(p) >= 0, "choosing the lantern did not start the minigame");
         MetierService.finishForTest(p, .97f, false);
@@ -212,6 +218,29 @@ public final class MetierGameTests {
         // Without the ingredients, nothing starts
         MetierService.pickForTest(p, "artisanat", helper.absolutePos(ORE), 0);
         helper.assertTrue(MetierService.sessionOf(p) < 0, "a recipe started without its ingredients");
+        access.set(p.getUUID(), p.getGameProfile().getName(), "artisanat", false);
+        helper.succeed();
+    }
+
+    /** By default the stations are reserved and the deposits open; a trade given is found by its name too, accents and all. */
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true)
+    public static void tradesAreGivenAndTakenAway(GameTestHelper helper) {
+        com.waylays.arcanes.metier.MetierDefs.Def forge = com.waylays.arcanes.metier.MetierAccess.find("Forge");
+        com.waylays.arcanes.metier.MetierDefs.Def medic = com.waylays.arcanes.metier.MetierAccess.find("médecine");
+        com.waylays.arcanes.metier.MetierDefs.Def copper = MetierDefs.byId("minage_cuivre");
+        helper.assertTrue(forge != null && medic != null, "the forge or the medicine was not found by its name");
+        helper.assertTrue(forge.isReserved() && medic.isReserved(), "the stations are not reserved by default");
+        helper.assertTrue(copper == null || !copper.isReserved(), "a deposit is reserved by default");
+        ServerPlayer p = player(helper, ItemStack.EMPTY);
+        com.waylays.arcanes.metier.MetierAccess access = com.waylays.arcanes.metier.MetierAccess.get(helper.getLevel().getServer());
+        helper.assertTrue(!com.waylays.arcanes.metier.MetierAccess.allowed(p, forge), "a player without the forge may work it");
+        access.set(p.getUUID(), p.getGameProfile().getName(), forge.id, true);
+        helper.assertTrue(com.waylays.arcanes.metier.MetierAccess.allowed(p, forge), "a player given the forge may not work it");
+        helper.assertTrue(!com.waylays.arcanes.metier.MetierAccess.allowed(p, medic), "the forge gave the medicine too");
+        helper.assertTrue(access.people().contains(p.getUUID()) && access.of(p.getUUID()).contains(forge.id), "the list does not show the forge given");
+        access.set(p.getUUID(), p.getGameProfile().getName(), forge.id, false);
+        helper.assertTrue(!com.waylays.arcanes.metier.MetierAccess.allowed(p, forge), "the forge taken away is still worked");
+        helper.assertTrue(!access.people().contains(p.getUUID()), "a player with no trade left is still listed");
         helper.succeed();
     }
 
