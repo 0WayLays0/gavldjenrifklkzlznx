@@ -653,31 +653,8 @@ lumineuses (mystique, ancienne, intellectuelle). Symbole : une plume traversant 
 **Codex of Scriptomancy** (couvertures ivoire, ferrures dorées, la plume et le cercle de caractères, une gemme violette ;
 8 emplacements) ; focus : plume, poche d'encre, poche d'encre luisante, papier. Aucune invocation.
 
-**Écrire dans le codex.** **Touche K** (réglable dans Options → Commandes, comme la touche R de l'Arithmancie), avec le
-Codex de Scriptomancie **en main ou équipé** : sa page s'ouvre. On y **écrit une
-phrase de 4 mots au plus** (au clavier, ou en cliquant sur les mots), parmi les mots magiques ; la page dit ce que fera
-chaque mot, les fusions, le surcoût de mana ; **« Inscrire »** la grave dans le codex (gardée avec lui, lisible dans son
-infobulle). **Clic droit** : l'équiper comme tout grimoire. La phrase agit sur **les 4 sorts** de l'école
-lancés avec le codex équipé ou en main (pas depuis un parchemin) ; chaque mot coûte **+10 % de mana** (s'il en manque, le
-sort part sans ses mots). **Un mot répété est plus fort.**
-
-| Mot | Sens | Effet sur les sorts |
-|---|---|---|
-| CREARE | créer | **un de plus** : une lame de plus (Verbum), une explosion plus grande (Detonatio), une pointe plus large (Penetratio) |
-| RUPTURA | briser | **+20 % de dégâts** |
-| VINCULUM | lier | les touchés sont **presque immobilisés** 1,5 s |
-| MUTATIO | changer | les touchés sont **affaiblis** (Faiblesse) |
-| PROTEGERE | protéger | **Absorption** en lançant le sort |
-| MOVERE | déplacer | les touchés sont **repoussés** |
-| LUMEN | lumière | les touchés **brillent** ; **+30 %** contre les morts-vivants |
-| UMBRA | ombre | les touchés sont **aveuglés** ; le lanceur **invisible** un instant |
-| FLUXUS | flux | chaque touche **rend du mana** |
-| FINIS | fin | retire **un effet bénéfique** aux touchés (tous avec deux FINIS) |
-
-**Fusions** (deux mots **côte à côte**, dans un sens ou l'autre) : **Éclipse** (LUMEN UMBRA : ténèbres sur les
-touchés), **Prolifération** (RUPTURA CREARE : chaque touche éclate en caractères autour), **Attraction** (VINCULUM
-MOVERE : les touchés sont tirés vers le lanceur), **Rempart vivant** (PROTEGERE FLUXUS : chaque touche donne un cœur
-d'absorption et du mana), **Effacement** (MUTATIO FINIS : tous leurs effets bénéfiques effacés, Faiblesse II).
+Le codex **ne s'écrit plus** : les quatre sorts se lancent tels quels, comme ceux des autres écoles (clic droit sur le
+codex : l'équiper).
 
 | Sort | Effet |
 |---|---|

@@ -247,42 +247,4 @@ public record Inscription(List<Word> words, Map<Word, Integer> counts, Set<Fusio
     // ---------------------------------------------------------------- writing it (from the codex's page)
 
     /** From the client: the sentence written in the codex held in {@code hand}. */
-    public record Inscribe(String text) implements CustomPacketPayload {
-        public static final Type<Inscribe> TYPE = new Type<>(ArcanesOublies.id("scriptomancy_inscribe"));
-        public static final StreamCodec<FriendlyByteBuf, Inscribe> CODEC = CustomPacketPayload.codec((i, b) -> b.writeUtf(i.text, 256),
-                b -> new Inscribe(b.readUtf(256)));
-
-        static void handle(Inscribe i, IPayloadContext ctx) {
-            ctx.enqueueWork(() -> {
-                if (!(ctx.player() instanceof ServerPlayer p)) {
-                    return;
-                }
-                // The codex held, else the one equipped
-                ItemStack codex = codex(p).orElse(ItemStack.EMPTY);
-                if (!codex.is(ModItems.SCRIPTOMANCY_CODEX.get())) {
-                    return;
-                }
-                write(codex, parse(i.text, new ArrayList<>()));
-                p.displayClientMessage(Component.translatable("gui.arcanes_oublies.scriptomancy.inscribed").withStyle(ChatFormatting.GOLD), true);
-            });
-        }
-
-        @Override
-        public Type<Inscribe> type() {
-            return TYPE;
-        }
-    }
-
-    /** Writes the sentence in the codex (none: wipes it). */
-    public static void write(ItemStack codex, Inscription ins) {
-        if (ins.words.isEmpty()) {
-            codex.remove(COMPONENT.get());
-        } else {
-            codex.set(COMPONENT.get(), ins.words.stream().map(Word::name).toList());
-        }
-    }
-
-    public static void register(PayloadRegistrar r) {
-        r.playToServer(Inscribe.TYPE, Inscribe.CODEC, Inscribe::handle);
-    }
 }

@@ -13,25 +13,10 @@ import net.minecraft.world.level.Level;
 import java.util.List;
 
 /**
- * The Codex of Scriptomancy: a spellbook one can write in. Its key (K by default, ScriptomancyClient) opens its page while
- * it is held or equipped, where a sentence of magic words is written (see {@link Inscription}); right-click equips it as
- * any spellbook. Its tooltip reads the sentence.
+ * The Codex of Scriptomancy: the school's spellbook (right-click equips it). It is no longer written in.
  */
 public class ScriptCodexItem extends SpellBook {
     public ScriptCodexItem(int slots, Properties properties) {
         super(slots, properties);
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, context, tooltip, flag);
-        Inscription ins = Inscription.of(stack);
-        tooltip.add(ins.words().isEmpty() ? Component.translatable("gui.arcanes_oublies.scriptomancy.blank").withStyle(ChatFormatting.GRAY)
-                : Component.translatable("gui.arcanes_oublies.scriptomancy.written", ins.text()).withStyle(ChatFormatting.GOLD));
-        for (Inscription.Fusion f : ins.fusions()) {
-            tooltip.add(Component.translatable("gui.arcanes_oublies.scriptomancy.fusion." + f.name().toLowerCase(java.util.Locale.ROOT))
-                    .withStyle(ChatFormatting.LIGHT_PURPLE));
-        }
-        tooltip.add(Component.translatable("gui.arcanes_oublies.scriptomancy.how").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

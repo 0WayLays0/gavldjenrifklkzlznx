@@ -592,8 +592,7 @@ public final class ModSchools {
 
     /**
      * Scriptomancy: the magic of writing, letters and words given a body; luminous white, gold, violet and electric blue:
-     * floating letters, parchments, glyphs and luminous inscriptions. Its codex is written in (see
-     * spells.scriptomancy.Inscription). Four spells. Nothing summoned.
+     * floating letters, parchments, glyphs and luminous inscriptions. Four spells. Nothing summoned.
      */
     public static final ResourceLocation SCRIPTOMANCY_RESOURCE = ArcanesOublies.id("scriptomancy");
     public static final TagKey<Item> SCRIPTOMANCY_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("scriptomancy_focus"));

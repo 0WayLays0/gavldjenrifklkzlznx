@@ -78,28 +78,6 @@ public final class ScriptomancyGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true)
-    public static void inscriptionReadsWordsAndFusions(GameTestHelper helper) {
-        List<String> unknown = new ArrayList<>();
-        Inscription ins = Inscription.parse("lumen Umbra ruptura RUPTURA quill", unknown);
-        helper.assertTrue(ins.words().size() == 4 && unknown.equals(List.of("quill")), "the sentence was not read word by word: " + ins.text() + " / " + unknown);
-        helper.assertTrue(ins.has(Inscription.Fusion.ECLIPSE), "LUMEN beside UMBRA did not fuse");
-        helper.assertTrue(ins.n(Inscription.Word.RUPTURA) == 2 && Math.abs(ins.damage() - 1.4f) < 1.0E-4, "RUPTURA written twice did not strike harder");
-        helper.assertTrue(!Inscription.parse("lumen ruptura umbra", new ArrayList<>()).has(Inscription.Fusion.ECLIPSE), "words apart fused");
-        helper.assertTrue(Inscription.parse("vinculum movere protegere fluxus finis", new ArrayList<>()).words().size() == Inscription.MAX_WORDS,
-                "more words than a sentence holds were kept");
-        ItemStack codex = new ItemStack(ModItems.SCRIPTOMANCY_CODEX.get());
-        Inscription.write(codex, ins);
-        helper.assertTrue(Inscription.of(codex).text().equals(ins.text()), "the codex did not keep its sentence");
-        ServerPlayer p = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "scriptomancy_tester"));
-        p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        helper.assertTrue(Inscription.of(p).words().isEmpty(), "words were read without the codex");
-        p.setItemInHand(InteractionHand.MAIN_HAND, codex);
-        helper.assertTrue(Inscription.of(p).has(Inscription.Fusion.ECLIPSE), "the codex held did not give its sentence to its spells");
-        p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        helper.succeed();
-    }
-
     @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "script_verbum", timeoutTicks = 40)
     public static void verbumSlashesInFront(GameTestHelper helper) {
         GameTestSetup.clearLeftovers(helper);
@@ -131,14 +109,13 @@ public final class ScriptomancyGameTests {
     }
 
     @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "script_detonatio", timeoutTicks = 40)
-    public static void detonatioBurstsWithItsWords(GameTestHelper helper) {
+    public static void detonatioBursts(GameTestHelper helper) {
         GameTestSetup.clearLeftovers(helper);
         Witch w = caster(helper, 1.5, 1.5);
         Pig p = pig(helper, 5.5, 5.5);
-        ScriptScene.detonatio(helper.getLevel(), w, spell(ModSpells.DETONATIO), p.position(), 3, 3, Inscription.parse("UMBRA", new ArrayList<>()));
+        ScriptScene.detonatio(helper.getLevel(), w, spell(ModSpells.DETONATIO), p.position(), 3, 3, Inscription.NONE);
         helper.runAfterDelay(ScriptScene.FUSE + 2, () -> {
             helper.assertTrue(hurt(p), "the word's burst did not strike the pig");
-            helper.assertTrue(p.hasEffect(MobEffects.BLINDNESS), "UMBRA written in the sentence did not blind the pig struck");
             helper.assertTrue(!hurt(w), "the burst struck its caster");
             done(helper);
         });

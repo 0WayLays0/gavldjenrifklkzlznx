@@ -23,9 +23,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Base of the Scriptomancy spells: the school, the config, the caster's gesture; the sentence they are cast with, read
- * from the caster's Codex of Scriptomancy (see {@link Inscription}), its mana taken over the spell's own (too little,
- * and the spell is cast without the words).
+ * Base of the Scriptomancy spells: the school, the config, the caster's gesture. (The codex is no longer written in: the
+ * spells are cast as they are, without words.)
  */
 public abstract class ScriptomancySpell extends AbstractSpell {
     private final ResourceLocation spellId;
@@ -78,36 +77,15 @@ public abstract class ScriptomancySpell extends AbstractSpell {
         return new Vec3(-Mth.sin(r), 0, Mth.cos(r));
     }
 
-    /** The sentence this cast is made with (its mana taken; at the cast, what the words do to the caster done). */
+    /** The sentence this cast is made with: none (the codex is no longer written in; the spells are their own). */
     protected Inscription inscription(int spellLevel, LivingEntity caster, CastSource source, @Nullable MagicData data) {
-        if (source == CastSource.SCROLL) {
-            return Inscription.NONE;
-        }
-        Inscription ins = Inscription.of(caster);
-        if (ins.words().isEmpty()) {
-            return ins;
-        }
-        if (data != null && caster instanceof Player p && !p.isCreative()) {
-            float extra = getManaCost(spellLevel) * (ins.mana() - 1);
-            if (data.getMana() < extra) {
-                p.displayClientMessage(Component.translatable("gui.arcanes_oublies.scriptomancy.no_mana").withStyle(ChatFormatting.GOLD), true);
-                return Inscription.NONE;
-            }
-            data.addMana(-extra);
-        }
-        ins.onCast(caster);
-        return ins;
+        return Inscription.NONE;
     }
 
     protected abstract List<MutableComponent> info(int spellLevel, LivingEntity caster);
 
     @Override
     public List<MutableComponent> getUniqueInfo(int spellLevel, LivingEntity caster) {
-        List<MutableComponent> out = new ArrayList<>(info(spellLevel, caster));
-        Inscription ins = caster == null ? Inscription.NONE : Inscription.of(caster);
-        if (!ins.words().isEmpty()) {
-            out.add(Component.translatable("ui.arcanes_oublies.scriptomancy.words", ins.text()));
-        }
-        return out;
+        return new ArrayList<>(info(spellLevel, caster));
     }
 }
