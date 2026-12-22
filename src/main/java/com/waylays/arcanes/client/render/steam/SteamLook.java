@@ -34,7 +34,7 @@ public abstract class SteamLook extends RenderType {
     }
 
     /** Metal or enamel, of {@code texture}. */
-    static VertexConsumer of(MultiBufferSource buffer, ResourceLocation texture) {
+    public static VertexConsumer of(MultiBufferSource buffer, ResourceLocation texture) {
         // Its name says "entity_solid": SceneBuffers draws it with the solid things, before the light
         return buffer.getBuffer(TYPES.computeIfAbsent(texture, t -> create(ArcanesOublies.MODID + "_entity_solid_steam", DefaultVertexFormat.NEW_ENTITY,
                 VertexFormat.Mode.QUADS, 1536, false, false, CompositeState.builder()

@@ -3,6 +3,7 @@ package com.waylays.arcanes.compat.epicfight;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.client.render.RingBracersLayer;
+import com.waylays.arcanes.client.render.magnet.IronArmorLayer;
 import com.waylays.arcanes.client.render.terra.StoneArmorLayer;
 import com.waylays.arcanes.entity.rings.RingBracers;
 import net.minecraft.client.model.HumanoidModel;
@@ -185,6 +186,8 @@ public final class EfRingBracers extends PatchedLayer<LivingEntity, LivingEntity
             call(add, renderer, RingBracersLayer.class, layer);
             // Earth and Stone's plates the same way
             call(add, renderer, StoneArmorLayer.class, new EfStoneArmor());
+            // Magnetomancy's too
+            call(add, renderer, IronArmorLayer.class, new EfIronArmor());
             Object held = layerFor(renderer, RingBracersLayer.class);
             if (held == null || held == layer) {
                 installs++;

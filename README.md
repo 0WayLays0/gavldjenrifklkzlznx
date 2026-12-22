@@ -813,6 +813,30 @@ gardent leurs doubles noirs.
 
 Textures et sons : `tools/illusion_assets.py` ; matières : `shaders/core/illusion_*`.
 
+### École Magnétomancie (Asta Selfort)
+
+École **INSPIRÉE** du cahier des charges de l'utilisateur et de son image d'ambiance (cramoisi sombre, poutrelles d'acier
+en l'air) ; textures, sons et modèles **ORIGINAUX**. Acier riveté, ferraille, poutrelles rouillées et **vraies lignes de
+champ** : boucles d'aimant, limaille de fer au sol, anneaux qui repoussent.
+
+**Ce qui est métallique** : fer, or, cuivre et netherite (objets, outils, armures, wagonnets, flèches, golems de fer). Un
+ennemi est tiré ou repoussé **d'autant plus fort qu'il porte de métal** ; sans métal, rien ne lui arrive. Les coups de fer
+de l'école **magnétisent** (*Magnetized*) : la cible compte alors comme si elle en portait. On peut ajouter des objets et des
+créatures d'autres mods avec les tags `arcanes_oublies:metallic` (`tags/item` et `tags/entity_type`).
+
+| Sort | Ce qu'il fait |
+|---|---|
+| **Magnetic Pull** | Tout le métal alentour **vient au lanceur** : objets dans ses mains, wagonnets, ennemis en armure traînés à ses pieds. Ce qui vole frappe qui se trouve sur le chemin. |
+| **Repulsion** | Tout le métal devant lui est **rejeté** ; projeté contre un mur, un ennemi a mal une seconde fois. Les flèches repartent où l'on regarde. |
+| **Iron Orbit** | Les **vrais objets** en métal au sol (ou de la ferraille s'il n'y en a pas) tournent autour du lanceur, frappent qui approche et arrêtent les flèches. Relancer les envoie où l'on regarde ; ils reviennent. À la fin, **tout est rendu**. |
+| **Shrapnel** | Un cône d'**éclats** qui restent plantés. Relancer les rappelle à travers qui se tient entre deux. |
+| **Iron Assembly** | Des plaques s'assemblent sur le corps : **armure temporaire** par-dessus la sienne. Relancer les fait toutes voler autour de soi. |
+| **Magnetic Chains** | Cinq **chaînes** sortent du sol et tiennent la cible : ni marcher, ni sauter, ni voler. Relancer la **hisse** jusqu'au lanceur. |
+| **Iron Wall** | Des plaques arrivent de partout et forment un **mur de vrais blocs**, qui s'en va à la fin. Relancer **projette le mur entier** devant soi. |
+| **Magnetic Flight** | On **vole** librement, ferraille et poutrelles autour de soi. Relancer (5 fois) propulse où l'on regarde. Atterrissage en douceur. |
+
+Textures et sons : `tools/magnet_assets.py`.
+
 ### Pièges
 
 Douze **blocs-pièges** au style médiéval (onglet créatif du mod, ou craft) ; ils ne touchent ni les spectateurs ni les

@@ -80,6 +80,22 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> ILLUSION_SHATTER = register("illusion.shatter");
     public static final DeferredHolder<SoundEvent, SoundEvent> ILLUSION_MISS = register("illusion.miss");
 
+    /** Magnetomancy's own sounds (made by tools/magnet_assets.py): a hum that draws, iron on iron, chains, plates falling into place. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> MAGNET_PULL = register("magnet.pull");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MAGNET_PUSH = register("magnet.push");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MAGNET_GATHER = register("magnet.gather");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MAGNET_HURL = register("magnet.hurl");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MAGNET_CLANG = register("magnet.clang");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MAGNET_SHRAPNEL = register("magnet.shrapnel");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MAGNET_RECALL = register("magnet.recall");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MAGNET_PLATE = register("magnet.plate");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MAGNET_CHAIN = register("magnet.chain");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MAGNET_HAUL = register("magnet.haul");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MAGNET_WALL = register("magnet.wall");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MAGNET_LIFT = register("magnet.lift");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MAGNET_HUM = register("magnet.hum");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MAGNET_THRUST = register("magnet.thrust");
+
     /** Earth and Stone's own sounds (made by tools/terra_assets.py): the ground breaking, slabs locking, shards, crystals, a titan's hand and its fall. */
     public static final DeferredHolder<SoundEvent, SoundEvent> TERRA_QUAKE = register("terra.quake");
     public static final DeferredHolder<SoundEvent, SoundEvent> TERRA_SLABS = register("terra.slabs");

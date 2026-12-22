@@ -5,7 +5,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 /** The metals and enamels of Arcane Steampunk: a texture (tools/steam_assets.py) and a tint. */
-record Metal(ResourceLocation texture, int tint) {
+public record Metal(ResourceLocation texture, int tint) {
     /** Violet shells framed in gold; bands of the same; gold worked all over; square enamelled plates; wine leather and gold; round violet stones. */
     static final Metal LIMB = own("limb"), LAME = own("lame"), CHASED = own("chased"), PLATE = own("plate"), TOME = own("tome"), GEM = own("gem");
     /** Plain metals, and the turned faces of wheels. */
@@ -24,7 +24,8 @@ record Metal(ResourceLocation texture, int tint) {
         return new Metal(tex(name), 0xFFFFFFFF);
     }
 
-    private static Metal plain(int tint) {
+    /** Brushed metal of that tint. */
+    public static Metal plain(int tint) {
         return new Metal(tex("brushed"), tint);
     }
 
@@ -33,7 +34,7 @@ record Metal(ResourceLocation texture, int tint) {
     }
 
     /** The tint that makes enamel glow from within, {@code k} (0 to 1). */
-    static int lit(float k) {
+    public static int lit(float k) {
         return Mth.clamp(Math.round(255 * (1 - k)), 0, 255) << 24 | 0xFFFFFF;
     }
 }

@@ -108,6 +108,7 @@ public final class ModCreativeTabs {
             new Section(ModSchools.UMBRA, () -> new ItemStack(ModItems.ECLIPSE_CODEX.get()), List.of(ModItems.ECLIPSE_CODEX)),
             new Section(ModSchools.STEAM, () -> new ItemStack(ModItems.STEAM_CODEX.get()), List.of(ModItems.STEAM_CODEX)),
             new Section(ModSchools.ILLUSION, () -> new ItemStack(ModItems.ILLUSION_CODEX.get()), List.of(ModItems.ILLUSION_CODEX)),
+            new Section(ModSchools.MAGNET, () -> new ItemStack(ModItems.MAGNET_CODEX.get()), List.of(ModItems.MAGNET_CODEX)),
             new Section(ModSchools.TERRA, () -> new ItemStack(ModItems.TERRA_CODEX.get()), List.of(ModItems.TERRA_CODEX)));
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN = TABS.register("main", () -> CreativeModeTab.builder()

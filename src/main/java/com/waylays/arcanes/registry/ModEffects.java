@@ -103,6 +103,9 @@ public final class ModEffects {
     public static final DeferredHolder<MobEffect, MobEffect> COGWALK = EFFECTS.register("cogwalk", com.waylays.arcanes.effect.CogwalkEffect::new);
     /** Illusion Magic: nothing is where it seems to be. */
     public static final DeferredHolder<MobEffect, MobEffect> DISTORTED = EFFECTS.register("distorted", com.waylays.arcanes.effect.DistortedEffect::new);
+    /** Magnetomancy: a body magnets act on as if it wore metal; one held by chains of iron. */
+    public static final DeferredHolder<MobEffect, MobEffect> MAGNETIZED = EFFECTS.register("magnetized", com.waylays.arcanes.effect.MagnetizedEffect::new);
+    public static final DeferredHolder<MobEffect, MobEffect> IRON_BOUND = EFFECTS.register("iron_bound", com.waylays.arcanes.effect.IronBoundEffect::new);
     /** Walking on water (/marchesurleau, for the staff). */
     public static final DeferredHolder<MobEffect, MobEffect> WATER_WALKING = EFFECTS.register("water_walking",
             com.waylays.arcanes.effect.WaterWalkingEffect::new);

@@ -1,0 +1,29 @@
+{
+  "variants": {
+    "axis=z": [
+      {
+        "model": "arcanes_oublies:block/iron_plating_0"
+      },
+      {
+        "model": "arcanes_oublies:block/iron_plating_1"
+      },
+      {
+        "model": "arcanes_oublies:block/iron_plating_2"
+      }
+    ],
+    "axis=x": [
+      {
+        "model": "arcanes_oublies:block/iron_plating_0",
+        "y": 90
+      },
+      {
+        "model": "arcanes_oublies:block/iron_plating_1",
+        "y": 90
+      },
+      {
+        "model": "arcanes_oublies:block/iron_plating_2",
+        "y": 90
+      }
+    ]
+  }
+}

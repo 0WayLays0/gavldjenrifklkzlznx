@@ -761,6 +761,10 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.illusion.Figment>> FIGMENT = register("figment",
             EntityType.Builder.<com.waylays.arcanes.entity.illusion.Figment>of(com.waylays.arcanes.entity.illusion.Figment::new, MobCategory.MISC)
                     .sized(.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(12).updateInterval(1).fireImmune());
+    // Magnetomancy: each of its spells is a kind of this scene
+    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.magnet.MagnetScene>> MAGNET_SCENE = register("magnet_scene",
+            EntityType.Builder.<com.waylays.arcanes.entity.magnet.MagnetScene>of(com.waylays.arcanes.entity.magnet.MagnetScene::new, MobCategory.MISC)
+                    .sized(.5f, .5f).clientTrackingRange(16).updateInterval(1).fireImmune());
     // Arcane Steampunk: each of its spells is a kind of this scene
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.steam.SteamScene>> STEAM_SCENE = register("steam_scene",
             EntityType.Builder.<com.waylays.arcanes.entity.steam.SteamScene>of(com.waylays.arcanes.entity.steam.SteamScene::new, MobCategory.MISC)

@@ -668,6 +668,25 @@ public final class ModSchools {
     ));
 
     /**
+     * Magnetomancy: all that is iron, gold or steel answers; crimson lines of force, dark plates and girders, sparks.
+     * Eight spells ("magnet" in the code).
+     */
+    public static final ResourceLocation MAGNET_RESOURCE = ArcanesOublies.id("magnet");
+    public static final TagKey<Item> MAGNET_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("magnet_focus"));
+    public static final ResourceKey<DamageType> MAGNET_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("magnet_magic"));
+    public static final int MAGNET_COLOR = 0xE0425A;
+
+    public static final DeferredHolder<SchoolType, SchoolType> MAGNET = SCHOOLS.register(MAGNET_RESOURCE.getPath(), () -> new SchoolType(
+            MAGNET_RESOURCE,
+            MAGNET_FOCUS,
+            Component.translatable("school." + ArcanesOublies.MODID + ".magnet").withStyle(Style.EMPTY.withColor(MAGNET_COLOR)),
+            ModAttributes.MAGNET_SPELL_POWER,
+            ModAttributes.MAGNET_MAGIC_RESIST,
+            sound(SoundEvents.CHAIN_PLACE),
+            MAGNET_MAGIC
+    ));
+
+    /**
      * Arcane Steampunk: meshed wheels, brass, copper and gold, violet crystals for engines, runes for circuits; an arm of
      * enamel and gold that turns into weapons, a floor of wheels under foes' feet. Six spells ("steam" in the code).
      */

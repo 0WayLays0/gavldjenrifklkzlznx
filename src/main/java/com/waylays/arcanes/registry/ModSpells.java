@@ -693,6 +693,16 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> ECHO = register(new com.waylays.arcanes.spells.illusion.EchoSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> MASTER_OF_ILLUSIONS = register(new com.waylays.arcanes.spells.illusion.MasterOfIllusionsSpell());
 
+    // Magnetomancy: metal drawn, thrown, turned about, worn, chained with, walled with, flown by
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> MAGNETIC_PULL = register(new com.waylays.arcanes.spells.magnet.MagneticPullSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> REPULSION = register(new com.waylays.arcanes.spells.magnet.RepulsionSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> IRON_ORBIT = register(new com.waylays.arcanes.spells.magnet.IronOrbitSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> SHRAPNEL = register(new com.waylays.arcanes.spells.magnet.ShrapnelSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> IRON_ASSEMBLY = register(new com.waylays.arcanes.spells.magnet.IronAssemblySpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> MAGNETIC_CHAINS = register(new com.waylays.arcanes.spells.magnet.MagneticChainsSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> IRON_WALL = register(new com.waylays.arcanes.spells.magnet.IronWallSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> MAGNETIC_FLIGHT = register(new com.waylays.arcanes.spells.magnet.MagneticFlightSpell());
+
     // Earth and Stone: the ground split open, stone worn, thrown, closed on foes, a nave of crystals, the hand of a titan
     public static final DeferredHolder<AbstractSpell, AbstractSpell> SEISMIC_STRIKE = register(new com.waylays.arcanes.spells.terra.SeismicStrikeSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> GRANITE_BASTION = register(new com.waylays.arcanes.spells.terra.GraniteBastionSpell());

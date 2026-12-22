@@ -170,6 +170,7 @@ public final class ClientSmokeTest {
     /** Where the photographed spells are cast, once it is built. */
     private static BlockPos photoFloor;
     private static int shotCastTick;
+    private static AbstractSpell shotSpell;
     private static float shotYaw;
     /** Frames drawn so far. */
     private static int frames;
@@ -306,8 +307,17 @@ public final class ClientSmokeTest {
                 case "arcane_prosthesis" -> new int[]{14, 33, 50};
                 // Rising, then its rams at work
                 case "great_machine" -> new int[]{18, 40, 56};
+                // Magnetomancy: at work, then cast again (see magnetAgain)
+                case "magnetic_pull", "repulsion" -> new int[]{5, 11, 20};
+                case "shrapnel" -> new int[]{5, 24, 56};
+                case "iron_orbit" -> new int[]{16, 40, 59};
+                case "iron_assembly" -> new int[]{14, 38, 55};
+                case "magnetic_chains" -> new int[]{5, 24, 56};
+                case "iron_wall" -> new int[]{9, 32, 55};
+                case "magnetic_flight" -> new int[]{14, 40, 54};
                 default -> SHOT_DELAYS;
             };
+            shotSpell = spell;
             java.util.UUID id = mc.player.getUUID();
             // The piranha needs its pool dug in solid ground: it is always cast on the photo floor
             boolean alone = shotName != null || spell == ModSpells.MANA_PIRANHA.get();
@@ -334,6 +344,9 @@ public final class ClientSmokeTest {
                 }
             });
         }
+        if (shotName != null && shotSpell instanceof com.waylays.arcanes.spells.magnet.MagnetSpell && mc.player != null) {
+            magnetAgain(mc, server, ticks - shotCastTick);
+        }
         if ("arcane_prosthesis".equals(shotName) && mc.player != null) {
             prosthesis(mc, server, ticks - shotCastTick);
         }
@@ -350,8 +363,9 @@ public final class ClientSmokeTest {
             } else if (since == shotDelays[1] - 2) {
                 aim(mc, shotYaw - 32, 12);
             } else if (since == shotDelays[2] - 2) {
-                // Look a little higher for the last picture
-                aim(mc, shotYaw, -25);
+                // Look a little higher for the last picture (Magnetomancy's second casts go along the ground)
+                boolean low = shotSpell instanceof com.waylays.arcanes.spells.magnet.MagnetSpell;
+                aim(mc, shotYaw + (low ? 28 : 0), low ? 14 : -25);
             }
             for (int k = 0; k < shotDelays.length; k++) {
                 if (ticks - shotCastTick == shotDelays[k]) {
@@ -397,6 +411,22 @@ public final class ClientSmokeTest {
         }
         if (spellIndex >= spells.size() && ticks > (spells.size() - 1) * TICKS_PER_SPELL + FINAL_TICKS) {
             finish(mc);
+        }
+    }
+
+    /** Magnetomancy photographed: once it is at work, it is cast again (a player's own second cast), looking at the dummy. */
+    private static void magnetAgain(Minecraft mc, IntegratedServer server, int since) {
+        if (since == shotDelays[1] + 1) {
+            aim(mc, shotYaw, 4);
+        } else if (since == 50) {
+            AbstractSpell spell = shotSpell;
+            java.util.UUID id = mc.player.getUUID();
+            server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayer(id);
+                if (player != null && MagicData.getPlayerMagicData(player).getPlayerRecasts().hasRecastForSpell(spell.getSpellId())) {
+                    spell.castSpell(player.serverLevel(), SPELL_LEVEL, player, CastSource.COMMAND, true);
+                }
+            });
         }
     }
 
@@ -830,6 +860,7 @@ public final class ClientSmokeTest {
                     : school.equals(ModSchools.UMBRA_RESOURCE) ? ModItems.ECLIPSE_CODEX.get()
                     : school.equals(ModSchools.STEAM_RESOURCE) ? ModItems.STEAM_CODEX.get()
                     : school.equals(ModSchools.ILLUSION_RESOURCE) ? ModItems.ILLUSION_CODEX.get()
+                    : school.equals(ModSchools.MAGNET_RESOURCE) ? ModItems.MAGNET_CODEX.get()
                     : school.equals(ModSchools.TERRA_RESOURCE) ? ModItems.TERRA_CODEX.get() : ModItems.GOLDEN_GRIMOIRE.get();
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(book));
             // A sturdy target dummy 6 blocks in front of the player, at eye level of the raycast
@@ -867,6 +898,19 @@ public final class ClientSmokeTest {
                 BlockPos center = BlockPos.containing(pool.x, player.getY() - 1, pool.z);
                 for (BlockPos pos : BlockPos.betweenClosed(center.offset(-1, 0, -1), center.offset(1, 0, 1))) {
                     level.setBlockAndUpdate(pos, Blocks.WATER.defaultBlockState());
+                }
+            }
+            if (alone && spell instanceof com.waylays.arcanes.spells.magnet.MagnetSpell && dummy != null) {
+                // Something to act on: a foe in iron, and things of iron about
+                dummy.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+                dummy.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+                Vec3 across = new Vec3(-forward.z, 0, forward.x);
+                net.minecraft.world.item.Item[] things = {Items.IRON_SWORD, Items.ANVIL, Items.IRON_INGOT, Items.CHAIN, Items.IRON_AXE};
+                for (int k = 0; k < things.length; k++) {
+                    Vec3 there = player.position().add(forward.scale(4.5 - .4 * k)).add(across.scale((k - 2) * 1.7));
+                    var item = new net.minecraft.world.entity.item.ItemEntity(level, there.x, there.y + .3, there.z, new ItemStack(things[k]), 0, 0, 0);
+                    item.setNoPickUpDelay();
+                    level.addFreshEntity(item);
                 }
             }
             // What the runes of Alchemy left on the player (the Sacrifice's legs, the Stone's blindness) goes before the next cast

@@ -49,6 +49,11 @@ public final class ModBlocks {
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(3, 12).sound(SoundType.SCULK_SHRIEKER).noLootTable()
                     .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
+    /** What the Iron Wall is made of: there for a time only (see MagnetScene), and worth nothing. */
+    public static final DeferredHolder<Block, Block> IRON_PLATING = BLOCKS.register("iron_plating",
+            () -> new com.waylays.arcanes.entity.magnet.PlatingBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(4, 30).sound(SoundType.NETHERITE_BLOCK)
+                    .noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ArcanesOublies.MODID);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.waylays.arcanes.umbra.FlaskBlockEntity>> FLASK = BLOCK_ENTITIES.register("flask",
             () -> BlockEntityType.Builder.of(com.waylays.arcanes.umbra.FlaskBlockEntity::new, ROOTBOUND_FLASK.get(), CHAINED_PHYLACTERY.get(),

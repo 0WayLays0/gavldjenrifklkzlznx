@@ -337,6 +337,7 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.STEAM_SCENE.get(), com.waylays.arcanes.client.render.steam.SteamSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.ILLUSION_SCENE.get(), com.waylays.arcanes.client.render.illusion.IllusionSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.FIGMENT.get(), com.waylays.arcanes.client.render.illusion.FigmentRenderer::new);
+        event.registerEntityRenderer(ModEntities.MAGNET_SCENE.get(), com.waylays.arcanes.client.render.magnet.MagnetSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.TERRA_SCENE.get(), com.waylays.arcanes.client.render.terra.TerraSceneRenderer::new);
         // The solid heart of a crystal: its cathedral's scene draws it
         event.registerEntityRenderer(ModEntities.CRYSTAL_PILLAR.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
@@ -402,6 +403,7 @@ public final class ClientSetup {
                 if (renderer.getModel() instanceof net.minecraft.client.model.HumanoidModel<?>) {
                     renderer.addLayer(new com.waylays.arcanes.client.render.terra.StoneArmorLayer(renderer));
                     renderer.addLayer(new com.waylays.arcanes.client.render.steam.SteamArmLayer(renderer));
+                    renderer.addLayer(new com.waylays.arcanes.client.render.magnet.IronArmorLayer(renderer));
                 }
             }
         }
@@ -414,6 +416,8 @@ public final class ClientSetup {
                 renderer.addLayer(new com.waylays.arcanes.client.render.terra.StoneArmorLayer(renderer));
                 // Arcane Steampunk's prosthesis
                 renderer.addLayer(new com.waylays.arcanes.client.render.steam.SteamArmLayer(renderer));
+                // Magnetomancy's plates of iron
+                renderer.addLayer(new com.waylays.arcanes.client.render.magnet.IronArmorLayer(renderer));
             }
         }
     }
@@ -512,6 +516,7 @@ public final class ClientSetup {
             CuriosRendererRegistry.register(ModItems.TERRA_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.STEAM_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.ILLUSION_CODEX.get(), SpellBookCurioRenderer::new);
+            CuriosRendererRegistry.register(ModItems.MAGNET_CODEX.get(), SpellBookCurioRenderer::new);
         });
     }
 }

@@ -24,7 +24,7 @@ public final class SteamArms {
 
     private SteamArms() {}
 
-    static boolean firstPerson(LivingEntity e) {
+    public static boolean firstPerson(LivingEntity e) {
         Minecraft mc = Minecraft.getInstance();
         return mc.getCameraEntity() == e && mc.options.getCameraType().isFirstPerson();
     }
@@ -86,7 +86,7 @@ public final class SteamArms {
     }
 
     /** Where the end of the arm is when it points where they look, in the world. */
-    static Vec3 hand(LivingEntity e, float pt) {
+    public static Vec3 hand(LivingEntity e, float pt) {
         Vec3 look = e.getViewVector(pt);
         float yaw = e.getViewYRot(pt) * Mth.DEG_TO_RAD, side = e.getMainArm() == HumanoidArm.RIGHT ? 1 : -1, s = e.getBbHeight() / 1.8f;
         Vec3 right = new Vec3(-Mth.cos(yaw), 0, -Mth.sin(yaw)).scale(side);

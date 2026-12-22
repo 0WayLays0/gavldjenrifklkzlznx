@@ -696,5 +696,117 @@
         "name": "arcanes_oublies:illusion/miss"
       }
     ]
+  },
+  "magnet.pull": {
+    "subtitle": "subtitles.arcanes_oublies.magnet.pull",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:magnet/pull"
+      }
+    ]
+  },
+  "magnet.push": {
+    "subtitle": "subtitles.arcanes_oublies.magnet.push",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:magnet/push"
+      }
+    ]
+  },
+  "magnet.gather": {
+    "subtitle": "subtitles.arcanes_oublies.magnet.gather",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:magnet/gather"
+      }
+    ]
+  },
+  "magnet.hurl": {
+    "subtitle": "subtitles.arcanes_oublies.magnet.hurl",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:magnet/hurl"
+      }
+    ]
+  },
+  "magnet.clang": {
+    "subtitle": "subtitles.arcanes_oublies.magnet.clang",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:magnet/clang"
+      }
+    ]
+  },
+  "magnet.shrapnel": {
+    "subtitle": "subtitles.arcanes_oublies.magnet.shrapnel",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:magnet/shrapnel"
+      }
+    ]
+  },
+  "magnet.recall": {
+    "subtitle": "subtitles.arcanes_oublies.magnet.recall",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:magnet/recall"
+      }
+    ]
+  },
+  "magnet.plate": {
+    "subtitle": "subtitles.arcanes_oublies.magnet.plate",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:magnet/plate"
+      }
+    ]
+  },
+  "magnet.chain": {
+    "subtitle": "subtitles.arcanes_oublies.magnet.chain",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:magnet/chain"
+      }
+    ]
+  },
+  "magnet.haul": {
+    "subtitle": "subtitles.arcanes_oublies.magnet.haul",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:magnet/haul"
+      }
+    ]
+  },
+  "magnet.wall": {
+    "subtitle": "subtitles.arcanes_oublies.magnet.wall",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:magnet/wall"
+      }
+    ]
+  },
+  "magnet.lift": {
+    "subtitle": "subtitles.arcanes_oublies.magnet.lift",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:magnet/lift"
+      }
+    ]
+  },
+  "magnet.hum": {
+    "subtitle": "subtitles.arcanes_oublies.magnet.hum",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:magnet/hum"
+      }
+    ]
+  },
+  "magnet.thrust": {
+    "subtitle": "subtitles.arcanes_oublies.magnet.thrust",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:magnet/thrust"
+      }
+    ]
   }
 }
