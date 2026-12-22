@@ -36,7 +36,11 @@ final class McArt {
 
     /** A particle texture ("generic_3", "bubble", "flame"...) round (cx, cy), {@code size} across, tinted. */
     static void particle(GuiGraphics g, String name, float cx, float cy, float size, int rgb, float alpha) {
-        TextureAtlasSprite s = Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_PARTICLES).apply(ResourceLocation.withDefaultNamespace(name));
+        // The particles' sheet is the particle engine's own (not one of the model manager's sheets): found by its name
+        if (!(Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_PARTICLES) instanceof TextureAtlas atlas)) {
+            return;
+        }
+        TextureAtlasSprite s = atlas.getSprite(ResourceLocation.withDefaultNamespace(name));
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         PixelScene.tile(g, s, cx - size / 2, cy - size / 2, size, size, (rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f,
