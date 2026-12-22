@@ -46,7 +46,7 @@ public class EarthGame extends MinigameScreen {
 
     @Override
     protected List<Control> controls() {
-        return List.of(control("mouse", "simple.earth.ctl"), control("left_right", "simple.earth.ctl"));
+        return List.of(control("mouse_keys", "simple.earth.ctl"));
     }
 
     @Override
