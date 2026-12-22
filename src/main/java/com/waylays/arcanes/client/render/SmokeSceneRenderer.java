@@ -285,8 +285,21 @@ public class SmokeSceneRenderer extends EntityRenderer<SmokeScene> {
     // ---------------------------------------------------------------- Dispersal Form
 
     /** The great mist's billows, how far it reaches round the caster and how high it heaps up over them. */
-    private static final int BILLOWS = 110;
+    private static final int BILLOWS = 96;
     private static final float MIST_R = 4.6f, MIST_HEIGHT = 2.8f;
+
+    /** Whether a billow {@code size} across at {@code p} would hide the caster (at the origin) from a camera at {@code cam}. */
+    private static boolean nearSight(Vector3f p, Vector3f cam, float size) {
+        Vector3f to = new Vector3f(0, 1, 0).sub(cam);
+        float len2 = to.lengthSquared();
+        if (len2 < 1.0E-4f) {
+            return false;
+        }
+        float t = Mth.clamp(new Vector3f(p).sub(cam).dot(to) / len2, 0, 1.15f);
+        Vector3f closest = new Vector3f(to).mul(t).add(cam);
+        float keep = 1.2f + size * .45f;
+        return closest.distanceSquared(p) < keep * keep;
+    }
 
     /** One billow of the mist sheet (kind 0 to 3), {@code t} (0 to 1) through its life: whole, holed, in shreds, gone. */
     private static void billow(VertexConsumer c, PoseStack poseStack, WaterMesh.View view, Vector3f at, float size, float spin, int kind, float t) {
@@ -347,7 +360,9 @@ public class SmokeSceneRenderer extends EntityRenderer<SmokeScene> {
                 }
                 p.y = .25f + .3f * h2;
                 size *= .45f;
-            } else if (p.distanceSquared(cam) < clear * clear) {
+            } else if (p.distanceSquared(cam) < clear * clear || (body == mc.getCameraEntity() && nearSight(p, cam, size))) {
+                // Seen from behind the caster (third person), the billows between the camera and them are left out
+                // too: a clear way through the mist to their own place in it
                 continue;
             }
             billow(mist, poseStack, view, p, size, .2f * (h1 - .5f) + .05f * Mth.sin(age * .03f + k), k, t);

@@ -322,7 +322,8 @@ public class MetierEditorScreen extends Screen {
     }
 
     private boolean inList(int y) {
-        return y >= top + 32 && y + 18 <= top + h - 8;
+        // Room kept under it for the arrow saying it runs on
+        return y >= top + 32 && y + 18 <= top + h - 19;
     }
 
     private void buildList() {
@@ -1298,7 +1299,12 @@ public class MetierEditorScreen extends Screen {
         if (d != null) {
             Draw.itemAt(g, d.blocks.isEmpty() ? GAME_ICONS[d.game.ordinal()] : blockIcon(d.blocks.get(0)), mx0 + 12, top + 45, 22);
             Component kind = (d.isStation() ? tr("kind_short.station") : tr("kind_short.deposit")).copy().append("  ·  ").append(gameName(d.game));
-            Draw.text(g, kind, mx0 + 4, top + 66, GAME_COLORS[d.game.ordinal()], 1);
+            // Left of the row of buttons (Try, Duplicate, Delete) when there is room, else under it, smaller
+            if (mx0 + 4 + font.width(kind) + 6 <= mx1 - 304) {
+                Draw.text(g, kind, mx0 + 4, top + 66, GAME_COLORS[d.game.ordinal()], 1);
+            } else {
+                Draw.text(g, kind, mx0 + 4, top + 80, GAME_COLORS[d.game.ordinal()], .8f);
+            }
             Draw.rect(g, mx0, top + 108, mx1, top + 109, CARD_EDGE);
         }
         // Content: cards, then what is on them
@@ -1327,6 +1333,13 @@ public class MetierEditorScreen extends Screen {
         }
         if (contentBottom > cy1 - cy0 + scroll) {
             Draw.centered(g, Component.literal("▼"), (mx0 + mx1) / 2f, cy1 - 9, 0xC0FFFFFF, 1);
+        }
+        // The trades' list runs on below (or above): the wheel scrolls it, and the arrows say so
+        if (listBottom > h - 55 + listScroll) {
+            Draw.centered(g, Component.literal("▼ " + tr("list_more").getString()), left + 8 + SIDE / 2f, top + h - 16, 0xE0FFE8B0, 1);
+        }
+        if (listScroll > 0) {
+            Draw.centered(g, Component.literal("▲"), left + 8 + SIDE / 2f, top + 25, 0xE0FFE8B0, 1);
         }
         if (status != null && Util.getMillis() - statusAt < 4000) {
             Draw.text(g, status, mx0, top + h - 16, statusColor, 1);
@@ -1417,7 +1430,7 @@ public class MetierEditorScreen extends Screen {
             return true;
         }
         if (mouseX < left + SIDE + 12) {
-            int max = Math.max(0, listBottom - (h - 44));
+            int max = Math.max(0, listBottom - (h - 55));
             listScroll = Mth.clamp(listScroll - (int) Math.signum(scrollY) * 21, 0, max);
             rebuildWidgets();
             return true;

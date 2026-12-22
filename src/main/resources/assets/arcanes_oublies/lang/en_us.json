@@ -1978,6 +1978,7 @@
   "metier.arcanes_oublies.editor.sort.tip": "Range les recettes par ordre alphabétique (c'est l'ordre affiché aux joueurs)",
   "metier.arcanes_oublies.editor.last_recipe": "Une station garde au moins une recette",
   "metier.arcanes_oublies.editor.hint": "Molette sur un nombre : ±   ·   Ctrl+S : enregistrer   ·   Échap : fermer",
+  "metier.arcanes_oublies.editor.list_more": "Molette : plus de métiers",
   "arms.arcanes_oublies.add": "+ Ajouter un effet",
   "arms.arcanes_oublies.tab.stats": "Stats",
   "arms.arcanes_oublies.tab.enchants": "Enchant.",
