@@ -17,6 +17,8 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -118,6 +120,15 @@ public class NightmareSceneRenderer extends EntityRenderer<NightmareScene> {
                     Vector3f heart = caster.getPosition(pt).subtract(origin).toVector3f().add(0, high, 0);
                     NightmareArt.fangs(ps, b, view, heart, angles, done, NightmareScene.SLASH_FIRST, since, NightmareScene.SLASH_EVERY, NightmareScene.FUSE, NightmareScene.SWEEP,
                             angle(Vec3.directionFromRotation(0, caster.getViewYRot(pt))), age, seed);
+                    List<float[]> field = new ArrayList<>();
+                    ListTag planted = e.more().getList("field", Tag.TAG_COMPOUND);
+                    for (int i = 0; i < planted.size(); i++) {
+                        CompoundTag w = planted.getCompound(i);
+                        field.add(new float[]{(float) (w.getDouble("x") - origin.x), (float) (w.getDouble("y") - origin.y), (float) (w.getDouble("z") - origin.z), w.getInt("what"),
+                                age - NightmareScene.SLASH_FIRST - (i / 3) * NightmareScene.SLASH_EVERY});
+                    }
+                    NightmareArt.battlefield(ps, b, view, field, v(heart.x, 0, heart.z), heart.y - high + ElementFx.floorLift(e), NightmareScene.SCYTHE_R, age - NightmareScene.SWEEP,
+                            ramp(age, NightmareScene.FANGS_LIFE - 14, NightmareScene.FANGS_LIFE - 1), age, seed);
                 }
             }
             case NAUGHT -> {
@@ -125,14 +136,13 @@ public class NightmareSceneRenderer extends EntityRenderer<NightmareScene> {
                 NightmareArt.naught(ps, b, view, wide, e.full() / NightmareScene.NAUGHT_HOLDS, open ? e.sinceAct(pt) : -1, e.sinceEnding(pt), NightmareScene.NAUGHT_FALLS, open ? floor(e) : -9, age, seed);
             }
             case ABYSS -> {
-                float t = Math.max(0, e.sinceAct(pt)), deep = Mth.clamp((NightmareScene.ABYSS_WIDE - wide) / (NightmareScene.ABYSS_WIDE - NightmareScene.ABYSS_DEEP), 0, 1);
-                boolean gathered = e.acts() % 2 == 1;
-                float k = gathered ? deep : Math.min(deep, e.acts() > 0 ? 1 : 0);
-                List<float[]> held = about(e, wide, pt, origin);
-                held.removeIf(h -> Math.abs(h[1]) > 1.2f);
-                NightmareArt.abyss(ps, b, view, wide, k, e.shown(pt, 14, 18), held, e.end().subtract(origin).toVector3f(), gathered ? 99 : t, ElementFx.floorLift(e), age, seed);
+                NightmareArt.abyss(ps, b, wide, e.shown(pt, 8, 12), ElementFx.floorLift(e), seed);
+                float t = me == null ? -1 : e.falling(me, pt);
+                if (t >= 0 && SteamArms.firstPerson(me)) {
+                    NightmareArt.shaft(ps, b, view.eye(), t, ramp(t, 0, 3) * (1 - ramp(t, NightmareScene.FALL - 6, NightmareScene.FALL)), seed);
+                }
             }
-            case REQUIEM -> NightmareArt.requiem(ps, b, view, e.size(), ramp(age, 0, 16), about(e, e.size(), pt, origin), e.acts(), e.sinceAct(pt), e.sinceEnding(pt), ElementFx.floorLift(e), age, seed);
+            case REQUIEM -> NightmareArt.requiem(ps, b, view, e.size(), ramp(age, 0, 16), e.acts(), e.sinceAct(pt), e.sinceEnding(pt), ElementFx.floorLift(e), age, seed);
             case DESPAIR -> {
                 List<float[]> held = new ArrayList<>();
                 for (int id : e.more().getIntArray("who")) {

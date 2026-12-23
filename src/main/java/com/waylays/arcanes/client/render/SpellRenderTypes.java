@@ -1,5 +1,9 @@
 package com.waylays.arcanes.client.render;
 
+import java.io.InputStream;
+import java.io.IOException;
+import net.minecraft.client.Minecraft;
+import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.waylays.arcanes.ArcanesOublies;
@@ -65,9 +69,29 @@ public abstract class SpellRenderTypes extends RenderType {
                 false, CompositeState.builder()
                         .setShaderState(RENDERTYPE_EYES_SHADER)
                         .setTextureState(new TextureStateShard(t, false, false))
-                        .setTransparencyState(ADDITIVE_TRANSPARENCY)
+                        .setTransparencyState(cutOut(t) ? LIGHTNING_TRANSPARENCY : ADDITIVE_TRANSPARENCY)
                         .setWriteMaskState(COLOR_WRITE)
                         .createCompositeState(false)));
+    }
+
+    /**
+     * Whether a texture's shape is in its alpha, lit all round it (white on nothing). Light is added without a look at the alpha: such a texture would shine in
+     * its whole square, corners and all. Most of the mod's lights are drawn on black instead.
+     */
+    private static boolean cutOut(ResourceLocation texture) {
+        try (InputStream in = Minecraft.getInstance().getResourceManager().open(texture); NativeImage image = NativeImage.read(in)) {
+            for (int y = 0; y < image.getHeight(); y++) {
+                for (int x = 0; x < image.getWidth(); x++) {
+                    int p = image.getPixelRGBA(x, y);
+                    if (p >>> 24 < 4 && Math.max(p & 0xFF, Math.max(p >> 8 & 0xFF, p >> 16 & 0xFF)) > 24) {
+                        return true;
+                    }
+                }
+            }
+        } catch (IOException | RuntimeException e) {
+            ArcanesOublies.LOGGER.debug("Light texture {} could not be read", texture, e);
+        }
+        return false;
     }
 
     private static RenderType make(String name, ResourceLocation texture, CullStateShard cull, boolean sort, boolean smooth) {

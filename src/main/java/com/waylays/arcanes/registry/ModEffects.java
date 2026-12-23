@@ -46,6 +46,8 @@ public final class ModEffects {
     public static final DeferredHolder<MobEffect, MobEffect> RUNE_EDGE = EFFECTS.register("rune_edge", RuneEdgeEffect::new);
     /** The runes of Alchemy: the Philosopher's Stone's paralysis and price, the Portal of Judgement's void. */
     public static final DeferredHolder<MobEffect, MobEffect> PARALYSED = EFFECTS.register("paralysed", com.waylays.arcanes.effect.ParalysedEffect::new);
+    /** Stunned: no step, no jump, no blow, no spell. */
+    public static final DeferredHolder<MobEffect, MobEffect> STUNNED = EFFECTS.register("stunned", () -> new com.waylays.arcanes.effect.ParalysedEffect("stunned", 0x6A52B8));
     public static final DeferredHolder<MobEffect, MobEffect> STONE_PRICE = EFFECTS.register("stone_price", com.waylays.arcanes.effect.StonePriceEffect::new);
     public static final DeferredHolder<MobEffect, MobEffect> VOID_BOUND = EFFECTS.register("void_bound", com.waylays.arcanes.effect.VoidBoundEffect::new);
     /** Seen on the player's screen only (see ScreenFxClient): for the consequences of the medical system, or /effect. */

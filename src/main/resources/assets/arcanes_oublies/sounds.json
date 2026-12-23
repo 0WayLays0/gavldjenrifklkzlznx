@@ -899,5 +899,21 @@
         "name": "arcanes_oublies:leg/dash"
       }
     ]
+  },
+  "nightmare.war": {
+    "subtitle": "subtitles.arcanes_oublies.nightmare.war",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:nightmare/war"
+      }
+    ]
+  },
+  "nightmare.plunge": {
+    "subtitle": "subtitles.arcanes_oublies.nightmare.plunge",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:nightmare/plunge"
+      }
+    ]
   }
 }

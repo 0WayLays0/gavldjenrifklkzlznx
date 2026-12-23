@@ -89,6 +89,8 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> NIGHTMARE_FANG = register("nightmare.fang");
     public static final DeferredHolder<SoundEvent, SoundEvent> NIGHTMARE_FUSE = register("nightmare.fuse");
     public static final DeferredHolder<SoundEvent, SoundEvent> NIGHTMARE_SCYTHE = register("nightmare.scythe");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NIGHTMARE_WAR = register("nightmare.war");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NIGHTMARE_PLUNGE = register("nightmare.plunge");
     public static final DeferredHolder<SoundEvent, SoundEvent> NIGHTMARE_NAUGHT = register("nightmare.naught");
     public static final DeferredHolder<SoundEvent, SoundEvent> NIGHTMARE_OPEN = register("nightmare.open");
     public static final DeferredHolder<SoundEvent, SoundEvent> NIGHTMARE_SWALLOW = register("nightmare.swallow");

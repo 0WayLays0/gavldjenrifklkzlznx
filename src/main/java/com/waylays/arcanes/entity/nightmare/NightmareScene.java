@@ -1,6 +1,9 @@
 package com.waylays.arcanes.entity.nightmare;
 
-import com.waylays.arcanes.ArcanesOublies;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.ListTag;
+import com.waylays.arcanes.registry.ModEffects;
 import com.waylays.arcanes.entity.SpellEffectEntity;
 import com.waylays.arcanes.entity.wall.Masonry;
 import com.waylays.arcanes.piege.TrapBlockEntity;
@@ -15,7 +18,6 @@ import io.redspace.ironsspellbooks.damage.DamageSources;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.SectionPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -32,9 +34,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -63,10 +62,10 @@ import java.util.WeakHashMap;
  * Nightmare at work. Each spell is a kind of this scene: its renderer draws the kind, it does the kind's work as it ticks.
  * <ul>
  * <li>{@link Kind#FANGS}: two short blades of hardened blood along the caster's forearms: six slashes, each another way, then both
- * run together into a scythe that sweeps all round.</li>
+ * run together into a scythe that sweeps all round. Each slash plants weapons of blood in the ground, a field of battle the scythe mows.</li>
  * <li>{@link Kind#NAUGHT}: a globe of nothing sent where one points; it opens, draws foes in, swallows what is shot into it and
  * grows on it, then falls in on itself and bursts.</li>
- * <li>{@link Kind#ABYSS}: the ground made a pit without a floor: wide, it hampers all on it; gathered under one, it holds them.</li>
+ * <li>{@link Kind#ABYSS}: the ground made a pit without a floor: whoever steps on it falls (stunned; drawn going down into it), again and again if it is gathered under them.</li>
  * <li>{@link Kind#REQUIEM}: a mass for the dead: the longer one stands in it the weaker one is, till its last bell.</li>
  * <li>{@link Kind#DESPAIR}: a wave that takes the heart out of foes, the angriest first.</li>
  * <li>{@link Kind#SKETCH}: a {@link SketchForm form} drawn in the air, then real for a while.</li>
@@ -79,14 +78,15 @@ public class NightmareScene extends SpellEffectEntity {
     public enum Kind { FANGS, NAUGHT, ABYSS, REQUIEM, DESPAIR, SKETCH, DREAM, GAZE, SENTENCE }
 
     /** Fangs: the first slash, between two, how many; when both blades run together, when the scythe sweeps, how far each reaches. */
-    public static final int SLASH_FIRST = 5, SLASH_EVERY = 6, SLASHES = 6, FUSE = 41, SWEEP = 49, FANGS_LIFE = 64;
-    public static final float FANG_R = 3.4f, SCYTHE_R = 5.6f;
+    public static final int SLASH_FIRST = 5, SLASH_EVERY = 6, SLASHES = 6, FUSE = 41, SWEEP = 53, FANGS_LIFE = 88;
+    public static final float FANG_R = 5.4f, SCYTHE_R = 9;
     /** Which way each slash goes, from the way the caster faces (degrees). */
     public static final float[] SLASH_WAYS = {0, 95, -95, 180, 40, -40};
     /** Naught: how long it stays open, how much it can take, how long it falls in. */
     public static final int NAUGHT_OPEN = 120, NAUGHT_FALLS = 11;
     public static final float NAUGHT_HOLDS = 8, NAUGHT_R = 4.5f, NAUGHT_SPEED = 1.1f;
-    public static final int ABYSS_LIFE = 180, ABYSS_TURNS = 4;
+    /** Abyss: how long a fall lasts; how long after it before the same one can fall again. */
+    public static final int ABYSS_LIFE = 180, ABYSS_TURNS = 4, FALL = 60, FALL_AGAIN = 40;
     public static final float ABYSS_WIDE = 9, ABYSS_DEEP = 2.6f;
     public static final int REQUIEM_LIFE = 240, REQUIEM_TOLL = 40, REQUIEM_AFTER = 24;
     public static final float REQUIEM_R = 8.5f;
@@ -129,7 +129,7 @@ public class NightmareScene extends SpellEffectEntity {
     private float power = 1;
     /** How long each has been in it (or till when it has hold of them), by number. */
     private final Map<Integer, Integer> within = new HashMap<>();
-    /** Those the pit holds, to be let go; those each sword has been through. */
+    /** Those falling, to be let go; those each sword has been through. */
     private final Set<LivingEntity> bound = new HashSet<>();
     private final Set<Long> struck = new HashSet<>();
     private final Masonry masonry = new Masonry();
@@ -147,6 +147,8 @@ public class NightmareScene extends SpellEffectEntity {
     public float floor = 1;
     /** Client: who has blades of blood on their forearms. */
     private static final Map<Integer, NightmareScene> FANGED = new HashMap<>();
+    /** Client: who has fallen in which abyss. */
+    private static final Map<Integer, NightmareScene> FALLING = new HashMap<>();
 
     public NightmareScene(EntityType<? extends NightmareScene> type, Level level) {
         super(type, level);
@@ -245,6 +247,35 @@ public class NightmareScene extends SpellEffectEntity {
             return null;
         }
         return s;
+    }
+
+    /** Client: the abyss {@code e} is falling in, if any. */
+    @Nullable
+    public static NightmareScene pitOf(LivingEntity e) {
+        NightmareScene s = FALLING.get(e.getId());
+        if (s != null && (s.isRemoved() || s.level() != e.level() || s.falling(e, 0) < 0)) {
+            FALLING.remove(e.getId());
+            return null;
+        }
+        return s;
+    }
+
+    /** How long {@code e} has been falling in this abyss (ticks); less than 0: they are not. */
+    public float falling(LivingEntity e, float partialTicks) {
+        int[] who = more().getIntArray("who"), when = more().getIntArray("when");
+        for (int i = 0; i < Math.min(who.length, when.length); i++) {
+            float t = age(partialTicks) - when[i];
+            if (who[i] == e.getId() && t < FALL + 1) {
+                return Math.max(0, t);
+            }
+        }
+        return -1;
+    }
+
+    /** How far down one is after {@code t} ticks of falling: faster and faster into the dark, thrown back at the end. */
+    public static float fallen(float t) {
+        float k = Mth.clamp((FALL - t) / 6, 0, 1);
+        return (5.5f * (1 - (float) Math.exp(-t * t / 230)) + .045f * t) * k * k;
     }
 
     /** How far out the forearms' blades are (0 to 1): out at once, gone into the scythe. */
@@ -362,19 +393,6 @@ public class NightmareScene extends SpellEffectEntity {
         return Math.abs(e.getY() - getY()) < 2.6 && Math.hypot(e.getX() - getX(), e.getZ() - getZ()) < r + e.getBbWidth() / 2;
     }
 
-    private static void modify(LivingEntity e, Holder<Attribute> attribute, String name, double amount) {
-        AttributeInstance at = e.getAttribute(attribute);
-        if (at != null) {
-            var id = ArcanesOublies.id("nightmare." + name);
-            AttributeModifier now = at.getModifier(id);
-            if (amount == 0) {
-                at.removeModifier(id);
-            } else if (now == null || now.amount() != amount) {
-                at.addOrUpdateTransientModifier(new AttributeModifier(id, amount, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-            }
-        }
-    }
-
     // ---------------------------------------------------------------- each tick
 
     @Override
@@ -386,6 +404,10 @@ public class NightmareScene extends SpellEffectEntity {
             nowWide = nowWide < 0 ? size() : Mth.lerp(.5f, nowWide, size());
             if (kind == Kind.FANGS) {
                 FANGED.put(this.entityData.get(DATA_CASTER), this);
+            } else if (kind == Kind.ABYSS) {
+                for (int id : more().getIntArray("who")) {
+                    FALLING.put(id, this);
+                }
             }
             return;
         }
@@ -411,7 +433,7 @@ public class NightmareScene extends SpellEffectEntity {
     @Override
     public void remove(RemovalReason reason) {
         if (!level().isClientSide && !isRemoved()) {
-            bound.forEach(e -> bind(e, 0));
+            bound.forEach(e -> e.removeEffect(ModEffects.STUNNED));
             bound.clear();
             LivingEntity caster = getLivingOwner();
             if (caster != null) {
@@ -457,7 +479,9 @@ public class NightmareScene extends SpellEffectEntity {
     // ---------------------------------------------------------------- Crimson Fang Dance
 
     public static NightmareScene fangs(Level level, LivingEntity caster, AbstractSpell spell, int spellLevel, float power) {
-        return spawn(level, caster, spell, spellLevel, Kind.FANGS, caster.position(), caster.getLookAngle(), FANGS_LIFE, power, FANG_R);
+        NightmareScene s = spawn(level, caster, spell, spellLevel, Kind.FANGS, caster.position(), caster.getLookAngle(), FANGS_LIFE, power, FANG_R);
+        s.sound(ModSounds.NIGHTMARE_WAR.get(), 1.8f, 1);
+        return s;
     }
 
     private void fangs(LivingEntity caster, int age) {
@@ -468,11 +492,13 @@ public class NightmareScene extends SpellEffectEntity {
             Vec3 way = turned(ahead, SLASH_WAYS[k]);
             this.entityData.set(DATA_AIM, way.toVector3f());
             act();
-            sound(ModSounds.NIGHTMARE_FANG.get(), .9f, .9f + .06f * k);
+            sound(ModSounds.NIGHTMARE_FANG.get(), 1.5f, .92f + .05f * (k % 3));
+            plant(k, at, way);
+            SpellUtil.cameraShake(level(), caster.position(), 3, 7);
             caster.swing(k % 2 == 0 ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND, true);
             if (k % 3 == 0 && caster.onGround()) {
                 // A step into it
-                caster.setDeltaMovement(caster.getDeltaMovement().add(ahead.scale(.38)));
+                caster.setDeltaMovement(caster.getDeltaMovement().add(ahead.scale(.45)));
                 caster.hurtMarked = true;
             }
             for (LivingEntity e : enemies(FANG_R + .5, at)) {
@@ -480,26 +506,43 @@ public class NightmareScene extends SpellEffectEntity {
                 if (to.horizontalDistance() < 1 || flat(to).dot(way) > .22) {
                     e.invulnerableTime = 0;
                     hurt(e, power * .38f);
-                    e.knockback(.12, -way.x, -way.z);
+                    e.knockback(.32, -way.x, -way.z);
                 }
             }
         }
         if (age == FUSE) {
-            sound(ModSounds.NIGHTMARE_FUSE.get(), 1, 1);
+            sound(ModSounds.NIGHTMARE_FUSE.get(), 2, 1);
         }
         if (age == SWEEP) {
             act();
-            sound(ModSounds.NIGHTMARE_SCYTHE.get(), 1.3f, 1);
+            sound(ModSounds.NIGHTMARE_SCYTHE.get(), 2.4f, 1);
             caster.swing(InteractionHand.MAIN_HAND, true);
             for (LivingEntity e : enemies(SCYTHE_R, at)) {
                 e.invulnerableTime = 0;
                 if (hurt(e, power * 1.25f)) {
                     effect(e, MobEffects.WITHER, 50, 0);
                 }
-                fling(e, flat(e.position().subtract(caster.position())).scale(.75).add(0, .3, 0));
+                fling(e, flat(e.position().subtract(caster.position())).scale(1.15).add(0, .42, 0));
             }
-            SpellUtil.cameraShake(level(), caster.position(), 5, 9);
+            SpellUtil.cameraShake(level(), caster.position(), 14, 22);
         }
+    }
+
+    /** The {@code k}th slash leaves three weapons of blood standing in the ground, out where it went. */
+    private void plant(int k, Vec3 from, Vec3 way) {
+        CompoundTag t = more().copy();
+        ListTag all = t.getList("field", Tag.TAG_COMPOUND);
+        for (int i = -1; i <= 1; i++) {
+            Vec3 at = SpellUtil.groundAt(level(), from.add(turned(way, i * 24 + random.nextFloat() * 10 - 5).scale(3.1 + 1.9 * random.nextFloat())), 4, 2);
+            CompoundTag w = new CompoundTag();
+            w.putDouble("x", at.x);
+            w.putDouble("y", at.y);
+            w.putDouble("z", at.z);
+            w.putInt("what", (k * 3 + i + 1) % 4);
+            all.add(w);
+        }
+        t.put("field", all);
+        more(t);
     }
 
     // ---------------------------------------------------------------- Devouring Nothingness
@@ -601,48 +644,49 @@ public class NightmareScene extends SpellEffectEntity {
         sound(ModSounds.NIGHTMARE_ABYSS.get(), 1.2f, 1.35f);
     }
 
-    /** 0: let go; 1: hampered; 2: held where they stand. */
-    private static void bind(LivingEntity e, int how) {
-        modify(e, Attributes.JUMP_STRENGTH, "bound", how == 0 ? 0 : how == 1 ? -.75 : -1);
-        modify(e, Attributes.MOVEMENT_SPEED, "bound", how == 0 ? 0 : how == 1 ? -.45 : -.97);
-    }
-
     private void abyss(int age) {
         boolean deep = acts() % 2 == 1;
         LivingEntity foe = target();
         this.entityData.set(DATA_SIZE, size() + ((deep ? ABYSS_DEEP : ABYSS_WIDE) - size()) * .13f);
-        if (deep && foe != null && foe.isAlive() && foe.onGround()) {
-            setPos(position().lerp(foe.position(), .3));
+        if (deep && foe != null && foe.isAlive()) {
+            setPos(position().lerp(new Vec3(foe.getX(), foe.onGround() ? foe.getY() : getY(), foe.getZ()), .3));
         }
-        Set<LivingEntity> now = new HashSet<>();
+        // Those whose fall is over, or under whom it is no more
+        boolean told = bound.removeIf(e -> {
+            boolean out = !on(e, size() + .8f);
+            if (out) {
+                e.removeEffect(ModEffects.STUNNED);
+            }
+            return out || !e.isAlive() || age >= within.getOrDefault(e.getId(), -1000) + FALL;
+        });
+        int left = Math.min(FALL, getLife() - age);
+        boolean fell = false;
         for (LivingEntity e : enemies(size() + 2, position())) {
-            if (on(e, size())) {
-                now.add(e);
-                bind(e, deep ? 2 : 1);
-                if (!e.onGround()) {
-                    // Drawn down
-                    e.setDeltaMovement(e.getDeltaMovement().add(0, deep ? -.35 : -.14, 0));
-                    e.hurtMarked = true;
-                }
+            Integer last = within.get(e.getId());
+            if (age > 5 && left > 12 && !bound.contains(e) && on(e, size() * .9f) && (last == null || deep || age >= last + FALL + FALL_AGAIN)) {
+                // Nothing under their feet
+                within.put(e.getId(), age);
+                bound.add(e);
+                effect(e, ModEffects.STUNNED, left, 0);
+                e.setDeltaMovement(0, Math.min(0, e.getDeltaMovement().y), 0);
+                e.hurtMarked = true;
+                fell = true;
             }
         }
-        bound.stream().filter(e -> !now.contains(e)).forEach(e -> bind(e, 0));
-        bound.clear();
-        bound.addAll(now);
-        if (age > 14 && age % (deep ? 22 : 30) == 0) {
-            // The floor gives way under them
-            for (LivingEntity e : now) {
+        if (fell) {
+            sound(ModSounds.NIGHTMARE_COLLAPSE.get(), 1.3f, .9f + random.nextFloat() * .2f);
+            sound(ModSounds.NIGHTMARE_PLUNGE.get(), 1.4f, 1);
+        }
+        for (LivingEntity e : List.copyOf(bound)) {
+            if ((age - within.get(e.getId())) % 20 == 12) {
                 hurt(e, power * (deep ? .42f : .24f));
-                this.entityData.set(DATA_END, e.position().toVector3f());
-                this.entityData.set(DATA_ACTED, (int) level().getGameTime());
-                if (!deep) {
-                    float a = random.nextFloat() * Mth.TWO_PI;
-                    fling(e, new Vec3(Mth.cos(a) * .42, .08, Mth.sin(a) * .42));
-                }
             }
-            if (!now.isEmpty()) {
-                sound(ModSounds.NIGHTMARE_COLLAPSE.get(), 1.2f, .9f + random.nextFloat() * .2f);
-            }
+        }
+        if (fell || told) {
+            CompoundTag t = new CompoundTag();
+            t.putIntArray("who", bound.stream().map(Entity::getId).toList());
+            t.putIntArray("when", bound.stream().map(e -> within.get(e.getId())).toList());
+            more(t);
         }
     }
 

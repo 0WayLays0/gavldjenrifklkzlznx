@@ -22,7 +22,7 @@ import java.util.Map;
  */
 public abstract class NightmareLook extends RenderType {
     enum Stuff {
-        EYE("eye", false, false), EYE_THROUGH("eye", false, true), PIT("pit", false, false), NAUGHT("naught", false, false), BLOOD("blood", true, false),
+        EYE("eye", false, false), EYE_THROUGH("eye", false, true), PIT("pit", false, false), SHAFT("pit", false, true), NAUGHT("naught", false, false), BLOOD("blood", true, false),
         RIBBON("blood", false, false), DREAM("dream", true, false), SPECTRE("spectre", false, false);
 
         final String shader;
@@ -45,7 +45,7 @@ public abstract class NightmareLook extends RenderType {
 
     static void load(RegisterShadersEvent event) throws IOException {
         for (Stuff stuff : Stuff.values()) {
-            if (stuff == Stuff.EYE_THROUGH || stuff == Stuff.RIBBON) {
+            if (stuff == Stuff.EYE_THROUGH || stuff == Stuff.RIBBON || stuff == Stuff.SHAFT) {
                 continue;
             }
             event.registerShader(new ShaderInstance(event.getResourceProvider(), ArcanesOublies.id("nightmare_" + stuff.shader), DefaultVertexFormat.NEW_ENTITY), s -> {

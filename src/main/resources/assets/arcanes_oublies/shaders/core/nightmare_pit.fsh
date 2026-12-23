@@ -1,9 +1,11 @@
 #version 150
 
-// The ground made an abyss (Abyss of a Thousand Shadows): a sheet of black over it, cracked, and through its cracks a depth
-// without a floor, seen from where one stands. The texture's coordinates are metres from its middle.
+// The Abyss of a Thousand Shadows: a hole in the ground that is not there. Each point of a flat sheet looks for where the eye's own ray would meet the wall of a
+// shaft sunk under it, and shows that: rock, its ledges, the dark further down. No hole is dug, nothing more is drawn.
 //
-//   red  how gathered it is (1: open all through)   green  its radius (1: sixteen metres)   blue  which one   alpha  how much
+//   red  0: the hole, seen from outside (the texture's coordinates are metres from its middle)
+//        1: the shaft's wall about one who falls in it (metres round it, metres down it)
+//   green  the hole's radius (1: sixteen metres)   blue  which one   alpha  how open it is, or how much of it is seen
 
 uniform sampler2D Sampler0;
 uniform vec4 ColorModulator;
@@ -58,62 +60,75 @@ float edge(vec2 p, float seed) {
     return best;
 }
 
+// The wall, {round} metres along it and {down} metres under the ground
+vec3 rock(float round_, float down, float seed, float close) {
+    // Beds of stone, each a little further out than the last, broken along their joints
+    float bed = down * 1.15 + noise(vec3(round_ * 0.35, down * 0.3, seed)) * 1.1, n = floor(bed), in_ = fract(bed);
+    vec2 at = vec2(round_ * 1.1 + hash1(vec3(n, seed, 3.0)) * 9.0, bed);
+    float joint = edge(at * vec2(1.0, 1.7), seed), grain = noise(vec3(round_ * 5.0, down * 7.0, seed)) * 0.6 + noise(vec3(round_ * 15.0, down * 17.0, seed)) * 0.4;
+    float ledge = smoothstep(0.0, 0.16, in_) * smoothstep(1.0, 0.80, in_);
+    float tone = mix(0.62, 1.0, hash1(vec3(n, seed, 1.0))) * mix(1.0, 0.55 + 0.75 * grain, close);
+    vec3 c = mix(vec3(0.24, 0.21, 0.30), vec3(0.44, 0.40, 0.50), tone) * tone;
+    c *= mix(1.0, (0.45 + 0.55 * ledge) * (0.30 + 0.70 * smoothstep(0.0, 0.07, joint)), close);
+    // Light lies on the ledges' tops
+    return c + vec3(0.26, 0.23, 0.34) * smoothstep(0.86, 0.98, in_) * close * tone * 0.6;
+}
+
+vec3 gloom(vec3 c, float down, float time, float round_, float seed) {
+    float lit = exp(-down * 0.30);
+    // A mist far down, that shadows go through
+    float mist = noise(vec3(round_ * 0.5, down * 0.45 + time * 0.5, seed + time * 0.12)) * smoothstep(1.5, 6.0, down) * exp(-max(0.0, down - 6.0) * 0.16);
+    return c * lit * 1.15 + vec3(0.20, 0.13, 0.42) * mist * mist * 0.55;
+}
+
 void main() {
-    float gathered = look.r, size = look.g * 16.0, seed = floor(look.b * 255.0 + 0.5), time = GameTime * 1200.0;
+    float time = GameTime * 1200.0, seed = floor(look.b * 255.0 + 0.5);
+    if (look.r > 0.5) {
+        float close = clamp(1.4 - 3.0 * max(fwidth(texCoord0.x), fwidth(texCoord0.y)), 0.0, 1.0), down = texCoord0.y;
+        vec3 c = gloom(rock(texCoord0.x, down, seed, close), max(0.0, down) * 0.42, time, texCoord0.x, seed);
+        fragColor = vec4(c * ColorModulator.rgb, look.a * ColorModulator.a);
+        return;
+    }
     vec2 p = texCoord0;
-    float far = length(p), way = atan(p.y, p.x);
-    // Its rim: tongues of shadow that run out over the ground
-    float tongue = noise(vec3(cos(way) * 3.4, sin(way) * 3.4, seed + time * 0.12)) * 0.7 + pow(noise(vec3(cos(way) * 9.0, sin(way) * 9.0, seed - time * 0.20)), 3.0) * 0.9;
-    float rim = size * (0.72 + 0.42 * tongue);
-    float there = smoothstep(rim, rim - 0.10 * size - 0.12, far);
-    if (there < 0.004) {
-        discard;
-    }
-    vec3 d = normalize(toBody);
-    vec2 slope = d.xz / max(-d.y, 0.16);
-    // Oil on night: the sheet itself
-    float swim = noise(vec3(p * 0.8, time * 0.25 + seed)) * 0.6 + noise(vec3(p * 2.3 + 4.0, time * 0.4)) * 0.4;
-    vec3 c = vec3(0.010, 0.008, 0.018) + vec3(0.045, 0.036, 0.075) * pow(swim, 3.0) + vec3(0.10, 0.09, 0.16) * pow(1.0 - abs(d.y), 5.0) * swim;
-    float mid = 1.0 - clamp(far / max(size, 0.1), 0.0, 1.0);
-    // Its cracks: jagged, some wide, most of them shut
-    vec2 bent = p + 0.42 * (vec2(noise(vec3(p * 1.7, seed)), noise(vec3(p * 1.7, seed + 31.0))) - 0.5);
-    float give = smoothstep(0.40, 0.78, noise(vec3(p * 0.42 + 7.0, seed + time * 0.10)) + 0.34 * mid);
-    float width = 0.13 * give * (1.0 - 0.6 * gathered), cells = 0.60;
-    float e0 = edge(bent * cells, seed), crack = smoothstep(width, width - 0.018, e0) * step(0.004, width);
-    if (crack > 0.0) {
-        vec3 deep = vec3(0.0);
-        float left = 1.0;
-        for (int i = 1; i <= 5; i++) {
-            float down = float(i) * float(i) * 0.10 + 0.06;
-            float wall = smoothstep(width - 0.008, width + 0.012, edge((bent + slope * down) * cells, seed)) * left;
-            deep += wall * pow(0.52, float(i - 1)) * vec3(0.25, 0.20, 0.42) * (0.45 + 0.7 * noise(vec3((p + slope * down) * 6.0, seed)));
-            left *= 1.0 - wall;
+    float far = length(p), way = atan(p.y, p.x), size = look.g * 16.0 * smoothstep(0.0, 1.0, look.a);
+    vec2 turn = vec2(cos(way), sin(way));
+    float mouth = size * (0.90 + 0.16 * noise(vec3(turn * 1.8, seed)) + 0.07 * noise(vec3(turn * 7.0, seed + 5.0)) - 0.10);
+    float soft = max(fwidth(far) * 1.2, 0.012);
+    if (far > mouth + soft) {
+        // The ground about it, cracked, its light taken
+        float out_ = (far - mouth) / max(0.25, size * 0.24), near = clamp(1.0 - out_, 0.0, 1.0);
+        float crack = smoothstep(0.055 * near + 0.004, 0.0, edge(p * 1.15 + 3.0, seed)) * smoothstep(0.0, 0.35, near);
+        float a = max(crack * 0.92, 0.55 * near * near * near) * smoothstep(0.0, 0.2, look.a);
+        if (a < 0.01) {
+            discard;
         }
-        c = mix(c, deep, crack);
+        fragColor = vec4(vec3(0.035, 0.028, 0.055) * ColorModulator.rgb, a * ColorModulator.a);
+        return;
     }
-    c += vec3(0.40, 0.33, 0.72) * exp(-abs(e0 - width) * 110.0) * give * 0.34;
-    // The pit itself, in the middle: a shaft whose ledges go down and down, seen from where one stands
-    float round_ = noise(vec3(cos(way) * 2.6, sin(way) * 2.6, seed + 13.0)) * 0.6 + noise(vec3(cos(way) * 8.0, sin(way) * 8.0, seed + 19.0)) * 0.4;
-    float mouth = size * mix(0.30, 0.80, gathered) * (0.80 + 0.40 * round_);
-    if (far < mouth) {
-        vec3 deep = vec3(0.0);
-        float left = 1.0, step_ = 0.16 + 0.055 * size;
-        for (int i = 0; i < 10; i++) {
-            float k = float(i), down = step_ * k * (1.0 + 0.16 * k);
-            vec2 q = p + slope * down;
-            float a = atan(q.y, q.x), teeth = noise(vec3(cos(a) * 3.0, sin(a) * 3.0, k * 3.7 + seed)) * 0.55 + noise(vec3(cos(a) * 9.0, sin(a) * 9.0, k * 5.1 + seed)) * 0.45;
-            float ledge = mouth * (1.02 - 0.035 * k) * (0.80 + 0.36 * teeth);
-            float wall = smoothstep(ledge - 0.02, ledge + 0.02, length(q)) * left;
-            float lip = exp(-abs(length(q) - ledge) * 26.0) * left;
-            float dim = pow(0.70, k);
-            deep += wall * dim * mix(vec3(0.17, 0.14, 0.27), vec3(0.06, 0.04, 0.17), k / 9.0) * (0.35 + 0.9 * noise(vec3(q * 4.0, k + seed))) + lip * dim * vec3(0.44, 0.36, 0.80) * 0.55;
-            left *= 1.0 - wall;
-        }
-        // Far down, things that fall
-        float fall = pow(noise(vec3((p + slope * 6.0) * 1.5, time * 0.9)), 8.0);
-        deep += left * vec3(0.55, 0.45, 1.0) * fall * 0.8;
-        c = mix(c, deep, smoothstep(mouth, mouth - 0.05, far));
-        c += vec3(0.52, 0.44, 0.92) * exp(-abs(far - mouth) * 30.0) * 0.45;
+    // Where the eye's ray, gone under the ground, meets the shaft
+    vec3 ray = normalize(toBody);
+    vec2 slope = ray.xz / max(0.02, -ray.y);
+    float wide = mouth, down = 0.0;
+    vec2 q = p;
+    for (int i = 0; i < 4; i++) {
+        float a = dot(slope, slope) + 1e-5, b = dot(p, slope), c = dot(p, p) - wide * wide;
+        down = (-b + sqrt(max(0.0, b * b - a * c))) / a;
+        q = p + slope * min(down, 60.0);
+        vec2 t = normalize(q + 1e-4);
+        // The shaft narrows by steps and is no better cut than its mouth
+        wide = size * (0.80 + 0.16 * noise(vec3(t * 1.8, seed)) + 0.07 * noise(vec3(t * 7.0, seed + 5.0))) * (1.0 - 0.012 * min(down, 12.0)) - 0.10 * noise(vec3(t * 4.0, floor(down * 1.3) + seed));
+        wide = max(wide, far + 0.001);
     }
-    fragColor = vec4(c * ColorModulator.rgb, there * look.a * 0.985 * ColorModulator.a);
+    float around = abs(atan(q.y, q.x)) * max(1.0, size), step_ = max(length(fwidth(q)), fwidth(down));
+    float close = clamp(1.5 - step_ * 3.0, 0.0, 1.0);
+    if (step_ > 2.0) {
+        close = 0.0;
+    }
+    vec3 c = gloom(rock(around, down, seed, close), down, time, around, seed);
+    // The lip: the broken edge of the ground itself, lit
+    c = mix(c, vec3(0.50, 0.46, 0.56) * (0.6 + 0.6 * noise(vec3(around * 3.0, down * 9.0, seed))), smoothstep(0.16, 0.05, down) * 0.8);
+    // Far down, shadows that pass
+    float pass_ = smoothstep(0.62, 0.80, noise(vec3((p + slope * 5.0) * 0.9 + vec2(time * 0.35, -time * 0.22), seed + time * 0.25)));
+    c *= 1.0 - 0.6 * pass_ * smoothstep(2.0, 6.0, down);
+    fragColor = vec4(c * ColorModulator.rgb, smoothstep(mouth + soft, mouth - soft, far) * smoothstep(0.0, 0.12, look.a) * ColorModulator.a);
 }

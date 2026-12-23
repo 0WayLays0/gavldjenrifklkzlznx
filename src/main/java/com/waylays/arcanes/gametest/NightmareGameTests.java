@@ -6,6 +6,7 @@ import com.waylays.arcanes.entity.nightmare.NightmareScene;
 import com.waylays.arcanes.entity.nightmare.NightmareScene.Kind;
 import com.waylays.arcanes.entity.nightmare.SketchForm;
 import com.waylays.arcanes.registry.ModBlocks;
+import com.waylays.arcanes.registry.ModEffects;
 import com.waylays.arcanes.registry.ModSchools;
 import com.waylays.arcanes.registry.ModSpells;
 import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
@@ -86,6 +87,7 @@ public final class NightmareGameTests {
         });
         helper.runAfterDelay(NightmareScene.SWEEP + 3, () -> {
             helper.assertTrue(hurt(behind), "neither slashes nor scythe went round");
+            helper.assertTrue(helper.getLevel().getEntitiesOfClass(NightmareScene.class, w.getBoundingBox().inflate(3)).stream().anyMatch(f -> f.more().getList("field", 10).size() == 3 * NightmareScene.SLASHES), "the slashes planted no field of battle");
             helper.assertTrue(before.hasEffect(MobEffects.WITHER) || behind.hasEffect(MobEffects.WITHER), "the scythe did not sweep");
             done(helper);
         });
@@ -116,22 +118,25 @@ public final class NightmareGameTests {
     }
 
     @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "nightmare_abyss", timeoutTicks = 160)
-    public static void abyssHampersThenHoldsThenLetsGo(GameTestHelper helper) {
+    public static void abyssStunsWhoFallsInItThenLetsGo(GameTestHelper helper) {
         GameTestSetup.clearLeftovers(helper);
         Witch w = caster(helper, 4.5, 1);
         IronGolem golem = golem(helper, 4.5, 5.5);
-        double speed = golem.getAttributeValue(Attributes.MOVEMENT_SPEED);
         w.setXRot(35);
         NightmareScene s = NightmareScene.abyss(helper.getLevel(), w, ModSpells.ABYSS_OF_A_THOUSAND_SHADOWS.get(), 1, 6);
-        helper.runAfterDelay(32, () -> {
-            double wide = golem.getAttributeValue(Attributes.MOVEMENT_SPEED);
-            helper.assertTrue(wide < speed * .7, "the pit does not hamper (" + wide + " of " + speed + ")");
+        helper.runAfterDelay(35, () -> {
+            helper.assertTrue(golem.hasEffect(ModEffects.STUNNED) && s.falling(golem, 0) > 0, "on the pit, the golem does not fall");
+            helper.assertTrue(golem.getAttributeValue(Attributes.MOVEMENT_SPEED) < .01, "stunned, it still walks");
+            helper.assertTrue(hurt(golem), "its fall does not hurt");
+        });
+        // Its fall over, a respite; gathered under it, it falls again at once
+        helper.runAfterDelay(NightmareScene.FALL + 28, () -> {
+            helper.assertTrue(!golem.hasEffect(ModEffects.STUNNED) && s.falling(golem, 0) < 0, "it is never let go");
             s.narrow(w);
-            helper.runAfterDelay(30, () -> {
-                helper.assertTrue(golem.getAttributeValue(Attributes.MOVEMENT_SPEED) < speed * .1, "gathered under one, it does not hold them");
-                helper.assertTrue(hurt(golem), "the floor never gave way");
+            helper.runAfterDelay(4, () -> {
+                helper.assertTrue(golem.hasEffect(ModEffects.STUNNED), "gathered under it, the pit does not take it");
                 s.discard();
-                helper.assertTrue(golem.getAttributeValue(Attributes.MOVEMENT_SPEED) == speed, "gone, it still holds them");
+                helper.assertTrue(!golem.hasEffect(ModEffects.STUNNED), "gone, it still holds it");
                 done(helper);
             });
         });

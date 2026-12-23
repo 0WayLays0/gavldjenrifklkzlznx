@@ -56,23 +56,25 @@ final class NightmareArt {
             }
             float side = k % 2 == 0 ? 1 : -1, lean = LEANS[k], mid = angles[back], open = ramp(t, 0, 3.2f);
             Vector3f out = flat(mid), across = flat(mid + Mth.HALF_PI).mul(Mth.cos(lean)).add(0, Mth.sin(lean), 0);
-            float from = -side * 1.45f, to = Mth.lerp(open, from, side * 1.45f), left = 1 - ramp(t, 5, 17);
+            float from = -side * 1.75f, to = Mth.lerp(open, from, side * 1.75f), left = 1 - ramp(t, 6, 17);
             for (int twin = 0; twin < 2; twin++) {
-                NightmareMesh.ribbon(ps, b, new Vector3f(heart).add(0, twin * .24f - .05f, 0), out, across, from, to, 2.35f + twin * .42f, .62f - .2f * twin, age, left, seed + k * 3 + twin);
+                NightmareMesh.ribbon(ps, b, new Vector3f(heart).add(0, twin * .34f - .05f, 0), out, across, from, to, 3.5f + twin * .85f, 1.25f - .35f * twin, age, left, seed + k * 3 + twin);
             }
+            // The air it split
+            NightmareMesh.ribbon(ps, b, heart, out, across, Mth.lerp(.35f, from, to), to, 5.0f, .16f, age, left, seed + k * 3 + 2);
             if (t < 4) {
                 // The two fangs themselves, at its head
                 VertexConsumer c = NightmareLook.of(b, Stuff.BLOOD);
                 for (int twin = 0; twin < 2; twin++) {
-                    float a = to + side * .05f, r = 2.35f + twin * .42f;
+                    float a = to + side * .05f, r = 3.5f + twin * .85f;
                     Vector3f dir = new Vector3f(out).mul(Mth.cos(a)).add(new Vector3f(across).mul(Mth.sin(a))), go = new Vector3f(out).mul(-Mth.sin(a) * side).add(new Vector3f(across).mul(Mth.cos(a) * side));
                     Vector3f[] s = new Vector3f[6];
                     float[] w = new float[6], h = new float[6];
                     for (int i = 0; i < 6; i++) {
                         float f = i / 5f;
-                        s[i] = new Vector3f(dir).mul(r - .55f + f * 1.05f).add(new Vector3f(go).mul(-.28f * f * f)).add(heart).add(0, twin * .24f - .05f, 0);
-                        w[i] = .12f * Mth.sqrt(1 - f);
-                        h[i] = .035f * (1 - f) + .004f;
+                        s[i] = new Vector3f(dir).mul(r - .95f + f * 1.9f).add(new Vector3f(go).mul(-.52f * f * f)).add(heart).add(0, twin * .34f - .05f, 0);
+                        w[i] = .22f * Mth.sqrt(1 - f);
+                        h[i] = .055f * (1 - f) + .004f;
                     }
                     NightmareMesh.blade(c, ps.last(), s, w, h, go, 1, seed + twin);
                 }
@@ -83,25 +85,73 @@ final class NightmareArt {
             float k = ramp(age, fuse - 1, fuse + 6) * (1 - ramp(age, sweep + 9, sweep + 14)), turn = ramp(age, sweep - 1.5f, sweep + 7);
             float a = facing + 2.4f + .5f * ramp(age, fuse, sweep - 2) - turn * (Mth.TWO_PI + .9f), low = -.12f;
             Vector3f out = flat(a), go = flat(a - Mth.HALF_PI);
-            NightmareMesh.scythe(ps, b, new Vector3f(heart).add(0, low, 0).add(new Vector3f(out).mul(.55f)), out, go, 4.3f, k, seed);
+            NightmareMesh.scythe(ps, b, new Vector3f(heart).add(0, low, 0).add(new Vector3f(out).mul(.55f)), out, go, 7.4f, k, seed);
             float swept = Math.min(turn * (Mth.TWO_PI + .9f), 4.6f);
             if (swept > .05f) {
                 float left = 1 - ramp(age, sweep + 6, sweep + 15);
                 Vector3f x = v(1, 0, 0), z = v(0, 0, 1);
-                NightmareMesh.ribbon(ps, b, new Vector3f(heart).add(0, low, 0), x, z, a + swept, a - .35f, 3.9f, 1.5f, age, left, seed + 31);
-                NightmareMesh.ribbon(ps, b, new Vector3f(heart).add(0, low + .1f, 0), x, z, a + swept * .8f, a, 2.7f, .5f, age, left * .8f, seed + 32);
+                NightmareMesh.ribbon(ps, b, new Vector3f(heart).add(0, low, 0), x, z, a + swept, a - .35f, 6.5f, 2.9f, age, left, seed + 31);
+                NightmareMesh.ribbon(ps, b, new Vector3f(heart).add(0, low + .1f, 0), x, z, a + swept * .8f, a, 4.3f, .9f, age, left * .8f, seed + 32);
+                NightmareMesh.ribbon(ps, b, new Vector3f(heart).add(0, low + .25f, 0), x, z, a + swept * .9f, a - .2f, 8.3f, .22f, age, left, seed + 33);
             }
         }
         // Drops that hang where they were flung
         VertexConsumer c = NightmareLook.of(b, Stuff.BLOOD);
         int look = look(0, 1, .3f, 1);
-        for (int i = 0; i < 26; i++) {
-            float born = first + i * 1.9f, t = age - born;
+        for (int i = 0; i < 40; i++) {
+            float born = first + i * 1.3f, t = age - born;
             if (t < 0 || t > 16) {
                 continue;
             }
-            float a = hash(seed + i * 3) * Mth.TWO_PI, r = 1.4f + 1.9f * hash(seed + i * 5) + t * .03f;
-            NightmareMesh.ball(c, ps.last(), flat(a).mul(r).add(heart).add(0, (hash(seed + i * 7) - .4f) * 1.6f - t * t * .004f, 0), (.02f + .045f * hash(seed + i * 9)) * (1 - ramp(t, 9, 16)), look);
+            float a = hash(seed + i * 3) * Mth.TWO_PI, r = 1.6f + 3.4f * hash(seed + i * 5) + t * .05f;
+            NightmareMesh.ball(c, ps.last(), flat(a).mul(r).add(heart).add(0, (hash(seed + i * 7) - .4f) * 1.6f - t * t * .004f, 0), (.03f + .06f * hash(seed + i * 9)) * (1 - ramp(t, 9, 16)), look);
+        }
+    }
+
+    /**
+     * The field of battle: weapons of blood each slash left standing ({@code field}: x, y, z, what it is, how long it has stood), then, once the scythe has
+     * swept ({@code swept} ticks ago), a hedge of blades out of the ground all round, and a wave of dust. {@code ending}: 0 to 1, all of it run back to blood.
+     */
+    static void battlefield(PoseStack ps, MultiBufferSource b, WaterMesh.View view, List<float[]> field, Vector3f heart, float ground, float reach, float swept, float ending, float age, int seed) {
+        float left = 1 - ending;
+        for (int i = 0; i < field.size(); i++) {
+            float[] f = field.get(i);
+            // Driven in from above, it shivers; mown, it bends away from the sweep
+            float drop = 1 - ramp(f[4], 0, 3), shiver = f[4] > 3 ? .10f * Mth.sin(f[4] * 2.1f) * (float) Math.exp(-(f[4] - 3) * .28f) : 0;
+            float way = (float) Mth.atan2(f[2] - heart.z, f[0] - heart.x), lean = .16f + .20f * hash(seed + i * 7) + shiver + 1.0f * ramp(swept, 0, 5);
+            Vector3f up = flat(way).mul(Mth.sin(lean)).add(0, Mth.cos(lean), 0);
+            NightmareMesh.weapon(ps, b, v(f[0], f[1] - .12f + drop * 2.2f, f[2]), up, flat(way + Mth.HALF_PI + hash(seed + i) - .5f), (int) f[3], (1.05f + .25f * hash(seed + i * 5)) * left * (1 - .6f * drop), age, seed + i * 11);
+        }
+        if (swept < 0) {
+            return;
+        }
+        int many = 34;
+        for (int i = 0; i < many; i++) {
+            float a = i * Mth.TWO_PI / many + .10f * hash(seed + i), r = reach * (i % 2 == 0 ? .92f : .70f) + .5f * hash(seed + i * 3), t = swept - r * .45f + 2, k = ramp(t, 0, 3) * left;
+            if (k <= .02f) {
+                continue;
+            }
+            float tall = (1.5f + 1.3f * hash(seed + i * 9)) * k;
+            Vector3f out = flat(a), root = new Vector3f(out).mul(r).add(heart.x, ground - .1f, heart.z);
+            Vector3f[] spine = new Vector3f[5];
+            float[] w = new float[5], h = new float[5];
+            for (int s = 0; s < 5; s++) {
+                float f = s / 4f;
+                spine[s] = new Vector3f(root).add(new Vector3f(out).mul(tall * (.35f * f + .30f * f * f))).add(0, tall * f, 0);
+                w[s] = (.17f * Mth.sqrt(1 - f) + .004f) * k;
+                h[s] = (.065f * (1 - f) + .004f) * k;
+            }
+            NightmareMesh.blade(NightmareLook.of(b, Stuff.BLOOD), ps.last(), spine, w, h, flat(a + Mth.HALF_PI), 1, seed + 60 + i);
+        }
+        float t = swept / 11;
+        if (t < 1) {
+            float r = reach * 1.15f * (1 - (1 - t) * (1 - t));
+            BossMesh.annulus(BossMesh.light(b, VoidBody.WHITE), ps.last(), v(heart.x, ground + .06f, heart.z), v(1, 0, 0), v(0, 0, 1), Math.max(0, r - 2.4f), r, 56, 1, 0, 0, 0, BossMesh.glow(0xD01828, .75f * (1 - t)), FULL, false);
+            VertexConsumer dust = Dark.smoke(b);
+            for (int i = 0; i < 34; i++) {
+                float a = i * Mth.TWO_PI / 34 + hash(seed + i) * .15f;
+                NightmareMesh.puff(dust, ps.last(), view, flat(a).mul(r).add(heart.x, ground + .35f + .5f * t, heart.z), 1.3f + 1.5f * t, Dark.puff(seed + 80 + i, .50f * (1 - t), .16f));
+            }
         }
     }
 
@@ -172,93 +222,47 @@ final class NightmareArt {
 
     // ---------------------------------------------------------------- Abyss of a Thousand Shadows
 
-    /** {@code held}: where the feet of those on it are (x, y, z, how wide they are). {@code gives}: where the floor last gave way, {@code since} ticks ago. */
-    static void abyss(PoseStack ps, MultiBufferSource b, WaterMesh.View view, float size, float gathered, float shown, List<float[]> held, Vector3f gives, float since, float ground, float age, int seed) {
-        VertexConsumer c = NightmareLook.of(b, Stuff.PIT);
-        NightmareMesh.floor(c, ps.last(), 0, ground + .045f, 0, size * 1.45f, 1, look(gathered, size / 16, hash(seed), shown));
-        if (since >= 0 && since < 16 && gathered < .5f) {
-            // A hole falls open there
-            float r = 1.9f * ramp(since, 0, 3) * (1 - ramp(since, 9, 16));
-            ps.pushPose();
-            ps.translate(gives.x, 0, gives.z);
-            NightmareMesh.floor(c, ps.last(), 0, ground + .055f, 0, r * 1.45f + .01f, 1, look(1, r / 16, hash(seed + 1), shown));
-            ps.popPose();
-        }
-        // Shadows that lie the wrong way, longer than anything there is to throw them
-        VertexConsumer dark = BossMesh.see(b, VoidBody.WHITE);
-        int many = 13;
-        for (int i = 0; i < many; i++) {
-            float a = i * Mth.TWO_PI / many + hash(seed + i) * .5f + .22f * Mth.sin(age * .021f * (1 + hash(seed + i * 3)) + i), len = size * (.45f + .75f * hash(seed + i * 5)) * (.75f + .25f * Mth.sin(age * .05f + i * 2)) * shown;
-            shadow(dark, ps, flat(a).mul(size * .78f).add(0, ground + .035f - .0004f * i, 0), a + .5f * Mth.sin(age * .03f + i), len, .20f + .16f * hash(seed + i * 7), age, .85f * shown, seed + i);
-        }
-        // The bonds: hands of it that climb the legs of whoever stands there
-        for (int e = 0; e < held.size(); e++) {
-            float[] h = held.get(e);
-            int hands = gathered > .5f ? 7 : 4;
-            for (int i = 0; i < hands; i++) {
-                float a = i * Mth.TWO_PI / hands + e + .2f * Mth.sin(age * .06f + i), tall = (gathered > .5f ? 1.25f : .62f) * (.75f + .25f * Mth.sin(age * .09f + i * 1.7f)) * shown;
-                bond(ps, b, view, v(h[0], h[1] + .03f, h[2]), a, h[3] * .5f, tall, age, seed + e * 31 + i);
-            }
-        }
+    /** The hole, {@code size} wide (see shaders/core/nightmare_pit.fsh: all of its depth is worked out there). */
+    static void abyss(PoseStack ps, MultiBufferSource b, float size, float shown, float ground, int seed) {
+        NightmareMesh.floor(NightmareLook.of(b, Stuff.PIT), ps.last(), 0, ground + .045f, 0, size * 1.35f, 1, look(0, size / 16, hash(seed), shown));
     }
 
-    /** A shadow with long fingers lying along the ground. */
-    private static void shadow(VertexConsumer c, PoseStack ps, Vector3f from, float way, float len, float wide, float age, float k, int seed) {
-        int n = 9;
-        Vector3f p = new Vector3f(from), side = null;
-        float a = way;
-        Vector3f[] l = new Vector3f[n + 1], r = new Vector3f[n + 1];
-        for (int i = 0; i <= n; i++) {
-            float f = (float) i / n;
-            side = flat(a + Mth.HALF_PI).mul(wide * (1 - .72f * f) * (1 + .3f * Mth.sin(f * 11 + seed)));
-            l[i] = new Vector3f(p).add(side);
-            r[i] = new Vector3f(p).sub(side);
-            a += (hash(seed * 7 + i) - .5f) * .55f + .10f * Mth.sin(age * .05f + i);
-            p.add(flat(a).mul(len / n));
-        }
-        for (int i = 0; i < n; i++) {
-            BossMesh.quad(c, ps.last(), l[i], r[i], r[i + 1], l[i + 1], 0, 0, 1, 0, 1, 1, 0, 1, BossMesh.argb(0x050409, k * (1 - .35f * i / n)), BossMesh.argb(0x050409, k * (1 - .35f * (i + 1) / n)), FULL, BossMesh.UP);
-        }
-        // Fingers
-        for (int i = -2; i <= 2; i++) {
-            float w = a + i * .34f, fl = len * (.20f - .03f * Math.abs(i)) + .2f;
-            Vector3f t = flat(w).mul(fl).add(p), s = flat(w + Mth.HALF_PI).mul(wide * .13f), o = new Vector3f(p).add(flat(a + Mth.HALF_PI).mul(i * wide * .13f));
-            BossMesh.quad(c, ps.last(), new Vector3f(o).add(s), new Vector3f(o).sub(s), t, t, 0, 0, 1, 0, 1, 1, 0, 1, BossMesh.argb(0x050409, k * .65f), BossMesh.argb(0x050409, 0), FULL, BossMesh.UP);
-        }
-    }
-
-    /** One bond: up out of the ground beside a leg and round it. */
-    private static void bond(PoseStack ps, MultiBufferSource b, WaterMesh.View view, Vector3f foot, float a, float r, float tall, float age, int seed) {
-        VertexConsumer c = Dark.plain(b);
-        int n = 12;
-        Vector3f last = null;
-        for (int i = 0; i <= n; i++) {
-            float f = (float) i / n, w = a + f * 3.1f + .12f * Mth.sin(age * .08f + f * 5 + seed), out = Mth.lerp(ramp(f, 0, .45f), r + .75f, r + .07f);
-            Vector3f p = flat(w).mul(out).add(foot).add(0, tall * f * f, 0);
-            if (last != null) {
-                NightmareMesh.rod(c, ps.last(), last, p, .055f * (1.05f - f + 1f / n), .055f * (1.05f - f), Dark.TENDRIL);
+    /** What one who falls sees, {@code t} ticks into it: the shaft's wall going up about them, its mouth further and further. {@code eye} is theirs. */
+    static void shaft(PoseStack ps, MultiBufferSource b, Vector3f eye, float t, float k, int seed) {
+        VertexConsumer c = NightmareLook.of(b, Stuff.SHAFT);
+        int look = look(1, 0, hash(seed), k), segs = 28;
+        float gone = 1.3f + t * t * .030f / (1 + t * .024f), r = 2.4f;
+        Vector3f n = v(0, 1, 0);
+        // The dark under them first: nothing here hides anything
+        for (int i = 0; i < segs; i++) {
+            float a0 = i * Mth.TWO_PI / segs, a1 = (i + 1) * Mth.TWO_PI / segs;
+            for (Vector3f q : new Vector3f[]{v(0, -18, 0), v(0, -18, 0), flat(a1).mul(r).add(0, -18, 0), flat(a0).mul(r).add(0, -18, 0)}) {
+                NightmareMesh.corner(c, ps.last(), q.add(eye), 0, 70, look, n);
             }
-            last = p;
+        }
+        float[] at = {-18, -9, -4, -1.5f, 0, 1.5f, 4, 9, 18};
+        for (int i = 0; i < segs; i++) {
+            float a0 = i * Mth.TWO_PI / segs, a1 = (i + 1) * Mth.TWO_PI / segs, w0 = Math.min(a0, Mth.TWO_PI - a0) * r, w1 = Math.min(a1, Mth.TWO_PI - a1) * r;
+            for (int h = 0; h < at.length - 1 && at[h] < gone; h++) {
+                float y0 = at[h], y1 = Math.min(at[h + 1], gone);
+                NightmareMesh.corner(c, ps.last(), flat(a0).mul(r).add(0, y0, 0).add(eye), w0, gone - y0, look, n);
+                NightmareMesh.corner(c, ps.last(), flat(a1).mul(r).add(0, y0, 0).add(eye), w1, gone - y0, look, n);
+                NightmareMesh.corner(c, ps.last(), flat(a1).mul(r).add(0, y1, 0).add(eye), w1, gone - y1, look, n);
+                NightmareMesh.corner(c, ps.last(), flat(a0).mul(r).add(0, y1, 0).add(eye), w0, gone - y1, look, n);
+            }
         }
     }
 
     // ---------------------------------------------------------------- Requiem of the Departed
 
     /** {@code tolls}: how many bells have rung, the last {@code since} ticks ago; {@code knell}: ticks since the last of all (less than 0: not yet). */
-    static void requiem(PoseStack ps, MultiBufferSource b, WaterMesh.View view, float size, float shown, List<float[]> feet, int tolls, float since, float knell, float ground, float age, int seed) {
+    static void requiem(PoseStack ps, MultiBufferSource b, WaterMesh.View view, float size, float shown, int tolls, float since, float knell, float ground, float age, int seed) {
         float left = knell < 0 ? 1 : 1 - ramp(knell, 4, 22), power = Math.min(1, .35f + tolls * .11f);
-        VertexConsumer sign = BossMesh.see(b, SIGILS), light = BossMesh.light(b, SIGILS), ringSee = BossMesh.see(b, CIRCLE), ringLight = BossMesh.light(b, CIRCLE);
+        VertexConsumer sign = BossMesh.see(b, SIGILS), ringSee = BossMesh.see(b, CIRCLE), ringLight = BossMesh.light(b, CIRCLE);
         float k = shown * left;
         BossMesh.pool(ringSee, ps.last(), 0, ground + .035f, 0, size * 2, age * .0035f, BossMesh.argb(0xC9D2D3, .80f * k), FULL);
         BossMesh.pool(ringLight, ps.last(), 0, ground + .045f, 0, size * 2, age * .0035f, BossMesh.glow(SPIRIT, (.16f + .30f * power * (1 - ramp(since, 0, 18))) * k), FULL);
         BossMesh.pool(ringSee, ps.last(), 0, ground + .036f, 0, size * .92f, -age * .006f, BossMesh.argb(0xC9D2D3, .55f * k), FULL);
-        // The signs of the dead under each foe's feet
-        for (int i = 0; i < feet.size(); i++) {
-            float[] f = feet.get(i);
-            float s = 2.7f + .12f * Mth.sin(age * .12f + i);
-            sigil(sign, ps, v(f[0], f[1] + .06f, f[2]), s, age * .012f + i, (seed + i) & 7, BossMesh.argb(0xDCE6E5, .92f * k));
-            sigil(light, ps, v(f[0], f[1] + .07f, f[2]), s, age * .012f + i, (seed + i) & 7, BossMesh.glow(SPIRIT, (.10f + .25f * power) * k));
-        }
         for (int i = 0; i < 9; i++) {
             float a = i * Mth.TWO_PI / 9 - age * .0035f, r = size * .72f;
             sigil(sign, ps, flat(a).mul(r).add(0, ground + .05f, 0), 1.15f, -a + Mth.HALF_PI, i & 7, BossMesh.argb(0xDDE5E4, .75f * k));

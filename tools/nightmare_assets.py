@@ -447,30 +447,88 @@ def _drips(sec, at, over, n, seed):
     return x
 
 
-def sound_fang():
-    """.7 s: a wet blade through the air, a hard edge in it."""
-    sec = .7
+def _drum(sec, at, f, seed, skin=1.0):
+    """A war drum as wide as a man is tall: its skin, its belly, and the ground under it."""
     t = _t(sec)
-    x = _swish(sec, .10, .05, 700, 6000, 9930) * 1.3 + _swish(sec, .12, .08, 160, 900, 9931) * .9 + _drips(sec, .12, .25, 7, 9932) * .35
-    x += _tone(sec, 2300 * np.exp(-t * .8)) * np.exp(-np.clip(t - .08, 0, None) / .07) * (t > .08) * .10
-    return _done(_hall(x, .4, 9933, .13, 6000), .85)
+    s = np.clip(t - at, 0, None)
+    x = _thump(sec, at, f * 2.3, f, .26) * 1.7 + _thump(sec, at, f * 3.4, f * 1.59, .11) * .7 + _thump(sec, at, f, f * .5, .5) * .6
+    return x + _band(_noise(sec, seed), 180, 2200) * np.exp(-s / .016) * (t >= at) * skin
+
+
+def _iron(sec, at, seed, long=.16):
+    """Iron on iron: partials that agree on nothing."""
+    rng = np.random.default_rng(seed)
+    t = _t(sec)
+    s = np.clip(t - at, 0, None)
+    x = sum(np.sin(2 * np.pi * f * s * (1 + .0015 * rng.standard_normal()) + rng.random() * 6) * np.exp(-s / (long * (1.3 - i * .09))) * (.9 - .07 * i)
+            for i, f in enumerate((612, 1097, 1583, 2214, 2890, 3671, 4520, 5903)))
+    return (x * .35 + _band(_noise(sec, seed + 1), 2500, 9000) * np.exp(-s / .010) * .8) * (t >= at)
+
+
+def _horn(sec, at, long, f, seed, rough=1.0):
+    """A war horn, blown from far off: it climbs to its note, growls, and falls off it."""
+    t = _t(sec)
+    s = np.clip((t - at) / long, 0, 1)
+    pitch = f * (.90 + .10 * np.clip(s / .16, 0, 1) ** .6 - .05 * np.clip((s - .84) / .16, 0, 1)) * (1 + .004 * np.sin(2 * np.pi * 5.1 * t + seed))
+    ph = 2 * np.pi * np.cumsum(pitch) / RATE
+    blown = np.clip(s / .12, 0, 1) ** 1.4 * np.clip((1 - s) / .20, 0, 1) * (t >= at) * (t <= at + long)
+    x = sum(np.sin(k * ph + .3 * k) * a * blown ** (1 + .22 * k) for k, a in enumerate((1, .95, .8, .62, .46, .34, .24, .17, .11, .07), 1))
+    return np.tanh(x * (.8 + .5 * rough * (.5 + .5 * np.sin(2 * np.pi * 27 * t)))) * blown
+
+
+def _host(sec, seed):
+    """Many throats, a long way off."""
+    t = _t(sec)
+    return sum(_breath(sec, seed + i, v) * (.6 + .4 * np.sin(2 * np.pi * (1.3 + .7 * i) * t + i)) for i, v in enumerate(((430, 870, 2300), (610, 1020, 2500), (350, 760, 2100)))) / 2
+
+
+def sound_war():
+    """2.9 s: the host is called: a low horn, another answering under it, drums that walk."""
+    sec = 2.9
+    x = _horn(sec, .02, 1.9, 73.4, 1) * .85 + _horn(sec, .30, 1.8, 55.0, 2, 1.5) * .75 + _horn(sec, .34, 1.7, 77.8, 3) * .32
+    x += sum(_drum(sec, .05 + .30 * i, 46, 9900 + i, .7) * (.95 if i % 3 == 0 else .5) for i in range(8)) * .75 + _host(sec, 9915) * _swell(sec, 1.0, 1.4) * .35
+    return _done(_hall(np.tanh(x * .8), 1.7, 9920, .34, 2600), .95, .3)
+
+
+def sound_plunge():
+    """3 s: nothing under one's feet: air that rushes up, and a note that never stops going down."""
+    sec = 3.0
+    t = _t(sec)
+    rush = _band(_noise(sec, 9925), 140, 900) * np.clip(t / .9, 0, 1) ** 2 * 1.3 + _band(_noise(sec, 9926), 900, 3600) * np.clip(t / 1.6, 0, 1) ** 3 * .35
+    down = np.zeros_like(t)
+    for k in range(6):
+        place = (k / 6 + t / 3.6) % 1
+        down += np.sin(2 * np.pi * np.cumsum(880 * 2.0 ** (-6 * place)) / RATE) * np.sin(np.pi * place) ** 2
+    x = (rush * (.8 + .2 * np.sin(2 * np.pi * 3.1 * t)) + down * .30) * np.clip((sec - t) / .7, 0, 1) + _thump(sec, 0, 120, 34, .3)
+    return _done(_hall(x, 1.2, 9927, .25, 2600), .85, .2)
+
+
+def sound_fang():
+    """1 s: a drum of war, and on its beat a wet blade through the air that meets iron."""
+    sec = 1.0
+    t = _t(sec)
+    x = _drum(sec, .02, 58, 9934) * 1.25 + _iron(sec, .10, 9936, .13) * .42 +  _swish(sec, .10, .05, 700, 6000, 9930) * 1.3 + _swish(sec, .12, .08, 160, 900, 9931) * .9 + _drips(sec, .12, .25, 7, 9932) * .35
+    return _done(_hall(np.tanh(x * .9), .7, 9933, .2, 5000), .93)
 
 
 def sound_fuse():
-    """.9 s: blood drawn together: gulps rising into one hard note."""
-    sec = .9
+    """1.5 s: blood drawn together, a roll of drums that swells, and the horn that lets the host go."""
+    sec = 1.5
     t = _t(sec)
     x = sum(_thump(sec, .04 + .085 * i, 150 + 32 * i, 80 + 18 * i, .05) * (.5 + .08 * i) for i in range(7)) + _drips(sec, 0, .55, 14, 9940) * .5
-    x += _tone(sec, 540, 0, .004, 9) * np.exp(-np.clip(t - .62, 0, None) / .11) * (t > .62) * .5 + _swish(sec, .5, .2, 200, 1400, 9941) * .5
-    return _done(_hall(x, .5, 9942, .16, 5000), .85)
+    x += _tone(sec, 540, 0, .004, 9) * np.exp(-np.clip(t - .62, 0, None) / .11) * (t > .62) * .25
+    x = x * .55 + sum(_drum(sec, .02 + .062 * i, 50 + i * .6, 9943 + i, .8) * (.18 + .055 * i) for i in range(10)) * .8 + _horn(sec, .05, 1.1, 110, 4, 1.4) * .75 + _horn(sec, .08, 1.05, 164.8, 5) * .35
+    return _done(_hall(np.tanh(x * .85), 1.1, 9942, .28, 3600), .93)
 
 
 def sound_scythe():
-    """1.3 s: something great and heavy swung all the way round, and what it leaves."""
-    sec = 1.3
+    """2.8 s: something great and heavy swung all the way round through a host: the ground struck, iron thrown down, a cry, and what is left."""
+    sec = 2.8
     x = _swish(sec, .26, .15, 120, 1700, 9950) * 1.7 + _swish(sec, .30, .07, 1500, 8000, 9951) * .9 + _thump(sec, .24, 130, 36, .22) * 1.3 + _drips(sec, .4, .6, 12, 9952) * .3
-    x += _tone(sec, 1480 * np.exp(-_t(sec) * .5), 0, .003) * np.exp(-np.clip(_t(sec) - .28, 0, None) / .22) * (_t(sec) > .28) * .16
-    return _done(_hall(x, .8, 9953, .2, 5000), .95)
+    x += _tone(sec, 1480 * np.exp(-_t(sec) * .5), 0, .003) * np.exp(-np.clip(_t(sec) - .28, 0, None) / .22) * (_t(sec) > .28) * .10
+    x += _drum(sec, .26, 38, 9954) * 2.2 + _drum(sec, .30, 61, 9955) * 1.1 + sum(_iron(sec, .27 + .09 * i ** 1.25, 9956 + 3 * i, .30 - .025 * i) * (.62 - .07 * i) for i in range(7))
+    x += _host(sec, 9980) * _swell(sec, .5, 1.9) * .62 + _horn(sec, .34, 1.9, 55, 6, 1.8) * .45 + _drum(sec, 1.15, 40, 9990, .4) * .7 + _drum(sec, 1.75, 40, 9991, .3) * .45
+    return _done(_hall(np.tanh(x * .75), 1.9, 9953, .32, 3400), .98, .4)
 
 
 def _backwards(x):
@@ -639,7 +697,7 @@ def sound_eyes():
     return _done(_hall(x, 1.0, 10111, .28, 5200), .82)
 
 
-SOUNDS = {"fang": sound_fang, "fuse": sound_fuse, "scythe": sound_scythe, "naught": sound_naught, "open": sound_open, "swallow": sound_swallow, "fall": sound_fall, "burst": sound_burst,
+SOUNDS = {"war": sound_war, "plunge": sound_plunge, "fang": sound_fang, "fuse": sound_fuse, "scythe": sound_scythe, "naught": sound_naught, "open": sound_open, "swallow": sound_swallow, "fall": sound_fall, "burst": sound_burst,
           "abyss": sound_abyss, "collapse": sound_collapse, "requiem": sound_requiem, "bell": sound_bell, "knell": sound_knell, "despair": sound_despair, "sketch": sound_sketch, "ink": sound_ink,
           "dream": sound_dream, "eyes": sound_eyes}
 
@@ -653,7 +711,23 @@ def write_sounds():
     g.write_json("sounds.json", events)
 
 
+def stunned_icon():
+    """18 x 18: a figure falling down a hole, limbs loose."""
+    S = 144
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    for r, c in ((70, (92, 74, 160, 255)), (60, (44, 32, 92, 255)), (46, (20, 13, 48, 255)), (30, (6, 4, 16, 255))):
+        d.ellipse((72 - r, 72 - r, 72 + r, 72 + r), fill=c)
+    for w, c in ((20, (14, 9, 30, 255)), (11, (226, 218, 255, 255))):
+        d.line((72, 58, 72, 88), fill=c, width=w + 4)
+        for q in ((72, 62, 44, 40), (72, 62, 102, 44), (72, 86, 50, 112), (72, 86, 98, 108)):
+            d.line(q, fill=c, width=w)
+        d.ellipse((72 - w * .9 - 3, 40 - w * .9 - 3, 72 + w * .9 + 3, 40 + w * .9 + 3), fill=c)
+    return img.resize((18, 18), Image.LANCZOS)
+
+
 def main():
+    g.save(stunned_icon(), "textures/mob_effect/stunned.png")
     for name, fn in (("sigils", sigils), ("circle", circle)):
         g.save(fn(), DIR + name + ".png")
         g.write_json(DIR + name + ".png.mcmeta", {"texture": {"blur": True}})

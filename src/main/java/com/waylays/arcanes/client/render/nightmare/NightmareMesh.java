@@ -34,7 +34,7 @@ final class NightmareMesh {
         return BossMesh.ramp(x, a, b);
     }
 
-    private static void corner(VertexConsumer c, PoseStack.Pose p, Vector3f at, float u, float v, int look, Vector3f n) {
+    static void corner(VertexConsumer c, PoseStack.Pose p, Vector3f at, float u, float v, int look, Vector3f n) {
         RenderHelper.vertex(c, p, at.x, at.y, at.z, u, v, look, FULL, n.x, n.y, n.z);
     }
 
@@ -183,6 +183,82 @@ final class NightmareMesh {
             Vector3f[] th = {root, new Vector3f(root).add(new Vector3f(turn).mul(-.22f * k)).add(0, s * .14f * k, 0), new Vector3f(root).add(new Vector3f(turn).mul(-.46f * k)).add(0, s * .20f * k, 0)};
             blade(c, ps.last(), th, new float[]{.09f, .06f, .004f}, new float[]{.03f, .02f, .003f}, out, 1, seed + 8 + s);
         }
+    }
+
+    /** A weapon of blood standing in the ground at {@code foot}, along {@code up}, its flat across {@code side}: a sword (0), a spear (1), an axe (2), a torn standard (3). */
+    static void weapon(PoseStack ps, MultiBufferSource b, Vector3f foot, Vector3f up, Vector3f side, int what, float k, float age, int seed) {
+        if (k < .03f) {
+            return;
+        }
+        VertexConsumer c = NightmareLook.of(b, Stuff.BLOOD);
+        Vector3f flat = new Vector3f(up).cross(side).normalize(), wide = new Vector3f(flat).cross(up).normalize();
+        if (what == 0) {
+            // Point down: a long blade, its guard, a grip
+            piece(c, ps, foot, up, 0, 1.35f, .105f, .125f, .030f, k, wide, seed);
+            piece(c, ps, new Vector3f(foot).add(new Vector3f(up).mul(1.38f * k)).sub(new Vector3f(wide).mul(.34f * k)), wide, 0, .68f, .055f, .055f, .05f, k, up, seed + 1);
+            piece(c, ps, foot, up, 1.38f, 1.78f, .035f, .035f, .035f, k, wide, seed + 2);
+            ball(c, ps.last(), new Vector3f(up).mul(1.84f * k).add(foot), .075f * k, look(0, 1, hash(seed), 1));
+            return;
+        }
+        float tall = what == 3 ? 2.9f : what == 1 ? 2.3f : 1.75f;
+        piece(c, ps, foot, up, 0, tall, .034f, .030f, .032f, k, wide, seed);
+        if (what == 2) {
+            // Its head: a crescent on one side, a beak on the other
+            Vector3f at = new Vector3f(up).mul(tall * .90f * k).add(foot);
+            Vector3f[] edge = new Vector3f[7];
+            float[] w = new float[7], h = new float[7];
+            for (int i = 0; i < 7; i++) {
+                float a = (i / 6f - .5f) * 2.1f;
+                edge[i] = new Vector3f(at).add(new Vector3f(wide).mul((.10f + .30f * Mth.cos(a)) * k)).add(new Vector3f(up).mul(.44f * Mth.sin(a) * k));
+                w[i] = .16f * Mth.sqrt(Math.max(0, 1 - Mth.abs(i / 3f - 1))) * k + .004f;
+                h[i] = .035f * k;
+            }
+            blade(c, ps.last(), edge, w, h, wide, 1, seed + 3);
+            Vector3f back = new Vector3f(wide).negate();
+            piece(c, ps, at, back, 0, .36f, .07f, .003f, .03f, k, up, seed + 4);
+            return;
+        }
+        // A leaf of a spearhead
+        Vector3f[] spine = new Vector3f[5];
+        float[] w = {.03f * k, .115f * k, .085f * k, .045f * k, .003f}, h = {.03f * k, .035f * k, .03f * k, .02f * k, .003f};
+        for (int i = 0; i < 5; i++) {
+            spine[i] = new Vector3f(up).mul((tall + .15f * i) * k).add(foot);
+        }
+        blade(c, ps.last(), spine, w, h, wide, 1, seed + 5);
+        if (what == 3) {
+            // The standard: a cloth of blood from a bar, that frays and stirs
+            Vector3f bar = new Vector3f(up).mul((tall - .18f) * k).add(foot);
+            piece(c, ps, new Vector3f(bar).sub(new Vector3f(wide).mul(.52f * k)), wide, 0, 1.04f, .028f, .028f, .028f, k, up, seed + 6);
+            VertexConsumer cloth = NightmareLook.of(b, Stuff.RIBBON);
+            int look = look(1, 1, hash(seed + 7), .95f), rows = 8;
+            Vector3f[] last = null;
+            for (int i = 0; i <= rows; i++) {
+                float f = (float) i / rows, wave = (.05f + .20f * f) * Mth.sin(f * 5 - age * .22f + seed) * k;
+                Vector3f mid = new Vector3f(bar).add(0, -1.45f * f * k, 0).add(new Vector3f(flat).mul(wave));
+                Vector3f[] now = {new Vector3f(mid).sub(new Vector3f(wide).mul(.46f * k)), new Vector3f(mid).add(new Vector3f(wide).mul(.46f * k))};
+                if (last != null) {
+                    float f0 = (float) (i - 1) / rows * .85f, f1 = f * .85f;
+                    corner(cloth, ps.last(), last[0], f0, .04f, look, flat);
+                    corner(cloth, ps.last(), last[1], f0, .96f, look, flat);
+                    corner(cloth, ps.last(), now[1], f1, .96f, look, flat);
+                    corner(cloth, ps.last(), now[0], f1, .04f, look, flat);
+                }
+                last = now;
+            }
+        }
+    }
+
+    /** A straight piece of it from {@code from} to {@code to} along {@code way}, from {@code foot}. */
+    private static void piece(VertexConsumer c, PoseStack ps, Vector3f foot, Vector3f way, float from, float to, float wide0, float wide1, float thick, float k, Vector3f edge, int seed) {
+        Vector3f[] spine = new Vector3f[4];
+        float[] w = new float[4], h = new float[4];
+        for (int i = 0; i < 4; i++) {
+            float f = i / 3f;
+            spine[i] = new Vector3f(way).mul(Mth.lerp(f, from, to) * k).add(foot);
+            w[i] = Mth.lerp(f, wide0, wide1) * k;
+            h[i] = thick * k;
+        }
+        blade(c, ps.last(), spine, w, h, edge, 1, seed);
     }
 
     /**

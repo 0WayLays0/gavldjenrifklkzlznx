@@ -92,7 +92,8 @@ public final class ClientSmokeTest {
     private static final int SPELL_LEVEL = 5;
     private static final int SETTLE_TICKS = 100;
     private static final int TICKS_PER_SPELL = 80;
-    private static final int RECAST_DELAY = 60;
+    /** Later than the slowest summons takes to come (Monstrous Bloom hatches after 60 ticks), on a server that lags behind the client too. */
+    private static final int RECAST_DELAY = 74;
     /** Let the last spells (the ultimates, about 8 s) finish before stopping. */
     private static final int FINAL_TICKS = 260;
     private static final long WATCHDOG_SECONDS = 1950;
@@ -318,9 +319,9 @@ public final class ClientSmokeTest {
                 case "iron_wall" -> new int[]{9, 32, 55};
                 case "magnetic_flight" -> new int[]{14, 40, 54};
                 // Nightmare: see nightmareAgain for what is added on the way
-                case "crimson_fang_dance" -> new int[]{9, 30, 52};
+                case "crimson_fang_dance" -> new int[]{9, 44, 58};
                 case "devouring_nothingness" -> new int[]{14, 36, 58};
-                case "abyss_of_a_thousand_shadows" -> new int[]{18, 40, 58};
+                case "abyss_of_a_thousand_shadows" -> new int[]{13, 18, 53};
                 case "requiem_of_the_departed" -> new int[]{26, 44, 58};
                 case "embrace_of_despair" -> new int[]{13, 26, 50};
                 case "sketch_of_the_impossible" -> new int[]{12, 23, 56};
@@ -994,6 +995,9 @@ public final class ClientSmokeTest {
                     e.discard();
                 }
                 lastDummy = null;
+                // Nothing left on them by the spells before, no rain
+                player.removeAllEffects();
+                level.setWeatherParameters(6000, 0, false, false);
             }
             // Off the Flying Stack, so every spell is cast from the ground
             player.stopRiding();
