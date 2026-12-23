@@ -5,10 +5,13 @@ import com.waylays.arcanes.network.MusicPackets;
 import com.waylays.arcanes.rp.RpConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -29,8 +32,8 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 
 /**
- * The server side of the music player: who plays what, to whom it carries. A player's music is heard by the players
- * within its range (in the same world); those who have not got its file ask for it, the server asks the player playing
+ * The server side of the music player: who plays what, where, to whom it carries. A player's music stays where they set it
+ * off, wherever they go then, and is heard by the players within its range of there (in the same world); those who have not got its file ask for it, the server asks the player playing
  * it to send it up (once), keeps it a while (a few files at most, the oldest let go first) and passes it on to them a
  * piece at a time. Pieces go no faster than the config's rate ({@link RpConfig#MUSIC_RATE}), and only a few to a player
  * before they say they got them ({@link MusicPackets#DOWN_WINDOW}): the game's own packets never wait behind a file.
@@ -45,8 +48,10 @@ public final class MusicRelay {
     /** A file sent up that has stopped coming for this long (ms) is asked for again, when someone wants it. */
     private static final long UPLOAD_STALLED = 5000;
 
-    /** A player's music: what, how loud, how far, since when (server time, ms), and who hears it now. */
+    /** A player's music: what, where, how loud, how far, since when (server time, ms), and who hears it now. */
     private static final class Playing {
+        ResourceKey<Level> world;
+        Vec3 at;
         String hash;
         String title;
         float volume;
@@ -56,6 +61,11 @@ public final class MusicRelay {
         int lengthMs;
         int size;
         final Set<UUID> listeners = new HashSet<>();
+
+        /** Whether {@code l} is within its range, or {@code margin} past it. */
+        boolean carriesTo(Player l, double margin) {
+            return range > 0 && l.level().dimension().equals(world) && l.position().distanceToSqr(at) <= (range + margin) * (range + margin);
+        }
     }
 
     /** A file being sent up, or kept. */
@@ -132,6 +142,12 @@ public final class MusicRelay {
         return PLAYING.containsKey(player.getUUID());
     }
 
+    /** Whether this player's music carries to {@code other} from where it is played (for the tests). */
+    public static boolean carries(Player player, Player other) {
+        Playing p = PLAYING.get(player.getUUID());
+        return p != null && p.carriesTo(other, 0);
+    }
+
     public static void start(ServerPlayer player, MusicPackets.Start s) {
         if (!allowed(player)) {
             // Not (or no longer) staff: what they played stops for everyone
@@ -139,7 +155,12 @@ public final class MusicRelay {
             player.displayClientMessage(Component.translatable("ui.arcanes_oublies.music.staff_only").withStyle(ChatFormatting.GRAY), true);
             return;
         }
-        if (!HASH.matcher(s.hash()).matches()) {
+        begin(player, s);
+    }
+
+    /** Plays it, whoever they are (the tests start here). */
+    public static void begin(ServerPlayer player, MusicPackets.Start s) {
+        if (!HASH.matcher(s.hash()).matches() || !Double.isFinite(s.at().x) || !Double.isFinite(s.at().y) || !Double.isFinite(s.at().z)) {
             return;
         }
         Playing p = PLAYING.computeIfAbsent(player.getUUID(), id -> new Playing());
@@ -147,7 +168,9 @@ public final class MusicRelay {
         p.hash = s.hash();
         p.title = s.title();
         p.volume = Mth.clamp(s.volume(), 0, 1);
-        p.range = Mth.clamp(s.range(), 0, 64);
+        p.range = Mth.clamp(s.range(), 0, MusicPackets.MAX_RANGE);
+        p.world = s.world();
+        p.at = s.at();
         p.loop = s.loop();
         p.startedAt = now() - Math.max(0, s.offsetMs());
         p.lengthMs = Math.max(0, s.lengthMs());
@@ -172,24 +195,24 @@ public final class MusicRelay {
     public static void stop(ServerPlayer player) {
         Playing p = PLAYING.remove(player.getUUID());
         if (p != null) {
-            halt(player.getServer(), player.getId(), p.listeners);
+            halt(player.getServer(), player.getUUID(), p.listeners);
         }
     }
 
-    private static void halt(MinecraftServer server, int entityId, Set<UUID> listeners) {
+    private static void halt(MinecraftServer server, UUID source, Set<UUID> listeners) {
         if (server == null) {
             return;
         }
         for (UUID id : listeners) {
             ServerPlayer l = server.getPlayerList().getPlayer(id);
             if (l != null) {
-                PacketDistributor.sendToPlayer(l, new MusicPackets.Halt(entityId));
+                PacketDistributor.sendToPlayer(l, new MusicPackets.Halt(source));
             }
         }
     }
 
     private static MusicPackets.Play play(ServerPlayer source, Playing p) {
-        return new MusicPackets.Play(source.getId(), p.hash, p.title, p.volume, p.range, p.loop, offset(p), p.lengthMs);
+        return new MusicPackets.Play(source.getUUID(), p.hash, p.title, p.volume, p.range, p.loop, offset(p), p.lengthMs, p.world, p.at);
     }
 
     /** A listener asks for a file: sent from the store, or asked of the player playing it. */
@@ -430,7 +453,7 @@ public final class MusicRelay {
             }
             if (!p.loop && p.lengthMs > 0 && now() - p.startedAt > p.lengthMs + 3000L) {
                 // Over, and the player has not started anything else
-                halt(server, source.getId(), p.listeners);
+                halt(server, e.getKey(), p.listeners);
                 gone.add(e.getKey());
                 continue;
             }
@@ -438,15 +461,14 @@ public final class MusicRelay {
                 if (l == source) {
                     continue;
                 }
-                boolean sameWorld = l.level() == source.level();
-                double d = sameWorld ? l.distanceTo(source) : Double.MAX_VALUE;
+                // From where the music is played, not from the player who set it off
                 boolean hears = p.listeners.contains(l.getUUID());
-                if (!hears && p.range > 0 && d <= p.range + HEAR_MARGIN) {
+                if (!hears && p.carriesTo(l, HEAR_MARGIN)) {
                     p.listeners.add(l.getUUID());
                     PacketDistributor.sendToPlayer(l, play(source, p));
-                } else if (hears && (p.range == 0 || d > p.range + LOSE_MARGIN)) {
+                } else if (hears && !p.carriesTo(l, LOSE_MARGIN)) {
                     p.listeners.remove(l.getUUID());
-                    PacketDistributor.sendToPlayer(l, new MusicPackets.Halt(source.getId()));
+                    PacketDistributor.sendToPlayer(l, new MusicPackets.Halt(e.getKey()));
                 }
             }
         }
@@ -466,25 +488,22 @@ public final class MusicRelay {
         }
     }
 
-    /** A player gone to another world (or back from the dead) is someone new to those around: told again of the music. */
+    /** A player gone to another world, or back from the dead, is told again of the music around them (their own stays where it is). */
     @SubscribeEvent
     public static void onChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
-        forget(event.getEntity().getUUID());
+        tellAgain(event.getEntity());
     }
 
     @SubscribeEvent
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
-        forget(event.getEntity().getUUID());
+        tellAgain(event.getEntity());
     }
 
-    private static void forget(UUID player) {
-        for (Playing p : PLAYING.values()) {
-            p.listeners.remove(player);
-        }
-        Playing own = PLAYING.get(player);
-        if (own != null) {
-            // Their own music's listeners have to be told of the new body it now plays on
-            own.listeners.clear();
+    private static void tellAgain(Player player) {
+        for (Map.Entry<UUID, Playing> e : PLAYING.entrySet()) {
+            if (e.getValue().listeners.remove(player.getUUID()) && player instanceof ServerPlayer l) {
+                PacketDistributor.sendToPlayer(l, new MusicPackets.Halt(e.getKey()));
+            }
         }
     }
 

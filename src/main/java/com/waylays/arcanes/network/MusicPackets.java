@@ -3,17 +3,23 @@ package com.waylays.arcanes.network;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.client.music.RemoteMusic;
 import com.waylays.arcanes.music.MusicRelay;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
+import java.util.UUID;
+
 /**
- * The music player's packets. A player's music is played on the player: they tell the server what they play (a track
- * known by the hash of its file, its title, how loud, how far it carries, whether it loops); the server tells the players
- * in range, who ask for the file if they have not got it; the server asks the player playing it to send it up, in
+ * The music player's packets. A player's music is played where they set it off, and stays there: they tell the server what
+ * they play (a track known by the hash of its file, its title, how loud, how far it carries, whether it loops) and where;
+ * the server tells the players in range, who ask for the file if they have not got it; the server asks the player playing it to send it up, in
  * pieces, and passes it on to them, in pieces too. Each piece is answered ({@link UpGot}, {@link Got}), and only a few
  * go unanswered at once ({@link #UP_WINDOW}, {@link #DOWN_WINDOW}): a file never piles up in a connection ahead of the
  * game's own packets (moves, commands, chat), which a flood of music held back for seconds before.
@@ -27,6 +33,8 @@ public final class MusicPackets {
     public static final int DOWN_CHUNK = 32 * 1024;
     /** How many pieces may be on their way up, not yet answered by the server; and on their way down to a player. */
     public static final int UP_WINDOW = 3, DOWN_WINDOW = 4;
+    /** How far music can carry, blocks. */
+    public static final int MAX_RANGE = 256;
     static final int HASH = 40, TITLE = 160;
 
     private MusicPackets() {}
@@ -53,15 +61,16 @@ public final class MusicPackets {
     /**
      * A player plays a track: {@code hash} of its file, its {@code title}, {@code volume} (0 to 1), {@code range} in blocks
      * (0: only the player hears it), whether it {@code loop}s, {@code offsetMs} into it now, {@code lengthMs} long (0 if
-     * not known). Sent again whenever one of these changes.
+     * not known), played at {@code at} in {@code world}. Sent again whenever one of these changes.
      */
-    public record Start(String hash, String title, float volume, int range, boolean loop, int offsetMs, int lengthMs, int size)
+    public record Start(String hash, String title, float volume, int range, boolean loop, int offsetMs, int lengthMs, int size, ResourceKey<Level> world, Vec3 at)
             implements CustomPacketPayload {
         public static final Type<Start> TYPE = payload("start");
         public static final StreamCodec<FriendlyByteBuf, Start> CODEC = CustomPacketPayload.codec(Start::write, Start::new);
 
         Start(FriendlyByteBuf buf) {
-            this(buf.readUtf(HASH), buf.readUtf(TITLE), buf.readFloat(), buf.readVarInt(), buf.readBoolean(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt());
+            this(buf.readUtf(HASH), buf.readUtf(TITLE), buf.readFloat(), buf.readVarInt(), buf.readBoolean(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
+                    buf.readResourceKey(Registries.DIMENSION), buf.readVec3());
         }
 
         void write(FriendlyByteBuf buf) {
@@ -73,6 +82,8 @@ public final class MusicPackets {
             buf.writeVarInt(offsetMs);
             buf.writeVarInt(lengthMs);
             buf.writeVarInt(size);
+            buf.writeResourceKey(world);
+            buf.writeVec3(at);
         }
 
         @Override
@@ -184,18 +195,19 @@ public final class MusicPackets {
 
     // ---------------------------------------------------------------- server to client
 
-    /** The player with entity {@code entityId} plays this track, {@code offsetMs} into it: heard here if in range. */
-    public record Play(int entityId, String hash, String title, float volume, int range, boolean loop, int offsetMs, int lengthMs)
+    /** The player {@code source} plays this track at {@code at} in {@code world}, {@code offsetMs} into it: heard here if in range. */
+    public record Play(UUID source, String hash, String title, float volume, int range, boolean loop, int offsetMs, int lengthMs, ResourceKey<Level> world, Vec3 at)
             implements CustomPacketPayload {
         public static final Type<Play> TYPE = payload("play");
         public static final StreamCodec<FriendlyByteBuf, Play> CODEC = CustomPacketPayload.codec(Play::write, Play::new);
 
         Play(FriendlyByteBuf buf) {
-            this(buf.readVarInt(), buf.readUtf(HASH), buf.readUtf(TITLE), buf.readFloat(), buf.readVarInt(), buf.readBoolean(), buf.readVarInt(), buf.readVarInt());
+            this(buf.readUUID(), buf.readUtf(HASH), buf.readUtf(TITLE), buf.readFloat(), buf.readVarInt(), buf.readBoolean(), buf.readVarInt(), buf.readVarInt(),
+                    buf.readResourceKey(Registries.DIMENSION), buf.readVec3());
         }
 
         void write(FriendlyByteBuf buf) {
-            buf.writeVarInt(entityId);
+            buf.writeUUID(source);
             buf.writeUtf(hash, HASH);
             buf.writeUtf(title, TITLE);
             buf.writeFloat(volume);
@@ -203,6 +215,8 @@ public final class MusicPackets {
             buf.writeBoolean(loop);
             buf.writeVarInt(offsetMs);
             buf.writeVarInt(lengthMs);
+            buf.writeResourceKey(world);
+            buf.writeVec3(at);
         }
 
         @Override
@@ -215,17 +229,17 @@ public final class MusicPackets {
         }
     }
 
-    /** The player with entity {@code entityId} stopped their music (or went out of range). */
-    public record Halt(int entityId) implements CustomPacketPayload {
+    /** The music of the player {@code source} is over, or no longer heard from here. */
+    public record Halt(UUID source) implements CustomPacketPayload {
         public static final Type<Halt> TYPE = payload("halt");
         public static final StreamCodec<FriendlyByteBuf, Halt> CODEC = CustomPacketPayload.codec(Halt::write, Halt::new);
 
         Halt(FriendlyByteBuf buf) {
-            this(buf.readVarInt());
+            this(buf.readUUID());
         }
 
         void write(FriendlyByteBuf buf) {
-            buf.writeVarInt(entityId);
+            buf.writeUUID(source);
         }
 
         @Override
@@ -234,7 +248,7 @@ public final class MusicPackets {
         }
 
         void handle(IPayloadContext context) {
-            RemoteMusic.halt(entityId);
+            RemoteMusic.halt(source);
         }
     }
 

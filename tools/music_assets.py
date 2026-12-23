@@ -37,7 +37,7 @@ VIOLET = (150, 96, 230)
 CYAN = (110, 210, 255)
 
 #: The ranges the player's music can be heard to (blocks); 0: only by the player.
-RANGES = (8, 16, 24, 32, 48, 64)
+RANGES = (8, 16, 32, 48, 64, 96, 128, 192, 256)
 
 
 def _rounded(d, box, r, fill=None, outline=None, width=1):
@@ -114,7 +114,8 @@ def window_texture():
 
 #: The icons, in order on their sheet (8 a row, each 16 GUI pixels drawn at 32).
 ICONS = ("play", "pause", "prev", "next", "shuffle", "repeat", "repeat_one", "star", "star_full", "plus", "folder", "refresh",
-         "trash", "note", "speaker", "range", "search", "library", "close", "playlist", "disc", "muted", "lock", "check")
+         "trash", "note", "speaker", "range", "search", "library", "close", "playlist", "disc", "muted", "lock", "check",
+         "pin")
 
 
 def _icon(name):
@@ -220,6 +221,11 @@ def _icon(name):
         d.arc((.3 * n, .12 * n, .7 * n, .6 * n), 180, 360, fill=c, width=10)
     elif name == "check":
         line([(.16, .52), (.4, .76), (.86, .24)], width=14)
+    elif name == "pin":
+        # A place on a map
+        d.ellipse((.2 * n, .06 * n, .8 * n, .66 * n), fill=c)
+        poly([(.235, .5), (.765, .5), (.5, .95)])
+        d.ellipse((.37 * n, .23 * n, .63 * n, .49 * n), fill=(0, 0, 0, 0))
     small = img.resize((32, 32), Image.LANCZOS)
     return small
 
@@ -402,6 +408,8 @@ def sounds():
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
             events = json.load(f)
+    for old in [k for k in events if k.startswith("music_player.r")]:
+        del events[old]
     for r in RANGES:
         events[f"music_player.r{r}"] = {"sounds": [{"name": "arcanes_oublies:music/silence", "stream": True, "attenuation_distance": r}]}
     events["music_player.self"] = {"sounds": [{"name": "arcanes_oublies:music/silence", "stream": True}]}

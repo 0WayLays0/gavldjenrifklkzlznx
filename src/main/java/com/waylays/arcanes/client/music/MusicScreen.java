@@ -40,7 +40,7 @@ public class MusicScreen extends Screen {
     /** The icons on their sheet (8 a row). */
     private enum Icon {
         PLAY, PAUSE, PREV, NEXT, SHUFFLE, REPEAT, REPEAT_ONE, STAR, STAR_FULL, PLUS, FOLDER, REFRESH, TRASH, NOTE, SPEAKER, RANGE, SEARCH,
-        LIBRARY, CLOSE, PLAYLIST, DISC, MUTED, LOCK, CHECK
+        LIBRARY, CLOSE, PLAYLIST, DISC, MUTED, LOCK, CHECK, PIN
     }
 
     private enum View { LIBRARY, FAVORITES, PLAYLIST }
@@ -153,7 +153,7 @@ public class MusicScreen extends Screen {
     private void icon(GuiGraphics g, Icon icon, int x, int y, int size, int color) {
         int i = icon.ordinal();
         g.setColor((color >> 16 & 0xFF) / 255f, (color >> 8 & 0xFF) / 255f, (color & 0xFF) / 255f, (color >>> 24) / 255f);
-        blended(() -> g.blit(ICONS, x, y, size, size, (i % 8) * 32, (i / 8) * 32, 32, 32, 256, 96));
+        blended(() -> g.blit(ICONS, x, y, size, size, (i % 8) * 32, (i / 8) * 32, 32, 32, 256, 128));
         g.setColor(1, 1, 1, 1);
     }
 
@@ -288,7 +288,7 @@ public class MusicScreen extends Screen {
         if (!heard.isEmpty() && minecraft != null && minecraft.level != null) {
             int hy = 160;
             var e = heard.entrySet().iterator().next();
-            var who = minecraft.level.getEntity(e.getKey());
+            var who = minecraft.level.getPlayerByUUID(e.getKey());
             icon(g, Icon.RANGE, SIDE_X0 + 2, hy, 8, CYAN);
             small(g, fit((who != null ? who.getName().getString() + " : " : "") + e.getValue(), 100), SIDE_X0 + 12, hy + 1.5f, CYAN);
         }
@@ -476,6 +476,12 @@ public class MusicScreen extends Screen {
         Icon rep = lib.repeat == MusicLibrary.Repeat.ONE ? Icon.REPEAT_ONE : Icon.REPEAT;
         button(g, rep, c + 40, by + 2, 10, mx, my, lib.repeat != MusicLibrary.Repeat.OFF,
                 Component.translatable("ui.arcanes_oublies.music.repeat_" + lib.repeat.name().toLowerCase(Locale.ROOT)));
+        if (MusicPlayer.placed()) {
+            // Where it is played, and to bring it here
+            double far = MusicPlayer.distance();
+            button(g, Icon.PIN, c + 62, by + 2, 10, mx, my, false, far < 0 ? Component.translatable("ui.arcanes_oublies.music.place_other_world")
+                    : Component.translatable("ui.arcanes_oublies.music.place", Math.round(far)));
+        }
         // Bars dancing to the music
         for (int b = 0; b < bars.length; b++) {
             float level = MusicPlayer.level(b * 25L);
@@ -711,6 +717,11 @@ public class MusicScreen extends Screen {
             click();
             MusicLibrary.Repeat[] all = MusicLibrary.Repeat.values();
             MusicPlayer.setRepeat(all[(lib.repeat.ordinal() + 1) % all.length]);
+            return true;
+        }
+        if (in(mx, my, c + 61, by, c + 73, by + 14) && MusicPlayer.placed()) {
+            click();
+            MusicPlayer.bringHere();
             return true;
         }
         if (in(mx, my, SLIDER_X0 - 4, VOL_Y - 5, SLIDER_X1 + 4, VOL_Y + 5)) {

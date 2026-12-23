@@ -6,6 +6,9 @@ import com.waylays.arcanes.rp.RpConfig;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.sounds.SoundManager;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import javax.annotation.Nullable;
@@ -17,9 +20,9 @@ import java.util.Random;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * The player's own music: the track playing (on the player, heard as far as its range), the queue it came from, where it
- * is in it, paused or not; next, previous, repeat and shuffle. The server is told what plays, so that the players near
- * hear it too.
+ * The player's own music: the track playing (from where the player set it off, wherever they go then, heard as far as its
+ * range; or in their ears only), the queue it came from, where it is in it, paused or not; next, previous, repeat and
+ * shuffle. The server is told what plays and where, so that the players near there hear it too.
  */
 public final class MusicPlayer {
     private static final Random RANDOM = new Random();
@@ -36,6 +39,11 @@ public final class MusicPlayer {
     private static int lengthMs;
     private static boolean paused;
     private static boolean loading;
+    /** Where the music is played: where the player was when they set it off (or had it brought to them). */
+    @Nullable
+    private static ResourceKey<Level> world;
+    @Nullable
+    private static Vec3 place;
     /** Where it is in the track, ms, and the moment that was last brought up to date. */
     private static double positionMs;
     private static long lastNanos;
@@ -127,7 +135,52 @@ public final class MusicPlayer {
             queue.add(0, track);
         }
         reorder(queue.indexOf(track));
+        settleHere();
         load(track);
+    }
+
+    /** The music is played from where the player is now. */
+    private static void settleHere() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null) {
+            world = mc.player.level().dimension();
+            place = mc.player.position().add(0, mc.player.getBbHeight() * .6, 0);
+        }
+    }
+
+    /** Whether the music is played somewhere, not in the player's ears only. */
+    public static boolean placed() {
+        return current != null && place != null && MusicLibrary.get().range > 0;
+    }
+
+    /** How far from the player the music is played, blocks; -1 if in another world. */
+    public static double distance() {
+        Minecraft mc = Minecraft.getInstance();
+        return place == null || mc.player == null || !mc.player.level().dimension().equals(world) ? -1 : Math.sqrt(mc.player.position().distanceToSqr(place));
+    }
+
+    /** Brings the music to where the player is, as it plays. */
+    public static void bringHere() {
+        if (!placed()) {
+            return;
+        }
+        boolean far = away();
+        settleHere();
+        if (paused || loading) {
+            return;
+        }
+        if (far || instance == null) {
+            startAt(positionMs);
+        } else {
+            instance.moveTo(place);
+            tellServer();
+        }
+    }
+
+    /** Whether the player is in another world than their music: they do not hear it, but it goes on for those there. */
+    private static boolean away() {
+        Minecraft mc = Minecraft.getInstance();
+        return placed() && mc.level != null && !mc.level.dimension().equals(world);
     }
 
     /** The order the queue plays in: in order, or shuffled with {@code first} first. */
@@ -184,6 +237,10 @@ public final class MusicPlayer {
         int r = MusicSoundInstance.snap(range);
         if (r == lib.range) {
             return;
+        }
+        if (lib.range <= 0) {
+            // Out of the player's ears: it is played from here
+            settleHere();
         }
         lib.range = r;
         lib.save();
@@ -244,11 +301,16 @@ public final class MusicPlayer {
             return;
         }
         MusicLibrary lib = MusicLibrary.get();
+        if (place == null) {
+            settleHere();
+        }
         try {
-            MusicStream stream = new MusicStream(bytes, current.ext, (long) ms, lib.repeat == MusicLibrary.Repeat.ONE, levels);
-            instance = new MusicSoundInstance(mc.player, stream, lib.volume, lib.range);
-            mc.getSoundManager().play(instance);
-            mc.getMusicManager().stopPlaying();
+            if (!away()) {
+                MusicStream stream = new MusicStream(bytes, current.ext, (long) ms, lib.repeat == MusicLibrary.Repeat.ONE, levels);
+                instance = lib.range <= 0 ? new MusicSoundInstance(mc.player, stream, lib.volume) : new MusicSoundInstance(world, place, stream, lib.volume, lib.range);
+                mc.getSoundManager().play(instance);
+                mc.getMusicManager().stopPlaying();
+            }
             heardOnce = false;
             silentTicks = 0;
         } catch (Exception | LinkageError e) {
@@ -308,6 +370,8 @@ public final class MusicPlayer {
         paused = false;
         loading = false;
         positionMs = 0;
+        place = null;
+        world = null;
         sentRange = -1;
         uploadNext = -1;
     }
@@ -361,7 +425,7 @@ public final class MusicPlayer {
         }
         int size = bytes == null ? 0 : bytes.length;
         PacketDistributor.sendToServer(new MusicPackets.Start(hash, current.artist != null ? current.artist + " - " + current.title : current.title,
-                lib.volume, lib.range, lib.repeat == MusicLibrary.Repeat.ONE, (int) positionMs, lengthMs(), size));
+                lib.volume, lib.range, lib.repeat == MusicLibrary.Repeat.ONE, (int) positionMs, lengthMs(), size, world, place));
         sentRange = lib.range;
     }
 
@@ -420,6 +484,18 @@ public final class MusicPlayer {
         if (mc.player == null) {
             return;
         }
+        if (away()) {
+            // In another world than the music: it goes on there without them, one track after the other
+            stopSound();
+            if (lengthMs() > 0 && positionMs >= lengthMs() - 250) {
+                if (MusicLibrary.get().repeat == MusicLibrary.Repeat.ONE) {
+                    startAt(0);
+                } else {
+                    step(1, false);
+                }
+            }
+            return;
+        }
         SoundManager sounds = mc.getSoundManager();
         boolean active = instance != null && sounds.isActive(instance);
         if (active) {
@@ -456,8 +532,8 @@ public final class MusicPlayer {
                     stop();
                 }
             }
-        } else if (mc.level != null && mc.level.getGameTime() % 100 == 0) {
-            // The game's own music would play over it
+        } else if (mc.level != null && mc.level.getGameTime() % 100 == 0 && (!placed() || distance() < MusicLibrary.get().range)) {
+            // The game's own music would play over it (out of its range, it may)
             mc.getMusicManager().stopPlaying();
         }
     }
@@ -470,6 +546,8 @@ public final class MusicPlayer {
         hash = null;
         paused = false;
         loading = false;
+        place = null;
+        world = null;
         sentRange = -1;
         uploadNext = -1;
         generation++;

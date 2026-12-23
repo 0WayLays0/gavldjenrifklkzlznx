@@ -195,7 +195,7 @@ public final class TriggerMusicClient {
             fadeOut = m.fadeOut();
             stopping = false;
             age = 0;
-            playing = new MusicSoundInstance(mc.player, stream, volume * com.waylays.arcanes.rp.client.MusicVolume.factor(), 0);
+            playing = new MusicSoundInstance(mc.player, stream, volume * com.waylays.arcanes.rp.client.MusicVolume.factor());
             mc.getSoundManager().play(playing);
             if (m.title() != null && !m.title().isBlank()) {
                 mc.player.displayClientMessage(Component.literal("♪ " + m.title()), true);

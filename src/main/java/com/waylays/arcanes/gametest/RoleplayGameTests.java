@@ -469,8 +469,20 @@ public final class RoleplayGameTests {
         helper.assertTrue(!p.hasPermissions(2), "the test's player should not be an operator");
         helper.assertTrue(!com.waylays.arcanes.music.MusicRelay.allowed(p), "the music player is open to a player who is not an operator");
         com.waylays.arcanes.music.MusicRelay.start(p, new com.waylays.arcanes.network.MusicPackets.Start("0123456789abcdef0123456789abcdef01234567",
-                "test", 1, 16, false, 0, 1000, 10));
+                "test", 1, 16, false, 0, 1000, 10, p.level().dimension(), p.position()));
         helper.assertTrue(!com.waylays.arcanes.music.MusicRelay.playing(p), "a player who is not an operator played music");
+        // Music stays where it was set off, and carries far from there: not from the player, wherever they go
+        net.minecraft.world.phys.Vec3 there = p.position();
+        com.waylays.arcanes.music.MusicRelay.begin(p, new com.waylays.arcanes.network.MusicPackets.Start("0123456789abcdef0123456789abcdef01234567",
+                "test", 1, 200, false, 0, 1000, 10, p.level().dimension(), there));
+        helper.assertTrue(com.waylays.arcanes.music.MusicRelay.carries(p, p), "music is not heard where it was set off");
+        p.setPos(there.add(190, 0, 0));
+        helper.assertTrue(com.waylays.arcanes.music.MusicRelay.carries(p, p), "music that carries 200 blocks is not heard 190 blocks away");
+        p.setPos(there.add(210, 0, 0));
+        helper.assertTrue(!com.waylays.arcanes.music.MusicRelay.carries(p, p), "the music followed the player who set it off");
+        p.setPos(there);
+        com.waylays.arcanes.music.MusicRelay.stop(p);
+        helper.assertTrue(!com.waylays.arcanes.music.MusicRelay.playing(p), "the music did not stop");
 
         // The config: a staff tool can be kept to higher operators, not opened to everyone
         for (net.neoforged.neoforge.common.ModConfigSpec.IntValue v : new net.neoforged.neoforge.common.ModConfigSpec.IntValue[] {

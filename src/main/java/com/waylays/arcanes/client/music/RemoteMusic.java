@@ -3,7 +3,6 @@ package com.waylays.arcanes.client.music;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.network.MusicPackets;
 import net.minecraft.client.Minecraft;
-import net.minecraft.world.entity.Entity;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import javax.annotation.Nullable;
@@ -13,9 +12,10 @@ import java.util.HexFormat;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.UUID;
 
 /**
- * Other players' music, heard here: each played on its player, from where it is in its track. Files not yet had are
+ * Other players' music, heard here: each played where it was set off, from where it is in its track. Files not yet had are
  * asked of the server and come in pieces, each answered at once (the server sends the next ones as they are got);
  * asked again if nothing comes for a while. The ones had are kept a while (the last few, up to a size).
  */
@@ -33,7 +33,7 @@ public final class RemoteMusic {
         int restarts;
     }
 
-    private static final Map<Integer, Heard> HEARD = new HashMap<>();
+    private static final Map<UUID, Heard> HEARD = new HashMap<>();
     private static final LinkedHashMap<String, byte[]> FILES = new LinkedHashMap<>(16, .75f, true);
     private static final Map<String, byte[][]> INCOMING = new HashMap<>();
     /** The files asked for and not yet had: when they were asked for, or last sent a piece (ms). */
@@ -44,24 +44,28 @@ public final class RemoteMusic {
     /** Called by the packet: someone near plays this. */
     public static void play(MusicPackets.Play p) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null && p.entityId() == mc.player.getId()) {
+        if (mc.player != null && p.source().equals(mc.player.getUUID())) {
             return;
         }
-        Heard h = HEARD.computeIfAbsent(p.entityId(), id -> new Heard());
+        Heard h = HEARD.computeIfAbsent(p.source(), id -> new Heard());
         boolean sameTrack = h.play != null && h.play.hash().equals(p.hash());
         boolean sameRange = h.play != null && MusicSoundInstance.snap(h.play.range()) == MusicSoundInstance.snap(p.range());
+        boolean sameWorld = h.play != null && h.play.world().equals(p.world());
+        // Moved to another moment of it: more than what a slow packet makes
+        boolean sameMoment = h.play != null && Math.abs(offset(h) - p.offsetMs()) < 1500;
         h.play = p;
         h.at = System.nanoTime();
         h.restarts = 0;
-        if (sameTrack && sameRange && h.instance != null && mc.getSoundManager().isActive(h.instance)) {
-            // Only louder or softer: no need to start it again
+        if (sameTrack && sameRange && sameWorld && sameMoment && h.instance != null && mc.getSoundManager().isActive(h.instance)) {
+            // Only louder or softer, or from another place: no need to start it again
             h.instance.setVolume(p.volume());
+            h.instance.moveTo(p.at());
             h.instance.stream().setLoop(p.loop());
             return;
         }
         stop(h);
         if (FILES.containsKey(p.hash())) {
-            start(p.entityId(), h);
+            start(h);
         } else {
             ask(p.hash());
         }
@@ -77,8 +81,8 @@ public final class RemoteMusic {
         }
     }
 
-    public static void halt(int entityId) {
-        Heard h = HEARD.remove(entityId);
+    public static void halt(UUID source) {
+        Heard h = HEARD.remove(source);
         if (h != null) {
             stop(h);
         }
@@ -130,9 +134,9 @@ public final class RemoteMusic {
             at += p.length;
         }
         try {
-            String h = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-1").digest(file));
-            if (!h.equals(d.hash())) {
-                ArcanesOublies.LOGGER.warn("A music file came broken ({} instead of {})", h, d.hash());
+            String got = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-1").digest(file));
+            if (!got.equals(d.hash())) {
+                ArcanesOublies.LOGGER.warn("A music file came broken ({} instead of {})", got, d.hash());
                 ASKED.remove(d.hash());
                 return;
             }
@@ -141,9 +145,9 @@ public final class RemoteMusic {
         }
         FILES.put(d.hash(), file);
         trim();
-        for (Map.Entry<Integer, Heard> e : HEARD.entrySet()) {
-            if (e.getValue().play.hash().equals(d.hash()) && e.getValue().instance == null) {
-                start(e.getKey(), e.getValue());
+        for (Heard h : HEARD.values()) {
+            if (h.play.hash().equals(d.hash()) && h.instance == null) {
+                start(h);
             }
         }
     }
@@ -171,14 +175,10 @@ public final class RemoteMusic {
         return ms;
     }
 
-    private static void start(int entityId, Heard h) {
+    private static void start(Heard h) {
         Minecraft mc = Minecraft.getInstance();
         byte[] file = FILES.get(h.play.hash());
-        if (mc.level == null || file == null) {
-            return;
-        }
-        Entity source = mc.level.getEntity(entityId);
-        if (source == null) {
+        if (mc.level == null || file == null || !mc.level.dimension().equals(h.play.world())) {
             return;
         }
         long ms = offset(h);
@@ -188,10 +188,10 @@ public final class RemoteMusic {
         try {
             String ext = ext(file);
             MusicStream stream = new MusicStream(file, ext, ms, h.play.loop(), null);
-            h.instance = new MusicSoundInstance(source, stream, h.play.volume(), h.play.range());
+            h.instance = new MusicSoundInstance(h.play.world(), h.play.at(), stream, h.play.volume(), h.play.range());
             mc.getSoundManager().play(h.instance);
         } catch (Exception | LinkageError e) {
-            ArcanesOublies.LOGGER.warn("Could not play the music of {}", source.getName().getString(), e);
+            ArcanesOublies.LOGGER.warn("Could not play the music {}", h.play.title(), e);
             h.instance = null;
         }
     }
@@ -229,8 +229,8 @@ public final class RemoteMusic {
     }
 
     /** Whoever plays music near: the title and who (for the screen's list of what is heard). */
-    public static Map<Integer, String> heard() {
-        Map<Integer, String> out = new LinkedHashMap<>();
+    public static Map<UUID, String> heard() {
+        Map<UUID, String> out = new LinkedHashMap<>();
         HEARD.forEach((id, h) -> out.put(id, h.play.title()));
         return out;
     }
@@ -239,20 +239,19 @@ public final class RemoteMusic {
         if (mc.level == null) {
             return;
         }
-        for (Map.Entry<Integer, Heard> e : HEARD.entrySet()) {
-            Heard h = e.getValue();
+        for (Heard h : HEARD.values()) {
             if (!FILES.containsKey(h.play.hash())) {
                 // Still waiting for it: asked again if nothing has come for a while
                 ask(h.play.hash());
                 continue;
             }
             boolean active = h.instance != null && mc.getSoundManager().isActive(h.instance);
-            if (!active && h.restarts < 8 && mc.level.getGameTime() % 10 == 0) {
-                // Not started yet (its player not yet seen here) or stopped by itself: on again
+            if (!active && h.restarts < 8 && mc.level.getGameTime() % 10 == 0 && mc.level.dimension().equals(h.play.world())) {
+                // Not started yet or stopped by itself: on again
                 if (h.instance == null || !h.instance.stream().ended()) {
                     h.restarts++;
                     h.instance = null;
-                    start(e.getKey(), h);
+                    start(h);
                 }
             }
         }

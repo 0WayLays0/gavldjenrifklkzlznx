@@ -1,48 +1,64 @@
 package com.waylays.arcanes.client.music;
 
 import com.waylays.arcanes.ArcanesOublies;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.AudioStream;
 import net.minecraft.client.sounds.SoundBufferLibrary;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
+import javax.annotation.Nullable;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Music played on a player: it follows them, and is heard up to {@code range} blocks from them, fading with distance
- * (range 0: heard by that player alone, as if in their ears). The sound engine is handed the music's own stream instead of
+ * Music played somewhere: it stays there, and is heard up to {@code range} blocks from there, fading with distance; or
+ * music for this player alone, as if in their ears. The sound engine is handed the music's own stream instead of
  * the sound's file. Played in the jukebox (records) volume of the game's sound options.
  */
 public final class MusicSoundInstance extends AbstractTickableSoundInstance {
     /** The ranges the music can be heard to, each a sound event of its own (sounds.json), and 0 for "only me". */
-    public static final int[] RANGES = {0, 8, 16, 24, 32, 48, 64};
+    public static final int[] RANGES = {0, 8, 16, 32, 48, 64, 96, 128, 192, 256};
 
-    private final Entity source;
+    /** Whose ears it is in, or null if it is played somewhere. */
+    @Nullable
+    private final Entity listener;
+    /** The world it is played in, or null if it is in someone's ears. */
+    @Nullable
+    private final ResourceKey<Level> world;
     private final MusicStream stream;
-    private final boolean self;
 
-    public MusicSoundInstance(Entity source, MusicStream stream, float volume, int range) {
+    /** In the ears of {@code listener} alone. */
+    public MusicSoundInstance(Entity listener, MusicStream stream, float volume) {
+        this(listener, null, stream, volume, 0);
+        this.relative = true;
+        this.attenuation = Attenuation.NONE;
+        this.x = this.y = this.z = 0;
+    }
+
+    /** At {@code at} in {@code world}, carrying {@code range} blocks. */
+    public MusicSoundInstance(ResourceKey<Level> world, Vec3 at, MusicStream stream, float volume, int range) {
+        this(null, world, stream, volume, range);
+        this.relative = false;
+        this.attenuation = Attenuation.LINEAR;
+        moveTo(at);
+    }
+
+    private MusicSoundInstance(@Nullable Entity listener, @Nullable ResourceKey<Level> world, MusicStream stream, float volume, int range) {
         super(SoundEvent.createVariableRangeEvent(location(range)), SoundSource.RECORDS, SoundInstance.createUnseededRandom());
-        this.source = source;
+        this.listener = listener;
+        this.world = world;
         this.stream = stream;
-        this.self = range <= 0;
         this.volume = volume;
         this.pitch = 1;
         this.looping = false;
         this.delay = 0;
-        if (self) {
-            this.relative = true;
-            this.attenuation = Attenuation.NONE;
-            this.x = this.y = this.z = 0;
-        } else {
-            this.relative = false;
-            this.attenuation = Attenuation.LINEAR;
-            follow();
-        }
     }
 
     /** The nearest range there is a sound event for. */
@@ -62,10 +78,11 @@ public final class MusicSoundInstance extends AbstractTickableSoundInstance {
         return ArcanesOublies.id(r <= 0 ? "music_player.self" : "music_player.r" + r);
     }
 
-    private void follow() {
-        this.x = source.getX();
-        this.y = source.getY() + source.getBbHeight() * .6;
-        this.z = source.getZ();
+    /** Plays from elsewhere, without starting again. */
+    public void moveTo(Vec3 at) {
+        this.x = at.x;
+        this.y = at.y;
+        this.z = at.z;
     }
 
     public void setVolume(float volume) {
@@ -76,18 +93,11 @@ public final class MusicSoundInstance extends AbstractTickableSoundInstance {
         return stream;
     }
 
-    public Entity source() {
-        return source;
-    }
-
     @Override
     public void tick() {
-        if (source.isRemoved()) {
+        Level here = Minecraft.getInstance().level;
+        if (listener != null ? listener.isRemoved() : here == null || !here.dimension().equals(world)) {
             stop();
-            return;
-        }
-        if (!self) {
-            follow();
         }
     }
 

@@ -999,9 +999,12 @@ staff ». Tout le monde entend la musique du staff qui est à portée.
   `mods` ; le bouton dossier du lecteur l'ouvre, les sous-dossiers sont lus aussi), puis clique sur Actualiser. Le titre
   et l'artiste écrits dans le fichier (tags ID3, commentaires Vorbis) sont affichés, sinon le nom du fichier. Une valse
   originale, « Valse des Arcanes », et une chanson de Noël originale, « Noël des Arcanes », sont fournies avec l'addon.
-- **Le son est sur toi** : la musique joue depuis ton personnage, le suit et s'entend de plus en plus fort en
-  s'approchant. Tu choisis sa **portée** (8, 16, 24, 32, 48 ou 64 blocs, ou « Moi » pour être seul à l'entendre) et son
-  **volume**. En multijoueur, les joueurs dans ta portée l'entendent : le fichier leur est transmis par le serveur
+- **Le son reste là où tu l'as lancé** : la musique joue depuis l'endroit où tu étais en la lançant et **n'en bouge
+  plus**, même si tu t'éloignes, meurs ou changes de monde ; elle s'entend de plus en plus fort en s'approchant de cet
+  endroit. Le bouton **épingle** du lecteur dit à combien de blocs elle est posée et, d'un clic, l'amène là où tu es sans
+  la couper. Tu choisis sa **portée** (8, 16, 32, 48, 64, 96, 128, 192 ou **256 blocs**, 96 au départ, ou « Moi » pour
+  être seul à l'entendre) et son **volume**. En multijoueur, les joueurs à portée de cet endroit l'entendent, et tout
+  s'arrête quand tu quittes le serveur : le fichier leur est transmis par le serveur
   (24 Mo au plus) ; le volume « Disques » des options règle ce que chacun entend. Depuis la 1.16.7, le fichier passe par
   petits morceaux, chacun attendant que le précédent soit arrivé, et pas plus vite que `musiqueDebit` (config du
   serveur, partie `roleplay`, en Kio/s, 2048 par défaut) : la musique ne fait plus laguer le jeu quand elle est envoyée.

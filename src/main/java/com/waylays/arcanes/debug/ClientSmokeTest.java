@@ -1095,7 +1095,7 @@ public final class ClientSmokeTest {
     private static int musicTick;
 
     /**
-     * The music player: the tune that comes with the addon (an MP3) must decode, and play on the player (where the game
+     * The music player: the tune that comes with the addon (an MP3) must decode, and play where it is set off (where the game
      * has a sound device); its window is opened over it (photographed with {@code music} in {@code arcanes.shots}).
      * Returns whether it is done.
      */
@@ -1173,7 +1173,7 @@ public final class ClientSmokeTest {
                         failures.incrementAndGet();
                         ArcanesOublies.LOGGER.error("[SmokeTest] FAIL the music player did not play its tune (at {} ms)", at);
                     } else {
-                        log("music player: playing, {} ms in, sound {}", at, active ? "playing on the player" : "not heard (no sound device?)");
+                        log("music player: playing, {} ms in, sound {}", at, active ? "playing where it was set off" : "not heard (no sound device?)");
                     }
                     if (SHOTS.contains("music")) {
                         screenshot(mc, "music_player");

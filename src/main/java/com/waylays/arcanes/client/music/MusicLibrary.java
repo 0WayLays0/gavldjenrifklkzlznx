@@ -97,7 +97,7 @@ public final class MusicLibrary {
     private final Set<String> favorites = new LinkedHashSet<>();
     private final Map<String, List<String>> playlists = new LinkedHashMap<>();
     public float volume = .8f;
-    public int range = 24;
+    public int range = 96;
     public Repeat repeat = Repeat.ALL;
     public boolean shuffle;
     private boolean loaded;
@@ -324,8 +324,12 @@ public final class MusicLibrary {
             if (o.has("volume")) {
                 volume = Math.max(0, Math.min(1, o.get("volume").getAsFloat()));
             }
-            if (o.has("range")) {
-                range = MusicSoundInstance.snap(o.get("range").getAsInt());
+            if (o.has("carries")) {
+                range = MusicSoundInstance.snap(o.get("carries").getAsInt());
+            } else if (o.has("range")) {
+                // Chosen when it could carry 64 blocks at most, from the player: farther now, but for one's own ears
+                int before = o.get("range").getAsInt();
+                range = before <= 0 ? 0 : Math.max(range, MusicSoundInstance.snap(before * 2));
             }
             if (o.has("repeat")) {
                 try {
@@ -359,7 +363,7 @@ public final class MusicLibrary {
     public void save() {
         JsonObject o = new JsonObject();
         o.addProperty("volume", volume);
-        o.addProperty("range", range);
+        o.addProperty("carries", range);
         o.addProperty("repeat", repeat.name());
         o.addProperty("shuffle", shuffle);
         JsonArray fav = new JsonArray();
