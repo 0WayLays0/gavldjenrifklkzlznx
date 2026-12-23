@@ -340,102 +340,6 @@ def glyph_frozen_effect_icon():
 
 # ---------------------------------------------------------------- the Codex of the Six Inks
 
-def six_inks_codex_icon():
-    """A book bound in night-blue leather, a gold glyph star on the cover and a drop of each of the six inks."""
-    img = g.from_grid([
-        "................",
-        "...oooooooooo...",
-        "..obbbbbbbbbsco.",
-        "..oboooooooocco.",
-        "..obo......oLco.",
-        "..obo......oLco.",
-        "..obo......oLcco",
-        "..obo......oLcco",
-        "..obo......oLcco",
-        "..obo......oLcco",
-        "..oboooooooosco.",
-        "..obsssssssssco.",
-        "..osssssssssxco.",
-        "...ooooooooooo..",
-        "................",
-        "................",
-    ], {"o": NIGHT, "b": (44, 50, 98), "L": (58, 66, 120), "s": (26, 28, 60), "c": g.CREAM, "x": g.CREAM_SHADE})
-    spark(img, 7, 7, GOLD, GOLD_LIGHT)
-    for i, name in enumerate(ORDER):
-        a = math.pi / 2 + i * math.tau / 6
-        x, y = round(7.5 + math.cos(a) * 3.2 - .5), round(7 - math.sin(a) * 3.2 - .5)
-        img.putpixel((x, y), ELEMENTS[name][0] + (255,))
-    return img
-
-
-def six_inks_codex_model_texture():
-    """64x64 texture of the 3D codex, laid out like the other books: covers of night-blue leather tooled in gold with
-    the Primordial star, a drop of each ink at its points, old pages, an opal."""
-    s = 4
-    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-
-    def box(u0, v0, u1, v1, fill):
-        d.rectangle((u0 * s, v0 * s, u1 * s - 1, v1 * s - 1), fill=fill + (255,))
-
-    leather_dark, leather, leather_light = (24, 26, 58), (42, 48, 96), (66, 74, 132)
-    W, H = 12 * s, 9 * s
-    for y in range(H):
-        for x in range(W):
-            n = fbm(x / 5, y / 5, 3, 33)
-            img.putpixel((x, y), g.lerp(leather_dark, leather_light, n * .9) + (255,))
-    # The gold star, tooled into the cover
-    cx, cy, r = W / 2, H / 2, H * .38
-    written(img, [arc(0, 0, 1, 0, math.tau, 48)] + star(), GOLD_DARK, GOLD, cx=cx, cy=cy, scale=r, width=.9, glow=.35)
-    for i, name in enumerate(ORDER):
-        a = i * math.tau / 6
-        x, y = cx + math.cos(a) * r, cy - math.sin(a) * r
-        color, core = ELEMENTS[name]
-        written(img, [arc(0, 0, .1, 0, math.tau, 8)], color, core, cx=x, cy=y, scale=8, width=2.2, glow=.8)
-    d.rectangle((0, 0, W - 1, H - 1), outline=NIGHT + (255,))
-    d.rectangle((1, 1, W - 2, H - 2), outline=GOLD_DARK + (255,))
-    # Gold corners
-    for x0, y0 in ((2, 2), (W - 6, 2), (2, H - 6), (W - 6, H - 6)):
-        d.rectangle((x0, y0, x0 + 3, y0 + 3), fill=GOLD_DARK + (255,))
-        img.putpixel((x0, y0), GOLD_LIGHT + (255,))
-    box(12, 0, 13, 9, leather_dark)
-    d.line((12 * s, 0, 12 * s, H - 1), fill=GOLD_DARK + (255,))
-    # Pages
-    for y in range(0, 8 * s):
-        for x in range(13 * s, 16 * s):
-            img.putpixel((x, y), g.lerp(g.CREAM, (180, 165, 140), fbm(x / 3, y / 3, 2, 9) * .7) + (255,))
-    for y in range(1, 8 * s, 2):
-        d.line((13 * s, y, 16 * s - 1, y), fill=g.CREAM_SHADE + (255,))
-    # Spine: leather, six bands of ink
-    for y in range(9 * s, 12 * s):
-        for x in range(0, 12 * s):
-            t = abs(y - 10.5 * s) / (1.5 * s)
-            img.putpixel((x, y), g.lerp(leather, leather_dark, t) + (255,))
-    for i, name in enumerate(ORDER):
-        x = 3 + i * 7
-        d.rectangle((x, 9 * s + 2, x + 2, 12 * s - 3), fill=ELEMENTS[name][0] + (255,))
-    # Page edges
-    box(0, 12, 12, 15, g.CREAM)
-    for x in range(0, 12 * s, 2):
-        d.line((x, 12 * s, x, 15 * s - 1), fill=g.CREAM_SHADE + (255,))
-    # Fittings: gold
-    box(12, 9, 14, 11, GOLD_DARK)
-    d.line((12 * s + 1, 9 * s + 1, 14 * s - 2, 9 * s + 1), fill=GOLD_LIGHT + (255,))
-    # Opal: all six inks swirling in it
-    for y in range(9 * s, 11 * s):
-        for x in range(14 * s, 16 * s):
-            a = math.atan2(y - 10 * s, x - 15 * s)
-            t = math.hypot(x - 14.8 * s, y - 9.8 * s) / (1.4 * s)
-            ink = ELEMENTS[ORDER[int((a + math.pi) / math.tau * 6) % 6]][0]
-            img.putpixel((x, y), g.lerp((250, 248, 255), ink, min(1, t * 1.2)) + (255,))
-    # Strap with gold studs
-    box(12, 11, 16, 12, leather_dark)
-    for x in range(12 * s + 1, 16 * s, 3):
-        img.putpixel((x, 11 * s + 1), GOLD + (255,))
-        img.putpixel((x, 12 * s - 2), GOLD + (255,))
-    return img
-
-
 def affinity_ring_glyph():
     img = g.from_grid([
         "................",
@@ -475,8 +379,6 @@ def main():
         g.save(mark_effect_icon(element), f"textures/mob_effect/glyph_{element}.png")
     g.save(glyph_frozen_effect_icon(), "textures/mob_effect/glyph_frozen.png")
     g.save(affinity_ring_glyph(), "textures/item/affinity_ring_glyph.png")
-    g.save(six_inks_codex_icon(), "textures/item/six_inks_codex.png")
-    g.save(six_inks_codex_model_texture(), "textures/item/six_inks_codex_3d.png")
     g.write_json("models/item/affinity_ring_glyph.json", {"parent": "item/generated", "textures": {"layer0": "arcanes_oublies:item/affinity_ring_glyph"}})
     g.book_models("six_inks_codex")
 

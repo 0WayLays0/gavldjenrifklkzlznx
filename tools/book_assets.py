@@ -1194,120 +1194,8 @@ def affinity_ring_book():
         "g": VIOLET, "t": VIOLET_DARK})
 
 
-def living_grimoire_icon():
-    return g.from_grid([
-        "................",
-        "...oooooooooo...",
-        "..ohhllllllbco..",
-        "..ohoooooooocco.",
-        "..olo.vvvv.bcco.",
-        "..olovyyyyvbccpp",
-        "..oloyeekeybcppx",
-        "..olovyyyyvbcco.",
-        "..olo.vvvv.bcco.",
-        "..olo..r.r.bcco.",
-        "..olooooooobcco.",
-        "..olbbbbbbbbcco.",
-        "..osbbbbbbbsxco.",
-        "...ooooooooooo..",
-        "................",
-        "................",
-    ], {"o": LEATHER_DARK, "h": VIOLET_LIGHT, "l": VIOLET, "b": LEATHER, "s": (40, 14, 64),
-        "c": PARCH, "x": PARCH_DARK, "p": (255, 250, 236), "v": VIOLET, "y": GILT, "e": (180, 120, 255), "k": NIGHT, "r": VIOLET_LIGHT})
-
-
 GRIMOIRE_FRAMES = 8
 BLINK_FRAME = 6
-
-
-def living_grimoire_model_texture():
-    """Animated texture of the 3D Living Grimoire (8 frames of 64 x 64 stacked, Golden Grimoire layout): violet
-    leather with rune veins that pulse, an eye in the bezel that looks around and blinks, pages that riffle."""
-    s = 4
-    frames = []
-    rnd = random.Random(141)
-    veins = []
-    W, H = 12 * s, 9 * s
-    for k in range(6):
-        x, y = W / 2, H / 2
-        a = k * math.tau / 6 + rnd.uniform(-.3, .3)
-        pts = [(x, y)]
-        for _ in range(9):
-            a += rnd.uniform(-.6, .6)
-            x += math.cos(a) * 2.6
-            y += math.sin(a) * 2.6
-            pts.append((x, y))
-        veins.append(pts)
-    look = [-1.2, -.6, 0, .6, 1.2, .4, 0, -.4]
-    for f in range(GRIMOIRE_FRAMES):
-        img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-        d = ImageDraw.Draw(img)
-
-        def box(u0, v0, u1, v1, fill):
-            d.rectangle((u0 * s, v0 * s, u1 * s - 1, v1 * s - 1), fill=fill + (255,))
-
-        pulse = .5 + .5 * math.sin(f / GRIMOIRE_FRAMES * math.tau)
-        # Cover: leather and pulsing rune veins
-        for y in range(H):
-            for x in range(W):
-                n = fbm(x / 7, y / 7, 3, 142)
-                img.putpixel((x, y), g.lerp(LEATHER, LEATHER_DARK, n * 1.1) + (255,))
-        vein_col = g.lerp(VIOLET_DARK, VIOLET_LIGHT, pulse)
-        for pts in veins:
-            d.line(pts, fill=vein_col + (255,), width=1)
-        d.ellipse((W / 2 - 4, H / 2 - 4, W / 2 + 3, H / 2 + 3), fill=g.lerp(VIOLET, VIOLET_LIGHT, pulse) + (255,))
-        d.rectangle((0, 0, W - 1, H - 1), outline=LEATHER_DARK + (255,))
-        d.rectangle((1, 1, W - 2, H - 2), outline=GILT + (255,))
-        # Cover edge
-        box(12, 0, 13, 9, LEATHER)
-        # Pages side: lines riffling
-        for y in range(0, 8 * s):
-            for x in range(13 * s, 16 * s):
-                img.putpixel((x, y), g.lerp(PARCH, PARCH_DARK, fbm(x / 3, y / 3, 2, 143) * .7) + (255,))
-        for y in range(1, 8 * s, 2):
-            off = int(round(math.sin(y * .7 + f * .8) * 1.2))
-            d.line((13 * s + max(0, off), y, 16 * s - 1 + min(0, off), y), fill=PARCH_DARK + (255,))
-        # Spine with a glowing seam
-        for y in range(9 * s, 12 * s):
-            for x in range(0, 12 * s):
-                t = abs(y - 10.5 * s) / (1.5 * s)
-                img.putpixel((x, y), g.lerp((84, 40, 130), LEATHER_DARK, t) + (255,))
-        d.line((0, 10 * s + 1, 12 * s - 1, 10 * s + 1), fill=g.lerp(VIOLET, VIOLET_LIGHT, pulse) + (255,))
-        # Page edges: the riffle travels along them
-        box(0, 12, 12, 15, PARCH)
-        for x in range(0, 12 * s, 2):
-            wave = int(round(math.sin(x * .4 - f * .8) * 1.5))
-            d.line((x, 12 * s + 1 + max(0, wave), x, 15 * s - 2 + min(0, wave)), fill=PARCH_DARK + (255,))
-        # Gilt fittings
-        box(12, 9, 14, 11, GILT)
-        d.rectangle((12 * s, 9 * s, 14 * s - 1, 11 * s - 1), outline=GILT_DARK + (255,))
-        # The eye in the bezel
-        gx0, gy0 = 14 * s, 9 * s
-        box(14, 9, 16, 11, (240, 226, 200))
-        if f == BLINK_FRAME:
-            box(14, 9, 16, 11, LEATHER)
-            d.line((gx0, gy0 + 4, gx0 + 7, gy0 + 4), fill=LEATHER_DARK + (255,))
-        else:
-            cx = gx0 + 3.5 + look[f]
-            d.ellipse((cx - 2.5, gy0 + 1.5, cx + 2.5, gy0 + 6.5), fill=GILT + (255,))
-            d.ellipse((cx - 1.5, gy0 + 2.5, cx + 1.5, gy0 + 5.5), fill=VIOLET + (255,))
-            d.line((cx, gy0 + 2, cx, gy0 + 6), fill=NIGHT + (255,))
-        # Strap with glowing stitches
-        box(12, 11, 16, 12, LEATHER_DARK)
-        for x in range(12 * s + 1, 16 * s, 3):
-            img.putpixel((x, 11 * s + 1), vein_col + (255,))
-            img.putpixel((x, 12 * s - 2), vein_col + (255,))
-        frames.append(img)
-    sheet = Image.new("RGBA", (64, 64 * GRIMOIRE_FRAMES))
-    for f, img in enumerate(frames):
-        sheet.paste(img, (0, 64 * f))
-    return sheet
-
-
-def living_grimoire_animation():
-    """The eye looks left and right, blinks once in a while; the pages riffle now and then."""
-    seq = [0, 1, 2, 3, 4, 5, 4, 3, 2, 1, 0, 1, 2, 3, {"index": BLINK_FRAME, "time": 2}, 3, 2, 1, 7, 7]
-    return {"animation": {"frametime": 4, "frames": seq}}
 
 
 def main():
@@ -1359,7 +1247,4 @@ def main():
     g.save(silence_effect_icon(), "textures/mob_effect/silence.png")
     g.save(parchment_aegis_effect_icon(), "textures/mob_effect/parchment_aegis.png")
     # Living Grimoire
-    g.save(living_grimoire_icon(), "textures/item/living_grimoire.png")
-    g.save(living_grimoire_model_texture(), "textures/item/living_grimoire_3d.png")
-    g.write_json("textures/item/living_grimoire_3d.png.mcmeta", living_grimoire_animation())
     g.book_models("living_grimoire")

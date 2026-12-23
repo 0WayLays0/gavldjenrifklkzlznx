@@ -446,110 +446,6 @@ def affinity_ring_rune():
         "G": GLOW, "g": GLOW_DEEP, "w": GLOW_WHITE})
 
 
-def elder_rune_codex_icon():
-    """A book bound between two carved stone plates, a rune glowing on the cover."""
-    return g.from_grid([
-        "................",
-        "...oooooooooo...",
-        "..ohhLLLLLLsco..",
-        "..ohoooooooocco.",
-        "..oLo..GG..oLco.",
-        "..oLo.GwwG.oLco.",
-        "..oLo..Gg..oLcco",
-        "..oLo..gG..oLcco",
-        "..oLo.Gg.G.oLcco",
-        "..oLo......oLcco",
-        "..oLoooooooosco.",
-        "..oLsssssssssco.",
-        "..osssssssssxco.",
-        "...ooooooooooo..",
-        "................",
-        "................",
-    ], {"o": NIGHT, "h": STONE_HIGH, "L": STONE_LIGHT, "s": STONE_DARK, "c": g.CREAM, "x": g.CREAM_SHADE,
-        "G": GLOW, "g": GLOW_DEEP, "w": GLOW_WHITE})
-
-
-def elder_rune_codex_model_texture():
-    """64x64 texture of the 3D codex, laid out like the other books: covers of carved grey stone with a glowing rune
-    circle, iron corners, old pages, a violet gem."""
-    s = 4
-    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-
-    def box(u0, v0, u1, v1, fill):
-        d.rectangle((u0 * s, v0 * s, u1 * s - 1, v1 * s - 1), fill=fill + (255,))
-
-    W, H = 12 * s, 9 * s
-    for y in range(H):
-        for x in range(W):
-            n = fbm(x / 4, y / 4, 3, 21)
-            img.putpixel((x, y), g.lerp(STONE_DARK, STONE_LIGHT, n) + (255,))
-    # Cracks and chisel marks
-    rnd = random.Random(5)
-    for _ in range(6):
-        x, y = rnd.randrange(W), rnd.randrange(H)
-        for _ in range(5):
-            img.putpixel((x % W, y % H), (44, 46, 52, 255))
-            x += rnd.choice((-1, 0, 1))
-            y += 1
-    # The rune circle cut into the cover, glowing
-    cover = Image.new("L", (W * 4, H * 4), 0)
-    cd = ImageDraw.Draw(cover)
-    cx, cy, r = W * 2, H * 2, H * 1.6
-    cd.ellipse((cx - r, cy - r, cx + r, cy + r), outline=255, width=4)
-    rune(cd, cx, cy, r * 1.1, 77, 6)
-    cover = cover.resize((W, H), Image.LANCZOS)
-    halo = cover.filter(ImageFilter.GaussianBlur(1))
-    cp, hp = cover.load(), halo.load()
-    for y in range(H):
-        for x in range(W):
-            v = min(255, cp[x, y] + hp[x, y] * .8)
-            if v > 20:
-                base = img.getpixel((x, y))
-                t = v / 255
-                img.putpixel((x, y), g.lerp(base[:3], GLOW_WHITE if t > .7 else GLOW, min(1, t * 1.3)) + (255,))
-    d.rectangle((0, 0, W - 1, H - 1), outline=NIGHT + (255,))
-    d.rectangle((1, 1, W - 2, H - 2), outline=STONE_DARK + (255,))
-    # Iron corners
-    for x0, y0 in ((2, 2), (W - 6, 2), (2, H - 6), (W - 6, H - 6)):
-        d.rectangle((x0, y0, x0 + 3, y0 + 3), fill=STEEL_DARK + (255,))
-        img.putpixel((x0, y0), STEEL + (255,))
-    box(12, 0, 13, 9, STONE_DARK)
-    d.line((12 * s, 0, 12 * s, H - 1), fill=STEEL_DARK + (255,))
-    # Pages
-    for y in range(0, 8 * s):
-        for x in range(13 * s, 16 * s):
-            img.putpixel((x, y), g.lerp(g.CREAM, (180, 165, 140), fbm(x / 3, y / 3, 2, 9) * .7) + (255,))
-    for y in range(1, 8 * s, 2):
-        d.line((13 * s, y, 16 * s - 1, y), fill=g.CREAM_SHADE + (255,))
-    # Spine: stone, a band of runes
-    for y in range(9 * s, 12 * s):
-        for x in range(0, 12 * s):
-            t = abs(y - 10.5 * s) / (1.5 * s)
-            img.putpixel((x, y), g.lerp(STONE, STONE_DARK, t) + (255,))
-    for x in range(2, 12 * s - 2, 4):
-        img.putpixel((x, 10 * s + 1), GLOW + (255,))
-        img.putpixel((x + 1, 10 * s), GLOW_DEEP + (255,))
-    # Page edges
-    box(0, 12, 12, 15, g.CREAM)
-    for x in range(0, 12 * s, 2):
-        d.line((x, 12 * s, x, 15 * s - 1), fill=g.CREAM_SHADE + (255,))
-    # Fittings: iron
-    box(12, 9, 14, 11, STEEL_DARK)
-    d.line((12 * s + 1, 9 * s + 1, 14 * s - 2, 9 * s + 1), fill=STEEL + (255,))
-    # Violet gem
-    for y in range(9 * s, 11 * s):
-        for x in range(14 * s, 16 * s):
-            t = math.hypot(x - 14.8 * s, y - 9.8 * s) / (1.4 * s)
-            img.putpixel((x, y), g.lerp(GLOW_WHITE, GLOW_DEEP, t ** .8) + (255,))
-    # Strap with iron studs
-    box(12, 11, 16, 12, (44, 48, 56))
-    for x in range(12 * s + 1, 16 * s, 3):
-        img.putpixel((x, 11 * s + 1), STEEL + (255,))
-        img.putpixel((x, 12 * s - 2), STEEL + (255,))
-    return img
-
-
 def petrified_effect_icon():
     """18x18: a boot set in stone."""
     img = Image.new("RGBA", (18, 18), (0, 0, 0, 0))
@@ -1158,8 +1054,6 @@ def main():
     g.save(petrified_effect_icon(), "textures/mob_effect/petrified.png")
     g.save(rune_edge_effect_icon(), "textures/mob_effect/rune_edge.png")
     g.save(affinity_ring_rune(), "textures/item/affinity_ring_rune.png")
-    g.save(elder_rune_codex_icon(), "textures/item/elder_rune_codex.png")
-    g.save(elder_rune_codex_model_texture(), "textures/item/elder_rune_codex_3d.png")
     g.write_json("models/item/affinity_ring_rune.json", {"parent": "item/generated", "textures": {"layer0": "arcanes_oublies:item/affinity_ring_rune"}})
     g.book_models("elder_rune_codex")
     art_main()

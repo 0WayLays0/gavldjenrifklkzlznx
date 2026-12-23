@@ -435,6 +435,25 @@ public final class ClientSmokeTest {
                 mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
             }
         }
+        if (SHOTS.contains("tomes") && spellIndex >= spells.size()) {
+            // Every spellbook side by side, then one of them in the hand, seen from both views
+            int since = ticks - ((spells.size() - 1) * TICKS_PER_SPELL + 1 + FLASKS_AFTER);
+            if (since == 0) {
+                java.util.UUID id = mc.player.getUUID();
+                server.execute(() -> setTomesUp(server, id));
+            } else if (since > 0 && since <= 74) {
+                boolean held = since > 50;
+                mc.options.setCameraType(since > 62 ? net.minecraft.client.CameraType.THIRD_PERSON_BACK : net.minecraft.client.CameraType.FIRST_PERSON);
+                mc.options.hideGui = !held;
+                aim(mc, since < 28 ? -21 : since <= 50 ? 21 : 150, held ? 6 : -4);
+                if (since == 26 || since == 48 || since == 60 || since == 72) {
+                    screenshot(mc, "tomes_" + (since == 26 ? 1 : since == 48 ? 2 : since == 60 ? 3 : 4));
+                }
+            } else if (since == 75) {
+                mc.options.hideGui = false;
+                mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            }
+        }
         if (SHOTS.contains("blade") && spellIndex >= spells.size()) {
             blade(mc, server, ticks - ((spells.size() - 1) * TICKS_PER_SPELL + 1 + BLADE_AFTER));
         }
@@ -618,6 +637,67 @@ public final class ClientSmokeTest {
             failures.incrementAndGet();
             ArcanesOublies.LOGGER.error("[SmokeTest] FAIL setting the flasks down", t);
         }
+    }
+
+    /** Every spellbook of the mod in the air before the player, in three rows, turned a little aside, its front cover to them. */
+    private static void setTomesUp(IntegratedServer server, java.util.UUID id) {
+        ServerPlayer player = server.getPlayerList().getPlayer(id);
+        if (player == null) {
+            return;
+        }
+        try {
+            ServerLevel level = player.serverLevel();
+            player.stopRiding();
+            toPhotoFloor(level, player);
+            for (Entity e : level.getEntities((Entity) null, player.getBoundingBox().inflate(64), x -> !(x instanceof Player))) {
+                e.discard();
+            }
+            lastDummy = null;
+            player.removeAllEffects();
+            List<net.minecraft.world.item.Item> books = new ArrayList<>();
+            for (var entry : ModItems.ITEMS.getEntries()) {
+                if (entry.get() instanceof io.redspace.ironsspellbooks.item.SpellBook) {
+                    books.add(entry.get());
+                }
+            }
+            int wide = (books.size() + 2) / 3;
+            for (int i = 0; i < books.size(); i++) {
+                // Round the player, so that all are as near
+                double a = ((i % wide) - (wide - 1) / 2.0) * .185, far = 4.6;
+                Vec3 out = new Vec3(Math.sin(a), 0, Math.cos(a)), at = player.position().add(out.scale(far)).add(0, .75 + 1.25 * (2 - i / wide), 0);
+                // Its front (-X) to the player, its top (+Z) up, then turned aside; the game turns what it displays half round first
+                org.joml.Vector3f f = out.toVector3f(), up = new org.joml.Vector3f(0, 1, 0), left = new org.joml.Vector3f(up).cross(f);
+                org.joml.Quaternionf turn = new org.joml.Quaternionf().rotationY(.42f).mul(new org.joml.Quaternionf().setFromNormalized(new org.joml.Matrix3f(f, left, up))).rotateY((float) Math.PI);
+                net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag(), shape = new net.minecraft.nbt.CompoundTag();
+                tag.put("item", new ItemStack(books.get(i)).save(level.registryAccess()));
+                tag.putString("item_display", "fixed");
+                shape.put("translation", floats(0, 0, 0));
+                shape.put("left_rotation", floats(turn.x, turn.y, turn.z, turn.w));
+                shape.put("scale", floats(1.5f, 1.5f, 1.5f));
+                shape.put("right_rotation", floats(0, 0, 0, 1));
+                tag.put("transformation", shape);
+                net.minecraft.world.entity.Display.ItemDisplay shown = EntityType.ITEM_DISPLAY.create(level);
+                if (shown != null) {
+                    shown.load(tag);
+                    shown.moveTo(at.x, at.y, at.z, 0, 0);
+                    level.addFreshEntity(shown);
+                }
+            }
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.NIGHTMARE_CODEX.get()));
+            player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+            log("set {} spellbooks up", books.size());
+        } catch (Throwable t) {
+            failures.incrementAndGet();
+            ArcanesOublies.LOGGER.error("[SmokeTest] FAIL setting the spellbooks up", t);
+        }
+    }
+
+    private static net.minecraft.nbt.ListTag floats(float... all) {
+        net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
+        for (float v : all) {
+            list.add(net.minecraft.nbt.FloatTag.valueOf(v));
+        }
+        return list;
     }
 
     /** A World Tree that lives only a moment, raised in front of the player on the photo floor, to photograph its end. */

@@ -256,84 +256,6 @@ def token_hand_icon():
 
 # ---------------------------------------------------------------- the Soul Ledger
 
-def soul_ledger_icon():
-    """A ledger bound in night-blue leather, a soul token set in the cover."""
-    img = g.from_grid([
-        "................",
-        "...oooooooooo...",
-        "..obbbbbbbbbsco.",
-        "..oboooooooocco.",
-        "..obo......oLco.",
-        "..obo......oLco.",
-        "..obo......oLcco",
-        "..obo......oLcco",
-        "..obo......oLcco",
-        "..obo......oLcco",
-        "..oboooooooosco.",
-        "..obsssssssssco.",
-        "..osssssssssxco.",
-        "...ooooooooooo..",
-        "................",
-        "................",
-    ], {"o": NIGHT, "b": (24, 60, 92), "L": (36, 84, 120), "s": (14, 36, 60), "c": g.CREAM, "x": g.CREAM_SHADE})
-    token(img, 5, 5, 3)
-    return img
-
-
-def soul_ledger_model_texture():
-    """64x64 texture of the 3D book, laid out like the other books: night-blue leather, silver corners, a ring of
-    soul tokens set in the cover, old pages, a cyan stone on the clasp."""
-    s = 4
-    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-
-    def box(u0, v0, u1, v1, fill):
-        d.rectangle((u0 * s, v0 * s, u1 * s - 1, v1 * s - 1), fill=fill + (255,))
-
-    dark, mid, light = (12, 32, 52), (24, 60, 92), (40, 92, 130)
-    W, H = 12 * s, 9 * s
-    for y in range(H):
-        for x in range(W):
-            img.putpixel((x, y), g.lerp(dark, light, fbm(x / 5, y / 5, 3, 57) * .9) + (255,))
-    cx, cy = W // 2, H // 2
-    for k in range(8):
-        a = k * math.tau / 8
-        token(img, round(cx - 2 + math.cos(a) * 11), round(cy - 2 + math.sin(a) * 11), 4)
-    token(img, cx - 4, cy - 4, 8)
-    d.rectangle((0, 0, W - 1, H - 1), outline=NIGHT + (255,))
-    d.rectangle((1, 1, W - 2, H - 2), outline=SILVER_DARK + (255,))
-    for x0, y0 in ((2, 2), (W - 6, 2), (2, H - 6), (W - 6, H - 6)):
-        d.rectangle((x0, y0, x0 + 3, y0 + 3), fill=SILVER_DARK + (255,))
-        img.putpixel((x0, y0), SILVER + (255,))
-    box(12, 0, 13, 9, dark)
-    d.line((12 * s, 0, 12 * s, H - 1), fill=SILVER_DARK + (255,))
-    for y in range(0, 8 * s):
-        for x in range(13 * s, 16 * s):
-            img.putpixel((x, y), g.lerp(g.CREAM, (180, 165, 140), fbm(x / 3, y / 3, 2, 9) * .7) + (255,))
-    for y in range(1, 8 * s, 2):
-        d.line((13 * s, y, 16 * s - 1, y), fill=g.CREAM_SHADE + (255,))
-    for y in range(9 * s, 12 * s):
-        for x in range(0, 12 * s):
-            t = abs(y - 10.5 * s) / (1.5 * s)
-            img.putpixel((x, y), g.lerp(mid, dark, t) + (255,))
-    for x in range(3, 12 * s - 3, 8):
-        token(img, x, 9 * s + 4, 3)
-    box(0, 12, 12, 15, g.CREAM)
-    for x in range(0, 12 * s, 2):
-        d.line((x, 12 * s, x, 15 * s - 1), fill=g.CREAM_SHADE + (255,))
-    box(12, 9, 14, 11, SILVER_DARK)
-    d.line((12 * s + 1, 9 * s + 1, 14 * s - 2, 9 * s + 1), fill=SILVER + (255,))
-    for y in range(9 * s, 11 * s):
-        for x in range(14 * s, 16 * s):
-            t = math.hypot(x - 14.8 * s, y - 9.8 * s) / (1.4 * s)
-            img.putpixel((x, y), g.lerp(CYAN_LIGHT, CYAN_DEEP, min(1, t ** .8)) + (255,))
-    box(12, 11, 16, 12, dark)
-    for x in range(12 * s + 1, 16 * s, 3):
-        img.putpixel((x, 11 * s + 1), SILVER + (255,))
-        img.putpixel((x, 12 * s - 2), SILVER + (255,))
-    return img
-
-
 def affinity_ring_token():
     return g.from_grid([
         "................",
@@ -364,8 +286,6 @@ def main():
                        ("token_hand", token_hand_icon)):
         g.save(icon(), f"textures/gui/spell_icons/{name}.png")
     g.save(affinity_ring_token(), "textures/item/affinity_ring_token.png")
-    g.save(soul_ledger_icon(), "textures/item/soul_ledger.png")
-    g.save(soul_ledger_model_texture(), "textures/item/soul_ledger_3d.png")
     g.write_json("models/item/affinity_ring_token.json", {"parent": "item/generated", "textures": {"layer0": "arcanes_oublies:item/affinity_ring_token"}})
     g.book_models("soul_ledger")
 

@@ -245,82 +245,6 @@ def siege_icon():
     return _icon(draw, .6, .3, (100, 50, 40))
 
 
-def rampart_codex_icon():
-    img = g.from_grid([
-        "................",
-        "...oooooooooo...",
-        "..obbbbbbbbbmco.",
-        "..obmmmmmmmmmco.",
-        "..oblllllllbLco.",
-        "..obmmmmmmmmLco.",
-        "..obllklllllLcco",
-        "..obmmmmmmmmLcco",
-        "..oblllllmllLcco",
-        "..obmmmmmmmmLcco",
-        "..obbbbbbbbbmco.",
-        "..obddddddddmco.",
-        "..odddddddddxco.",
-        "...ooooooooooo..",
-        "................",
-        "................",
-    ], {"o": OUTLINE, "b": STONE_DARK, "l": STONE, "m": MORTAR, "L": STONE_LIGHT, "d": STONE_DARK, "k": CRACK,
-        "c": g.CREAM, "x": g.CREAM_SHADE})
-    for x, y in ((4, 4), (5, 4), (9, 8), (10, 8), (4, 11)):
-        img.putpixel((x, y), MOSS + (255,))
-    return img
-
-
-def rampart_codex_model_texture():
-    """64x64 texture of the 3D book, laid out like the other books: covers of stone brick (some mossy, some cracked),
-    a carved keystone in the middle, a mossy spine, old pages."""
-    s = 4
-    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-
-    def box(u0, v0, u1, v1, fill):
-        d.rectangle((u0 * s, v0 * s, u1 * s - 1, v1 * s - 1), fill=fill + (255,))
-
-    W, H = 12 * s, 9 * s
-    cover = Image.new("RGBA", (W, H))
-    cd = ImageDraw.Draw(cover)
-    bricks(cd, 1, 0, 0, W, H, 6, 21)
-    for y in range(H):
-        for x in range(W):
-            r, gg, b, a = cover.getpixel((x, y))
-            n = (fbm(x / 4, y / 4, 2, 31) - .5) * 30
-            cover.putpixel((x, y), (int(max(0, min(255, r + n))), int(max(0, min(255, gg + n))), int(max(0, min(255, b + n))), 255))
-    img.paste(cover, (0, 0))
-    cx, cy = W // 2, H // 2
-    d.rectangle((cx - 7, cy - 6, cx + 7, cy + 6), fill=STONE_LIGHT + (255,), outline=OUTLINE + (255,))
-    d.rectangle((cx - 5, cy - 4, cx + 5, cy + 4), outline=STONE_DARK + (255,))
-    d.polygon([(cx - 3, cy + 3), (cx, cy - 3), (cx + 3, cy + 3)], outline=MORTAR + (255,))
-    d.rectangle((0, 0, W - 1, H - 1), outline=OUTLINE + (255,))
-    box(12, 0, 13, 9, STONE_DARK)
-    for y in range(H):
-        for x in range(12 * s, 13 * s):
-            if fbm(x / 2, y / 3, 2, 5) > .5:
-                img.putpixel((x, y), g.lerp(MOSS, MOSS_LIGHT, fbm(x, y, 1, 3)) + (255,))
-    for y in range(0, 8 * s):
-        for x in range(13 * s, 16 * s):
-            img.putpixel((x, y), g.lerp(g.CREAM, (176, 168, 140), fbm(x / 3, y / 3, 2, 23) * .8) + (255,))
-    for y in range(1, 8 * s, 2):
-        d.line((13 * s, y, 16 * s - 1, y), fill=g.CREAM_SHADE + (255,))
-    spine = Image.new("RGBA", (12 * s, 3 * s))
-    bricks(ImageDraw.Draw(spine), 1, 0, 0, 12 * s, 3 * s, 2, 41, cracks=False)
-    img.paste(spine, (0, 9 * s))
-    box(0, 12, 12, 15, g.CREAM)
-    for x in range(0, 12 * s, 2):
-        d.line((x, 12 * s, x, 15 * s - 1), fill=g.CREAM_SHADE + (255,))
-    box(12, 9, 14, 11, STONE_LIGHT)
-    d.line((12 * s + 1, 9 * s + 1, 14 * s - 2, 9 * s + 1), fill=(200, 200, 200, 255))
-    for y in range(9 * s, 11 * s):
-        for x in range(14 * s, 16 * s):
-            t = math.hypot(x - 14.8 * s, y - 9.8 * s) / (1.4 * s)
-            img.putpixel((x, y), g.lerp(MOSS_LIGHT, MOSS, min(1, t ** .8)) + (255,))
-    box(12, 11, 16, 12, STONE_DARK)
-    return img
-
-
 def affinity_ring_wall():
     return g.from_grid([
         "................",
@@ -407,8 +331,6 @@ def main():
     for name, icon in ICONS:
         g.save(icon(), f"textures/gui/spell_icons/{name}.png")
     g.save(affinity_ring_wall(), "textures/item/affinity_ring_wall.png")
-    g.save(rampart_codex_icon(), "textures/item/rampart_codex.png")
-    g.save(rampart_codex_model_texture(), "textures/item/rampart_codex_3d.png")
     g.write_json("models/item/affinity_ring_wall.json", {"parent": "item/generated", "textures": {"layer0": "arcanes_oublies:item/affinity_ring_wall"}})
     g.book_models("rampart_codex")
     g.save(mason_sigil(), "textures/entity/wall/sigil.png")

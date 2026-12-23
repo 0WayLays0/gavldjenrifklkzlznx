@@ -653,71 +653,6 @@ ICONS = [
 
 # ---------------------------------------------------------------- the Codex Out of Time
 
-def codex_icon():
-    def draw(d, img, S):
-        d.rounded_rectangle((.16 * S, .08 * S, .84 * S, .92 * S), radius=S * .05, fill=_c((14, 14, 40)), outline=_c(OUTLINE), width=S // 32)
-        d.rectangle((.76 * S, .12 * S, .84 * S, .88 * S), fill=_c(CREAM))
-        d.rectangle((.16 * S, .08 * S, .26 * S, .92 * S), fill=_c((40, 26, 20)))
-        for y in (.2, .5, .8):
-            d.rectangle((.16 * S, (y - .02) * S, .26 * S, (y + .02) * S), fill=_c(ORANGE))
-        rnd = np.random.default_rng(17)
-        for _ in range(9):
-            x, y = .3 + rnd.random() * .42, .14 + rnd.random() * .72
-            d.ellipse(((x - .012) * S, (y - .012) * S, (x + .012) * S, (y + .012) * S), fill=_c(STAR))
-        _clock(d, S, .51, .5, .19, (.0, .3))
-        d.rounded_rectangle((.2 * S, .1 * S, .78 * S, .9 * S), radius=S * .04, outline=_c(AMBER, 200), width=S // 40)
-    return g.painted(64, draw, None, 16)
-
-
-def codex_model_texture():
-    """64x64 texture of the 3D book, laid out like the other books: a cover of deep space (nebula and stars) framed
-    in orange, the TVA clock set in its middle, a bronze spine banded in orange, gilt pages, orange glowing studs."""
-    s = 4
-    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    W, H = 12 * s, 9 * s
-    neb = nebula().resize((W, H), Image.LANCZOS)
-    sky = Image.new("RGBA", (W, H), DEEP + (255,))
-    sky = Image.alpha_composite(sky, Image.blend(Image.new("RGBA", (W, H), (0, 0, 0, 0)), neb, .8))
-    img.paste(sky, (0, 0))
-    rnd = np.random.default_rng(23)
-    for _ in range(26):
-        x, y = int(rnd.random() * W), int(rnd.random() * H)
-        img.putpixel((x, y), STAR + (255,) if rnd.random() < .7 else GOLD + (255,))
-    d.rectangle((1, 1, W - 2, H - 2), outline=ORANGE + (255,))
-    d.rectangle((3, 3, W - 4, H - 4), outline=(150, 70, 20, 255))
-    face = clock().resize((22, 22), Image.LANCZOS)
-    img.alpha_composite(face, (W // 2 - 11, H // 2 - 11))
-    cx, cy = W // 2, H // 2
-    d.line((cx, cy, cx, cy - 7), fill=CREAM + (255,))
-    d.line((cx, cy, cx + 4, cy + 2), fill=CREAM + (255,))
-
-    def box(u0, v0, u1, v1, fill):
-        d.rectangle((u0 * s, v0 * s, u1 * s - 1, v1 * s - 1), fill=fill + (255,))
-    box(12, 0, 13, 9, (120, 60, 20))
-    from explosion_assets import fbm
-    for y in range(0, 8 * s):
-        for x in range(13 * s, 16 * s):
-            img.putpixel((x, y), g.lerp(g.CREAM, (176, 168, 140), fbm(x / 3, y / 3, 2, 29) * .8) + (255,))
-    for y in range(1, 8 * s, 2):
-        d.line((13 * s, y, 16 * s - 1, y), fill=g.CREAM_SHADE + (255,))
-    for x in range(0, 12 * s):
-        for y in range(9 * s, 12 * s):
-            img.putpixel((x, y), g.lerp((40, 24, 16), (70, 42, 24), fbm(x / 4, y / 4, 2, 43)) + (255,))
-    for y in (9 * s + 2, 12 * s - 3):
-        d.line((0, y, 12 * s - 1, y), fill=ORANGE + (255,))
-    box(0, 12, 12, 15, g.CREAM)
-    for x in range(0, 12 * s, 2):
-        d.line((x, 12 * s, x, 15 * s - 1), fill=g.CREAM_SHADE + (255,))
-    box(12, 9, 14, 11, ORANGE)
-    for y in range(9 * s, 11 * s):
-        for x in range(14 * s, 16 * s):
-            t = math.hypot(x - 14.8 * s, y - 9.8 * s) / (1.4 * s)
-            img.putpixel((x, y), g.lerp(CREAM, AMBER, min(1, t ** .8)) + (255,))
-    box(12, 11, 16, 12, (120, 60, 20))
-    return img
-
-
 def affinity_ring_cosmos():
     return g.from_grid([
         "................",
@@ -785,8 +720,6 @@ def main():
     g.save(low_gravity_effect_icon(), "textures/mob_effect/low_gravity.png")
     g.save(affinity_ring_cosmos(), "textures/item/affinity_ring_cosmos.png")
     g.write_json("models/item/affinity_ring_cosmos.json", {"parent": "item/generated", "textures": {"layer0": "arcanes_oublies:item/affinity_ring_cosmos"}})
-    g.save(codex_icon(), "textures/item/codex_out_of_time.png")
-    g.save(codex_model_texture(), "textures/item/codex_out_of_time_3d.png")
     g.book_models("codex_out_of_time")
     held_models()
 

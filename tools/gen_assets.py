@@ -6,7 +6,7 @@ All art is original (Iron's Spells' license forbids reusing its assets). Run fro
 Needs Pillow. Re-running overwrites the files it writes (see main() here and in explosion_assets.py, book_assets.py,
 errethys_assets.py, physical_assets.py, boss_assets.py, rune_assets.py, glyph_assets.py,
 token_assets.py, verdigris_assets.py, wall_assets.py, ritual_assets.py, gem_assets.py, gold_assets.py, cosmos_assets.py,
-bone_assets.py, wood_assets.py, water_assets.py, fire_assets.py, wind_assets.py, sand_assets.py, lotus_assets.py, aurora_assets.py, clockwork_assets.py, mend_assets.py, trap_assets.py, plant_assets.py, music_assets.py, creative_assets.py, scroll_assets.py, metier_assets.py, piege_assets.py, gale_assets.py, ring_assets.py, smoke_assets.py, aberration_assets.py, fist_assets.py, pollution_assets.py, claw_assets.py, obsidian_assets.py, arithmancy_assets.py, chronomancy_assets.py, scriptomancy_assets.py, alphard_assets.py, umbra_assets.py, steam_assets.py, exo_assets.py, magnet_assets.py, nightmare_assets.py, leg_assets.py, terra_assets.py, screen_fx_assets.py, screen_assets.py, goblin_assets.py and ozmek_assets.py) and nothing else.
+bone_assets.py, wood_assets.py, water_assets.py, fire_assets.py, wind_assets.py, sand_assets.py, lotus_assets.py, aurora_assets.py, clockwork_assets.py, mend_assets.py, trap_assets.py, plant_assets.py, music_assets.py, creative_assets.py, scroll_assets.py, metier_assets.py, piege_assets.py, gale_assets.py, ring_assets.py, smoke_assets.py, aberration_assets.py, fist_assets.py, pollution_assets.py, claw_assets.py, obsidian_assets.py, arithmancy_assets.py, chronomancy_assets.py, scriptomancy_assets.py, alphard_assets.py, umbra_assets.py, steam_assets.py, exo_assets.py, magnet_assets.py, nightmare_assets.py, leg_assets.py, tomes.py (every spellbook), terra_assets.py, screen_fx_assets.py, screen_assets.py, goblin_assets.py and ozmek_assets.py) and nothing else.
 """
 import json
 import math
@@ -202,104 +202,6 @@ def affinity_ring_gold():
         "................",
     ], {"o": OUTLINE, "h": HIGH, "l": LIGHT, "b": BASE, "s": SHADOW,
         "g": TOPAZ, "t": TOPAZ_DARK})
-
-
-def golden_grimoire_icon():
-    return from_grid([
-        "................",
-        "...oooooooooo...",
-        "..ohhllllllbco..",
-        "..ohooooooobco..",
-        "..olo.lhl.obco..",
-        "..olo.hgh.obco..",
-        "..olollglloobco.",
-        "..olo.hgh.obcco.",
-        "..olo.lhl.obcco.",
-        "..olo.....obcco.",
-        "..olooooooobcco.",
-        "..olbbbbbbbbcco.",
-        "..osbbbbbbbsxco.",
-        "...ooooooooooo..",
-        "................",
-        "................",
-    ], {"o": OUTLINE, "h": HIGH, "l": LIGHT, "b": BASE, "s": SHADOW,
-        "g": TOPAZ, "c": CREAM, "x": CREAM_SHADE})
-
-
-def golden_grimoire_model_texture():
-    """64x64 texture of the 3D book, 4 px per model unit. Regions (in model units):
-    cover [0,0,12,9], cover edge [12,0,13,9], pages side [13,0,16,8], spine [0,9,12,12], pages edge [0,12,12,15],
-    gold fittings [12,9,14,11], gem [14,9,16,11], strap [12,11,16,12]."""
-    s = 4
-    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-
-    def box(u0, v0, u1, v1, fill, outline=None):
-        d.rectangle((u0 * s, v0 * s, u1 * s - 1, v1 * s - 1), fill=fill + (255,), outline=None if outline is None else outline + (255,))
-
-    # Cover: deep amber leather framed by gold
-    W, H = 12 * s, 9 * s
-    for y in range(H):
-        for x in range(W):
-            t = math.hypot(x - W / 2, y - H / 2) / (W / 2)
-            c = lerp((176, 98, 18), (108, 52, 8), t)
-            # leather grain
-            if (x * 7 + y * 13) % 11 == 0:
-                c = lerp(c, (90, 40, 6), .5)
-            img.putpixel((x, y), c + (255,))
-    d.rectangle((0, 0, W - 1, H - 1), outline=OUTLINE + (255,))
-    d.rectangle((1, 1, W - 2, H - 2), outline=LIGHT + (255,))
-    d.rectangle((2, 2, W - 3, H - 3), outline=BASE + (255,))
-    d.rectangle((4, 4, W - 5, H - 5), outline=SHADOW + (255,))
-    # Filigree in the corners
-    for (cx, cy, sx, sy) in ((5, 5, 1, 1), (W - 6, 5, -1, 1), (5, H - 6, 1, -1), (W - 6, H - 6, -1, -1)):
-        for i in range(5):
-            img.putpixel((cx + sx * i, cy), HIGH + (255,))
-            img.putpixel((cx, cy + sy * i), HIGH + (255,))
-        img.putpixel((cx + sx * 2, cy + sy * 2), LIGHT + (255,))
-        img.putpixel((cx + sx * 3, cy + sy * 3), BASE + (255,))
-    # Sun sigil around the gem
-    cx, cy = W / 2 - .5, H / 2 - .5
-    for k in range(12):
-        ang = k * math.pi / 6
-        r1 = 9 if k % 2 == 0 else 7
-        d.line((cx + math.cos(ang) * 6, cy + math.sin(ang) * 6, cx + math.cos(ang) * r1, cy + math.sin(ang) * r1), fill=HIGH + (255,))
-    d.ellipse((cx - 5.5, cy - 5.5, cx + 5.5, cy + 5.5), outline=LIGHT + (255,))
-    # Cover edge
-    box(12, 0, 13, 9, BASE)
-    d.line((12 * s, 0, 12 * s, H - 1), fill=HIGH + (255,))
-    # Pages side (north/south faces of the page block)
-    box(13, 0, 16, 8, CREAM)
-    for y in range(1, 8 * s, 2):
-        d.line((13 * s, y, 16 * s - 1, y), fill=CREAM_SHADE + (255,))
-    # Spine: gold-tooled leather
-    for y in range(9 * s, 12 * s):
-        for x in range(0, 12 * s):
-            t = abs(y - 10.5 * s) / (1.5 * s)
-            img.putpixel((x, y), lerp((150, 80, 12), (96, 44, 6), t) + (255,))
-    d.line((0, 9 * s, 12 * s - 1, 9 * s), fill=LIGHT + (255,))
-    d.line((0, 12 * s - 1, 12 * s - 1, 12 * s - 1), fill=OUTLINE + (255,))
-    for x in range(2, 12 * s, 6):
-        img.putpixel((x, 10 * s + 2), HIGH + (255,))
-    # Page edges (bottom of the book)
-    box(0, 12, 12, 15, CREAM)
-    for x in range(0, 12 * s, 2):
-        d.line((x, 12 * s, x, 15 * s - 1), fill=CREAM_SHADE + (255,))
-    # Gold fittings: corner guards, spine bands, gem bezel
-    box(12, 9, 14, 11, LIGHT)
-    d.rectangle((12 * s, 9 * s, 14 * s - 1, 11 * s - 1), outline=SHADOW + (255,))
-    d.line((12 * s + 1, 9 * s + 1, 14 * s - 2, 9 * s + 1), fill=HIGH + (255,))
-    # Topaz
-    for y in range(9 * s, 11 * s):
-        for x in range(14 * s, 16 * s):
-            t = math.hypot(x - 14.6 * s, y - 9.6 * s) / (1.6 * s)
-            img.putpixel((x, y), lerp(TOPAZ_LIGHT, TOPAZ_DARK, t) + (255,))
-    # Strap: dark leather with gold stitching
-    box(12, 11, 16, 12, (92, 46, 18))
-    for x in range(12 * s + 1, 16 * s, 3):
-        img.putpixel((x, 11 * s + 1), BASE + (255,))
-        img.putpixel((x, 12 * s - 2), BASE + (255,))
-    return img
 
 
 # ---------------------------------------------------------------- painted icons (drawn large, scaled down)
@@ -540,7 +442,8 @@ def item_models():
 
 
 def book_models(name):
-    """A spellbook: flat icon in the GUI, the 3D book (textures/item/{name}_3d.png, grimoire layout) everywhere else."""
+    """A spellbook: its icon in the GUI, the 3D book everywhere else. Its shape, its texture and its icon are made in tomes.py."""
+    import tomes
     write_json(f"models/item/{name}.json", {
         "parent": "minecraft:item/handheld",
         "loader": "neoforge:separate_transforms",
@@ -548,107 +451,13 @@ def book_models(name):
         "perspectives": {"gui": {"parent": f"arcanes_oublies:item/{name}_gui"}},
     })
     write_json(f"models/item/{name}_gui.json", {"parent": "item/generated", "textures": {"layer0": f"arcanes_oublies:item/{name}"}})
-
-    t = "#book"
-
-    def f(u0, v0, u1, v1, rotation=0):
-        face = {"uv": [u0, v0, u1, v1], "texture": t}
-        if rotation:
-            face["rotation"] = rotation
-        return face
-
-    cover = f(0, 0, 12, 9)
-    cover_mirror = f(12, 0, 0, 9)
-    edge = f(12, 0, 13, 9)
-    pages_side = f(13, 0, 16, 8)
-    spine = f(0, 9, 12, 12, 90)
-    pages_edge = f(0, 12, 12, 15, 90)
-    gold = f(12, 9, 14, 11)
-    gem = f(14, 9, 16, 11)
-    strap = f(12, 11, 16, 12)
-
-    def box(frm, to, faces):
-        return {"from": frm, "to": to, "faces": faces}
-
-    def solid(frm, to, face):
-        return box(frm, to, {k: face for k in ("north", "south", "east", "west", "up", "down")})
-
-    edges = {k: edge for k in ("north", "south", "up", "down")}
-
-    def plate(frm, to, outer, uv):
-        """A thin piece on a cover: {uv} on its outer face ("east" or "west"), the cover's edge elsewhere."""
-        return box(frm, to, dict(edges, **{outer: uv, ("west" if outer == "east" else "east"): edge}))
-
-    # A slim book (about Iron's own size): 10 long, 7.6 high, 4.4 thick, standing on its open edge, spine up; the
-    # back cover faces west, the front cover east. The covers' art fills them; their middle is raised in a panel.
-    z0, z1, h = 3, 13, 7.6
-    back, front = (5.8, 6.4), (9.6, 10.2)
-
-    def panel_uv(mirror):
-        # The middle of the cover art (z 4.3..11.7, y 1.05..6.55 of the cover), for the raised panel
-        u0, u1 = (z1 - 11.7) / 10 * 12, (z1 - 4.3) / 10 * 12
-        v0, v1 = (h - 6.55) / h * 9, (h - 1.05) / h * 9
-        return f(u1, v0, u0, v1) if mirror else f(u0, v0, u1, v1)
-
-    elements = [
-        # Covers, and the raised panel in the middle of each
-        box([back[0], 0, z0], [back[1], h, z1], dict(edges, west=cover_mirror, east=edge)),
-        box([front[0], 0, z0], [front[1], h, z1], dict(edges, east=cover, west=edge)),
-        plate([back[0] - .15, 1.05, 4.3], [back[0], 6.55, 11.7], "west", panel_uv(True)),
-        plate([front[1], 1.05, 4.3], [front[1] + .15, 6.55, 11.7], "east", panel_uv(False)),
-        # The page block, set in from the covers' edges
-        box([back[1], .3, z0 + .35], [front[0], 7.0, z1 - .35], {"north": pages_side, "south": pages_side, "down": pages_edge}),
-        # A rounded spine: the back between the covers, a crown over it, four raised bands
-        box([back[1], 7.0, z0], [front[0], h, z1], {"up": spine, "north": edge, "south": edge}),
-        box([6.7, h, z0], [9.3, h + .35, z1], {"up": spine, "north": edge, "south": edge, "east": edge, "west": edge}),
-    ]
-    for z in (4.3, 6.8, 9.2, 11.7):
-        elements.append(solid([6.55, h + .3, z - .22], [9.45, h + .55, z + .22], gold))
-    # Headbands at both ends of the spine, in the gem's colour
-    for za, zb in ((z0 - .05, z0 + .3), (z1 - .3, z1 + .05)):
-        elements.append(solid([6.6, 6.55, za], [9.4, 7.05, zb], gem))
-    # Slim metal corners, an L on each corner of each cover
-    for x0, x1 in ((back[0] - .18, back[0]), (front[1], front[1] + .18)):
-        for y_edge, y_in in ((0, 1), (h, h - 1)):
-            for z_edge, z_in in ((z0, z0 + 1), (z1, z1 - 1)):
-                ya, yb = sorted((y_edge, y_in))
-                za, zb = sorted((z_edge, z_in))
-                yt = sorted((y_edge, y_edge + (.38 if y_edge == 0 else -.38)))
-                zt = sorted((z_edge, z_edge + (.38 if z_edge == z0 else -.38)))
-                elements.append(solid([x0, yt[0], za], [x1, yt[1], zb], gold))
-                elements.append(solid([x0, ya, zt[0]], [x1, yb, zt[1]], gold))
-    elements += [
-        # On the front cover: a diamond bezel with the gem set in it
-        dict(solid([front[1] + .15, 3.05, 7.25], [front[1] + .3, 4.55, 8.75], gold),
-             rotation={"origin": [front[1] + .2, 3.8, 8], "axis": "x", "angle": 45}),
-        solid([front[1] + .3, 3.4, 7.6], [front[1] + .52, 4.2, 8.4], gem),
-        # The clasp: a strap around the open edge, buckled on the front cover
-        solid([back[0] - .1, -.2, 7.45], [front[1] + .1, 0, 8.55], strap),
-        solid([back[0] - .18, -.2, 7.45], [back[0], 1.2, 8.55], strap),
-        solid([front[1], -.2, 7.45], [front[1] + .18, 2.1, 8.55], strap),
-        solid([front[1] + .18, 1.45, 7.6], [front[1] + .36, 2.0, 8.4], gold),
-    ]
-    write_json(f"models/item/{name}_3d.json", {
-        "textures": {"book": f"arcanes_oublies:item/{name}_3d", "particle": f"arcanes_oublies:item/{name}_3d"},
-        "elements": elements,
-        # Held like Iron's own spellbooks, a little smaller
-        "display": {
-            "thirdperson_righthand": {"rotation": [90, 180, 0], "translation": [0, -2, 2], "scale": [0.7, 0.7, 0.7]},
-            "thirdperson_lefthand": {"rotation": [90, 180, 0], "translation": [0, -2, 2], "scale": [0.7, 0.7, 0.7]},
-            "firstperson_righthand": {"rotation": [-137, 10, 90], "translation": [-4.25, 2, -3.75], "scale": [0.85, 0.85, 0.85]},
-            "firstperson_lefthand": {"rotation": [-137, 10, -90], "translation": [4.25, 2, -3.25], "scale": [0.85, 0.85, 0.85]},
-            "ground": {"rotation": [-89, 0, 0], "translation": [0, 0, -4], "scale": [0.7, 0.7, 0.7]},
-            "head": {"rotation": [0, 0, -90], "translation": [4, 8.5, 0]},
-        },
-    })
+    tomes.forge(name)
 
 
 def main():
     save(gold_bolt_icon(), "textures/gui/spell_icons/gold_bolt.png")
     save(gilded_chains_icon(), "textures/gui/spell_icons/gilded_chains.png")
     save(affinity_ring_gold(), "textures/item/affinity_ring_gold.png")
-    save(golden_grimoire_icon(), "textures/item/golden_grimoire.png")
-    save(golden_grimoire_model_texture(), "textures/item/golden_grimoire_3d.png")
     save(goldfall_icon(), "textures/gui/spell_icons/goldfall.png")
     save(golden_spikes_icon(), "textures/gui/spell_icons/golden_spikes.png")
     save(midas_curse_icon(), "textures/gui/spell_icons/midas_curse.png")

@@ -121,8 +121,7 @@ def a(c, alpha=255):
 
 
 def write_book(name, icon_img, texture):
-    g.save(icon_img, f"textures/item/{name}.png")
-    g.save(texture, f"textures/item/{name}_3d.png")
+    """{icon_img} and {texture} are of before: tomes.py makes every book now, from a design of its own."""
     g.book_models(name)
 
 

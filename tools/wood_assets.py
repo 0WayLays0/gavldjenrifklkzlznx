@@ -435,77 +435,6 @@ ICONS = (("log_hurl", log_hurl_icon), ("grasping_roots", grasping_roots_icon), (
 # --------------------------------------------------------------------------------------------------- the spellbook
 
 
-def sylvan_codex_icon():
-    return g.from_grid([
-        "................",
-        "...oooooooooo...",
-        "..obbbbbbbbbdco.",
-        "..obhhhhhhhbdco.",
-        "..obhbbgbbhbdco.",
-        "..obhbgGgbhbdcco",
-        "..obhgGLGghbdco.",
-        "..obhbgGgbhbdcco",
-        "..obhbbsbbhbdcco",
-        "..obhhhhhhhbdcco",
-        "..obbbbbbbbbdco.",
-        "..oddddvddddxco.",
-        "..oddvvddddvxco.",
-        "...ooooooooooo..",
-        "................",
-        "................",
-    ], {"o": OUTLINE, "b": BARK, "h": BARK_LIGHT, "d": BARK_DARK, "x": (40, 26, 14), "g": LEAF, "G": LEAF_LIGHT,
-        "L": LIFE_CORE, "s": BARK_HIGH, "v": LEAF_DARK, "c": g.CREAM})
-
-
-def sylvan_codex_model_texture():
-    """64x64 texture of the 3D book, laid out like the other books: covers of bark framed in vines, a carved leaf with a
-    green gem in the middle, a spine wound with vines, old pages."""
-    s = 4
-    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    W, H = 12 * s, 9 * s
-    img.paste(bark_texture().resize((W, H)), (0, 0))
-    vine = (72, 140, 40)
-    for x in range(0, W, 2):
-        y = 1 + int(1.2 * math.sin(x * .5))
-        d.point((x, y), fill=vine + (255,))
-        d.point((x, H - 2 - int(1.2 * math.sin(x * .5 + 1))), fill=vine + (255,))
-    for x in range(3, W, 8):
-        d.ellipse((x, 0, x + 2, 2), fill=LEAF_LIGHT + (255,))
-        d.ellipse((x + 3, H - 3, x + 5, H - 1), fill=PINK + (255,))
-    cx, cy = W // 2, H // 2
-    d.polygon([(cx, cy - 11), (cx + 7, cy - 2), (cx + 4, cy + 7), (cx, cy + 10), (cx - 4, cy + 7), (cx - 7, cy - 2)], fill=BARK_DARK + (255,))
-    d.polygon([(cx, cy - 9), (cx + 5, cy - 2), (cx + 3, cy + 5), (cx, cy + 8), (cx - 3, cy + 5), (cx - 5, cy - 2)], fill=LEAF + (255,), outline=LEAF_DARK + (255,))
-    d.line((cx, cy - 8, cx, cy + 8), fill=LEAF_DARK + (255,))
-    for k in (-4, 0, 4):
-        d.line((cx, cy + k, cx - 3, cy + k - 3), fill=LEAF_DARK + (255,))
-        d.line((cx, cy + k, cx + 3, cy + k - 3), fill=LEAF_DARK + (255,))
-    d.ellipse((cx - 2, cy - 2, cx + 2, cy + 2), fill=LIFE_CORE + (255,), outline=LIFE + (255,))
-    d.rectangle((0, 0, W - 1, H - 1), outline=OUTLINE + (255,))
-    d.rectangle((12 * s, 0, 13 * s - 1, 9 * s - 1), fill=BARK_DARK + (255,))
-    for y in range(0, 8 * s):
-        for x in range(13 * s, 16 * s):
-            img.putpixel((x, y), g.lerp(g.CREAM, (176, 168, 140), ((x * 7 + y * 13) % 11) / 22) + (255,))
-    for y in range(1, 8 * s, 2):
-        d.line((13 * s, y, 16 * s - 1, y), fill=g.CREAM_SHADE + (255,))
-    # The spine: bark wound with a vine
-    img.paste(bark_texture().resize((12 * s, 3 * s)), (0, 9 * s))
-    for x in range(0, 12 * s):
-        y = 9 * s + 6 + int(4 * math.sin(x * .4))
-        d.point((x, y), fill=vine + (255,))
-        d.point((x, y + 1), fill=LEAF_DARK + (255,))
-    d.rectangle((0, 12 * s, 12 * s - 1, 15 * s - 1), fill=g.CREAM + (255,))
-    for x in range(0, 12 * s, 2):
-        d.line((x, 12 * s, x, 15 * s - 1), fill=g.CREAM_SHADE + (255,))
-    d.rectangle((12 * s, 9 * s, 14 * s - 1, 11 * s - 1), fill=BARK_LIGHT + (255,))
-    for y in range(9 * s, 11 * s):
-        for x in range(14 * s, 16 * s):
-            t = math.hypot(x - 14.8 * s, y - 9.8 * s) / (1.4 * s)
-            img.putpixel((x, y), g.lerp(LIFE_CORE, LEAF_DARK, min(1, t ** .8)) + (255,))
-    d.rectangle((12 * s, 11 * s, 16 * s - 1, 12 * s - 1), fill=BARK_DARK + (255,))
-    return img
-
-
 def affinity_ring_wood():
     return g.from_grid([
         "................",
@@ -542,8 +471,6 @@ def main():
         g.save(icon(), f"textures/gui/spell_icons/{name}.png")
     g.save(affinity_ring_wood(), "textures/item/affinity_ring_wood.png")
     g.write_json("models/item/affinity_ring_wood.json", {"parent": "item/generated", "textures": {"layer0": "arcanes_oublies:item/affinity_ring_wood"}})
-    g.save(sylvan_codex_icon(), "textures/item/sylvan_codex.png")
-    g.save(sylvan_codex_model_texture(), "textures/item/sylvan_codex_3d.png")
     g.book_models("sylvan_codex")
 
 

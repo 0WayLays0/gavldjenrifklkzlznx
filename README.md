@@ -795,6 +795,14 @@ originaux. Laiton, cuivre, or et émail violet, rouages qui tournent vraiment, r
 Sous Epic Fight, en mode combat, la prothèse n'est pas encore posée sur ses os à lui : elle suit la pose de Minecraft.
 Textures et sons : `tools/steam_assets.py` ; matière : `shaders/core/steam_metal`.
 
+### Les grimoires (modèles 3D)
+
+Les **35 livres de sorts** ont chacun leur **forme**, leur cuir, leurs métaux et leur emblème : couvertures bombées aux
+contours découpés, dos rond à nerfs, pages qui suivent la forme du livre, ferrures ciselées, pierres, sangles. Dessins
+**ORIGINAUX**, INSPIRÉS des quatre images données par l'utilisateur. Ce sont de vrais modèles (OBJ) écrits par
+`tools/tomes.py` (les livres) et `tools/tome_forge.py` (l'atelier) ; l'icône de l'inventaire est une vue du livre lui-même.
+Pour en changer un : modifier son dessin dans `tomes.py`, puis `python3 tomes.py nom_du_livre`.
+
 ### École Cauchemar (Nightmare)
 
 École **INSPIRÉE** du cahier des charges de l'utilisateur ; textures, effets de lumière, modèles et sons **ORIGINAUX**. Neuf

@@ -44,10 +44,10 @@ public class CodexOutOfTimeRenderer extends BlockEntityWithoutLevelRenderer {
         BakedModel book = mc.getModelManager().getModel(BOOK);
         mc.getItemRenderer().renderModelLists(book, stack, light, overlay, poseStack, buffer.getBuffer(Sheets.cutoutBlockSheet()));
         float time = (Util.getMillis() % 3_600_000L) / 50f;
-        // The clock on the front cover (its east face, at x 10.35/16), ticking: seconds, minutes, a pulsing jewel
+        // The clock on the front cover (to the west, its top to the south: see tools/tome_forge.py), ticking: seconds, minutes, a pulsing jewel
         poseStack.pushPose();
-        poseStack.translate(10.56f / 16, 3.8f / 16, 8f / 16);
-        poseStack.mulPose(Axis.YP.rotationDegrees(90));
+        poseStack.translate(5.30f / 16, 3.8f / 16, 8f / 16);
+        poseStack.mulPose(new org.joml.Quaternionf().setFromNormalized(new org.joml.Matrix3f(new Vector3f(0, -1, 0), new Vector3f(0, 0, 1), new Vector3f(-1, 0, 0))));
         VertexConsumer stroke = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE));
         float tick = (float) Math.floor(time / 20);
         float second = (tick + Math.min(1, (time % 20) / 3)) / 60f;

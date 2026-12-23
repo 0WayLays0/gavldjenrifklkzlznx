@@ -676,75 +676,6 @@ ICONS = [
 # --------------------------------------------------------------------------------------------------- the spellbook
 
 
-def tide_codex_icon():
-    return g.from_grid([
-        "................",
-        "...oooooooooo...",
-        "..obbbbbbbbbdco.",
-        "..obsssssssbdco.",
-        "..obsbbwbbsbdco.",
-        "..obsbwWwbsbdcco",
-        "..obswWPWwsbdco.",
-        "..obsbwWwbsbdcco",
-        "..obsbbwbbsbdcco",
-        "..obsssssssbdcco",
-        "..obbbbbbbbbdco.",
-        "..oddffdddffxco.",
-        "..offddffddfxco.",
-        "...ooooooooooo..",
-        "................",
-        "................",
-    ], {"o": OUTLINE, "b": DEEP, "s": SHALLOW, "d": DEEP_DARK, "x": ABYSS, "w": GLOW, "W": FOAM,
-        "P": PEARL, "f": FOAM, "c": g.CREAM})
-
-
-def tide_codex_model_texture():
-    """64x64 texture of the 3D book, laid out like the other books: covers of deep blue water rolling in waves, framed in
-    silver, a pearl in a shell in the middle, a spine of rippling silver, old pages."""
-    s = 4
-    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    W, H = 12 * s, 9 * s
-    ys, xs = np.mgrid[0:H, 0:W]
-    waves = .5 + .5 * np.sin((xs / W * 3 + ys / H * 1.5 + _tnoise(W, H, (4, 3), 91) * .8) * math.tau)
-    cover = _ramp(.25 + .5 * waves * (ys / H), [ABYSS, DEEP_DARK, DEEP, SHALLOW])
-    img.paste(_rgba(cover, np.full((H, W), 255)), (0, 0))
-    silver = (200, 214, 226)
-    d.rectangle((1, 1, W - 2, H - 2), outline=silver + (255,))
-    for x in range(3, W - 2, 6):
-        d.arc((x - 2, H - 6, x + 2, H - 2), 180, 360, fill=FOAM + (255,))
-    cx, cy = W // 2, H // 2
-    # A scallop shell holding a pearl
-    for k in range(7):
-        a = math.pi * (1.1 + .8 * k / 6)
-        d.line((cx, cy + 6, cx + math.cos(a) * 11, cy + 6 + math.sin(a) * 11), fill=(236, 214, 196, 255))
-    d.pieslice((cx - 11, cy - 5, cx + 11, cy + 17), 190, 350, outline=(150, 120, 110, 255))
-    d.ellipse((cx - 3, cy - 2, cx + 3, cy + 4), fill=PEARL + (255,), outline=(180, 170, 160, 255))
-    d.point((cx - 1, cy), fill=(255, 255, 255, 255))
-    d.rectangle((0, 0, W - 1, H - 1), outline=OUTLINE + (255,))
-    d.rectangle((12 * s, 0, 13 * s - 1, 9 * s - 1), fill=DEEP_DARK + (255,))
-    for y in range(0, 8 * s):
-        for x in range(13 * s, 16 * s):
-            img.putpixel((x, y), g.lerp(g.CREAM, (176, 168, 140), ((x * 7 + y * 13) % 11) / 22) + (255,))
-    for y in range(1, 8 * s, 2):
-        d.line((13 * s, y, 16 * s - 1, y), fill=g.CREAM_SHADE + (255,))
-    # The spine: silver rippling like water
-    for y in range(9 * s, 12 * s):
-        for x in range(0, 12 * s):
-            t = .5 + .5 * math.sin(x * .5 + (y - 9 * s) * .9)
-            img.putpixel((x, y), g.lerp((120, 140, 160), silver, t) + (255,))
-    d.rectangle((0, 12 * s, 12 * s - 1, 15 * s - 1), fill=g.CREAM + (255,))
-    for x in range(0, 12 * s, 2):
-        d.line((x, 12 * s, x, 15 * s - 1), fill=g.CREAM_SHADE + (255,))
-    d.rectangle((12 * s, 9 * s, 14 * s - 1, 11 * s - 1), fill=silver + (255,))
-    for y in range(9 * s, 11 * s):
-        for x in range(14 * s, 16 * s):
-            t = math.hypot(x - 14.8 * s, y - 9.8 * s) / (1.4 * s)
-            img.putpixel((x, y), g.lerp(FOAM, DEEP, min(1, t ** .8)) + (255,))
-    d.rectangle((12 * s, 11 * s, 16 * s - 1, 12 * s - 1), fill=DEEP_DARK + (255,))
-    return img
-
-
 def affinity_ring_water():
     return g.from_grid([
         "................",
@@ -790,8 +721,6 @@ def main():
         g.save(icon(), f"textures/gui/spell_icons/{name}.png")
     g.save(affinity_ring_water(), "textures/item/affinity_ring_water.png")
     g.write_json("models/item/affinity_ring_water.json", {"parent": "item/generated", "textures": {"layer0": "arcanes_oublies:item/affinity_ring_water"}})
-    g.save(tide_codex_icon(), "textures/item/tide_codex.png")
-    g.save(tide_codex_model_texture(), "textures/item/tide_codex_3d.png")
     g.book_models("tide_codex")
 
 

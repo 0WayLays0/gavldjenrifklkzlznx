@@ -306,73 +306,6 @@ LEATHER_DARK = (18, 12, 12)
 BRASS = (196, 150, 72)
 
 
-def starfire_codex_icon():
-    return g.from_grid([
-        "................",
-        "...oooooooooo...",
-        "..obbbbbbbbbdco.",
-        "..obsssssssbdco.",
-        "..obsbrobybbdco.",
-        "..obsbwWwbsbdcco",
-        "..obsgWCWusbdco.",
-        "..obsbwWwbsbdcco",
-        "..obsbvbbbsbdcco",
-        "..obsssssssbdcco",
-        "..obbbbbbbbbdco.",
-        "..oddssdddssxco.",
-        "..oddddssdddxco.",
-        "...ooooooooooo..",
-        "................",
-        "................",
-    ], {"o": (10, 6, 6), "b": LEATHER, "s": BRASS, "d": LEATHER_DARK, "x": (8, 4, 4), "w": BODY[2], "W": BODY[3], "C": CORE[3],
-        "r": BODY[0], "y": BODY[2], "g": BODY[1], "u": BODY[4], "v": BODY[5], "c": g.CREAM})
-
-
-def starfire_codex_model_texture():
-    """64x64 texture of the 3D book, laid out like the other books: covers of blackened leather framed in brass, a star
-    on the front with six flames round it (red, orange, yellow, white, blue, violet), a brass spine, old pages."""
-    s = 4
-    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    W, H = 12 * s, 9 * s
-    ys, xs = np.mgrid[0:H, 0:W]
-    grain = _tnoise(W, H, (6, 4), 401)
-    cover = _ramp(.3 + .4 * grain, [LEATHER_DARK, LEATHER, LEATHER_LIGHT])
-    img.paste(_rgba(cover, np.full((H, W), 255)), (0, 0))
-    d.rectangle((1, 1, W - 2, H - 2), outline=BRASS + (255,))
-    cx, cy = W // 2, H // 2
-    for k in range(6):
-        a = k * math.tau / 6 - math.pi / 2
-        x, y = cx + math.cos(a) * 11, cy + math.sin(a) * 11
-        d.polygon([(x - 2, y + 2), (x + 2, y + 2), (x, y - 4)], fill=BODY[k] + (255,))
-        d.point((x, y), fill=CORE[k] + (255,))
-    d.polygon([(cx, cy - 6), (cx + 2, cy - 2), (cx + 6, cy), (cx + 2, cy + 2), (cx, cy + 6), (cx - 2, cy + 2), (cx - 6, cy), (cx - 2, cy - 2)],
-              fill=(255, 244, 220, 255), outline=BRASS + (255,))
-    d.rectangle((0, 0, W - 1, H - 1), outline=(10, 6, 6, 255))
-    d.rectangle((12 * s, 0, 13 * s - 1, 9 * s - 1), fill=LEATHER_DARK + (255,))
-    for y in range(0, 8 * s):
-        for x in range(13 * s, 16 * s):
-            img.putpixel((x, y), g.lerp(g.CREAM, (176, 168, 140), ((x * 7 + y * 13) % 11) / 22) + (255,))
-    for y in range(1, 8 * s, 2):
-        d.line((13 * s, y, 16 * s - 1, y), fill=g.CREAM_SHADE + (255,))
-    for y in range(9 * s, 12 * s):
-        for x in range(0, 12 * s):
-            t = .5 + .5 * math.sin(x * .4)
-            img.putpixel((x, y), g.lerp((120, 86, 40), BRASS, t) + (255,))
-    for x in range(2, 12 * s, 8):
-        d.rectangle((x, 9 * s + 4, x + 2, 9 * s + 7), fill=BODY[(x // 8) % 6] + (255,))
-    d.rectangle((0, 12 * s, 12 * s - 1, 15 * s - 1), fill=g.CREAM + (255,))
-    for x in range(0, 12 * s, 2):
-        d.line((x, 12 * s, x, 15 * s - 1), fill=g.CREAM_SHADE + (255,))
-    d.rectangle((12 * s, 9 * s, 14 * s - 1, 11 * s - 1), fill=BRASS + (255,))
-    for y in range(9 * s, 11 * s):
-        for x in range(14 * s, 16 * s):
-            t = math.hypot(x - 14.8 * s, y - 9.8 * s) / (1.4 * s)
-            img.putpixel((x, y), g.lerp(CORE[3], BODY[1], min(1, t ** .8)) + (255,))
-    d.rectangle((12 * s, 11 * s, 16 * s - 1, 12 * s - 1), fill=LEATHER_DARK + (255,))
-    return img
-
-
 def affinity_ring_starfire():
     return g.from_grid([
         "................",
@@ -409,8 +342,6 @@ def main():
             g.save(icon(t), f"textures/gui/spell_icons/{name}_{heat}.png")
     g.save(affinity_ring_starfire(), "textures/item/affinity_ring_starfire.png")
     g.write_json("models/item/affinity_ring_starfire.json", {"parent": "item/generated", "textures": {"layer0": "arcanes_oublies:item/affinity_ring_starfire"}})
-    g.save(starfire_codex_icon(), "textures/item/starfire_codex.png")
-    g.save(starfire_codex_model_texture(), "textures/item/starfire_codex_3d.png")
     g.book_models("starfire_codex")
 
 

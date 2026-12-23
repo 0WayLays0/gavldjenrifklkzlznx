@@ -501,28 +501,6 @@ def affinity_ring_explosion():
         "g": FIRE, "t": EMBER})
 
 
-def detonation_codex_icon():
-    return g.from_grid([
-        "................",
-        "...oooooooooo...",
-        "..ohhllllllbco..",
-        "..ohoooooooocco.",
-        "..olo.fe..obco..",
-        "..olo..ef.obco..",
-        "..olo.eyfeobcco.",
-        "..olo.fye.obcco.",
-        "..olo..fe.obcco.",
-        "..olo.ef..obcco.",
-        "..olooooooobcco.",
-        "..olbbbbbbbbcco.",
-        "..osbbbbbbbsxco.",
-        "...ooooooooooo..",
-        "................",
-        "................",
-    ], {"o": (8, 6, 8), "h": IRON_LIGHT, "l": CHAR_LIGHT, "b": CHAR, "s": (12, 8, 10),
-        "c": g.CREAM, "x": g.CREAM_SHADE, "f": FIRE, "e": EMBER, "y": FLAME})
-
-
 def crack_paths(rnd, x0, y0, length, angle, depth, out):
     """Branching cracks for the codex cover."""
     pts = [(x0, y0)]
@@ -535,84 +513,6 @@ def crack_paths(rnd, x0, y0, length, angle, depth, out):
         if depth > 0 and rnd.random() < .08:
             crack_paths(rnd, x, y, length * .5, angle + rnd.choice((-1, 1)) * rnd.uniform(.6, 1.1), depth - 1, out)
     out.append(pts)
-
-
-def detonation_codex_model_texture():
-    """64x64 texture of the 3D codex, same layout as the Golden Grimoire's: black cracked leather, magma in the
-    cracks, blackened iron fittings and an ember gem."""
-    s = 4
-    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-
-    def box(u0, v0, u1, v1, fill):
-        d.rectangle((u0 * s, v0 * s, u1 * s - 1, v1 * s - 1), fill=fill + (255,))
-
-    W, H = 12 * s, 9 * s
-    for y in range(H):
-        for x in range(W):
-            n = fbm(x / 6, y / 6, 3, 2)
-            img.putpixel((x, y), g.lerp((14, 10, 12), (44, 32, 36), n) + (255,))
-    # Magma cracks across the cover, glowing from a burst in the middle
-    cover = Image.new("RGB", (W, H), (0, 0, 0))
-    cd = ImageDraw.Draw(cover)
-    rnd = random.Random(11)
-    paths = []
-    for k in range(7):
-        a = k * math.tau / 7 + rnd.uniform(-.2, .2)
-        crack_paths(rnd, W / 2, H / 2, 9, a, 2, paths)
-    for pts in paths:
-        cd.line(pts, fill=FIRE, width=1)
-    cd.ellipse((W / 2 - 4, H / 2 - 4, W / 2 + 3, H / 2 + 3), fill=FLAME)
-    cd.ellipse((W / 2 - 2, H / 2 - 2, W / 2 + 1, H / 2 + 1), fill=CORE)
-    glow = cover.filter(ImageFilter.GaussianBlur(1.2))
-    cp, gp = cover.load(), glow.load()
-    for y in range(H):
-        for x in range(W):
-            base = img.getpixel((x, y))
-            add = tuple(min(255, int(cp[x, y][i] + gp[x, y][i] * .8)) for i in range(3))
-            if sum(add) > 30:
-                img.putpixel((x, y), tuple(min(255, base[i] + add[i]) for i in range(3)) + (255,))
-    d.rectangle((0, 0, W - 1, H - 1), outline=(6, 4, 6, 255))
-    d.rectangle((1, 1, W - 2, H - 2), outline=IRON + (255,))
-    d.rectangle((2, 2, W - 3, H - 3), outline=CHAR_LIGHT + (255,))
-    # Cover edge
-    box(12, 0, 13, 9, CHAR_LIGHT)
-    d.line((12 * s, 0, 12 * s, H - 1), fill=EMBER + (255,))
-    # Pages side: scorched parchment
-    for y in range(0, 8 * s):
-        for x in range(13 * s, 16 * s):
-            img.putpixel((x, y), g.lerp(g.CREAM, (150, 110, 70), fbm(x / 3, y / 3, 2, 4) * .8) + (255,))
-    for y in range(1, 8 * s, 2):
-        d.line((13 * s, y, 16 * s - 1, y), fill=g.CREAM_SHADE + (255,))
-    # Spine with a glowing seam
-    for y in range(9 * s, 12 * s):
-        for x in range(0, 12 * s):
-            t = abs(y - 10.5 * s) / (1.5 * s)
-            img.putpixel((x, y), g.lerp((48, 36, 40), (14, 10, 12), t) + (255,))
-    d.line((0, 10 * s + 2, 12 * s - 1, 10 * s + 2), fill=EMBER + (255,))
-    d.line((0, 10 * s + 1, 12 * s - 1, 10 * s + 1), fill=(120, 30, 10, 255))
-    # Page edges, charred at the rims
-    box(0, 12, 12, 15, g.CREAM)
-    for x in range(0, 12 * s, 2):
-        d.line((x, 12 * s, x, 15 * s - 1), fill=g.CREAM_SHADE + (255,))
-    d.line((0, 12 * s, 12 * s - 1, 12 * s), fill=(60, 40, 30, 255))
-    d.line((0, 15 * s - 1, 12 * s - 1, 15 * s - 1), fill=(60, 40, 30, 255))
-    # Fittings: blackened iron with an ember edge
-    box(12, 9, 14, 11, IRON)
-    d.rectangle((12 * s, 9 * s, 14 * s - 1, 11 * s - 1), outline=CHAR + (255,))
-    d.line((12 * s + 1, 9 * s + 1, 14 * s - 2, 9 * s + 1), fill=IRON_LIGHT + (255,))
-    d.line((12 * s + 1, 11 * s - 2, 14 * s - 2, 11 * s - 2), fill=EMBER + (255,))
-    # Ember gem
-    for y in range(9 * s, 11 * s):
-        for x in range(14 * s, 16 * s):
-            t = math.hypot(x - 14.8 * s, y - 9.8 * s) / (1.4 * s)
-            img.putpixel((x, y), g.lerp(CORE, EMBER, t ** .8) + (255,))
-    # Strap: charred leather with glowing stitching
-    box(12, 11, 16, 12, (36, 22, 20))
-    for x in range(12 * s + 1, 16 * s, 3):
-        img.putpixel((x, 11 * s + 1), FIRE + (255,))
-        img.putpixel((x, 12 * s - 2), FIRE + (255,))
-    return img
 
 
 def main():
@@ -638,7 +538,5 @@ def main():
     g.save(blast_leap_effect_icon(), "textures/mob_effect/blast_leap.png")
     g.save(reactive_shield_effect_icon(), "textures/mob_effect/reactive_shield.png")
     g.save(affinity_ring_explosion(), "textures/item/affinity_ring_explosion.png")
-    g.save(detonation_codex_icon(), "textures/item/detonation_codex.png")
-    g.save(detonation_codex_model_texture(), "textures/item/detonation_codex_3d.png")
     g.write_json("models/item/affinity_ring_explosion.json", {"parent": "item/generated", "textures": {"layer0": "arcanes_oublies:item/affinity_ring_explosion"}})
     g.book_models("detonation_codex")

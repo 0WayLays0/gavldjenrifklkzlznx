@@ -274,97 +274,6 @@ def entangled_effect_icon():
 
 # ---------------------------------------------------------------- the Rusted Codex
 
-def rusted_codex_icon():
-    """A codex bound in green copper plates, rust at its corners, moss creeping over its spine."""
-    img = g.from_grid([
-        "................",
-        "...oooooooooo...",
-        "..ovvvvvvvvvmco.",
-        "..ovoooooooomco.",
-        "..ovo......oLco.",
-        "..ovo......oLco.",
-        "..ovo......oLcco",
-        "..ovo......oLcco",
-        "..ovo......omcco",
-        "..ovo......omcco",
-        "..ovoooooooomco.",
-        "..ovddddddddmco.",
-        "..oddddddddrxco.",
-        "...ooooooooooo..",
-        "................",
-        "................",
-    ], {"o": OUTLINE, "v": VERDIGRIS, "L": VERDIGRIS_LIGHT, "d": VERDIGRIS_DEEP, "m": MOSS, "r": RUST, "c": g.CREAM, "x": g.CREAM_SHADE})
-    for x, y, c in ((5, 5, COPPER), (6, 5, COPPER_LIGHT), (5, 6, COPPER), (6, 6, RUST), (8, 7, COPPER), (8, 8, RUST),
-                    (4, 2, RUST), (3, 3, RUST_DARK), (3, 11, MOSS), (4, 11, MOSS_DARK)):
-        img.putpixel((x, y), c + (255,))
-    return img
-
-
-def rusted_codex_model_texture():
-    """64x64 texture of the 3D book, laid out like the other books: covers of green copper plate riveted at the
-    corners, rust creeping in from the edges, a copper sun in a ring of glyphs, moss on the spine, old pages."""
-    s = 4
-    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-
-    def box(u0, v0, u1, v1, fill):
-        d.rectangle((u0 * s, v0 * s, u1 * s - 1, v1 * s - 1), fill=fill + (255,))
-
-    W, H = 12 * s, 9 * s
-    for y in range(H):
-        for x in range(W):
-            n = fbm(x / 6, y / 6, 3, 71)
-            edge = min(x, y, W - 1 - x, H - 1 - y)
-            rust = max(0.0, .55 - edge / 9) + (fbm(x / 3, y / 3, 2, 13) - .5) * .5
-            c = g.lerp(VERDIGRIS_DEEP, VERDIGRIS, n * 1.1)
-            if rust > .32:
-                c = g.lerp(RUST, RUST_DARK, (rust - .32) * 2)
-            img.putpixel((x, y), c + (255,))
-    cx, cy = W // 2, H // 2
-    d.ellipse((cx - 11, cy - 11, cx + 11, cy + 11), outline=VERDIGRIS_LIGHT + (255,))
-    d.ellipse((cx - 9, cy - 9, cx + 9, cy + 9), outline=VERDIGRIS_DEEP + (255,))
-    for k in range(8):
-        a = k * math.tau / 8
-        x, y = cx + math.cos(a) * 10, cy + math.sin(a) * 10
-        d.rectangle((x - 1, y - 1, x + 1, y + 1), fill=COPPER + (255,))
-    d.ellipse((cx - 5, cy - 5, cx + 5, cy + 5), fill=COPPER + (255,), outline=RUST_DARK + (255,))
-    d.ellipse((cx - 3, cy - 3, cx + 1, cy + 1), fill=COPPER_LIGHT + (255,))
-    d.rectangle((0, 0, W - 1, H - 1), outline=OUTLINE + (255,))
-    for x0, y0 in ((2, 2), (W - 4, 2), (2, H - 4), (W - 4, H - 4)):
-        d.rectangle((x0, y0, x0 + 1, y0 + 1), fill=COPPER_LIGHT + (255,))
-    # Spine: moss over the copper
-    box(12, 0, 13, 9, VERDIGRIS_DEEP)
-    for y in range(H):
-        for x in range(12 * s, 13 * s):
-            if fbm(x / 2, y / 3, 2, 5) > .45:
-                img.putpixel((x, y), g.lerp(MOSS_DARK, MOSS_LIGHT, fbm(x, y, 1, 3)) + (255,))
-    for y in range(0, 8 * s):
-        for x in range(13 * s, 16 * s):
-            img.putpixel((x, y), g.lerp(g.CREAM, (176, 168, 128), fbm(x / 3, y / 3, 2, 19) * .8) + (255,))
-    for y in range(1, 8 * s, 2):
-        d.line((13 * s, y, 16 * s - 1, y), fill=g.CREAM_SHADE + (255,))
-    for y in range(9 * s, 12 * s):
-        for x in range(0, 12 * s):
-            t = abs(y - 10.5 * s) / (1.5 * s)
-            img.putpixel((x, y), g.lerp(VERDIGRIS, VERDIGRIS_DEEP, t) + (255,))
-    for x in range(2, 12 * s - 2, 6):
-        d.rectangle((x, 9 * s + 5, x + 1, 9 * s + 6), fill=COPPER + (255,))
-    box(0, 12, 12, 15, g.CREAM)
-    for x in range(0, 12 * s, 2):
-        d.line((x, 12 * s, x, 15 * s - 1), fill=g.CREAM_SHADE + (255,))
-    box(12, 9, 14, 11, COPPER)
-    d.line((12 * s + 1, 9 * s + 1, 14 * s - 2, 9 * s + 1), fill=COPPER_LIGHT + (255,))
-    for y in range(9 * s, 11 * s):
-        for x in range(14 * s, 16 * s):
-            t = math.hypot(x - 14.8 * s, y - 9.8 * s) / (1.4 * s)
-            img.putpixel((x, y), g.lerp(VERDIGRIS_LIGHT, VERDIGRIS_DEEP, min(1, t ** .8)) + (255,))
-    box(12, 11, 16, 12, VERDIGRIS_DEEP)
-    for x in range(12 * s + 1, 16 * s, 3):
-        img.putpixel((x, 11 * s + 1), COPPER_LIGHT + (255,))
-        img.putpixel((x, 12 * s - 2), COPPER_LIGHT + (255,))
-    return img
-
-
 def affinity_ring_verdigris():
     return g.from_grid([
         "................",
@@ -399,8 +308,6 @@ def main():
     g.save(rusted_effect_icon(), "textures/mob_effect/rusted.png")
     g.save(entangled_effect_icon(), "textures/mob_effect/entangled.png")
     g.save(affinity_ring_verdigris(), "textures/item/affinity_ring_verdigris.png")
-    g.save(rusted_codex_icon(), "textures/item/rusted_codex.png")
-    g.save(rusted_codex_model_texture(), "textures/item/rusted_codex_3d.png")
     g.write_json("models/item/affinity_ring_verdigris.json", {"parent": "item/generated", "textures": {"layer0": "arcanes_oublies:item/affinity_ring_verdigris"}})
     g.book_models("rusted_codex")
 

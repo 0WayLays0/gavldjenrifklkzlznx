@@ -307,72 +307,6 @@ ICONS = (("bone_lance", bone_lance_icon), ("bone_spikes", bone_spikes_icon), ("s
 # --------------------------------------------------------------------------------------------------- the spellbook
 
 
-def ossuary_codex_icon():
-    img = g.from_grid([
-        "................",
-        "...oooooooooo...",
-        "..oiiiiiiiiidco.",
-        "..oisssssssidco.",
-        "..oisiiiiisidco.",
-        "..oisixxxisidcco",
-        "..oisirirsidcco.",
-        "..oisiiiiisidcco",
-        "..oisixixisidcco",
-        "..oisssssssidcco",
-        "..oiiiiiiiiidco.",
-        "..odddddddddxco.",
-        "..odddddddddxco.",
-        "...ooooooooooo..",
-        "................",
-        "................",
-    ], {"o": OUTLINE, "i": IVORY, "s": IVORY_SHADE, "d": IVORY_DARK, "x": (40, 16, 14), "r": CRIMSON_LIGHT,
-        "c": g.CREAM, })
-    return img
-
-
-def ossuary_codex_model_texture():
-    """64x64 texture of the 3D book, laid out like the other books: covers of bone plates, a skull in the middle with
-    crimson eyes, a spine of vertebrae, old pages."""
-    s = 4
-    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    tex = bone_texture()
-    W, H = 12 * s, 9 * s
-    cover = tex.resize((W, H))
-    img.paste(cover, (0, 0))
-    # Plates of bone, a border of vertebrae
-    for x in range(0, W, 6):
-        d.ellipse((x, 0, x + 5, 4), fill=IVORY_LIGHT + (255,), outline=IVORY_DARK + (255,))
-        d.ellipse((x, H - 5, x + 5, H - 1), fill=IVORY_LIGHT + (255,), outline=IVORY_DARK + (255,))
-    cx, cy = W // 2, H // 2
-    d.ellipse((cx - 8, cy - 9, cx + 8, cy + 5), fill=IVORY_LIGHT + (255,), outline=OUTLINE + (255,))
-    d.rectangle((cx - 4, cy + 3, cx + 4, cy + 8), fill=IVORY_LIGHT + (255,), outline=OUTLINE + (255,))
-    for sx in (-1, 1):
-        d.ellipse((cx + sx * 4 - 3, cy - 4, cx + sx * 4 + 3, cy + 2), fill=(30, 10, 10, 255))
-        d.ellipse((cx + sx * 4 - 1, cy - 2, cx + sx * 4 + 1, cy), fill=CRIMSON_LIGHT + (255,))
-    d.rectangle((0, 0, W - 1, H - 1), outline=OUTLINE + (255,))
-    d.rectangle((12 * s, 0, 13 * s - 1, 9 * s - 1), fill=IVORY_DARK + (255,))
-    for y in range(0, 8 * s):
-        for x in range(13 * s, 16 * s):
-            img.putpixel((x, y), g.lerp(g.CREAM, (176, 168, 140), ((x * 7 + y * 13) % 11) / 22) + (255,))
-    for y in range(1, 8 * s, 2):
-        d.line((13 * s, y, 16 * s - 1, y), fill=g.CREAM_SHADE + (255,))
-    # The spine: vertebrae
-    d.rectangle((0, 9 * s, 12 * s - 1, 12 * s - 1), fill=IVORY_SHADE + (255,))
-    for x in range(0, 12 * s, 6):
-        d.ellipse((x, 9 * s + 1, x + 5, 12 * s - 2), fill=IVORY + (255,), outline=IVORY_DARK + (255,))
-    d.rectangle((0, 12 * s, 12 * s - 1, 15 * s - 1), fill=g.CREAM + (255,))
-    for x in range(0, 12 * s, 2):
-        d.line((x, 12 * s, x, 15 * s - 1), fill=g.CREAM_SHADE + (255,))
-    d.rectangle((12 * s, 9 * s, 14 * s - 1, 11 * s - 1), fill=IVORY_LIGHT + (255,))
-    for y in range(9 * s, 11 * s):
-        for x in range(14 * s, 16 * s):
-            t = math.hypot(x - 14.8 * s, y - 9.8 * s) / (1.4 * s)
-            img.putpixel((x, y), g.lerp(CRIMSON_LIGHT, CRIMSON_DARK, min(1, t ** .8)) + (255,))
-    d.rectangle((12 * s, 11 * s, 16 * s - 1, 12 * s - 1), fill=IVORY_DARK + (255,))
-    return img
-
-
 def affinity_ring_bone():
     return g.from_grid([
         "................",
@@ -401,8 +335,6 @@ def main():
         g.save(icon(), f"textures/gui/spell_icons/{name}.png")
     g.save(affinity_ring_bone(), "textures/item/affinity_ring_bone.png")
     g.write_json("models/item/affinity_ring_bone.json", {"parent": "item/generated", "textures": {"layer0": "arcanes_oublies:item/affinity_ring_bone"}})
-    g.save(ossuary_codex_icon(), "textures/item/ossuary_codex.png")
-    g.save(ossuary_codex_model_texture(), "textures/item/ossuary_codex_3d.png")
     g.book_models("ossuary_codex")
 
 

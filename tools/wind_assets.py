@@ -286,71 +286,6 @@ COVER_DARK = (30, 56, 56)
 SILVER = (196, 210, 206)
 
 
-def winds_codex_icon():
-    return g.from_grid([
-        "................",
-        "...oooooooooo...",
-        "..obbbbbbbbbdco.",
-        "..obsbbbbbbbdco.",
-        "..obbbbJbbbbdco.",
-        "..obbbJAJbbbdcco",
-        "..obJJAWAJJbdco.",
-        "..obbbJAJbbbdcco",
-        "..obbbbJbbbbdcco",
-        "..obbbbbbbsbdcco",
-        "..obbbbbbbbbdco.",
-        "..oddssdddssxco.",
-        "..oddddssdddxco.",
-        "...ooooooooooo..",
-        "................",
-        "................",
-    ], {"o": (8, 18, 18), "b": COVER, "s": SILVER, "d": COVER_DARK, "x": (6, 14, 14), "J": JADE, "A": AIR, "W": (255, 255, 255), "c": g.CREAM})
-
-
-def winds_codex_model_texture():
-    """64x64 texture of the 3D book, laid out like the other books: covers of sea-green leather framed in silver, a
-    compass rose of the four winds on the front with lines of wind curling round it, a silver spine, old pages."""
-    s = 4
-    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    W, H = 12 * s, 9 * s
-    grain = _tnoise(W, H, (6, 4), 941)
-    cover = _ramp(.3 + .4 * grain, [COVER_DARK, COVER, COVER_LIGHT])
-    img.paste(_rgba(cover, np.full((H, W), 255)), (0, 0))
-    d.rectangle((1, 1, W - 2, H - 2), outline=SILVER + (255,))
-    cx, cy = W // 2, H // 2
-    for k in range(4):
-        a = k * math.pi / 2
-        tip = (cx + math.cos(a) * 12, cy + math.sin(a) * 12)
-        side1 = (cx + math.cos(a + math.pi / 2) * 3, cy + math.sin(a + math.pi / 2) * 3)
-        side2 = (cx + math.cos(a - math.pi / 2) * 3, cy + math.sin(a - math.pi / 2) * 3)
-        d.polygon([tip, side1, (cx, cy), side2], fill=(AIR if k % 2 == 0 else JADE) + (255,))
-    for k in range(3):
-        d.arc((cx - 16 + k, cy - 13 + k, cx + 16 - k, cy + 13 - k), 200 + k * 40, 320 + k * 40, fill=AIR + (255,))
-    d.ellipse((cx - 2, cy - 2, cx + 2, cy + 2), fill=SILVER + (255,))
-    d.rectangle((0, 0, W - 1, H - 1), outline=(8, 18, 18, 255))
-    d.rectangle((12 * s, 0, 13 * s - 1, 9 * s - 1), fill=COVER_DARK + (255,))
-    for y in range(0, 8 * s):
-        for x in range(13 * s, 16 * s):
-            img.putpixel((x, y), g.lerp(g.CREAM, (176, 168, 140), ((x * 7 + y * 13) % 11) / 22) + (255,))
-    for y in range(1, 8 * s, 2):
-        d.line((13 * s, y, 16 * s - 1, y), fill=g.CREAM_SHADE + (255,))
-    for y in range(9 * s, 12 * s):
-        for x in range(0, 12 * s):
-            t = .5 + .5 * math.sin(x * .4)
-            img.putpixel((x, y), g.lerp((120, 136, 132), SILVER, t) + (255,))
-    d.rectangle((0, 12 * s, 12 * s - 1, 15 * s - 1), fill=g.CREAM + (255,))
-    for x in range(0, 12 * s, 2):
-        d.line((x, 12 * s, x, 15 * s - 1), fill=g.CREAM_SHADE + (255,))
-    d.rectangle((12 * s, 9 * s, 14 * s - 1, 11 * s - 1), fill=SILVER + (255,))
-    for y in range(9 * s, 11 * s):
-        for x in range(14 * s, 16 * s):
-            t = math.hypot(x - 14.8 * s, y - 9.8 * s) / (1.4 * s)
-            img.putpixel((x, y), g.lerp(AIR, TEAL, min(1, t ** .8)) + (255,))
-    d.rectangle((12 * s, 11 * s, 16 * s - 1, 12 * s - 1), fill=COVER_DARK + (255,))
-    return img
-
-
 def affinity_ring_wind():
     return g.from_grid([
         "................",
@@ -383,8 +318,6 @@ def main():
         g.save(icon(), f"textures/gui/spell_icons/{name}.png")
     g.save(affinity_ring_wind(), "textures/item/affinity_ring_wind.png")
     g.write_json("models/item/affinity_ring_wind.json", {"parent": "item/generated", "textures": {"layer0": "arcanes_oublies:item/affinity_ring_wind"}})
-    g.save(winds_codex_icon(), "textures/item/winds_codex.png")
-    g.save(winds_codex_model_texture(), "textures/item/winds_codex_3d.png")
     g.book_models("winds_codex")
 
 

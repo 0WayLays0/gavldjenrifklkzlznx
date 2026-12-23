@@ -396,77 +396,6 @@ COVER_LIGHT = (232, 140, 184)
 COVER_DARK = (122, 44, 86)
 
 
-def lotus_codex_icon():
-    return g.from_grid([
-        "................",
-        "...oooooooooo...",
-        "..obbbbbbbbbdco.",
-        "..obGbbbbbbGdco.",
-        "..obbbbwbbbbdco.",
-        "..obbbwPwbbbdcco",
-        "..obbwPPPwbbdco.",
-        "..obwPPYPPwbdcco",
-        "..obbwPPPwbbdcco",
-        "..obgggggggbdcco",
-        "..obbbbbbbbbdco.",
-        "..oddGddddGdxco.",
-        "..oddddddddddxco",
-        "...ooooooooooo..",
-        "................",
-        "................",
-    ], {"o": NIGHT, "b": COVER, "d": COVER_DARK, "x": (60, 20, 44), "G": GOLD, "w": WHITE, "P": PINK, "Y": GOLD, "g": LEAF, "c": g.CREAM})
-
-
-def lotus_codex_model_texture():
-    """64x64 texture of the 3D book, laid out like the other books: covers of rose silk framed in gold, a lotus in
-    white and pink on a jade leaf on the front, gold corners, a gold spine, old pages."""
-    s = 4
-    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    W, H = 12 * s, 9 * s
-    grain = _tnoise(W, H, (6, 4), 1561)
-    cover = _ramp(.3 + .4 * grain, [COVER_DARK, COVER, COVER_LIGHT])
-    img.paste(_rgba(cover, np.full((H, W), 255)), (0, 0))
-    d.rectangle((1, 1, W - 2, H - 2), outline=GOLD + (255,))
-    cx, cy = W // 2, H // 2 + 3
-    d.ellipse((cx - 13, cy + 2, cx + 13, cy + 8), fill=LEAF + (255,), outline=LEAF_DARK + (255,))
-    for ang, ln, col in ((-150, 11, BLUSH), (-30, 11, BLUSH), (-120, 12, PINK), (-60, 12, PINK), (-90, 13, WHITE)):
-        a = math.radians(ang)
-        pts = []
-        for side in (1, -1):
-            rng = range(9) if side == 1 else range(8, -1, -1)
-            for i in rng:
-                t = i / 8
-                w = 3.2 * math.sin(math.pi * t ** .8) ** .7 * side
-                px, py = t * ln, w
-                pts.append((cx + px * math.cos(a) - py * math.sin(a), cy + 3 + px * math.sin(a) + py * math.cos(a)))
-        d.polygon(pts, fill=col + (255,), outline=ROSE + (255,))
-    d.ellipse((cx - 2, cy - 1, cx + 2, cy + 3), fill=GOLD + (255,))
-    for x, y in ((3, 3), (W - 6, 3), (3, H - 6), (W - 6, H - 6)):
-        d.rectangle((x, y, x + 2, y + 2), fill=GOLD + (255,))
-    d.rectangle((0, 0, W - 1, H - 1), outline=NIGHT + (255,))
-    d.rectangle((12 * s, 0, 13 * s - 1, 9 * s - 1), fill=COVER_DARK + (255,))
-    for y in range(0, 8 * s):
-        for x in range(13 * s, 16 * s):
-            img.putpixel((x, y), g.lerp(g.CREAM, (176, 168, 140), ((x * 7 + y * 13) % 11) / 22) + (255,))
-    for y in range(1, 8 * s, 2):
-        d.line((13 * s, y, 16 * s - 1, y), fill=g.CREAM_SHADE + (255,))
-    for y in range(9 * s, 12 * s):
-        for x in range(0, 12 * s):
-            t = .5 + .5 * math.sin(x * .4)
-            img.putpixel((x, y), g.lerp((180, 130, 50), GOLD, t) + (255,))
-    d.rectangle((0, 12 * s, 12 * s - 1, 15 * s - 1), fill=g.CREAM + (255,))
-    for x in range(0, 12 * s, 2):
-        d.line((x, 12 * s, x, 15 * s - 1), fill=g.CREAM_SHADE + (255,))
-    d.rectangle((12 * s, 9 * s, 14 * s - 1, 11 * s - 1), fill=GOLD + (255,))
-    for y in range(9 * s, 11 * s):
-        for x in range(14 * s, 16 * s):
-            t = math.hypot(x - 14.8 * s, y - 9.8 * s) / (1.4 * s)
-            img.putpixel((x, y), g.lerp(WHITE, PINK, min(1, t ** .8)) + (255,))
-    d.rectangle((12 * s, 11 * s, 16 * s - 1, 12 * s - 1), fill=COVER_DARK + (255,))
-    return img
-
-
 def affinity_ring_lotus():
     return g.from_grid([
         "................",
@@ -500,8 +429,6 @@ def main():
         g.save(icon(), f"textures/gui/spell_icons/{name}.png")
     g.save(affinity_ring_lotus(), "textures/item/affinity_ring_lotus.png")
     g.write_json("models/item/affinity_ring_lotus.json", {"parent": "item/generated", "textures": {"layer0": "arcanes_oublies:item/affinity_ring_lotus"}})
-    g.save(lotus_codex_icon(), "textures/item/lotus_codex.png")
-    g.save(lotus_codex_model_texture(), "textures/item/lotus_codex_3d.png")
     g.book_models("lotus_codex")
 
 

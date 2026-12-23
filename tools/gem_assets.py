@@ -493,78 +493,6 @@ def jeweller_sigil():
     return Image.merge("RGBA", (light, light, light, Image.new("L", (S, S), 255)))
 
 
-def jewellers_codex_icon():
-    img = g.from_grid([
-        "................",
-        "...oooooooooo...",
-        "..obbbbbbbbbmco.",
-        "..obgggggggbmco.",
-        "..obgRgggDgbLco.",
-        "..obgggggggbLcco",
-        "..obggggAgggLcco",
-        "..obgggggggbLcco",
-        "..obgLggggEbLcco",
-        "..obgggggggbLcco",
-        "..obbbbbbbbbmco.",
-        "..obddddddddmco.",
-        "..odddddddddxco.",
-        "...ooooooooooo..",
-        "................",
-        "................",
-    ], {"o": OUTLINE, "b": (40, 28, 52), "g": (70, 50, 90), "m": (110, 84, 30), "L": GOLD, "d": (30, 20, 40),
-        "c": g.CREAM, "x": g.CREAM_SHADE, "R": RUBY, "D": DIAMOND, "A": AMETHYST, "E": EMERALD})
-    img.putpixel((4, 8), LAPIS + (255,))
-    return img
-
-
-def jewellers_codex_model_texture():
-    """64x64 texture of the 3D book, laid out like the other books: a cover of deep violet leather with a gold border,
-    five cut gems set in it in a ring, a gold-bound spine, gilt-edged pages."""
-    s = 4
-    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-
-    def box(u0, v0, u1, v1, fill):
-        d.rectangle((u0 * s, v0 * s, u1 * s - 1, v1 * s - 1), fill=fill + (255,))
-    W, H = 12 * s, 9 * s
-    from explosion_assets import fbm
-    for y in range(H):
-        for x in range(W):
-            n = fbm(x / 5, y / 5, 3, 61)
-            img.putpixel((x, y), g.lerp((38, 24, 54), (70, 46, 92), n) + (255,))
-    d.rectangle((1, 1, W - 2, H - 2), outline=GOLD + (255,))
-    d.rectangle((3, 3, W - 4, H - 4), outline=(150, 110, 30, 255))
-    cx, cy = W // 2, H // 2
-    for k, col in enumerate((RUBY, LAPIS, DIAMOND, AMETHYST, EMERALD)):
-        a = -math.pi / 2 + k * math.tau / 5
-        x, y = cx + math.cos(a) * 11, cy + math.sin(a) * 10
-        d.ellipse((x - 3, y - 3, x + 3, y + 3), fill=GOLD + (255,))
-        d.ellipse((x - 2, y - 2, x + 2, y + 2), fill=col + (255,))
-        img.putpixel((int(x) - 1, int(y) - 1), (255, 255, 255, 255))
-    d.polygon([(cx, cy - 4), (cx + 3, cy), (cx, cy + 4), (cx - 3, cy)], fill=DIAMOND + (255,), outline=GOLD + (255,))
-    box(12, 0, 13, 9, (110, 84, 30))
-    for y in range(0, 8 * s):
-        for x in range(13 * s, 16 * s):
-            img.putpixel((x, y), g.lerp(g.CREAM, (176, 168, 140), fbm(x / 3, y / 3, 2, 23) * .8) + (255,))
-    for y in range(1, 8 * s, 2):
-        d.line((13 * s, y, 16 * s - 1, y), fill=g.CREAM_SHADE + (255,))
-    for x in range(0, 12 * s):
-        for y in range(9 * s, 12 * s):
-            img.putpixel((x, y), g.lerp((52, 34, 70), (80, 56, 100), fbm(x / 4, y / 4, 2, 41)) + (255,))
-    for y in (9 * s + 2, 12 * s - 3):
-        d.line((0, y, 12 * s - 1, y), fill=GOLD + (255,))
-    box(0, 12, 12, 15, g.CREAM)
-    for x in range(0, 12 * s, 2):
-        d.line((x, 12 * s, x, 15 * s - 1), fill=g.CREAM_SHADE + (255,))
-    box(12, 9, 14, 11, GOLD)
-    for y in range(9 * s, 11 * s):
-        for x in range(14 * s, 16 * s):
-            t = math.hypot(x - 14.8 * s, y - 9.8 * s) / (1.4 * s)
-            img.putpixel((x, y), g.lerp(WHITE, DIAMOND, min(1, t ** .8)) + (255,))
-    box(12, 11, 16, 12, (110, 84, 30))
-    return img
-
-
 def affinity_ring_gem():
     return g.from_grid([
         "................",
@@ -595,8 +523,6 @@ def main():
         g.save(icon(), f"textures/gui/spell_icons/{name}.png")
     g.save(lapis_texture(), "textures/entity/gem/lapis.png")
     g.save(affinity_ring_gem(), "textures/item/affinity_ring_gem.png")
-    g.save(jewellers_codex_icon(), "textures/item/jewellers_codex.png")
-    g.save(jewellers_codex_model_texture(), "textures/item/jewellers_codex_3d.png")
     g.write_json("models/item/affinity_ring_gem.json", {"parent": "item/generated", "textures": {"layer0": "arcanes_oublies:item/affinity_ring_gem"}})
     g.book_models("jewellers_codex")
 

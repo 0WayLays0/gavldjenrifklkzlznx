@@ -11,7 +11,6 @@ import random
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-import book_ornaments as bo
 import gen_assets as g
 from water_assets import _tnoise, _rgba, _ramp
 
@@ -247,119 +246,6 @@ ICONS = (("aurora_lance", aurora_lance_icon), ("polar_wisps", polar_wisps_icon),
 
 # --------------------------------------------------------------------------------------------------- the spellbook
 
-def boreal_codex_icon():
-    return g.from_grid([
-        "................",
-        "...oooooooooo...",
-        "..onnnnnnnnnsco.",
-        "..onGTTVVRRnsco.",
-        "..onGGTTVVRnscco",
-        "..onnGGTTVnnsco.",
-        "..onnnIInnnnscco",
-        "..onnIWWInnnscco",
-        "..onnnIInnnnsco.",
-        "..onmmmnnmmnscco",
-        "..ommmmmmmmmsco.",
-        "..oddsdddsddxco.",
-        "..odddddddddxcco",
-        "...ooooooooooo..",
-        "................",
-        "................",
-    ], {"o": DEEP, "n": NIGHT, "s": SILVER, "d": (8, 14, 44), "x": (4, 8, 24), "G": GREEN, "T": TEAL, "V": VIOLET, "R": ROSE, "I": ICE,
-        "W": (255, 255, 255), "m": (40, 52, 80), "c": g.CREAM})
-
-
-def boreal_codex_model_texture():
-    """128 x 128 texture of the 3D book (the grimoire layout, 8 pixels a unit): covers of night-blue leather painted with
-    the northern lights over a line of snowy peaks, stars, a frame of silver filigree; a silver spine; old pages; the
-    ornaments' materials (silver, dark silver, ice, glowing ice)."""
-    s = 8
-    img = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
-    W, H = 12 * s, 9 * s
-    ys, xs = np.mgrid[0:H, 0:W].astype(np.float32)
-    grain = _tnoise(W, H, (12, 8), 1731)
-    cover = _ramp(np.clip(.2 + .5 * grain, 0, 1), [DEEP, NIGHT, (22, 40, 96)])
-    # The aurora: rays hanging over the peaks, green at their hem, violet and rose above
-    streak = .6 * _tnoise(W, H, (24, 1), 1732) + .4 * _tnoise(W, H, (48, 2), 1733)
-    hem_y = H * (.52 + .06 * np.sin(xs / W * math.tau * 1.3))
-    up = np.clip((hem_y - ys) / (H * .42), 0, 1)
-    on = (ys < hem_y) & (up < 1)
-    k = np.where(on, (1 - up) ** .8 * streak * 1.4, 0)
-    hues = np.zeros((H, W, 3))
-    for i in range(H):
-        for j in range(W):
-            if on[i, j]:
-                hues[i, j] = hue(up[i, j])
-    cover = cover * (1 - np.clip(k, 0, 1)[..., None] * .85) + hues * np.clip(k, 0, 1)[..., None]
-    img.paste(_rgba(cover, np.full((H, W), 255)), (0, 0))
-    d = ImageDraw.Draw(img)
-    # Snowy peaks along the bottom
-    peaks = [(0, H)]
-    rnd = random.Random(1734)
-    x = 0
-    while x < W:
-        x += rnd.randint(6, 12)
-        peaks.append((x, H * (.68 + .12 * rnd.random())))
-        x += rnd.randint(6, 12)
-        peaks.append((x, H * (.8 + .08 * rnd.random())))
-    peaks.append((W, H))
-    d.polygon(peaks, fill=(18, 28, 56, 255))
-    for i in range(1, len(peaks) - 1, 2):
-        px, py = peaks[i]
-        d.polygon([(px, py), (px - 3, py + 4), (px + 3, py + 4)], fill=(220, 236, 255, 255))
-    # Stars
-    for _ in range(30):
-        sx, sy = rnd.randint(2, W - 3), rnd.randint(2, int(H * .45))
-        b = rnd.randint(170, 255)
-        d.point((sx, sy), fill=(b, b, 255, 255))
-    for sx, sy in ((14, 8), (78, 12), (60, 5)):
-        d.line((sx - 2, sy, sx + 2, sy), fill=(255, 255, 255, 255))
-        d.line((sx, sy - 2, sx, sy + 2), fill=(255, 255, 255, 255))
-    # A frame of silver filigree, curls at the corners
-    d.rectangle((1, 1, W - 2, H - 2), outline=SILVER + (255,))
-    d.rectangle((3, 3, W - 4, H - 4), outline=SILVER_DARK + (255,))
-    for cx, cy in ((7, 7), (W - 8, 7), (7, H - 8), (W - 8, H - 8)):
-        d.arc((cx - 4, cy - 4, cx + 4, cy + 4), 0, 360, fill=SILVER + (255,))
-        d.point((cx, cy), fill=ICE + (255,))
-    d.rectangle((0, 0, W - 1, H - 1), outline=(4, 6, 20, 255))
-    # The cover's edge
-    d.rectangle((12 * s, 0, 13 * s - 1, 9 * s - 1), fill=(8, 14, 44, 255))
-    for yy in range(0, 9 * s, 4):
-        d.point((12 * s + 3, yy), fill=SILVER_DARK + (255,))
-    # The page edges
-    for yy in range(0, 8 * s):
-        for xx in range(13 * s, 16 * s):
-            img.putpixel((xx, yy), g.lerp(g.CREAM, (176, 168, 140), ((xx * 7 + yy * 13) % 11) / 22) + (255,))
-    for yy in range(1, 8 * s, 2):
-        d.line((13 * s, yy, 16 * s - 1, yy), fill=g.CREAM_SHADE + (255,))
-    # The spine: silver with a band of the aurora
-    for yy in range(9 * s, 12 * s):
-        for xx in range(0, 12 * s):
-            t = .5 + .5 * math.sin(xx * .25)
-            img.putpixel((xx, yy), g.lerp(SILVER_DARK, SILVER, t) + (255,))
-    for xx in range(0, 12 * s):
-        c = hue((xx / (12 * s) * 2) % 1 if xx < 6 * s else 2 - xx / (12 * s) * 2)
-        for yy in range(int(10.2 * s), int(10.8 * s)):
-            img.putpixel((xx, yy), c + (255,))
-    d.rectangle((0, 12 * s, 12 * s - 1, 15 * s - 1), fill=g.CREAM + (255,))
-    for xx in range(0, 12 * s, 2):
-        d.line((xx, 12 * s, xx, 15 * s - 1), fill=g.CREAM_SHADE + (255,))
-    # The plain book's metal (corners, bands), gem (headbands, bezel) and strap
-    _metal(img, 12 * s, 9 * s, 2 * s, 2 * s, SILVER, SILVER_DARK)
-    _jewel(img, 14 * s, 9 * s, 2 * s, 2 * s)
-    d.rectangle((12 * s, 11 * s, 16 * s - 1, 12 * s - 1), fill=(10, 18, 52, 255))
-    d.line((12 * s, 11 * s + 3, 16 * s - 1, 11 * s + 3), fill=SILVER_DARK + (255,))
-    # The ornaments' materials
-    _metal(img, 12 * s, 12 * s, 2 * s, 2 * s, SILVER, SILVER_DARK)
-    _metal(img, 14 * s, 12 * s, 2 * s, 2 * s, SILVER_DARK, (60, 72, 100))
-    _jewel(img, 12 * s, 14 * s, 2 * s, 2 * s)
-    for yy in range(14 * s, 16 * s):
-        for xx in range(14 * s, 16 * s):
-            t = math.hypot(xx - 15 * s, yy - 15 * s) / (1.2 * s)
-            img.putpixel((xx, yy), g.lerp((255, 255, 255), TEAL, min(1, t)) + (255,))
-    return img
-
-
 def _metal(img, x0, y0, w, h, light, dark):
     for yy in range(y0, y0 + h):
         for xx in range(x0, x0 + w):
@@ -373,36 +259,6 @@ def _jewel(img, x0, y0, w, h):
             u, v = (xx - x0) / w, (yy - y0) / h
             t = abs(u - .5) + abs(v - .5)
             img.putpixel((xx, yy), g.lerp((255, 255, 255), (120, 200, 255), min(1, t * 1.4)) + (255,))
-
-
-def boreal_codex_ornaments():
-    """A star of ice on each cover (two plates turned an eighth apart, a cross of light behind them, a jewel at its heart),
-    crystal finials at both ends of the spine."""
-    e = []
-    cy, cz = 3.8, 8.0
-    for front in (True, False):
-        x0, x1 = bo.on_cover(front, 0, .1)
-        # The cross of light behind the star
-        e.append(bo.turned(front, x0, x1, cy, cz, 2.6, .12, bo.GLOW, 0))
-        e.append(bo.turned(front, x0, x1, cy, cz, .12, 3.4, bo.GLOW, 0))
-        x0, x1 = bo.on_cover(front, .1, .22)
-        e.append(bo.turned(front, x0, x1, cy, cz, 1.25, 1.25, bo.JEWEL, 0))
-        e.append(bo.turned(front, x0, x1, cy, cz, 1.25, 1.25, bo.JEWEL, 45))
-        x0, x1 = bo.on_cover(front, .22, .3)
-        e.append(bo.turned(front, x0, x1, cy, cz, .8, .8, bo.METAL, 22.5))
-        x0, x1 = bo.on_cover(front, .3, .38)
-        e.append(bo.turned(front, x0, x1, cy, cz, .45, .45, bo.GLOW, -22.5))
-        # Small stars at the cover's corners
-        for sy, sz in ((1.4, 4.6), (1.4, 11.4), (6.2, 4.6), (6.2, 11.4)):
-            x0, x1 = bo.on_cover(front, 0, .12)
-            e.append(bo.turned(front, x0, x1, sy, sz, .38, .38, bo.METAL, 45))
-    # Crystal finials at both ends of the spine
-    for z in (bo.Z0 - .25, bo.Z1 + .25):
-        e.append(bo.solid([7.55, bo.H - .2, z - .45], [8.45, bo.H + .7, z + .45], bo.JEWEL,
-                          {"origin": [8, bo.H + .25, z], "axis": "y", "angle": 45}))
-        e.append(bo.solid([7.75, bo.H + .7, z - .25], [8.25, bo.H + 1.2, z + .25], bo.GLOW,
-                          {"origin": [8, bo.H + .95, z], "axis": "y", "angle": 45}))
-    return e
 
 
 def affinity_ring_aurora():
@@ -436,10 +292,7 @@ def main():
         g.save(icon(), f"textures/gui/spell_icons/{name}.png")
     g.save(affinity_ring_aurora(), "textures/item/affinity_ring_aurora.png")
     g.write_json("models/item/affinity_ring_aurora.json", {"parent": "item/generated", "textures": {"layer0": "arcanes_oublies:item/affinity_ring_aurora"}})
-    g.save(boreal_codex_icon(), "textures/item/boreal_codex.png")
-    g.save(boreal_codex_model_texture(), "textures/item/boreal_codex_3d.png")
     g.book_models("boreal_codex")
-    bo.add("boreal_codex", boreal_codex_ornaments())
 
 
 if __name__ == "__main__":
