@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * The Eclipse Frame, piece by piece, in place of the body it is worn on: slender, cut in facets like a black stone, graphite
+ * The Eclipse Frame, piece by piece, in place of the body it is worn on: slender, cut in facets like a black stone, crimson
  * edged with platinum over a dark weave, a black sun ringed with light on the breast, a mask of black glass with one line of
  * light across it, two blades swept back from the brow like the horns of a crescent. An original design. Each piece lies in
  * the frame of a part of the body (a sixteenth of a block a unit, Y down, the front at -Z; the limbs about their own axis, from
@@ -43,7 +43,7 @@ public final class EclipseSuit {
     private static final float FLY = 9, TURN = Mth.TWO_PI;
     private static final int FULL = 0xF000F0, COLD = 0x8CD8FF, WHITE = 0xE8F8FF;
 
-    private static final Metal GRAPHITE = metal("plate", 0xFF566073), DEEP = metal("plate", 0xFF2B313C), SILVER = metal("plate", 0xFFE6ECF4), GLASS = metal("plate", 0xFF0E1015), WEAVE = metal("weave", 0xFFFFFFFF), LIGHT = metal("light", 0xFFFFFFFF);
+    private static final Metal CRIMSON = metal("plate", 0xFFB01C28), DEEP = metal("plate", 0xFF23262D), SILVER = metal("plate", 0xFFE6ECF4), GLASS = metal("plate", 0xFF0E1015), WEAVE = metal("weave", 0xFFFFFFFF), LIGHT = metal("light", 0xFFFFFFFF);
     /** Sections: round; cut square; with a keel before; the front, the back and the outside of a limb (outside: +X). */
     private static final float[] ROUND = round(12), CUT = {.5f, -1, 1, -.45f, 1, .45f, .5f, 1, -.5f, 1, -1, .45f, -1, -.45f, -.5f, -1},
             KEEL = {-1, .35f, -.85f, -.45f, -.42f, -.9f, 0, -1.12f, .42f, -.9f, .85f, -.45f, 1, .35f}, BACK = {1, -.2f, .92f, .5f, .45f, 1, -.45f, 1, -.92f, .5f, -1, -.2f},
@@ -143,11 +143,11 @@ public final class EclipseSuit {
         add(to, 14 + late, 0, 5, -.5f, s, .8f, -.4f, p -> p
                 .sleeve(DEEP, CUT, 3.9f, 1.15f, 1.25f, .1f, 4.7f, 1.35f, 1.7f, -.1f, 5.4f, 1.55f, 2.4f, -.5f, 6.05f, 1.65f, 2.65f, -.65f)
                 .shard(SILVER, .3f, .25f, .15f, 0, -.7f, -1, 0, 3.8f, -1.6f, 1.1f, 4.5f, -1.8f, 1.35f, 5.9f, -2.6f, .8f, 6.0f, -3.5f, -.8f, 6.0f, -3.5f, -1.35f, 5.9f, -2.6f, -1.1f, 4.5f, -1.8f)
-                .shard(GRAPHITE, .3f, .2f, .1f, 0, 0, 1, 0, 3.6f, 1.5f, .9f, 4.2f, 1.6f, .7f, 5.9f, 1.9f, -.7f, 5.9f, 1.9f, -.9f, 4.2f, 1.6f), p -> p
+                .shard(CRIMSON, .3f, .2f, .1f, 0, 0, 1, 0, 3.6f, 1.5f, .9f, 4.2f, 1.6f, .7f, 5.9f, 1.9f, -.7f, 5.9f, 1.9f, -.9f, 4.2f, 1.6f), p -> p
                 .box(LIGHT, 0, 6.24f / 16, -.6f / 16, .55f / 16, .06f / 16, 1.7f / 16));
         // The greave, keeled; the calf behind it; a line of light where they meet
         add(to, 18 + late, 0, 2.6f, -1.5f, 0, .1f, -1, p -> p
-                .lame(GRAPHITE, KEEL, .35f, .7f, 1.5f, 1.75f, 0, 1.9f, 1.72f, 2.05f, 0, 4.4f, 1.1f, 1.4f, 0)
+                .lame(CRIMSON, KEEL, .35f, .7f, 1.5f, 1.75f, 0, 1.9f, 1.72f, 2.05f, 0, 4.4f, 1.1f, 1.4f, 0)
                 .shard(SILVER, .22f, .16f, .05f, 0, 0, -1, 0, 1.3f, -2.2f, .42f, 2.0f, -2.1f, 0, 4.5f, -1.6f, -.42f, 2.0f, -2.1f), null);
         add(to, 20 + late, 0, 2.4f, 1.5f, s * .3f, .1f, 1, p -> p
                 .lame(DEEP, BACK, .35f, .5f, 1.45f, 1.5f, .1f, 1.8f, 1.72f, 2.1f, .1f, 4.1f, 1.1f, 1.3f, .1f), p -> {
@@ -162,13 +162,13 @@ public final class EclipseSuit {
     private static void thigh(List<Plate> to, float s) {
         float late = s > 0 ? 1.5f : 0;
         add(to, 26 + late, 0, 2.6f, 0, s * .3f, -.1f, -1, p -> p
-                .lame(GRAPHITE, KEEL, .4f, .7f, 1.95f, 1.95f, 0, 2.4f, 2.0f, 2.15f, 0, 4.9f, 1.5f, 1.65f, 0)
+                .lame(CRIMSON, KEEL, .4f, .7f, 1.95f, 1.95f, 0, 2.4f, 2.0f, 2.15f, 0, 4.9f, 1.5f, 1.65f, 0)
                 .shard(SILVER, .25f, .2f, .1f, 0, 0, -1, 0, 2.6f, -2.35f, .75f, 3.4f, -2.0f, .5f, 4.6f, -1.75f, 0, 5.0f, -1.8f, -.5f, 4.6f, -1.75f, -.75f, 3.4f, -2.0f), null);
         add(to, 27 + late, 0, 2.6f, 1.8f, s * .3f, 0, 1, p -> p
                 .lame(DEEP, BACK, .35f, 1.0f, 1.9f, 1.9f, 0, 2.6f, 1.85f, 1.95f, 0, 4.8f, 1.4f, 1.5f, 0), null);
         // The plate hung at the hip
         add(to, 31 + late, s * 2.2f, .7f, 0, s, -.2f, 0, p -> p
-                .shard(GRAPHITE, .4f, .3f, .3f, s, 0, 0, on(s, 1.95f, -1.1f, -1.5f, 2.15f, -1.2f, .2f, 1.95f, -.9f, 1.5f, 2.2f, 1.4f, 1.3f, 2.1f, 3.2f, .1f, 2.2f, 2.0f, -1.2f))
+                .shard(CRIMSON, .4f, .3f, .3f, s, 0, 0, on(s, 1.95f, -1.1f, -1.5f, 2.15f, -1.2f, .2f, 1.95f, -.9f, 1.5f, 2.2f, 1.4f, 1.3f, 2.1f, 3.2f, .1f, 2.2f, 2.0f, -1.2f))
                 .shard(SILVER, .2f, .15f, .05f, s, 0, 0, on(s, 2.75f, -.7f, -.3f, 2.75f, -.7f, .3f, 2.55f, 2.4f, .1f)), null);
     }
 
@@ -179,17 +179,17 @@ public final class EclipseSuit {
         add(to, 50 + late, s * 1.5f, 1.4f, 0, s, .2f, 0, p -> p.lame(DEEP, out, .35f, .4f, 1.85f, 1.9f, 0, 1.6f, 2.0f, 2.0f, 0, 2.5f, 1.8f, 1.85f, 0), null);
         add(to, 48 + late, s * 1.8f, .2f, 0, s, -.2f, 0, p -> p.lame(SILVER, out, .35f, -.9f, 2.1f, 2.15f, 0, .3f, 2.35f, 2.3f, 0, 1.05f, 2.25f, 2.2f, 0), null);
         add(to, 46 + late, s * 1.5f, -1.5f, 0, s, -.8f, 0, p -> p
-                .sleeve(GRAPHITE, CUT, -2.8f, .9f, 1.0f, 0, -2.45f, 1.75f, 1.8f, 0, -1.4f, 2.3f, 2.35f, 0, -.35f, 2.45f, 2.45f, 0)
+                .sleeve(CRIMSON, CUT, -2.8f, .9f, 1.0f, 0, -2.45f, 1.75f, 1.8f, 0, -1.4f, 2.3f, 2.35f, 0, -.35f, 2.45f, 2.45f, 0)
                 .shard(SILVER, .28f, .2f, .15f, s * .6f, -1, 0, on(s, .3f, -2.75f, -1.7f, 1.6f, -2.35f, -1.6f, 2.6f, -1.7f, -.3f, 3.3f, -2.5f, 2.0f, 1.9f, -2.5f, 1.1f, .3f, -2.9f, .9f)), p ->
                 line(p, .10f, s * 1.95f, -.75f, -2.0f, s * 2.5f, -.75f, 0, s * 1.95f, -.75f, 2.0f));
         // The outside of the arm
-        add(to, 51 + late, s * 1.5f, 3, 0, s, .2f, .4f, p -> p.lame(GRAPHITE, out, .3f, 2.3f, 1.6f, 1.65f, 0, 3.1f, 1.65f, 1.7f, 0, 3.8f, 1.4f, 1.45f, 0), null);
+        add(to, 51 + late, s * 1.5f, 3, 0, s, .2f, .4f, p -> p.lame(CRIMSON, out, .3f, 2.3f, 1.6f, 1.65f, 0, 3.1f, 1.65f, 1.7f, 0, 3.8f, 1.4f, 1.45f, 0), null);
     }
 
     private static void forearm(List<Plate> to, float s) {
         float late = s > 0 ? 1.5f : 0;
         add(to, 53 + late, 0, 2, 0, s, .1f, -.3f, p -> p
-                .sleeve(GRAPHITE, CUT, .3f, 1.35f, 1.45f, 0, 1.2f, 1.75f, 1.85f, 0, 3.0f, 1.6f, 1.7f, 0, 4.7f, 1.15f, 1.25f, 0), null);
+                .sleeve(CRIMSON, CUT, .3f, 1.35f, 1.45f, 0, 1.2f, 1.75f, 1.85f, 0, 3.0f, 1.6f, 1.7f, 0, 4.7f, 1.15f, 1.25f, 0), null);
         // A blade along it, past the elbow
         add(to, 55 + late, s * 1.8f, 2, 0, s, -.2f, 0, p -> p
                 .shard(SILVER, .3f, .25f, .3f, s, 0, 0, on(s, 1.45f, -1.7f, 1.3f, 1.75f, .6f, -.7f, 1.7f, 2.6f, -.75f, 1.25f, 4.8f, -.2f, 1.3f, 4.6f, .45f, 1.75f, 1.7f, 1.0f))
@@ -199,12 +199,12 @@ public final class EclipseSuit {
         add(to, 58 + late, 0, 5, 0, 0, 1, -.2f, p -> {
             p.sleeve(SILVER, CUT, 4.5f, 1.25f, 1.35f, 0, 4.9f, 1.35f, 1.45f, 0, 5.2f, 1.15f, 1.25f, 0);
             p.sleeve(DEEP, CUT, 5.1f, .75f, 1.15f, 0, 5.7f, .85f, 1.35f, 0, 6.5f, .8f, 1.35f, 0);
-            p.shard(GRAPHITE, .2f, .15f, .15f, s, 0, 0, on(s, .75f, 5.2f, -1.0f, .75f, 5.2f, 1.0f, .8f, 6.5f, 1.2f, .8f, 6.5f, -1.2f));
+            p.shard(CRIMSON, .2f, .15f, .15f, s, 0, 0, on(s, .75f, 5.2f, -1.0f, .75f, 5.2f, 1.0f, .8f, 6.5f, 1.2f, .8f, 6.5f, -1.2f));
         }, null);
         add(to, 60 + late, 0, 6.6f, 0, s * .5f, 1, 0, p -> {
             for (int f = 0; f < 4; f++) {
                 float z = -1.02f + .68f * f, len = f == 0 || f == 3 ? .9f : 1;
-                p.shard(GRAPHITE, .18f, .10f, .05f, s, .2f, 0, on(s, .62f, 6.45f, z - .28f, .62f, 6.45f, z + .28f, .42f, 6.45f + 1.0f * len, z + .26f, .42f, 6.45f + 1.0f * len, z - .26f));
+                p.shard(CRIMSON, .18f, .10f, .05f, s, .2f, 0, on(s, .62f, 6.45f, z - .28f, .62f, 6.45f, z + .28f, .42f, 6.45f + 1.0f * len, z + .26f, .42f, 6.45f + 1.0f * len, z - .26f));
                 p.box(DEEP, s * .38f / 16, (6.45f + .5f * len) / 16, z / 16, .26f / 16, .52f * len / 16, .24f / 16);
                 p.box(DEEP, -s * .12f / 16, (6.45f + 1.05f * len) / 16, z / 16, .55f / 16, .20f / 16, .23f / 16);
             }
@@ -234,11 +234,11 @@ public final class EclipseSuit {
             for (int i = 0; i < 3; i++) {
                 float y = 5.5f + 1.45f * i, w = 3.35f - .28f * i + (i == 2 ? .25f : 0);
                 add(to, 38 - 2 * i + late, s * 2, y + 1, -1.5f, s, 0, -1, p -> p
-                        .shard(GRAPHITE, .28f, .22f, .12f, s * .5f, 0, -1, on(s, 1.3f, y + .1f, -2.15f, w, y + .5f, -.9f, w - .15f, y + 1.5f, -.8f, 1.1f, y + 1.55f, -1.95f)), null);
+                        .shard(CRIMSON, .28f, .22f, .12f, s * .5f, 0, -1, on(s, 1.3f, y + .1f, -2.15f, w, y + .5f, -.9f, w - .15f, y + 1.5f, -.8f, 1.1f, y + 1.55f, -1.95f)), null);
             }
             // The breast: a wing of facets on either side of the sun
             add(to, 41 + late, s * 2.7f, 3, -2.5f, s, 0, -1, p -> p
-                    .shard(GRAPHITE, .5f, .3f, .55f, s * .35f, 0, -1, on(s, .55f, .75f, -2.15f, 2.9f, .25f, -1.75f, 4.25f, 1.3f, -1.0f, 4.35f, 3.4f, -1.15f, 3.1f, 5.3f, -1.95f, 1.35f, 5.35f, -2.35f, 1.6f, 3.9f, -2.6f, 1.5f, 2.3f, -2.6f))
+                    .shard(CRIMSON, .5f, .3f, .55f, s * .35f, 0, -1, on(s, .55f, .75f, -2.15f, 2.9f, .25f, -1.75f, 4.25f, 1.3f, -1.0f, 4.35f, 3.4f, -1.15f, 3.1f, 5.3f, -1.95f, 1.35f, 5.35f, -2.35f, 1.6f, 3.9f, -2.6f, 1.5f, 2.3f, -2.6f))
                     .shard(SILVER, .22f, .16f, .08f, s * .3f, -.5f, -1, on(s, 1.0f, .9f, -2.6f, 3.0f, .55f, -2.2f, 4.3f, 1.55f, -1.5f, 3.1f, 1.15f, -2.45f)), p ->
                     line(p, .10f, s * 1.5f, 5.15f, -2.8f, s * 3.05f, 5.05f, -2.4f, s * 4.2f, 3.5f, -1.6f));
             // From the neck to the shoulder
@@ -249,7 +249,7 @@ public final class EclipseSuit {
                     .shard(DEEP, .35f, .25f, .2f, s, 0, 0, on(s, 3.95f, 2.6f, -1.0f, 3.95f, 2.4f, 1.2f, 3.2f, 6.3f, 1.2f, 2.95f, 7.4f, .2f, 3.2f, 6.2f, -1.0f)), null);
             // The back: a blade over the shoulder blade, a vent of light under it
             add(to, 40 + late, s * 2.2f, 3.5f, 2.4f, s * .5f, 0, 1, p -> p
-                    .shard(GRAPHITE, .45f, .3f, .5f, s * .25f, 0, 1, on(s, .6f, .4f, 1.9f, 3.0f, .2f, 1.6f, 4.1f, 1.6f, 1.2f, 3.9f, 4.2f, 1.4f, 2.4f, 6.4f, 1.8f, .6f, 6.0f, 2.05f))
+                    .shard(CRIMSON, .45f, .3f, .5f, s * .25f, 0, 1, on(s, .6f, .4f, 1.9f, 3.0f, .2f, 1.6f, 4.1f, 1.6f, 1.2f, 3.9f, 4.2f, 1.4f, 2.4f, 6.4f, 1.8f, .6f, 6.0f, 2.05f))
                     .shard(SILVER, .3f, .2f, .3f, s * .5f, -.2f, 1, on(s, 1.2f, 1.3f, 2.5f, 2.7f, .9f, 2.4f, 3.6f, 3.0f, 2.1f, 2.0f, 5.4f, 2.45f, 1.5f, 3.4f, 2.8f))
                     .shard(DEEP, .3f, .2f, .1f, s * .3f, 0, 1, on(s, .55f, 6.3f, 1.9f, 2.5f, 6.8f, 1.55f, 2.4f, 9.4f, 1.5f, .55f, 9.7f, 1.8f)), p ->
                     line(p, .17f, s * 1.35f, 3.7f, 3.0f, s * 1.95f, 5.0f, 2.95f, s * 2.6f, 4.9f, 2.55f));
@@ -262,13 +262,13 @@ public final class EclipseSuit {
         }, null);
         // The collar, open before
         add(to, 47, 0, -.6f, 0, 0, -1, .3f, p -> p
-                .lame(GRAPHITE, new float[]{.55f, -1, .95f, -.45f, 1, .4f, .5f, 1, -.5f, 1, -1, .4f, -.95f, -.45f, -.55f, -1}, .3f, -1.5f, 2.35f, 2.35f, .3f, -.2f, 2.15f, 2.1f, .2f, .6f, 2.7f, 2.2f, .1f), null);
+                .lame(CRIMSON, new float[]{.55f, -1, .95f, -.45f, 1, .4f, .5f, 1, -.5f, 1, -1, .4f, -.95f, -.45f, -.55f, -1}, .3f, -1.5f, 2.35f, 2.35f, .3f, -.2f, 2.15f, 2.1f, .2f, .6f, 2.7f, 2.2f, .1f), null);
     }
 
     private static void head(List<Plate> to) {
         // The skull, narrow, drawn back
         add(to, 63, 0, -5, 1.5f, 0, -.3f, 1, p -> p
-                .lame(GRAPHITE, new float[]{.62f, -.72f, .95f, -.25f, 1, .3f, .72f, .8f, .25f, 1, -.25f, 1, -.72f, .8f, -1, .3f, -.95f, -.25f, -.62f, -.72f}, .3f, -9.0f, .6f, 1.0f, .9f, -8.75f, 1.6f, 2.4f, .7f, -7.7f, 2.75f, 3.6f, .4f,
+                .lame(CRIMSON, new float[]{.62f, -.72f, .95f, -.25f, 1, .3f, .72f, .8f, .25f, 1, -.25f, 1, -.72f, .8f, -1, .3f, -.95f, -.25f, -.62f, -.72f}, .3f, -9.0f, .6f, 1.0f, .9f, -8.75f, 1.6f, 2.4f, .7f, -7.7f, 2.75f, 3.6f, .4f,
                         -5.6f, 3.15f, 3.9f, .2f, -3.6f, 2.95f, 3.3f, .1f, -2.0f, 2.35f, 2.3f, .1f)
                 .shard(DEEP, .35f, .25f, .3f, 0, -.1f, 1, 0, -7.9f, 3.6f, 1.5f, -6.6f, 3.7f, 1.8f, -4.4f, 3.4f, 1.0f, -2.2f, 2.3f, 0, -1.7f, 2.2f, -1.0f, -2.2f, 2.3f, -1.8f, -4.4f, 3.4f, -1.5f, -6.6f, 3.7f), p -> {
             line(p, .10f, 1.75f, -6.4f, 3.95f, 2.0f, -4.4f, 3.6f, 1.2f, -2.4f, 2.65f);

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The Eclipse Frame's art and sounds: the plate its armour is cut from (tinted graphite, silver or black glass in game; its
+"""The Eclipse Frame's art and sounds: the plate its armour is cut from (tinted crimson, black steel, silver or black glass in game; its
 relief in its alpha, as shaders/core/steam_metal reads it), the weave under it, the light in its seams, its spell icon, and its
 sounds, made here from noise and sines. Called by gen_assets.py (run that one, or this file alone; needs ffmpeg with
 libvorbis for the sounds). ORIGINAL design: a black sun ringed with light on the breast, a crescent for a visor, a broken

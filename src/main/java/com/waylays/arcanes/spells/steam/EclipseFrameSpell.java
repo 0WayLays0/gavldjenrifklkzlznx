@@ -16,7 +16,7 @@ import net.minecraft.world.level.Level;
 import java.util.List;
 
 /**
- * Eclipse Frame: a black sun lights on the caster's breast and an armour of black facets comes to it, piece by piece, from the
+ * Eclipse Frame: a black sun lights on the caster's breast and an armour of crimson plates comes to it, piece by piece, from the
  * boots to the helmet; the blow of its waking throws back whoever stands by. Cast again, it lets go of them.
  */
 @AutoSpellConfig
