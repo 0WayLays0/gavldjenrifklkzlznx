@@ -20,6 +20,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Every shader named is there
+        run: python3 tools/shader_refs.py
+
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:

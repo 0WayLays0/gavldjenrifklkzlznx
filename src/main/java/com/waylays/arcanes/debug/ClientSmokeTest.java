@@ -461,13 +461,13 @@ public final class ClientSmokeTest {
                         log("bracer open: {}", com.waylays.arcanes.rp.bracer.Bracer.open(p, true));
                     }
                 });
-            } else if (since == 12) {
+            } else if (since == 26) {
                 com.waylays.arcanes.rp.holo.client.BracerClient.opened();
-            } else if (since == 34) {
+            } else if (since == 46) {
                 screenshot(mc, "bracer_1");
-            } else if (since == 36) {
+            } else if (since == 48) {
                 mc.setScreen(null);
-            } else if (since == 42) {
+            } else if (since == 54) {
                 // As others see it: open for all, though this eye does not read it
                 java.util.UUID id = mc.player.getUUID();
                 server.execute(() -> {
@@ -477,9 +477,9 @@ public final class ClientSmokeTest {
                     }
                 });
                 mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
-            } else if (since == 60) {
+            } else if (since == 72) {
                 screenshot(mc, "bracer_2");
-            } else if (since == 62) {
+            } else if (since == 74) {
                 mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
             }
         }

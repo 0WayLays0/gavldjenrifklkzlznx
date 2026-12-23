@@ -55,7 +55,7 @@ final class BracerScreen extends Screen {
     private final Matrix4f[] places = new Matrix4f[3];
     private final long opened;
     private final CameraType before;
-    private int tab, scroll;
+    private int tab, scroll, gone;
     /** The player looked at, if any; the last thing done, and when. */
     private String who = "";
     private Component said = Component.empty();
@@ -100,7 +100,9 @@ final class BracerScreen extends Screen {
 
     @Override
     public void tick() {
-        if (minecraft.player == null || !minecraft.player.isAlive() || Bracer.worn(minecraft.player).isEmpty()) {
+        // What is worn may be told to this client a little late
+        gone = minecraft.player != null && Bracer.worn(minecraft.player).isEmpty() ? gone + 1 : 0;
+        if (minecraft.player == null || !minecraft.player.isAlive() || gone > 10) {
             onClose();
         }
     }
