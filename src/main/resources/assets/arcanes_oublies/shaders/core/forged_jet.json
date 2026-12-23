@@ -1,6 +1,6 @@
 {
-  "vertex": "arcanes_oublies:flask",
-  "fragment": "arcanes_oublies:flask_jet",
+  "vertex": "arcanes_oublies:forged",
+  "fragment": "arcanes_oublies:forged_jet",
   "attributes": [
     "Position",
     "Color",

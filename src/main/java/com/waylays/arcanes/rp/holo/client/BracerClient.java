@@ -54,7 +54,7 @@ public final class BracerClient {
         }
     }
 
-    /** Whoever reads it holds that arm up before them (after the model has set its usual pose). */
+    /** Whoever reads it holds that arm out before their chest (after the model has set its usual pose). */
     public static void pose(HumanoidModel<?> model, LivingEntity e, float pt) {
         if (!(e instanceof Player)) {
             return;
@@ -65,11 +65,11 @@ public final class BracerClient {
         }
         float k = Mth.clamp((e.level().getGameTime() - since + pt) / 6, 0, 1);
         k = k * k * (3 - 2 * k);
-        model.leftArm.xRot = Mth.lerp(k, model.leftArm.xRot, -1.32f + model.head.xRot * .35f);
-        model.leftArm.yRot = Mth.lerp(k, model.leftArm.yRot, .62f);
+        model.leftArm.xRot = Mth.lerp(k, model.leftArm.xRot, -.70f);
+        model.leftArm.yRot = Mth.lerp(k, model.leftArm.yRot, .40f);
         model.leftArm.zRot = Mth.lerp(k, model.leftArm.zRot, 0);
         // The other hand over it
-        model.rightArm.xRot = Mth.lerp(k, model.rightArm.xRot, -1.12f + model.head.xRot * .35f);
-        model.rightArm.yRot = Mth.lerp(k, model.rightArm.yRot, -.62f);
+        model.rightArm.xRot = Mth.lerp(k, model.rightArm.xRot, -.62f);
+        model.rightArm.yRot = Mth.lerp(k, model.rightArm.yRot, -.45f);
     }
 }

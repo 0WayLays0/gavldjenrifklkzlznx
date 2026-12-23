@@ -3,7 +3,9 @@ package com.waylays.arcanes.rp.holo.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import com.waylays.arcanes.client.render.ElementFx;
 import com.waylays.arcanes.client.render.umbra.VoidBody;
+import com.waylays.arcanes.client.render.water.WaterMesh;
 import com.waylays.arcanes.rp.bracer.Bracer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
@@ -16,6 +18,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /** The staff's bracer on the forearm that wears it, and, once open, its three small panes of light as others see them. */
@@ -43,23 +46,26 @@ public class BracerLayer<T extends LivingEntity, M extends HumanoidModel<T>> ext
     public static void hung(PoseStack ps, MultiBufferSource out, LivingEntity e, ItemStack bracer, int light, float pt) {
         ps.pushPose();
         ps.mulPose(Axis.YP.rotationDegrees(90));
-        casing(ps, out, e, bracer, light);
         long since = Bracer.since(bracer);
-        if (since >= 0) {
-            panes(ps, out, BracerClient.unfolded(e.level().getGameTime() - since + pt), e.tickCount + pt);
-        }
+        float open = since < 0 ? 0 : BracerClient.unfolded(e.level().getGameTime() - since + pt);
+        casing(ps, out, e, bracer, light, open, pt, Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation());
+        panes(ps, out, open, e.tickCount + pt);
         ps.popPose();
     }
 
-    static void casing(PoseStack ps, MultiBufferSource out, LivingEntity e, ItemStack bracer, int light) {
+    /** {@code camera}: how the eye is turned, in what the poses are from. */
+    static void casing(PoseStack ps, MultiBufferSource out, LivingEntity e, ItemStack bracer, int light, float open, float pt, Quaternionf camera) {
         ps.pushPose();
         ps.scale(1.04f, 1, 1.04f);
         Minecraft.getInstance().getItemRenderer().renderStatic(bracer, ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, ps, out, e.level(), 0);
         ps.popPose();
-        // Its lens always glows a little
-        VertexConsumer c = out.getBuffer(HoloLook.of(VoidBody.WHITE));
-        float x = 3.75f / 16 * 1.04f, y = -.15f / 16, s = .52f / 16;
-        face(c, ps.last().pose(), new Vector3f(x, y - s, -s), new Vector3f(x, y + s, -s), new Vector3f(x, y + s, s), new Vector3f(x, y - s, s), 0xB0000000 | LIGHT, 3);
+        // Its crystal shines: slowly beating when it is shut, bright once it throws its light
+        float beat = .5f + .5f * Mth.sin((e.tickCount + pt) * .11f), k = Mth.lerp(open, .62f + .23f * beat, 1);
+        Matrix4f m = ps.last().pose();
+        WaterMesh.View view = new WaterMesh.View(m.getNormalizedRotation(new Quaternionf()).conjugate().mul(camera), new Matrix4f(m).invert().transformPosition(new Vector3f()));
+        Vector3f at = new Vector3f(4.15f / 16, -.15f / 16, 0);
+        ElementFx.bloom(ps, out, view, at, Mth.lerp(open, .105f, .15f), LIGHT, k);
+        ElementFx.bloom(ps, out, view, at, .045f, 0xE8FBFF, k);
     }
 
     /** Out of the lens (X), read from the elbow's side (-Y): one pane, and a wing on either side of it. */
@@ -69,11 +75,12 @@ public class BracerLayer<T extends LivingEntity, M extends HumanoidModel<T>> ext
         }
         VertexConsumer c = out.getBuffer(HoloLook.of(VoidBody.WHITE));
         Matrix4f m = ps.last().pose();
-        float low = 5.2f / 16, high = low + 5.0f / 16 * open, half = 3.1f / 16, wing = 2.6f / 16, turn = Mth.lerp(open, 2.6f, .55f);
+        // Small, and out towards the hand: with the arm as BracerClient.pose holds it, they stay before the chest, clear of the head however it turns
+        float low = 4.6f / 16, high = low + 4.0f / 16 * open, half = 2.6f / 16, wing = 2.0f / 16, turn = Mth.lerp(open, 2.6f, .5f), on = 3f / 16;
         int argb = (int) (open * (215 + 30 * Mth.sin(age * .9f) * Mth.sin(age * .23f))) << 24 | LIGHT;
         for (int side = -1; side <= 1; side++) {
             float z0 = side == 0 ? -half : side * (half + .01f), z1 = side == 0 ? half : side * (half + .01f + wing * Mth.cos(turn)), y1 = side == 0 ? 0 : -wing * Mth.sin(turn), top = side == 0 ? high : high - .03f;
-            Vector3f a = new Vector3f(low, 0, z0), b = new Vector3f(low, y1, z1), d = new Vector3f(top, y1, z1), e = new Vector3f(top, 0, z0);
+            Vector3f a = new Vector3f(low, on, z0), b = new Vector3f(low, on + y1, z1), d = new Vector3f(top, on + y1, z1), e = new Vector3f(top, on, z0);
             c.addVertex(m, a.x, a.y, a.z).setColor(argb).setUv(0, 0).setUv1(2, 0).setUv2(240, 240).setNormal(0, 1, 0);
             c.addVertex(m, b.x, b.y, b.z).setColor(argb).setUv(1, 0).setUv1(2, 0).setUv2(240, 240).setNormal(0, 1, 0);
             c.addVertex(m, d.x, d.y, d.z).setColor(argb).setUv(1, .1f).setUv1(2, 24).setUv2(240, 240).setNormal(0, 1, 0);
@@ -93,8 +100,8 @@ public class BracerLayer<T extends LivingEntity, M extends HumanoidModel<T>> ext
         Vector3f lens = new Vector3f(3.8f / 16, 0, 0);
         c.addVertex(m, lens.x, 0, 0).setColor(argb).setUv(0, 0).setUv1(2, 0).setUv2(240, 240).setNormal(0, 1, 0);
         c.addVertex(m, lens.x, 0, 0).setColor(argb).setUv(1, 0).setUv1(2, 0).setUv2(240, 240).setNormal(0, 1, 0);
-        c.addVertex(m, low, 0, half).setColor(argb).setUv(1, .6f).setUv1(2, 8).setUv2(240, 240).setNormal(0, 1, 0);
-        c.addVertex(m, low, 0, -half).setColor(argb).setUv(0, .6f).setUv1(2, 8).setUv2(240, 240).setNormal(0, 1, 0);
+        c.addVertex(m, low, on, half).setColor(argb).setUv(1, .6f).setUv1(2, 8).setUv2(240, 240).setNormal(0, 1, 0);
+        c.addVertex(m, low, on, -half).setColor(argb).setUv(0, .6f).setUv1(2, 8).setUv2(240, 240).setNormal(0, 1, 0);
     }
 
     private static void line(VertexConsumer c, Matrix4f m, Vector3f a, Vector3f b, float half, int argb) {

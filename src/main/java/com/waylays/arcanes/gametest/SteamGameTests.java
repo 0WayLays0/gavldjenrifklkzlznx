@@ -79,35 +79,6 @@ public final class SteamGameTests {
         return !e.isAlive() || e.getHealth() < e.getMaxHealth();
     }
 
-    /** The Arachnid Exoskeleton is worn at the belt; folded it does nothing; its legs out, its claws strike whoever is before its bearer, and it clings till it is folded. */
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, batch = "exoskeleton", timeoutTicks = 120, skyAccess = true)
-    public static void exoskeletonUnfoldsAndStrikes(GameTestHelper helper) {
-        GameTestSetup.clearLeftovers(helper);
-        helper.assertTrue(new net.minecraft.world.item.ItemStack(com.waylays.arcanes.registry.ModItems.ARACHNID_EXOSKELETON.get()).is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
-                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("curios", "belt"))), "it does not fit the belt");
-        Witch w = caster(helper, 4.5, 2.5);
-        w.setNoAi(true);
-        IronGolem golem = golem(helper, 4.5, 5.5);
-        var exo = com.waylays.arcanes.entity.exo.ExoScene.wear(helper.getLevel(), w);
-        helper.runAtTickTime(20, () -> {
-            aim(w, golem);
-            exo.strike();
-            helper.assertTrue(!hurt(golem), "it struck while folded");
-            exo.unfold(true);
-        });
-        helper.runAtTickTime(45, () -> {
-            aim(w, golem);
-            exo.strike();
-            helper.assertTrue(hurt(golem), "its claws struck no one");
-            exo.cling();
-            helper.assertTrue(exo.clings(), "it does not cling");
-            exo.unfold(false);
-            helper.assertTrue(!exo.open() && !exo.clings(), "it does not fold");
-            exo.discard();
-            helper.succeed();
-        });
-    }
-
     @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true)
     public static void steamHasSixSpells(GameTestHelper helper) {
         int count = 0;

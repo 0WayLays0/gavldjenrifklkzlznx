@@ -334,14 +334,12 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.UMBRA_SCENE.get(), com.waylays.arcanes.client.render.umbra.UmbraSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.REFLECT_SCENE.get(), com.waylays.arcanes.client.render.umbra.ReflectSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.DARK_DOUBLE.get(), com.waylays.arcanes.client.render.umbra.DoubleRenderer::new);
-        event.registerEntityRenderer(ModEntities.EXO_SCENE.get(), com.waylays.arcanes.client.render.exo.ExoRenderer::new);
         event.registerEntityRenderer(ModEntities.LEG_SCENE.get(), com.waylays.arcanes.client.render.steam.LegSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.STEAM_SCENE.get(), com.waylays.arcanes.client.render.steam.SteamSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.MAGNET_SCENE.get(), com.waylays.arcanes.client.render.magnet.MagnetSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.NIGHTMARE_SCENE.get(), com.waylays.arcanes.client.render.nightmare.NightmareSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.TELEPORT_SCENE.get(), com.waylays.arcanes.client.render.teleport.TeleportSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.TERRA_SCENE.get(), com.waylays.arcanes.client.render.terra.TerraSceneRenderer::new);
-        event.registerBlockEntityRenderer(com.waylays.arcanes.registry.ModBlocks.FLASK.get(), com.waylays.arcanes.client.render.umbra.FlaskRenderer.Block::new);
         event.registerEntityRenderer(ModEntities.ALPHARD_SCENE.get(), com.waylays.arcanes.client.render.AlphardSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.PARASITE_LIMB.get(), com.waylays.arcanes.client.render.ParasiteLimbRenderer::new);
         event.registerEntityRenderer(ModEntities.ABERRANT_BEAST.get(), com.waylays.arcanes.client.render.AberrantBeastRenderer::new);
@@ -445,14 +443,7 @@ public final class ClientSetup {
                 return com.waylays.arcanes.client.render.CodexOutOfTimeRenderer.get();
             }
         }, ModItems.CODEX_OUT_OF_TIME.get());
-        // The two potions, drawn whole by their own renderer
-        event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
-            @Override
-            public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                return com.waylays.arcanes.client.render.umbra.FlaskRenderer.item();
-            }
-        }, ModItems.ROOTBOUND_FLASK.get(), ModItems.CHAINED_PHYLACTERY.get(), ModItems.BLOODGLASS_BOTTLE.get(), ModItems.NIGHTCUT_FLACON.get());
-        // The Abyssal Forge's blade, likewise
+        // The Abyssal Forge's blade, drawn whole by its own renderer
         event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
             @Override
             public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {

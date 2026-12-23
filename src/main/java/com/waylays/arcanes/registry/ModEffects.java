@@ -67,10 +67,8 @@ public final class ModEffects {
             () -> new com.waylays.arcanes.effect.ScreenFxEffect(0x9AC8F0));
     public static final DeferredHolder<MobEffect, MobEffect> STAINS = EFFECTS.register("stains",
             () -> new com.waylays.arcanes.effect.ScreenFxEffect(0x6A3018));
-    /** The Void: its hold on those it takes out of the world; and what the two potions do. */
+    /** The Void: its hold on those it takes out of the world. */
     public static final DeferredHolder<MobEffect, MobEffect> VOID_HELD = EFFECTS.register("void_held", com.waylays.arcanes.effect.VoidHeldEffect::new);
-    public static final DeferredHolder<MobEffect, MobEffect> ROOTBOUND = EFFECTS.register("rootbound", com.waylays.arcanes.effect.RootboundEffect::new);
-    public static final DeferredHolder<MobEffect, MobEffect> CHAINED_SOUL = EFFECTS.register("chained_soul", com.waylays.arcanes.effect.ChainedSoulEffect::new);
     /** Earth and Stone: granite worn, a cage's hold, a colossus's strength and its roots, and what a titan's hand costs. */
     public static final DeferredHolder<MobEffect, MobEffect> GRANITE_BASTION = EFFECTS.register("granite_bastion", com.waylays.arcanes.effect.GraniteBastionEffect::new);
     public static final DeferredHolder<MobEffect, MobEffect> STONE_HELD = EFFECTS.register("stone_held", com.waylays.arcanes.effect.StoneHeldEffect::new);

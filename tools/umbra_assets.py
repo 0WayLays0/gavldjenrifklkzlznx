@@ -62,71 +62,12 @@ def veil(w=512, h=288):
 
 # ---------------------------------------------------------------- the potions
 
-def glass(size=64):
-    """Bottle-green glass: streaked along its height, lighter where it thins, bubbles caught in it."""
-    n = _tile_noise(size, 3, 911, 4)
-    streak = _tile_noise(size, 6, 912, 3)
-    yy, xx = np.mgrid[0:size, 0:size].astype(float)
-    band = .5 + .5 * np.sin(xx / size * 2 * math.pi * 3 + (n - .5) * 5)
-    t = np.clip(.25 + .45 * band + .3 * streak, 0, 1)
-    rgb = _ramp(t, [(0, (18, 70, 26)), (.4, (54, 138, 34)), (.75, (138, 206, 54)), (1, (226, 250, 140))])
-    alpha = 150 + 70 * t
-    return _img(rgb, alpha)
-
-
-def bark(size=64):
-    """Old root bark: grey-brown, split into long plates along its length (V), fine cracks across them, lichen on some,
-    pale where it is worn."""
-    yy, xx = np.mgrid[0:size, 0:size].astype(float)
-    w = _tile_noise(size, 3, 915, 4)
-    plates = np.abs(np.sin(xx / size * 2 * math.pi * 3 + (w - .5) * 7)) ** .6
-    fine = _tile_noise(size, 12, 928, 2)
-    cracks = np.clip((_ridged(size, 6, 929, 3) - .90) / .08, 0, 1) * (plates > .5)
-    knots = _tile_noise(size, 4, 916, 4)
-    height = .62 * plates + .22 * knots + .16 * fine - .3 * cracks
-    diffuse, _ = _shade(height, 4.5)
-    rgb = _ramp(np.clip(.08 + .92 * height, 0, 1), [(0, (40, 36, 34)), (.35, (96, 88, 78)), (.7, (150, 138, 120)), (1, (206, 194, 168))])
-    rgb = _blend(rgb, (118, 142, 104), np.clip((knots - .56) / .12, 0, 1) * plates * .5)
-    return _img(rgb * (.6 + .65 * diffuse)[..., None])
-
-
-def crystal(size=64):
-    """Cut crystal: nearly clear, lavender, frosted at its edges, flaws running through it."""
-    x, y = _grid(size, size)
-    edge = np.clip((np.maximum(np.abs(x), np.abs(y)) - .72) / .28, 0, 1)
-    flaw = np.clip((_ridged(size, 3, 917, 4) - .94) / .05, 0, 1)
-    n = _tile_noise(size, 4, 918, 3)
-    rgb = _blend(np.full((size, size, 3), 1.0) * np.array((168, 160, 236)) * (.75 + .4 * n)[..., None], (244, 242, 255), np.maximum(edge, flaw * .7))
-    return _img(rgb, 70 + 135 * edge + 70 * flaw + 25 * n)
-
-
 def iron(size=64):
     """Old silvered iron: brushed, pitted, darker in the pits."""
     n, fine = _tile_noise(size, 4, 919, 4), _tile_noise(size, 16, 920, 2)
     diffuse, spec = _shade(.6 * n + .25 * fine, 3)
     rgb = _ramp(np.clip(.2 + .7 * n, 0, 1), [(0, (62, 62, 72)), (.5, (128, 128, 138)), (1, (206, 206, 210))])
     return _img(rgb * (.6 + .5 * diffuse)[..., None] + spec[..., None] * 60)
-
-
-def leaf(size=32):
-    """A leaf, its stalk at the foot (V 1): toothed, ribbed, yellowing at its edge; clear round it."""
-    x, y = _grid(size, size)
-    t = (1 - y) / 2
-    half = .92 * np.sin(np.clip(t, 0, 1) ** .72 * math.pi) ** .8 * (1 + .07 * np.sin(t * 38))
-    inside = np.abs(x) < half
-    rib = np.exp(-(x / .06) ** 2) + .6 * np.exp(-((np.sin((t * 7 - np.abs(x) * 1.6) * math.pi)) / .16) ** 2)
-    n = _tile_noise(size, 4, 925, 3)
-    k = np.clip(np.abs(x) / np.maximum(half, .01), 0, 1)
-    rgb = _ramp(np.clip(.35 + .4 * n + .25 * k, 0, 1), [(0, (30, 70, 26)), (.5, (72, 134, 44)), (1, (170, 196, 74))])
-    return _img(_blend(rgb, (176, 214, 110), np.clip(rib, 0, 1) * .55), np.where(inside, 255, 0))
-
-
-def moss(size=32):
-    """Moss: a pile of tiny green tufts, lit at their tips."""
-    n, f = _tile_noise(size, 5, 926, 3), _tile_noise(size, 14, 927, 2)
-    diffuse, _ = _shade(.4 * n + .6 * f, 3)
-    rgb = _ramp(np.clip(.2 * n + .85 * f, 0, 1), [(0, (22, 44, 18)), (.5, (66, 108, 38)), (1, (158, 196, 82))])
-    return _img(rgb * (.6 + .6 * diffuse)[..., None])
 
 
 # ---------------------------------------------------------------- icons
@@ -439,24 +380,14 @@ ICONS = (("black_rift", rift_icon), ("erasure", erasure_icon), ("world_in_hand",
 
 
 def effect_icons():
-    """The effects' icons, 18 by 18: held by the void, rootbound, the chained soul."""
+    """The effects' icons, 18 by 18: held by the void."""
     def held(d, img, S):
         d.ellipse((4, 4, 68, 68), fill=(226, 232, 244, 255))
         d.ellipse((9, 8, 69, 68), fill=(4, 4, 6, 255))
         for x in (27, 47):
             d.polygon([(x - 7, 38), (x, 33), (x + 7, 38), (x, 43)], fill=(255, 255, 255, 255))
-    def rooted(d, img, S):
-        d.line([(36, 4), (36, 44)], fill=(120, 200, 70, 255), width=10)
-        for x0, y0, x1, y1 in ((36, 40, 10, 66), (36, 40, 26, 70), (36, 40, 46, 70), (36, 40, 62, 64), (36, 28, 56, 14), (36, 34, 14, 22)):
-            d.line([(x0, y0), (x1, y1)], fill=(130, 132, 120, 255), width=6)
-        d.ellipse((26, 2, 46, 20), fill=(160, 230, 90, 255))
-    def chained(d, img, S):
-        d.polygon([(36, 4), (54, 22), (46, 62), (36, 70), (26, 62), (18, 22)], fill=(92, 64, 214, 255), outline=(214, 206, 255, 255))
-        d.line([(40, 14), (30, 32), (42, 36), (32, 58)], fill=(240, 234, 255, 255), width=4)
-        for i in range(5):
-            d.ellipse((6 + i * 12, 40 - i * 5, 18 + i * 12, 48 - i * 5), outline=(190, 190, 200, 255), width=3)
     out = {}
-    for name, fn in (("void_held", held), ("rootbound", rooted), ("chained_soul", chained)):
+    for name, fn in (("void_held", held),):
         img = Image.new("RGBA", (72, 72), (0, 0, 0, 0))
         fn(ImageDraw.Draw(img), img, 72)
         out[name] = img.resize((18, 18), Image.LANCZOS)
@@ -735,28 +666,6 @@ def write_sounds():
         write_ogg(fn(), f"sounds/{file}.ogg")
         events[name] = {"subtitle": f"subtitles.arcanes_oublies.{name}", "sounds": [{"name": f"arcanes_oublies:{file}"}]}
     g.write_json("sounds.json", events)
-
-
-# ---------------------------------------------------------------- the potions' items and blocks
-
-def flask_models():
-    """The potions are drawn by the game's code in 3D everywhere (client/render/umbra/FlaskModels, PlainFlasks): their models only
-    say so, and how they are held."""
-    hand = {"rotation": [10, 45, 0], "translation": [0, 3, 1], "scale": [.62, .62, .62]}
-    first = {"rotation": [0, 45, 0], "translation": [1.5, 3.5, 0], "scale": [.72, .72, .72]}
-    for name, glassy in (("rootbound_flask", "moss_block"), ("chained_phylactery", "amethyst_block"),
-                         ("bloodglass_bottle", "red_stained_glass"), ("nightcut_flacon", "black_concrete")):
-        g.write_json(f"models/item/{name}.json", {
-            "parent": "minecraft:builtin/entity", "gui_light": "front",
-            "display": {
-                "gui": {"rotation": [12, 28, 0], "translation": [0, 0, 0], "scale": [1.02, 1.02, 1.02]},
-                "ground": {"translation": [0, 2, 0], "scale": [.55, .55, .55]},
-                "fixed": {"rotation": [0, 180, 0], "scale": [.9, .9, .9]},
-                "head": {"translation": [0, 13, 0]},
-                "thirdperson_righthand": hand, "thirdperson_lefthand": hand,
-                "firstperson_righthand": first, "firstperson_lefthand": first}})
-        g.write_json(f"models/block/{name}.json", {"textures": {"particle": f"minecraft:block/{glassy}"}})
-        g.write_json(f"blockstates/{name}.json", {"variants": {"": {"model": f"arcanes_oublies:block/{name}"}}})
 
 
 # ---------------------------------------------------------------- the Abyssal Forge's things
@@ -1051,7 +960,7 @@ def bend_shader(lenses=4):
 
 def main():
     g.save(Image.new("RGBA", (8, 8), (255, 255, 255, 255)), DIR + "white.png")
-    for name, fn in (("eye", eye), ("glass", glass), ("leaf", leaf), ("moss", moss), ("bark", bark), ("crystal", crystal), ("iron", iron)):
+    for name, fn in (("eye", eye), ("iron", iron)):
         g.save(fn(), DIR + name + ".png")
     g.save(veil(), "textures/gui/umbra_veil.png")
     for name, fn in ICONS:
@@ -1062,7 +971,6 @@ def main():
     tex = ck.codex_texture(hide, (206, 212, 224), (84, 90, 102), (240, 244, 252), _cover, 9310)
     ck.write_book("eclipse_codex", ck.codex_icon((6, 6, 8), (18, 19, 23), (44, 46, 54), (206, 212, 224), (84, 90, 102), (255, 255, 255)), tex)
     ck.write_ring("umbra", ck.ring((8, 8, 10), (84, 90, 102), (206, 212, 224), (56, 60, 70), (18, 19, 23), (240, 244, 252)))
-    flask_models()
     abyssal_items()
     forge_panel()
     bend_shader()

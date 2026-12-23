@@ -61,7 +61,7 @@ public final class UmbraClient {
         public static void shaders(RegisterShadersEvent event) throws IOException {
             event.registerShader(new ShaderInstance(event.getResourceProvider(), ArcanesOublies.id("void_body"), DefaultVertexFormat.NEW_ENTITY), VoidBody::loaded);
             Dark.load(event);
-            FlaskLook.load(event);
+            ForgedLook.load(event);
             AbyssalLook.load(event);
         }
 

@@ -390,7 +390,6 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Missile>> MISSILE = register("missile",
             EntityType.Builder.<Missile>of(Missile::new, MobCategory.MISC).sized(.5f, .5f).clientTrackingRange(8).updateInterval(1));
 
-
     // Rune Magic: carved runes, standing stones and the shards
     public static final DeferredHolder<EntityType<?>, EntityType<RuneSigil>> RUNE_SIGIL = register("rune_sigil",
             EntityType.Builder.<RuneSigil>of(RuneSigil::new, MobCategory.MISC).sized(1f, .2f).clientTrackingRange(10).updateInterval(20).fireImmune());
@@ -683,7 +682,6 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Hurricane>> HURRICANE = register("hurricane",
             EntityType.Builder.<Hurricane>of(Hurricane::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(16).updateInterval(1).fireImmune());
 
-
     // Gem Magic's newer spells
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.gem.GemScene>> GEM_SCENE = register("gem_scene",
             EntityType.Builder.<com.waylays.arcanes.entity.gem.GemScene>of(com.waylays.arcanes.entity.gem.GemScene::new, MobCategory.MISC).sized(1f, 1f)
@@ -704,12 +702,10 @@ public final class ModEntities {
 
     // The elemental schools: Snow Magic
 
-
     // Plant Magic
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.plant.PlantScene>> PLANT_SCENE = register("plant_scene",
             EntityType.Builder.<com.waylays.arcanes.entity.plant.PlantScene>of(com.waylays.arcanes.entity.plant.PlantScene::new, MobCategory.MISC)
                     .sized(1f, 1f).clientTrackingRange(12).updateInterval(1).fireImmune());
-
 
     // The Gale
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.gale.GaleScene>> GALE_SCENE = register("gale_scene",
@@ -769,10 +765,6 @@ public final class ModEntities {
     // Arcane Steampunk: each of its spells is a kind of this scene
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.steam.SteamScene>> STEAM_SCENE = register("steam_scene",
             EntityType.Builder.<com.waylays.arcanes.entity.steam.SteamScene>of(com.waylays.arcanes.entity.steam.SteamScene::new, MobCategory.MISC)
-                    .sized(.5f, .5f).clientTrackingRange(16).updateInterval(1).fireImmune());
-    // The Arachnid Exoskeleton on whoever wears it
-    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.exo.ExoScene>> EXO_SCENE = register("exo_scene",
-            EntityType.Builder.<com.waylays.arcanes.entity.exo.ExoScene>of(com.waylays.arcanes.entity.exo.ExoScene::new, MobCategory.MISC)
                     .sized(.5f, .5f).clientTrackingRange(16).updateInterval(1).fireImmune());
     // The Galvanic Leg on its bearer (Arcane Steampunk)
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.steam.LegScene>> LEG_SCENE = register("leg_scene",

@@ -8,7 +8,7 @@ import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.client.render.SceneBuffers;
 import com.waylays.arcanes.client.render.boss.Baked;
 import com.waylays.arcanes.client.render.boss.BossMesh;
-import com.waylays.arcanes.client.render.umbra.FlaskLook.Stuff;
+import com.waylays.arcanes.client.render.umbra.ForgedLook.Stuff;
 import com.waylays.arcanes.client.render.water.WaterMesh;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -19,10 +19,10 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Vector3f;
 
-import static com.waylays.arcanes.client.render.umbra.FlaskModels.atLeast;
-import static com.waylays.arcanes.client.render.umbra.FlaskModels.ball;
-import static com.waylays.arcanes.client.render.umbra.FlaskModels.put;
-import static com.waylays.arcanes.client.render.umbra.FlaskModels.v;
+import static com.waylays.arcanes.client.render.umbra.ForgedShapes.atLeast;
+import static com.waylays.arcanes.client.render.umbra.ForgedShapes.ball;
+import static com.waylays.arcanes.client.render.umbra.ForgedShapes.put;
+import static com.waylays.arcanes.client.render.umbra.ForgedShapes.v;
 
 /**
  * The Abyssal Blade, whole: a broad blade of the void, smoking, a violet pouring down it out of a guard of verdigrised metal
@@ -394,11 +394,11 @@ public final class AbyssalBlade {
         PoseStack.Pose p = ps.last();
         Parts m = made(plain);
         int lit = atLeast(light, 6);
-        m.metal.draw(buffer.getBuffer(FlaskLook.of(Stuff.METAL)), p, 1, WHITE, lit);
-        m.stone.draw(buffer.getBuffer(FlaskLook.of(Stuff.JET)), p, 1, WHITE, lit);
+        m.metal.draw(buffer.getBuffer(ForgedLook.of(Stuff.METAL)), p, 1, WHITE, lit);
+        m.stone.draw(buffer.getBuffer(ForgedLook.of(Stuff.JET)), p, 1, WHITE, lit);
         m.blade.draw(AbyssalLook.blade(buffer), p, 1, WHITE, FULL);
         m.smoke.draw(AbyssalLook.smoke(buffer), p, 1, WHITE, FULL);
-        VertexConsumer glow = buffer.getBuffer(FlaskLook.of(Stuff.GLOW));
+        VertexConsumer glow = buffer.getBuffer(ForgedLook.of(Stuff.GLOW));
         float beat = .82f + .18f * Mth.sin(time * .085f);
         m.glow.draw(glow, p, 1, 0xFF000000 | BossMesh.glow(0xFFFFFF, beat) & 0xFFFFFF, FULL);
         if (still) {

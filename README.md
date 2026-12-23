@@ -750,31 +750,7 @@ tire de son ombre des doubles entièrement noirs aux yeux blancs, et donne au vi
 
 La **lame abyssale** est un vrai modèle 3D (en main, dans l'inventaire, au sol, dans la forge) : lame de vide aux bords fumants, traînée violette qui jaillit de la garde et se perd avant la pointe, garde de métal vert-de-gris creusée de trous et armée de deux cornes, poignée torsadée hérissée d'épines, cristal noir dans une griffe au pommeau. *Modèle original, INSPIRÉ de l'image fournie (`AbyssalBlade`, shader `umbra_blade`).*
 
-**Deux potions en 3D** (à boire, ou à poser accroupi : décor que l'on peut reprendre en le cassant). INSPIRÉES des
-images données, modèles originaux :
-
-| Potion | Effet | Recette (établi) |
-|---|---|---|
-| **Rootbound Flask** : bouteille de verre vert torsadée dans des racines (mousse, champignons lumineux), qui fume | 1 min : armure +8, robustesse +4, plus aucun recul, un demi-cœur toutes les 0,75 s ; mais marche un tiers moins vite et saute moins haut | racines suspendues, baies lumineuses, racines ; racines de palétuvier, fiole vide, bloc de mousse |
-| **Chained Phylactery** : cristal enchaîné et cadenassé, de la foudre violette dedans, un soleil noir en médaillon | 1 min 30 : chaque coup porté à la main **saute en éclair** sur 3 ennemis proches (la moitié des dégâts) ; et **une fois**, la mort est refusée : on reste avec 40 % de sa vie et la foudre éclate autour | chaînes, lingot de fer, éclats d'améthyste, souffle de dragon, paratonnerre |
-
-**Deux potions simples**, sur le même principe (à boire, ou à poser accroupi) :
-
-| Potion | Effet | Recette (établi) |
-|---|---|---|
-| **Bloodglass Bottle** : haute bouteille carrée au verre fêlé, liquide rouge presque noir en haut et incandescent au fond, bouchon, cordelette et étiquette | rend 5 cœurs d'un coup, puis Force I pendant 45 s | ficelle ; verrue du Nether, fiole vide, verrue du Nether ; tranche de pastèque scintillante |
-| **Nightcut Flacon** : flacon de verre noir à huit pans, col et pied d'argent ciselé, bouchon taillé en pointe | 1 min d'Invisibilité, de Vision nocturne et de Vitesse I | lingot de fer ; obsidienne, fiole vide, obsidienne ; œil d'araignée fermenté |
-
-Textures et sons : `tools/umbra_assets.py` ; matières (vide, verre, liquide, foudre, métal, fumée) : `shaders/core/`.
-
-## Exosquelette arachnéen (équipement)
-
-**Six pattes mécaniques** noires et anthracite portées aux **hanches** (emplacement « ceinture » de Curios ; clic droit pour le mettre).
-Repliées, elles se rangent derrière le dos. **J** les déploie ou les range ; déployées, elles prennent la place des jambes : chaque patte se
-pose et avance seule, elles se rassemblent pendant un saut. Pas plus long (+18 %), saut plus haut, un bloc franchi sans sauter, aucune chute.
-**Clic molette** : s'accrocher au sol, aux murs et aux plafonds et y aller où l'on regarde. **V** (ou clic gauche, main vide) : un coup de griffe
-(8 dégâts, 4,5 blocs), une patte avant puis l'autre. Fabrication : 4 blocs de fer, 1 piston, 2 débris de netherite, 1 œil d'araignée fermenté,
-1 bloc de redstone. Design original, inspiré du brief et de l'ambiance des images fournies.
+Textures et sons : `tools/umbra_assets.py` ; matières (vide, métal, jais, lueur) : `shaders/core/`.
 
 ### École Arcane Steampunk
 

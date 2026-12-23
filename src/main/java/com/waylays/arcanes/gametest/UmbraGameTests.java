@@ -17,14 +17,12 @@ import com.waylays.arcanes.spells.umbra.FalsePresenceSpell;
 import com.waylays.arcanes.spells.umbra.ThousandFacesSpell;
 import com.waylays.arcanes.spells.umbra.TotalEclipseSpell;
 import com.waylays.arcanes.spells.umbra.WorldInHandSpell;
-import com.waylays.arcanes.umbra.FlaskBlockEntity;
 import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -34,7 +32,6 @@ import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.entity.projectile.Arrow;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -45,15 +42,14 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import java.util.List;
 
 /**
- * Server-side checks run by CI for Void Magic and its potions: twelve spells, all of the school; the rift draws foes in,
+ * Server-side checks run by CI for Void Magic: twelve spells, all of the school; the rift draws foes in,
  * swallows shots, and brings its caster to it as it snaps shut; one erased is held, hurt, then let go, one it kills leaves
  * their shadow, one nearly dead does not get up; the ball shrinks who is in it, breaks where it is thrown and gives them
  * back their size; the tendrils crush, seize and lift who they run over; the eclipse's darkness, then its waves, strike
  * its foes; the double does as its caster does, then as it sees fit, and changes places with them; presences fall on their
  * foe; the arms hold, then carry off; the forge gives a blade, or lays a wall and takes it up again; the fold moves its
- * caster and turns shots from them; the globe eats shots, keeps things and gives them back; the crowd scatters; the
- * Rootbound Flask hardens and heals, the Phylactery saves from death once and no more; both stand as blocks. Pigs stand in
- * for foes.
+ * caster and turns shots from them; the globe eats shots, keeps things and gives them back; the crowd scatters. Pigs stand
+ * in for foes.
  */
 @GameTestHolder(ArcanesOublies.MODID)
 @PrefixGameTestTemplate(false)
@@ -434,61 +430,5 @@ public final class UmbraGameTests {
             GameTestSetup.clearLeftovers(helper);
             helper.succeed();
         });
-    }
-
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "umbra_rootbound", timeoutTicks = 80)
-    public static void rootboundHardensAndHeals(GameTestHelper helper) {
-        GameTestSetup.clearLeftovers(helper);
-        Pig p = pig(helper, 4.5, 4.5);
-        double armor = p.getAttributeValue(Attributes.ARMOR);
-        p.setHealth(4);
-        p.addEffect(new MobEffectInstance(ModEffects.ROOTBOUND, 200));
-        helper.assertTrue(p.getAttributeValue(Attributes.ARMOR) >= armor + 8, "the roots do not harden the pig");
-        helper.runAtTickTime(50, () -> {
-            helper.assertTrue(p.getHealth() >= 6, "the roots did not heal the pig: " + p.getHealth());
-            GameTestSetup.clearLeftovers(helper);
-            helper.succeed();
-        });
-    }
-
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "umbra_phylactery", timeoutTicks = 80)
-    public static void phylacterySavesOnce(GameTestHelper helper) {
-        GameTestSetup.clearLeftovers(helper);
-        Pig p = pig(helper, 4.5, 4.5);
-        p.addEffect(new MobEffectInstance(ModEffects.CHAINED_SOUL, 400));
-        p.hurt(helper.getLevel().damageSources().generic(), 1000);
-        helper.assertTrue(p.isAlive() && p.getHealth() > 1, "the chain did not hold the pig back from death");
-        helper.assertTrue(!p.hasEffect(ModEffects.CHAINED_SOUL), "the chain did not break");
-        p.removeAllEffects();
-        p.invulnerableTime = 0;
-        p.hurt(helper.getLevel().damageSources().generic(), 1000);
-        helper.assertTrue(!p.isAlive(), "the chain held twice");
-        helper.succeed();
-    }
-
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "umbra_simple_flasks")
-    public static void simpleFlasksHealAndHide(GameTestHelper helper) {
-        GameTestSetup.clearLeftovers(helper);
-        Pig p = pig(helper, 4.5, 4.5);
-        p.setHealth(1);
-        ItemStack red = new ItemStack(ModItems.BLOODGLASS_BOTTLE.get()), black = new ItemStack(ModItems.NIGHTCUT_FLACON.get());
-        red.getItem().finishUsingItem(red, helper.getLevel(), p);
-        helper.assertTrue(p.getHealth() >= Math.min(p.getMaxHealth(), 11) && p.hasEffect(MobEffects.DAMAGE_BOOST), "the Bloodglass Bottle did not heal: " + p.getHealth());
-        black.getItem().finishUsingItem(black, helper.getLevel(), p);
-        helper.assertTrue(p.hasEffect(MobEffects.INVISIBILITY) && p.hasEffect(MobEffects.MOVEMENT_SPEED), "the Nightcut Flacon did not hide the pig");
-        helper.assertTrue(red.isEmpty() && black.isEmpty(), "a flask drunk is still full");
-        helper.succeed();
-    }
-
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true)
-    public static void flasksStandAsBlocks(GameTestHelper helper) {
-        int x = 1;
-        for (var flask : List.of(ModBlocks.ROOTBOUND_FLASK, ModBlocks.CHAINED_PHYLACTERY, ModBlocks.BLOODGLASS_BOTTLE, ModBlocks.NIGHTCUT_FLACON)) {
-            BlockPos at = new BlockPos(x, 2, 4);
-            x += 2;
-            helper.setBlock(at, flask.get());
-            helper.assertTrue(helper.getLevel().getBlockEntity(helper.absolutePos(at)) instanceof FlaskBlockEntity, "a flask set down has nothing to draw it");
-        }
-        helper.succeed();
     }
 }

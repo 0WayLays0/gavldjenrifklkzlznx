@@ -111,8 +111,8 @@ public final class ClientSmokeTest {
     private static final int[] TREE_END_SHOTS = {6, 28, 50, 72};
     private static final int TREE_END_AFTER = 50;
     private static final int TREE_END_LIFE = 40;
-    /** With {@code flasks} in {@code arcanes.shots}: how long after the last spell the potions are set down and photographed. */
-    private static final int FLASKS_AFTER = 130;
+    /** How long after the last spell what is no spell (books, holograms, the bracer) begins to be photographed. */
+    private static final int THINGS_AFTER = 130;
     /** With {@code blade} in {@code arcanes.shots}: how long after the last spell the Abyssal Blade is taken in hand and photographed. */
     private static final int BLADE_AFTER = 190;
     private static final int SHOT_WIDTH = 640;
@@ -427,23 +427,8 @@ public final class ClientSmokeTest {
                 }
             }
         }
-        if (SHOTS.contains("flasks") && spellIndex >= spells.size()) {
-            int since = ticks - ((spells.size() - 1) * TICKS_PER_SPELL + 1 + FLASKS_AFTER);
-            if (since == 0) {
-                java.util.UUID id = mc.player.getUUID();
-                server.execute(() -> setFlasksDown(server, id));
-            } else if (since > 0 && since <= 56) {
-                mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
-                aim(mc, since < 24 ? 24 : since < 40 ? -24 : 0, since < 40 ? 34 : 8);
-                if (since == 22 || since == 38 || since == 56) {
-                    screenshot(mc, "flasks_" + (since == 22 ? 1 : since == 38 ? 2 : 3));
-                }
-            } else if (since == 57) {
-                mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
-            }
-        }
         if (SHOTS.contains("holo") && spellIndex >= spells.size()) {
-            int since = ticks - ((spells.size() - 1) * TICKS_PER_SPELL + 1 + FLASKS_AFTER) - 90;
+            int since = ticks - ((spells.size() - 1) * TICKS_PER_SPELL + 1 + THINGS_AFTER) - 90;
             if (since == 0) {
                 java.util.UUID id = mc.player.getUUID();
                 server.execute(() -> setHolosUp(server, id));
@@ -464,7 +449,7 @@ public final class ClientSmokeTest {
         }
         if (SHOTS.contains("bracer") && spellIndex >= spells.size()) {
             // The staff's bracer: open before its bearer's own eyes, then as others see it
-            int since = ticks - ((spells.size() - 1) * TICKS_PER_SPELL + 1 + FLASKS_AFTER) - 180;
+            int since = ticks - ((spells.size() - 1) * TICKS_PER_SPELL + 1 + THINGS_AFTER) - 180;
             if (since == 0) {
                 mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
                 java.util.UUID id = mc.player.getUUID();
@@ -481,17 +466,26 @@ public final class ClientSmokeTest {
             } else if (since == 34) {
                 screenshot(mc, "bracer_1");
             } else if (since == 36) {
-                mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
-            } else if (since == 48) {
-                screenshot(mc, "bracer_2");
-            } else if (since == 50) {
                 mc.setScreen(null);
+            } else if (since == 42) {
+                // As others see it: open for all, though this eye does not read it
+                java.util.UUID id = mc.player.getUUID();
+                server.execute(() -> {
+                    ServerPlayer p = server.getPlayerList().getPlayer(id);
+                    if (p != null) {
+                        com.waylays.arcanes.rp.bracer.Bracer.open(p, true);
+                    }
+                });
+                mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+            } else if (since == 60) {
+                screenshot(mc, "bracer_2");
+            } else if (since == 62) {
                 mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
             }
         }
         if (SHOTS.contains("tomes") && spellIndex >= spells.size()) {
             // Every spellbook side by side, then one of them in the hand, seen from both views
-            int since = ticks - ((spells.size() - 1) * TICKS_PER_SPELL + 1 + FLASKS_AFTER);
+            int since = ticks - ((spells.size() - 1) * TICKS_PER_SPELL + 1 + THINGS_AFTER);
             if (since == 0) {
                 java.util.UUID id = mc.player.getUUID();
                 server.execute(() -> setTomesUp(server, id));
@@ -661,35 +655,6 @@ public final class ClientSmokeTest {
             case 55 -> mc.setScreen(null);
             default -> {
             }
-        }
-    }
-
-    /** The potions set down on the photo floor just before the player, the two simple ones held in both hands. */
-    private static void setFlasksDown(IntegratedServer server, java.util.UUID id) {
-        ServerPlayer player = server.getPlayerList().getPlayer(id);
-        if (player == null) {
-            return;
-        }
-        try {
-            ServerLevel level = player.serverLevel();
-            player.stopRiding();
-            toPhotoFloor(level, player);
-            for (Entity e : level.getEntities((Entity) null, player.getBoundingBox().inflate(64), x -> !(x instanceof Player))) {
-                e.discard();
-            }
-            lastDummy = null;
-            player.removeAllEffects();
-            BlockPos at = player.blockPosition();
-            level.setBlockAndUpdate(at.offset(-1, 0, 2), com.waylays.arcanes.registry.ModBlocks.ROOTBOUND_FLASK.get().defaultBlockState());
-            level.setBlockAndUpdate(at.offset(1, 0, 2), com.waylays.arcanes.registry.ModBlocks.CHAINED_PHYLACTERY.get().defaultBlockState());
-            level.setBlockAndUpdate(at.offset(-1, 0, 3), com.waylays.arcanes.registry.ModBlocks.BLOODGLASS_BOTTLE.get().defaultBlockState());
-            level.setBlockAndUpdate(at.offset(1, 0, 3), com.waylays.arcanes.registry.ModBlocks.NIGHTCUT_FLACON.get().defaultBlockState());
-            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.BLOODGLASS_BOTTLE.get()));
-            player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.NIGHTCUT_FLACON.get()));
-            log("set the four flasks down");
-        } catch (Throwable t) {
-            failures.incrementAndGet();
-            ArcanesOublies.LOGGER.error("[SmokeTest] FAIL setting the flasks down", t);
         }
     }
 

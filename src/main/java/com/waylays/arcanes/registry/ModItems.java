@@ -16,7 +16,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class ModItems {
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(Registries.ITEM, ArcanesOublies.MODID);
 
-
     /** Gold school spellbook: 10 slots, +10% Gold Spell Power, +200 max mana. */
     public static final DeferredHolder<Item, Item> GOLDEN_GRIMOIRE = ITEMS.register("golden_grimoire",
             () -> spellbook(10, ModAttributes.GOLD_SPELL_POWER));
@@ -28,7 +27,6 @@ public final class ModItems {
     /** Book school spellbook: 12 slots, +10% Book Spell Power, +200 max mana. */
     public static final DeferredHolder<Item, Item> LIVING_GRIMOIRE = ITEMS.register("living_grimoire",
             () -> spellbook(12, ModAttributes.BOOK_SPELL_POWER));
-
 
     /** Rune Magic spellbook (bound between two carved stone plates): 10 slots, +10% Rune Spell Power, +200 max mana. */
     public static final DeferredHolder<Item, Item> ELDER_RUNE_CODEX = ITEMS.register("elder_rune_codex",
@@ -138,11 +136,7 @@ public final class ModItems {
                     .withSpellbookAttributes(new AttributeContainer(ModAttributes.SCRIPTOMANCY_SPELL_POWER, .10, AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
                             new AttributeContainer(AttributeRegistry.MAX_MANA, 200, AttributeModifier.Operation.ADD_VALUE)));
 
-
     /** A white cane (see CaneItem): its tap, right click, lights a blind player's surroundings (/ecran ... aveugle). */
-    /** Six mechanical legs worn at the belt. */
-    public static final DeferredHolder<Item, Item> ARACHNID_EXOSKELETON = ITEMS.register("arachnid_exoskeleton",
-            () -> new com.waylays.arcanes.item.ExoskeletonItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC).fireResistant()));
     /** Worn on the forearm by the staff only: a right click with an empty hand unfolds its hologram (see Bracer). */
     public static final DeferredHolder<Item, Item> OVERSEER_BRACER = ITEMS.register("overseer_bracer",
             () -> new com.waylays.arcanes.rp.bracer.BracerItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC).fireResistant()));
@@ -183,16 +177,6 @@ public final class ModItems {
                     .attributes(net.minecraft.world.item.DiggerItem.createAttributes(com.waylays.arcanes.umbra.Abyssal.TIER, 1, -2.8f))));
     public static final DeferredHolder<Item, Item> ABYSSAL_SHIELD = ITEMS.register("abyssal_shield",
             () -> new com.waylays.arcanes.umbra.Abyssal.Shield(new Item.Properties().rarity(Rarity.RARE).fireResistant().durability(1200)));
-
-    /** The potions (see umbra/FlaskItem): drunk, or set down as an ornament (sneaking). */
-    public static final DeferredHolder<Item, Item> ROOTBOUND_FLASK = ITEMS.register("rootbound_flask",
-            () -> new com.waylays.arcanes.umbra.FlaskItem(ModBlocks.ROOTBOUND_FLASK.get(), new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
-    public static final DeferredHolder<Item, Item> CHAINED_PHYLACTERY = ITEMS.register("chained_phylactery",
-            () -> new com.waylays.arcanes.umbra.FlaskItem(ModBlocks.CHAINED_PHYLACTERY.get(), new Item.Properties().stacksTo(4).rarity(Rarity.EPIC)));
-    public static final DeferredHolder<Item, Item> BLOODGLASS_BOTTLE = ITEMS.register("bloodglass_bottle",
-            () -> new com.waylays.arcanes.umbra.FlaskItem(ModBlocks.BLOODGLASS_BOTTLE.get(), new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
-    public static final DeferredHolder<Item, Item> NIGHTCUT_FLACON = ITEMS.register("nightcut_flacon",
-            () -> new com.waylays.arcanes.umbra.FlaskItem(ModBlocks.NIGHTCUT_FLACON.get(), new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
 
     private ModItems() {}
 

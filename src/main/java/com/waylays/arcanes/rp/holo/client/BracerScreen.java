@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.rp.bracer.Bracer;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -53,6 +54,7 @@ final class BracerScreen extends Screen {
     private final List<Spot> spots = new ArrayList<>();
     private final Matrix4f[] places = new Matrix4f[3];
     private final long opened;
+    private final CameraType before;
     private int tab, scroll;
     /** The player looked at, if any; the last thing done, and when. */
     private String who = "";
@@ -69,6 +71,9 @@ final class BracerScreen extends Screen {
     BracerScreen() {
         super(Component.translatable("rp.arcanes_oublies.bracer.title"));
         opened = Minecraft.getInstance().level.getGameTime();
+        // It is read with one's own eyes, wherever the camera was
+        before = Minecraft.getInstance().options.getCameraType();
+        Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
     }
 
     private static Component t(String key, Object... args) {
@@ -89,6 +94,7 @@ final class BracerScreen extends Screen {
 
     @Override
     public void removed() {
+        minecraft.options.setCameraType(before);
         PacketDistributor.sendToServer(new Bracer.Turn(false));
     }
 
@@ -119,7 +125,8 @@ final class BracerScreen extends Screen {
         ps.translate(at.x, at.y, at.z);
         ps.mulPose(new Quaternionf().setFromNormalized(new Matrix3f(face, along, new Vector3f(face).cross(along))));
         ps.scale(.56f, .56f, .56f);
-        BracerLayer.casing(ps, out, me, bracer, packedLight);
+        // Here places are from the eye already: it looks straight ahead
+        BracerLayer.casing(ps, out, me, bracer, packedLight, BracerClient.unfolded(age), pt, new Quaternionf());
         arm(ps, out, me, packedLight);
         ps.popPose();
         light = open * (.95f + .05f * Mth.sin(age * 1.9f) * Mth.sin(age * .41f));
