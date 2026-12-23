@@ -723,5 +723,61 @@
         "attenuation_distance": 256
       }
     ]
+  },
+  "eclipse.wake": {
+    "subtitle": "subtitles.arcanes_oublies.eclipse.wake",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:eclipse/wake"
+      }
+    ]
+  },
+  "eclipse.lock": {
+    "subtitle": "subtitles.arcanes_oublies.eclipse.lock",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:eclipse/lock"
+      }
+    ]
+  },
+  "eclipse.seal": {
+    "subtitle": "subtitles.arcanes_oublies.eclipse.seal",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:eclipse/seal"
+      }
+    ]
+  },
+  "eclipse.online": {
+    "subtitle": "subtitles.arcanes_oublies.eclipse.online",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:eclipse/online"
+      }
+    ]
+  },
+  "eclipse.visor": {
+    "subtitle": "subtitles.arcanes_oublies.eclipse.visor",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:eclipse/visor"
+      }
+    ]
+  },
+  "eclipse.step": {
+    "subtitle": "subtitles.arcanes_oublies.eclipse.step",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:eclipse/step"
+      }
+    ]
+  },
+  "eclipse.doff": {
+    "subtitle": "subtitles.arcanes_oublies.eclipse.doff",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:eclipse/doff"
+      }
+    ]
   }
 }

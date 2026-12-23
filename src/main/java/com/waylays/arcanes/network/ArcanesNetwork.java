@@ -28,6 +28,7 @@ public final class ArcanesNetwork {
         SpellAnchors.register(registrar);
         ArmPackets.register(registrar);
         ForgePackets.register(registrar);
+        EclipsePackets.register(registrar);
         com.waylays.arcanes.editor.SpellEditorNet.register(registrar);
         com.waylays.arcanes.metier.MetierNet.register(registrar);
         com.waylays.arcanes.rp.RpNet.register(registrar);

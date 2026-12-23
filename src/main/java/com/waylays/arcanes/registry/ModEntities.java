@@ -762,6 +762,10 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.steam.SteamScene>> STEAM_SCENE = register("steam_scene",
             EntityType.Builder.<com.waylays.arcanes.entity.steam.SteamScene>of(com.waylays.arcanes.entity.steam.SteamScene::new, MobCategory.MISC)
                     .sized(.5f, .5f).clientTrackingRange(16).updateInterval(1).fireImmune());
+    // The Eclipse Frame on its bearer
+    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.eclipse.EclipseScene>> ECLIPSE_SCENE = register("eclipse_scene",
+            EntityType.Builder.<com.waylays.arcanes.entity.eclipse.EclipseScene>of(com.waylays.arcanes.entity.eclipse.EclipseScene::new, MobCategory.MISC)
+                    .sized(.5f, .5f).clientTrackingRange(16).updateInterval(1).fireImmune());
     // Earth and Stone: each of its spells is a kind of this scene
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.terra.TerraScene>> TERRA_SCENE = register("terra_scene",
             EntityType.Builder.<com.waylays.arcanes.entity.terra.TerraScene>of(com.waylays.arcanes.entity.terra.TerraScene::new, MobCategory.MISC)

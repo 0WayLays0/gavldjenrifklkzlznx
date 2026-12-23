@@ -678,6 +678,7 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> GEARWRIGHTS_HARNESS = register(new com.waylays.arcanes.spells.steam.GearwrightHarnessSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> COGWALK = register(new com.waylays.arcanes.spells.steam.CogwalkSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> GREAT_MACHINE = register(new com.waylays.arcanes.spells.steam.GreatMachineSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> ECLIPSE_FRAME = register(new com.waylays.arcanes.spells.steam.EclipseFrameSpell());
 
     // Magnetomancy: metal drawn, thrown, turned about, worn, chained with, walled with, flown by
     public static final DeferredHolder<AbstractSpell, AbstractSpell> MAGNETIC_PULL = register(new com.waylays.arcanes.spells.magnet.MagneticPullSpell());

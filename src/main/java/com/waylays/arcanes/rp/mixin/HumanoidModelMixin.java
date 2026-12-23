@@ -15,5 +15,6 @@ public abstract class HumanoidModelMixin {
                                CallbackInfo ci) {
         com.waylays.arcanes.rp.carry.client.CarryPose.apply((HumanoidModel<?>) (Object) this, entity);
         com.waylays.arcanes.client.render.steam.SteamPose.apply((HumanoidModel<?>) (Object) this, entity, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+        com.waylays.arcanes.client.render.eclipse.EclipsePose.apply((HumanoidModel<?>) (Object) this, entity, ageInTicks);
     }
 }

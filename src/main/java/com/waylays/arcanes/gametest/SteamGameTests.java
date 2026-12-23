@@ -79,15 +79,45 @@ public final class SteamGameTests {
         return !e.isAlive() || e.getHealth() < e.getMaxHealth();
     }
 
+    /** The Eclipse Frame roots its bearer while it comes, armours them once whole, takes their falls, and gives all of it back. */
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, timeoutTicks = 220, skyAccess = true)
+    public static void eclipseFrameIsPutOnAndTakenOff(GameTestHelper helper) {
+        GameTestSetup.clearLeftovers(helper);
+        Witch w = caster(helper, 4.5, 4.5);
+        var armour = net.minecraft.world.entity.ai.attributes.Attributes.ARMOR;
+        double bare = w.getAttributeValue(armour);
+        int from = 20;
+        helper.runAtTickTime(from, () -> com.waylays.arcanes.entity.eclipse.EclipseScene.wear(helper.getLevel(), w, 4000));
+        helper.runAtTickTime(from + 40, () -> {
+            var worn = com.waylays.arcanes.entity.eclipse.EclipseScene.worn(w);
+            helper.assertTrue(worn != null && !worn.whole(), "the frame is not being put on");
+            helper.assertTrue(w.getAttributeValue(armour) == bare, "it armours its bearer before it is whole");
+        });
+        helper.runAtTickTime(from + com.waylays.arcanes.entity.eclipse.EclipseTimes.WHOLE + 4, () -> {
+            var worn = com.waylays.arcanes.entity.eclipse.EclipseScene.worn(w);
+            helper.assertTrue(worn != null && worn.whole(), "the frame is not whole in time");
+            helper.assertTrue(w.getAttributeValue(armour) >= bare + 15.9, "it does not armour its bearer: " + w.getAttributeValue(armour));
+            float health = w.getHealth();
+            w.hurt(helper.getLevel().damageSources().fall(), 6);
+            helper.assertTrue(w.getHealth() == health, "a fall hurt its bearer");
+            worn.dismiss();
+        });
+        helper.runAtTickTime(from + com.waylays.arcanes.entity.eclipse.EclipseTimes.WHOLE + 8 + com.waylays.arcanes.entity.eclipse.EclipseTimes.OFF, () -> {
+            helper.assertTrue(com.waylays.arcanes.entity.eclipse.EclipseScene.worn(w) == null, "the frame did not come off");
+            helper.assertTrue(w.getAttributeValue(armour) == bare, "its armour stayed on its bearer");
+            helper.succeed();
+        });
+    }
+
     @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true)
-    public static void steamHasSixSpells(GameTestHelper helper) {
+    public static void steamHasSevenSpells(GameTestHelper helper) {
         int count = 0;
         for (DeferredHolder<AbstractSpell, ? extends AbstractSpell> entry : ModSpells.SPELLS.getEntries()) {
             if (SpellRegistry.getSpell(entry.getId()).getSchoolType() == ModSchools.STEAM.get()) {
                 count++;
             }
         }
-        helper.assertTrue(count == 6, "expected 6 Arcane Steampunk spells, found " + count);
+        helper.assertTrue(count == 7, "expected 7 Arcane Steampunk spells, found " + count);
         helper.succeed();
     }
 

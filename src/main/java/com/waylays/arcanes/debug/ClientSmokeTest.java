@@ -305,6 +305,8 @@ public final class ClientSmokeTest {
                 case "arcane_prosthesis" -> new int[]{25, 44, 59};
                 // Carrying its bearer, pushing, its tome open before their eyes
                 case "gearwrights_harness" -> new int[]{31, 37, 57};
+                // Its boots and belly come, its arms and helmet, whole
+                case "eclipse_frame" -> new int[]{34, 66, 104};
                 // Rising, then its rams at work
                 case "great_machine" -> new int[]{18, 40, 56};
                 // Magnetomancy: at work, then cast again (see magnetAgain)

@@ -251,4 +251,98 @@ final class Works {
         WaterMesh.put(c, p, d, yb * .06f, wb * .25f, argb, light, n);
         WaterMesh.put(c, p, e, ya * .06f, wa * .25f, argb, light, n);
     }
+
+    // ---------------------------------------------------------------- armour (in pixels: a sixteenth of a block), cut in facets
+
+    private static void flat(VertexConsumer c, PoseStack.Pose p, float[] a, float[] b, float[] d, float[] e, float[] uv, float ox, float oy, float oz, int argb, int light) {
+        float ux = d[0] - a[0], uy = d[1] - a[1], uz = d[2] - a[2], vx = e[0] - b[0], vy = e[1] - b[1], vz = e[2] - b[2];
+        float nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Mth.sqrt(nx * nx + ny * ny + nz * nz);
+        if (l < 1.0E-5f) {
+            return;
+        }
+        l = nx * ox + ny * oy + nz * oz < 0 ? -l : l;
+        float[][] at = {a, b, d, e};
+        for (int i = 0; i < 4; i++) {
+            put(c, p, at[i][0] / 16, at[i][1] / 16, at[i][2] / 16, uv[2 * i], uv[2 * i + 1], argb, light, nx / l, ny / l, nz / l);
+        }
+    }
+
+    /**
+     * A sleeve of flat facets: its section {@code sec} (x, z, ...: 1 at its sides) as wide and deep as each of {@code rows} says
+     * (height, half its width, half its depth, how far back its middle is); closed round and at both ends if {@code whole},
+     * else a plate {@code thick} at its edges.
+     */
+    static void facet(VertexConsumer c, PoseStack.Pose p, float[] sec, boolean whole, float thick, float[] rows, int argb, int light) {
+        int n = sec.length / 2, m = rows.length / 4, sides = whole ? n : n - 1;
+        float[][][] at = new float[m][n][], in = new float[m][n][];
+        for (int i = 0; i < m; i++) {
+            float hx = rows[4 * i + 1], hz = rows[4 * i + 2], cz = rows[4 * i + 3];
+            for (int s = 0; s < n; s++) {
+                float x = sec[2 * s] * hx, z = sec[2 * s + 1] * hz, l = Math.max(.01f, Mth.sqrt(x * x + z * z)), k = Math.max(0, 1 - thick / l);
+                at[i][s] = new float[]{x, rows[4 * i], cz + z};
+                in[i][s] = new float[]{x * k, rows[4 * i], cz + z * k};
+            }
+        }
+        for (int i = 0; i < m - 1; i++) {
+            float va = i / (m - 1f), vb = (i + 1) / (m - 1f);
+            for (int s = 0; s < sides; s++) {
+                int t = (s + 1) % n;
+                float ua = s / (float) sides, ub = (s + 1) / (float) sides, ox = at[i][s][0] + at[i][t][0], oz = at[i][s][2] + at[i][t][2] - 2 * rows[4 * i + 3];
+                flat(c, p, at[i][s], at[i + 1][s], at[i + 1][t], at[i][t], new float[]{ua, va, ua, vb, ub, vb, ub, va}, ox, 0, oz, argb, light);
+            }
+            if (!whole) {
+                float ex = at[i][0][0] - at[i][1][0], ez = at[i][0][2] - at[i][1][2], fx = at[i][n - 1][0] - at[i][n - 2][0], fz = at[i][n - 1][2] - at[i][n - 2][2];
+                flat(c, p, at[i][0], at[i + 1][0], in[i + 1][0], in[i][0], EDGE, ex, 0, ez, argb, light);
+                flat(c, p, at[i][n - 1], at[i + 1][n - 1], in[i + 1][n - 1], in[i][n - 1], EDGE, fx, 0, fz, argb, light);
+            }
+        }
+        for (int e = 0; e < 2; e++) {
+            int i = e * (m - 1);
+            float[] mid = {0, rows[4 * i], rows[4 * i + 3]};
+            for (int s = 0; s < sides; s++) {
+                int t = (s + 1) % n;
+                flat(c, p, at[i][s], at[i][t], whole ? mid : in[i][t], whole ? mid : in[i][s], EDGE, 0, e == 0 ? -1 : 1, 0, argb, light);
+            }
+        }
+    }
+
+    private static final float[] EDGE = {.5f, .5f, .56f, .5f, .56f, .54f, .5f, .54f};
+
+    /**
+     * A plate cut to any outline in space ({@code pts}: x, y, z, ...), its middle raised by {@code peak} so that light breaks on
+     * it, {@code thick}, chamfered by {@code bevel}; it faces the way ({@code ox}, {@code oy}, {@code oz}) does.
+     */
+    static void shard(VertexConsumer c, PoseStack.Pose p, float thick, float bevel, float peak, float ox, float oy, float oz, float[] pts, int argb, int light) {
+        int n = pts.length / 3;
+        float[] mid = new float[3], out = new float[3];
+        for (int i = 0; i < pts.length; i++) {
+            mid[i % 3] += pts[i] / n;
+        }
+        for (int i = 0; i < n; i++) {
+            int j = (i + 1) % n;
+            float ax = pts[3 * i] - mid[0], ay = pts[3 * i + 1] - mid[1], az = pts[3 * i + 2] - mid[2], bx = pts[3 * j] - mid[0], by = pts[3 * j + 1] - mid[1], bz = pts[3 * j + 2] - mid[2];
+            out[0] += ay * bz - az * by;
+            out[1] += az * bx - ax * bz;
+            out[2] += ax * by - ay * bx;
+        }
+        float l = Math.max(1.0E-5f, Mth.sqrt(out[0] * out[0] + out[1] * out[1] + out[2] * out[2])) * (out[0] * ox + out[1] * oy + out[2] * oz < 0 ? -1 : 1);
+        float nx = out[0] / l, ny = out[1] / l, nz = out[2] / l;
+        float[] top = {mid[0] + nx * (thick + peak), mid[1] + ny * (thick + peak), mid[2] + nz * (thick + peak)};
+        for (int i = 0; i < n; i++) {
+            int j = (i + 1) % n;
+            float[] a = {pts[3 * i], pts[3 * i + 1], pts[3 * i + 2]}, b = {pts[3 * j], pts[3 * j + 1], pts[3 * j + 2]};
+            float[] ha = {a[0] + nx * thick * .4f, a[1] + ny * thick * .4f, a[2] + nz * thick * .4f}, hb = {b[0] + nx * thick * .4f, b[1] + ny * thick * .4f, b[2] + nz * thick * .4f};
+            float[] ta = inner(a, mid, bevel, nx * thick, ny * thick, nz * thick), tb = inner(b, mid, bevel, nx * thick, ny * thick, nz * thick);
+            float ua = .5f + .42f * Mth.cos(i * Mth.TWO_PI / n), va = .5f + .42f * Mth.sin(i * Mth.TWO_PI / n), ub = .5f + .42f * Mth.cos((i + 1) * Mth.TWO_PI / n), vb = .5f + .42f * Mth.sin((i + 1) * Mth.TWO_PI / n);
+            float ex = (a[0] + b[0]) / 2 - mid[0], ey = (a[1] + b[1]) / 2 - mid[1], ez = (a[2] + b[2]) / 2 - mid[2];
+            flat(c, p, top, ta, tb, top, new float[]{.5f, .5f, ua, va, ub, vb, .5f, .5f}, nx, ny, nz, argb, light);
+            flat(c, p, ta, ha, hb, tb, new float[]{ua, va, .02f, .3f, .02f, .7f, ub, vb}, nx + ex, ny + ey, nz + ez, argb, light);
+            flat(c, p, ha, a, b, hb, EDGE, ex, ey, ez, argb, light);
+        }
+    }
+
+    private static float[] inner(float[] a, float[] mid, float by, float x, float y, float z) {
+        float dx = mid[0] - a[0], dy = mid[1] - a[1], dz = mid[2] - a[2], k = Math.min(.85f, by / Math.max(.01f, Mth.sqrt(dx * dx + dy * dy + dz * dz)));
+        return new float[]{a[0] + dx * k + x, a[1] + dy * k + y, a[2] + dz * k + z};
+    }
 }
