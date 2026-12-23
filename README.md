@@ -797,11 +797,26 @@ Textures et sons : `tools/steam_assets.py` ; matière : `shaders/core/steam_meta
 
 ### Les grimoires (modèles 3D)
 
-Les **35 livres de sorts** ont la même forme simple et rectangulaire : une couverture de cuir de la couleur de l'école, quatre
+Les **36 livres de sorts** ont la même forme simple et rectangulaire : une couverture de cuir de la couleur de l'école, quatre
 coins de métal, un dos rond à nerfs et **un seul emblème** au centre (soleil d'or, rouage, œil, crâne, aimant, flocon…).
 Dessins **ORIGINAUX**. Les modèles (OBJ) sont écrits par `tools/tomes.py` (les livres) et `tools/tome_forge.py` (l'atelier) ;
 l'icône de l'inventaire est une vue du livre lui-même.
 Pour en changer un : modifier son dessin dans `tomes.py`, puis `python3 tomes.py nom_du_livre`.
+
+### École Téléportation (Teleportation)
+
+Sept sorts, dessins et sons **ORIGINAUX**, INSPIRÉS des quatre images données par l'utilisateur (la silhouette tranchée par un éclair, les
+portails déchirés violets et bleus, les corps éjectés d'un portail, le bras qui en sort). Livre : *Codex of Elsewhere*.
+
+| Sort | Effet |
+|---|---|
+| **Severed Step** (Pas Tranché) | Un éclair te **coupe en deux** : une moitié est encore là, l'autre déjà où tu regardais. Blesse les ennemis aux deux endroits. Un second pas est possible dans les 3 secondes. |
+| **Twin Rifts** (Failles Jumelles) | Deux **portails déchirés** reliés : joueurs, créatures et projectiles entrent par l'un et ressortent par l'autre avec leur élan. |
+| **Cast Out** (Expulsion) | Un portail avale les ennemis autour de toi et les **recrache au loin**, suivi d'une bourrasque qui repousse aussi les flèches. |
+| **Reaching Hand** (Main Tendue) | Ton **bras passe dans un petit portail**, ressort à côté d'un ennemi (28 blocs) et le ramène à tes pieds, étourdi. |
+| **Exchange** (Échange) | Toi et ta cible prenez la **place l'un de l'autre**. |
+| **Endless Drop** (Chute sans Fin) | Un portail sous ses pieds, un autre au-dessus : l'ennemi **tombe du ciel trois fois**, puis le sol se referme. |
+| **Point of Return** (Point de Retour) | **La moitié de toi reste sur place** ; relance le sort (20 s) pour y revenir. |
 
 ### École Cauchemar (Nightmare)
 

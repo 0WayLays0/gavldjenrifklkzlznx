@@ -354,6 +354,15 @@ def nightmare(s):
     eye(s, (CX, CY), 1.30, .95)
 
 
+@book("rift_codex", ((14, 10, 34), (42, 28, 84), (78, 56, 140), (142, 118, 206)), SILVER, VIOLET, glow=((130, 30, 190), (232, 120, 255), (255, 232, 255)))
+def rift(s):
+    # A gate between two halves of a bolt
+    s.ring((CX, CY), 1.42, .20, .34, segs=30)
+    s.dome((CX, CY), 1.24, h=.30)
+    for e in (-1, 1):
+        s.plate([(CX + .62 * e, CY + 2.35 * e), (CX - .20 * e, CY - .28 * e), (CX + .16 * e, CY + .10 * e)], .12, .03, .44, "glow", shines=True)
+
+
 @book("terra_codex", ((34, 24, 18), (84, 62, 44), (130, 100, 72), (188, 156, 116)), STONE, TEAL, worked="stone", work=rocky)
 def terra(s):
     s.plate([V(CX, CY) + polar(1.80, TAU * i / 6) for i in range(6)], .30, .20)

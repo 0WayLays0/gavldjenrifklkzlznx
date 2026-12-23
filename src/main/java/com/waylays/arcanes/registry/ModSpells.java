@@ -691,6 +691,15 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> ALL_SEEING_GAZE = register(new com.waylays.arcanes.spells.nightmare.AllSeeingGazeSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> THOUSAND_GAZES = register(new com.waylays.arcanes.spells.nightmare.ThousandGazesSpell());
 
+    // Teleportation: a body cut in two, torn gates, an arm that reaches through
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> SEVERED_STEP = register(new com.waylays.arcanes.spells.teleport.SeveredStepSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> TWIN_RIFTS = register(new com.waylays.arcanes.spells.teleport.TwinRiftsSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> CAST_OUT = register(new com.waylays.arcanes.spells.teleport.CastOutSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> REACHING_HAND = register(new com.waylays.arcanes.spells.teleport.ReachingHandSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> EXCHANGE = register(new com.waylays.arcanes.spells.teleport.ExchangeSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> ENDLESS_DROP = register(new com.waylays.arcanes.spells.teleport.EndlessDropSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> POINT_OF_RETURN = register(new com.waylays.arcanes.spells.teleport.PointOfReturnSpell());
+
     // Magnetomancy: metal drawn, thrown, turned about, worn, chained with, walled with, flown by
     public static final DeferredHolder<AbstractSpell, AbstractSpell> MAGNETIC_PULL = register(new com.waylays.arcanes.spells.magnet.MagneticPullSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> REPULSION = register(new com.waylays.arcanes.spells.magnet.RepulsionSpell());

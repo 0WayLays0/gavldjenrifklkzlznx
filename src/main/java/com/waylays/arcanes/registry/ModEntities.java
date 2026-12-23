@@ -762,6 +762,10 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.nightmare.NightmareScene>> NIGHTMARE_SCENE = register("nightmare_scene",
             EntityType.Builder.<com.waylays.arcanes.entity.nightmare.NightmareScene>of(com.waylays.arcanes.entity.nightmare.NightmareScene::new, MobCategory.MISC)
                     .sized(.5f, .5f).clientTrackingRange(16).updateInterval(1).fireImmune());
+    // Teleportation: each of its spells is a kind of this scene
+    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.teleport.TeleportScene>> TELEPORT_SCENE = register("teleport_scene",
+            EntityType.Builder.<com.waylays.arcanes.entity.teleport.TeleportScene>of(com.waylays.arcanes.entity.teleport.TeleportScene::new, MobCategory.MISC)
+                    .sized(.5f, .5f).clientTrackingRange(16).updateInterval(1).fireImmune());
     // Arcane Steampunk: each of its spells is a kind of this scene
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.steam.SteamScene>> STEAM_SCENE = register("steam_scene",
             EntityType.Builder.<com.waylays.arcanes.entity.steam.SteamScene>of(com.waylays.arcanes.entity.steam.SteamScene::new, MobCategory.MISC)

@@ -915,5 +915,69 @@
         "name": "arcanes_oublies:nightmare/plunge"
       }
     ]
+  },
+  "teleport.step": {
+    "subtitle": "subtitles.arcanes_oublies.teleport.step",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:teleport/step"
+      }
+    ]
+  },
+  "teleport.open": {
+    "subtitle": "subtitles.arcanes_oublies.teleport.open",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:teleport/open"
+      }
+    ]
+  },
+  "teleport.pass": {
+    "subtitle": "subtitles.arcanes_oublies.teleport.pass",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:teleport/pass"
+      }
+    ]
+  },
+  "teleport.gale": {
+    "subtitle": "subtitles.arcanes_oublies.teleport.gale",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:teleport/gale"
+      }
+    ]
+  },
+  "teleport.hand": {
+    "subtitle": "subtitles.arcanes_oublies.teleport.hand",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:teleport/hand"
+      }
+    ]
+  },
+  "teleport.exchange": {
+    "subtitle": "subtitles.arcanes_oublies.teleport.exchange",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:teleport/exchange"
+      }
+    ]
+  },
+  "teleport.drop": {
+    "subtitle": "subtitles.arcanes_oublies.teleport.drop",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:teleport/drop"
+      }
+    ]
+  },
+  "teleport.mark": {
+    "subtitle": "subtitles.arcanes_oublies.teleport.mark",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:teleport/mark"
+      }
+    ]
   }
 }

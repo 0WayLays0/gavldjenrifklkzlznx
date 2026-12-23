@@ -106,6 +106,15 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> NIGHTMARE_INK = register("nightmare.ink");
     public static final DeferredHolder<SoundEvent, SoundEvent> NIGHTMARE_DREAM = register("nightmare.dream");
     public static final DeferredHolder<SoundEvent, SoundEvent> NIGHTMARE_EYES = register("nightmare.eyes");
+    /** Teleportation's own sounds (made by tools/teleport_assets.py). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> TELEPORT_STEP = register("teleport.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TELEPORT_OPEN = register("teleport.open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TELEPORT_PASS = register("teleport.pass");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TELEPORT_GALE = register("teleport.gale");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TELEPORT_HAND = register("teleport.hand");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TELEPORT_EXCHANGE = register("teleport.exchange");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TELEPORT_DROP = register("teleport.drop");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TELEPORT_MARK = register("teleport.mark");
 
     /** Earth and Stone's own sounds (made by tools/terra_assets.py): the ground breaking, slabs locking, shards, crystals, a titan's hand and its fall. */
     public static final DeferredHolder<SoundEvent, SoundEvent> TERRA_QUAKE = register("terra.quake");

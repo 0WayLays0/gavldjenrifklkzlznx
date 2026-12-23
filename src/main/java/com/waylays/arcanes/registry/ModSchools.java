@@ -686,6 +686,22 @@ public final class ModSchools {
             NIGHTMARE_MAGIC
     ));
 
+    /** Teleportation: bodies cut in two places at once, torn gates, arms that reach through them. Seven spells ("teleport" in the code). */
+    public static final ResourceLocation TELEPORT_RESOURCE = ArcanesOublies.id("teleport");
+    public static final TagKey<Item> TELEPORT_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("teleport_focus"));
+    public static final ResourceKey<DamageType> TELEPORT_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("teleport_magic"));
+    public static final int TELEPORT_COLOR = 0xB26BFF;
+
+    public static final DeferredHolder<SchoolType, SchoolType> TELEPORT = SCHOOLS.register(TELEPORT_RESOURCE.getPath(), () -> new SchoolType(
+            TELEPORT_RESOURCE,
+            TELEPORT_FOCUS,
+            Component.translatable("school." + ArcanesOublies.MODID + ".teleport").withStyle(Style.EMPTY.withColor(TELEPORT_COLOR)),
+            ModAttributes.TELEPORT_SPELL_POWER,
+            ModAttributes.TELEPORT_MAGIC_RESIST,
+            sound(SoundEvents.ENDERMAN_TELEPORT),
+            TELEPORT_MAGIC
+    ));
+
     /**
      * Arcane Steampunk: meshed wheels, brass, copper and gold, violet crystals for engines, runes for circuits; an arm of
      * enamel and gold that turns into weapons, a floor of wheels under foes' feet. Seven spells ("steam" in the code).

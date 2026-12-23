@@ -323,6 +323,12 @@ public final class ClientSmokeTest {
                 case "devouring_nothingness" -> new int[]{14, 36, 58};
                 case "abyss_of_a_thousand_shadows" -> new int[]{13, 18, 53};
                 case "requiem_of_the_departed" -> new int[]{26, 44, 58};
+                // In two halves; the gate open; foes thrown out; the arm out, then its catch; falling
+                case "severed_step", "exchange" -> new int[]{2, 5, 9};
+                case "twin_rifts", "point_of_return" -> new int[]{16, 30, 50};
+                case "cast_out" -> new int[]{9, 18, 34};
+                case "reaching_hand" -> new int[]{8, 13, 18};
+                case "endless_drop" -> new int[]{32, 42, 56};
                 case "embrace_of_despair" -> new int[]{13, 26, 50};
                 case "sketch_of_the_impossible" -> new int[]{12, 23, 56};
                 case "oneiric_world" -> new int[]{20, 42, 60};
@@ -1024,6 +1030,7 @@ public final class ClientSmokeTest {
                     : school.equals(ModSchools.TRAP_RESOURCE) ? ModItems.TRAPPERS_CODEX.get()
                     : school.equals(ModSchools.GALE_RESOURCE) ? ModItems.VIOLET_GALE_CODEX.get()
                     : school.equals(ModSchools.RINGS_RESOURCE) ? ModItems.EIGHT_RINGS_CODEX.get()
+                    : school.equals(ModSchools.TELEPORT_RESOURCE) ? ModItems.RIFT_CODEX.get()
                     : school.equals(ModSchools.OTHER_RESOURCE) ? ModItems.OTHER_CODEX.get()
                     : school.equals(ModSchools.SPIRIT_FISTS_RESOURCE) ? ModItems.SPIRIT_FISTS_CODEX.get()
                     : school.equals(ModSchools.POLLUTED_RESOURCE) ? ModItems.POLLUTED_CODEX.get()

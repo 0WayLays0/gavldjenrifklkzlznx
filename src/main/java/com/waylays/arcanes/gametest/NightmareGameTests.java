@@ -36,7 +36,7 @@ public final class NightmareGameTests {
     private NightmareGameTests() {}
 
     /** Looks along +Z, level. */
-    private static Witch caster(GameTestHelper helper, double x, double z) {
+    static Witch caster(GameTestHelper helper, double x, double z) {
         Witch w = helper.spawnWithNoFreeWill(EntityType.WITCH, new Vec3(x, 2, z));
         w.setNoAi(true);
         w.setYRot(0);
@@ -46,19 +46,19 @@ public final class NightmareGameTests {
         return w;
     }
 
-    private static Pig pig(GameTestHelper helper, double x, double z) {
+    static Pig pig(GameTestHelper helper, double x, double z) {
         return helper.spawnWithNoFreeWill(EntityType.PIG, new Vec3(x, 2, z));
     }
 
-    private static IronGolem golem(GameTestHelper helper, double x, double z) {
+    static IronGolem golem(GameTestHelper helper, double x, double z) {
         return helper.spawnWithNoFreeWill(EntityType.IRON_GOLEM, new Vec3(x, 2, z));
     }
 
-    private static boolean hurt(LivingEntity e) {
+    static boolean hurt(LivingEntity e) {
         return !e.isAlive() || e.getHealth() < e.getMaxHealth();
     }
 
-    private static void done(GameTestHelper helper) {
+    static void done(GameTestHelper helper) {
         GameTestSetup.clearLeftovers(helper);
         helper.succeed();
     }

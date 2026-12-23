@@ -34,10 +34,15 @@ public abstract class NightmareSpell extends AbstractSpell {
     private final CastType castType;
 
     protected NightmareSpell(String name, SpellRarity minRarity, int maxLevel, int cooldownSeconds, CastType castType, @Nullable AnimationHolder animation) {
+        this(ModSchools.NIGHTMARE_RESOURCE, name, minRarity, maxLevel, cooldownSeconds, castType, animation);
+    }
+
+    /** For another school whose spells are scenes too (Teleportation). */
+    protected NightmareSpell(ResourceLocation school, String name, SpellRarity minRarity, int maxLevel, int cooldownSeconds, CastType castType, @Nullable AnimationHolder animation) {
         this.spellId = ArcanesOublies.id(name);
         this.defaultConfig = new DefaultConfig()
                 .setMinRarity(minRarity)
-                .setSchoolResource(ModSchools.NIGHTMARE_RESOURCE)
+                .setSchoolResource(school)
                 .setMaxLevel(maxLevel)
                 .setCooldownSeconds(cooldownSeconds)
                 .build();
@@ -116,7 +121,7 @@ public abstract class NightmareSpell extends AbstractSpell {
      * Opens {@code again} more casts of a spell that goes on (Iron's own recast: free, at once), for a player casting it for
      * real (not from a scroll, which has nothing to cast again with).
      */
-    static void openRecast(AbstractSpell spell, int spellLevel, LivingEntity caster, CastSource castSource, @Nullable MagicData data, int again, int ticks) {
+    protected static void openRecast(AbstractSpell spell, int spellLevel, LivingEntity caster, CastSource castSource, @Nullable MagicData data, int again, int ticks) {
         if (caster instanceof ServerPlayer && data != null && castSource != CastSource.SCROLL && !data.getPlayerRecasts().hasRecastForSpell(spell.getSpellId())) {
             data.getPlayerRecasts().addRecast(new RecastInstance(spell.getSpellId(), spellLevel, again + 1, ticks, castSource, null), data);
         }
