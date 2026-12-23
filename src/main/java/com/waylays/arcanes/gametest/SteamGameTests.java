@@ -119,6 +119,8 @@ public final class SteamGameTests {
     public static void cannonBurnsAllInItsLine(GameTestHelper helper) {
         GameTestSetup.clearLeftovers(helper);
         Witch w = caster(helper, 4.5, 1.5);
+        // As a creature it would raise its eyes again at once, and the cannon takes its time
+        w.setNoAi(true);
         Pig p = pig(helper, 4.5, 4.5), behind = pig(helper, 4.5, 5.6), aside = pig(helper, 7.5, 5.5);
         helper.runAtTickTime(20 + SteamScene.ARM_TURNING + 2 + SteamScene.CANNON_CHARGE / 2, () -> helper.assertTrue(!hurt(p), "the cannon fired before it was armed"));
         use(helper, ArmForm.CANNON, w, p, SteamScene.CANNON_CHARGE + 3, arm -> {
