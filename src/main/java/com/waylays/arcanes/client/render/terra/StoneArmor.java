@@ -143,7 +143,7 @@ public final class StoneArmor {
                 new Quaternionf(p.turn).rotateZ(tilt), 1, order + 1, true));
     }
 
-    private static void draw(PoseStack ps, MultiBufferSource b, Plate p, float t, float glow, int light) {
+    private static void draw(PoseStack ps, MultiBufferSource b, Plate p, float t, int light) {
         float k = Mth.clamp(t / 7, 0, 1);
         if (k <= 0) {
             return;
@@ -156,7 +156,7 @@ public final class StoneArmor {
             turn.rotateX(far * 2.4f).rotateZ(far * 1.7f);
         }
         if (p.gold) {
-            gold(ps, b, p.rock, at, turn, .3f + .7f * k, glow * k);
+            gold(ps, b, p.rock, at, turn, .3f + .7f * k, light);
         } else {
             stone(ps, b, p.rock, p.texture, at, turn, .3f + .7f * k, WHITE, light);
         }
@@ -176,21 +176,21 @@ public final class StoneArmor {
             for (Plate p : granite) {
                 if (p.layer <= layers) {
                     // The last layer comes plate by plate; those under it are there already
-                    draw(ps, b, p, (p.layer == layers ? Math.min(bastion.age(pt), bastion.sinceFlash(pt)) : 99) - p.order * 1.6f, 0, light);
+                    draw(ps, b, p, (p.layer == layers ? Math.min(bastion.age(pt), bastion.sinceFlash(pt)) : 99) - p.order * 1.6f, light);
                 }
             }
         }
         if (stride != null && stride.age(pt) < stride.getLife() - TerraScene.FALL_APART) {
             for (Plate p : basalt) {
-                draw(ps, b, p, stride.age(pt) - p.order * 2, glow(stride, pt), light);
+                draw(ps, b, p, stride.age(pt) - p.order * 2, light);
             }
         }
     }
 
-    /** How bright a Colossus's veins are: slowly beating, brighter the more they are anchored. */
+    /** How plain the veins in a Colossus's skin are: slowly beating, plainer the more they are anchored; never bright, or they would look molten. */
     public static float glow(TerraScene stride, float pt) {
         float age = stride.age(pt);
         return ramp(age, 2, 14) * (1 - ramp(age, stride.getLife() - TerraScene.FALL_APART, stride.getLife() - TerraScene.FALL_APART + 8))
-                * (.42f + .14f * stride.state() + .12f * Mth.sin(age * .16f));
+                * (.16f + .05f * stride.state() + .04f * Mth.sin(age * .16f));
     }
 }

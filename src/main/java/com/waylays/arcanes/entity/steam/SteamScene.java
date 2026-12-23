@@ -103,6 +103,7 @@ public class SteamScene extends SpellEffectEntity {
     public static final float SAW_SPEED = 1.05f;
     /** The circuit: how many pylons it has, how often each strikes; how far from the first they may be, where their stones are, how far they strike. */
     public static final int PYLONS = 3, PYLON_EVERY = 20;
+    public static final float PYLON_TALL = 2.5f;
     public static final float PYLON_APART = 24, PYLON_STONE = 2.05f, PYLON_REACH = 9;
     /** The harness: how far it looks after its bearer by itself, how far it pushes, how far it seizes; how tight it can be wound. */
     public static final float HARNESS_REACH = 4.8f, HARNESS_PUSH = 8, HARNESS_SEIZE = 16;

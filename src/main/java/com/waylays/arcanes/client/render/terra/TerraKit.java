@@ -80,14 +80,9 @@ final class TerraKit {
         }
     }
 
-    /** Gold in the rock: bright whatever the hour, and light on top of that. */
-    static void gold(PoseStack ps, MultiBufferSource buffer, Rock rock, Vector3f at, Quaternionf turn, float scale, float light) {
-        if (scale > .01f) {
-            rock.draw(solid(buffer, TerraLook.RAW_GOLD), ps, at, turn, scale, scale, scale, WHITE, FULL);
-            if (light > .02f) {
-                rock.draw(BossMesh.light(buffer, TerraLook.RAW_GOLD), ps, at, turn, scale, scale, scale, BossMesh.glow(0xFFB040, light), FULL);
-            }
-        }
+    /** Gold in the rock: dull metal in the light there is. It does not shine by itself, or it would look molten. */
+    static void gold(PoseStack ps, MultiBufferSource buffer, Rock rock, Vector3f at, Quaternionf turn, float scale, int light) {
+        stone(ps, buffer, rock, TerraLook.RAW_GOLD, at, turn, scale, 0xFFD8CDB4, light);
     }
 
     // ---------------------------------------------------------------- the ground

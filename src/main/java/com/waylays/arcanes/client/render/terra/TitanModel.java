@@ -179,14 +179,13 @@ final class TitanModel {
         // Its fingers: half shut as it comes, wide open over its prey, flat on the ground
         float shut = (1 - ramp(age, 16, 40)) * .55f + .05f * Mth.sin(age * .12f) * (1 - fall) - .28f * breath * (1 - fall) - .1f * fall, spread = .7f + .55f * breath;
         float gone = age - TerraScene.CRUMBLE;
-        float light1 = (.35f + .45f * breath + .12f * Mth.sin(age * .3f)) * (1 - ramp(gone, -8, 14)) + (after > 0 && after < 6 ? .4f * (1 - after / 6) : 0);
         int n = 0;
         for (Part p : PALM) {
             part(ps, b, p.rock, p.texture, p.at, new Quaternionf().rotationZ(p.spin), n++, age, gone, light);
         }
         for (Part p : GOLD_LINES) {
             float k = ramp(age, 26 + n % 5 * 2, 34 + n % 5 * 2) * (1 - ramp(gone, 0, 9));
-            gold(ps, b, p.rock, p.at, new Quaternionf().rotationZ(p.spin).rotateY(p.at.z < 0 ? Mth.PI : 0), k, light1);
+            gold(ps, b, p.rock, p.at, new Quaternionf().rotationZ(p.spin).rotateY(p.at.z < 0 ? Mth.PI : 0), k, light);
             n++;
         }
         for (int i = 0; i < 5; i++) {
@@ -200,8 +199,8 @@ final class TitanModel {
                 part(ps, b, f.knuckles[j], STONES[(i + j * 2 + 1) % 6], new Vector3f(0, .02f, 0), new Quaternionf(), 14 + i * 3 + j, age, gone, light);
                 part(ps, b, f.bones[j], STONES[(i * 2 + j) % 6], new Vector3f(0, len * .5f, 0), new Quaternionf(), 15 + i * 3 + j, age, gone, light);
                 float k = ramp(age, 28 + j * 3 + i, 36 + j * 3 + i) * (1 - ramp(gone, 0, 9)), deep = .43f - .04f * j;
-                gold(ps, b, f.gold[j], new Vector3f(.05f * swing(i * 3 + j, 5), len * .5f, -deep), new Quaternionf().rotationZ(.14f * swing(i * 3 + j, 6)).rotateY(Mth.PI), k, light1);
-                gold(ps, b, f.gold[j], new Vector3f(.05f * swing(i * 3 + j, 7), len * .5f, deep), new Quaternionf().rotationZ(.14f * swing(i * 3 + j, 8)), k * .9f, light1);
+                gold(ps, b, f.gold[j], new Vector3f(.05f * swing(i * 3 + j, 5), len * .5f, -deep), new Quaternionf().rotationZ(.14f * swing(i * 3 + j, 6)).rotateY(Mth.PI), k, light);
+                gold(ps, b, f.gold[j], new Vector3f(.05f * swing(i * 3 + j, 7), len * .5f, deep), new Quaternionf().rotationZ(.14f * swing(i * 3 + j, 8)), k * .9f, light);
                 ps.translate(0, len * .97f, 0);
             }
             ps.popPose();
