@@ -688,7 +688,7 @@ public final class ModSchools {
 
     /**
      * Arcane Steampunk: meshed wheels, brass, copper and gold, violet crystals for engines, runes for circuits; an arm of
-     * enamel and gold that turns into weapons, a floor of wheels under foes' feet. Six spells ("steam" in the code).
+     * enamel and gold that turns into weapons, a floor of wheels under foes' feet. Seven spells ("steam" in the code).
      */
     public static final ResourceLocation STEAM_RESOURCE = ArcanesOublies.id("steam");
     public static final TagKey<Item> STEAM_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("steam_focus"));

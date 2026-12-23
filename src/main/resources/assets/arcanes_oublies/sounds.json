@@ -867,5 +867,37 @@
         "name": "arcanes_oublies:nightmare/eyes"
       }
     ]
+  },
+  "leg.spring": {
+    "subtitle": "subtitles.arcanes_oublies.leg.spring",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:leg/spring"
+      }
+    ]
+  },
+  "leg.land": {
+    "subtitle": "subtitles.arcanes_oublies.leg.land",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:leg/land"
+      }
+    ]
+  },
+  "leg.kick": {
+    "subtitle": "subtitles.arcanes_oublies.leg.kick",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:leg/kick"
+      }
+    ]
+  },
+  "leg.dash": {
+    "subtitle": "subtitles.arcanes_oublies.leg.dash",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:leg/dash"
+      }
+    ]
   }
 }

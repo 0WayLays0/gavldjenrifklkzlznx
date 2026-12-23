@@ -673,6 +673,7 @@ public final class ModSpells {
 
     // Arcane Steampunk: an arm that turns into weapons, meshed wheels for a shield, pylons, arms on the back, steps in the air, a great machine
     public static final DeferredHolder<AbstractSpell, AbstractSpell> ARCANE_PROSTHESIS = register(new com.waylays.arcanes.spells.steam.ArcaneProsthesisSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> GALVANIC_LEG = register(new com.waylays.arcanes.spells.steam.GalvanicLegSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> CLOCKWORK_AEGIS = register(new com.waylays.arcanes.spells.steam.ClockworkAegisSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> RUNIC_CIRCUIT = register(new com.waylays.arcanes.spells.steam.RunicCircuitSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> GEARWRIGHTS_HARNESS = register(new com.waylays.arcanes.spells.steam.GearwrightHarnessSpell());

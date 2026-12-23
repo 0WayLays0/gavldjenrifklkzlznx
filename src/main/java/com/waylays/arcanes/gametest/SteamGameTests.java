@@ -33,7 +33,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
- * Server-side checks run by CI for Arcane Steampunk: six spells, all of the school; the arm strengthens its bearer, turns
+ * Server-side checks run by CI for Arcane Steampunk: seven spells, all of the school; the arm strengthens its bearer, turns
  * into each of its four hands, and fires once it has been armed, sheds light and breaks its lantern on someone, seizes and
  * throws (unless the one it holds finds the keys that open it), or blows back without a scratch, then folds away and leaves
  * nothing behind; the shield stops what comes from the front and nothing from behind, then looses its saws; pylons strike
@@ -116,7 +116,7 @@ public final class SteamGameTests {
                 count++;
             }
         }
-        helper.assertTrue(count == 6, "expected 6 Arcane Steampunk spells, found " + count);
+        helper.assertTrue(count == 7, "expected 7 Arcane Steampunk spells, found " + count);
         helper.succeed();
     }
 
@@ -435,6 +435,61 @@ public final class SteamGameTests {
             helper.assertTrue(helper.getLevel().getEntitiesOfClass(SteamScene.class, new AABB(s.position(), s.position()).inflate(20)).isEmpty(), "it left something behind");
             helper.assertTrue(!g.isAlive() || g.getHealth() < left[0], "it did not hurt the golem any further");
             done(helper);
+        });
+    }
+
+    /** The leg: a step of lightning goes through a foe and stops at a wall; the kick sends one up; a fall does no harm and is given back; folded, nothing of it stays. */
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "steam_leg", timeoutTicks = 200)
+    public static void legStepsKicksAndSprings(GameTestHelper helper) {
+        GameTestSetup.clearLeftovers(helper);
+        net.minecraft.world.entity.monster.Husk one = helper.spawnWithNoFreeWill(EntityType.HUSK, new Vec3(4.5, 2, .8));
+        one.setYRot(0);
+        one.setYHeadRot(0);
+        one.setXRot(0);
+        net.minecraft.world.entity.animal.Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, new Vec3(4.5, 2, 3.5));
+        double stride = one.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+        for (int x = 3; x <= 5; x++) {
+            for (int y = 2; y <= 4; y++) {
+                helper.setBlock(new net.minecraft.core.BlockPos(x, y, 8), net.minecraft.world.level.block.Blocks.STONE);
+            }
+        }
+        var leg = com.waylays.arcanes.entity.steam.LegScene.attach(helper.getLevel(), one, ModSpells.GALVANIC_LEG.get(), 6);
+        helper.assertTrue(!leg.dash(new Vec3(0, 0, 1)), "it steps before it is put together");
+        helper.runAfterDelay(com.waylays.arcanes.entity.steam.LegScene.PUTS_ON + 2, () -> {
+            helper.assertTrue(one.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) > stride, "it does not lengthen the stride");
+            float health = pig.getHealth();
+            helper.assertTrue(leg.dash(new Vec3(0, 0, 1)), "it does not step");
+            double z = helper.relativeVec(one.position()).z;
+            helper.assertTrue(z > 6 && z < 7.9, "the step ends at " + z + ", not before the wall");
+            helper.assertTrue(pig.getHealth() < health || !pig.isAlive(), "it did not go through the pig");
+            helper.assertTrue(!leg.dash(new Vec3(0, 0, -1)), "it steps again at once");
+            net.minecraft.world.entity.animal.IronGolem golem = helper.spawnWithNoFreeWill(EntityType.IRON_GOLEM, new Vec3(4.5, 2, 5));
+            one.setYRot(180);
+            one.setYHeadRot(180);
+            helper.runAfterDelay(2, () -> {
+                helper.assertTrue(leg.kick(), "it does not kick");
+                helper.runAfterDelay(6, () -> {
+                    helper.assertTrue(golem.getHealth() < golem.getMaxHealth(), "the kick struck no one");
+                    float before = one.getHealth();
+                    one.causeFallDamage(12, 1, helper.getLevel().damageSources().fall());
+                    helper.assertTrue(one.getHealth() == before, "the fall hurt whoever stands on it");
+                    helper.assertTrue(leg.how() == com.waylays.arcanes.entity.steam.LegScene.BOUNCED && leg.force() > .5f, "the fall was not given back");
+                    double up = com.waylays.arcanes.entity.steam.LegScene.speedFor(com.waylays.arcanes.entity.steam.LegScene.springsBack(12, false));
+                    helper.assertTrue(up > .8 && up < 2, "springs back at " + up);
+                    leg.fold();
+                    helper.runAfterDelay(com.waylays.arcanes.entity.steam.LegScene.FOLDS + 3, () -> {
+                        helper.assertTrue(leg.isRemoved() && com.waylays.arcanes.entity.steam.LegScene.worn(one) == null, "folded, it is still there");
+                        helper.assertTrue(one.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) == stride, "folded, it still lengthens the stride");
+                        for (int x = 3; x <= 5; x++) {
+                            for (int y = 2; y <= 4; y++) {
+                                helper.setBlock(new net.minecraft.core.BlockPos(x, y, 8), net.minecraft.world.level.block.Blocks.AIR);
+                            }
+                        }
+                        GameTestSetup.clearLeftovers(helper);
+                        helper.succeed();
+                    });
+                });
+            });
         });
     }
 }

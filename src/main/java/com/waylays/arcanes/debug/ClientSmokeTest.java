@@ -303,6 +303,8 @@ public final class ClientSmokeTest {
                 case "titan_judgment" -> new int[]{34, 54, 66};
                 // Its panel open over the arm as its bearer sees it, its cannon being armed, then firing
                 case "arcane_prosthesis" -> new int[]{25, 44, 59};
+                // Standing on it, kicking as it turns over, stepping as lightning
+                case "galvanic_leg" -> new int[]{24, 40, 58};
                 // Carrying its bearer, pushing, its tome open before their eyes
                 case "gearwrights_harness" -> new int[]{31, 37, 57};
                 // Rising, then its rams at work
@@ -361,6 +363,18 @@ public final class ClientSmokeTest {
         }
         if ("arcane_prosthesis".equals(shotName) && mc.player != null) {
             prosthesis(mc, server, ticks - shotCastTick);
+        }
+        if ("galvanic_leg".equals(shotName) && mc.player != null && (ticks - shotCastTick == 34 || ticks - shotCastTick == 55)) {
+            boolean kick = ticks - shotCastTick == 34;
+            java.util.UUID id = mc.player.getUUID();
+            float yaw = shotYaw;
+            server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayer(id);
+                var leg = player == null ? null : com.waylays.arcanes.entity.steam.LegScene.worn(player);
+                if (leg != null) {
+                    log("galvanic leg: {} {}", kick ? "kick" : "step", kick ? leg.kick() : leg.dash(Vec3.directionFromRotation(0, yaw - 70)));
+                }
+            });
         }
         if ("gearwrights_harness".equals(shotName) && mc.player != null) {
             harness(mc, server, ticks - shotCastTick);

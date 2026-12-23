@@ -188,6 +188,8 @@ public final class EfRingBracers extends PatchedLayer<LivingEntity, LivingEntity
             call(add, renderer, StoneArmorLayer.class, new EfStoneArmor());
             // Magnetomancy's too
             call(add, renderer, IronArmorLayer.class, new EfIronArmor());
+            // Arcane Steampunk's leg
+            call(add, renderer, com.waylays.arcanes.client.render.steam.LegLayer.class, new EfLeg());
             // And Nightmare's blades of blood
             call(add, renderer, com.waylays.arcanes.client.render.nightmare.FangLayer.class, new EfFangs());
             Object held = layerFor(renderer, RingBracersLayer.class);

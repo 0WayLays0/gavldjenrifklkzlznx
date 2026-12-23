@@ -335,6 +335,7 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.REFLECT_SCENE.get(), com.waylays.arcanes.client.render.umbra.ReflectSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.DARK_DOUBLE.get(), com.waylays.arcanes.client.render.umbra.DoubleRenderer::new);
         event.registerEntityRenderer(ModEntities.EXO_SCENE.get(), com.waylays.arcanes.client.render.exo.ExoRenderer::new);
+        event.registerEntityRenderer(ModEntities.LEG_SCENE.get(), com.waylays.arcanes.client.render.steam.LegSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.STEAM_SCENE.get(), com.waylays.arcanes.client.render.steam.SteamSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.MAGNET_SCENE.get(), com.waylays.arcanes.client.render.magnet.MagnetSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.NIGHTMARE_SCENE.get(), com.waylays.arcanes.client.render.nightmare.NightmareSceneRenderer::new);
@@ -401,6 +402,7 @@ public final class ClientSetup {
                 if (renderer.getModel() instanceof net.minecraft.client.model.HumanoidModel<?>) {
                     renderer.addLayer(new com.waylays.arcanes.client.render.terra.StoneArmorLayer(renderer));
                     renderer.addLayer(new com.waylays.arcanes.client.render.steam.SteamArmLayer(renderer));
+                    renderer.addLayer(new com.waylays.arcanes.client.render.steam.LegLayer(renderer));
                     renderer.addLayer(new com.waylays.arcanes.client.render.magnet.IronArmorLayer(renderer));
                     renderer.addLayer(new com.waylays.arcanes.client.render.nightmare.FangLayer(renderer));
                 }
@@ -415,6 +417,8 @@ public final class ClientSetup {
                 renderer.addLayer(new com.waylays.arcanes.client.render.terra.StoneArmorLayer(renderer));
                 // Arcane Steampunk's prosthesis
                 renderer.addLayer(new com.waylays.arcanes.client.render.steam.SteamArmLayer(renderer));
+                // Its leg
+                renderer.addLayer(new com.waylays.arcanes.client.render.steam.LegLayer(renderer));
                 // Magnetomancy's plates of iron
                 renderer.addLayer(new com.waylays.arcanes.client.render.magnet.IronArmorLayer(renderer));
                 // Nightmare's blades of blood along the forearms

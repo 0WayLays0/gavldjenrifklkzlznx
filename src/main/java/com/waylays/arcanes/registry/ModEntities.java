@@ -770,6 +770,10 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.exo.ExoScene>> EXO_SCENE = register("exo_scene",
             EntityType.Builder.<com.waylays.arcanes.entity.exo.ExoScene>of(com.waylays.arcanes.entity.exo.ExoScene::new, MobCategory.MISC)
                     .sized(.5f, .5f).clientTrackingRange(16).updateInterval(1).fireImmune());
+    // The Galvanic Leg on its bearer (Arcane Steampunk)
+    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.steam.LegScene>> LEG_SCENE = register("leg_scene",
+            EntityType.Builder.<com.waylays.arcanes.entity.steam.LegScene>of(com.waylays.arcanes.entity.steam.LegScene::new, MobCategory.MISC)
+                    .sized(.5f, .5f).clientTrackingRange(16).updateInterval(1).fireImmune());
     // Earth and Stone: each of its spells is a kind of this scene
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.terra.TerraScene>> TERRA_SCENE = register("terra_scene",
             EntityType.Builder.<com.waylays.arcanes.entity.terra.TerraScene>of(com.waylays.arcanes.entity.terra.TerraScene::new, MobCategory.MISC)

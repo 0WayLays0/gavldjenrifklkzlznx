@@ -64,6 +64,11 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_MACHINE = register("steam.machine");
     public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_RAM = register("steam.ram");
     public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_OVERLOAD = register("steam.overload");
+    /** The Galvanic Leg's (made by tools/leg_assets.py): a spring let go, a landing, a kick, a step of lightning. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> LEG_SPRING = register("leg.spring");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LEG_LAND = register("leg.land");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LEG_KICK = register("leg.kick");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LEG_DASH = register("leg.dash");
 
     /** Magnetomancy's own sounds (made by tools/magnet_assets.py): a hum that draws, iron on iron, chains, plates falling into place. */
     public static final DeferredHolder<SoundEvent, SoundEvent> MAGNET_PULL = register("magnet.pull");

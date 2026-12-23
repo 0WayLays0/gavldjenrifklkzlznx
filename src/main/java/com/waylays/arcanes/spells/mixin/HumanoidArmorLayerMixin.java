@@ -17,5 +17,6 @@ public abstract class HumanoidArmorLayerMixin {
     private void arcanes$noSleeve(HumanoidModel<?> model, EquipmentSlot slot, CallbackInfo ci) {
         SteamArms.noSleeve(model);
         ExoClient.noLeggings(model);
+        com.waylays.arcanes.client.render.steam.LegClient.noLegging(model);
     }
 }
