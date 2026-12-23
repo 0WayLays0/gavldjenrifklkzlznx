@@ -124,6 +124,11 @@ public class EclipseScene extends SpellEffectEntity {
 
     // ---------------------------------------------------------------- what is asked of it
 
+    /** Whole at once, without its pieces coming one by one (the photographs of the tests). */
+    public void hasten() {
+        this.entityData.set(DATA_BORN, (int) level().getGameTime() - EclipseTimes.WHOLE + 1);
+    }
+
     /** Its pieces let go, the other way round. */
     public void dismiss() {
         if (!ending()) {

@@ -12,6 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.entity.HumanoidArm;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
@@ -53,7 +54,7 @@ public final class EclipseClient {
         }
     }
 
-    static EclipseSuit.State state(EclipseScene worn, float pt) {
+    public static EclipseSuit.State state(EclipseScene worn, float pt) {
         return new EclipseSuit.State(worn.age(pt), worn.sinceEnding(pt), worn.open(pt), 1);
     }
 
@@ -68,6 +69,20 @@ public final class EclipseClient {
             return;
         }
         EclipseSuit.State st = state(worn, event.getPartialTick());
+        away(m, st);
+        covered = EclipseSuit.covers(Part.BODY, st);
+    }
+
+    /** What the frame covers of {@code player} is not to be seen, whoever draws them; the game shows it all again before each time. */
+    public static void covered(PlayerModel<?> model, AbstractClientPlayer player) {
+        EclipseScene worn = EclipseScene.worn(player);
+        if (worn != null) {
+            away(model, state(worn, Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false)));
+            AWAY.clear();
+        }
+    }
+
+    private static void away(HumanoidModel<?> m, EclipseSuit.State st) {
         PlayerModel<?> p = m instanceof PlayerModel<?> player ? player : null;
         away(EclipseSuit.covers(Part.HEAD, st), m.head, m.hat);
         away(EclipseSuit.covers(Part.BODY, st), m.body, p == null ? null : p.jacket);
@@ -75,7 +90,6 @@ public final class EclipseClient {
         away(EclipseSuit.covers(Part.LEFT_FOREARM, st), m.leftArm, p == null ? null : p.leftSleeve);
         away(EclipseSuit.covers(Part.RIGHT_SHIN, st), m.rightLeg, p == null ? null : p.rightPants);
         away(EclipseSuit.covers(Part.LEFT_SHIN, st), m.leftLeg, p == null ? null : p.leftPants);
-        covered = EclipseSuit.covers(Part.BODY, st);
     }
 
     private static void away(boolean covered, ModelPart... parts) {

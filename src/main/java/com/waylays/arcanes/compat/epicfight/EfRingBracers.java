@@ -188,6 +188,8 @@ public final class EfRingBracers extends PatchedLayer<LivingEntity, LivingEntity
             call(add, renderer, StoneArmorLayer.class, new EfStoneArmor());
             // Magnetomancy's too
             call(add, renderer, IronArmorLayer.class, new EfIronArmor());
+            // And the Eclipse Frame
+            call(add, renderer, com.waylays.arcanes.client.render.eclipse.EclipseLayer.class, new EfEclipseSuit());
             Object held = layerFor(renderer, RingBracersLayer.class);
             if (held == null || held == layer) {
                 installs++;

@@ -129,6 +129,7 @@ public final class ClientSmokeTest {
     private static final int MOVE_WARMUP = 40;
     /** A punch's turn, and when it is photographed (ticks after it is asked for: the wind-up, the blow, after). */
     private static final int MOVE_TICKS = 36;
+    private static final String FRAME_TURN = "eclipse_frame";
     private static final int[] MOVE_SHOTS = {4, 6, 8, 12};
     /** A turn standing still, photographed once Epic Fight has blended into it. */
     private static final int LIVING_TICKS = 44;
@@ -612,6 +613,9 @@ public final class ClientSmokeTest {
             movePlan.add(new String[] {SIZE_TURN, "back"});
             // Then made small (/taille 90), seen from their own eyes looking down: Epic Fight's body shrinks with them
             movePlan.add(new String[] {SMALL_TURN, "first"});
+            // The Eclipse Frame on its bones, whole, still and striking
+            movePlan.add(new String[] {FRAME_TURN, "front"});
+            movePlan.add(new String[] {FRAME_TURN, "back"});
             // First on the floor, hands empty and Epic Fight's mode on, left to settle
             moveTurn = null;
             moveEnd = ticks + MOVE_WARMUP;
@@ -629,12 +633,21 @@ public final class ClientSmokeTest {
             boolean sizing = SIZE_TURN.equals(moveTurn[0]) || SMALL_TURN.equals(moveTurn[0]);
             boolean npcTurn = NPC_TURN.equals(moveTurn[0]);
             int cm = SMALL_TURN.equals(moveTurn[0]) ? SMALL_CM : SIZE_CM;
-            boolean living = !RINGS_TURN.equals(moveTurn[0]);
+            boolean living = !RINGS_TURN.equals(moveTurn[0]) && !FRAME_TURN.equals(moveTurn[0]);
             moveEnd = ticks + (living ? LIVING_TICKS : MOVE_TICKS);
             // The camera is moved at once: frames are few under the CI's software drawing, the first picture is ticks off
             mc.options.setCameraType("first".equals(moveTurn[1]) ? CameraType.FIRST_PERSON
                     : "back".equals(moveTurn[1]) ? CameraType.THIRD_PERSON_BACK : CameraType.THIRD_PERSON_FRONT);
             aim(mc, 180, "first".equals(moveTurn[1]) ? 55 : 8);
+            if (FRAME_TURN.equals(moveTurn[0])) {
+                java.util.UUID bearer = mc.player.getUUID();
+                server.execute(() -> {
+                    ServerPlayer player = server.getPlayerList().getPlayer(bearer);
+                    if (player != null && com.waylays.arcanes.entity.eclipse.EclipseScene.worn(player) == null) {
+                        com.waylays.arcanes.entity.eclipse.EclipseScene.wear(player.serverLevel(), player, 4000).hasten();
+                    }
+                });
+            }
             showOnServer(mc, server, living ? stand : com.waylays.arcanes.compat.epicfight.EfShowcase.PUNCH);
             if (npcTurn) {
                 npcBeside(mc, server);
@@ -720,7 +733,7 @@ public final class ClientSmokeTest {
                         drawn, layers);
             }
         }
-        boolean livingShots = !RINGS_TURN.equals(moveTurn[0]);
+        boolean livingShots = !RINGS_TURN.equals(moveTurn[0]) && !FRAME_TURN.equals(moveTurn[0]);
         int[] shots = livingShots ? LIVING_SHOTS : MOVE_SHOTS;
         for (int k = 0; k < shots.length; k++) {
             if (since == shots[k]) {
