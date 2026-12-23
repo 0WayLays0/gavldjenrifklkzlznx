@@ -173,14 +173,16 @@ public final class AlchemyGameTests {
         helper.assertTrue(legs != null, "no legs");
         legs.waitForOrders();
         helper.runAfterDelay(AlchemyRite.LEGS_EVERY * 4, () -> {
-            helper.assertTrue(!hurt(pig), "the legs struck without being told");
+            helper.assertTrue(!hurt(pig) && legs.strikes() == 0, "the legs struck without being told");
             legs.strike();
             helper.runAfterDelay(4, () -> {
-                helper.assertTrue(hurt(pig), "told to strike, the legs did not");
-                float health = pig.getHealth();
-                pig.removeAllEffects();
+                helper.assertTrue(hurt(pig) && legs.strikes() == 1, "told to strike once, the legs struck " + legs.strikes() + " time(s)");
+                // Thrown back by the blow (off the platform, it would hurt itself): put again where they could reach it
+                pig.setDeltaMovement(Vec3.ZERO);
+                pig.setPos(at(helper, 5.5, 4.5));
+                pig.setHealth(pig.getMaxHealth());
                 helper.runAfterDelay(AlchemyRite.LEGS_SAME + 6, () -> {
-                    helper.assertTrue(pig.getHealth() >= health, "the legs went on striking after one order");
+                    helper.assertTrue(legs.strikes() == 1, "the legs went on striking after one order");
                     legs.discard();
                     done(helper);
                 });
