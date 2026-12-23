@@ -17,17 +17,6 @@ public final class EfCompat {
         return mods != null && mods.isLoaded("epicfight");
     }
 
-    /** Whoever flies or fires with the Eclipse Frame does so in the game's own way: see {@link EfStance}. */
-    public static void aside(net.minecraft.server.level.ServerPlayer player, boolean aside) {
-        if (active()) {
-            try {
-                EfStance.aside(player, aside);
-            } catch (LinkageError e) {
-                ArcanesOublies.LOGGER.debug("This version of Epic Fight keeps its mode", e);
-            }
-        }
-    }
-
     public static void init(IEventBus modBus) {
         if (!active()) {
             return;

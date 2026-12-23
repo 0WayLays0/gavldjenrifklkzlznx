@@ -64,25 +64,6 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_MACHINE = register("steam.machine");
     public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_RAM = register("steam.ram");
     public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_OVERLOAD = register("steam.overload");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ECLIPSE_WAKE = register("eclipse.wake");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ECLIPSE_LOCK = register("eclipse.lock");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ECLIPSE_SEAL = register("eclipse.seal");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ECLIPSE_ONLINE = register("eclipse.online");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ECLIPSE_VISOR = register("eclipse.visor");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ECLIPSE_STEP = register("eclipse.step");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ECLIPSE_DOFF = register("eclipse.doff");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ECLIPSE_THRUST = register("eclipse.thrust");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ECLIPSE_TAKEOFF = register("eclipse.takeoff");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ECLIPSE_BOOST = register("eclipse.boost");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ECLIPSE_LAND = register("eclipse.land");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ECLIPSE_SHOT = register("eclipse.shot");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ECLIPSE_FILL = register("eclipse.fill");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ECLIPSE_BLAST = register("eclipse.blast");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ECLIPSE_SUN = register("eclipse.sun");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ECLIPSE_SHIELD = register("eclipse.shield");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ECLIPSE_MISSILES = register("eclipse.missiles");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ECLIPSE_BURST = register("eclipse.burst");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ECLIPSE_MARK = register("eclipse.mark");
 
     /** Magnetomancy's own sounds (made by tools/magnet_assets.py): a hum that draws, iron on iron, chains, plates falling into place. */
     public static final DeferredHolder<SoundEvent, SoundEvent> MAGNET_PULL = register("magnet.pull");

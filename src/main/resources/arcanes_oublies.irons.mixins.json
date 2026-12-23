@@ -11,8 +11,7 @@
     "ClientSpellCastHelperMixin",
     "HumanoidArmorLayerMixin",
     "LivingEntityRendererInvoker",
-    "PlayerRendererInvoker",
-    "PlayerRendererMixin"
+    "PlayerRendererInvoker"
   ],
   "injectors": {
     "defaultRequire": 1

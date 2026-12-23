@@ -129,7 +129,6 @@ public final class ClientSmokeTest {
     private static final int MOVE_WARMUP = 40;
     /** A punch's turn, and when it is photographed (ticks after it is asked for: the wind-up, the blow, after). */
     private static final int MOVE_TICKS = 36;
-    private static final String FRAME_TURN = "eclipse_frame";
     private static final int[] MOVE_SHOTS = {4, 6, 8, 12};
     /** A turn standing still, photographed once Epic Fight has blended into it. */
     private static final int LIVING_TICKS = 44;
@@ -306,8 +305,6 @@ public final class ClientSmokeTest {
                 case "arcane_prosthesis" -> new int[]{25, 44, 59};
                 // Carrying its bearer, pushing, its tome open before their eyes
                 case "gearwrights_harness" -> new int[]{31, 37, 57};
-                // Its arms come, it is whole and flies, what its bearer sees through the mask (see frame)
-                case "eclipse_frame" -> new int[]{60, 112, 132};
                 // Rising, then its rams at work
                 case "great_machine" -> new int[]{18, 40, 56};
                 // Magnetomancy: at work, then cast again (see magnetAgain)
@@ -353,9 +350,6 @@ public final class ClientSmokeTest {
         if ("arcane_prosthesis".equals(shotName) && mc.player != null) {
             prosthesis(mc, server, ticks - shotCastTick);
         }
-        if ("eclipse_frame".equals(shotName) && mc.player != null) {
-            frame(mc, server, ticks - shotCastTick);
-        }
         if ("gearwrights_harness".equals(shotName) && mc.player != null) {
             harness(mc, server, ticks - shotCastTick);
         }
@@ -373,7 +367,7 @@ public final class ClientSmokeTest {
                 aim(mc, shotYaw - 32, 12);
             } else if (since == shotDelays[2] - 2) {
                 // Look a little higher for the last picture (Magnetomancy's second casts go along the ground)
-                boolean low = shotSpell instanceof com.waylays.arcanes.spells.magnet.MagnetSpell || "arcane_prosthesis".equals(shotName) || "eclipse_frame".equals(shotName);
+                boolean low = shotSpell instanceof com.waylays.arcanes.spells.magnet.MagnetSpell || "arcane_prosthesis".equals(shotName);
                 aim(mc, shotYaw + (low ? 28 : 0), low ? 14 : -25);
             }
             for (int k = 0; k < shotDelays.length; k++) {
@@ -454,37 +448,6 @@ public final class ClientSmokeTest {
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             }
             case 27 -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.waylays.arcanes.network.ArmPackets.Act());
-            default -> {
-            }
-        }
-    }
-
-    /** The Eclipse Frame photographed: whole, it takes off, seen from behind, then through its mask; dismissed after. */
-    private static void frame(Minecraft mc, IntegratedServer server, int since) {
-        java.util.UUID id = mc.player.getUUID();
-        switch (since) {
-            case 98 -> server.execute(() -> {
-                ServerPlayer player = server.getPlayerList().getPlayer(id);
-                var worn = player == null ? null : com.waylays.arcanes.entity.eclipse.EclipseScene.worn(player);
-                if (worn == null || !worn.whole()) {
-                    failures.incrementAndGet();
-                    ArcanesOublies.LOGGER.error("[SmokeTest] FAIL the Eclipse Frame is not whole on its bearer after 98 ticks");
-                    return;
-                }
-                player.teleportTo(player.getX(), player.getY() + 2.5, player.getZ());
-                worn.fly(true);
-            });
-            case 116 -> mc.options.setCameraType(CameraType.FIRST_PERSON);
-            case 134 -> {
-                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-                server.execute(() -> {
-                    ServerPlayer player = server.getPlayerList().getPlayer(id);
-                    var worn = player == null ? null : com.waylays.arcanes.entity.eclipse.EclipseScene.worn(player);
-                    if (worn != null) {
-                        worn.discard();
-                    }
-                });
-            }
             default -> {
             }
         }
@@ -647,9 +610,6 @@ public final class ClientSmokeTest {
             movePlan.add(new String[] {SIZE_TURN, "back"});
             // Then made small (/taille 90), seen from their own eyes looking down: Epic Fight's body shrinks with them
             movePlan.add(new String[] {SMALL_TURN, "first"});
-            // The Eclipse Frame on its bones, whole, still and striking
-            movePlan.add(new String[] {FRAME_TURN, "front"});
-            movePlan.add(new String[] {FRAME_TURN, "back"});
             // First on the floor, hands empty and Epic Fight's mode on, left to settle
             moveTurn = null;
             moveEnd = ticks + MOVE_WARMUP;
@@ -667,32 +627,13 @@ public final class ClientSmokeTest {
             boolean sizing = SIZE_TURN.equals(moveTurn[0]) || SMALL_TURN.equals(moveTurn[0]);
             boolean npcTurn = NPC_TURN.equals(moveTurn[0]);
             int cm = SMALL_TURN.equals(moveTurn[0]) ? SMALL_CM : SIZE_CM;
-            boolean living = !RINGS_TURN.equals(moveTurn[0]) && !FRAME_TURN.equals(moveTurn[0]);
+            boolean living = !RINGS_TURN.equals(moveTurn[0]);
             moveEnd = ticks + (living ? LIVING_TICKS : MOVE_TICKS);
             // The camera is moved at once: frames are few under the CI's software drawing, the first picture is ticks off
             mc.options.setCameraType("first".equals(moveTurn[1]) ? CameraType.FIRST_PERSON
                     : "back".equals(moveTurn[1]) ? CameraType.THIRD_PERSON_BACK : CameraType.THIRD_PERSON_FRONT);
             aim(mc, 180, "first".equals(moveTurn[1]) ? 55 : 8);
-            if (FRAME_TURN.equals(moveTurn[0])) {
-                java.util.UUID bearer = mc.player.getUUID();
-                server.execute(() -> {
-                    ServerPlayer player = server.getPlayerList().getPlayer(bearer);
-                    if (player != null && com.waylays.arcanes.entity.eclipse.EclipseScene.worn(player) == null) {
-                        com.waylays.arcanes.entity.eclipse.EclipseScene.wear(player.serverLevel(), player, 4000).hasten();
-                    }
-                });
-            }
             showOnServer(mc, server, living ? stand : com.waylays.arcanes.compat.epicfight.EfShowcase.PUNCH);
-            if (FRAME_TURN.equals(moveTurn[0])) {
-                // Something in hand: the frame then leaves them Epic Fight's way of fighting
-                java.util.UUID bearer = mc.player.getUUID();
-                server.execute(() -> {
-                    ServerPlayer player = server.getPlayerList().getPlayer(bearer);
-                    if (player != null) {
-                        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
-                    }
-                });
-            }
             if (npcTurn) {
                 npcBeside(mc, server);
             } else if (npcId != null) {
@@ -777,7 +718,7 @@ public final class ClientSmokeTest {
                         drawn, layers);
             }
         }
-        boolean livingShots = !RINGS_TURN.equals(moveTurn[0]) && !FRAME_TURN.equals(moveTurn[0]);
+        boolean livingShots = !RINGS_TURN.equals(moveTurn[0]);
         int[] shots = livingShots ? LIVING_SHOTS : MOVE_SHOTS;
         for (int k = 0; k < shots.length; k++) {
             if (since == shots[k]) {

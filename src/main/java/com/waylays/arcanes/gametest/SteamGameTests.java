@@ -79,128 +79,15 @@ public final class SteamGameTests {
         return !e.isAlive() || e.getHealth() < e.getMaxHealth();
     }
 
-    /** The Eclipse Frame's arms: a palm strikes the first in its line, both throw it back, a missile finds whoever is marked, the shield lets nothing by. */
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, batch = "eclipse_arms", timeoutTicks = 260, skyAccess = true)
-    public static void eclipseFrameFights(GameTestHelper helper) {
-        GameTestSetup.clearLeftovers(helper);
-        Witch w = caster(helper, 4.5, 1.5);
-        w.setNoAi(true);
-        IronGolem golem = golem(helper, 4.5, 6.5);
-        // Well away from the golem: what both palms let go bursts round it
-        Pig marked = pig(helper, .8, 1.5);
-        aim(w, golem);
-        var worn = com.waylays.arcanes.entity.eclipse.EclipseScene.wear(helper.getLevel(), w, 4000);
-        worn.hasten();
-        float[] health = new float[2];
-        helper.runAtTickTime(25, () -> {
-            aim(w, golem);
-            health[0] = golem.getHealth();
-            worn.shoot();
-            helper.assertTrue(golem.getHealth() < health[0], "a palm fired and struck no one");
-            helper.assertTrue(worn.energy() <= 100 && !hurt(marked), "its shot struck beside its line");
-            worn.fill(true);
-            helper.assertTrue(worn.filling(), "its palms do not fill");
-        });
-        helper.runAtTickTime(58, () -> {
-            aim(w, golem);
-            health[1] = golem.getHealth();
-            worn.fill(false);
-            helper.assertTrue(health[1] - golem.getHealth() > health[0] - health[1], "both palms, full, struck no harder than one");
-            worn.salvo(new int[]{marked.getId()});
-            helper.assertTrue(worn.ammo() < com.waylays.arcanes.entity.eclipse.EclipseScene.MISSILES, "no missile left");
-        });
-        helper.runAtTickTime(130, () -> {
-            helper.assertTrue(!marked.isAlive() || hurt(marked), "no missile found the one it was sent to");
-            worn.shield();
-            helper.assertTrue(worn.shielded(), "the shield does not rise");
-            float before = w.getHealth();
-            w.hurt(helper.getLevel().damageSources().generic(), 5);
-            helper.assertTrue(w.getHealth() == before, "a blow went through the shield");
-            golem.setHealth(golem.getMaxHealth());
-            aim(w, golem);
-            worn.sun();
-        });
-        helper.runAtTickTime(200, () -> {
-            helper.assertTrue(golem.getHealth() < golem.getMaxHealth(), "the sun burned no one");
-            helper.assertTrue(worn.sun(0) < 0, "the sun does not shut");
-            worn.discard();
-            helper.succeed();
-        });
-    }
-
-    /** The Eclipse Frame flies on what its sun holds, heats as it is driven, and fills and cools again on the ground. */
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, batch = "eclipse_flight", timeoutTicks = 160, skyAccess = true)
-    public static void eclipseFrameFliesOnItsEnergy(GameTestHelper helper) {
-        GameTestSetup.clearLeftovers(helper);
-        Witch w = caster(helper, 4.5, 4.5);
-        var worn = com.waylays.arcanes.entity.eclipse.EclipseScene.wear(helper.getLevel(), w, 4000);
-        worn.fly(true);
-        helper.assertTrue(!worn.flying(), "it flew before it was whole");
-        worn.hasten();
-        helper.runAtTickTime(30, () -> {
-            w.setPos(w.getX(), w.getY() + 3, w.getZ());
-            w.setOnGround(false);
-            worn.fly(true);
-            worn.boost(true);
-            helper.assertTrue(worn.flying() && worn.boosting(), "it does not fly, or cannot be driven");
-        });
-        float[] low = new float[1];
-        helper.runAtTickTime(60, () -> {
-            helper.assertTrue(worn.energy() < 99 && worn.heat() > 8, "flying costs nothing: energy " + worn.energy() + ", heat " + worn.heat());
-            worn.fly(false);
-            helper.assertTrue(!worn.flying() && !worn.boosting(), "it did not let go");
-            low[0] = worn.energy();
-        });
-        helper.runAtTickTime(100, () -> {
-            helper.assertTrue(worn.energy() > low[0] && worn.heat() < 8, "it neither fills nor cools: energy " + worn.energy() + ", heat " + worn.heat());
-            float before = worn.plates();
-            float left = worn.struck(10);
-            helper.assertTrue(left < 10 && left > 6, "its plates do not take their part of a blow: " + left);
-            helper.assertTrue(before == 100, "its plates were worn already");
-            worn.discard();
-            helper.succeed();
-        });
-    }
-
-    /** The Eclipse Frame roots its bearer while it comes, armours them once whole, takes their falls, and gives all of it back. */
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, batch = "eclipse_frame", timeoutTicks = 220, skyAccess = true)
-    public static void eclipseFrameIsPutOnAndTakenOff(GameTestHelper helper) {
-        GameTestSetup.clearLeftovers(helper);
-        Witch w = caster(helper, 4.5, 4.5);
-        var armour = net.minecraft.world.entity.ai.attributes.Attributes.ARMOR;
-        double bare = w.getAttributeValue(armour);
-        int from = 20;
-        helper.runAtTickTime(from, () -> com.waylays.arcanes.entity.eclipse.EclipseScene.wear(helper.getLevel(), w, 4000));
-        helper.runAtTickTime(from + 40, () -> {
-            var worn = com.waylays.arcanes.entity.eclipse.EclipseScene.worn(w);
-            helper.assertTrue(worn != null && !worn.whole(), "the frame is not being put on");
-            helper.assertTrue(w.getAttributeValue(armour) == bare, "it armours its bearer before it is whole");
-        });
-        helper.runAtTickTime(from + com.waylays.arcanes.entity.eclipse.EclipseTimes.WHOLE + 4, () -> {
-            var worn = com.waylays.arcanes.entity.eclipse.EclipseScene.worn(w);
-            helper.assertTrue(worn != null && worn.whole(), "the frame is not whole in time");
-            helper.assertTrue(w.getAttributeValue(armour) >= bare + 15.9, "it does not armour its bearer: " + w.getAttributeValue(armour));
-            float health = w.getHealth();
-            w.hurt(helper.getLevel().damageSources().fall(), 6);
-            helper.assertTrue(w.getHealth() == health, "a fall hurt its bearer");
-            worn.dismiss();
-        });
-        helper.runAtTickTime(from + com.waylays.arcanes.entity.eclipse.EclipseTimes.WHOLE + 8 + com.waylays.arcanes.entity.eclipse.EclipseTimes.OFF, () -> {
-            helper.assertTrue(com.waylays.arcanes.entity.eclipse.EclipseScene.worn(w) == null, "the frame did not come off");
-            helper.assertTrue(w.getAttributeValue(armour) == bare, "its armour stayed on its bearer");
-            helper.succeed();
-        });
-    }
-
     @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true)
-    public static void steamHasSevenSpells(GameTestHelper helper) {
+    public static void steamHasSixSpells(GameTestHelper helper) {
         int count = 0;
         for (DeferredHolder<AbstractSpell, ? extends AbstractSpell> entry : ModSpells.SPELLS.getEntries()) {
             if (SpellRegistry.getSpell(entry.getId()).getSchoolType() == ModSchools.STEAM.get()) {
                 count++;
             }
         }
-        helper.assertTrue(count == 7, "expected 7 Arcane Steampunk spells, found " + count);
+        helper.assertTrue(count == 6, "expected 6 Arcane Steampunk spells, found " + count);
         helper.succeed();
     }
 

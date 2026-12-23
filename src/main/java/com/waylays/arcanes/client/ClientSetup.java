@@ -334,8 +334,6 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.UMBRA_SCENE.get(), com.waylays.arcanes.client.render.umbra.UmbraSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.REFLECT_SCENE.get(), com.waylays.arcanes.client.render.umbra.ReflectSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.DARK_DOUBLE.get(), com.waylays.arcanes.client.render.umbra.DoubleRenderer::new);
-        event.registerEntityRenderer(ModEntities.ECLIPSE_MISSILE.get(), com.waylays.arcanes.client.render.eclipse.EclipseMissileRenderer::new);
-        event.registerEntityRenderer(ModEntities.ECLIPSE_SCENE.get(), com.waylays.arcanes.client.render.eclipse.EclipseSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.STEAM_SCENE.get(), com.waylays.arcanes.client.render.steam.SteamSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.MAGNET_SCENE.get(), com.waylays.arcanes.client.render.magnet.MagnetSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.TERRA_SCENE.get(), com.waylays.arcanes.client.render.terra.TerraSceneRenderer::new);
@@ -402,7 +400,6 @@ public final class ClientSetup {
                     renderer.addLayer(new com.waylays.arcanes.client.render.terra.StoneArmorLayer(renderer));
                     renderer.addLayer(new com.waylays.arcanes.client.render.steam.SteamArmLayer(renderer));
                     renderer.addLayer(new com.waylays.arcanes.client.render.magnet.IronArmorLayer(renderer));
-                    renderer.addLayer(new com.waylays.arcanes.client.render.eclipse.EclipseLayer(renderer));
                 }
             }
         }
@@ -417,7 +414,6 @@ public final class ClientSetup {
                 renderer.addLayer(new com.waylays.arcanes.client.render.steam.SteamArmLayer(renderer));
                 // Magnetomancy's plates of iron
                 renderer.addLayer(new com.waylays.arcanes.client.render.magnet.IronArmorLayer(renderer));
-                renderer.addLayer(new com.waylays.arcanes.client.render.eclipse.EclipseLayer(renderer));
             }
         }
     }

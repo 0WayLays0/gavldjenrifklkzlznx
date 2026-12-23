@@ -6,7 +6,7 @@ All art is original (Iron's Spells' license forbids reusing its assets). Run fro
 Needs Pillow. Re-running overwrites the files it writes (see main() here and in explosion_assets.py, book_assets.py,
 errethys_assets.py, physical_assets.py, boss_assets.py, rune_assets.py, glyph_assets.py,
 token_assets.py, verdigris_assets.py, wall_assets.py, ritual_assets.py, gem_assets.py, gold_assets.py, cosmos_assets.py,
-bone_assets.py, wood_assets.py, water_assets.py, fire_assets.py, wind_assets.py, sand_assets.py, lotus_assets.py, aurora_assets.py, clockwork_assets.py, mend_assets.py, trap_assets.py, plant_assets.py, music_assets.py, creative_assets.py, scroll_assets.py, metier_assets.py, piege_assets.py, gale_assets.py, ring_assets.py, smoke_assets.py, aberration_assets.py, fist_assets.py, pollution_assets.py, claw_assets.py, obsidian_assets.py, arithmancy_assets.py, chronomancy_assets.py, scriptomancy_assets.py, alphard_assets.py, umbra_assets.py, steam_assets.py, eclipse_assets.py, magnet_assets.py, terra_assets.py, screen_fx_assets.py, screen_assets.py, goblin_assets.py and ozmek_assets.py) and nothing else.
+bone_assets.py, wood_assets.py, water_assets.py, fire_assets.py, wind_assets.py, sand_assets.py, lotus_assets.py, aurora_assets.py, clockwork_assets.py, mend_assets.py, trap_assets.py, plant_assets.py, music_assets.py, creative_assets.py, scroll_assets.py, metier_assets.py, piege_assets.py, gale_assets.py, ring_assets.py, smoke_assets.py, aberration_assets.py, fist_assets.py, pollution_assets.py, claw_assets.py, obsidian_assets.py, arithmancy_assets.py, chronomancy_assets.py, scriptomancy_assets.py, alphard_assets.py, umbra_assets.py, steam_assets.py, magnet_assets.py, terra_assets.py, screen_fx_assets.py, screen_assets.py, goblin_assets.py and ozmek_assets.py) and nothing else.
 """
 import json
 import math
@@ -753,8 +753,6 @@ def main():
     umbra_assets.main()
     import steam_assets
     steam_assets.main()
-    import eclipse_assets
-    eclipse_assets.main()
     import magnet_assets
     magnet_assets.main()
     import terra_assets

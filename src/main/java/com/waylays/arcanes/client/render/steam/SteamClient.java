@@ -78,7 +78,6 @@ public final class SteamClient {
         @SubscribeEvent
         public static void shaders(RegisterShadersEvent event) throws IOException {
             SteamLook.load(event);
-            com.waylays.arcanes.client.render.eclipse.EclipseJet.load(event);
         }
     }
 
