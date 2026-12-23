@@ -56,7 +56,23 @@ public final class EclipseClient {
     }
 
     public static EclipseSuit.State state(EclipseScene worn, float pt) {
-        return new EclipseSuit.State(worn.age(pt), worn.sinceEnding(pt), worn.open(pt), 1, worn.flying(pt) * (.42f + .75f * worn.fast(pt)), worn.heat() / 100);
+        return new EclipseSuit.State(worn.age(pt), worn.sinceEnding(pt), worn.open(pt), filling(worn, pt), thrust(worn, pt), worn.heat() / 100);
+    }
+
+    /** Its light, that beats while its sun fills again: slower and deeper the emptier it is. */
+    private static float filling(EclipseScene worn, float pt) {
+        float empty = 1 - worn.energy() / 100;
+        return empty < .02f || worn.flying() || !worn.whole() ? 1 : 1 - Math.min(.7f, .25f + empty * .6f) * (.5f + .5f * Mth.sin(worn.age(pt) * (.32f - .16f * empty)));
+    }
+
+    /** How hard its thrusters burn: they cough as they catch, breathe while it hangs still, swell as it is asked for more. */
+    private static float thrust(EclipseScene worn, float pt) {
+        float on = worn.flying(pt), t = worn.age(pt);
+        if (on <= 0) {
+            return 0;
+        }
+        float cough = on < 1 && worn.flying() ? .35f + .65f * Math.abs(Mth.sin(t * 2.3f)) * on : 1;
+        return on * on * cough * (.30f + .05f * Mth.sin(t * .31f) + .62f * worn.fast(pt) + (worn.boosting() ? .18f : 0));
     }
 
     // ---------------------------------------------------------------- the body

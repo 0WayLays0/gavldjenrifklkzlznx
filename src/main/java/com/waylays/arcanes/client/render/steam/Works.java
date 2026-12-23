@@ -252,97 +252,135 @@ final class Works {
         WaterMesh.put(c, p, e, ya * .06f, wa * .25f, argb, light, n);
     }
 
-    // ---------------------------------------------------------------- armour (in pixels: a sixteenth of a block), cut in facets
+    // ---------------------------------------------------------------- armour (in pixels: a sixteenth of a block), its plates curved and rounded
 
-    private static void flat(VertexConsumer c, PoseStack.Pose p, float[] a, float[] b, float[] d, float[] e, float[] uv, float ox, float oy, float oz, int argb, int light) {
-        float ux = d[0] - a[0], uy = d[1] - a[1], uz = d[2] - a[2], vx = e[0] - b[0], vy = e[1] - b[1], vz = e[2] - b[2];
-        float nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Mth.sqrt(nx * nx + ny * ny + nz * nz);
-        if (l < 1.0E-5f) {
-            return;
-        }
-        l = nx * ox + ny * oy + nz * oz < 0 ? -l : l;
-        float[][] at = {a, b, d, e};
-        for (int i = 0; i < 4; i++) {
-            put(c, p, at[i][0] / 16, at[i][1] / 16, at[i][2] / 16, uv[2 * i], uv[2 * i + 1], argb, light, nx / l, ny / l, nz / l);
-        }
+    /** Between {@code b} and {@code c}, on a curve that comes from {@code a} and goes on to {@code d}. */
+    private static float curve(float a, float b, float c, float d, float t) {
+        return b + .5f * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
     }
 
-    /**
-     * A sleeve of flat facets: its section {@code sec} (x, z, ...: 1 at its sides) as wide and deep as each of {@code rows} says
-     * (height, half its width, half its depth, how far back its middle is); closed round and at both ends if {@code whole},
-     * else a plate {@code thick} at its edges.
-     */
-    static void facet(VertexConsumer c, PoseStack.Pose p, float[] sec, boolean whole, float thick, float[] rows, int argb, int light) {
-        int n = sec.length / 2, m = rows.length / 4, sides = whole ? n : n - 1;
-        float[][][] at = new float[m][n][], in = new float[m][n][];
+    /** {@code pts} ({@code of} numbers each) with {@code k} steps between each two, on a curve through them; closed on itself or not. */
+    private static float[] smoothed(float[] pts, int of, int k, boolean closed, float bend) {
+        int n = pts.length / of, spans = closed ? n : n - 1, m = closed ? spans * k : spans * k + 1;
+        float[] out = new float[m * of];
         for (int i = 0; i < m; i++) {
-            float hx = rows[4 * i + 1], hz = rows[4 * i + 2], cz = rows[4 * i + 3];
-            for (int s = 0; s < n; s++) {
-                float x = sec[2 * s] * hx, z = sec[2 * s + 1] * hz, l = Math.max(.01f, Mth.sqrt(x * x + z * z)), k = Math.max(0, 1 - thick / l);
-                at[i][s] = new float[]{x, rows[4 * i], cz + z};
-                in[i][s] = new float[]{x * k, rows[4 * i], cz + z * k};
+            int s = Math.min(i / k, spans - 1);
+            float t = (i - s * k) / (float) k;
+            for (int c = 0; c < of; c++) {
+                float a = pts[(closed ? (s + n - 1) % n : Math.max(0, s - 1)) * of + c], p = pts[s * of + c], q = pts[(closed ? (s + 1) % n : Math.min(n - 1, s + 1)) * of + c], d = pts[(closed ? (s + 2) % n : Math.min(n - 1, s + 2)) * of + c];
+                out[i * of + c] = Mth.lerp(bend, Mth.lerp(t, p, q), curve(a, p, q, d, t));
+            }
+        }
+        return out;
+    }
+
+    /** A net of points, drawn smooth: which way each faces is worked out from those round it, and turned the way of {@code out}. */
+    private static void net(VertexConsumer c, PoseStack.Pose p, float[][][] at, float[][][] out, boolean closed, float u0, float u1, float v0, float v1, int argb, int light) {
+        int m = at.length, n = at[0].length, sides = closed ? n : n - 1;
+        float[][][] nor = new float[m][n][3];
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
+                float[] a = at[Math.max(0, i - 1)][j], b = at[Math.min(m - 1, i + 1)][j], d = at[i][closed ? (j + n - 1) % n : Math.max(0, j - 1)], e = at[i][closed ? (j + 1) % n : Math.min(n - 1, j + 1)];
+                float ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = e[0] - d[0], vy = e[1] - d[1], vz = e[2] - d[2];
+                float nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Mth.sqrt(nx * nx + ny * ny + nz * nz);
+                float[] o = out[i][j];
+                if (l < 1.0E-5f) {
+                    float ol = Math.max(1.0E-5f, Mth.sqrt(o[0] * o[0] + o[1] * o[1] + o[2] * o[2]));
+                    nor[i][j] = new float[]{o[0] / ol, o[1] / ol, o[2] / ol};
+                } else {
+                    l = nx * o[0] + ny * o[1] + nz * o[2] < 0 ? -l : l;
+                    nor[i][j] = new float[]{nx / l, ny / l, nz / l};
+                }
             }
         }
         for (int i = 0; i < m - 1; i++) {
-            float va = i / (m - 1f), vb = (i + 1) / (m - 1f);
-            for (int s = 0; s < sides; s++) {
-                int t = (s + 1) % n;
-                float ua = s / (float) sides, ub = (s + 1) / (float) sides, ox = at[i][s][0] + at[i][t][0], oz = at[i][s][2] + at[i][t][2] - 2 * rows[4 * i + 3];
-                flat(c, p, at[i][s], at[i + 1][s], at[i + 1][t], at[i][t], new float[]{ua, va, ua, vb, ub, vb, ub, va}, ox, 0, oz, argb, light);
-            }
-            if (!whole) {
-                float ex = at[i][0][0] - at[i][1][0], ez = at[i][0][2] - at[i][1][2], fx = at[i][n - 1][0] - at[i][n - 2][0], fz = at[i][n - 1][2] - at[i][n - 2][2];
-                flat(c, p, at[i][0], at[i + 1][0], in[i + 1][0], in[i][0], EDGE, ex, 0, ez, argb, light);
-                flat(c, p, at[i][n - 1], at[i + 1][n - 1], in[i + 1][n - 1], in[i][n - 1], EDGE, fx, 0, fz, argb, light);
-            }
-        }
-        for (int e = 0; e < 2; e++) {
-            int i = e * (m - 1);
-            float[] mid = {0, rows[4 * i], rows[4 * i + 3]};
-            for (int s = 0; s < sides; s++) {
-                int t = (s + 1) % n;
-                flat(c, p, at[i][s], at[i][t], whole ? mid : in[i][t], whole ? mid : in[i][s], EDGE, 0, e == 0 ? -1 : 1, 0, argb, light);
+            float va = Mth.lerp(i / (m - 1f), v0, v1), vb = Mth.lerp((i + 1) / (m - 1f), v0, v1);
+            for (int j = 0; j < sides; j++) {
+                int k = (j + 1) % n;
+                float ua = Mth.lerp(j / (float) sides, u0, u1), ub = Mth.lerp((j + 1) / (float) sides, u0, u1);
+                px(c, p, at[i][j], ua, va, argb, light, nor[i][j]);
+                px(c, p, at[i + 1][j], ua, vb, argb, light, nor[i + 1][j]);
+                px(c, p, at[i + 1][k], ub, vb, argb, light, nor[i + 1][k]);
+                px(c, p, at[i][k], ub, va, argb, light, nor[i][k]);
             }
         }
     }
 
-    private static final float[] EDGE = {.5f, .5f, .56f, .5f, .56f, .54f, .5f, .54f};
+    private static void px(VertexConsumer c, PoseStack.Pose p, float[] at, float u, float v, int argb, int light, float[] n) {
+        put(c, p, at[0] / 16, at[1] / 16, at[2] / 16, u, v, argb, light, n[0], n[1], n[2]);
+    }
 
     /**
-     * A plate cut to any outline in space ({@code pts}: x, y, z, ...), its middle raised by {@code peak} so that light breaks on
-     * it, {@code thick}, chamfered by {@code bevel}; it faces the way ({@code ox}, {@code oy}, {@code oz}) does.
+     * A sleeve: its section {@code sec} (x, z, ...: 1 at its sides) as wide and deep as each of {@code rows} says (height, half its
+     * width, half its depth, how far back its middle is), all of it on curves through those; closed round and at both ends if
+     * {@code whole}, else a plate {@code thick} at its edges, which are rolled in.
+     */
+    static void facet(VertexConsumer c, PoseStack.Pose p, float[] sec, boolean whole, float thick, float[] rows, int argb, int light) {
+        float[] q = smoothed(sec, 2, sec.length > 20 ? 2 : 3, whole, .85f), r = smoothed(rows, 4, 3, false, .9f);
+        int n = q.length / 2, m = r.length / 4;
+        // Two more rows at each end (and columns, on a plate): its edge rolled in, then in to the body
+        int up = 2, side = whole ? 0 : 2, mm = m + 2 * up, nn = n + 2 * side;
+        float lip = whole ? .22f : thick * .55f;
+        float[][][] at = new float[mm][nn][], out = new float[mm][nn][];
+        for (int i = 0; i < mm; i++) {
+            int k = Mth.clamp(i - up, 0, m - 1), past = Math.max(up - i, i - up - m + 1);
+            for (int j = 0; j < nn; j++) {
+                int l = Mth.clamp(j - side, 0, n - 1), over = whole ? 0 : Math.max(side - j, j - side - n + 1);
+                int deep = Math.max(Math.max(0, past), Math.max(0, over));
+                float x = q[2 * l] * r[4 * k + 1], z = q[2 * l + 1] * r[4 * k + 2], far = Math.max(.01f, Mth.sqrt(x * x + z * z));
+                float in = deep == 0 ? 0 : deep == 1 ? lip * .45f : whole ? far * .999f : thick;
+                float y = r[4 * k] + (past <= 0 ? 0 : (i < up ? -1 : 1) * lip * (past == 1 ? .75f : .8f));
+                at[i][j] = new float[]{x * (1 - in / far), y, r[4 * k + 3] + z * (1 - in / far)};
+                out[i][j] = new float[]{x / far, past <= 0 ? 0 : (i < up ? -1.2f : 1.2f), z / far};
+            }
+        }
+        net(c, p, at, out, whole, 0, 1, 0, 1, argb, light);
+    }
+
+    /**
+     * A plate cut to any outline in space ({@code pts}: x, y, z, ...), its sides and corners eased, swollen by {@code peak} at its
+     * middle, {@code thick}, its edge rounded over {@code bevel}; it faces the way ({@code ox}, {@code oy}, {@code oz}) does.
      */
     static void shard(VertexConsumer c, PoseStack.Pose p, float thick, float bevel, float peak, float ox, float oy, float oz, float[] pts, int argb, int light) {
-        int n = pts.length / 3;
+        float[] q = smoothed(pts, 3, 4, true, .42f);
+        int n = q.length / 3;
         float[] mid = new float[3], out = new float[3];
-        for (int i = 0; i < pts.length; i++) {
-            mid[i % 3] += pts[i] / n;
+        for (int i = 0; i < q.length; i++) {
+            mid[i % 3] += q[i] / n;
         }
         for (int i = 0; i < n; i++) {
             int j = (i + 1) % n;
-            float ax = pts[3 * i] - mid[0], ay = pts[3 * i + 1] - mid[1], az = pts[3 * i + 2] - mid[2], bx = pts[3 * j] - mid[0], by = pts[3 * j + 1] - mid[1], bz = pts[3 * j + 2] - mid[2];
+            float ax = q[3 * i] - mid[0], ay = q[3 * i + 1] - mid[1], az = q[3 * i + 2] - mid[2], bx = q[3 * j] - mid[0], by = q[3 * j + 1] - mid[1], bz = q[3 * j + 2] - mid[2];
             out[0] += ay * bz - az * by;
             out[1] += az * bx - ax * bz;
             out[2] += ax * by - ay * bx;
         }
         float l = Math.max(1.0E-5f, Mth.sqrt(out[0] * out[0] + out[1] * out[1] + out[2] * out[2])) * (out[0] * ox + out[1] * oy + out[2] * oz < 0 ? -1 : 1);
         float nx = out[0] / l, ny = out[1] / l, nz = out[2] / l;
-        float[] top = {mid[0] + nx * (thick + peak), mid[1] + ny * (thick + peak), mid[2] + nz * (thick + peak)};
-        for (int i = 0; i < n; i++) {
-            int j = (i + 1) % n;
-            float[] a = {pts[3 * i], pts[3 * i + 1], pts[3 * i + 2]}, b = {pts[3 * j], pts[3 * j + 1], pts[3 * j + 2]};
-            float[] ha = {a[0] + nx * thick * .4f, a[1] + ny * thick * .4f, a[2] + nz * thick * .4f}, hb = {b[0] + nx * thick * .4f, b[1] + ny * thick * .4f, b[2] + nz * thick * .4f};
-            float[] ta = inner(a, mid, bevel, nx * thick, ny * thick, nz * thick), tb = inner(b, mid, bevel, nx * thick, ny * thick, nz * thick);
-            float ua = .5f + .42f * Mth.cos(i * Mth.TWO_PI / n), va = .5f + .42f * Mth.sin(i * Mth.TWO_PI / n), ub = .5f + .42f * Mth.cos((i + 1) * Mth.TWO_PI / n), vb = .5f + .42f * Mth.sin((i + 1) * Mth.TWO_PI / n);
-            float ex = (a[0] + b[0]) / 2 - mid[0], ey = (a[1] + b[1]) / 2 - mid[1], ez = (a[2] + b[2]) / 2 - mid[2];
-            flat(c, p, top, ta, tb, top, new float[]{.5f, .5f, ua, va, ub, vb, .5f, .5f}, nx, ny, nz, argb, light);
-            flat(c, p, ta, ha, hb, tb, new float[]{ua, va, .02f, .3f, .02f, .7f, ub, vb}, nx + ex, ny + ey, nz + ez, argb, light);
-            flat(c, p, ha, a, b, hb, EDGE, ex, ey, ez, argb, light);
+        // From what it lies on, up its side, round its edge, over its face to its middle: how far in, how high
+        float[][] ring = {{0, 0}, {0, .55f}, {.30f, .86f}, {1, 1}, {1.6f, 1.02f}};
+        int rounds = ring.length, m = rounds + 4;
+        float[][][] at = new float[m][n][], way = new float[m][n][];
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
+                float dx = mid[0] - q[3 * j], dy = mid[1] - q[3 * j + 1], dz = mid[2] - q[3 * j + 2], far = Math.max(.01f, Mth.sqrt(dx * dx + dy * dy + dz * dz));
+                float edge = Math.min(.55f, ring[rounds - 1][0] * bevel / far), k, h;
+                if (i < rounds) {
+                    k = Math.min(.55f, ring[i][0] * bevel / far);
+                    h = thick * ring[i][1];
+                } else {
+                    float t = (i - rounds + 1) / 4f;
+                    k = Mth.lerp(t, edge, 1);
+                    h = thick * 1.02f;
+                }
+                float swell = 1 - (1 - k) * (1 - k);
+                h += peak * .8f * swell * Math.min(1, i / 3f);
+                at[i][j] = new float[]{q[3 * j] + dx * k + nx * h, q[3 * j + 1] + dy * k + ny * h, q[3 * j + 2] + dz * k + nz * h};
+                float side = i < 2 ? 1.5f : i == 2 ? .8f : .05f;
+                way[i][j] = new float[]{nx - dx / far * side, ny - dy / far * side, nz - dz / far * side};
+            }
         }
-    }
-
-    private static float[] inner(float[] a, float[] mid, float by, float x, float y, float z) {
-        float dx = mid[0] - a[0], dy = mid[1] - a[1], dz = mid[2] - a[2], k = Math.min(.85f, by / Math.max(.01f, Mth.sqrt(dx * dx + dy * dy + dz * dz)));
-        return new float[]{a[0] + dx * k + x, a[1] + dy * k + y, a[2] + dz * k + z};
+        // Its texture runs in from its edge, that is worn bright
+        net(c, p, at, way, true, .05f, .95f, .015f, .5f, argb, light);
     }
 }

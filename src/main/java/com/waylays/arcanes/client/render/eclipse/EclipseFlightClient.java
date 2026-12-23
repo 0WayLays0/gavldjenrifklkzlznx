@@ -11,12 +11,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -35,7 +32,7 @@ import java.util.Map;
 
 /**
  * Flying with the Eclipse Frame, on the client: jump twice to take off or to let go, steer with the usual keys, drive it with V (or
- * the sprint key); the lean of the eyes in a turn, the roar and the trail of whoever flies near.
+ * the sprint key); the lean of the eyes in a turn, the roar of whoever flies near.
  */
 @EventBusSubscriber(modid = ArcanesOublies.MODID, value = Dist.CLIENT)
 public final class EclipseFlightClient {
@@ -109,7 +106,7 @@ public final class EclipseFlightClient {
         around(mc);
     }
 
-    /** What is heard and left behind of everyone flying near. */
+    /** What is heard of everyone flying near. */
     private static void around(Minecraft mc) {
         ROARS.values().removeIf(AbstractTickableSoundInstance::isStopped);
         for (Entity e : mc.level.entitiesForRendering()) {
@@ -120,20 +117,6 @@ public final class EclipseFlightClient {
                 Roar roar = new Roar(s);
                 ROARS.put(s.getId(), roar);
                 mc.getSoundManager().play(roar);
-            }
-            LivingEntity b = s.bearer();
-            float fast = s.fast(1);
-            if (b == mc.player && mc.options.getCameraType().isFirstPerson() && fast < .5f) {
-                continue;
-            }
-            Vec3 at = b.position().add(b.getLookAngle().scale(-1.1 * fast)), back = b.getDeltaMovement().scale(-.12);
-            if (fast > .45f) {
-                for (int i = 0; i < 3; i++) {
-                    Vec3 p = at.subtract(b.getDeltaMovement().scale(i / 3.0));
-                    mc.level.addParticle(ParticleTypes.END_ROD, p.x + (mc.level.random.nextDouble() - .5) * .25, p.y + .3 + mc.level.random.nextDouble() * .2, p.z + (mc.level.random.nextDouble() - .5) * .25, back.x, back.y, back.z);
-                }
-            } else if (mc.level.getGameTime() % 3 == 0) {
-                mc.level.addParticle(ParticleTypes.CLOUD, at.x + (mc.level.random.nextDouble() - .5) * .3, at.y - .3, at.z + (mc.level.random.nextDouble() - .5) * .3, 0, -.12, 0);
             }
         }
     }

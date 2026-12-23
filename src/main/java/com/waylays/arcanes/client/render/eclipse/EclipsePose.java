@@ -29,6 +29,10 @@ public final class EclipsePose {
         if (fly > 0) {
             flying(m, fly, s.fast(pt), lean(e, s, pt), ageInTicks);
         }
+        float down = down(e, s, pt);
+        if (down > 0) {
+            landing(m, down);
+        }
         float age = s.age(pt), w = ramp(age, 0, 7) * (1 - ramp(age, EclipseTimes.WHOLE + 8, EclipseTimes.WHOLE + 18));
         if (w <= 0) {
             return;
@@ -51,6 +55,30 @@ public final class EclipsePose {
     static float lean(LivingEntity e, EclipseScene s, float pt) {
         float q = Mth.clamp(s.fast(pt) * 1.35f, 0, 1);
         return s.flying(pt) * q * q * (3 - 2 * q) * (Mth.HALF_PI + Mth.clamp(e.getViewXRot(pt), -70, 70) * Mth.DEG_TO_RAD) * .92f;
+    }
+
+    /** How deep they are in their landing (0 to 1): down at once, up again little by little. Only on the ground. */
+    private static float down(LivingEntity e, EclipseScene s, float pt) {
+        float t = s.sinceLanding(pt);
+        return e.onGround() && t < 24 ? ramp(t, 0, 4) * (1 - ramp(t, 11, 23)) : 0;
+    }
+
+    /** One knee to the ground, a fist beside it, the other arm thrown back. */
+    private static void landing(HumanoidModel<?> m, float w) {
+        for (ModelPart p : new ModelPart[]{m.head, m.body, m.rightArm, m.leftArm, m.rightLeg, m.leftLeg}) {
+            p.y += 5.2f * w;
+        }
+        m.body.xRot += .55f * w;
+        m.rightLeg.z += 5.6f * w;
+        m.leftLeg.z += 5.6f * w;
+        m.rightLeg.y -= 1.4f * w;
+        m.leftLeg.y -= 1.4f * w;
+        set(m.rightLeg, w, -1.45f, .10f, .06f);
+        set(m.leftLeg, w, -.05f, -.08f, -.06f);
+        set(m.rightArm, w, .95f, 0, .62f);
+        set(m.leftArm, w, -.42f, 0, -.10f);
+        m.head.xRot = Mth.lerp(w * .7f, m.head.xRot, .35f);
+        m.hat.copyFrom(m.head);
     }
 
     /** Hanging in the air: arms out, palms to the ground, one leg a little behind; at speed: all of it drawn into one line. */
@@ -86,6 +114,10 @@ public final class EclipsePose {
         EclipseScene s = EclipseScene.worn(e);
         if (s != null && s.flying()) {
             return Mth.lerp(Mth.clamp(s.fast(1) * 1.5f, 0, 1), right ? .55f : .28f, .05f);
+        }
+        float down = s == null ? 0 : down(e, s, 1);
+        if (down > 0) {
+            return Mth.lerp(down, .07f, right ? 1.55f : 1.50f);
         }
         return .07f + Mth.clamp(amount, 0, 1) * (1.15f * Math.max(0, step) + .25f * Math.max(0, -leg.xRot)) + (e.isCrouching() ? .35f : 0);
     }

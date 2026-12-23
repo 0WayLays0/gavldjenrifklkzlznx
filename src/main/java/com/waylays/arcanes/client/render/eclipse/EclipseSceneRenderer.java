@@ -1,7 +1,9 @@
 package com.waylays.arcanes.client.render.eclipse;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.client.render.ElementFx;
+import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.client.render.SceneBuffers;
 import com.waylays.arcanes.client.render.WaterViews;
 import com.waylays.arcanes.client.render.boss.BossMesh;
@@ -17,6 +19,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /** What is seen round whoever calls the Eclipse Frame: rings of light on the ground, threads of it drawn in to the sun, the blow of its waking. */
 public class EclipseSceneRenderer extends EntityRenderer<EclipseScene> {
@@ -36,7 +41,11 @@ public class EclipseSceneRenderer extends EntityRenderer<EclipseScene> {
     public void render(EclipseScene e, float yaw, float pt, PoseStack ps, MultiBufferSource out, int light) {
         float age = e.age(pt);
         LivingEntity bearer = e.bearer();
-        if (bearer == null || e.ending() || age > EclipseTimes.WHOLE + 16) {
+        if (bearer == null) {
+            return;
+        }
+        trail(e, bearer, pt, ps, out);
+        if (e.ending() || age > EclipseTimes.WHOLE + 16) {
             return;
         }
         SceneBuffers b = SceneBuffers.begin();
@@ -69,6 +78,50 @@ public class EclipseSceneRenderer extends EntityRenderer<EclipseScene> {
         }
         ps.popPose();
         b.flush(out);
+    }
+
+    /** What its thrusters leave where it went: two streams, that widen, tear and fade as they are left behind. */
+    private static void trail(EclipseScene e, LivingEntity bearer, float pt, PoseStack ps, MultiBufferSource out) {
+        float fast = Math.max(e.fast(pt), Math.min(1, e.trail.size() / 40f)), there = BossMesh.ramp(e.fast(pt), .12f, .45f);
+        if (e.trail.size() < 3 || there <= 0) {
+            return;
+        }
+        Vec3 from = e.getPosition(pt), look = bearer.getViewVector(pt);
+        List<Vector3f> at = new ArrayList<>();
+        // From behind their boots, as they lie along their way
+        at.add(bearer.getPosition(pt).add(0, .95, 0).subtract(look.scale(1.5)).subtract(from).toVector3f());
+        int n = 0;
+        for (Vec3 p : e.trail) {
+            if (n++ > 1) {
+                at.add(p.add(0, .95, 0).subtract(look.scale(.6)).subtract(from).toVector3f());
+            }
+        }
+        SceneBuffers b = SceneBuffers.begin();
+        VertexConsumer c = EclipseJet.of(b);
+        for (int s = -1; s <= 1; s += 2) {
+            int burn = EclipseJet.look(.30f + .15f * fast, e.heat() / 100, s < 0 ? .2f : .7f, .55f * there);
+            for (int i = 0; i + 1 < at.size(); i++) {
+                Vector3f a = at.get(i), d = at.get(i + 1), way = new Vector3f(d).sub(a);
+                if (way.lengthSquared() < 1.0E-4f) {
+                    continue;
+                }
+                way.normalize();
+                Vector3f side = BossMesh.across(way), up = new Vector3f(way).cross(side).normalize();
+                float v0 = .12f + .88f * i / (at.size() - 1), v1 = .12f + .88f * (i + 1) / (at.size() - 1), w0 = .20f + .45f * v0, w1 = .20f + .45f * v1;
+                for (Vector3f wide : new Vector3f[]{side, up}) {
+                    Vector3f face = new Vector3f(way).cross(wide).normalize();
+                    corner(c, ps.last(), a, side, s, wide, -w0, 0, v0, burn, face);
+                    corner(c, ps.last(), d, side, s, wide, -w1, 0, v1, burn, face);
+                    corner(c, ps.last(), d, side, s, wide, w1, 1, v1, burn, face);
+                    corner(c, ps.last(), a, side, s, wide, w0, 1, v0, burn, face);
+                }
+            }
+        }
+        b.flush(out);
+    }
+
+    private static void corner(VertexConsumer c, PoseStack.Pose p, Vector3f at, Vector3f side, int s, Vector3f wide, float w, float u, float v, int look, Vector3f n) {
+        RenderHelper.vertex(c, p, at.x + side.x * s * .13f + wide.x * w, at.y + side.y * s * .13f + wide.y * w, at.z + side.z * s * .13f + wide.z * w, u, v, look, FULL, n.x, n.y, n.z);
     }
 
     private static void ring(MultiBufferSource b, PoseStack.Pose p, float y, float r0, float r1, float turn, int rgb, float k) {

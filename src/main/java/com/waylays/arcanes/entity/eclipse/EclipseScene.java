@@ -58,6 +58,8 @@ public class EclipseScene extends SpellEffectEntity {
 
     /** Client: how far its bearer had walked at their last step; how fast they fly ahead (0 to 1), and did the tick before. */
     private float walked, fast, fastO;
+    /** Client: where it has flown, the last place first. */
+    public final java.util.ArrayDeque<Vec3> trail = new java.util.ArrayDeque<>();
     /** Server: the same three as above, to the last crumb; when its plates were last struck. */
     private float energy = 100, heat, plates = 100;
     private int struckAt = -1000;
@@ -153,6 +155,12 @@ public class EclipseScene extends SpellEffectEntity {
     /** How far it has taken off (0 to 1). */
     public float flying(float partialTicks) {
         return ending() ? 0 : turned(DATA_FLYING, partialTicks, 9);
+    }
+
+    /** Ticks since it last set its bearer down; a great many if it never has, or flies. */
+    public float sinceLanding(float partialTicks) {
+        int at = this.entityData.get(DATA_FLYING);
+        return at < 0 && !ending() ? since(-at, partialTicks) : 10000;
     }
 
     public boolean boosting() {
@@ -271,6 +279,12 @@ public class EclipseScene extends SpellEffectEntity {
                 fastO = fast;
                 double ahead = flying() ? new Vec3(bearer.getX() - bearer.xo, bearer.getY() - bearer.yo, bearer.getZ() - bearer.zo).dot(bearer.getLookAngle()) : 0;
                 fast += (Mth.clamp((float) (ahead / EclipseFlight.DRIVEN), 0, 1) - fast) * .22f;
+                if (flying()) {
+                    trail.addFirst(bearer.position());
+                }
+                if (!trail.isEmpty() && (!flying() || trail.size() > 20)) {
+                    trail.removeLast();
+                }
             }
             return;
         }

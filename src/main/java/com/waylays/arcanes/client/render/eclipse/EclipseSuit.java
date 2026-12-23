@@ -1,7 +1,9 @@
 package com.waylays.arcanes.client.render.eclipse;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.ArcanesOublies;
+import com.waylays.arcanes.client.render.RenderHelper;
 import com.waylays.arcanes.client.render.boss.BossMesh;
 import com.waylays.arcanes.client.render.steam.Metal;
 import com.waylays.arcanes.client.render.steam.Piece;
@@ -142,7 +144,7 @@ public final class EclipseSuit {
                 .sleeve(DEEP, CUT, 3.9f, 1.15f, 1.25f, .1f, 4.7f, 1.35f, 1.7f, -.1f, 5.4f, 1.55f, 2.4f, -.5f, 6.05f, 1.65f, 2.65f, -.65f)
                 .shard(SILVER, .3f, .25f, .15f, 0, -.7f, -1, 0, 3.8f, -1.6f, 1.1f, 4.5f, -1.8f, 1.35f, 5.9f, -2.6f, .8f, 6.0f, -3.5f, -.8f, 6.0f, -3.5f, -1.35f, 5.9f, -2.6f, -1.1f, 4.5f, -1.8f)
                 .shard(GRAPHITE, .3f, .2f, .1f, 0, 0, 1, 0, 3.6f, 1.5f, .9f, 4.2f, 1.6f, .7f, 5.9f, 1.9f, -.7f, 5.9f, 1.9f, -.9f, 4.2f, 1.6f), p -> p
-                .box(LIGHT, 0, 6.08f / 16, -.6f / 16, .55f / 16, .06f / 16, 1.7f / 16));
+                .box(LIGHT, 0, 6.24f / 16, -.6f / 16, .55f / 16, .06f / 16, 1.7f / 16));
         // The greave, keeled; the calf behind it; a line of light where they meet
         add(to, 18 + late, 0, 2.6f, -1.5f, 0, .1f, -1, p -> p
                 .lame(GRAPHITE, KEEL, .35f, .7f, 1.5f, 1.75f, 0, 1.9f, 1.72f, 2.05f, 0, 4.4f, 1.1f, 1.4f, 0)
@@ -328,6 +330,16 @@ public final class EclipseSuit {
 
     /** What of it lies on {@code part}, in that part's own frame. */
     public static void draw(PoseStack ps, MultiBufferSource b, Part part, State st, int light) {
+        ps.pushPose();
+        if (part == Part.HEAD) {
+            // A man's head, not a block's
+            ps.scale(.88f, .88f, .88f);
+        }
+        pieces(ps, b, part, st, light);
+        ps.popPose();
+    }
+
+    private static void pieces(PoseStack ps, MultiBufferSource b, Part part, State st, int light) {
         under(ps, b, part, st, light);
         float power = power(st);
         for (Plate p : PLATES.get(part.ordinal())) {
@@ -367,11 +379,11 @@ public final class EclipseSuit {
         if (st.thrust > .01f) {
             float d = st.thrust;
             switch (part) {
-                case RIGHT_SHIN, LEFT_SHIN -> jet(ps, b, st, 0, 6.1f, -.4f, 0, 1, .10f, .22f + .85f * d, 1.35f, part.ordinal());
-                case RIGHT_FOREARM, LEFT_FOREARM -> jet(ps, b, st, 0, 7.4f, 0, 0, 1, 0, .10f + .34f * d, .62f, part.ordinal());
+                case RIGHT_SHIN, LEFT_SHIN -> jet(ps, b, st, 0, 6.1f, -.4f, 0, 1, .10f, .75f + 1.35f * d, 1.35f + .5f * d, part.ordinal());
+                case RIGHT_FOREARM, LEFT_FOREARM -> jet(ps, b, st, 0, 7.4f, 0, 0, 1, 0, .42f + .6f * d, .62f + .3f * d, part.ordinal());
                 case BODY -> {
-                    jet(ps, b, st, -1.95f, 5.0f, 2.8f, 0, .78f, .62f, .12f + .75f * d, .85f, 11);
-                    jet(ps, b, st, 1.95f, 5.0f, 2.8f, 0, .78f, .62f, .12f + .75f * d, .85f, 12);
+                    jet(ps, b, st, -1.95f, 5.0f, 2.8f, 0, .78f, .62f, .40f + 1.2f * d, .85f + .45f * d, 11);
+                    jet(ps, b, st, 1.95f, 5.0f, 2.8f, 0, .78f, .62f, .40f + 1.2f * d, .85f + .45f * d, 12);
                 }
                 default -> {
                 }
@@ -379,27 +391,32 @@ public final class EclipseSuit {
         }
     }
 
-    /** A jet of light from (x, y, z) (pixels) along a way, {@code far} blocks long, {@code wide} pixels at its mouth: white within, colder without, amber as it heats. */
+    /**
+     * What a thruster breathes, from (x, y, z) (pixels) along a way, {@code far} blocks long, {@code wide} pixels at its mouth: four
+     * sheets crossed on its axis, on which {@link EclipseJet} burns, and the light of its mouth.
+     */
     private static void jet(PoseStack ps, MultiBufferSource b, State st, float x, float y, float z, float dx, float dy, float dz, float far, float wide, int seed) {
         Vector3f way = new Vector3f(dx, dy, dz).normalize(), u = BossMesh.across(way), v = new Vector3f(way).cross(u).normalize(), at = px(x, y, z);
-        float t = st.age, live = 1 + .10f * Mth.sin(t * 2.9f + seed) + .07f * Mth.sin(t * 5.3f + seed * 2), k = Math.min(1, st.thrust * 2);
-        int cold = BossMesh.mix(COLD, 0xFFA64A, st.heat);
-        for (int layer = 0; layer < 2; layer++) {
-            float r = wide / 16 * (layer == 0 ? 1.25f : .62f), l = far * live * (layer == 0 ? 1 : .62f);
-            int rgb = layer == 0 ? cold : WHITE;
-            for (int i = 0; i < 10; i++) {
-                Vector3f a0 = rim(at, way, u, v, i, r, 0), a1 = rim(at, way, u, v, i + 1, r, 0), m0 = rim(at, way, u, v, i, r * .85f, l * .35f), m1 = rim(at, way, u, v, i + 1, r * .85f, l * .35f), tip = new Vector3f(way).mul(l).add(at);
-                float near = (layer == 0 ? .42f : .8f) * k;
-                BossMesh.quad2(BossMesh.light(b, BossMesh.GLOW), ps.last(), a0, m0, m1, a1, .5f, .5f, .5f, .5f, .5f, .5f, .5f, .5f, BossMesh.glow(rgb, near), BossMesh.glow(rgb, near * .7f), FULL, new Vector3f());
-                BossMesh.quad2(BossMesh.light(b, BossMesh.GLOW), ps.last(), m0, tip, tip, m1, .5f, .5f, .5f, .5f, .5f, .5f, .5f, .5f, BossMesh.glow(rgb, near * .7f), BossMesh.glow(rgb, 0), FULL, new Vector3f());
-            }
+        float k = Mth.clamp(st.thrust, 0, 1), r = wide / 16 * 2.6f;
+        int look = EclipseJet.look(k, st.heat, (seed * 37 % 100) / 100f, Math.min(1, st.thrust * 5));
+        VertexConsumer c = EclipseJet.of(b);
+        Vector3f back = new Vector3f(way).mul(-wide / 16 * .35f).add(at), tip = new Vector3f(way).mul(far).add(at);
+        for (int i = 0; i < 4; i++) {
+            float a = i * Mth.PI / 4 + seed;
+            Vector3f side = new Vector3f(u).mul(Mth.cos(a) * r).add(new Vector3f(v).mul(Mth.sin(a) * r)), n = new Vector3f(way).cross(side).normalize();
+            corner(c, ps.last(), back, side, -1, 0, look, n);
+            corner(c, ps.last(), tip, side, -1, 1, look, n);
+            corner(c, ps.last(), tip, side, 1, 1, look, n);
+            corner(c, ps.last(), back, side, 1, 0, look, n);
         }
-        BossMesh.plate(BossMesh.light(b, BossMesh.GLOW), ps.last(), new Vector3f(way).mul(.02f).add(at), u, v, wide / 16 * 5, BossMesh.glow(cold, .5f * k), FULL);
+        float live = 1 + .12f * Mth.sin(st.age * 2.9f + seed) + .08f * Mth.sin(st.age * 5.3f + seed * 2);
+        int cold = BossMesh.mix(COLD, 0xFFA64A, st.heat);
+        BossMesh.plate(BossMesh.light(b, BossMesh.GLOW), ps.last(), new Vector3f(way).mul(.03f).add(at), u, v, wide / 16 * (4.5f + 3.5f * k) * live, BossMesh.glow(cold, .55f * Math.min(1, st.thrust * 3)), FULL);
+        BossMesh.plate(BossMesh.light(b, BossMesh.GLOW), ps.last(), new Vector3f(way).mul(.035f).add(at), u, v, wide / 16 * 2.3f * live, BossMesh.glow(WHITE, .95f * Math.min(1, st.thrust * 4)), FULL);
     }
 
-    private static Vector3f rim(Vector3f at, Vector3f way, Vector3f u, Vector3f v, int i, float r, float along) {
-        float a = i * Mth.TWO_PI / 10;
-        return new Vector3f(u).mul(Mth.cos(a) * r).add(new Vector3f(v).mul(Mth.sin(a) * r)).add(new Vector3f(way).mul(along)).add(at);
+    private static void corner(VertexConsumer c, PoseStack.Pose p, Vector3f at, Vector3f side, float s, float along, int look, Vector3f n) {
+        RenderHelper.vertex(c, p, at.x + side.x * s, at.y + side.y * s, at.z + side.z * s, .5f + .5f * s, along, look, FULL, n.x, n.y, n.z);
     }
 
     /** Whether the body's own part is not to be seen any more: the weave is all over it. */
