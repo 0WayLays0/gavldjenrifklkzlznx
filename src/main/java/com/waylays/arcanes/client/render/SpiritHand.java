@@ -16,7 +16,7 @@ import java.util.List;
  * the middle of the open fingers' last joints.
  */
 final class SpiritHand {
-    private static final int POSES = 9, PALM_AROUND = 20, FINGER_AROUND = 12, FINGER_LONG = 15;
+    private static final int POSES = 9, PALM_AROUND = 16, FINGER_AROUND = 8, FINGER_LONG = 15;
     private static final float[] FINGER_X = {.225f, .078f, -.075f, -.218f}, FINGER_LEN = {.94f, 1.04f, .98f, .8f};
     /** The joints of a finger, how much each bends in a fist and at rest (degrees). */
     private static final float[] JOINT_LEN = {.24f, .19f, .27f}, JOINT_BEND = {80, 95, 62}, JOINT_REST = {4, 13, 17};
@@ -283,7 +283,7 @@ final class SpiritHand {
 
     // ---------------------------------------------------------------- drawing it
 
-    private static final int ARM_AROUND = 16, ARM_LONG = 18;
+    private static final int ARM_AROUND = 12, ARM_LONG = 13;
 
     /**
      * See {@link FistMesh#hand}: {@code r}, {@code u}, {@code f} the hand's own axes. {@code grown} pushes its skin out (the
