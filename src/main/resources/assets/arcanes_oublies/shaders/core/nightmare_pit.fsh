@@ -98,7 +98,9 @@ void main() {
         // The ground about it, cracked, its light taken
         float out_ = (far - mouth) / max(0.25, size * 0.24), near = clamp(1.0 - out_, 0.0, 1.0);
         float crack = smoothstep(0.055 * near + 0.004, 0.0, edge(p * 1.15 + 3.0, seed)) * smoothstep(0.0, 0.35, near);
-        float a = max(crack * 0.92, 0.55 * near * near * near) * smoothstep(0.0, 0.2, look.a);
+        // Too far to be told apart, cracks are only a darker ground
+        float thin = clamp(1.3 - max(fwidth(p.x), fwidth(p.y)) * 14.0, 0.0, 1.0);
+        float a = max(mix(near * 0.16, crack * 0.92, thin), 0.55 * near * near * near) * smoothstep(0.0, 0.2, look.a);
         if (a < 0.01) {
             discard;
         }

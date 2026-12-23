@@ -162,7 +162,7 @@ final class HoloScreens {
         }
 
         private void toggle(String key, int x, int y, int bw, BooleanSupplier is, Runnable flip) {
-            button(Component.literal(is.getAsBoolean() ? "■ " : "□ ").withColor(is.getAsBoolean() ? GREEN : DIM).append(t(key)), x, y, bw, 16, () -> set(flip), t(key + ".tip"));
+            button(Component.literal(is.getAsBoolean() ? "■ " : "□ ").withColor(is.getAsBoolean() ? GREEN : TEXT).append(t(key)), x, y, bw, 16, () -> set(flip), t(key + ".tip"));
         }
 
         private void slider(String key, int x, int y, int bw, double least, double most, double now, DoubleFunction<String> say, DoubleConsumer take) {
@@ -233,12 +233,13 @@ final class HoloScreens {
             }
             EditBox command = new EditBox(font, lx, y0 + h0() - 64, lw, 16, t("command"));
             command.setMaxLength(Holo.LINE_MAX);
-            command.setHint(t("command.hint").copy().withColor(DIM));
+            command.setHint(Component.literal(fit(t("command.hint"), lw - 10)).withColor(DIM));
+            command.setTooltip(net.minecraft.client.gui.components.Tooltip.create(t("command.tip")));
             command.setValue(h.command);
             command.setResponder(v -> h.command = v);
             addRenderableWidget(command);
             // Moved a quarter of a block at a time, turned by 15 degrees
-            String[] ways = {"X−", "X+", "Y−", "Y+", "Z−", "Z+", "↺", "↻"};
+            String[] ways = {"X−", "X+", "Y−", "Y+", "Z−", "Z+", "R−", "R+"};
             int nw = (lw - 7 * 2) / 8;
             for (int i = 0; i < 8; i++) {
                 int k = i;

@@ -14,6 +14,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -322,6 +323,15 @@ public final class HoloClient {
         float scale = .025f * size;
         ps.scale(scale, -scale, scale);
         int back = h.back ? Math.round(alpha * 90) << 24 | (h.projection ? shade(h.color, .16f) : 0) : 0;
+        if (back != 0) {
+            // One dark pane under all of them, a little behind
+            float half = lines.stream().mapToInt(font::width).max().orElse(0) / 2f + 4, tall = lines.size() * 5 + 3;
+            VertexConsumer c = out.getBuffer(h.through ? RenderType.textBackgroundSeeThrough() : RenderType.textBackground());
+            float[][] p = {{-half, -tall}, {-half, tall}, {half, tall}, {half, -tall}};
+            for (float[] q : p) {
+                c.addVertex(ps.last().pose(), q[0], q[1], -.4f).setColor(back).setLight(LightTexture.FULL_BRIGHT);
+            }
+        }
         for (int i = 0; i < lines.size(); i++) {
             Component line = lines.get(i);
             int width = font.width(line);
@@ -331,9 +341,9 @@ public final class HoloClient {
             float x = -width / 2f, y = (i - lines.size() / 2f) * 10, dim = h.projection ? .82f + .18f * Mth.sin(i * 1.9f - clock * .35f) : 1;
             int argb = Math.round(alpha * dim * 255) << 24 | rgb;
             if (h.through) {
-                font.drawInBatch(text, x, y, Math.round(alpha * 70) << 24 | rgb, false, ps.last().pose(), out, Font.DisplayMode.SEE_THROUGH, back, LightTexture.FULL_BRIGHT);
+                font.drawInBatch(text, x, y, Math.round(alpha * 70) << 24 | rgb, false, ps.last().pose(), out, Font.DisplayMode.SEE_THROUGH, 0, LightTexture.FULL_BRIGHT);
             }
-            font.drawInBatch(text, x, y, argb, false, ps.last().pose(), out, Font.DisplayMode.NORMAL, h.through ? 0 : back, LightTexture.FULL_BRIGHT);
+            font.drawInBatch(text, x, y, argb, false, ps.last().pose(), out, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
         }
     }
 

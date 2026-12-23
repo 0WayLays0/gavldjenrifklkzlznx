@@ -623,7 +623,9 @@ public class NightmareScene extends SpellEffectEntity {
     // ---------------------------------------------------------------- Abyss of a Thousand Shadows
 
     public static NightmareScene abyss(Level level, LivingEntity caster, AbstractSpell spell, int spellLevel, float power) {
-        NightmareScene s = spawn(level, caster, spell, spellLevel, Kind.ABYSS, SpellUtil.aimedGround(level, caster, 20), caster.getLookAngle(), ABYSS_LIFE, power, .5f);
+        LivingEntity foe = SpellUtil.aimedEnemy(level, caster, 24);
+        Vec3 at = foe == null ? SpellUtil.aimedGround(level, caster, 20) : SpellUtil.groundAt(level, foe.position(), 6, 1);
+        NightmareScene s = spawn(level, caster, spell, spellLevel, Kind.ABYSS, at, caster.getLookAngle(), ABYSS_LIFE, power, .5f);
         s.sound(ModSounds.NIGHTMARE_ABYSS.get(), 1.8f, 1);
         return s;
     }
