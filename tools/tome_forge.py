@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The workshop every spellbook of the mod is made in: true shapes, not boxes. A cover cut to any outline and gently domed, a round spine with raised bands, a block of
-pages that follows the cover's own shape, and what is laid on it: chased plates with eased edges, rings, stones, horns, wire, straps. Written as OBJ models (NeoForge's
+"""The workshop every spellbook of the mod is made in: a cover cut to an outline, a round spine with raised bands, a block of
+pages a little smaller than the cover, and what is laid on it: plates with eased edges, rings, stones, wire. Written as OBJ models (NeoForge's
 "neoforge:obj") with a texture painted for each book, and looked at from the side to make its icon. The books themselves are in tomes.py. All of it original.
 
 A book's own measures (in sixteenths of a block): X from its spine (0) to its open edge (about 7.4), Y up (0 to 10), Z out of its front cover.
@@ -23,18 +23,10 @@ SPINE, PAGES, INK, DYES = (0, 204, 156, 256), (160, 194, 204, 250), (246, 246), 
 
 def V(*a): return np.array(a, float)
 def unit(v): return v / (np.linalg.norm(v) + 1e-9)
-def mix(a, b, t): return np.asarray(a, float) * (1 - t) + np.asarray(b, float) * t
 def polar(r, a): return V(math.cos(a) * r, math.sin(a) * r)
 
 
 def area(p): return .5 * sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(p, p[1:] + p[:1]))
-
-
-def smooth(pts, times=2):
-    """Its corners cut round (Chaikin)."""
-    for _ in range(times):
-        pts = [q for a, b in zip(pts, pts[1:] + pts[:1]) for q in (V(*a) * .75 + V(*b) * .25, V(*a) * .25 + V(*b) * .75)]
-    return pts
 
 
 def inset(p, d):
@@ -78,8 +70,8 @@ class Tome:
 
     # ------------------------------------------------------------ where things are
     def z(s, x, y):
-        """How far out the cover lies there: a little domed."""
-        return FACE + .20 * max(0, 1 - ((x - CX) / 4.1) ** 2) * max(0, 1 - ((y - CY) / 5.4) ** 2)
+        """How far out the cover lies there: hardly domed."""
+        return FACE + .09 * max(0, 1 - ((x - CX) / 4.1) ** 2) * max(0, 1 - ((y - CY) / 5.4) ** 2)
 
     def art(s, x, y): return ((x + .2) * PX, (10 - y) * PX)
 
@@ -184,13 +176,13 @@ class Tome:
                 f = [V(1.1, y, 0), R[i], R[i + 1], R[i + 2]]
                 f = f if np.cross(f[1] - f[0], f[2] - f[0])[1] * up > 0 else f[::-1]
                 s.add(f, [s.cap("hide", V(0, up, 0))] * 4, [V(0, up, 0)] * 4)
-            # The headband: silk sewn over the ends of the pages, in the colour of its stone
+            # The headband: silk sewn over the ends of the pages, dyed as the hide is
             w = FACE - cover
             for k in range(6):
                 za, zb = -w + 2 * w * k / 6, -w + 2 * w * (k + 1) / 6
                 f = [V(.35, y - .06 * up, za), V(.35, y - .06 * up, zb), V(1.75, y - .52 * up, zb), V(1.75, y - .52 * up, za)]
                 f = f if np.cross(f[1] - f[0], f[2] - f[0])[1] * up > 0 else f[::-1]
-                s.add(f, [s.cap("gem" if k % 2 else "A", V(.1, .5, .6))] * 4, [V(.2, up, 0)] * 4)
+                s.add(f, [s.cap("hide", V(0, .1, .3))] * 4, [V(.2, up, 0)] * 4)
 
     # ------------------------------------------------------------ what is laid on it
     def plate(s, poly, h=.30, bevel=.16, lift=0, m="A", top=None, shines=False, flat=None):
@@ -309,30 +301,6 @@ class Tome:
                 f = [R[0][0], R[k][0], R[k + 1][0], R[(k + 2) % sides][0]]
                 f = f if np.cross(f[1] - f[0], f[2] - f[0]) @ nn >= 0 else f[::-1]
                 s.add(f, [s.cap("glow" if shines else m, nn)] * 4, [nn] * 4, shines)
-
-    def strap(s, y, w=.55, m="B", x0=4.6, buckle="A", lean=0):
-        """A band of leather from the back, round the open edge, onto the front, where it is held."""
-        edge = max(p[0] for p in s.outline if abs(p[1] - y) < 1.0)
-        path = [(x0 + .6, -s.z(x0, y) - .10), (edge - .5, -FACE - .12), (edge + .12, -FACE + .10), (edge + .26, -1.0), (edge + .28, 0), (edge + .26, 1.0), (edge + .12, FACE - .10), (edge - .5, FACE + .12), (x0, s.z(x0, y) + .14)]
-        k, s.k = s.k, 1
-        s.shadow([(x0, y - w), (edge, y - w), (edge, y + w), (x0, y + w)], 170)
-        for i, ((xa, za), (xb, zb)) in enumerate(zip(path, path[1:])):
-            d = unit(V(xb - xa, zb - za))
-            nn = V(d[1], 0, -d[0])
-            nn = nn if nn @ V((xa + xb) / 2 - 4, 0, (za + zb) / 2) > 0 else -nn
-            for lo, hi, th in ((-w / 2, w / 2, .10),):
-                a, b, c, e = V(xa, y + lo, za) + nn * th, V(xb, y + lo, zb) + nn * th, V(xb, y + hi, zb) + nn * th, V(xa, y + hi, za) + nn * th
-                f = [a, b, c, e]
-                f = f if np.cross(b - a, c - a) @ nn > 0 else f[::-1]
-                s.add(f, [s.cap(m, unit(nn + V(0, (q[1] - y) / w * .9, 0))) for q in f], [nn] * 4)
-                for yy, up in ((lo, -1), (hi, 1)):
-                    g_ = [V(xa, y + yy, za) - nn * .06, V(xb, y + yy, zb) - nn * .06, V(xb, y + yy, zb) + nn * th, V(xa, y + yy, za) + nn * th]
-                    g_ = g_ if np.cross(g_[1] - g_[0], g_[2] - g_[0]) @ V(0, up, 0) > 0 else g_[::-1]
-                    s.add(g_, [s.cap(m, V(0, up * .95, 0))] * 4, [V(0, up, 0)] * 4)
-        s.k = k
-        if buckle:
-            s.plate([(x0 - .42, y), (x0 - .1, y + w * .78), (x0 + .55, y + w * .78), (x0 + .55, y - w * .78), (x0 - .1, y - w * .78)], .34, .13, .10, buckle)
-            s.dome((x0 + .16, y), .17, h=.16, m=buckle, rows=2, segs=8, lift=.42)
 
     # ------------------------------------------------------------ patterns of plates
     def about(s, c, n, poly, h=.3, bevel=.13, lift=0, m="A", phase=0.0, **kw):
@@ -459,7 +427,7 @@ def paint(s, spec):
     lines = Image.new("L", (w * big, h * big), 0)
     d = ImageDraw.Draw(lines)
     mid = V(CX, CY)
-    for q, wd in ((.885, 5), (.845, 2)):
+    for q, wd in ((.90, 4),):
         p = [tuple(np.array(s.art(*(mid + (x - mid) * q))) * big) for x in s.outline]
         d.line(p + p[:2], fill=255, width=wd, joint="curve")
     if spec.get("draw"):

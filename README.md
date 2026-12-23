@@ -797,10 +797,10 @@ Textures et sons : `tools/steam_assets.py` ; matière : `shaders/core/steam_meta
 
 ### Les grimoires (modèles 3D)
 
-Les **35 livres de sorts** ont chacun leur **forme**, leur cuir, leurs métaux et leur emblème : couvertures bombées aux
-contours découpés, dos rond à nerfs, pages qui suivent la forme du livre, ferrures ciselées, pierres, sangles. Dessins
-**ORIGINAUX**, INSPIRÉS des quatre images données par l'utilisateur. Ce sont de vrais modèles (OBJ) écrits par
-`tools/tomes.py` (les livres) et `tools/tome_forge.py` (l'atelier) ; l'icône de l'inventaire est une vue du livre lui-même.
+Les **35 livres de sorts** ont la même forme simple et rectangulaire : une couverture de cuir de la couleur de l'école, quatre
+coins de métal, un dos rond à nerfs et **un seul emblème** au centre (soleil d'or, rouage, œil, crâne, aimant, flocon…).
+Dessins **ORIGINAUX**. Les modèles (OBJ) sont écrits par `tools/tomes.py` (les livres) et `tools/tome_forge.py` (l'atelier) ;
+l'icône de l'inventaire est une vue du livre lui-même.
 Pour en changer un : modifier son dessin dans `tomes.py`, puis `python3 tomes.py nom_du_livre`.
 
 ### École Cauchemar (Nightmare)
