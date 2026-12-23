@@ -491,6 +491,11 @@ public class ReflectScene extends SpellEffectEntity {
                 // Side by side where they are carried, not one in another
                 float a = n * 2.4f, r = holds.size() > 1 ? .9f : 0;
                 at = end().add(Mth.cos(a) * r, 1.3, Mth.sin(a) * r);
+                if (!level().noCollision(e, e.getBoundingBox().move(at.subtract(e.position())))) {
+                    // Not into the wall they are carried to: before it
+                    Vec3 back = caster.position().subtract(end()).multiply(1, 0, 1);
+                    at = end().add(0, 1.3, 0).add(back.lengthSqr() < 1.0E-4 ? Vec3.ZERO : back.normalize().scale(.6 + e.getBbWidth() / 2));
+                }
             }
             n++;
             if (!vast) {

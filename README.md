@@ -803,6 +803,18 @@ Dessins **ORIGINAUX**. Les modèles (OBJ) sont écrits par `tools/tomes.py` (les
 l'icône de l'inventaire est une vue du livre lui-même.
 Pour en changer un : modifier son dessin dans `tomes.py`, puis `python3 tomes.py nom_du_livre`.
 
+### Hologrammes (`/hologramme`)
+
+Pour les maîtres du jeu : des hologrammes flottants, gardés avec le monde et réglés dans un **menu avec aperçu en direct**. Aucune
+entité n'est ajoutée au monde : chaque client dessine ceux de sa dimension.
+
+- **Contenu** : texte sur plusieurs lignes et **plusieurs pages**, objet ou bloc (y compris celui tenu en main), créature, joueur avec son skin.
+- **Aspect** : taille, opacité, couleur, distance de vue, fond, visible à travers les murs, face au joueur / fixe / qui tourne, flottement.
+- **Projection** : lumière d'une seule couleur, lignes de balayage, scintillement, et un **faisceau** qui part du sol.
+- **Animations** du texte : machine à écrire, arc-en-ciel, pulsation. Codes `&a`, `&l`, `&#FF8800` ; variables `{joueur}`, `{joueurs}`, `{heure}`, `{jour}`, `{reel}`.
+- **Commande au clic droit**, exécutée avec les droits d'un bloc de commande.
+- Commandes : `/hologramme` (menu), `creer <nom> [texte|ligne 2]`, `modifier`, `texte`, `deplacer`, `copier`, `afficher`, `tp`, `supprimer`, `liste`.
+
 ### École Téléportation (Teleportation)
 
 Sept sorts, dessins et sons **ORIGINAUX**, INSPIRÉS des quatre images données par l'utilisateur (la silhouette tranchée par un éclair, les

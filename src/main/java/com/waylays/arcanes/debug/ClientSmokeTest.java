@@ -95,7 +95,7 @@ public final class ClientSmokeTest {
     /** Later than the slowest summons takes to come (Monstrous Bloom hatches after 60 ticks), on a server that lags behind the client too. */
     private static final int RECAST_DELAY = 74;
     /** Let the last spells (the ultimates, about 8 s) finish before stopping. */
-    private static final int FINAL_TICKS = 260;
+    private static final int FINAL_TICKS = 340;
     private static final long WATCHDOG_SECONDS = 1950;
     /** Spells (ids without the namespace, or prefixes ending in *) whose casts are photographed into the log. */
     private static final List<String> SHOTS = Arrays.stream(System.getProperty("arcanes.shots", "").split(","))
@@ -442,6 +442,26 @@ public final class ClientSmokeTest {
                 mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
             }
         }
+        if (SHOTS.contains("holo") && spellIndex >= spells.size()) {
+            int since = ticks - ((spells.size() - 1) * TICKS_PER_SPELL + 1 + FLASKS_AFTER) - 90;
+            if (since == 0) {
+                java.util.UUID id = mc.player.getUUID();
+                server.execute(() -> setHolosUp(server, id));
+            } else if (since > 0 && since <= 76) {
+                mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+                mc.options.hideGui = since <= 60;
+                aim(mc, 0, 2);
+                if (since == 62) {
+                    mc.player.connection.sendCommand("hologramme modifier photo_texte");
+                }
+                if (since == 58 || since == 75) {
+                    screenshot(mc, "holo_" + (since == 58 ? 1 : 2));
+                }
+            } else if (since == 78) {
+                mc.setScreen(null);
+                mc.options.hideGui = false;
+            }
+        }
         if (SHOTS.contains("tomes") && spellIndex >= spells.size()) {
             // Every spellbook side by side, then one of them in the hand, seen from both views
             int since = ticks - ((spells.size() - 1) * TICKS_PER_SPELL + 1 + FLASKS_AFTER);
@@ -696,6 +716,45 @@ public final class ClientSmokeTest {
         } catch (Throwable t) {
             failures.incrementAndGet();
             ArcanesOublies.LOGGER.error("[SmokeTest] FAIL setting the spellbooks up", t);
+        }
+    }
+
+    /** Four holograms before the player: words, a thing, a creature and a player, thrown by their beams. */
+    private static void setHolosUp(IntegratedServer server, java.util.UUID id) {
+        ServerPlayer player = server.getPlayerList().getPlayer(id);
+        if (player == null) {
+            return;
+        }
+        try {
+            ServerLevel level = player.serverLevel();
+            toPhotoFloor(level, player);
+            for (Entity e : level.getEntities((Entity) null, player.getBoundingBox().inflate(64), x -> !(x instanceof Player))) {
+                e.discard();
+            }
+            lastDummy = null;
+            var d = com.waylays.arcanes.rp.holo.Holograms.get(server);
+            String[] names = {"photo_texte", "photo_objet", "photo_creature", "photo_joueur"}, what = {"", "minecraft:netherite_sword", "minecraft:iron_golem", player.getGameProfile().getName()};
+            int[] colors = {0xFFFFFF, 0xFFB03C, 0x62E6FF, 0xB26BFF};
+            for (int i = 0; i < 4; i++) {
+                var h = new com.waylays.arcanes.rp.holo.Holo();
+                h.name = names[i];
+                h.dim = level.dimension().location().toString();
+                h.kind = com.waylays.arcanes.rp.holo.Holo.Kind.values()[i];
+                h.what = what[i];
+                h.color = colors[i];
+                h.projection = i > 0;
+                h.beam = true;
+                h.x = player.getX() + new double[]{0, 3.2, -3.4, 1.7}[i];
+                h.y = player.getY() + new double[]{2.6, 1.4, .3, .4}[i];
+                h.z = player.getZ() + new double[]{5, 5.5, 6, 6.5}[i];
+                h.yaw = 180;
+                h.turn = i == 0 ? 0 : 1;
+                h.lines = List.of("&d&lÉclipse", "&fBienvenue, &e{joueur}", "&7Il est &b{heure}&7, {joueurs} en ligne");
+                d.put(server, h.name, h);
+            }
+        } catch (Throwable t) {
+            failures.incrementAndGet();
+            ArcanesOublies.LOGGER.error("[SmokeTest] FAIL setting the holograms up", t);
         }
     }
 
