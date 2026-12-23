@@ -572,6 +572,8 @@ def main():
     nightmare_assets.main()
     import teleport_assets
     teleport_assets.main()
+    import bracer_assets
+    bracer_assets.main()
     import terra_assets
     terra_assets.main()
     import screen_fx_assets

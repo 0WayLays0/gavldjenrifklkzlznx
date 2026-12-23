@@ -59,6 +59,18 @@ public final class HologramGameTests {
     }
 
     @GameTest(template = "platform")
+    public static void bracerIsForTheStaffOnly(GameTestHelper helper) {
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        var stack = new net.minecraft.world.item.ItemStack(com.waylays.arcanes.registry.ModItems.OVERSEER_BRACER.get());
+        helper.assertTrue(stack.is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("curios", "bracelet"))),
+                "it does not go on a forearm");
+        var item = (com.waylays.arcanes.rp.bracer.BracerItem) stack.getItem();
+        helper.assertTrue(!item.canEquip(new top.theillusivec4.curios.api.SlotContext("bracelet", player, 0, false, true), stack), "a player who is not of the staff can put it on");
+        helper.assertTrue(com.waylays.arcanes.rp.bracer.Bracer.since(stack) < 0, "it is open before anyone opened it");
+        helper.succeed();
+    }
+
+    @GameTest(template = "platform")
     public static void hologramLinesAreStyled(GameTestHelper helper) {
         Component c = Holo.styled("&aVert &lgras &#FF8800orange && {joueur}", s -> s.replace("{joueur}", "Moi"));
         helper.assertTrue(c.getString().equals("Vert gras orange & Moi"), "it reads: " + c.getString());

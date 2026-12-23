@@ -803,6 +803,13 @@ Dessins **ORIGINAUX**. Les modèles (OBJ) sont écrits par `tools/tomes.py` (les
 l'icône de l'inventaire est une vue du livre lui-même.
 Pour en changer un : modifier son dessin dans `tomes.py`, puis `python3 tomes.py nom_du_livre`.
 
+### Bracelet du staff (*Overseer's Bracer*)
+
+Un **petit boîtier** porté à l'avant-bras gauche (emplacement *bracelet* de Curios), que **seul le staff** peut mettre et ouvrir. Modèle **ORIGINAL**,
+INSPIRÉ des deux images données par l'utilisateur. **Clic droit main vide** (dans le vide, ou accroupi devant un bloc) : pas d'écran, **trois petits volets de
+lumière** se déplient au-dessus du bras et se cliquent directement ; les autres joueurs les voient aussi. Volets : outils du staff, joueurs (aller, amener,
+fouiller, soigner, geler, écrire), soi-même, monde (heure, météo). Chaque bouton passe par une commande : le serveur vérifie les droits.
+
 ### Hologrammes (`/hologramme`)
 
 Pour les maîtres du jeu : des hologrammes flottants, gardés avec le monde et réglés dans un **menu avec aperçu en direct**. Aucune

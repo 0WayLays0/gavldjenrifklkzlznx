@@ -95,7 +95,7 @@ public final class ClientSmokeTest {
     /** Later than the slowest summons takes to come (Monstrous Bloom hatches after 60 ticks), on a server that lags behind the client too. */
     private static final int RECAST_DELAY = 74;
     /** Let the last spells (the ultimates, about 8 s) finish before stopping. */
-    private static final int FINAL_TICKS = 340;
+    private static final int FINAL_TICKS = 430;
     private static final long WATCHDOG_SECONDS = 1950;
     /** Spells (ids without the namespace, or prefixes ending in *) whose casts are photographed into the log. */
     private static final List<String> SHOTS = Arrays.stream(System.getProperty("arcanes.shots", "").split(","))
@@ -460,6 +460,33 @@ public final class ClientSmokeTest {
             } else if (since == 78) {
                 mc.setScreen(null);
                 mc.options.hideGui = false;
+            }
+        }
+        if (SHOTS.contains("bracer") && spellIndex >= spells.size()) {
+            // The staff's bracer: open before its bearer's own eyes, then as others see it
+            int since = ticks - ((spells.size() - 1) * TICKS_PER_SPELL + 1 + FLASKS_AFTER) - 180;
+            if (since == 0) {
+                mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+                java.util.UUID id = mc.player.getUUID();
+                server.execute(() -> {
+                    ServerPlayer p = server.getPlayerList().getPlayer(id);
+                    if (p != null) {
+                        p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                        top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(p).ifPresent(h -> h.setEquippedCurio("bracelet", 0, new ItemStack(ModItems.OVERSEER_BRACER.get())));
+                        log("bracer open: {}", com.waylays.arcanes.rp.bracer.Bracer.open(p, true));
+                    }
+                });
+            } else if (since == 12) {
+                com.waylays.arcanes.rp.holo.client.BracerClient.opened();
+            } else if (since == 34) {
+                screenshot(mc, "bracer_1");
+            } else if (since == 36) {
+                mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+            } else if (since == 48) {
+                screenshot(mc, "bracer_2");
+            } else if (since == 50) {
+                mc.setScreen(null);
+                mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
             }
         }
         if (SHOTS.contains("tomes") && spellIndex >= spells.size()) {

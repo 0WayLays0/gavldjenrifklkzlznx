@@ -192,6 +192,8 @@ public final class EfRingBracers extends PatchedLayer<LivingEntity, LivingEntity
             call(add, renderer, com.waylays.arcanes.client.render.steam.LegLayer.class, new EfLeg());
             // And Nightmare's blades of blood
             call(add, renderer, com.waylays.arcanes.client.render.nightmare.FangLayer.class, new EfFangs());
+            // The staff's bracer
+            call(add, renderer, com.waylays.arcanes.rp.holo.client.BracerLayer.class, new EfBracer());
             Object held = layerFor(renderer, RingBracersLayer.class);
             if (held == null || held == layer) {
                 installs++;

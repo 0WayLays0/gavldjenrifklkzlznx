@@ -32,6 +32,7 @@ public final class SteamPose {
     public static void apply(HumanoidModel<?> model, LivingEntity e, float walk, float ageInTicks, float headYaw, float headPitch) {
         float pt = Mth.clamp(ageInTicks - e.tickCount, 0, 1);
         LegClient.pose(model, e, pt);
+        com.waylays.arcanes.rp.holo.client.BracerClient.pose(model, e, pt);
         SteamScene s = SteamForms.harness(e);
         if (s != null) {
             carried(model, s.lifted(pt), s.reading(pt), e.getMainArm() == HumanoidArm.RIGHT, ageInTicks, headPitch * Mth.DEG_TO_RAD);

@@ -143,6 +143,9 @@ public final class ModItems {
     /** Six mechanical legs worn at the belt. */
     public static final DeferredHolder<Item, Item> ARACHNID_EXOSKELETON = ITEMS.register("arachnid_exoskeleton",
             () -> new com.waylays.arcanes.item.ExoskeletonItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC).fireResistant()));
+    /** Worn on the forearm by the staff only: a right click with an empty hand unfolds its hologram (see Bracer). */
+    public static final DeferredHolder<Item, Item> OVERSEER_BRACER = ITEMS.register("overseer_bracer",
+            () -> new com.waylays.arcanes.rp.bracer.BracerItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC).fireResistant()));
     public static final DeferredHolder<Item, Item> CANE = ITEMS.register("cane", () -> new com.waylays.arcanes.item.CaneItem(new Item.Properties().stacksTo(1)));
     /** The goblin's egg: mossy green with a leather-brown speckle. */
     public static final DeferredHolder<Item, Item> GOBLIN_SPAWN_EGG = ITEMS.register("goblin_spawn_egg",

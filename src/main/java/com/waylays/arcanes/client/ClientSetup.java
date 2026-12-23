@@ -424,6 +424,8 @@ public final class ClientSetup {
                 renderer.addLayer(new com.waylays.arcanes.client.render.magnet.IronArmorLayer(renderer));
                 // Nightmare's blades of blood along the forearms
                 renderer.addLayer(new com.waylays.arcanes.client.render.nightmare.FangLayer(renderer));
+                // The staff's bracer
+                renderer.addLayer(new com.waylays.arcanes.rp.holo.client.BracerLayer(renderer));
             }
         }
     }
