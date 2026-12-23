@@ -30,7 +30,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * A spell of the Spirit Fists at work: hands of jade spirit, studded with crystals, thrust out of swirling violet
+ * A spell of the Spirit Fists at work: ghostly hands, clear as water, thrust out of swirling violet
  * portals (drawn by {@code FistSceneRenderer}). None summons anything.
  * <ul>
  * <li>{@link Kind#JAB}, Spirit Jab: a fist bursts out of a portal beside the caster and punches straight ahead, striking

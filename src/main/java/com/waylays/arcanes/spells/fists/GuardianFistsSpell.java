@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-/** Guardian Fists: two fists of jade spirit hover at the caster's shoulders and punch whoever comes near. */
+/** Guardian Fists: two fists of ghostly spirit hover at the caster's shoulders and punch whoever comes near. */
 @AutoSpellConfig
 public class GuardianFistsSpell extends ElementSpell {
     public GuardianFistsSpell() {

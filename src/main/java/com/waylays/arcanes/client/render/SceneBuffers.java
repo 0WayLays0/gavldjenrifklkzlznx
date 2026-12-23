@@ -40,6 +40,28 @@ public final class SceneBuffers implements MultiBufferSource {
         return b;
     }
 
+    /** One of its own for whoever draws into it now and again before it is written out (see {@link SpiritLook}). */
+    public static SceneBuffers apart() {
+        return new SceneBuffers();
+    }
+
+    /** Whether anything has been drawn into it. */
+    public boolean holds() {
+        for (Recorder r : recorders.values()) {
+            if (r.count > 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Forgets what has been drawn into it. */
+    public void clear() {
+        for (Recorder r : recorders.values()) {
+            r.clear();
+        }
+    }
+
     @Override
     public VertexConsumer getBuffer(RenderType type) {
         return recorders.computeIfAbsent(type, t -> new Recorder());
@@ -60,9 +82,7 @@ public final class SceneBuffers implements MultiBufferSource {
                     }
                 }
             }
-            for (Recorder r : recorders.values()) {
-                r.clear();
-            }
+            clear();
         } finally {
             inUse = false;
         }

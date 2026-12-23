@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-/** Colossus Descent: a colossal fist of jade spirit falls out of a portal in the sky onto the spot looked at, and the ground bursts round it. */
+/** Colossus Descent: a colossal fist of ghostly spirit falls out of a portal in the sky onto the spot looked at, and the ground bursts round it. */
 @AutoSpellConfig
 public class ColossusDescentSpell extends ElementSpell {
     public ColossusDescentSpell() {

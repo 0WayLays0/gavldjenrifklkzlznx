@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-/** Spirit Jab: a fist of jade spirit bursts out of a portal beside the caster and punches straight ahead, striking the first creature in its way and throwing it back. */
+/** Spirit Jab: a fist of ghostly spirit bursts out of a portal beside the caster and punches straight ahead, striking the first creature in its way and throwing it back. */
 @AutoSpellConfig
 public class SpiritJabSpell extends ElementSpell {
     public SpiritJabSpell() {

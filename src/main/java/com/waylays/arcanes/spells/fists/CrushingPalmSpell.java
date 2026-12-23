@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-/** Crushing Palm: an open hand of jade spirit slams down out of a portal above the spot looked at, crushing and slowing those under it. */
+/** Crushing Palm: an open hand of ghostly spirit slams down out of a portal above the spot looked at, crushing and slowing those under it. */
 @AutoSpellConfig
 public class CrushingPalmSpell extends ElementSpell {
     public CrushingPalmSpell() {

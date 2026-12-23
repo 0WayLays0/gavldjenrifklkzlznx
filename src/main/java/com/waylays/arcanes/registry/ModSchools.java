@@ -473,7 +473,7 @@ public final class ModSchools {
     ));
 
     /**
-     * The Spirit Fists: hands of jade spirit, studded with crystals, thrust out of swirling violet portals; a jab from
+     * The Spirit Fists: ghostly hands, clear as water, thrust out of swirling violet portals; a jab from
      * beside the caster, a barrage from all round a foe, an uppercut from the ground, a palm slammed down from above, a
      * hand that rises and grips, two fists that stand guard, and a colossal fist out of the sky. Nothing summoned.
      */

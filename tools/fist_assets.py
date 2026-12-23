@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""The Spirit Fists' art: the jade spirit the hands are made of (deep jade at its edges, lighter jade within, paler
-streaks running through it, a few bright facets), the crystals that stand out of their backs (mint and white facets),
-the linen wraps bound round their palms, wrists and forearms (frayed edges, woven threads), the spell icons, the Codex of the Spirit Fists (jade-green leather, silver fittings, a fist out of a violet portal on its
-covers, an amethyst at its heart) and its affinity ring. The portals and rune circles are drawn with the addon's own
+"""The Spirit Fists' art: the crystals that burst out of the ground and out of a hand's crushing grip (the hands
+themselves are drawn by shaders/core/spirit_hand), the spell icons, the Codex of the Spirit Fists (jade-green leather,
+silver fittings, a fist out of a violet portal on its covers, an amethyst at its heart) and its affinity ring. The portals and rune circles are drawn with the addon's own
 swirl and rune textures, tinted.
 
 Called by gen_assets.py (run that one, or this file alone). Original art, drawn here (after the user's references: hands
@@ -25,57 +24,11 @@ VIOLET = (154, 77, 255)
 MAGENTA = (224, 96, 255)
 NIGHT = (8, 22, 18)
 BG = (16, 48, 40)
-LINEN = (234, 224, 198)
-LINEN_DARK = (150, 134, 104)
-
-
-def _noise(rng, h, w, scales=((8, 1.0), (16, .5))):
-    out = np.zeros((h, w), np.float32)
-    for s, amp in scales:
-        gh, gw = h // s + 2, w // s + 2
-        grid = rng.uniform(-1, 1, size=(gh, gw)).astype(np.float32)
-        ys = np.linspace(0, gh - 1.001, h)
-        xs = np.linspace(0, gw - 1.001, w)
-        y0, x0 = ys.astype(int), xs.astype(int)
-        fy, fx = (ys - y0)[:, None], (xs - x0)[None, :]
-        fy, fx = fy * fy * (3 - 2 * fy), fx * fx * (3 - 2 * fx)
-        a, b = grid[y0][:, x0], grid[y0][:, x0 + 1]
-        c, d = grid[y0 + 1][:, x0], grid[y0 + 1][:, x0 + 1]
-        out += amp * ((a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy)
-    return out / sum(a for _, a in scales)
 
 
 def _mix(c0, c1, t):
     t = np.clip(t, 0, 1)[..., None]
     return np.array(c0, np.float32) * (1 - t) + np.array(c1, np.float32) * t
-
-
-def spirit_texture():
-    """64 x 64: one face of a hand's box (each face shows all of it). Deep jade at the rim, lighter within, paler
-    streaks running through it, a few bright facets: painted, solid."""
-    n = 64
-    rng = np.random.default_rng(7101)
-    ys, xs = np.mgrid[0:n, 0:n].astype(np.float32)
-    edge = np.minimum(np.minimum(xs, n - 1 - xs), np.minimum(ys, n - 1 - ys))
-    inner = np.clip(edge / 10, 0, 1)
-    swirl = _noise(rng, n, n, ((16, 1.0), (8, .5)))
-    col = _mix(DEEP, JADE, .35 + .65 * inner)
-    col = col * (1 - np.clip(swirl * .6 + .3, 0, 1)[..., None] * .0) + 0
-    light = np.clip((swirl - .15) * 2.2, 0, 1) * inner
-    col = _mix(col.astype(np.uint8), LIGHT, light * .8)
-    # Streaks running through it
-    streak = np.abs(np.sin((xs * .35 + ys * .18) + swirl * 3.2))
-    col = _mix(col.astype(np.uint8), MINT, np.clip((.08 - (1 - streak)) * 8, 0, 1) * inner * .7)
-    # A few bright facets
-    for k in range(5):
-        cx, cy, r = rng.uniform(14, 50), rng.uniform(14, 50), rng.uniform(4, 8)
-        m = (np.abs(xs - cx) + np.abs(ys - cy) * 1.3) < r
-        col[m] = _mix(col[m].astype(np.uint8), WHITE, np.full(m.sum(), .45))
-    col[edge < 1.5] = np.array(DEEP) * .7
-    out = np.zeros((n, n, 4), np.uint8)
-    out[..., :3] = np.clip(col, 0, 255).astype(np.uint8)
-    out[..., 3] = 255
-    return Image.fromarray(out, "RGBA")
 
 
 def crystal_texture():
@@ -91,34 +44,6 @@ def crystal_texture():
     out[..., 3] = 255
     return Image.fromarray(out, "RGBA")
 
-
-def wrap_texture():
-    """32 x 32: a strip of old linen bound round the hand and the forearm. Across it (u) its two frayed edges, darker;
-    along it (v) the woven threads, soft folds, a turn overlapping the last one, a little wear."""
-    n = 32
-    rng = np.random.default_rng(7102)
-    ys, xs = np.mgrid[0:n, 0:n].astype(np.float32)
-    weave = .5 * (np.sin(xs * 2.7) * .5 + .5) + .5 * (np.sin(ys * 3.1 + np.sin(xs * .9)) * .5 + .5)
-    folds = _noise(rng, n, n, ((8, 1.0), (4, .35)))
-    col = _mix(LINEN_DARK, LINEN, .78 + .18 * weave - .4 * np.clip(folds, 0, 1))
-    # The turn under it showing past its edge, a line of shadow along it
-    col = _mix(col.astype(np.uint8), LINEN_DARK, np.clip(1 - np.abs(xs - 21.5) / 1.2, 0, 1) * .55)
-    # The frayed edges
-    fray = rng.uniform(0, 1.6, size=(n, 1)).astype(np.float32)
-    edge = np.minimum(xs, n - 1 - xs) - fray
-    col = _mix(col.astype(np.uint8), LINEN_DARK, np.clip(1 - edge / 2.2, 0, 1) * .75)
-    # Wear: a few darker spots
-    for k in range(4):
-        cx, cy, r = rng.uniform(4, 28), rng.uniform(2, 30), rng.uniform(1, 2)
-        m = (xs - cx) ** 2 + ((ys - cy) * .7) ** 2 < r * r
-        col[m] = _mix(col[m].astype(np.uint8), LINEN_DARK, np.full(m.sum(), .18))
-    out = np.zeros((n, n, 4), np.uint8)
-    out[..., :3] = np.clip(col, 0, 255).astype(np.uint8)
-    out[..., 3] = 255
-    return Image.fromarray(out, "RGBA")
-
-
-# ---------------------------------------------------------------- icons
 
 def _icon(draw):
     return ck.icon(draw, BG, NIGHT)
@@ -262,9 +187,7 @@ def _cover(d, img, W, H):
 
 
 def main():
-    g.save(spirit_texture(), "textures/entity/fists/spirit.png")
     g.save(crystal_texture(), "textures/entity/fists/crystal.png")
-    g.save(wrap_texture(), "textures/entity/fists/wrap.png")
     for name, fn in ICONS:
         g.save(fn(), f"textures/gui/spell_icons/{name}.png")
     hide = [(8, 40, 32), (16, 70, 54), (30, 110, 84), (52, 150, 112)]

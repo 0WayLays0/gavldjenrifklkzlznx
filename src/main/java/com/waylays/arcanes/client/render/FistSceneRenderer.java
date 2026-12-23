@@ -14,22 +14,23 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import static com.waylays.arcanes.client.render.ElementFx.FULL;
-import static com.waylays.arcanes.client.render.FistMesh.JADE;
-import static com.waylays.arcanes.client.render.FistMesh.MINT;
+import static com.waylays.arcanes.client.render.FistMesh.PALE;
+import static com.waylays.arcanes.client.render.FistMesh.SPIRIT;
 import static com.waylays.arcanes.client.render.FistMesh.VIOLET;
 
 /**
- * The Spirit Fists' spells, drawn: hands of jade spirit studded with crystals, thrust out of swirling violet portals.
+ * The Spirit Fists' spells, drawn: ghostly hands, clear as water, thrust out of swirling violet portals.
  * A fist punching out of a portal at the shoulder; portals all round a spot, a fist out of each in turn; a fist uppercutting out of the ground; an open hand slammed down out of a portal above; a hand
  * rising out of a portal on the ground that closes on its prey; two fists hovering at the shoulders, punching; a colossal fist
  * falling out of a portal in the sky, the ground bursting round it.
  */
 public class FistSceneRenderer extends EntityRenderer<FistScene> {
+    /** The crystals' tint: the hands' own. */
+    private static final int GEM = 0xFF8CD8FF;
     private static final Vector3f UP = new Vector3f(0, 1, 0), DOWN = new Vector3f(0, -1, 0);
 
     public FistSceneRenderer(EntityRendererProvider.Context context) {
@@ -41,15 +42,14 @@ public class FistSceneRenderer extends EntityRenderer<FistScene> {
         SceneBuffers buffer = SceneBuffers.begin();
         float age = e.tickCount + partialTicks;
         WaterMesh.View view = WaterViews.of(this.entityRenderDispatcher, e, partialTicks);
-        int light = ElementFx.light(e, 12);
         switch (e.getKind()) {
-            case JAB -> jab(e, poseStack, buffer, view, age, partialTicks, light);
-            case BARRAGE -> barrage(e, poseStack, buffer, view, age, light);
-            case UPHEAVAL -> upheaval(e, poseStack, buffer, view, age, partialTicks, light);
-            case PALM -> palm(e, poseStack, buffer, view, age, partialTicks, light);
-            case GRASP -> grasp(e, poseStack, buffer, view, age, partialTicks, light);
-            case GUARDIANS -> guardians(e, poseStack, buffer, view, age, partialTicks, light);
-            case COLOSSUS -> colossus(e, poseStack, buffer, view, age, partialTicks, light);
+            case JAB -> jab(e, poseStack, buffer, view, age, partialTicks);
+            case BARRAGE -> barrage(e, poseStack, buffer, view, age);
+            case UPHEAVAL -> upheaval(e, poseStack, buffer, view, age, partialTicks);
+            case PALM -> palm(e, poseStack, buffer, view, age, partialTicks);
+            case GRASP -> grasp(e, poseStack, buffer, view, age, partialTicks);
+            case GUARDIANS -> guardians(e, poseStack, buffer, view, age, partialTicks);
+            case COLOSSUS -> colossus(e, poseStack, buffer, view, age, partialTicks);
         }
         buffer.flush(out);
         super.render(e, entityYaw, partialTicks, poseStack, out, packedLight);
@@ -67,7 +67,7 @@ public class FistSceneRenderer extends EntityRenderer<FistScene> {
 
     // ---------------------------------------------------------------- Spirit Jab
 
-    private void jab(FistScene e, PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age, float pt, int light) {
+    private void jab(FistScene e, PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age, float pt) {
         Vector3f f = ElementFx.v(e.aim());
         if (f.lengthSquared() < .01f) {
             f.set(0, 0, 1);
@@ -76,24 +76,24 @@ public class FistSceneRenderer extends EntityRenderer<FistScene> {
         float size = 1.1f;
         float reach = e.burst() ? e.reach() * (1 - Mth.clamp(e.sinceBurst(pt) / FistScene.JAB_BACK, 0, 1)) : Math.min(FistScene.JAB_REACH, age * FistScene.JAB_SPEED);
         float shown = Math.min(1, age / 2f) * fadeOut(e, age, 4);
-        FistMesh.portal(poseStack, buffer, view, new Vector3f(), f, .62f, age, shown);
+        FistMesh.portal(poseStack, buffer, new Vector3f(), f, .62f, age, shown);
         // The knuckles lead: the wrist a fist's length behind them, the forearm back into the portal
         float wrist = Math.max(0, reach - .62f * size);
         Vector3f w = new Vector3f(f).mul(wrist);
-        FistMesh.hand(poseStack, buffer, w, f, UP, new Vector3f(f).negate(), size * shown, 1, wrist, false, .9f, light);
+        FistMesh.hand(poseStack, w, f, UP, new Vector3f(f).negate(), size * shown, 1, wrist, false, .9f);
         if (e.burst()) {
             float t = Mth.clamp(e.sinceBurst(pt) / 6, 0, 1);
             Vector3f tip = new Vector3f(f).mul(e.reach());
-            ElementFx.bloom(poseStack, buffer, view, tip, 1.4f * (1 - t), JADE, .8f * (1 - t));
+            ElementFx.bloom(poseStack, buffer, view, tip, 1.4f * (1 - t), SPIRIT, .8f * (1 - t));
             Vector3f a = BossMesh.across(f), b = new Vector3f(f).cross(a).normalize();
             BossMesh.annulus(BossMesh.light(buffer, BossMesh.RING), poseStack.last(), tip, a, b, .3f + 1.6f * t, .5f + 2f * t, 32, 1, 0, 0,
-                    BossMesh.glow(MINT, 0), BossMesh.glow(JADE, .9f * (1 - t)), FULL, true);
+                    BossMesh.glow(PALE, 0), BossMesh.glow(SPIRIT, .9f * (1 - t)), FULL, true);
         }
     }
 
     // ---------------------------------------------------------------- Portal Barrage
 
-    private void barrage(FistScene e, PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age, int light) {
+    private void barrage(FistScene e, PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age) {
         int seed = e.getId();
         float shown = Math.min(1, age / 4f) * fadeOut(e, age, 8);
         Vector3f centre = new Vector3f(0, 1, 0);
@@ -109,7 +109,7 @@ public class FistSceneRenderer extends EntityRenderer<FistScene> {
             float dist = in.length();
             in.normalize();
             float open = Math.min(1, local / 3f) * (1 - BossMesh.ramp(local, FistScene.BARRAGE_PUNCH + 6, FistScene.BARRAGE_PUNCH + 12));
-            FistMesh.portal(poseStack, buffer, view, portal, in, .55f, age + k * 7, open);
+            FistMesh.portal(poseStack, buffer, portal, in, .55f, age + k * 7, open);
             // Out fast, a moment against the foe, then back in
             float out = BossMesh.ramp(local, 2, FistScene.BARRAGE_PUNCH);
             out = out * out;
@@ -120,19 +120,19 @@ public class FistSceneRenderer extends EntityRenderer<FistScene> {
             }
             float size = .9f;
             float wrist = Math.max(0, reach - .62f * size);
-            FistMesh.hand(poseStack, buffer, new Vector3f(in).mul(wrist).add(portal), in, UP, new Vector3f(in).negate(), size * open, 1, wrist, k % 2 == 1,
-                    .9f, light);
+            FistMesh.hand(poseStack, new Vector3f(in).mul(wrist).add(portal), in, UP, new Vector3f(in).negate(), size * open, 1, wrist, k % 2 == 1,
+                    .9f);
             if (local >= FistScene.BARRAGE_PUNCH && local < FistScene.BARRAGE_PUNCH + 5) {
-                ElementFx.bloom(poseStack, buffer, view, centre, 1.2f, JADE, .6f * (1 - (local - FistScene.BARRAGE_PUNCH) / 5));
+                ElementFx.bloom(poseStack, buffer, view, centre, 1.2f, SPIRIT, .6f * (1 - (local - FistScene.BARRAGE_PUNCH) / 5));
             }
         }
     }
 
     // ---------------------------------------------------------------- Upheaval Gate
 
-    private void upheaval(FistScene e, PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age, float pt, int light) {
+    private void upheaval(FistScene e, PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age, float pt) {
         float shown = Math.min(1, age / 5f) * fadeOut(e, age, 8);
-        FistMesh.portal(poseStack, buffer, view, new Vector3f(0, .1f, 0), UP, 1.3f, age, shown);
+        FistMesh.portal(poseStack, buffer, new Vector3f(0, .1f, 0), UP, 1.3f, age, shown);
         float size = 1.5f;
         // Out of the ground in a few ticks, held a moment, then down again
         float rise = BossMesh.ramp(age, FistScene.UPHEAVAL_AT - 2, FistScene.UPHEAVAL_AT + 2);
@@ -141,21 +141,21 @@ public class FistSceneRenderer extends EntityRenderer<FistScene> {
         if (tip > -.9f) {
             float wrist = tip - .62f * size;
             Vector3f back = flat(e).negate();
-            FistMesh.hand(poseStack, buffer, new Vector3f(0, wrist, 0), UP, back, DOWN, size, 1, Math.max(0, wrist + 1), false, 1, light);
+            FistMesh.hand(poseStack, new Vector3f(0, wrist, 0), UP, back, DOWN, size, 1, Math.max(0, wrist + 1), false, 1);
         }
         if (e.burst()) {
             float t = e.sinceBurst(pt) / 12;
             FistMesh.shock(poseStack, buffer, new Vector3f(), FistScene.UPHEAVAL_R + 1.5f, t);
-            ElementFx.bloom(poseStack, buffer, view, new Vector3f(0, 1.5f, 0), 2.5f * (1 - Math.min(1, t)), JADE, .7f * (1 - Math.min(1, t)));
+            ElementFx.bloom(poseStack, buffer, view, new Vector3f(0, 1.5f, 0), 2.5f * (1 - Math.min(1, t)), SPIRIT, .7f * (1 - Math.min(1, t)));
         }
     }
 
     // ---------------------------------------------------------------- Crushing Palm
 
-    private void palm(FistScene e, PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age, float pt, int light) {
+    private void palm(FistScene e, PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age, float pt) {
         float shown = Math.min(1, age / 4f) * fadeOut(e, age, 8);
         float high = FistScene.PALM_HEIGHT;
-        FistMesh.portal(poseStack, buffer, view, new Vector3f(0, high, 0), DOWN, 2.2f, age, shown);
+        FistMesh.portal(poseStack, buffer, new Vector3f(0, high, 0), DOWN, 2.2f, age, shown);
         float size = 2.4f;
         // Down out of the portal ever faster, palm flat, fingers spread; a moment on the ground; back up
         float fall = BossMesh.ramp(age, 2, FistScene.PALM_AT);
@@ -166,20 +166,20 @@ public class FistSceneRenderer extends EntityRenderer<FistScene> {
         Vector3f f = flat(e);
         // The wrist behind the palm's middle, so that the palm lands on the spot
         Vector3f wrist = new Vector3f(f).mul(-.3f * size).add(0, y, 0);
-        FistMesh.hand(poseStack, buffer, wrist, f, UP, UP, size * shown, .08f, Math.max(0, high - y), false, 1, light);
+        FistMesh.hand(poseStack, wrist, f, UP, UP, size * shown, .08f, Math.max(0, high - y), false, 1);
         if (e.burst()) {
             float t = e.sinceBurst(pt) / 14;
             FistMesh.shock(poseStack, buffer, new Vector3f(), FistScene.PALM_R + 2, t);
-            ElementFx.bloom(poseStack, buffer, view, new Vector3f(0, .5f, 0), 3 * (1 - Math.min(1, t)), JADE, .6f * (1 - Math.min(1, t)));
+            ElementFx.bloom(poseStack, buffer, view, new Vector3f(0, .5f, 0), 3 * (1 - Math.min(1, t)), SPIRIT, .6f * (1 - Math.min(1, t)));
         }
     }
 
     // ---------------------------------------------------------------- Jade Grasp
 
-    private void grasp(FistScene e, PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age, float pt, int light) {
+    private void grasp(FistScene e, PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age, float pt) {
         float letGo = FistScene.GRASP_CLOSE + e.hold();
         float shown = Math.min(1, age / 4f) * fadeOut(e, age, 6);
-        FistMesh.portal(poseStack, buffer, view, new Vector3f(0, .08f, 0), UP, 1.4f, age, shown * (1 - BossMesh.ramp(age, FistScene.GRASP_CLOSE, FistScene.GRASP_CLOSE + 6)));
+        FistMesh.portal(poseStack, buffer, new Vector3f(0, .08f, 0), UP, 1.4f, age, shown * (1 - BossMesh.ramp(age, FistScene.GRASP_CLOSE, FistScene.GRASP_CLOSE + 6)));
         float size = 2.3f;
         float rise = BossMesh.ramp(age, 0, FistScene.GRASP_CLOSE * .6f);
         float crush = e.burst() ? e.sinceBurst(pt) : -1;
@@ -199,9 +199,9 @@ public class FistSceneRenderer extends EntityRenderer<FistScene> {
         Vector3f wrist = new Vector3f(back).mul(.55f).add(0, Mth.lerp(rise, -2.6f, -.35f) - 2.4f * sink, 0);
         float tremble = crush < 0 && age > FistScene.GRASP_CLOSE ? Mth.sin(age * 2.3f) * .03f : 0;
         wrist.add(tremble, 0, -tremble);
-        FistMesh.hand(poseStack, buffer, wrist, UP, back, DOWN, size, curl, 1.2f, false, 1, light);
+        FistMesh.hand(poseStack, wrist, UP, back, DOWN, size, curl, 1.2f, false, 1);
         if (crush >= 0 && crush < 8) {
-            ElementFx.bloom(poseStack, buffer, view, new Vector3f(0, 1, 0), 2.2f * (1 - crush / 8), MINT, .8f * (1 - crush / 8));
+            ElementFx.bloom(poseStack, buffer, view, new Vector3f(0, 1, 0), 2.2f * (1 - crush / 8), PALE, .8f * (1 - crush / 8));
             VertexConsumer crystal = BossMesh.solid(buffer, FistMesh.CRYSTAL);
             for (int k = 0; k < 10; k++) {
                 float a = k * Mth.TWO_PI / 10 + k;
@@ -211,7 +211,7 @@ public class FistSceneRenderer extends EntityRenderer<FistScene> {
                 poseStack.mulPose(new Quaternionf().rotationXYZ(crush * .4f + k, k * .7f, 0));
                 float s = .12f * (1 - crush / 8);
                 poseStack.scale(s, s * 1.6f, s);
-                Sculpt.gem(crystal, poseStack.last(), 1, .4f, 1.2f, 6, 0xFFFFFFFF, FULL);
+                Sculpt.gem(crystal, poseStack.last(), 1, .4f, 1.2f, 6, GEM, FULL);
                 poseStack.popPose();
             }
         }
@@ -219,7 +219,7 @@ public class FistSceneRenderer extends EntityRenderer<FistScene> {
 
     // ---------------------------------------------------------------- Guardian Fists
 
-    private void guardians(FistScene e, PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age, float pt, int light) {
+    private void guardians(FistScene e, PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age, float pt) {
         Entity bearer = e.caster();
         if (bearer == null) {
             return;
@@ -254,24 +254,24 @@ public class FistSceneRenderer extends EntityRenderer<FistScene> {
                 f = to;
             }
             Vector3f portal = new Vector3f(rest).sub(new Vector3f(facing).mul(.55f));
-            FistMesh.portal(poseStack, buffer, view, portal, facing, .42f, age + side * 9, shown);
+            FistMesh.portal(poseStack, buffer, portal, facing, .42f, age + side * 9, shown);
             Vector3f wrist = new Vector3f(rest).add(new Vector3f(f).mul(reach));
             Vector3f armDir = new Vector3f(portal).sub(wrist);
             float arm = armDir.length();
             if (arm < 1.0E-3f) {
                 armDir.set(facing).negate();
             }
-            FistMesh.hand(poseStack, buffer, wrist, f, UP, armDir.normalize(), .78f * shown, 1, arm, side == 1, .9f, light);
+            FistMesh.hand(poseStack, wrist, f, UP, armDir.normalize(), .78f * shown, 1, arm, side == 1, .9f);
         }
         poseStack.popPose();
     }
 
     // ---------------------------------------------------------------- Colossus Descent
 
-    private void colossus(FistScene e, PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age, float pt, int light) {
+    private void colossus(FistScene e, PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age, float pt) {
         float shown = Math.min(1, age / 6f) * fadeOut(e, age, 12);
         float high = FistScene.COLOSSUS_HEIGHT;
-        FistMesh.portal(poseStack, buffer, view, new Vector3f(0, high, 0), DOWN, 5.5f, age, shown);
+        FistMesh.portal(poseStack, buffer, new Vector3f(0, high, 0), DOWN, 5.5f, age, shown);
         float size = 5;
         float fall = BossMesh.ramp(age, 6, FistScene.COLOSSUS_AT);
         fall = fall * fall * fall;
@@ -279,13 +279,13 @@ public class FistSceneRenderer extends EntityRenderer<FistScene> {
         float tip = Mth.lerp(fall, high - 1, 0);
         tip = Mth.lerp(lift, tip, high + 2);
         float wrist = tip + .62f * size;
-        FistMesh.hand(poseStack, buffer, new Vector3f(0, wrist, 0), DOWN, flat(e), UP, size, 1, Math.max(0, high - wrist), false, 1, light);
+        FistMesh.hand(poseStack, new Vector3f(0, wrist, 0), DOWN, flat(e), UP, size, 1, Math.max(0, high - wrist), false, 1);
         if (e.burst()) {
             float since = e.sinceBurst(pt);
             FistMesh.shock(poseStack, buffer, new Vector3f(), FistScene.COLOSSUS_R + 4, since / 16);
             FistMesh.shock(poseStack, buffer, new Vector3f(), FistScene.COLOSSUS_R + 1, since / 10);
             float glow = 1 - Math.min(1, since / 12);
-            ElementFx.bloom(poseStack, buffer, view, new Vector3f(0, 1, 0), 9 * glow, JADE, .8f * glow);
+            ElementFx.bloom(poseStack, buffer, view, new Vector3f(0, 1, 0), 9 * glow, SPIRIT, .8f * glow);
             // Crystals bursting out of the ground round the blow, then sinking back
             VertexConsumer crystal = BossMesh.solid(buffer, FistMesh.CRYSTAL);
             float out = BossMesh.ramp(since, 0, 5) * (1 - BossMesh.ramp(since, 24, 36));
@@ -301,7 +301,7 @@ public class FistSceneRenderer extends EntityRenderer<FistScene> {
                 poseStack.translate(Mth.cos(a) * r, 0, Mth.sin(a) * r);
                 poseStack.mulPose(new Quaternionf().rotationTo(new Vector3f(0, 1, 0), new Vector3f(Mth.cos(a) * .35f, 1, Mth.sin(a) * .35f).normalize()));
                 poseStack.scale(.35f * out, h, .35f * out);
-                Sculpt.gem(crystal, poseStack.last(), 1, .3f, 1, 6, 0xFFFFFFFF, FULL);
+                Sculpt.gem(crystal, poseStack.last(), 1, .3f, 1, 6, GEM, FULL);
                 poseStack.popPose();
             }
         }
@@ -318,6 +318,6 @@ public class FistSceneRenderer extends EntityRenderer<FistScene> {
 
     @Override
     public ResourceLocation getTextureLocation(FistScene e) {
-        return FistMesh.SPIRIT;
+        return FistMesh.CRYSTAL;
     }
 }

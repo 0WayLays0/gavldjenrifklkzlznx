@@ -536,9 +536,9 @@ autour de lui) et le **Couloir de lumière**, seul reste de l'Aberration.
 | **Light Corridor** (couloir de lumière, peu commun) | Le lanceur fonce (16 blocs) dans un tunnel de traînées de lumière de toutes les couleurs, vers une porte de lumière blanche, et frappe tout le long. C'est le jeu du joueur qui le déplace : distance toujours la même. |
 ### Poings Spectraux (Spirit Fists)
 
-Sept sorts de **mains géantes d'esprit de jade**, hérissées de cristaux, la paume, le poignet et l'avant-bras **bandés
-de lin**, qui jaillissent de **portails violets tourbillonnants** (d'après les deux images de référence données : formes,
-modèles et couleurs originaux). Livre : **Codex of
+Sept sorts de **mains fantomatiques géantes** : une eau claire et lumineuse **à travers laquelle on voit**, parcourue de
+courants, de longs doigts griffus plus sombres au bout, un avant-bras qui **part en lambeaux**. Elles jaillissent de
+**portails violets tourbillonnants** (d'après les images de référence données : formes, modèles et couleurs originaux). Livre : **Codex of
 the Spirit Fists** ; focus : émeraude, éclat d'améthyste, perle de l'Ender. Aucune invocation.
 
 | Sort | Effet |
