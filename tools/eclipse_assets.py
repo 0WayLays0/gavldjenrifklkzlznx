@@ -136,7 +136,46 @@ def sound_doff():
     return _done(_hall(np.tanh(x), .8, 7780, .16, 5000), .8)
 
 
-SOUNDS = {"wake": sound_wake, "lock": sound_lock, "seal": sound_seal, "online": sound_online, "visor": sound_visor, "step": sound_step, "doff": sound_doff}
+def sound_thrust():
+    """2 s, without a seam: the thrusters, a low roar and the hum under it."""
+    sec = 2.0
+    n = int(sec * RATE)
+    f = np.fft.rfftfreq(n, 1 / RATE)
+    rng = np.random.default_rng(7790)
+    # Noise made in the frequencies themselves comes round on itself exactly
+    shape = np.exp(-((np.log(f + 1) - np.log(260)) / .9) ** 2) + .16 * np.exp(-((np.log(f + 1) - np.log(2600)) / .6) ** 2)
+    roar = np.fft.irfft(shape * np.exp(2j * np.pi * rng.random(len(f))), n)
+    t = np.arange(n) / RATE
+    hum = np.sin(2 * np.pi * 58 * t) + .5 * np.sin(2 * np.pi * 116 * t + .5) + .3 * np.sin(2 * np.pi * 174 * t)
+    x = roar / np.abs(roar).max() * .75 + hum * .16 * (1 + .2 * np.sin(2 * np.pi * 3 * t))
+    return x / np.abs(x).max() * .8
+
+
+def sound_takeoff():
+    """1.4 s: a blow of air, the thrusters that open and settle."""
+    sec = 1.4
+    t = _t(sec)
+    x = _thump(sec, .02, 130, 38, .06, .25) * 1.2 + _band(_noise(sec, 7800), 180, 4200) * np.clip(t / .06, 0, 1) * np.exp(-t / .42) * 1.1 + _hum(sec, 70, 190, .5) * np.exp(-t / .5) * .3
+    return _done(_hall(np.tanh(x), .8, 7801, .16, 4800), .9)
+
+
+def sound_boost():
+    """1.5 s: a crack, and it is gone."""
+    sec = 1.5
+    t = _t(sec)
+    x = _thump(sec, .01, 220, 30, .05, .30) * 1.5 + _band(_noise(sec, 7810), 250, 7000) * np.exp(-t / .30) * 1.1 + _hum(sec, 160, 520, .4) * np.exp(-t / .5) * .25
+    return _done(_hall(np.tanh(1.3 * x), 1.2, 7811, .22, 5200), .95)
+
+
+def sound_land():
+    """.8 s: a weight set down, joints that take it."""
+    sec = .8
+    x = _thump(sec, .02, 120, 34, .05, .16) * 1.4 + _tick(sec, .03, 7820, 200, 3000, .02, 1.4) + _ring_of(sec, .04, [(f * .8, k) for f, k in CLANK], .14) * .35 + _hiss(sec, .12, .14, 7821) * .35
+    return _done(_hall(np.tanh(x), .6, 7822, .16, 4600), .9)
+
+
+SOUNDS = {"wake": sound_wake, "lock": sound_lock, "seal": sound_seal, "online": sound_online, "visor": sound_visor, "step": sound_step, "doff": sound_doff,
+          "thrust": sound_thrust, "takeoff": sound_takeoff, "boost": sound_boost, "land": sound_land}
 
 
 def write_sounds():

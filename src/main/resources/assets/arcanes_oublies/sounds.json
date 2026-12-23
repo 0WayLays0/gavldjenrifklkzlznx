@@ -779,5 +779,37 @@
         "name": "arcanes_oublies:eclipse/doff"
       }
     ]
+  },
+  "eclipse.thrust": {
+    "subtitle": "subtitles.arcanes_oublies.eclipse.thrust",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:eclipse/thrust"
+      }
+    ]
+  },
+  "eclipse.takeoff": {
+    "subtitle": "subtitles.arcanes_oublies.eclipse.takeoff",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:eclipse/takeoff"
+      }
+    ]
+  },
+  "eclipse.boost": {
+    "subtitle": "subtitles.arcanes_oublies.eclipse.boost",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:eclipse/boost"
+      }
+    ]
+  },
+  "eclipse.land": {
+    "subtitle": "subtitles.arcanes_oublies.eclipse.land",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:eclipse/land"
+      }
+    ]
   }
 }

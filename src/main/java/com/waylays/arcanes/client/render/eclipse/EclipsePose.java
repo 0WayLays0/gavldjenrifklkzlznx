@@ -25,7 +25,11 @@ public final class EclipsePose {
         if (s == null || s.ending()) {
             return;
         }
-        float age = s.age(Mth.clamp(ageInTicks - e.tickCount, 0, 1)), w = ramp(age, 0, 7) * (1 - ramp(age, EclipseTimes.WHOLE + 8, EclipseTimes.WHOLE + 18));
+        float pt = Mth.clamp(ageInTicks - e.tickCount, 0, 1), fly = s.flying(pt);
+        if (fly > 0) {
+            flying(m, fly, s.fast(pt), lean(e, s, pt), ageInTicks);
+        }
+        float age = s.age(pt), w = ramp(age, 0, 7) * (1 - ramp(age, EclipseTimes.WHOLE + 8, EclipseTimes.WHOLE + 18));
         if (w <= 0) {
             return;
         }
@@ -40,6 +44,24 @@ public final class EclipsePose {
         float head = -.35f * ramp(age, 6, 20) * (1 - ramp(age, 60, 70)) + .42f * ramp(age, 64, 73) * (1 - ramp(age, EclipseTimes.EYES, EclipseTimes.WHOLE)) - .2f * blow;
         m.head.xRot = Mth.lerp(w, m.head.xRot, head);
         m.head.yRot = Mth.lerp(w, m.head.yRot, 0);
+        m.hat.copyFrom(m.head);
+    }
+
+    /** How far the whole body lies forward, along where it looks (radians): not at all when it hangs still. */
+    static float lean(LivingEntity e, EclipseScene s, float pt) {
+        float q = Mth.clamp(s.fast(pt) * 1.35f, 0, 1);
+        return s.flying(pt) * q * q * (3 - 2 * q) * (Mth.HALF_PI + Mth.clamp(e.getViewXRot(pt), -70, 70) * Mth.DEG_TO_RAD) * .92f;
+    }
+
+    /** Hanging in the air: arms out, palms to the ground, one leg a little behind; at speed: all of it drawn into one line. */
+    private static void flying(HumanoidModel<?> m, float w, float fast, float lean, float age) {
+        float q = Mth.clamp(fast * 1.5f, 0, 1), sway = .05f * Mth.sin(age * .09f);
+        set(m.rightArm, w, Mth.lerp(q, .12f + sway, .16f), 0, Mth.lerp(q, .46f + sway, .15f));
+        set(m.leftArm, w, Mth.lerp(q, .12f - sway, .16f), 0, -Mth.lerp(q, .46f + sway, .15f));
+        set(m.rightLeg, w, Mth.lerp(q, .26f + sway, .06f), 0, .05f);
+        set(m.leftLeg, w, Mth.lerp(q, -.06f - sway, .04f), 0, -.05f);
+        // The eyes stay on where they go
+        m.head.xRot -= lean * .92f;
         m.hat.copyFrom(m.head);
     }
 
@@ -61,6 +83,10 @@ public final class EclipsePose {
             return 1.25f;
         }
         float step = Mth.sin(swing * .6662f) * (right ? 1 : -1);
+        EclipseScene s = EclipseScene.worn(e);
+        if (s != null && s.flying()) {
+            return Mth.lerp(Mth.clamp(s.fast(1) * 1.5f, 0, 1), right ? .55f : .28f, .05f);
+        }
         return .07f + Mth.clamp(amount, 0, 1) * (1.15f * Math.max(0, step) + .25f * Math.max(0, -leg.xRot)) + (e.isCrouching() ? .35f : 0);
     }
 }

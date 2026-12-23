@@ -26,8 +26,8 @@ final class EclipseGuard {
             event.setAmount(event.getAmount() * .3f);
         } else if (source.is(DamageTypeTags.IS_FALL)) {
             event.setCanceled(true);
-        } else if (source.is(DamageTypeTags.IS_EXPLOSION)) {
-            event.setAmount(event.getAmount() * .35f);
+        } else {
+            event.setAmount(worn.struck(event.getAmount() * (source.is(DamageTypeTags.IS_EXPLOSION) ? .35f : 1)));
         }
     }
 }

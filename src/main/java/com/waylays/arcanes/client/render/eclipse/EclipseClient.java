@@ -13,6 +13,7 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
@@ -40,7 +41,7 @@ public final class EclipseClient {
             "key.categories.arcanes_oublies");
     /** What was put away of the model being drawn right now (render thread). */
     private static final List<ModelPart> AWAY = new ArrayList<>();
-    private static boolean covered;
+    private static boolean covered, leant;
 
     private EclipseClient() {}
 
@@ -55,7 +56,7 @@ public final class EclipseClient {
     }
 
     public static EclipseSuit.State state(EclipseScene worn, float pt) {
-        return new EclipseSuit.State(worn.age(pt), worn.sinceEnding(pt), worn.open(pt), 1);
+        return new EclipseSuit.State(worn.age(pt), worn.sinceEnding(pt), worn.open(pt), 1, worn.flying(pt) * (.42f + .75f * worn.fast(pt)), worn.heat() / 100);
     }
 
     // ---------------------------------------------------------------- the body
@@ -71,6 +72,17 @@ public final class EclipseClient {
         EclipseSuit.State st = state(worn, event.getPartialTick());
         away(m, st);
         covered = EclipseSuit.covers(Part.BODY, st);
+        float lean = EclipsePose.lean(event.getEntity(), worn, event.getPartialTick());
+        if (lean > .01f) {
+            // The whole of them turned about their middle, headfirst along where they go; set right again once they are drawn
+            float yaw = event.getEntity().getViewYRot(event.getPartialTick()) * Mth.DEG_TO_RAD, mid = event.getEntity().getBbHeight() * .55f;
+            PoseStack ps = event.getPoseStack();
+            ps.pushPose();
+            ps.translate(0, mid, 0);
+            ps.mulPose(new Quaternionf().rotationAxis(lean, Mth.cos(yaw), 0, Mth.sin(yaw)));
+            ps.translate(0, -mid, 0);
+            leant = true;
+        }
     }
 
     /** What the frame covers of {@code player} is not to be seen, whoever draws them; the game shows it all again before each time. */
@@ -103,6 +115,10 @@ public final class EclipseClient {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void after(RenderLivingEvent.Post<?, ?> event) {
+        if (leant) {
+            leant = false;
+            event.getPoseStack().popPose();
+        }
         restore();
     }
 

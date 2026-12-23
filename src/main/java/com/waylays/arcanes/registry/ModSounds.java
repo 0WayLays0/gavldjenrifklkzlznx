@@ -71,6 +71,10 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> ECLIPSE_VISOR = register("eclipse.visor");
     public static final DeferredHolder<SoundEvent, SoundEvent> ECLIPSE_STEP = register("eclipse.step");
     public static final DeferredHolder<SoundEvent, SoundEvent> ECLIPSE_DOFF = register("eclipse.doff");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ECLIPSE_THRUST = register("eclipse.thrust");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ECLIPSE_TAKEOFF = register("eclipse.takeoff");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ECLIPSE_BOOST = register("eclipse.boost");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ECLIPSE_LAND = register("eclipse.land");
 
     /** Magnetomancy's own sounds (made by tools/magnet_assets.py): a hum that draws, iron on iron, chains, plates falling into place. */
     public static final DeferredHolder<SoundEvent, SoundEvent> MAGNET_PULL = register("magnet.pull");

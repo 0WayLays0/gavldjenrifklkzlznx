@@ -55,6 +55,7 @@ public class EclipseFrameSpell extends SteamSpell {
         return List.of(Component.translatable("ui.arcanes_oublies.eclipse.plates", 16, 8),
                 Component.translatable("ui.arcanes_oublies.eclipse.holds"),
                 Component.translatable("ui.arcanes_oublies.eclipse.wakes", Utils.stringTruncation(EclipseScene.WAKES, 1)),
+                Component.translatable("ui.arcanes_oublies.eclipse.flies"),
                 Component.translatable("ui.arcanes_oublies.eclipse.again"),
                 Component.translatable("ui.irons_spellbooks.duration", Utils.timeFromTicks(duration(spellLevel), 1)));
     }

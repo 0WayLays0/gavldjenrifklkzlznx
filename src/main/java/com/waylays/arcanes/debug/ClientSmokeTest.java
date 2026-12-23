@@ -306,8 +306,8 @@ public final class ClientSmokeTest {
                 case "arcane_prosthesis" -> new int[]{25, 44, 59};
                 // Carrying its bearer, pushing, its tome open before their eyes
                 case "gearwrights_harness" -> new int[]{31, 37, 57};
-                // Its boots and belly come, its arms and helmet, whole
-                case "eclipse_frame" -> new int[]{34, 66, 104};
+                // Its arms come, it is whole and flies, what its bearer sees through the mask (see frame)
+                case "eclipse_frame" -> new int[]{60, 112, 132};
                 // Rising, then its rams at work
                 case "great_machine" -> new int[]{18, 40, 56};
                 // Magnetomancy: at work, then cast again (see magnetAgain)
@@ -353,6 +353,9 @@ public final class ClientSmokeTest {
         if ("arcane_prosthesis".equals(shotName) && mc.player != null) {
             prosthesis(mc, server, ticks - shotCastTick);
         }
+        if ("eclipse_frame".equals(shotName) && mc.player != null) {
+            frame(mc, server, ticks - shotCastTick);
+        }
         if ("gearwrights_harness".equals(shotName) && mc.player != null) {
             harness(mc, server, ticks - shotCastTick);
         }
@@ -370,7 +373,7 @@ public final class ClientSmokeTest {
                 aim(mc, shotYaw - 32, 12);
             } else if (since == shotDelays[2] - 2) {
                 // Look a little higher for the last picture (Magnetomancy's second casts go along the ground)
-                boolean low = shotSpell instanceof com.waylays.arcanes.spells.magnet.MagnetSpell || "arcane_prosthesis".equals(shotName);
+                boolean low = shotSpell instanceof com.waylays.arcanes.spells.magnet.MagnetSpell || "arcane_prosthesis".equals(shotName) || "eclipse_frame".equals(shotName);
                 aim(mc, shotYaw + (low ? 28 : 0), low ? 14 : -25);
             }
             for (int k = 0; k < shotDelays.length; k++) {
@@ -451,6 +454,37 @@ public final class ClientSmokeTest {
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             }
             case 27 -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.waylays.arcanes.network.ArmPackets.Act());
+            default -> {
+            }
+        }
+    }
+
+    /** The Eclipse Frame photographed: whole, it takes off, seen from behind, then through its mask; dismissed after. */
+    private static void frame(Minecraft mc, IntegratedServer server, int since) {
+        java.util.UUID id = mc.player.getUUID();
+        switch (since) {
+            case 98 -> server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayer(id);
+                var worn = player == null ? null : com.waylays.arcanes.entity.eclipse.EclipseScene.worn(player);
+                if (worn == null || !worn.whole()) {
+                    failures.incrementAndGet();
+                    ArcanesOublies.LOGGER.error("[SmokeTest] FAIL the Eclipse Frame is not whole on its bearer after 98 ticks");
+                    return;
+                }
+                player.teleportTo(player.getX(), player.getY() + 2.5, player.getZ());
+                worn.fly(true);
+            });
+            case 116 -> mc.options.setCameraType(CameraType.FIRST_PERSON);
+            case 134 -> {
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                server.execute(() -> {
+                    ServerPlayer player = server.getPlayerList().getPlayer(id);
+                    var worn = player == null ? null : com.waylays.arcanes.entity.eclipse.EclipseScene.worn(player);
+                    if (worn != null) {
+                        worn.discard();
+                    }
+                });
+            }
             default -> {
             }
         }

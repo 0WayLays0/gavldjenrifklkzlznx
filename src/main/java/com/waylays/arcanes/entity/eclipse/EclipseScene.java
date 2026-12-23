@@ -11,6 +11,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -44,11 +45,22 @@ public class EclipseScene extends SpellEffectEntity {
     private static final EntityDataAccessor<Integer> DATA_ENDING = SynchedEntityData.defineId(EclipseScene.class, EntityDataSerializers.INT);
     /** Since when the helmet is folded away; less than 0: since when no longer; 0: it never was. */
     private static final EntityDataAccessor<Integer> DATA_OPEN = SynchedEntityData.defineId(EclipseScene.class, EntityDataSerializers.INT);
+    /** Since when it flies, since when it is driven (as the helmet: less than 0, since when no longer). */
+    private static final EntityDataAccessor<Integer> DATA_FLYING = SynchedEntityData.defineId(EclipseScene.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_BOOST = SynchedEntityData.defineId(EclipseScene.class, EntityDataSerializers.INT);
+    /** What the sun still holds, how hot it is, how whole its plates are (0 to 100); 1: too hot to be driven, 2: spent, till it has filled a little. */
+    private static final EntityDataAccessor<Float> DATA_ENERGY = SynchedEntityData.defineId(EclipseScene.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> DATA_HEAT = SynchedEntityData.defineId(EclipseScene.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> DATA_PLATES = SynchedEntityData.defineId(EclipseScene.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Integer> DATA_TROUBLE = SynchedEntityData.defineId(EclipseScene.class, EntityDataSerializers.INT);
     /** Who wears one, on each side: a game played alone has both in one place, and the same player under the same number in each. */
     private static final Map<LivingEntity, EclipseScene> HERE = Collections.synchronizedMap(new WeakHashMap<>()), SEEN = Collections.synchronizedMap(new WeakHashMap<>());
 
-    /** Client: how far its bearer had walked at their last step. */
-    private float walked;
+    /** Client: how far its bearer had walked at their last step; how fast they fly ahead (0 to 1), and did the tick before. */
+    private float walked, fast, fastO;
+    /** Server: the same three as above, to the last crumb; when its plates were last struck. */
+    private float energy = 100, heat, plates = 100;
+    private int struckAt = -1000;
 
     public EclipseScene(EntityType<? extends EclipseScene> type, Level level) {
         super(type, level);
@@ -82,6 +94,12 @@ public class EclipseScene extends SpellEffectEntity {
         builder.define(DATA_BEARER, -1);
         builder.define(DATA_ENDING, 0);
         builder.define(DATA_OPEN, 0);
+        builder.define(DATA_FLYING, 0);
+        builder.define(DATA_BOOST, 0);
+        builder.define(DATA_ENERGY, 100f);
+        builder.define(DATA_HEAT, 0f);
+        builder.define(DATA_PLATES, 100f);
+        builder.define(DATA_TROUBLE, 0);
     }
 
     // ---------------------------------------------------------------- what is read of it
@@ -112,9 +130,65 @@ public class EclipseScene extends SpellEffectEntity {
 
     /** How far its helmet is folded away (0 to 1). */
     public float open(float partialTicks) {
-        int at = this.entityData.get(DATA_OPEN);
-        float k = at == 0 ? 1 : Mth.clamp(since(Math.abs(at), partialTicks) / 14, 0, 1);
+        return turned(DATA_OPEN, partialTicks, 14);
+    }
+
+    private float turned(EntityDataAccessor<Integer> when, float partialTicks, float ticks) {
+        int at = this.entityData.get(when);
+        float k = at == 0 ? 1 : Mth.clamp(since(Math.abs(at), partialTicks) / ticks, 0, 1);
         return at > 0 ? k : 1 - k;
+    }
+
+    private void turn(EntityDataAccessor<Integer> when, boolean on) {
+        if (this.entityData.get(when) > 0 != on) {
+            int now = Math.max(1, (int) level().getGameTime());
+            this.entityData.set(when, on ? now : -now);
+        }
+    }
+
+    public boolean flying() {
+        return this.entityData.get(DATA_FLYING) > 0 && whole();
+    }
+
+    /** How far it has taken off (0 to 1). */
+    public float flying(float partialTicks) {
+        return ending() ? 0 : turned(DATA_FLYING, partialTicks, 9);
+    }
+
+    public boolean boosting() {
+        return this.entityData.get(DATA_BOOST) > 0 && flying();
+    }
+
+    /** Client: how fast it goes ahead, against as fast as it can. */
+    public float fast(float partialTicks) {
+        return Mth.lerp(partialTicks, fastO, fast);
+    }
+
+    public float energy() {
+        return this.entityData.get(DATA_ENERGY);
+    }
+
+    public float heat() {
+        return this.entityData.get(DATA_HEAT);
+    }
+
+    public float plates() {
+        return this.entityData.get(DATA_PLATES);
+    }
+
+    /** Too hot to be driven, till it has cooled. */
+    public boolean hot() {
+        return (this.entityData.get(DATA_TROUBLE) & 1) != 0;
+    }
+
+    /** It has nothing left to fly with, till it has filled a little. */
+    public boolean spent() {
+        return (this.entityData.get(DATA_TROUBLE) & 2) != 0;
+    }
+
+    private void trouble(int which, boolean on) {
+        int now = this.entityData.get(DATA_TROUBLE);
+        this.entityData.set(DATA_TROUBLE, on ? now | which : now & ~which);
     }
 
     @Nullable
@@ -142,6 +216,38 @@ public class EclipseScene extends SpellEffectEntity {
         }
     }
 
+    /** Off the ground, or no more. */
+    public void fly(boolean on) {
+        LivingEntity bearer = getLivingOwner();
+        if (bearer == null || on == flying() || on && (!whole() || spent())) {
+            return;
+        }
+        turn(DATA_FLYING, on);
+        turn(DATA_BOOST, false);
+        sound(on ? ModSounds.ECLIPSE_TAKEOFF.get() : ModSounds.ECLIPSE_LAND.get(), on ? 1 : .7f, 1);
+        if (level() instanceof ServerLevel server) {
+            server.sendParticles(ParticleTypes.CLOUD, bearer.getX(), bearer.getY() + .1, bearer.getZ(), on ? 26 : 12, .35, .05, .35, .14);
+        }
+    }
+
+    /** Driven as fast as it goes, or no more. */
+    public void boost(boolean on) {
+        if (on ? flying() && !hot() && !boosting() : boosting()) {
+            turn(DATA_BOOST, on);
+            if (on) {
+                sound(ModSounds.ECLIPSE_BOOST.get(), 1, 1);
+            }
+        }
+    }
+
+    /** Its plates take a part of a blow, as long as they hold: what is left of it for their bearer. */
+    public float struck(float amount) {
+        float taken = amount * .3f * plates / 100;
+        plates = Math.max(0, plates - amount * 1.4f);
+        struckAt = tickCount;
+        return amount - taken;
+    }
+
     /** The helmet folds away, or shuts again. */
     public void visor() {
         if (whole()) {
@@ -162,6 +268,9 @@ public class EclipseScene extends SpellEffectEntity {
             if (bearer != null) {
                 SEEN.put(bearer, this);
                 steps(bearer);
+                fastO = fast;
+                double ahead = flying() ? new Vec3(bearer.getX() - bearer.xo, bearer.getY() - bearer.yo, bearer.getZ() - bearer.zo).dot(bearer.getLookAngle()) : 0;
+                fast += (Mth.clamp((float) (ahead / EclipseFlight.DRIVEN), 0, 1) - fast) * .22f;
             }
             return;
         }
@@ -182,7 +291,49 @@ public class EclipseScene extends SpellEffectEntity {
         }
         if (age <= EclipseTimes.WHOLE) {
             putOn(bearer, age);
+        } else {
+            run(bearer);
         }
+    }
+
+    /** What it holds, burns and mends, each tick. */
+    private void run(LivingEntity bearer) {
+        boolean flies = flying(), driven = boosting();
+        if (flies) {
+            bearer.resetFallDistance();
+            if (bearer instanceof ServerPlayer player) {
+                // The game's own watch against those who fly without leave
+                player.connection.aboveGroundTickCount = 0;
+            } else {
+                bearer.setDeltaMovement(EclipseFlight.velocity(bearer, bearer.getDeltaMovement(), 0, 0, false, false, driven));
+            }
+            if (bearer.onGround() && since(this.entityData.get(DATA_FLYING), 0) > 12) {
+                fly(false);
+            }
+        }
+        energy = Mth.clamp(energy + (driven ? -.24f : flies ? -.05f : .16f), 0, 100);
+        heat = Mth.clamp(heat + (driven ? .62f : flies ? -.3f : -.5f), 0, 100);
+        if (tickCount - struckAt > 120) {
+            plates = Math.min(100, plates + .06f);
+        }
+        if (heat >= 100 && !hot()) {
+            trouble(1, true);
+            boost(false);
+            sound(ModSounds.ECLIPSE_VISOR.get(), 1, .6f);
+            spark(bearer, .7, 16);
+        } else if (hot() && heat < 45) {
+            trouble(1, false);
+        }
+        if (energy <= 0 && flies) {
+            trouble(2, true);
+            fly(false);
+        } else if (spent() && energy > 15) {
+            trouble(2, false);
+        }
+        // Told in halves: what no one could see is not worth telling
+        this.entityData.set(DATA_ENERGY, Math.round(energy * 2) / 2f);
+        this.entityData.set(DATA_HEAT, Math.round(heat * 2) / 2f);
+        this.entityData.set(DATA_PLATES, Math.round(plates * 2) / 2f);
     }
 
     private void putOn(LivingEntity bearer, int age) {

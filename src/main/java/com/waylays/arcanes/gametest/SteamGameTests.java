@@ -79,8 +79,42 @@ public final class SteamGameTests {
         return !e.isAlive() || e.getHealth() < e.getMaxHealth();
     }
 
+    /** The Eclipse Frame flies on what its sun holds, heats as it is driven, and fills and cools again on the ground. */
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, batch = "eclipse_flight", timeoutTicks = 160, skyAccess = true)
+    public static void eclipseFrameFliesOnItsEnergy(GameTestHelper helper) {
+        GameTestSetup.clearLeftovers(helper);
+        Witch w = caster(helper, 4.5, 4.5);
+        var worn = com.waylays.arcanes.entity.eclipse.EclipseScene.wear(helper.getLevel(), w, 4000);
+        worn.fly(true);
+        helper.assertTrue(!worn.flying(), "it flew before it was whole");
+        worn.hasten();
+        helper.runAtTickTime(30, () -> {
+            w.setPos(w.getX(), w.getY() + 3, w.getZ());
+            w.setOnGround(false);
+            worn.fly(true);
+            worn.boost(true);
+            helper.assertTrue(worn.flying() && worn.boosting(), "it does not fly, or cannot be driven");
+        });
+        float[] low = new float[1];
+        helper.runAtTickTime(60, () -> {
+            helper.assertTrue(worn.energy() < 99 && worn.heat() > 8, "flying costs nothing: energy " + worn.energy() + ", heat " + worn.heat());
+            worn.fly(false);
+            helper.assertTrue(!worn.flying() && !worn.boosting(), "it did not let go");
+            low[0] = worn.energy();
+        });
+        helper.runAtTickTime(100, () -> {
+            helper.assertTrue(worn.energy() > low[0] && worn.heat() < 8, "it neither fills nor cools: energy " + worn.energy() + ", heat " + worn.heat());
+            float before = worn.plates();
+            float left = worn.struck(10);
+            helper.assertTrue(left < 10 && left > 6, "its plates do not take their part of a blow: " + left);
+            helper.assertTrue(before == 100, "its plates were worn already");
+            worn.discard();
+            helper.succeed();
+        });
+    }
+
     /** The Eclipse Frame roots its bearer while it comes, armours them once whole, takes their falls, and gives all of it back. */
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, timeoutTicks = 220, skyAccess = true)
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, batch = "eclipse_frame", timeoutTicks = 220, skyAccess = true)
     public static void eclipseFrameIsPutOnAndTakenOff(GameTestHelper helper) {
         GameTestSetup.clearLeftovers(helper);
         Witch w = caster(helper, 4.5, 4.5);

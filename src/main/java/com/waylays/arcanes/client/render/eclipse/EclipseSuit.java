@@ -29,8 +29,12 @@ public final class EclipseSuit {
     /** A piece: its metal, its light, its middle (blocks), where it comes from, when (ticks), whether it is the mask. */
     private record Plate(Piece metal, Piece light, Vector3f mid, Vector3f out, float time, boolean mask) {}
 
-    /** Ticks since it was called; since it was dismissed (less than 0: it is not); how far the helmet is folded away; how bright its light. */
-    public record State(float age, float ending, float open, float power) {}
+    /** Ticks since it was called; since it was dismissed (less than 0: it is not); how far the helmet is folded away; how bright its light; its thrust; its heat. */
+    public record State(float age, float ending, float open, float power, float thrust, float heat) {
+        public State(float age, float ending, float open, float power) {
+            this(age, ending, open, power, 0, 0);
+        }
+    }
 
     /** When the sun lights, the mask shuts, its line lights, all is done (ticks). */
     private static final int SUN = EclipseTimes.SUN, SHUT = EclipseTimes.SHUT, EYES = EclipseTimes.EYES, WHOLE = EclipseTimes.WHOLE;
@@ -360,6 +364,42 @@ public final class EclipseSuit {
         if (part == Part.BODY) {
             sun(ps, b, st, power, light);
         }
+        if (st.thrust > .01f) {
+            float d = st.thrust;
+            switch (part) {
+                case RIGHT_SHIN, LEFT_SHIN -> jet(ps, b, st, 0, 6.1f, -.4f, 0, 1, .10f, .22f + .85f * d, 1.35f, part.ordinal());
+                case RIGHT_FOREARM, LEFT_FOREARM -> jet(ps, b, st, 0, 7.4f, 0, 0, 1, 0, .10f + .34f * d, .62f, part.ordinal());
+                case BODY -> {
+                    jet(ps, b, st, -1.95f, 5.0f, 2.8f, 0, .78f, .62f, .12f + .75f * d, .85f, 11);
+                    jet(ps, b, st, 1.95f, 5.0f, 2.8f, 0, .78f, .62f, .12f + .75f * d, .85f, 12);
+                }
+                default -> {
+                }
+            }
+        }
+    }
+
+    /** A jet of light from (x, y, z) (pixels) along a way, {@code far} blocks long, {@code wide} pixels at its mouth: white within, colder without, amber as it heats. */
+    private static void jet(PoseStack ps, MultiBufferSource b, State st, float x, float y, float z, float dx, float dy, float dz, float far, float wide, int seed) {
+        Vector3f way = new Vector3f(dx, dy, dz).normalize(), u = BossMesh.across(way), v = new Vector3f(way).cross(u).normalize(), at = px(x, y, z);
+        float t = st.age, live = 1 + .10f * Mth.sin(t * 2.9f + seed) + .07f * Mth.sin(t * 5.3f + seed * 2), k = Math.min(1, st.thrust * 2);
+        int cold = BossMesh.mix(COLD, 0xFFA64A, st.heat);
+        for (int layer = 0; layer < 2; layer++) {
+            float r = wide / 16 * (layer == 0 ? 1.25f : .62f), l = far * live * (layer == 0 ? 1 : .62f);
+            int rgb = layer == 0 ? cold : WHITE;
+            for (int i = 0; i < 10; i++) {
+                Vector3f a0 = rim(at, way, u, v, i, r, 0), a1 = rim(at, way, u, v, i + 1, r, 0), m0 = rim(at, way, u, v, i, r * .85f, l * .35f), m1 = rim(at, way, u, v, i + 1, r * .85f, l * .35f), tip = new Vector3f(way).mul(l).add(at);
+                float near = (layer == 0 ? .42f : .8f) * k;
+                BossMesh.quad2(BossMesh.light(b, BossMesh.GLOW), ps.last(), a0, m0, m1, a1, .5f, .5f, .5f, .5f, .5f, .5f, .5f, .5f, BossMesh.glow(rgb, near), BossMesh.glow(rgb, near * .7f), FULL, new Vector3f());
+                BossMesh.quad2(BossMesh.light(b, BossMesh.GLOW), ps.last(), m0, tip, tip, m1, .5f, .5f, .5f, .5f, .5f, .5f, .5f, .5f, BossMesh.glow(rgb, near * .7f), BossMesh.glow(rgb, 0), FULL, new Vector3f());
+            }
+        }
+        BossMesh.plate(BossMesh.light(b, BossMesh.GLOW), ps.last(), new Vector3f(way).mul(.02f).add(at), u, v, wide / 16 * 5, BossMesh.glow(cold, .5f * k), FULL);
+    }
+
+    private static Vector3f rim(Vector3f at, Vector3f way, Vector3f u, Vector3f v, int i, float r, float along) {
+        float a = i * Mth.TWO_PI / 10;
+        return new Vector3f(u).mul(Mth.cos(a) * r).add(new Vector3f(v).mul(Mth.sin(a) * r)).add(new Vector3f(way).mul(along)).add(at);
     }
 
     /** Whether the body's own part is not to be seen any more: the weave is all over it. */
