@@ -723,5 +723,149 @@
         "attenuation_distance": 256
       }
     ]
+  },
+  "nightmare.fang": {
+    "subtitle": "subtitles.arcanes_oublies.nightmare.fang",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:nightmare/fang"
+      }
+    ]
+  },
+  "nightmare.fuse": {
+    "subtitle": "subtitles.arcanes_oublies.nightmare.fuse",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:nightmare/fuse"
+      }
+    ]
+  },
+  "nightmare.scythe": {
+    "subtitle": "subtitles.arcanes_oublies.nightmare.scythe",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:nightmare/scythe"
+      }
+    ]
+  },
+  "nightmare.naught": {
+    "subtitle": "subtitles.arcanes_oublies.nightmare.naught",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:nightmare/naught"
+      }
+    ]
+  },
+  "nightmare.open": {
+    "subtitle": "subtitles.arcanes_oublies.nightmare.open",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:nightmare/open"
+      }
+    ]
+  },
+  "nightmare.swallow": {
+    "subtitle": "subtitles.arcanes_oublies.nightmare.swallow",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:nightmare/swallow"
+      }
+    ]
+  },
+  "nightmare.fall": {
+    "subtitle": "subtitles.arcanes_oublies.nightmare.fall",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:nightmare/fall"
+      }
+    ]
+  },
+  "nightmare.burst": {
+    "subtitle": "subtitles.arcanes_oublies.nightmare.burst",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:nightmare/burst"
+      }
+    ]
+  },
+  "nightmare.abyss": {
+    "subtitle": "subtitles.arcanes_oublies.nightmare.abyss",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:nightmare/abyss"
+      }
+    ]
+  },
+  "nightmare.collapse": {
+    "subtitle": "subtitles.arcanes_oublies.nightmare.collapse",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:nightmare/collapse"
+      }
+    ]
+  },
+  "nightmare.requiem": {
+    "subtitle": "subtitles.arcanes_oublies.nightmare.requiem",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:nightmare/requiem"
+      }
+    ]
+  },
+  "nightmare.bell": {
+    "subtitle": "subtitles.arcanes_oublies.nightmare.bell",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:nightmare/bell"
+      }
+    ]
+  },
+  "nightmare.knell": {
+    "subtitle": "subtitles.arcanes_oublies.nightmare.knell",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:nightmare/knell"
+      }
+    ]
+  },
+  "nightmare.despair": {
+    "subtitle": "subtitles.arcanes_oublies.nightmare.despair",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:nightmare/despair"
+      }
+    ]
+  },
+  "nightmare.sketch": {
+    "subtitle": "subtitles.arcanes_oublies.nightmare.sketch",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:nightmare/sketch"
+      }
+    ]
+  },
+  "nightmare.ink": {
+    "subtitle": "subtitles.arcanes_oublies.nightmare.ink",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:nightmare/ink"
+      }
+    ]
+  },
+  "nightmare.dream": {
+    "subtitle": "subtitles.arcanes_oublies.nightmare.dream",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:nightmare/dream"
+      }
+    ]
+  },
+  "nightmare.eyes": {
+    "subtitle": "subtitles.arcanes_oublies.nightmare.eyes",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:nightmare/eyes"
+      }
+    ]
   }
 }

@@ -668,6 +668,25 @@ public final class ModSchools {
     ));
 
     /**
+     * Nightmare: blood that hardens, a hunger that is nothing, bells for the dead, a heart that fails, dreams drawn and dreamt, and eyes.
+     * Nine spells ("nightmare" in the code).
+     */
+    public static final ResourceLocation NIGHTMARE_RESOURCE = ArcanesOublies.id("nightmare");
+    public static final TagKey<Item> NIGHTMARE_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("nightmare_focus"));
+    public static final ResourceKey<DamageType> NIGHTMARE_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("nightmare_magic"));
+    public static final int NIGHTMARE_COLOR = 0x9C86E8;
+
+    public static final DeferredHolder<SchoolType, SchoolType> NIGHTMARE = SCHOOLS.register(NIGHTMARE_RESOURCE.getPath(), () -> new SchoolType(
+            NIGHTMARE_RESOURCE,
+            NIGHTMARE_FOCUS,
+            Component.translatable("school." + ArcanesOublies.MODID + ".nightmare").withStyle(Style.EMPTY.withColor(NIGHTMARE_COLOR)),
+            ModAttributes.NIGHTMARE_SPELL_POWER,
+            ModAttributes.NIGHTMARE_MAGIC_RESIST,
+            sound(SoundEvents.ILLUSIONER_PREPARE_BLINDNESS),
+            NIGHTMARE_MAGIC
+    ));
+
+    /**
      * Arcane Steampunk: meshed wheels, brass, copper and gold, violet crystals for engines, runes for circuits; an arm of
      * enamel and gold that turns into weapons, a floor of wheels under foes' feet. Six spells ("steam" in the code).
      */

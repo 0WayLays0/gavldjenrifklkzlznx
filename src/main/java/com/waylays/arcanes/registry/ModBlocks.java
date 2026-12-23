@@ -54,6 +54,11 @@ public final class ModBlocks {
             () -> new com.waylays.arcanes.entity.magnet.PlatingBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(4, 30).sound(SoundType.NETHERITE_BLOCK)
                     .noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
+    /** What Sketch of the Impossible draws and makes solid: there for a time only (see NightmareScene), and worth nothing. */
+    public static final DeferredHolder<Block, Block> SKETCH = BLOCKS.register("sketch",
+            () -> new com.waylays.arcanes.entity.nightmare.SketchBlock(BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(2, 12).sound(SoundType.AMETHYST)
+                    .lightLevel(s -> 7).noOcclusion().noLootTable().isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+
     /** The light of the arcane prosthesis's lamp: neither seen nor felt, gone with its lamp. */
     public static final DeferredHolder<Block, Block> LAMPLIGHT = BLOCKS.register("lamplight",
             () -> new com.waylays.arcanes.entity.steam.LamplightBlock(BlockBehaviour.Properties.of().replaceable().noCollission().noOcclusion().noLootTable()

@@ -337,6 +337,7 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.EXO_SCENE.get(), com.waylays.arcanes.client.render.exo.ExoRenderer::new);
         event.registerEntityRenderer(ModEntities.STEAM_SCENE.get(), com.waylays.arcanes.client.render.steam.SteamSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.MAGNET_SCENE.get(), com.waylays.arcanes.client.render.magnet.MagnetSceneRenderer::new);
+        event.registerEntityRenderer(ModEntities.NIGHTMARE_SCENE.get(), com.waylays.arcanes.client.render.nightmare.NightmareSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.TERRA_SCENE.get(), com.waylays.arcanes.client.render.terra.TerraSceneRenderer::new);
         event.registerBlockEntityRenderer(com.waylays.arcanes.registry.ModBlocks.FLASK.get(), com.waylays.arcanes.client.render.umbra.FlaskRenderer.Block::new);
         event.registerEntityRenderer(ModEntities.ALPHARD_SCENE.get(), com.waylays.arcanes.client.render.AlphardSceneRenderer::new);
@@ -401,6 +402,7 @@ public final class ClientSetup {
                     renderer.addLayer(new com.waylays.arcanes.client.render.terra.StoneArmorLayer(renderer));
                     renderer.addLayer(new com.waylays.arcanes.client.render.steam.SteamArmLayer(renderer));
                     renderer.addLayer(new com.waylays.arcanes.client.render.magnet.IronArmorLayer(renderer));
+                    renderer.addLayer(new com.waylays.arcanes.client.render.nightmare.FangLayer(renderer));
                 }
             }
         }
@@ -415,6 +417,8 @@ public final class ClientSetup {
                 renderer.addLayer(new com.waylays.arcanes.client.render.steam.SteamArmLayer(renderer));
                 // Magnetomancy's plates of iron
                 renderer.addLayer(new com.waylays.arcanes.client.render.magnet.IronArmorLayer(renderer));
+                // Nightmare's blades of blood along the forearms
+                renderer.addLayer(new com.waylays.arcanes.client.render.nightmare.FangLayer(renderer));
             }
         }
     }
@@ -513,6 +517,7 @@ public final class ClientSetup {
             CuriosRendererRegistry.register(ModItems.TERRA_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.STEAM_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.MAGNET_CODEX.get(), SpellBookCurioRenderer::new);
+            CuriosRendererRegistry.register(ModItems.NIGHTMARE_CODEX.get(), SpellBookCurioRenderer::new);
         });
     }
 }

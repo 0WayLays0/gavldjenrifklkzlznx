@@ -90,6 +90,8 @@ PALETTES = {
     # Wine-dark paper, the writing in violet light and gold, brass rod ends
     "steam": ["4a2430", "582c38", "683642", "381a24", "421f2a", "e6c8ff", "a55cff", "4a1c86", "f0be62", "c8923c", "6e4618"],
     "magnet": ["4a1c26", "58222e", "6a2c3a", "30121a", "3c1820", "ffd2c8", "ff4a62", "7a1428", "c8ccd6", "8a90a0", "4a4e5c"],
+    # Paper the blue-black of deep sleep, the writing in lilac light, tarnished silver rod ends
+    "nightmare": ["1e1630", "281e40", "342852", "130d20", "191228", "e8deff", "b096ff", "4a3490", "c4bcdc", "9288b4", "544a76"],
     # Clay-brown paper, the writing in amber, granite rod ends
     "terra": ["b08a64", "c09a72", "d2b08a", "8e6c4c", "a07c58", "ffd070", "d88a28", "5a3010", "d8b8a4", "a07c6c", "5c4238"],
 }

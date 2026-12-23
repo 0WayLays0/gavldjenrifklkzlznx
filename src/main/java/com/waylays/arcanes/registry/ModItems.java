@@ -121,6 +121,9 @@ public final class ModItems {
     /** Magnetomancy's spellbook: 8 slots, +10% Magnetomancy Spell Power, +200 max mana. */
     public static final DeferredHolder<Item, Item> MAGNET_CODEX = ITEMS.register("magnet_codex",
             () -> spellbook(8, ModAttributes.MAGNET_SPELL_POWER));
+    /** Nightmare's spellbook: 8 slots, +10% Nightmare Spell Power, +200 max mana. */
+    public static final DeferredHolder<Item, Item> NIGHTMARE_CODEX = ITEMS.register("nightmare_codex",
+            () -> spellbook(8, ModAttributes.NIGHTMARE_SPELL_POWER));
     /** Earth and Stone's spellbook: 8 slots, +10% Earth and Stone Spell Power, +200 max mana. */
     public static final DeferredHolder<Item, Item> TERRA_CODEX = ITEMS.register("terra_codex",
             () -> spellbook(8, ModAttributes.TERRA_SPELL_POWER));

@@ -80,6 +80,25 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> MAGNET_LIFT = register("magnet.lift");
     public static final DeferredHolder<SoundEvent, SoundEvent> MAGNET_HUM = register("magnet.hum");
     public static final DeferredHolder<SoundEvent, SoundEvent> MAGNET_THRUST = register("magnet.thrust");
+    /** Nightmare's own sounds (made by tools/nightmare_assets.py): wet blades, a hunger, bells, sighs, a pen of light, lids that open. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> NIGHTMARE_FANG = register("nightmare.fang");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NIGHTMARE_FUSE = register("nightmare.fuse");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NIGHTMARE_SCYTHE = register("nightmare.scythe");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NIGHTMARE_NAUGHT = register("nightmare.naught");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NIGHTMARE_OPEN = register("nightmare.open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NIGHTMARE_SWALLOW = register("nightmare.swallow");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NIGHTMARE_FALL = register("nightmare.fall");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NIGHTMARE_BURST = register("nightmare.burst");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NIGHTMARE_ABYSS = register("nightmare.abyss");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NIGHTMARE_COLLAPSE = register("nightmare.collapse");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NIGHTMARE_REQUIEM = register("nightmare.requiem");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NIGHTMARE_BELL = register("nightmare.bell");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NIGHTMARE_KNELL = register("nightmare.knell");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NIGHTMARE_DESPAIR = register("nightmare.despair");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NIGHTMARE_SKETCH = register("nightmare.sketch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NIGHTMARE_INK = register("nightmare.ink");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NIGHTMARE_DREAM = register("nightmare.dream");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NIGHTMARE_EYES = register("nightmare.eyes");
 
     /** Earth and Stone's own sounds (made by tools/terra_assets.py): the ground breaking, slabs locking, shards, crystals, a titan's hand and its fall. */
     public static final DeferredHolder<SoundEvent, SoundEvent> TERRA_QUAKE = register("terra.quake");

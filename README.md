@@ -794,6 +794,23 @@ originaux. Laiton, cuivre, or et émail violet, rouages qui tournent vraiment, r
 Sous Epic Fight, en mode combat, la prothèse n'est pas encore posée sur ses os à lui : elle suit la pose de Minecraft.
 Textures et sons : `tools/steam_assets.py` ; matière : `shaders/core/steam_metal`.
 
+### École Cauchemar (Nightmare)
+
+École **INSPIRÉE** du cahier des charges de l'utilisateur ; textures, effets de lumière, modèles et sons **ORIGINAUX**. Neuf
+sorts et leur *Codex of Black Sleep* (8 emplacements, +10 % de puissance Cauchemar).
+
+| Sort | Ce qu'il fait |
+|---|---|
+| **Crimson Fang Dance** (Danse des Crocs Pourpres) | Deux lames de **sang solidifié** le long des avant-bras : six coups, chacun dans une autre direction, qui laissent des **rubans écarlates**. Puis les deux lames **fusionnent en une faux** qui balaie tout autour. |
+| **Devouring Nothingness** (Néant Dévorant) | Une sphère de **noir absolu** lancée où l'on regarde. Elle s'ouvre : attire, ralentit, aveugle, **avale les projectiles** et **grossit** avec ce qu'elle prend ; pleine, elle implose et éclate. Les couleurs quittent l'endroit. |
+| **Abyss of a Thousand Shadows** (Abîme des Mille Ombres) | Le sol devient un **gouffre sans fond** : marche et saut entravés, chute plus forte, le sol cède par endroits. Relancer **concentre** l'abîme sous une cible (immobilisée), relancer encore l'étale. |
+| **Requiem of the Departed** (Requiem des Défunts) | Brume grise, **cloches spectrales**, signes funéraires sous les pieds. Plus on y reste, plus on est faible, lent et privé de mana ; la **dernière cloche** repousse tout le monde. |
+| **Embrace of Despair** (Étreinte du Désespoir) | Une onde qui ôte le courage : coups affaiblis, pas hésitants, créatures qui se détournent. **Plus la cible est en colère, plus elle est touchée** ; les plus puissantes résistent. Ne blesse pas. |
+| **Sketch of the Impossible** (Esquisse de l'Impossible) | Un dessin de lumière qui **devient réel** : trois épées, un bouclier (de face), une plateforme ou un mur (vrais blocs temporaires). **Accroupi + lancer** pour choisir ; plus c'est complexe, plus cela coûte de mana. |
+| **Oneiric World** (Monde Onirique) | **Seules les cibles** voient un autre décor : labyrinthe, couloir sans fin ou îles à la dérive (accroupi + lancer pour choisir). Aucun bloc ne bouge ; on perce peu à peu l'illusion. Les créatures s'y perdent. |
+| **All-Seeing Gaze** (Regard Omniscient) | Jusqu'à cent **yeux** autour du mage, chacun regardant ailleurs. Ils montrent **au seul lanceur** ce qui est caché : créatures derrière les murs ou invisibles, coffres, générateurs, pièges. Plus d'yeux, plus loin ; trop d'yeux donnent la nausée. |
+| **Thousand Gazes: the Seer's Sentence** (Mille Regards) | Des yeux partout autour d'une cible, qui **apprennent ses mouvements** : le lanceur voit où elle va être et quand elle est vulnérable ; ses coups portent plus fort, et certains des siens sont prévus. |
+
 ### École Magnétomancie (Asta Selfort)
 
 École **INSPIRÉE** du cahier des charges de l'utilisateur et de son image d'ambiance (cramoisi sombre, poutrelles d'acier

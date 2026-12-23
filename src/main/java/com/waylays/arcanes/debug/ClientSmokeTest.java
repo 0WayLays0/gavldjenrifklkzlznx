@@ -315,6 +315,15 @@ public final class ClientSmokeTest {
                 case "magnetic_chains" -> new int[]{5, 24, 56};
                 case "iron_wall" -> new int[]{9, 32, 55};
                 case "magnetic_flight" -> new int[]{14, 40, 54};
+                // Nightmare: see nightmareAgain for what is added on the way
+                case "crimson_fang_dance" -> new int[]{9, 30, 52};
+                case "devouring_nothingness" -> new int[]{14, 36, 58};
+                case "abyss_of_a_thousand_shadows" -> new int[]{18, 40, 58};
+                case "requiem_of_the_departed" -> new int[]{26, 44, 58};
+                case "embrace_of_despair" -> new int[]{13, 26, 50};
+                case "sketch_of_the_impossible" -> new int[]{12, 23, 56};
+                case "oneiric_world" -> new int[]{20, 42, 60};
+                case "all_seeing_gaze", "thousand_gazes" -> new int[]{16, 34, 56};
                 default -> SHOT_DELAYS;
             };
             shotSpell = spell;
@@ -346,6 +355,9 @@ public final class ClientSmokeTest {
         }
         if (shotName != null && shotSpell instanceof com.waylays.arcanes.spells.magnet.MagnetSpell && mc.player != null) {
             magnetAgain(mc, server, ticks - shotCastTick);
+        }
+        if (shotName != null && shotSpell instanceof com.waylays.arcanes.spells.nightmare.NightmareSpell && mc.player != null) {
+            nightmareAgain(mc, server, ticks - shotCastTick);
         }
         if ("arcane_prosthesis".equals(shotName) && mc.player != null) {
             prosthesis(mc, server, ticks - shotCastTick);
@@ -431,6 +443,44 @@ public final class ClientSmokeTest {
                 }
             });
         }
+    }
+
+    /**
+     * Nightmare photographed: the pit gathered under the dummy; a wall and a shield drawn after the swords; and the player themselves made to dream (by the
+     * dummy), as only dreamers see what is dreamt.
+     */
+    private static void nightmareAgain(Minecraft mc, IntegratedServer server, int since) {
+        String name = shotName;
+        AbstractSpell spell = shotSpell;
+        java.util.UUID id = mc.player.getUUID();
+        boolean pit = name.equals("abyss_of_a_thousand_shadows") && since == 44, draw = name.equals("sketch_of_the_impossible") && since == 28,
+                dream = name.equals("oneiric_world") && (since == 22 || since == 43), wake = name.equals("oneiric_world") && since == 64;
+        if (!pit && !draw && !dream && !wake) {
+            return;
+        }
+        server.execute(() -> {
+            ServerPlayer player = server.getPlayerList().getPlayer(id);
+            if (player == null) {
+                return;
+            }
+            ServerLevel level = player.serverLevel();
+            var at = com.waylays.arcanes.entity.nightmare.NightmareScene.of(player, com.waylays.arcanes.entity.nightmare.NightmareScene.Kind.ABYSS);
+            if (pit && at != null) {
+                at.narrow(player);
+            }
+            if (draw) {
+                com.waylays.arcanes.entity.nightmare.NightmareScene.sketch(level, player, spell, SPELL_LEVEL, 10, com.waylays.arcanes.entity.nightmare.SketchForm.WALL);
+                com.waylays.arcanes.entity.nightmare.NightmareScene.sketch(level, player, spell, SPELL_LEVEL, 10, com.waylays.arcanes.entity.nightmare.SketchForm.SHIELD);
+            }
+            if (dream || wake) {
+                level.getEntitiesOfClass(com.waylays.arcanes.entity.nightmare.NightmareScene.class, player.getBoundingBox().inflate(48)).forEach(net.minecraft.world.entity.Entity::discard);
+            }
+            if (dream && lastDummy != null) {
+                lastDummy.setYRot(player.getYRot());
+                com.waylays.arcanes.entity.nightmare.NightmareScene.dream(level, lastDummy, spell, SPELL_LEVEL, 5, since < 30 ? com.waylays.arcanes.entity.nightmare.Dreamt.PASSAGE
+                        : com.waylays.arcanes.entity.nightmare.Dreamt.MAZE).setPos(player.position());
+            }
+        });
     }
 
     /** The arcane prosthesis photographed: the hand emptied, its panel opened, turned into a cannon and armed as a player would; it fires by itself. */
@@ -888,6 +938,7 @@ public final class ClientSmokeTest {
                     : school.equals(ModSchools.UMBRA_RESOURCE) ? ModItems.ECLIPSE_CODEX.get()
                     : school.equals(ModSchools.STEAM_RESOURCE) ? ModItems.STEAM_CODEX.get()
                     : school.equals(ModSchools.MAGNET_RESOURCE) ? ModItems.MAGNET_CODEX.get()
+                    : school.equals(ModSchools.NIGHTMARE_RESOURCE) ? ModItems.NIGHTMARE_CODEX.get()
                     : school.equals(ModSchools.TERRA_RESOURCE) ? ModItems.TERRA_CODEX.get() : ModItems.GOLDEN_GRIMOIRE.get();
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(book));
             // A sturdy target dummy 6 blocks in front of the player, at eye level of the raycast

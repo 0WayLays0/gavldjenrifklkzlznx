@@ -679,6 +679,17 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> COGWALK = register(new com.waylays.arcanes.spells.steam.CogwalkSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> GREAT_MACHINE = register(new com.waylays.arcanes.spells.steam.GreatMachineSpell());
 
+    // Nightmare: blood, nothingness, a pit, a requiem, despair, drawings, dreams, eyes
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> CRIMSON_FANG_DANCE = register(new com.waylays.arcanes.spells.nightmare.CrimsonFangDanceSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> DEVOURING_NOTHINGNESS = register(new com.waylays.arcanes.spells.nightmare.DevouringNothingnessSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> ABYSS_OF_A_THOUSAND_SHADOWS = register(new com.waylays.arcanes.spells.nightmare.AbyssOfAThousandShadowsSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> REQUIEM_OF_THE_DEPARTED = register(new com.waylays.arcanes.spells.nightmare.RequiemOfTheDepartedSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> EMBRACE_OF_DESPAIR = register(new com.waylays.arcanes.spells.nightmare.EmbraceOfDespairSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> SKETCH_OF_THE_IMPOSSIBLE = register(new com.waylays.arcanes.spells.nightmare.SketchOfTheImpossibleSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> ONEIRIC_WORLD = register(new com.waylays.arcanes.spells.nightmare.OneiricWorldSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> ALL_SEEING_GAZE = register(new com.waylays.arcanes.spells.nightmare.AllSeeingGazeSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> THOUSAND_GAZES = register(new com.waylays.arcanes.spells.nightmare.ThousandGazesSpell());
+
     // Magnetomancy: metal drawn, thrown, turned about, worn, chained with, walled with, flown by
     public static final DeferredHolder<AbstractSpell, AbstractSpell> MAGNETIC_PULL = register(new com.waylays.arcanes.spells.magnet.MagneticPullSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> REPULSION = register(new com.waylays.arcanes.spells.magnet.RepulsionSpell());
