@@ -10,6 +10,7 @@ import com.waylays.arcanes.client.render.steam.Piece;
 import com.waylays.arcanes.entity.eclipse.EclipseTimes;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
+import org.joml.Matrix3f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -31,8 +32,13 @@ public final class EclipseSuit {
     /** A piece: its metal, its light, its middle (blocks), where it comes from, when (ticks), whether it is the mask. */
     private record Plate(Piece metal, Piece light, Vector3f mid, Vector3f out, float time, boolean mask) {}
 
-    /** Ticks since it was called; since it was dismissed (less than 0: it is not); how far the helmet is folded away; how bright its light; its thrust; its heat. */
-    public record State(float age, float ending, float open, float power, float thrust, float heat) {
+    /** Ticks since it was called; since it was dismissed (less than 0: it is not); how far the helmet is folded away; how bright its light; its thrust; its heat;
+     * how far each arm is raised to fire, its hand bent back; how full its palms are; how worn its plates. */
+    public record State(float age, float ending, float open, float power, float thrust, float heat, float right, float left, float charge, float worn) {
+        public State(float age, float ending, float open, float power, float thrust, float heat) {
+            this(age, ending, open, power, thrust, heat, 0, 0, 0, 0);
+        }
+
         public State(float age, float ending, float open, float power) {
             this(age, ending, open, power, 0, 0);
         }
@@ -405,9 +411,29 @@ public final class EclipseSuit {
         ps.popPose();
     }
 
+    /** The hand bent back at the wrist, its palm to the foe, fingers up. */
+    private static void wrist(PoseStack ps, float s, float k) {
+        Quaternionf back = new Quaternionf().setFromNormalized(new Matrix3f(new Vector3f(0, -s, 0), new Vector3f(0, 0, -1), new Vector3f(s, 0, 0)));
+        ps.translate(0, 5.0f / 16, 0);
+        ps.mulPose(new Quaternionf().slerp(back, k));
+        ps.translate(0, -5.0f / 16, 0);
+    }
+
     private static void pieces(PoseStack ps, MultiBufferSource b, Part part, State st, int light) {
         under(ps, b, part, st, light);
-        float power = power(st);
+        float power = power(st), bent = part == Part.RIGHT_FOREARM ? st.right : part == Part.LEFT_FOREARM ? st.left : 0, hand = part == Part.RIGHT_FOREARM ? -1 : 1;
+        if (bent > .01f) {
+            // What gathers in the palm, and what is left of its shot
+            ps.pushPose();
+            wrist(ps, hand, bent);
+            float glow = bent * (.45f + 1.4f * st.charge) * (1 + .15f * Mth.sin(st.age * 3.1f));
+            Vector3f palm = px(-hand * 1.0f, 6.0f, .1f);
+            for (int i = 0; i < 2; i++) {
+                float size = (i == 0 ? 6 + 9 * st.charge : 2.6f + 4 * st.charge) / 16 * bent;
+                BossMesh.plate(BossMesh.light(b, BossMesh.GLOW), ps.last(), palm, new Vector3f(0, 1, 0), new Vector3f(0, 0, 1), size, BossMesh.glow(i == 0 ? COLD : WHITE, Math.min(1, glow)), FULL);
+            }
+            ps.popPose();
+        }
         for (Plate p : PLATES.get(part.ordinal())) {
             float k = on(p, st);
             if (part == Part.HEAD && st.open > 0) {
@@ -419,6 +445,9 @@ public final class EclipseSuit {
             }
             float t = st.age - p.time - FLY, fly = Math.max(0, 1 - k / .62f), wait = 1 - Mth.clamp((k - .62f) / .38f, 0, 1), far = fly * fly * .88f + .12f * wait * wait * wait, turn = fly * fly, knock = t > 0 && t < 6 ? .5f / 16 * (1 - t / 6) * Mth.sin(t * 2.2f) : 0;
             ps.pushPose();
+            if (bent > .01f && p.time >= 58) {
+                wrist(ps, hand, bent);
+            }
             if (p.mask) {
                 // It hangs from the brow, and comes down over the face
                 float up = 1 - k * k * (3 - 2 * k);
@@ -437,6 +466,11 @@ public final class EclipseSuit {
             }
             ps.translate(-p.mid.x, -p.mid.y, -p.mid.z);
             p.metal.draw(ps, b, light);
+            if (st.worn > .45f && p.light != null && BossMesh.hash((int) (p.time * 31) + part.ordinal() * 7) < (st.worn - .45f) * 1.6f && Mth.sin(st.age * 1.7f + p.time) < .55f) {
+                // Worn through: some of its lights are out, and stutter
+                ps.popPose();
+                continue;
+            }
             if (p.light != null) {
                 float lit = !p.mask ? power : st.age < EYES ? 0 : st.age < EYES + 4 && ((int) st.age & 1) == 0 ? .2f : power;
                 p.light.draw(ps, b, Metal.lit(Mth.clamp(lit, 0, 1)), FULL);
@@ -494,6 +528,23 @@ public final class EclipseSuit {
         int cold = BossMesh.mix(COLD, 0xFFA64A, st.heat);
         BossMesh.plate(BossMesh.light(b, BossMesh.GLOW), ps.last(), new Vector3f(way).mul(.03f).add(at), u, v, wide / 16 * (4.5f + 3.5f * k) * live, BossMesh.glow(cold, .55f * Math.min(1, st.thrust * 3)), FULL);
         BossMesh.plate(BossMesh.light(b, BossMesh.GLOW), ps.last(), new Vector3f(way).mul(.035f).add(at), u, v, wide / 16 * 2.3f * live, BossMesh.glow(WHITE, .95f * Math.min(1, st.thrust * 4)), FULL);
+    }
+
+    private static final Piece SHAFT = Piece.of(p -> {
+        p.turned(SILVER, 12, 2, .02f / 16, 2.6f / 16, .32f / 16, 1.7f / 16, .45f / 16, .9f / 16, .45f / 16, .7f / 16);
+        p.turned(CRIMSON, 12, 2, .42f / 16, .7f / 16, .42f / 16, -1.4f / 16, .30f / 16, -1.9f / 16, .02f / 16, -1.9f / 16);
+        for (int i = 0; i < 4; i++) {
+            p.ps.pushPose();
+            p.ps.mulPose(new Quaternionf().rotationY(i * Mth.HALF_PI));
+            p.shard(SILVER, .10f, .08f, 0, 0, 0, 1, .38f, -.5f, 0, 1.15f, -1.9f, 0, .38f, -1.6f, 0);
+            p.ps.popPose();
+        }
+    });
+
+    /** A missile, its nose along Y, its own small thruster behind it. */
+    static void missile(PoseStack ps, MultiBufferSource b, float age, int seed, int light) {
+        SHAFT.draw(ps, b, light);
+        jet(ps, b, new State(age, -1, 0, 1, .8f, .15f), 0, -1.8f, 0, 0, -1, 0, .62f, .62f, seed & 63);
     }
 
     private static Vector3f along(Vector3f at, Vector3f way, Vector3f u, Vector3f v, float far, float su, float sv, float wide, float t, int seed, float e) {

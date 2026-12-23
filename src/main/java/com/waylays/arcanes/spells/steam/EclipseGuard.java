@@ -22,7 +22,9 @@ final class EclipseGuard {
         if (worn == null || worn.ending()) {
             return;
         }
-        if (!worn.whole()) {
+        if (event.getEntity().getHealth() > 0 && worn.stops(event.getEntity(), event.getAmount())) {
+            event.setCanceled(true);
+        } else if (!worn.whole()) {
             event.setAmount(event.getAmount() * .3f);
         } else if (source.is(DamageTypeTags.IS_FALL)) {
             event.setCanceled(true);

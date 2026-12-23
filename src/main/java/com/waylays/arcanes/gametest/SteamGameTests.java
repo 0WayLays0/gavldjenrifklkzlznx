@@ -79,6 +79,55 @@ public final class SteamGameTests {
         return !e.isAlive() || e.getHealth() < e.getMaxHealth();
     }
 
+    /** The Eclipse Frame's arms: a palm strikes the first in its line, both throw it back, a missile finds whoever is marked, the shield lets nothing by. */
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, batch = "eclipse_arms", timeoutTicks = 260, skyAccess = true)
+    public static void eclipseFrameFights(GameTestHelper helper) {
+        GameTestSetup.clearLeftovers(helper);
+        Witch w = caster(helper, 4.5, 1.5);
+        w.setNoAi(true);
+        IronGolem golem = golem(helper, 4.5, 6.5);
+        // Well away from the golem: what both palms let go bursts round it
+        Pig marked = pig(helper, .8, 1.5);
+        aim(w, golem);
+        var worn = com.waylays.arcanes.entity.eclipse.EclipseScene.wear(helper.getLevel(), w, 4000);
+        worn.hasten();
+        float[] health = new float[2];
+        helper.runAtTickTime(25, () -> {
+            aim(w, golem);
+            health[0] = golem.getHealth();
+            worn.shoot();
+            helper.assertTrue(golem.getHealth() < health[0], "a palm fired and struck no one");
+            helper.assertTrue(worn.energy() <= 100 && !hurt(marked), "its shot struck beside its line");
+            worn.fill(true);
+            helper.assertTrue(worn.filling(), "its palms do not fill");
+        });
+        helper.runAtTickTime(58, () -> {
+            aim(w, golem);
+            health[1] = golem.getHealth();
+            worn.fill(false);
+            helper.assertTrue(health[1] - golem.getHealth() > health[0] - health[1], "both palms, full, struck no harder than one");
+            worn.salvo(new int[]{marked.getId()});
+            helper.assertTrue(worn.ammo() < com.waylays.arcanes.entity.eclipse.EclipseScene.MISSILES, "no missile left");
+        });
+        helper.runAtTickTime(130, () -> {
+            helper.assertTrue(!marked.isAlive() || hurt(marked), "no missile found the one it was sent to");
+            worn.shield();
+            helper.assertTrue(worn.shielded(), "the shield does not rise");
+            float before = w.getHealth();
+            w.hurt(helper.getLevel().damageSources().generic(), 5);
+            helper.assertTrue(w.getHealth() == before, "a blow went through the shield");
+            golem.setHealth(golem.getMaxHealth());
+            aim(w, golem);
+            worn.sun();
+        });
+        helper.runAtTickTime(200, () -> {
+            helper.assertTrue(golem.getHealth() < golem.getMaxHealth(), "the sun burned no one");
+            helper.assertTrue(worn.sun(0) < 0, "the sun does not shut");
+            worn.discard();
+            helper.succeed();
+        });
+    }
+
     /** The Eclipse Frame flies on what its sun holds, heats as it is driven, and fills and cools again on the ground. */
     @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, batch = "eclipse_flight", timeoutTicks = 160, skyAccess = true)
     public static void eclipseFrameFliesOnItsEnergy(GameTestHelper helper) {

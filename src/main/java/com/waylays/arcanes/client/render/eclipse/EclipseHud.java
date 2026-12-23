@@ -173,6 +173,24 @@ public final class EclipseHud {
         if (target != null) {
             mark(g, f, mc, target, pt, w, h, near * k, t);
         }
+        // What it has left to send, whom it is marked for, how full the palms are
+        text(g, f, tr("missiles"), w - 32, h - 46, .62f, 1, argb(WHITE, .6f * k));
+        for (int i = 0; i < EclipseScene.MISSILES; i++) {
+            float x = w - 34 - (i % 6) * 6, y = h - 36 + (i / 6) * 9;
+            line(g, x, y, x, y + 6, 1.8f, argb(i < s.ammo() ? COLD : WHITE, (i < s.ammo() ? .95f : .16f) * k));
+        }
+        for (int id : EclipseArms.marked()) {
+            if (mc.level.getEntity(id) instanceof LivingEntity e) {
+                lock(g, mc, e, pt, w, h, k, t);
+            }
+        }
+        if (s.filled(pt) > 0) {
+            float full = s.filled(pt);
+            arc(g, cx, cy, 15, 2, -90, -90 + 360 * full, argb(full >= 1 ? WHITE : COLD, k * (full >= 1 ? blink : .9f)));
+        }
+        if (s.shielded(pt) > 0) {
+            arc(g, cx, cy, r + 13, 1.2f, 0, 360, argb(COLD, .55f * k * s.shielded(pt) * blink));
+        }
         String said = s.hot() ? tr("overheat") : s.spent() ? tr("spent") : energy < .2f ? tr("low") : null;
         if (said != null) {
             text(g, f, said, cx, cy + 26, .9f, .5f, argb(s.hot() ? RED : AMBER, k * blink));
@@ -242,6 +260,33 @@ public final class EclipseHud {
         text(g, f, tr("reactor"), x + 24, y - 9, .62f, 0, argb(WHITE, .6f * k));
         String what = s.boosting() ? tr("state.boost") : fly > .5f ? speed < 6 ? tr("state.hover") : tr("state.flight") : tr("state.ground");
         text(g, f, what, x + 24, y - 2, .85f, 0, argb(s.boosting() ? AMBER : WHITE, k * (s.boosting() ? blink : 1)));
+    }
+
+    @Nullable
+    static LivingEntity looked() {
+        return target;
+    }
+
+    /** Where the middle of {@code e} is on the screen; null if behind. */
+    @Nullable
+    private static Vector3f place(Minecraft mc, LivingEntity e, float pt, float w, float h) {
+        var camera = mc.gameRenderer.getMainCamera();
+        Vec3 to = e.getPosition(pt).add(0, e.getBbHeight() * .5, 0).subtract(camera.getPosition());
+        Vector3f v = new Quaternionf(camera.rotation()).conjugate().transform(to.toVector3f());
+        return v.z > -.1f ? null : new Vector3f(w / 2 * (1 + v.x * wide / -v.z), h / 2 * (1 - v.y * tall / -v.z), Mth.clamp(h / 2 * tall * e.getBbHeight() * .5f / -v.z, 6, h * .3f));
+    }
+
+    /** A foe marked for a missile: a lozenge that turns on them. */
+    private static void lock(GuiGraphics g, Minecraft mc, LivingEntity e, float pt, float w, float h, float k, float t) {
+        Vector3f at = place(mc, e, pt, w, h);
+        if (at == null) {
+            return;
+        }
+        for (int i = 0; i < 4; i++) {
+            float a = i * Mth.HALF_PI + t * .06f, c = a + Mth.HALF_PI;
+            line(g, at.x + Mth.cos(a) * at.z, at.y + Mth.sin(a) * at.z, at.x + Mth.cos(Mth.lerp(.7f, a, c)) * at.z * .82f, at.y + Mth.sin(Mth.lerp(.7f, a, c)) * at.z * .82f, 1.2f, argb(RED, .95f * k));
+        }
+        arc(g, at.x, at.y, 2, 2, 0, 360, argb(RED, .9f * k));
     }
 
     /** Four corners round whoever is looked at, their name, how far off and how hale they are. */

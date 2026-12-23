@@ -29,6 +29,21 @@ public final class EclipsePose {
         if (fly > 0) {
             flying(m, fly, s.fast(pt), lean(e, s, pt), ageInTicks);
         }
+        float pitch = e.getViewXRot(pt) * Mth.DEG_TO_RAD - lean(e, s, pt), yaw = Mth.clamp(Mth.wrapDegrees(e.getViewYRot(pt) - Mth.rotLerp(pt, e.yBodyRotO, e.yBodyRot)), -80, 80) * Mth.DEG_TO_RAD;
+        for (int i = 0; i < 2; i++) {
+            boolean right = i == 0;
+            float up = s.raised(right, pt);
+            if (up > 0 && e.getItemInHand((e.getMainArm() == HumanoidArm.RIGHT) == right ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND).isEmpty()) {
+                // Held out at what they look at, thrown back by the shot
+                set(right ? m.rightArm : m.leftArm, up * up * (3 - 2 * up), -Mth.HALF_PI + pitch - .35f * s.kick(right, pt), yaw + (right ? -.06f : .06f), 0);
+            }
+        }
+        if (s.sun(pt) >= 0) {
+            // The breast given to it, arms thrown back
+            float open = ramp(s.sun(pt), 0, 9);
+            set(m.rightArm, open, .55f, 0, .75f);
+            set(m.leftArm, open, .55f, 0, -.75f);
+        }
         float down = down(e, s, pt);
         if (down > 0) {
             landing(m, down);
@@ -101,6 +116,10 @@ public final class EclipsePose {
 
     /** How far an elbow is bent: more as the arm swings forward; not at all if the hand holds something, that would be left behind. */
     static float elbow(LivingEntity e, ModelPart arm, boolean right) {
+        EclipseScene s = EclipseScene.worn(e);
+        if (s != null && s.raised(right, 1) > 0) {
+            return .06f + .3f * s.kick(right, 1);
+        }
         boolean main = (e.getMainArm() == HumanoidArm.RIGHT) == right;
         return e.getItemInHand(main ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND).isEmpty() ? Mth.clamp(.20f - .75f * arm.xRot, .08f, .95f) * (arm.xRot < -1.2f ? .3f : 1) : 0;
     }

@@ -56,7 +56,11 @@ public final class EclipseClient {
     }
 
     public static EclipseSuit.State state(EclipseScene worn, float pt) {
-        return new EclipseSuit.State(worn.age(pt), worn.sinceEnding(pt), worn.open(pt), filling(worn, pt), thrust(worn, pt), worn.heat() / 100);
+        return new EclipseSuit.State(worn.age(pt), worn.sinceEnding(pt), worn.open(pt), filling(worn, pt), thrust(worn, pt), worn.heat() / 100, ease(worn.raised(true, pt)), ease(worn.raised(false, pt)), worn.filled(pt), 1 - worn.plates() / 100);
+    }
+
+    private static float ease(float k) {
+        return k * k * (3 - 2 * k);
     }
 
     /** Its light, that beats while its sun fills again: slower and deeper the emptier it is. */

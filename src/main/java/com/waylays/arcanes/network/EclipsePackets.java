@@ -3,6 +3,7 @@ package com.waylays.arcanes.network;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.entity.eclipse.EclipseScene;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -49,7 +50,42 @@ public final class EclipsePackets {
         }
     }
 
+    /** One of its arms used. */
+    public record Arm(int what) implements CustomPacketPayload {
+        public static final int SHOT = 0, FILL = 1, LOOSE = 2, SUN = 3, SHIELD = 4;
+        public static final Type<Arm> TYPE = new Type<>(ArcanesOublies.id("eclipse_arm"));
+        public static final StreamCodec<ByteBuf, Arm> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Arm::what, Arm::new);
+
+        @Override
+        public Type<Arm> type() {
+            return TYPE;
+        }
+    }
+
+    /** Missiles, to those marked (their numbers). */
+    public record Salvo(int[] marked) implements CustomPacketPayload {
+        public static final Type<Salvo> TYPE = new Type<>(ArcanesOublies.id("eclipse_salvo"));
+        public static final StreamCodec<FriendlyByteBuf, Salvo> CODEC = CustomPacketPayload.codec((packet, buf) -> buf.writeVarIntArray(packet.marked), buf -> new Salvo(buf.readVarIntArray(16)));
+
+        @Override
+        public Type<Salvo> type() {
+            return TYPE;
+        }
+    }
+
     static void register(PayloadRegistrar registrar) {
+        registrar.playToServer(Salvo.TYPE, Salvo.CODEC, (packet, context) -> tell(context, worn -> worn.salvo(packet.marked)));
+        registrar.playToServer(Arm.TYPE, Arm.CODEC, (packet, context) -> tell(context, worn -> {
+            switch (packet.what) {
+                case Arm.SHOT -> worn.shoot();
+                case Arm.FILL -> worn.fill(true);
+                case Arm.LOOSE -> worn.fill(false);
+                case Arm.SUN -> worn.sun();
+                case Arm.SHIELD -> worn.shield();
+                default -> {
+                }
+            }
+        }));
         registrar.playToServer(Visor.TYPE, Visor.CODEC, (packet, context) -> tell(context, EclipseScene::visor));
         registrar.playToServer(Fly.TYPE, Fly.CODEC, (packet, context) -> tell(context, worn -> worn.fly(packet.on)));
         registrar.playToServer(Boost.TYPE, Boost.CODEC, (packet, context) -> tell(context, worn -> worn.boost(packet.on)));

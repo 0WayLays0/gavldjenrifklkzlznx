@@ -811,5 +811,69 @@
         "name": "arcanes_oublies:eclipse/land"
       }
     ]
+  },
+  "eclipse.shot": {
+    "subtitle": "subtitles.arcanes_oublies.eclipse.shot",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:eclipse/shot"
+      }
+    ]
+  },
+  "eclipse.fill": {
+    "subtitle": "subtitles.arcanes_oublies.eclipse.fill",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:eclipse/fill"
+      }
+    ]
+  },
+  "eclipse.blast": {
+    "subtitle": "subtitles.arcanes_oublies.eclipse.blast",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:eclipse/blast"
+      }
+    ]
+  },
+  "eclipse.sun": {
+    "subtitle": "subtitles.arcanes_oublies.eclipse.sun",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:eclipse/sun"
+      }
+    ]
+  },
+  "eclipse.shield": {
+    "subtitle": "subtitles.arcanes_oublies.eclipse.shield",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:eclipse/shield"
+      }
+    ]
+  },
+  "eclipse.missiles": {
+    "subtitle": "subtitles.arcanes_oublies.eclipse.missiles",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:eclipse/missiles"
+      }
+    ]
+  },
+  "eclipse.burst": {
+    "subtitle": "subtitles.arcanes_oublies.eclipse.burst",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:eclipse/burst"
+      }
+    ]
+  },
+  "eclipse.mark": {
+    "subtitle": "subtitles.arcanes_oublies.eclipse.mark",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:eclipse/mark"
+      }
+    ]
   }
 }

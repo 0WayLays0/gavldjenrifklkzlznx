@@ -41,7 +41,7 @@ public class EclipseFrameSpell extends SteamSpell {
         if (worn != null) {
             worn.dismiss();
         } else {
-            EclipseScene.wear(level, entity, duration(spellLevel));
+            EclipseScene.wear(level, entity, duration(spellLevel)).strong(getPower(spellLevel, entity));
             openRecast(this, spellLevel, entity, castSource, playerMagicData, 1, duration(spellLevel) + 5);
             if (entity instanceof ServerPlayer player) {
                 player.displayClientMessage(Component.translatable("gui.arcanes_oublies.eclipse.keys", Component.keybind("key.arcanes_oublies.eclipse_visor")), true);
@@ -56,6 +56,10 @@ public class EclipseFrameSpell extends SteamSpell {
                 Component.translatable("ui.arcanes_oublies.eclipse.holds"),
                 Component.translatable("ui.arcanes_oublies.eclipse.wakes", Utils.stringTruncation(EclipseScene.WAKES, 1)),
                 Component.translatable("ui.arcanes_oublies.eclipse.flies"),
+                Component.translatable("ui.arcanes_oublies.eclipse.shoots", Utils.stringTruncation(getPower(spellLevel, caster) * .55f, 1), Utils.stringTruncation(getPower(spellLevel, caster) * 3, 1)),
+                Component.translatable("ui.arcanes_oublies.eclipse.burns", Utils.stringTruncation(getPower(spellLevel, caster) * 2.5f, 1)),
+                Component.translatable("ui.arcanes_oublies.eclipse.sends", EclipseScene.SALVO, Utils.stringTruncation(getPower(spellLevel, caster) * .75f, 1)),
+                Component.translatable("ui.arcanes_oublies.eclipse.shields", Utils.timeFromTicks(EclipseScene.SHIELD_STANDS, 1)),
                 Component.translatable("ui.arcanes_oublies.eclipse.again"),
                 Component.translatable("ui.irons_spellbooks.duration", Utils.timeFromTicks(duration(spellLevel), 1)));
     }

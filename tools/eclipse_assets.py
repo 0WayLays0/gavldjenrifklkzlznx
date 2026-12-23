@@ -174,8 +174,85 @@ def sound_land():
     return _done(_hall(np.tanh(x), .6, 7822, .16, 4600), .9)
 
 
+def _sweep(sec, f0, f1, fall):
+    """A tone that drops from {f0} to {f1}, quickly at first."""
+    t = _t(sec)
+    ph = 2 * np.pi * np.cumsum(f1 + (f0 - f1) * np.exp(-t / fall)) / RATE
+    return np.sin(ph) + .4 * np.sin(2.02 * ph) + .2 * np.sin(3.05 * ph)
+
+
+def sound_shot():
+    """.55 s: a palm lets go: a snap, a falling note, a breath after it."""
+    sec = .55
+    t = _t(sec)
+    x = _sweep(sec, 1500, 210, .05) * np.exp(-t / .09) * .8 + _band(_noise(sec, 7830), 900, 9000) * np.exp(-t / .035) * .8 + _thump(sec, .0, 190, 60, .03, .08) * .9
+    return _done(_hall(np.tanh(1.3 * x), .5, 7831, .16, 6000), .85)
+
+
+def sound_fill():
+    """1.6 s: both palms fill: a whine that climbs and trembles."""
+    sec = 1.6
+    t = _t(sec) / sec
+    x = _hum(sec, 150, 860, 1.5) * (.1 + .9 * t) * (1 + .25 * np.sin(2 * np.pi * (6 + 16 * t) * t * sec)) * .4 + _band(_noise(sec, 7840), 2500, 9000) * t ** 2 * .2
+    return _done(_hall(np.tanh(x) * np.clip((1 - t) / .06, 0, 1) * np.clip(t / .03, 0, 1), .4, 7841, .12, 6000), .7)
+
+
+def sound_blast():
+    """1.3 s: both palms at once: a blow that shakes the ground."""
+    sec = 1.3
+    t = _t(sec)
+    x = _thump(sec, .0, 170, 30, .05, .32) * 1.6 + _sweep(sec, 1100, 90, .08) * np.exp(-t / .16) * .7 + _band(_noise(sec, 7850), 200, 7000) * np.exp(-t / .12) * 1.1
+    return _done(_hall(np.tanh(1.5 * x), 1.1, 7851, .24, 5000), .95)
+
+
+def sound_sun():
+    """3.2 s: the sun gathers, opens, burns, and shuts."""
+    sec = 3.2
+    t = _t(sec)
+    gather = np.clip(t / .7, 0, 1) ** 2 * (t < .7)
+    burn = np.clip((t - .7) / .04, 0, 1) * np.clip((3.0 - t) / .25, 0, 1)
+    x = _hum(sec, 90, 900, .5) * gather * .4 + (np.tanh(2.2 * _hum(sec, 74, 78)) * .55 + _band(_noise(sec, 7860), 400, 5200) * .5 + np.sin(2 * np.pi * 620 * t + 3 * np.sin(2 * np.pi * 31 * t)) * .22) * burn
+    x += _thump(sec, .70, 160, 30, .06, .3) * 1.4
+    return _done(_hall(np.tanh(x), 1.0, 7861, .2, 5200), .95)
+
+
+def sound_shield():
+    """.8 s: a sheet of light drawn round: a ring of glass, a hum under it."""
+    sec = .8
+    t = _t(sec)
+    x = _ring_of(sec, .01, ((523, .8), (784, .6), (1175, .5), (1760, .3)), .28) * .7 + _hum(sec, 120, 240, .5) * np.exp(-t / .3) * .3 + _band(_noise(sec, 7870), 3000, 9000) * np.exp(-t / .06) * .3
+    return _done(_hall(np.tanh(x), .9, 7871, .22, 6500), .8)
+
+
+def sound_missiles():
+    """1.1 s: doors on the shoulders, then one hiss after another."""
+    sec = 1.1
+    t = _t(sec)
+    x = _tick(sec, .01, 7880, 500, 5000, .01, 1.4) + _tick(sec, .07, 7881, 500, 5000, .01, 1.2)
+    for i in range(5):
+        s = np.clip(t - .10 - .07 * i, 0, None)
+        x += _band(_noise(sec, 7882 + i), 700, 7000) * (s > 0) * np.exp(-s / .16) * .55
+    return _done(_hall(np.tanh(x), .5, 7889, .14, 6000), .85)
+
+
+def sound_burst():
+    """1 s: a small charge goes off."""
+    sec = 1.0
+    t = _t(sec)
+    x = _thump(sec, .0, 150, 34, .04, .22) * 1.5 + _band(_noise(sec, 7890), 150, 5000) * np.exp(-t / .13) * 1.3
+    return _done(_hall(np.tanh(1.5 * x), .9, 7891, .22, 4200), .9)
+
+
+def sound_mark():
+    """.14 s: a foe is marked: two short notes."""
+    sec = .14
+    t = _t(sec)
+    return _done(np.sin(2 * np.pi * np.where(t < .05, 1320, 1980) * t) * np.exp(-t / .05), .5)
+
+
 SOUNDS = {"wake": sound_wake, "lock": sound_lock, "seal": sound_seal, "online": sound_online, "visor": sound_visor, "step": sound_step, "doff": sound_doff,
-          "thrust": sound_thrust, "takeoff": sound_takeoff, "boost": sound_boost, "land": sound_land}
+          "thrust": sound_thrust, "takeoff": sound_takeoff, "boost": sound_boost, "land": sound_land,
+          "shot": sound_shot, "fill": sound_fill, "blast": sound_blast, "sun": sound_sun, "shield": sound_shield, "missiles": sound_missiles, "burst": sound_burst, "mark": sound_mark}
 
 
 def write_sounds():
