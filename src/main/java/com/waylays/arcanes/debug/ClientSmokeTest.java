@@ -683,6 +683,16 @@ public final class ClientSmokeTest {
                 });
             }
             showOnServer(mc, server, living ? stand : com.waylays.arcanes.compat.epicfight.EfShowcase.PUNCH);
+            if (FRAME_TURN.equals(moveTurn[0])) {
+                // Something in hand: the frame then leaves them Epic Fight's way of fighting
+                java.util.UUID bearer = mc.player.getUUID();
+                server.execute(() -> {
+                    ServerPlayer player = server.getPlayerList().getPlayer(bearer);
+                    if (player != null) {
+                        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+                    }
+                });
+            }
             if (npcTurn) {
                 npcBeside(mc, server);
             } else if (npcId != null) {

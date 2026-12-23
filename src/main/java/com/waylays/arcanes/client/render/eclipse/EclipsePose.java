@@ -1,6 +1,7 @@
 package com.waylays.arcanes.client.render.eclipse;
 
 import com.waylays.arcanes.client.render.boss.BossMesh;
+import com.waylays.arcanes.entity.eclipse.EclipseFlight;
 import com.waylays.arcanes.entity.eclipse.EclipseScene;
 import com.waylays.arcanes.entity.eclipse.EclipseTimes;
 import net.minecraft.client.model.HumanoidModel;
@@ -25,9 +26,12 @@ public final class EclipsePose {
         if (s == null || s.ending()) {
             return;
         }
-        float pt = Mth.clamp(ageInTicks - e.tickCount, 0, 1), fly = s.flying(pt);
-        if (fly > 0) {
+        float pt = Mth.clamp(ageInTicks - e.tickCount, 0, 1), fly = s.flying(pt), launch = s.sinceLaunch(pt);
+        if (fly > 0 && launch >= EclipseFlight.GATHERS) {
             flying(m, fly, s.fast(pt), lean(e, s, pt), ageInTicks);
+        }
+        if (launch < 22) {
+            launch(m, launch);
         }
         float pitch = e.getViewXRot(pt) * Mth.DEG_TO_RAD - lean(e, s, pt), yaw = Mth.clamp(Mth.wrapDegrees(e.getViewYRot(pt) - Mth.rotLerp(pt, e.yBodyRotO, e.yBodyRot)), -80, 80) * Mth.DEG_TO_RAD;
         for (int i = 0; i < 2; i++) {
@@ -76,6 +80,34 @@ public final class EclipsePose {
     private static float down(LivingEntity e, EclipseScene s, float pt) {
         float t = s.sinceLanding(pt);
         return e.onGround() && t < 24 ? ramp(t, 0, 4) * (1 - ramp(t, 11, 23)) : 0;
+    }
+
+    /** How low they are before they go (0 to 1). */
+    private static float low(float t) {
+        return t > 20 ? 0 : ramp(t, 0, 3.5f) * (1 - ramp(t, EclipseFlight.GATHERS - .5f, EclipseFlight.GATHERS + 1.5f));
+    }
+
+    /** Knees bent, arms drawn back; then thrown up in one line, palms to the ground, till they hang there. */
+    private static void launch(HumanoidModel<?> m, float t) {
+        float low = low(t), up = ramp(t, EclipseFlight.GATHERS - .5f, EclipseFlight.GATHERS + 2) * (1 - ramp(t, 14, 22));
+        for (ModelPart p : new ModelPart[]{m.head, m.body, m.rightArm, m.leftArm, m.rightLeg, m.leftLeg}) {
+            p.y += 3.1f * low;
+        }
+        m.body.xRot += .42f * low;
+        m.rightLeg.z += 4.2f * low;
+        m.leftLeg.z += 4.2f * low;
+        m.rightLeg.y -= .8f * low;
+        m.leftLeg.y -= .8f * low;
+        set(m.rightLeg, low, -.92f, .10f, .10f);
+        set(m.leftLeg, low, -.92f, -.10f, -.10f);
+        set(m.rightArm, low, .85f, 0, .38f);
+        set(m.leftArm, low, .85f, 0, -.38f);
+        set(m.rightLeg, up, .05f, 0, .02f);
+        set(m.leftLeg, up, .05f, 0, -.02f);
+        set(m.rightArm, up, .06f, 0, .20f);
+        set(m.leftArm, up, .06f, 0, -.20f);
+        m.head.xRot -= .45f * up;
+        m.hat.copyFrom(m.head);
     }
 
     /** One knee to the ground, a fist beside it, the other arm thrown back. */
@@ -131,8 +163,11 @@ public final class EclipsePose {
         }
         float step = Mth.sin(swing * .6662f) * (right ? 1 : -1);
         EclipseScene s = EclipseScene.worn(e);
+        if (s != null && low(s.sinceLaunch(1)) > 0) {
+            return Mth.lerp(low(s.sinceLaunch(1)), .07f, 1.62f);
+        }
         if (s != null && s.flying()) {
-            return Mth.lerp(Mth.clamp(s.fast(1) * 1.5f, 0, 1), right ? .55f : .28f, .05f);
+            return s.sinceLaunch(1) < 16 ? .04f : Mth.lerp(Mth.clamp(s.fast(1) * 1.5f, 0, 1), right ? .55f : .28f, .05f);
         }
         float down = s == null ? 0 : down(e, s, 1);
         if (down > 0) {

@@ -14,6 +14,7 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -71,7 +72,8 @@ public final class EclipseFlightClient {
         if (s == null) {
             return;
         }
-        player.setDeltaMovement(EclipseFlight.velocity(player, player.getDeltaMovement(), player.input.forwardImpulse, player.input.leftImpulse, player.input.jumping, player.input.shiftKeyDown, s.boosting()));
+        Vec3 up = EclipseFlight.launch(player.getDeltaMovement(), s.sinceLaunch(0));
+        player.setDeltaMovement(up != null ? up : EclipseFlight.velocity(player, player.getDeltaMovement(), player.input.forwardImpulse, player.input.leftImpulse, player.input.jumping, player.input.shiftKeyDown, s.boosting()));
         player.resetFallDistance();
     }
 

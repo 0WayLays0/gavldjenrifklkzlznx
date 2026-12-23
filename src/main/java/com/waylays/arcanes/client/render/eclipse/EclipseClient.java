@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.client.render.SceneBuffers;
 import com.waylays.arcanes.client.render.eclipse.EclipseSuit.Part;
+import com.waylays.arcanes.entity.eclipse.EclipseFlight;
 import com.waylays.arcanes.entity.eclipse.EclipseScene;
 import com.waylays.arcanes.network.EclipsePackets;
 import net.minecraft.client.KeyMapping;
@@ -74,6 +75,12 @@ public final class EclipseClient {
         float on = worn.flying(pt), t = worn.age(pt);
         if (on <= 0) {
             return 0;
+        }
+        float gone = worn.sinceLaunch(pt);
+        if (gone < 24) {
+            // Gathering, next to nothing; then all of it at once, that settles
+            float g = EclipseFlight.GATHERS;
+            return gone < g ? .10f + .05f * Math.abs(Mth.sin(t * 3.7f)) : 1.15f - .80f * Mth.clamp((gone - g - 4) / (20 - g), 0, 1);
         }
         float cough = on < 1 && worn.flying() ? .35f + .65f * Math.abs(Mth.sin(t * 2.3f)) * on : 1;
         return on * on * cough * (.30f + .05f * Mth.sin(t * .31f) + .62f * worn.fast(pt) + (worn.boosting() ? .18f : 0));

@@ -232,6 +232,11 @@ public class EclipseScene extends SpellEffectEntity {
         return (this.entityData.get(DATA_TROUBLE) & 2) != 0;
     }
 
+    /** Ticks since it took off from the ground (it gathers itself, then goes); a great many if it did from the air, or does not fly. */
+    public float sinceLaunch(float partialTicks) {
+        return (this.entityData.get(DATA_TROUBLE) & 4) != 0 && flying() ? since(this.entityData.get(DATA_FLYING), partialTicks) : 10000;
+    }
+
     private void trouble(int which, boolean on) {
         int now = this.entityData.get(DATA_TROUBLE);
         this.entityData.set(DATA_TROUBLE, on ? now | which : now & ~which);
@@ -536,11 +541,29 @@ public class EclipseScene extends SpellEffectEntity {
         if (bearer == null || on == flying() || on && (!whole() || spent())) {
             return;
         }
+        boolean ground = bearer.onGround();
+        trouble(4, on && ground);
         turn(DATA_FLYING, on);
         turn(DATA_BOOST, false);
-        sound(on ? ModSounds.ECLIPSE_TAKEOFF.get() : ModSounds.ECLIPSE_LAND.get(), on ? 1 : .7f, 1);
-        if (level() instanceof ServerLevel server) {
-            server.sendParticles(ParticleTypes.CLOUD, bearer.getX(), bearer.getY() + .1, bearer.getZ(), on ? 26 : 12, .35, .05, .35, .14);
+        if (!on || !ground) {
+            sound(on ? ModSounds.ECLIPSE_TAKEOFF.get() : ModSounds.ECLIPSE_LAND.get(), on ? 1 : .7f, 1);
+        }
+        if (!on && ground) {
+            dust(bearer, 26);
+        }
+    }
+
+    /** The ground thrown up in a ring round their feet. */
+    private void dust(LivingEntity bearer, int n) {
+        var ground = level().getBlockState(net.minecraft.core.BlockPos.containing(bearer.getX(), bearer.getY() - .4, bearer.getZ()));
+        if (level() instanceof ServerLevel server && !ground.isAir()) {
+            for (int i = 0; i < n; i++) {
+                double a = i * Math.PI * 2 / n;
+                // No count: each flies the way it is given
+                server.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, ground), bearer.getX() + Math.cos(a) * .7, bearer.getY() + .1, bearer.getZ() + Math.sin(a) * .7, 0,
+                        Math.cos(a), .35 + random.nextDouble() * .3, Math.sin(a), .35);
+            }
+            server.sendParticles(ParticleTypes.CLOUD, bearer.getX(), bearer.getY() + .1, bearer.getZ(), n / 2, .5, .05, .5, .10);
         }
     }
 
@@ -619,6 +642,13 @@ public class EclipseScene extends SpellEffectEntity {
     /** What it holds, burns and mends, each tick. */
     private void run(LivingEntity bearer) {
         boolean flies = flying(), driven = boosting();
+        if (flies && (int) sinceLaunch(0) == EclipseFlight.GATHERS) {
+            sound(ModSounds.ECLIPSE_TAKEOFF.get(), 1.2f, 1);
+            dust(bearer, 40);
+        }
+        if (bearer instanceof ServerPlayer player && tickCount % 4 == 0) {
+            com.waylays.arcanes.compat.epicfight.EfCompat.aside(player, flies || player.getMainHandItem().isEmpty());
+        }
         if (flies) {
             bearer.resetFallDistance();
             if (bearer instanceof ServerPlayer player) {
@@ -722,6 +752,9 @@ public class EclipseScene extends SpellEffectEntity {
             if (bearer != null) {
                 strengthen(bearer, false);
                 hold(bearer, false);
+                if (bearer instanceof ServerPlayer player) {
+                    com.waylays.arcanes.compat.epicfight.EfCompat.aside(player, false);
+                }
                 SteamSpell.closeRecast("eclipse_frame", bearer);
             }
         }
