@@ -13,7 +13,10 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 import javax.annotation.Nullable;
 
-/** What a player does with their arcane prosthesis: its hand turned into something else, chosen on its panel, and used. */
+/**
+ * What a player does with their arcane prosthesis (its hand turned into something else, chosen on its panel, and used), with
+ * the arms of their harness, and against another's: the keys that open its claw.
+ */
 public final class ArmPackets {
     private ArmPackets() {}
 
@@ -39,7 +42,50 @@ public final class ArmPackets {
         }
     }
 
+    /** The harness told to push, to seize (or let go), to carry its bearer (or set them down). */
+    public record Command(int what) implements CustomPacketPayload {
+        public static final int PUSH = 0, SEIZE = 1, LIFT = 2;
+        public static final Type<Command> TYPE = new Type<>(ArcanesOublies.id("harness_command"));
+        public static final StreamCodec<ByteBuf, Command> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Command::what, Command::new);
+
+        @Override
+        public Type<Command> type() {
+            return TYPE;
+        }
+    }
+
+    /** In another's claw: a movement key pressed (0 ahead, 1 left, 2 back, 3 right). */
+    public record Struggle(int key) implements CustomPacketPayload {
+        public static final Type<Struggle> TYPE = new Type<>(ArcanesOublies.id("arm_struggle"));
+        public static final StreamCodec<ByteBuf, Struggle> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Struggle::key, Struggle::new);
+
+        @Override
+        public Type<Struggle> type() {
+            return TYPE;
+        }
+    }
+
     static void register(PayloadRegistrar registrar) {
+        registrar.playToServer(Struggle.TYPE, Struggle.CODEC, (packet, context) -> {
+            if (context.player() instanceof ServerPlayer player && player.isAlive()) {
+                SteamScene arm = SteamScene.holding(player);
+                if (arm != null) {
+                    arm.struggle(player, packet.key);
+                }
+            }
+        });
+        registrar.playToServer(Command.TYPE, Command.CODEC, (packet, context) -> {
+            SteamScene harness = context.player() instanceof ServerPlayer player && player.isAlive() && !player.isSpectator() ? SteamScene.harnessOf(player) : null;
+            if (harness != null) {
+                switch (packet.what) {
+                    case Command.PUSH -> harness.push();
+                    case Command.SEIZE -> harness.grab();
+                    case Command.LIFT -> harness.lift();
+                    default -> {
+                    }
+                }
+            }
+        });
         registrar.playToServer(Choose.TYPE, Choose.CODEC, (packet, context) -> {
             SteamScene arm = arm(context);
             if (arm != null) {

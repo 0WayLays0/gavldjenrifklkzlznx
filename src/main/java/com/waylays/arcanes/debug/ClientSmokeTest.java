@@ -301,8 +301,10 @@ public final class ClientSmokeTest {
                 case "black_doppelganger", "false_presence", "thousand_faces" -> new int[]{8, 22, 48};
                 // The hand out of the ground, over its foe, fallen
                 case "titan_judgment" -> new int[]{34, 54, 66};
-                // The arm on, its cannon firing, its panel open over the arm as its bearer sees it
-                case "arcane_prosthesis" -> new int[]{14, 33, 50};
+                // Its panel open over the arm as its bearer sees it, its cannon being armed, then firing
+                case "arcane_prosthesis" -> new int[]{25, 44, 59};
+                // Carrying its bearer, pushing, its tome open before their eyes
+                case "gearwrights_harness" -> new int[]{31, 37, 57};
                 // Rising, then its rams at work
                 case "great_machine" -> new int[]{18, 40, 56};
                 // Magnetomancy: at work, then cast again (see magnetAgain)
@@ -348,6 +350,9 @@ public final class ClientSmokeTest {
         if ("arcane_prosthesis".equals(shotName) && mc.player != null) {
             prosthesis(mc, server, ticks - shotCastTick);
         }
+        if ("gearwrights_harness".equals(shotName) && mc.player != null) {
+            harness(mc, server, ticks - shotCastTick);
+        }
         // The Abyssal Forge asks what to be: told as a player would, or its panel would stay up over what comes next
         if (mc.screen instanceof com.waylays.arcanes.client.render.umbra.ForgeScreen && ticks - shotCastTick >= 14) {
             mc.screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_1, 0, 0);
@@ -362,7 +367,7 @@ public final class ClientSmokeTest {
                 aim(mc, shotYaw - 32, 12);
             } else if (since == shotDelays[2] - 2) {
                 // Look a little higher for the last picture (Magnetomancy's second casts go along the ground)
-                boolean low = shotSpell instanceof com.waylays.arcanes.spells.magnet.MagnetSpell;
+                boolean low = shotSpell instanceof com.waylays.arcanes.spells.magnet.MagnetSpell || "arcane_prosthesis".equals(shotName);
                 aim(mc, shotYaw + (low ? 28 : 0), low ? 14 : -25);
             }
             for (int k = 0; k < shotDelays.length; k++) {
@@ -428,32 +433,57 @@ public final class ClientSmokeTest {
         }
     }
 
-    /** The arcane prosthesis photographed: the hand emptied, turned into a cannon and fired as a player would, then its panel opened. */
+    /** The arcane prosthesis photographed: the hand emptied, its panel opened, turned into a cannon and armed as a player would; it fires by itself. */
     private static void prosthesis(Minecraft mc, IntegratedServer server, int since) {
         switch (since) {
-            case 4 -> {
+            case 4 -> emptyHand(mc, server);
+            case 17 -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+                    new com.waylays.arcanes.network.ArmPackets.Choose(com.waylays.arcanes.entity.steam.ArmForm.CANNON.ordinal()));
+            case 18 -> {
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                mc.setScreen(new com.waylays.arcanes.client.render.steam.ArmScreen(com.waylays.arcanes.entity.steam.ArmForm.CANNON));
+            }
+            case 26 -> {
+                mc.setScreen(null);
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            }
+            case 27 -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.waylays.arcanes.network.ArmPackets.Act());
+            default -> {
+            }
+        }
+    }
+
+    /** Gearwright's Harness photographed: it lifts its bearer, pushes, then opens its tome before their eyes (cast again, as a player would). */
+    private static void harness(Minecraft mc, IntegratedServer server, int since) {
+        switch (since) {
+            case 4 -> emptyHand(mc, server);
+            case 18 -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.waylays.arcanes.network.ArmPackets.Command(com.waylays.arcanes.network.ArmPackets.Command.LIFT));
+            case 34 -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.waylays.arcanes.network.ArmPackets.Command(com.waylays.arcanes.network.ArmPackets.Command.PUSH));
+            case 39 -> {
+                AbstractSpell spell = shotSpell;
                 java.util.UUID id = mc.player.getUUID();
                 server.execute(() -> {
                     ServerPlayer player = server.getPlayerList().getPlayer(id);
                     if (player != null) {
-                        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                        spell.castSpell(player.serverLevel(), SPELL_LEVEL, player, CastSource.COMMAND, true);
                     }
                 });
             }
-            case 18 -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(
-                    new com.waylays.arcanes.network.ArmPackets.Choose(com.waylays.arcanes.entity.steam.ArmForm.CANNON.ordinal()));
-            case 30 -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.waylays.arcanes.network.ArmPackets.Act());
-            case 36 -> {
-                mc.options.setCameraType(CameraType.FIRST_PERSON);
-                mc.setScreen(new com.waylays.arcanes.client.render.steam.ArmScreen(com.waylays.arcanes.entity.steam.ArmForm.CANNON));
-            }
-            case 52 -> {
-                mc.setScreen(null);
-                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-            }
+            case 48 -> mc.options.setCameraType(CameraType.FIRST_PERSON);
+            case 59 -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             default -> {
             }
         }
+    }
+
+    private static void emptyHand(Minecraft mc, IntegratedServer server) {
+        java.util.UUID id = mc.player.getUUID();
+        server.execute(() -> {
+            ServerPlayer player = server.getPlayerList().getPlayer(id);
+            if (player != null) {
+                player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            }
+        });
     }
 
     /** The Abyssal Blade in hand: as its bearer sees it, from the front, from behind, and in a slot of the inventory. */

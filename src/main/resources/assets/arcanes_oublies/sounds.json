@@ -433,14 +433,6 @@
       }
     ]
   },
-  "steam.blade": {
-    "subtitle": "subtitles.arcanes_oublies.steam.blade",
-    "sounds": [
-      {
-        "name": "arcanes_oublies:steam/blade"
-      }
-    ]
-  },
   "steam.pincer": {
     "subtitle": "subtitles.arcanes_oublies.steam.pincer",
     "sounds": [
@@ -686,6 +678,22 @@
     "sounds": [
       {
         "name": "arcanes_oublies:magnet/thrust"
+      }
+    ]
+  },
+  "steam.charge": {
+    "subtitle": "subtitles.arcanes_oublies.steam.charge",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:steam/charge"
+      }
+    ]
+  },
+  "steam.smash": {
+    "subtitle": "subtitles.arcanes_oublies.steam.smash",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:steam/smash"
       }
     ]
   }

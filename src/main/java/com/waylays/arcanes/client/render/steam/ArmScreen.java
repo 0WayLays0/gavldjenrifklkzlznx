@@ -21,9 +21,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * hand can turn into; its middle makes a hand of it again. Chosen with a click, or with 1 to 4.
  */
 public class ArmScreen extends Screen {
-    private static final ResourceLocation WHEEL = gui("wheel"), MEDAL = gui("medal"), MEDAL_LIT = gui("medal_lit"), HUB = gui("hub");
+    static final ResourceLocation WHEEL = gui("wheel"), MEDAL = gui("medal"), MEDAL_LIT = gui("medal_lit"), HUB = gui("hub");
     /** Up, right, down, left. */
-    private static final ArmForm[] FORMS = {ArmForm.CANNON, ArmForm.BLADE, ArmForm.SPRING, ArmForm.PINCER};
+    private static final ArmForm[] FORMS = {ArmForm.CANNON, ArmForm.LAMP, ArmForm.SPRING, ArmForm.PINCER};
     private static final int FAR = 78, MEDAL_SIZE = 76, WHEEL_SIZE = 148, HUB_SIZE = 56, ICON = 44;
 
     private final ArmForm now;
@@ -99,7 +99,7 @@ public class ArmScreen extends Screen {
     }
 
     /** A picture {@code size} wide about (x, y), turned by {@code degrees}. */
-    private static void image(GuiGraphics g, ResourceLocation texture, float x, float y, float size, float degrees, float alpha) {
+    static void image(GuiGraphics g, ResourceLocation texture, float x, float y, float size, float degrees, float alpha) {
         if (size < 1) {
             return;
         }

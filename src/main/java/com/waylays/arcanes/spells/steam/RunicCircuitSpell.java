@@ -19,11 +19,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-/**
- * Runic Circuit: a brass pylon planted where the caster looks, up to three of them, the power running from each to the next:
- * whoever crosses its lines is struck. The third closes the circuit, and all within it are in its power: foes struck again and
- * again, friends fed.
- */
+/** Runic Circuit: a brass pylon planted where the caster looks, up to three of them, each striking with lightning whoever comes near it. */
 @AutoSpellConfig
 @SuppressWarnings("unused")
 public class RunicCircuitSpell extends SteamSpell {
@@ -74,8 +70,8 @@ public class RunicCircuitSpell extends SteamSpell {
     @Override
     protected List<MutableComponent> info(int spellLevel, LivingEntity caster) {
         float p = getPower(spellLevel, caster);
-        return List.of(Component.translatable("ui.arcanes_oublies.steam.lines", Utils.stringTruncation(p * .4f, 1)),
-                Component.translatable("ui.arcanes_oublies.steam.within", Utils.stringTruncation(p * .55f, 1)),
+        return List.of(Component.translatable("ui.arcanes_oublies.steam.pylon", Utils.stringTruncation(p * .55f, 1)),
+                Component.translatable("ui.arcanes_oublies.steam.pylon_reach", Utils.stringTruncation(SteamScene.PYLON_REACH, 1)),
                 Component.translatable("ui.irons_spellbooks.duration", Utils.timeFromTicks(duration(spellLevel), 1)),
                 Component.translatable("ui.arcanes_oublies.steam.again_pylon", Utils.stringTruncation(SteamScene.PYLON_APART, 1)));
     }

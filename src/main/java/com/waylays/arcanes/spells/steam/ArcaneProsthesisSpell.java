@@ -1,5 +1,6 @@
 package com.waylays.arcanes.spells.steam;
 
+import com.waylays.arcanes.entity.steam.ArmForm;
 import com.waylays.arcanes.entity.steam.SteamScene;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
@@ -18,8 +19,9 @@ import java.util.List;
 
 /**
  * Arcane Prosthesis: an arm of violet enamel and chased gold comes together in place of the caster's own, and stays till the
- * spell is cast again. Stronger than theirs, it turns into what they choose on its panel (a right click): a cannon, a blade, a
- * pincer or a spring, used with a left click, nothing in hand.
+ * spell is cast again. Stronger than theirs, it turns into what they choose on its panel (a right click): a cannon to be armed
+ * before it fires, a lamp that lights their way and burns whoever it is broken on, a pincer or a spring, used with a left
+ * click, nothing in hand.
  */
 @AutoSpellConfig
 @SuppressWarnings("unused")
@@ -56,10 +58,11 @@ public class ArcaneProsthesisSpell extends SteamSpell {
     @Override
     protected List<MutableComponent> info(int spellLevel, LivingEntity caster) {
         float p = getPower(spellLevel, caster);
-        return List.of(Component.translatable("ui.arcanes_oublies.steam.cannon", Utils.stringTruncation(p, 1), Utils.stringTruncation(SteamScene.LASER_RANGE, 1)),
-                Component.translatable("ui.arcanes_oublies.steam.blade", Utils.stringTruncation(p * .8f, 1)),
+        return List.of(Component.translatable("ui.arcanes_oublies.steam.cannon", Utils.stringTruncation(p * SteamScene.CANNON_FORCE, 1), Utils.stringTruncation(SteamScene.LASER_RANGE, 1),
+                        Utils.timeFromTicks(SteamScene.CANNON_CHARGE, 1), Utils.timeFromTicks(ArmForm.CANNON.cooldown(), 1)),
+                Component.translatable("ui.arcanes_oublies.steam.lamp", Utils.stringTruncation(p * .8f, 1), Utils.timeFromTicks(SteamScene.LAMP_BURNS, 1)),
                 Component.translatable("ui.arcanes_oublies.steam.pincer", Utils.stringTruncation(SteamScene.PINCER_RANGE, 1), Utils.timeFromTicks(SteamScene.PINCER_HOLD, 1)),
-                Component.translatable("ui.arcanes_oublies.steam.spring", Utils.stringTruncation(p * .55f, 1)),
+                Component.translatable("ui.arcanes_oublies.steam.spring"),
                 Component.translatable("ui.arcanes_oublies.steam.panel"),
                 Component.translatable("ui.arcanes_oublies.steam.again_fold"));
     }

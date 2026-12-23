@@ -39,6 +39,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
@@ -68,10 +69,11 @@ import java.util.Set;
  * <li>{@link Kind#AEGIS}: a shield of meshed wheels before the caster (Clockwork Aegis), wound up by each blow it stops,
  * till it is let loose.</li>
  * <li>{@link Kind#SAW}: a wheel off that shield, thrown spinning through all in its way.</li>
- * <li>{@link Kind#CIRCUIT}: pylons planted one by one (Runic Circuit), power running from each to the next; three close
- * the circuit, and all within it are in its power.</li>
- * <li>{@link Kind#HARNESS}: four arms of bronze on the caster's back (Gearwright's Harness): two strike, one catches what is
- * shot at them, one holds a tome open; each thing they do winds them up.</li>
+ * <li>{@link Kind#CIRCUIT}: pylons planted one by one (Runic Circuit), up to three, each of which strikes with lightning
+ * whoever comes near it.</li>
+ * <li>{@link Kind#HARNESS}: four long jointed arms on the caster's back (Gearwright's Harness), at their bearer's command: they
+ * push, seize and throw, carry them off the ground from wall to wall ({@link Stilts}), hold a tome open before them; by
+ * themselves they catch what is shot at them. Each thing they do winds them up.</li>
  * <li>{@link Kind#COGWALK}: wheels that turn up under the caster's feet wherever they step in the air (Cogwalk).</li>
  * <li>{@link Kind#MACHINE}: a floor of great meshed wheels come up out of the ground, that carries foes round into its rams
  * (The Great Machine), till its heart runs away and it blows apart.</li>
@@ -82,9 +84,16 @@ public class SteamScene extends SpellEffectEntity {
 
     /** The arm: how long it takes to come together and to fold away, and its hand to change. */
     public static final int ARM_MAKING = 16, ARM_FOLDING = 12, ARM_TURNING = 9;
-    /** The laser's reach; the blade's; how far the pincer runs out, and how long it holds; the spring's. */
-    public static final float LASER_RANGE = 40, BLADE_REACH = 4.6f, PINCER_RANGE = 16, SPRING_REACH = 5.5f;
+    /** The laser's reach; the lamp's; how far the pincer runs out, and how long it holds; the spring's. */
+    public static final float LASER_RANGE = 40, LAMP_REACH = 4.6f, PINCER_RANGE = 16, SPRING_REACH = 5.5f;
     public static final int PINCER_HOLD = 100;
+    /** How long the cannon is armed and charged before it fires, and how many times the arm's power its shot is. */
+    public static final int CANNON_CHARGE = 30;
+    public static final float CANNON_FORCE = 2;
+    /** How long the lamp's swing takes to land; how long it burns whoever it is broken on. */
+    public static final int LAMP_SWING = 3, LAMP_BURNS = 160;
+    /** How many keys, in the right order, open the claw for whoever is in it. */
+    public static final int ESCAPE_KEYS = 7;
     /** What each use of the arm costs in mana. */
     public static final int ARM_COST = 6;
     /** The aegis: how long it takes to come together; how far round it covers (a cosine); how much of the spell's power it can take before it lets loose. */
@@ -92,12 +101,14 @@ public class SteamScene extends SpellEffectEntity {
     public static final float AEGIS_COVER = .2f, AEGIS_HOLDS = 3;
     public static final int SAW_LIFE = 18;
     public static final float SAW_SPEED = 1.05f;
-    /** The circuit: how many pylons close it, how far apart they may be, how tall they stand, how wide its lines strike. */
-    public static final int PYLONS = 3;
-    public static final float PYLON_APART = 16, PYLON_TALL = 2.5f, LINE_WIDTH = .9f;
-    /** The harness: its reach, how tight it can be wound. */
-    public static final float HARNESS_REACH = 4.8f;
+    /** The circuit: how many pylons it has, how often each strikes; how far from the first they may be, where their stones are, how far they strike. */
+    public static final int PYLONS = 3, PYLON_EVERY = 20;
+    public static final float PYLON_APART = 24, PYLON_STONE = 2.05f, PYLON_REACH = 9;
+    /** The harness: how far it looks after its bearer by itself, how far it pushes, how far it seizes; how tight it can be wound. */
+    public static final float HARNESS_REACH = 4.8f, HARNESS_PUSH = 8, HARNESS_SEIZE = 16;
     public static final int WOUND = 10;
+    /** How long its tome lies open at the same place, and how many openings it has. */
+    public static final int PAGE_EVERY = 160, OPENINGS = 4;
     /** The machine: how long it takes to come up, its size, where its rams are, how often one strikes, how long it runs away before it blows. */
     public static final int MACHINE_RISING = 24, RAM_EVERY = 9, RAMS = 6, MACHINE_END = 30;
     public static final float MACHINE_R = 9, RAM_AT = 5.9f, RAM_R = 2.1f;
@@ -117,6 +128,15 @@ public class SteamScene extends SpellEffectEntity {
     private static final EntityDataAccessor<Integer> DATA_ACTED = SynchedEntityData.defineId(SteamScene.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_COUNT = SynchedEntityData.defineId(SteamScene.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_ENDING = SynchedEntityData.defineId(SteamScene.class, EntityDataSerializers.INT);
+    /** The arm: when its cannon began to charge (0: it is not); when it last fired; when its lamp was last broken. */
+    private static final EntityDataAccessor<Integer> DATA_CHARGE = SynchedEntityData.defineId(SteamScene.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_FIRED = SynchedEntityData.defineId(SteamScene.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_BROKEN = SynchedEntityData.defineId(SteamScene.class, EntityDataSerializers.INT);
+    /** The keys that open the claw, two bits each (0 ahead, 1 left, 2 back, 3 right), and how many have been found (from bit 16); -1: it holds no one. */
+    private static final EntityDataAccessor<Integer> DATA_KEYS = SynchedEntityData.defineId(SteamScene.class, EntityDataSerializers.INT);
+    /** The harness: since when it carries its bearer, since when its tome is open before them; less than 0: since when no longer; 0: it never did. */
+    private static final EntityDataAccessor<Integer> DATA_LIFTED = SynchedEntityData.defineId(SteamScene.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_READ = SynchedEntityData.defineId(SteamScene.class, EntityDataSerializers.INT);
     /** How tightly it is wound (0 to 1): the aegis, the harness. */
     private static final EntityDataAccessor<Float> DATA_WOUND = SynchedEntityData.defineId(SteamScene.class, EntityDataSerializers.FLOAT);
     /** The pylons; what each of the harness's arms last did; when each ram last struck. */
@@ -129,7 +149,13 @@ public class SteamScene extends SpellEffectEntity {
     /** The arm: when its hand may be used again, since when the pincer holds, how long the fall after a spring's leap is soft. */
     private long readyAt;
     private int heldFor, soft;
-    /** The aegis: what it has stopped. The harness: when each arm may act again, and when it did last. */
+    /** The arm: whom its lamp is coming down on, and in how many ticks; where the light it sheds is. */
+    @Nullable
+    private LivingEntity under;
+    private int falling;
+    @Nullable
+    private BlockPos glow;
+    /** The aegis: what it has stopped. The harness: when each arm may act again (the third: catch something; the fourth: turn a page), and when one did last. */
     private float stopped;
     private final int[] rest = new int[4];
     private int lastDeed;
@@ -139,6 +165,8 @@ public class SteamScene extends SpellEffectEntity {
     public record Step(Vec3 at, long born, float turn) {}
 
     public final List<Step> steps = new ArrayList<>();
+    /** Client: what each arm of the harness holds on to as it carries its bearer. */
+    public final Stilts.Foot[] feet = {new Stilts.Foot(), new Stilts.Foot(), new Stilts.Foot(), new Stilts.Foot()};
 
     public SteamScene(EntityType<? extends SteamScene> type, Level level) {
         super(type, level);
@@ -176,6 +204,12 @@ public class SteamScene extends SpellEffectEntity {
         builder.define(DATA_ACTED, -1000);
         builder.define(DATA_COUNT, 0);
         builder.define(DATA_ENDING, 0);
+        builder.define(DATA_CHARGE, 0);
+        builder.define(DATA_FIRED, -1000);
+        builder.define(DATA_BROKEN, -1000);
+        builder.define(DATA_KEYS, -1);
+        builder.define(DATA_LIFTED, 0);
+        builder.define(DATA_READ, 0);
         builder.define(DATA_WOUND, 0f);
         builder.define(DATA_MORE, new CompoundTag());
     }
@@ -237,7 +271,7 @@ public class SteamScene extends SpellEffectEntity {
         return since(DATA_ACTED, partialTicks);
     }
 
-    /** How many times it has acted. */
+    /** How many times it has acted (the harness: how many leaves of its tome have been turned). */
     public int acts() {
         return this.entityData.get(DATA_COUNT);
     }
@@ -259,8 +293,89 @@ public class SteamScene extends SpellEffectEntity {
         return ArmForm.of(this.entityData.get(DATA_FORM) >> 3);
     }
 
+    /** The cannon is being armed. */
+    public boolean charging() {
+        return this.entityData.get(DATA_CHARGE) != 0;
+    }
+
+    /** Ticks since it began to be armed; less than 0: it is not. */
+    public float sinceCharge(float partialTicks) {
+        return charging() ? since(DATA_CHARGE, partialTicks) : -1;
+    }
+
+    public float sinceFired(float partialTicks) {
+        return since(DATA_FIRED, partialTicks);
+    }
+
+    /** Ticks since the lamp was last broken on someone. */
+    public float sinceBroken(float partialTicks) {
+        return since(DATA_BROKEN, partialTicks);
+    }
+
+    /** Ticks before the hand can do again what tires it as {@code form} (0: it can): the cannon cools, the lamp mends. The same on every side. */
+    public int readyIn(ArmForm form) {
+        return switch (form) {
+            case CANNON -> Math.max(0, form.cooldown() - (int) sinceFired(0));
+            case LAMP -> Math.max(0, form.cooldown() - (int) sinceBroken(0));
+            default -> 0;
+        };
+    }
+
+    /** The {@code i}th of the keys that open the claw: 0 ahead, 1 left, 2 back, 3 right. */
+    public int key(int i) {
+        return this.entityData.get(DATA_KEYS) >> 2 * i & 3;
+    }
+
+    /** How many of them have been found; less than 0: the claw holds no one. */
+    public int found() {
+        int keys = this.entityData.get(DATA_KEYS);
+        return keys < 0 ? -1 : keys >> 16;
+    }
+
+    /** How many are found once {@code key} is pressed, {@code found} being so far: one more, or one fewer if it is the wrong one. */
+    public int pressed(int found, int key) {
+        return key == key(found) ? found + 1 : Math.max(0, found - 1);
+    }
+
+    /** Ticks since what the claw holds was seized. */
+    public float sinceSeized(float partialTicks) {
+        return getKind() == Kind.HARNESS ? sincePart(1, partialTicks) : sinceAct(partialTicks);
+    }
+
     public float wound() {
         return this.entityData.get(DATA_WOUND);
+    }
+
+    /** Whether the harness carries its bearer. */
+    public boolean lifted() {
+        return this.entityData.get(DATA_LIFTED) > 0 && !ending();
+    }
+
+    /** How far it has taken them up (0 to 1). */
+    public float lifted(float partialTicks) {
+        return turned(DATA_LIFTED, partialTicks, 10);
+    }
+
+    /** Whether its tome is open before its bearer. */
+    public boolean reading() {
+        return this.entityData.get(DATA_READ) > 0 && !ending();
+    }
+
+    public float reading(float partialTicks) {
+        return turned(DATA_READ, partialTicks, 12);
+    }
+
+    private float turned(EntityDataAccessor<Integer> when, float partialTicks, float ticks) {
+        int at = this.entityData.get(when);
+        float k = at == 0 ? 1 : Mth.clamp(((int) level().getGameTime() - Math.abs(at) + partialTicks) / ticks, 0, 1);
+        return at > 0 ? k : 1 - k;
+    }
+
+    private void turn(EntityDataAccessor<Integer> when, boolean on) {
+        if (this.entityData.get(when) > 0 != on) {
+            int now = Math.max(1, (int) level().getGameTime());
+            this.entityData.set(when, on ? now : -now);
+        }
     }
 
     private CompoundTag more() {
@@ -300,6 +415,18 @@ public class SteamScene extends SpellEffectEntity {
         t.putDouble("y" + i, at.y);
         t.putDouble("z" + i, at.z);
         t.putInt("n", Math.max(t.getInt("n"), i + 1));
+        more(t);
+    }
+
+    /** Whether arm {@code i} of the harness last reached out to seize (its claw open), not to push. */
+    public boolean seizing(int i) {
+        return more().getBoolean("g" + i);
+    }
+
+    private void reach(int i, Vec3 at, boolean seizing) {
+        part(i, at);
+        CompoundTag t = more().copy();
+        t.putBoolean("g" + i, seizing);
         more(t);
     }
 
@@ -349,7 +476,7 @@ public class SteamScene extends SpellEffectEntity {
             return null;
         }
         List<Vec3> p = s.pylons();
-        return p.size() < PYLONS && p.get(p.size() - 1).distanceTo(at) <= PYLON_APART && p.get(0).distanceTo(at) <= PYLON_APART ? s : null;
+        return p.size() < PYLONS && p.get(0).distanceTo(at) <= PYLON_APART ? s : null;
     }
 
     // ---------------------------------------------------------------- the work on the server
@@ -446,8 +573,15 @@ public class SteamScene extends SpellEffectEntity {
             return;
         }
         long now = level().getGameTime();
+        if (target() != null && found() >= 0) {
+            SteamForms.seized(target().getId(), getId(), now);
+        }
         if (kind == Kind.ARM) {
             SteamForms.mark(caster.getId(), getId(), now);
+        } else if (kind == Kind.HARNESS) {
+            SteamForms.worn(caster.getId(), getId(), now);
+            boolean up = lifted();
+            Stilts.walk(caster, feet, new boolean[]{up && sincePart(0, 0) > 9, up && sincePart(1, 0) > 9 && target() == null, up, up && !reading()});
         } else if (kind == Kind.COGWALK) {
             steps.removeIf(s -> now - s.born > 26);
             boolean aloft = !caster.isInWater() && !caster.isPassenger() && !caster.isShiftKeyDown() && Math.abs(caster.getY() - caster.yo) < .06
@@ -466,15 +600,23 @@ public class SteamScene extends SpellEffectEntity {
     @Override
     public void remove(RemovalReason reason) {
         if (!level().isClientSide && !isRemoved()) {
+            if (glow != null && reason.shouldDestroy()) {
+                LamplightBlock.clear(level(), glow);
+                glow = null;
+            }
             LivingEntity caster = getLivingOwner();
             if (caster != null) {
                 switch (getKind()) {
                     case ARM -> {
                         strengthen(caster, false);
+                        brace(caster, false);
                         SteamSpell.closeRecast("arcane_prosthesis", caster);
                     }
                     case AEGIS -> SteamSpell.closeRecast("clockwork_aegis", caster);
-                    case HARNESS -> quicken(caster, 0);
+                    case HARNESS -> {
+                        quicken(caster, 0);
+                        SteamSpell.closeRecast("gearwrights_harness", caster);
+                    }
                     case COGWALK -> {
                         caster.removeEffect(ModEffects.COGWALK);
                         SteamSpell.closeRecast("cogwalk", caster);
@@ -495,18 +637,18 @@ public class SteamScene extends SpellEffectEntity {
         modify(caster, Attributes.BLOCK_BREAK_SPEED, "arm.breaking", on ? .6 : 0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
     }
 
+    /** Braced behind the cannon while it is armed: they hardly walk. */
+    private static void brace(LivingEntity caster, boolean on) {
+        modify(caster, Attributes.MOVEMENT_SPEED, "arm.brace", on ? -.5 : 0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+    }
+
     private void arm(LivingEntity caster) {
         follow(caster, 0, .75f, 0, 0);
+        shine(caster);
         if (tickCount == 1) {
             sound(ModSounds.STEAM_ASSEMBLE.get(), 1.4f, 1);
         }
-        if (soft > 0) {
-            soft--;
-            caster.resetFallDistance();
-            if (caster.onGround() && soft < 100) {
-                soft = 0;
-            }
-        }
+        soften(caster);
         if (ending()) {
             if (sinceEnding(0) >= ARM_FOLDING) {
                 discard();
@@ -524,13 +666,35 @@ public class SteamScene extends SpellEffectEntity {
         } else if (heldFor > 0) {
             letGo();
         }
+        if (charging()) {
+            armed(caster);
+        }
+        if (under != null && --falling <= 0) {
+            LivingEntity e = under;
+            under = null;
+            smash(caster, e);
+        }
         if (caster instanceof Mob mob && mob.getTarget() != null && tickCount >= ARM_MAKING && !mob.isNoAi()) {
-            // A creature chooses for itself: the cannon from afar, the blade at hand
+            // A creature chooses for itself: the cannon from afar; at hand the lamp, or the spring while that one mends
             double d = mob.distanceTo(mob.getTarget());
-            if (d < LASER_RANGE * .7 && mob.hasLineOfSight(mob.getTarget()) && (d > BLADE_REACH || d < BLADE_REACH - .8)) {
-                turnInto(d > BLADE_REACH ? ArmForm.CANNON : ArmForm.BLADE);
+            if (d < LASER_RANGE * .7 && mob.hasLineOfSight(mob.getTarget())) {
                 mob.lookAt(mob.getTarget(), 60, 60);
-                act();
+                boolean near = d < LAMP_REACH - .8;
+                if (!charging() && under == null && (near || d > LAMP_REACH && readyIn(ArmForm.CANNON) == 0)) {
+                    turnInto(!near ? ArmForm.CANNON : readyIn(ArmForm.LAMP) == 0 || sinceBroken(0) < 20 ? ArmForm.LAMP : ArmForm.SPRING);
+                    act();
+                }
+            }
+        }
+    }
+
+    /** The end of a leap it gave them does not hurt. */
+    private void soften(LivingEntity caster) {
+        if (soft > 0) {
+            soft--;
+            caster.resetFallDistance();
+            if (caster.onGround() && soft < 100) {
+                soft = 0;
             }
         }
     }
@@ -542,6 +706,7 @@ public class SteamScene extends SpellEffectEntity {
         LivingEntity caster = getLivingOwner();
         if (caster != null) {
             strengthen(caster, false);
+            disarm(caster);
         }
         sound(ModSounds.STEAM_FOLD.get(), 1.2f, 1);
     }
@@ -552,18 +717,36 @@ public class SteamScene extends SpellEffectEntity {
             return;
         }
         letGo();
+        under = null;
+        if (getLivingOwner() != null) {
+            disarm(getLivingOwner());
+        }
         this.entityData.set(DATA_FORM, form.ordinal() | form().ordinal() << 3);
         this.entityData.set(DATA_CHANGED, (int) level().getGameTime());
         readyAt = Math.max(readyAt, level().getGameTime() + ARM_TURNING);
         sound(ModSounds.STEAM_TURN.get(), 1, form == ArmForm.HAND ? .9f : 1.05f);
     }
 
-    /** The hand used, once: whatever it is now. False if it could not be (still busy, no mana left). */
+    /** The hand used, once: whatever it is now. False if it could not be (still busy, still cooling or mending, no mana left). */
     public boolean act() {
         LivingEntity caster = getLivingOwner();
         ArmForm form = form();
-        if (getKind() != Kind.ARM || ending() || caster == null || form == ArmForm.HAND || level().getGameTime() < readyAt || tickCount < ARM_MAKING / 2) {
+        if (getKind() != Kind.ARM || ending() || caster == null || form == ArmForm.HAND || level().getGameTime() < readyAt || tickCount < ARM_MAKING / 2
+                || charging() || under != null || readyIn(form) > 0) {
             return false;
+        }
+        Vec3 eye = caster.getEyePosition(), look = caster.getLookAngle();
+        LivingEntity struck = null;
+        if (form == ArmForm.LAMP) {
+            struck = before(caster, eye, look, LAMP_REACH);
+            if (struck == null) {
+                // No one there: it is only waved about, and stays whole
+                readyAt = level().getGameTime() + 10;
+                this.entityData.set(DATA_AIM, look.toVector3f());
+                acted();
+                sound(SoundEvents.PLAYER_ATTACK_SWEEP, .5f, .7f);
+                return true;
+            }
         }
         if (caster instanceof ServerPlayer player && !player.getAbilities().instabuild) {
             MagicData data = MagicData.getPlayerMagicData(player);
@@ -573,11 +756,21 @@ public class SteamScene extends SpellEffectEntity {
             }
             data.addMana(-ARM_COST);
         }
-        readyAt = level().getGameTime() + form.cooldown();
-        Vec3 eye = caster.getEyePosition(), look = caster.getLookAngle();
+        readyAt = level().getGameTime() + (form == ArmForm.CANNON || form == ArmForm.LAMP ? 10 : form.cooldown());
         switch (form) {
-            case CANNON -> laser(caster, eye, look);
-            case BLADE -> slash(caster, eye, look);
+            case CANNON -> {
+                // It fires by itself once it is armed: see armed()
+                this.entityData.set(DATA_CHARGE, (int) level().getGameTime());
+                brace(caster, true);
+                sound(ModSounds.STEAM_CHARGE.get(), 1.6f, 1);
+                return true;
+            }
+            case LAMP -> {
+                this.entityData.set(DATA_AIM, look.toVector3f());
+                under = struck;
+                falling = LAMP_SWING;
+                sound(SoundEvents.PLAYER_ATTACK_SWEEP, .8f, .6f);
+            }
             case PINCER -> pinch(caster, eye, look);
             case SPRING -> spring(caster, eye, look);
             default -> {
@@ -585,6 +778,38 @@ public class SteamScene extends SpellEffectEntity {
         }
         acted();
         return true;
+    }
+
+    // ---- the cannon
+
+    /** The cannon armed for nothing: its charge is lost. */
+    private void disarm(LivingEntity caster) {
+        if (charging()) {
+            this.entityData.set(DATA_CHARGE, 0);
+            readyAt = Math.max(readyAt, level().getGameTime() + 20);
+            sound(ModSounds.STEAM_FOLD.get(), .7f, 1.4f);
+        }
+        brace(caster, false);
+    }
+
+    /** The cannon being armed: its light gathers; then it fires where they look at that moment. */
+    private void armed(LivingEntity caster) {
+        if (form() != ArmForm.CANNON || caster instanceof ServerPlayer && !caster.getMainHandItem().isEmpty()) {
+            disarm(caster);
+            return;
+        }
+        brace(caster, true);
+        if (sinceCharge(0) < CANNON_CHARGE) {
+            return;
+        }
+        this.entityData.set(DATA_CHARGE, 0);
+        this.entityData.set(DATA_FIRED, (int) level().getGameTime());
+        brace(caster, false);
+        Vec3 look = caster.getLookAngle();
+        laser(caster, caster.getEyePosition(), look);
+        acted();
+        // It kicks
+        fling(caster, caster.getDeltaMovement().add(look.scale(-.5)));
     }
 
     private BlockHitResult blockAhead(LivingEntity caster, Vec3 eye, Vec3 look, double range) {
@@ -597,55 +822,133 @@ public class SteamScene extends SpellEffectEntity {
         for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, new AABB(eye, end).inflate(1), e -> e.isAlive() && !e.isSpectator() && !SpellUtil.isAlly(caster, e))) {
             AABB body = e.getBoundingBox().inflate(.35);
             if (body.contains(eye) || body.clip(eye, end).isPresent()) {
-                if (hurt(e, power)) {
-                    e.setRemainingFireTicks(Math.max(e.getRemainingFireTicks(), 60));
+                if (hurt(e, power * CANNON_FORCE)) {
+                    e.setRemainingFireTicks(Math.max(e.getRemainingFireTicks(), 100));
                 }
                 dust(ParticleTypes.ELECTRIC_SPARK, e.getBoundingBox().getCenter(), 10, .25, .25);
             }
         }
         this.entityData.set(DATA_END, end.toVector3f());
-        sound(ModSounds.STEAM_LASER.get(), 1.8f, .95f + random.nextFloat() * .1f);
+        sound(ModSounds.STEAM_LASER.get(), 2.6f, .85f + random.nextFloat() * .08f);
+        sound(SoundEvents.GENERIC_EXPLODE.value(), .7f, 1.5f);
         if (block.getType() != HitResult.Type.MISS) {
-            dust(ParticleTypes.ELECTRIC_SPARK, end, 18, .15, .35);
-            dust(ParticleTypes.SMOKE, end, 8, .15, .03);
-            soundAt(end, SoundEvents.FIRE_EXTINGUISH, .7f, 1.4f);
+            dust(ParticleTypes.ELECTRIC_SPARK, end, 40, .3, .6);
+            dust(ParticleTypes.LARGE_SMOKE, end, 14, .25, .05);
+            dust(ParticleTypes.LAVA, end, 6, .15, 0);
+            soundAt(end, SoundEvents.GENERIC_EXPLODE.value(), .9f, 1.3f);
+            SpellUtil.cameraShake(level(), end, 8, 8);
         }
-        SpellUtil.cameraShake(level(), eye, 4, 5);
+        SpellUtil.cameraShake(level(), eye, 9, 7);
     }
 
-    private void slash(LivingEntity caster, Vec3 eye, Vec3 look) {
-        this.entityData.set(DATA_AIM, look.toVector3f());
-        Vec3 heart = eye.subtract(0, caster.getBbHeight() * .2, 0);
-        int hit = 0;
-        for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(BLADE_REACH), e -> e.isAlive() && !e.isSpectator() && !SpellUtil.isAlly(caster, e))) {
-            Vec3 to = e.getBoundingBox().getCenter().subtract(heart);
-            double near = to.length() - e.getBbWidth() * .5;
-            if (near <= BLADE_REACH && (near < .8 || to.normalize().dot(look) > .3) && caster.hasLineOfSight(e) && hurt(e, power * .8f)) {
-                hit++;
-                e.knockback(.35, -look.x, -look.z);
+    // ---- the lamp
+
+    /** The one they look at within {@code reach} (of the lamp, of the harness), if any. */
+    @Nullable
+    private LivingEntity before(LivingEntity caster, Vec3 eye, Vec3 look, float reach) {
+        Vec3 end = level().clip(new ClipContext(eye, eye.add(look.scale(reach)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster)).getLocation();
+        LivingEntity best = null;
+        double nearest = Double.MAX_VALUE;
+        for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, new AABB(eye, end).inflate(1), e -> e.isAlive() && !e.isSpectator() && !SpellUtil.isAlly(caster, e))) {
+            AABB body = e.getBoundingBox().inflate(.35);
+            double d = body.contains(eye) ? 0 : body.clip(eye, end).map(eye::distanceToSqr).orElse(Double.MAX_VALUE);
+            if (d < nearest) {
+                nearest = d;
+                best = e;
             }
         }
-        sound(ModSounds.STEAM_BLADE.get(), 1.2f, .95f + random.nextFloat() * .12f);
-        if (hit > 0) {
-            sound(SoundEvents.PLAYER_ATTACK_CRIT, .9f, .8f);
+        return best;
+    }
+
+    /** The lantern comes down on {@code e} and breaks there: it burns them, and is out till it has mended. */
+    private void smash(LivingEntity caster, LivingEntity e) {
+        if (form() != ArmForm.LAMP || !e.isAlive() || e.level() != level() || e.distanceTo(caster) > LAMP_REACH + 2.5) {
+            return;
+        }
+        Vec3 look = caster.getLookAngle(), at = e.getEyePosition().subtract(look.scale(e.getBbWidth() * .5)).subtract(0, e.getBbHeight() * .1, 0);
+        this.entityData.set(DATA_BROKEN, (int) level().getGameTime());
+        this.entityData.set(DATA_END, at.toVector3f());
+        hurt(e, power * .8f);
+        e.setRemainingFireTicks(Math.max(e.getRemainingFireTicks(), LAMP_BURNS));
+        e.knockback(.4, -look.x, -look.z);
+        dust(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, Blocks.GLASS.defaultBlockState()), at, 40, .25, .2);
+        dust(ParticleTypes.FLAME, at, 40, .25, .12);
+        dust(ParticleTypes.LAVA, at, 8, .2, 0);
+        dust(ParticleTypes.LARGE_SMOKE, at, 10, .25, .04);
+        soundAt(at, ModSounds.STEAM_SMASH.get(), 1.6f, .95f + random.nextFloat() * .1f);
+        SpellUtil.cameraShake(level(), at, 5, 5);
+    }
+
+    /** Whether the lamp is whole and lit, in the hand of one who has nothing else in it. */
+    public boolean alight() {
+        LivingEntity caster = level().isClientSide ? caster() : getLivingOwner();
+        return getKind() == Kind.ARM && !ending() && !isRemoved() && form() == ArmForm.LAMP && readyIn(ArmForm.LAMP) == 0 && sinceChange(0) >= ARM_TURNING
+                && caster != null && caster.getMainHandItem().isEmpty();
+    }
+
+    /** The light it sheds goes with them: a block of light where the lantern is, or as near as there is air. */
+    private void shine(LivingEntity caster) {
+        if (tickCount % 2 != 0) {
+            return;
+        }
+        BlockPos want = null;
+        if (alight()) {
+            Vec3 eye = caster.getEyePosition();
+            for (Vec3 at : new Vec3[]{eye.add(caster.getLookAngle().multiply(.7, 0, .7)).add(0, .7, 0), eye.add(0, .7, 0), eye, caster.position().add(0, .3, 0)}) {
+                BlockPos pos = BlockPos.containing(at);
+                if (level().isLoaded(pos) && (level().getBlockState(pos).isAir() || LamplightBlock.at(level(), pos))) {
+                    want = pos;
+                    break;
+                }
+            }
+            if (readyIn(ArmForm.LAMP) == 0 && sinceBroken(0) < ArmForm.LAMP.cooldown() + 2) {
+                sound(SoundEvents.FLINTANDSTEEL_USE, .8f, 1.2f);
+            }
+        }
+        BlockPos old = glow;
+        glow = want;
+        if (want != null && !LamplightBlock.at(level(), want)) {
+            LamplightBlock.light(level(), want);
+        }
+        if (old != null && !old.equals(want)) {
+            LamplightBlock.clear(level(), old);
         }
     }
+
+    /** Whether a lamp sheds its light from {@code pos}. */
+    static boolean lights(Level level, BlockPos pos) {
+        return !level.getEntitiesOfClass(SteamScene.class, new AABB(pos).inflate(4), s -> pos.equals(s.glow) && s.alight()).isEmpty();
+    }
+
+    // ---- the pincer
 
     private void pinch(LivingEntity caster, Vec3 eye, Vec3 look) {
         Entity held = target();
         if (held != null) {
-            // What it holds is thrown
-            letGo();
-            this.entityData.set(DATA_END, eye.add(look.scale(3)).toVector3f());
-            if (held instanceof LivingEntity e && !SpellUtil.isAlly(caster, e)) {
-                hurt(e, power * .5f);
-            }
-            // Lifted off its feet, even one who stands firm goes far
-            fling(held, look.scale(1.9).add(0, .28, 0), .35);
-            sound(ModSounds.STEAM_SPRING.get(), 1, 1.2f);
+            launch(caster, held, eye, look);
             return;
         }
-        Vec3 end = level().clip(new ClipContext(eye, eye.add(look.scale(PINCER_RANGE)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster)).getLocation();
+        if (seize(caster, eye, look, PINCER_RANGE) == null) {
+            workFromAfar(caster, eye, look);
+        }
+    }
+
+    /** What the claw holds is thrown. */
+    private void launch(LivingEntity caster, Entity held, Vec3 eye, Vec3 look) {
+        letGo();
+        this.entityData.set(DATA_END, eye.add(look.scale(3)).toVector3f());
+        if (held instanceof LivingEntity e && !SpellUtil.isAlly(caster, e)) {
+            hurt(e, power * .5f);
+        }
+        // Lifted off its feet, even one who stands firm goes far
+        fling(held, look.scale(1.9).add(0, .28, 0), .35);
+        sound(ModSounds.STEAM_SPRING.get(), 1, 1.2f);
+    }
+
+    /** The claw run out at what they look at: it seizes a creature, brings back what lies about, hauls them to what is too great for it. What it reached, if anything. */
+    @Nullable
+    private Entity seize(LivingEntity caster, Vec3 eye, Vec3 look, float range) {
+        Vec3 end = level().clip(new ClipContext(eye, eye.add(look.scale(range)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster)).getLocation();
         Entity best = null;
         double nearest = Double.MAX_VALUE;
         for (Entity e : level().getEntities(caster, new AABB(eye, end).inflate(1), e -> e.isAlive() && !e.isSpectator() && (e instanceof LivingEntity || e instanceof ItemEntity))) {
@@ -659,8 +962,7 @@ public class SteamScene extends SpellEffectEntity {
         sound(ModSounds.STEAM_PINCER.get(), 1.2f, 1);
         if (best == null) {
             this.entityData.set(DATA_END, end.toVector3f());
-            workFromAfar(caster, eye, look);
-            return;
+            return null;
         }
         this.entityData.set(DATA_END, best.getBoundingBox().getCenter().toVector3f());
         if (best instanceof ItemEntity item) {
@@ -668,7 +970,7 @@ public class SteamScene extends SpellEffectEntity {
             Vec3 way = eye.subtract(0, .5, 0).subtract(item.position());
             item.setNoPickUpDelay();
             fling(item, way.scale(.16).add(0, .18, 0));
-            return;
+            return best;
         }
         LivingEntity e = (LivingEntity) best;
         if (!SpellUtil.isAlly(caster, e)) {
@@ -678,13 +980,21 @@ public class SteamScene extends SpellEffectEntity {
             // Too great to be lifted: it is the caster who is hauled to it
             fling(caster, e.getBoundingBox().getCenter().subtract(eye).normalize().scale(1.5).add(0, .25, 0));
             soft = 120;
-            return;
+            return best;
         }
         if (e.isAlive()) {
             e.stopRiding();
             setTarget(e);
             heldFor = 1;
+            // The way out of it: keys in a row, never the same one twice running
+            int keys = 0;
+            for (int i = 0, last = -1; i < ESCAPE_KEYS; i++) {
+                last = last < 0 ? random.nextInt(4) : last + 1 + random.nextInt(3) & 3;
+                keys |= last << 2 * i;
+            }
+            this.entityData.set(DATA_KEYS, keys);
         }
+        return best;
     }
 
     /** With no one there to seize, the claw works what is made to be worked by a hand: levers, buttons, doors. */
@@ -705,12 +1015,12 @@ public class SteamScene extends SpellEffectEntity {
     /** The one in the claw is kept before the caster, wherever they look, and squeezed. */
     private void hold(LivingEntity caster, Entity held) {
         heldFor++;
-        if (!held.isAlive() || heldFor > PINCER_HOLD || held.level() != level() || held.distanceToSqr(caster) > 30 * 30 || form() != ArmForm.PINCER) {
+        if (!held.isAlive() || heldFor > PINCER_HOLD || held.level() != level() || held.distanceToSqr(caster) > 30 * 30 || getKind() == Kind.ARM && form() != ArmForm.PINCER) {
             letGo();
             return;
         }
         Vec3 look = caster.getLookAngle();
-        Vec3 place = caster.getEyePosition().add(look.scale(2.6 + held.getBbWidth() * .6)).subtract(0, held.getBbHeight() * .5, 0);
+        Vec3 place = caster.getEyePosition().add(look.scale((getKind() == Kind.HARNESS ? 3.6 : 2.6) + held.getBbWidth() * .6)).subtract(0, held.getBbHeight() * .5, 0);
         BlockHitResult wall = level().clip(new ClipContext(caster.getEyePosition(), place.add(0, held.getBbHeight() * .5, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
         if (wall.getType() != HitResult.Type.MISS) {
             place = wall.getLocation().subtract(look.scale(held.getBbWidth() * .5)).subtract(0, held.getBbHeight() * .5, 0);
@@ -734,7 +1044,44 @@ public class SteamScene extends SpellEffectEntity {
         if (target() != null) {
             setTarget(null);
         }
+        this.entityData.set(DATA_KEYS, -1);
     }
+
+    /** Whoever is in the claw works at it: {@code key} pressed. True once it has opened. */
+    public boolean struggle(LivingEntity who, int key) {
+        if (getKind() != Kind.ARM && getKind() != Kind.HARNESS || found() < 0 || target() != who) {
+            return false;
+        }
+        int before = found(), now = pressed(before, key & 3);
+        soundAt(who.position(), now > before ? ModSounds.STEAM_COG.get() : ModSounds.STEAM_CLANG.get(), .6f, now > before ? .8f + .1f * now : .7f);
+        if (now < ESCAPE_KEYS) {
+            this.entityData.set(DATA_KEYS, this.entityData.get(DATA_KEYS) & 0xFFFF | now << 16);
+            return false;
+        }
+        letGo();
+        readyAt = level().getGameTime() + 60;
+        rest[1] = tickCount + 60;
+        who.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+        LivingEntity caster = getLivingOwner();
+        if (caster != null) {
+            Vec3 away = who.position().subtract(caster.position()).multiply(1, 0, 1);
+            fling(who, away.normalize().scale(.8).add(0, .32, 0), 0);
+        }
+        dust(ParticleTypes.ELECTRIC_SPARK, who.getBoundingBox().getCenter(), 24, .35, .4);
+        soundAt(who.position(), ModSounds.STEAM_SPRING.get(), 1.1f, 1.4f);
+        return true;
+    }
+
+    /** The arm (or the harness) whose claw {@code e} is in, if any. */
+    @Nullable
+    public static SteamScene holding(LivingEntity e) {
+        for (SteamScene s : e.level().getEntitiesOfClass(SteamScene.class, e.getBoundingBox().inflate(32), s -> !s.isRemoved() && s.found() >= 0 && s.target() == e)) {
+            return s;
+        }
+        return null;
+    }
+
+    // ---- the spring
 
     private void spring(LivingEntity caster, Vec3 eye, Vec3 look) {
         this.entityData.set(DATA_AIM, look.toVector3f());
@@ -743,7 +1090,7 @@ public class SteamScene extends SpellEffectEntity {
             Vec3 to = e.getBoundingBox().getCenter().subtract(eye);
             double near = to.length() - e.getBbWidth() * .5;
             if (near <= SPRING_REACH && (near < .6 || to.normalize().dot(look) > .8) && !SpellUtil.isAlly(caster, e)) {
-                hurt(e, power * .55f);
+                // It only sends them away: not a scratch
                 fling(e, look.scale(2.3).add(0, .42, 0));
                 dust(ParticleTypes.CLOUD, e.getBoundingBox().getCenter(), 8, .3, .1);
                 hit = true;
@@ -856,7 +1203,6 @@ public class SteamScene extends SpellEffectEntity {
         soundAt(at, ModSounds.STEAM_PYLON.get(), 1.5f, 1 + .12f * n);
         dust(ParticleTypes.CLOUD, at.add(0, .2, 0), 14, .4, .05);
         if (n + 1 == PYLONS) {
-            acted();
             LivingEntity caster = getLivingOwner();
             if (caster != null) {
                 SteamSpell.closeRecast("runic_circuit", caster);
@@ -880,46 +1226,10 @@ public class SteamScene extends SpellEffectEntity {
             sound(ModSounds.STEAM_FOLD.get(), 1.4f, .8f);
             return;
         }
-        boolean closed = p.size() >= PYLONS;
-        if (tickCount % 10 == 0 && p.size() > 1) {
-            Set<Integer> done = new HashSet<>();
-            for (int i = 0; i < (closed ? p.size() : p.size() - 1); i++) {
-                Vec3 a = p.get(i).add(0, PYLON_TALL * .5, 0), b = p.get((i + 1) % p.size()).add(0, PYLON_TALL * .5, 0);
-                for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, new AABB(a, b).inflate(LINE_WIDTH, PYLON_TALL * .6, LINE_WIDTH), e -> e.isAlive() && !e.isSpectator() && !SpellUtil.isAlly(caster, e))) {
-                    Vec3 c = e.getBoundingBox().getCenter();
-                    if (offLine(a, b, c) <= LINE_WIDTH + e.getBbWidth() * .5 && done.add(e.getId()) && hurt(e, power * .4f)) {
-                        effect(e, MobEffects.MOVEMENT_SLOWDOWN, 20, 3);
-                        dust(ParticleTypes.ELECTRIC_SPARK, c, 8, .3, .2);
-                    }
-                }
-            }
-        }
-        if (closed && tickCount % 20 == 5) {
-            Vec3 mid = p.get(0).add(p.get(1)).add(p.get(2)).scale(1 / 3d);
-            List<LivingEntity> hit = new ArrayList<>();
-            for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, new AABB(mid, mid).inflate(PYLON_APART, 6, PYLON_APART), e -> e.isAlive() && !e.isSpectator() && within(p, e.position()))) {
-                if (SpellUtil.isAlly(caster, e)) {
-                    // Its own are fed by it
-                    effect(e, MobEffects.DIG_SPEED, 40, 0);
-                    effect(e, MobEffects.MOVEMENT_SPEED, 40, 0);
-                    if (e instanceof ServerPlayer player) {
-                        give(player, 6);
-                    }
-                } else {
-                    hit.add(e);
-                }
-            }
-            hit.sort(Comparator.comparingDouble(e -> e.distanceToSqr(mid)));
-            for (LivingEntity e : hit.subList(0, Math.min(8, hit.size()))) {
-                hurt(e, power * .55f);
-                effect(e, MobEffects.WEAKNESS, 40, 0);
-            }
-            if (!hit.isEmpty()) {
-                acted();
-                CompoundTag t = more().copy();
-                t.putIntArray("Hit", hit.stream().limit(8).mapToInt(Entity::getId).toArray());
-                more(t);
-                soundAt(mid, ModSounds.STEAM_ARC.get(), 1.4f, .95f + random.nextFloat() * .15f);
+        for (int i = 0; i < p.size(); i++) {
+            // Each in its turn, once it has risen
+            if ((tickCount + i * 7) % PYLON_EVERY == 0 && sincePart(i, 0) >= 12) {
+                strike(caster, i, p.get(i).add(0, PYLON_STONE, 0));
             }
         }
         if (tickCount % 40 == 1) {
@@ -927,28 +1237,43 @@ public class SteamScene extends SpellEffectEntity {
         }
     }
 
-    /** Those the closed circuit struck last. */
-    public int[] hit() {
-        return more().getIntArray("Hit");
-    }
-
-    private static double offLine(Vec3 a, Vec3 b, Vec3 c) {
-        Vec3 ab = b.subtract(a);
-        double t = Mth.clamp(c.subtract(a).dot(ab) / Math.max(1.0E-6, ab.lengthSqr()), 0, 1);
-        Vec3 off = c.subtract(a.add(ab.scale(t)));
-        return Math.sqrt(off.x * off.x + off.z * off.z);
-    }
-
-    /** Whether {@code at} is inside the triangle of the pylons, seen from above. */
-    static boolean within(List<Vec3> p, Vec3 at) {
-        boolean pos = false, neg = false;
-        for (int i = 0; i < 3; i++) {
-            Vec3 a = p.get(i), b = p.get((i + 1) % 3);
-            double side = (b.x - a.x) * (at.z - a.z) - (b.z - a.z) * (at.x - a.x);
-            pos |= side > 0;
-            neg |= side < 0;
+    /** Pylon {@code i} strikes the foe nearest to it, and one more beside that one. */
+    private void strike(LivingEntity caster, int i, Vec3 stone) {
+        List<LivingEntity> near = level().getEntitiesOfClass(LivingEntity.class, new AABB(stone, stone).inflate(PYLON_REACH), e -> e.isAlive() && !e.isSpectator()
+                && !SpellUtil.isAlly(caster, e) && e.getBoundingBox().getCenter().distanceTo(stone) <= PYLON_REACH
+                && level().clip(new ClipContext(stone, e.getBoundingBox().getCenter(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS);
+        if (near.isEmpty()) {
+            return;
         }
-        return !(pos && neg);
+        near.sort(Comparator.comparingDouble(e -> e.distanceToSqr(stone)));
+        LivingEntity first = near.get(0), second = null;
+        for (LivingEntity e : near) {
+            if (e != first && e.distanceTo(first) <= 4) {
+                second = e;
+                break;
+            }
+        }
+        for (LivingEntity e : second == null ? List.of(first) : List.of(first, second)) {
+            hurt(e, power * .55f);
+            effect(e, MobEffects.MOVEMENT_SLOWDOWN, 15, 2);
+            dust(ParticleTypes.ELECTRIC_SPARK, e.getBoundingBox().getCenter(), 14, .3, .3);
+        }
+        CompoundTag t = more().copy();
+        t.putInt("s" + i, (int) level().getGameTime());
+        t.putIntArray("h" + i, second == null ? new int[]{first.getId()} : new int[]{first.getId(), second.getId()});
+        more(t);
+        soundAt(stone, ModSounds.STEAM_ARC.get(), 1.3f, .95f + random.nextFloat() * .15f);
+    }
+
+    /** Whom pylon {@code i} struck last. */
+    public int[] struckBy(int i) {
+        return more().getIntArray("h" + i);
+    }
+
+    /** Ticks since pylon {@code i} last struck. */
+    public float sinceStrike(int i, float partialTicks) {
+        CompoundTag t = more();
+        return t.contains("s" + i) ? ((int) level().getGameTime() - t.getInt("s" + i)) + partialTicks : 10000;
     }
 
     private static void give(ServerPlayer player, float mana) {
@@ -969,6 +1294,7 @@ public class SteamScene extends SpellEffectEntity {
 
     private void harness(LivingEntity caster) {
         follow(caster, 0, .7f, 0, 0);
+        soften(caster);
         if (tickCount == 1) {
             sound(ModSounds.STEAM_ASSEMBLE.get(), 1.6f, .75f);
         }
@@ -979,9 +1305,7 @@ public class SteamScene extends SpellEffectEntity {
             return;
         }
         if (tickCount >= getLife()) {
-            beginEnd();
-            quicken(caster, 0);
-            sound(ModSounds.STEAM_FOLD.get(), 1.3f, .8f);
+            stow();
             return;
         }
         int turns = Math.round(wound() * WOUND);
@@ -991,11 +1315,57 @@ public class SteamScene extends SpellEffectEntity {
             wind(--turns);
         }
         quicken(caster, turns);
+        if (lifted()) {
+            carry(caster);
+        }
+        Entity held = target();
+        if (held != null) {
+            hold(caster, held);
+        } else if (heldFor > 0) {
+            letGo();
+        }
         if (tickCount < ARM_MAKING) {
             return;
         }
         Vec3 heart = caster.position().add(0, caster.getBbHeight() * .6, 0);
-        // Two strike, each at whoever is nearest that the other has not just struck
+        if (!(caster instanceof Player)) {
+            strikeNear(caster, heart, turns);
+        }
+        // What is shot at them is caught by a free arm, and thrown back
+        if (tickCount >= rest[2]) {
+            for (Projectile shot : level().getEntitiesOfClass(Projectile.class, new AABB(heart, heart).inflate(HARNESS_REACH))) {
+                Entity by = shot.getOwner();
+                Vec3 to = heart.subtract(shot.position());
+                if (by == null || by == caster || SpellUtil.isAlly(caster, by) || shot.getDeltaMovement().dot(to) <= 0) {
+                    continue;
+                }
+                rest[2] = tickCount + Math.max(6, 18 - turns);
+                reach(target() == null && tickCount >= rest[1] ? 1 : 0, shot.position(), true);
+                double speed = Math.max(.8, shot.getDeltaMovement().length());
+                shot.setOwner(caster);
+                shot.setDeltaMovement(by.getBoundingBox().getCenter().subtract(shot.position()).normalize().scale(speed));
+                shot.hurtMarked = true;
+                soundAt(shot.position(), ModSounds.STEAM_CLANG.get(), 1, 1.3f);
+                deed();
+                break;
+            }
+        }
+        if (reading()) {
+            // The pages turn, slowly enough to be read, and what is read there comes back as mana
+            if (tickCount >= rest[3]) {
+                rest[3] = tickCount + PAGE_EVERY;
+                part(3, heart);
+                this.entityData.set(DATA_COUNT, acts() + 1);
+                soundAt(heart, SoundEvents.BOOK_PAGE_TURN, .9f, .95f + random.nextFloat() * .1f);
+            }
+            if (tickCount % 10 == 0 && caster instanceof ServerPlayer player) {
+                give(player, 4 + .4f * turns);
+            }
+        }
+    }
+
+    /** On a creature's back it works by itself: two arms strike, each at whoever is nearest that the other has not just struck. */
+    private void strikeNear(LivingEntity caster, Vec3 heart, int turns) {
         for (int i = 0; i < 2; i++) {
             if (tickCount < rest[i]) {
                 continue;
@@ -1010,40 +1380,149 @@ public class SteamScene extends SpellEffectEntity {
             rest[i] = tickCount + Math.max(9, 26 - Math.round(turns * 1.5f)) + (i == 0 ? 0 : 3);
             rest[1 - i] = Math.max(rest[1 - i], tickCount + 6);
             Vec3 at = e.getBoundingBox().getCenter();
-            part(i, at);
+            reach(i, at, false);
             hurt(e, power * .45f);
             e.knockback(.25, caster.getX() - e.getX(), caster.getZ() - e.getZ());
             soundAt(at, ModSounds.STEAM_PUNCH.get(), .9f, .9f + .3f * wound() + random.nextFloat() * .1f);
             deed();
         }
-        // One catches what is shot at them, and throws it back
-        if (tickCount >= rest[2]) {
-            for (Projectile shot : level().getEntitiesOfClass(Projectile.class, new AABB(heart, heart).inflate(HARNESS_REACH))) {
-                Entity by = shot.getOwner();
-                Vec3 to = heart.subtract(shot.position());
-                if (by == null || by == caster || SpellUtil.isAlly(caster, by) || shot.getDeltaMovement().dot(to) <= 0) {
-                    continue;
-                }
-                rest[2] = tickCount + Math.max(6, 18 - turns);
-                part(2, shot.position());
-                double speed = Math.max(.8, shot.getDeltaMovement().length());
-                shot.setOwner(caster);
-                shot.setDeltaMovement(by.getBoundingBox().getCenter().subtract(shot.position()).normalize().scale(speed));
-                shot.hurtMarked = true;
-                soundAt(shot.position(), ModSounds.STEAM_CLANG.get(), 1, 1.3f);
-                deed();
-                break;
+    }
+
+    /** Whether the harness is out and does what {@code caster} tells it. */
+    private boolean obeys(@Nullable LivingEntity caster) {
+        return getKind() == Kind.HARNESS && !ending() && caster != null && tickCount >= ARM_MAKING;
+    }
+
+    /** An arm thrown out where they look: whoever it meets is sent flying. What one of them holds is thrown instead. */
+    public boolean push() {
+        LivingEntity caster = getLivingOwner();
+        if (!obeys(caster)) {
+            return false;
+        }
+        Vec3 eye = caster.getEyePosition(), look = caster.getLookAngle();
+        Entity held = target();
+        if (held != null) {
+            launch(caster, held, eye, look);
+            reach(1, eye.add(look.scale(5)), false);
+            rest[0] = rest[1] = tickCount + 10;
+            deed();
+            return true;
+        }
+        int i = rest[0] <= rest[1] ? 0 : 1, turns = Math.round(wound() * WOUND);
+        if (tickCount < rest[i]) {
+            return false;
+        }
+        rest[i] = tickCount + Math.max(8, 16 - turns);
+        rest[1 - i] = Math.max(rest[1 - i], tickCount + 5);
+        LivingEntity first = before(caster, eye, look, HARNESS_PUSH);
+        BlockHitResult wall = level().clip(new ClipContext(eye, eye.add(look.scale(HARNESS_PUSH)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
+        Vec3 at = first != null ? first.getBoundingBox().getCenter() : wall.getLocation();
+        reach(i, at, false);
+        boolean hit = false;
+        for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(1.7), e -> e != caster && e.isAlive() && !e.isSpectator() && !SpellUtil.isAlly(caster, e))) {
+            hurt(e, power * .45f);
+            fling(e, look.scale(1.75).add(0, .38, 0), .6);
+            dust(ParticleTypes.CLOUD, e.getBoundingBox().getCenter(), 10, .3, .12);
+            hit = true;
+        }
+        if (hit) {
+            deed();
+            soundAt(at, ModSounds.STEAM_PUNCH.get(), 1.3f, .85f + .2f * wound());
+            SpellUtil.cameraShake(level(), at, 5, 5);
+        } else if (wall.getType() != HitResult.Type.MISS) {
+            soundAt(at, ModSounds.STEAM_CLANG.get(), .9f, .7f);
+            dust(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, level().getBlockState(wall.getBlockPos())), at, 16, .25, .1);
+        } else {
+            sound(ModSounds.STEAM_SPRING.get(), .6f, 1.5f);
+        }
+        return true;
+    }
+
+    /** An arm run out where they look: it seizes who is there and keeps them before its bearer; once more, it lets go. */
+    public boolean grab() {
+        LivingEntity caster = getLivingOwner();
+        if (!obeys(caster)) {
+            return false;
+        }
+        Entity held = target();
+        if (held != null) {
+            letGo();
+            reach(1, held.getBoundingBox().getCenter(), true);
+            rest[1] = tickCount + 12;
+            sound(ModSounds.STEAM_PINCER.get(), .9f, 1.3f);
+            return true;
+        }
+        if (tickCount < rest[1]) {
+            return false;
+        }
+        rest[1] = tickCount + 14;
+        Entity met = seize(caster, caster.getEyePosition(), caster.getLookAngle(), HARNESS_SEIZE);
+        reach(1, end(), true);
+        if (met != null) {
+            deed();
+        }
+        return true;
+    }
+
+    /** Taken up off the ground by its arms; set down again. */
+    public boolean lift() {
+        LivingEntity caster = getLivingOwner();
+        if (!obeys(caster)) {
+            return false;
+        }
+        boolean up = !lifted();
+        turn(DATA_LIFTED, up);
+        if (up) {
+            caster.stopRiding();
+        } else {
+            soft = 200;
+        }
+        sound(ModSounds.STEAM_SPRING.get(), 1, up ? .75f : 1.1f);
+        sound(ModSounds.STEAM_TURN.get(), 1, up ? .8f : 1);
+        return true;
+    }
+
+    private void carry(LivingEntity caster) {
+        caster.resetFallDistance();
+        soft = 200;
+        if (caster instanceof ServerPlayer player) {
+            // Not flying: the server is not to throw them out for it
+            player.connection.aboveGroundTickCount = 0;
+        } else {
+            Vec3 v = Stilts.velocity(caster, caster.getDeltaMovement(), 0, 0, false, false);
+            if (v != null) {
+                caster.setDeltaMovement(v);
             }
         }
-        // And one turns the pages of a tome for them
-        if (tickCount >= rest[3]) {
-            rest[3] = tickCount + 40;
-            part(3, heart);
-            soundAt(heart, SoundEvents.BOOK_PAGE_TURN, .8f, 1);
+    }
+
+    /** Its tome opened before their eyes. */
+    public void read() {
+        turn(DATA_READ, true);
+        rest[3] = tickCount + PAGE_EVERY;
+        this.entityData.set(DATA_COUNT, 0);
+        sound(SoundEvents.BOOK_PAGE_TURN, 1.2f, .7f);
+        sound(ModSounds.STEAM_TURN.get(), .8f, 1.2f);
+    }
+
+    /** The arms drawn in, the tome shut, whoever they carry set down. */
+    public void stow() {
+        if (ending()) {
+            return;
         }
-        if (tickCount % 10 == 0 && caster instanceof ServerPlayer player) {
-            give(player, 2 + .4f * turns);
+        letGo();
+        turn(DATA_LIFTED, false);
+        turn(DATA_READ, false);
+        beginEnd();
+        LivingEntity caster = getLivingOwner();
+        if (caster != null) {
+            quicken(caster, 0);
+            if (!caster.onGround()) {
+                effect(caster, MobEffects.SLOW_FALLING, 60, 0);
+            }
+            SteamSpell.closeRecast("gearwrights_harness", caster);
         }
+        sound(ModSounds.STEAM_FOLD.get(), 1.3f, .8f);
     }
 
     private void deed() {

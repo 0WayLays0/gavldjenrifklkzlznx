@@ -52,7 +52,8 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_FOLD = register("steam.fold");
     public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_TURN = register("steam.turn");
     public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_LASER = register("steam.laser");
-    public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_BLADE = register("steam.blade");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_CHARGE = register("steam.charge");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_SMASH = register("steam.smash");
     public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_PINCER = register("steam.pincer");
     public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_SPRING = register("steam.spring");
     public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_CLANG = register("steam.clang");

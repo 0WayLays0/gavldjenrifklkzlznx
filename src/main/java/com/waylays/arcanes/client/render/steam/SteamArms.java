@@ -55,11 +55,16 @@ public final class SteamArms {
         switch (form) {
             case HAND -> closed = empty ? Math.min(1, e.getAttackAnim(pt) * 6) : .85f;
             case CANNON -> {
-                reach = 1.9f * (1 - BossMesh.ramp(since, 0, 9)) * Math.min(1, since);
-                // Spent, then filling again
-                glow = since < 4 ? 1 : .15f + .45f * BossMesh.ramp(since, 6, form.cooldown());
+                float charge = s.sinceCharge(pt), fired = s.sinceFired(pt);
+                reach = 1.9f * Math.max(SteamPose.drawn(charge), charge >= 0 ? 0 : Math.min(1, fired) * (1 - BossMesh.ramp(fired, 4, 22)));
+                // Filling as it is armed; spent, then warm again little by little
+                glow = charge >= 0 ? .35f + .65f * BossMesh.ramp(charge, 13, SteamScene.CANNON_CHARGE) : Math.max(1 - BossMesh.ramp(fired, 3, 26), .05f + .45f * BossMesh.ramp(fired, 60, form.cooldown()));
             }
-            case BLADE -> glow = .25f + .75f * (1 - BossMesh.ramp(since, 1, 10));
+            // How whole its lantern is, how bright its flame
+            case LAMP -> {
+                closed = whole(s, pt);
+                glow = closed * (.85f + .10f * Mth.sin(age * .23f) + .05f * Mth.sin(age * .71f));
+            }
             case PINCER -> {
                 reach = clawOut(e, s, pt) > .03f ? -1 : 0;
                 closed = since > 9 && since < 14 ? 1 - BossMesh.ramp(since, 9, 14) : 0;
@@ -73,15 +78,34 @@ public final class SteamArms {
         return new SteamArm.Stance(form, from, turn, made, bend, closed, reach, glow, age);
     }
 
+    /** How whole the lamp's lantern is (0 to 1): broken with a blow, and put together again a little before it can be used. */
+    static float whole(SteamScene s, float pt) {
+        float broken = s.sinceBroken(pt);
+        return broken < 0 ? 1 : BossMesh.ramp(broken, ArmForm.LAMP.cooldown() - 24, ArmForm.LAMP.cooldown() - 4);
+    }
+
+    /** How far the elbow is bent, {@code loose} being how far it is when nothing is asked of it. */
+    static float bend(LivingEntity e, SteamScene s, float loose, float pt) {
+        return s.ending() ? loose : switch (form(e, s)) {
+            case CANNON -> SteamPose.cannonBend(s.sinceCharge(pt), s.sinceFired(pt), loose);
+            case LAMP -> SteamPose.lampBend(s.sinceAct(pt), s.sinceBroken(pt), BossMesh.ramp(s.sinceChange(pt), 1, 8));
+            default -> loose;
+        };
+    }
+
     /** How far the arm is raised to point where they look (0 to 1), rather than hanging as an arm does. */
     static float raised(LivingEntity e, SteamScene s, float pt) {
         ArmForm form = form(e, s);
-        if (form == ArmForm.HAND || s.ending()) {
+        if (form == ArmForm.HAND || form == ArmForm.LAMP || s.ending()) {
+            return 0;
+        }
+        if (form == ArmForm.CANNON && SteamPose.braced(s.sinceCharge(pt), s.sinceFired(pt)) > 0) {
+            // The whole body is in it: see SteamPose
             return 0;
         }
         float since = s.sinceAct(pt), change = s.sinceChange(pt);
         float shown = change < 4 ? change / 4 : 1 - BossMesh.ramp(change, 16, 24);
-        float used = s.target() != null ? 1 : since < 2 ? since / 2 : 1 - BossMesh.ramp(since, 14, 22);
+        float used = form == ArmForm.CANNON ? 0 : s.target() != null ? 1 : since < 2 ? since / 2 : 1 - BossMesh.ramp(since, 14, 22);
         return Mth.clamp(Math.max(shown, used), 0, 1);
     }
 

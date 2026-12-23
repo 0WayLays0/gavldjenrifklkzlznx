@@ -17,6 +17,7 @@ from PIL import Image, ImageDraw, ImageFilter
 import codex_kit as ck
 import gen_assets as g
 from alphard_assets import _tile_noise, _ramp
+import steam_tome
 from umbra_assets import RATE, _band, _done, _hall, _high, _low, _noise, _t, write_ogg
 
 DIR = "textures/entity/steam/"
@@ -342,7 +343,7 @@ def gem(size=64, seed=4260):
 
 def textures():
     return {"limb": limb(), "chased": chased(), "lame": lame(), "plate": plate(), "brushed": brushed(), "dial": dial(), "circuit": ring_of_runes(), "script": script(), "tome": tome(),
-            "gem": gem()}
+            "gem": gem(), **{f"tome_{n}": steam_tome.spread(n, _tile_noise) for n in range(4)}}
 
 
 # ---------------------------------------------------------------- pictures: wheels, hands, tools
@@ -438,18 +439,24 @@ def draw_cannon(d, S, o=1.0):
     _stone(d, .5 * S, .80 * S, .085 * S)
 
 
-def draw_blade(d, S, o=1.0):
-    d.polygon([(.36 * S, .68 * S), (.30 * S, .44 * S), (.37 * S, .22 * S), (.60 * S, .03 * S), (.60 * S, .28 * S), (.60 * S, .68 * S)], fill=STEEL, outline=STEEL_DARK)
-    d.polygon([(.36 * S, .68 * S), (.30 * S, .44 * S), (.37 * S, .22 * S), (.60 * S, .03 * S), (.45 * S, .28 * S), (.41 * S, .46 * S), (.45 * S, .68 * S)], fill=STEEL_LIGHT)
-    d.line([(.36 * S, .68 * S), (.30 * S, .44 * S), (.37 * S, .22 * S), (.60 * S, .03 * S), (.60 * S, .68 * S)], fill=STEEL_DARK, width=max(1, int(.018 * S)), joint="curve")
-    _slab(d, S, [(.58, .20), (.66, .30), (.66, .68), (.57, .68)], PURPLE, DARK)
-    for y in (.60, .50, .40):
-        d.line([(.50 * S, y * S), (.54 * S, (y - .05) * S)], fill=PURPLE, width=max(1, int(.018 * S)))
+def draw_lamp(d, S, o=1.0):
+    # A street lamp: its foot, its post, its scrolls, and the lantern alight
+    _slab(d, S, [(.34, .84), (.66, .84), (.72, .95), (.28, .95)], BRASS, DARK, light=LIGHT)
+    _turned(d, S, (.5, .86), (.5, .56), .115, .085, (70, 62, 84, 255), DARK, (122, 112, 142, 255))
+    _slab(d, S, [(.41, .69), (.59, .69), (.59, .74), (.41, .74)], BRASS, DARK)
     for s in (-1, 1):
-        d.arc(((.5 + s * .22 - .12) * S, .60 * S, (.5 + s * .22 + .12) * S, .84 * S), 0, 360, fill=DARK, width=max(2, int(.07 * S)))
-        d.arc(((.5 + s * .22 - .105) * S, .615 * S, (.5 + s * .22 + .105) * S, .825 * S), 0, 360, fill=SSG, width=max(1, int(.04 * S)))
-    _slab(d, S, [(.34, .68), (.66, .68), (.70, .92), (.30, .92)], BRASS, DARK, light=LIGHT)
-    _stone(d, .5 * S, .80 * S, .08 * S)
+        for w, c in ((.050, DARK), (.026, SSG)):
+            d.line([((.5 + s * .05) * S, .66 * S), ((.5 + s * .15) * S, .63 * S), ((.5 + s * .17) * S, .565 * S)], fill=c, width=max(2, int(w * S)), joint="curve")
+    _slab(d, S, [(.35, .20), (.65, .20), (.60, .54), (.40, .54)], (255, 196, 92, 255), DARK)
+    _slab(d, S, [(.42, .23), (.58, .23), (.55, .52), (.45, .52)], (255, 232, 160, 255), (255, 214, 120, 255), .01)
+    _slab(d, S, [(.5, .26), (.545, .41), (.5, .50), (.455, .41)], (255, 255, 240, 255), (255, 170, 60, 255), .014)
+    for a, e in (((.35, .20), (.40, .54)), ((.65, .20), (.60, .54))):
+        d.line([(a[0] * S, a[1] * S), (e[0] * S, e[1] * S)], fill=DARK, width=max(2, int(.052 * S)))
+        d.line([(a[0] * S, a[1] * S), (e[0] * S, e[1] * S)], fill=SSG, width=max(1, int(.026 * S)))
+    _slab(d, S, [(.385, .53), (.615, .53), (.575, .585), (.425, .585)], BRASS, DARK, light=LIGHT)
+    _slab(d, S, [(.28, .21), (.36, .13), (.44, .075), (.56, .075), (.64, .13), (.72, .21)], PURPLE, DARK, light=PURPLE_LIGHT)
+    _slab(d, S, [(.27, .19), (.73, .19), (.73, .225), (.27, .225)], BRASS, DARK, .014)
+    _stone(d, .5 * S, .055 * S, .038 * S)
 
 
 def draw_pincer(d, S, o=1.0):
@@ -479,7 +486,7 @@ def draw_spring(d, S, o=1.0):
     _stone(d, .5 * S, .32 * S, .05 * S)
 
 
-FORMS = {"hand": draw_hand, "cannon": draw_cannon, "blade": draw_blade, "pincer": draw_pincer, "spring": draw_spring}
+FORMS = {"hand": draw_hand, "cannon": draw_cannon, "lamp": draw_lamp, "pincer": draw_pincer, "spring": draw_spring}
 
 
 def panel():
@@ -569,15 +576,19 @@ def aegis_icon():
 
 def circuit_icon():
     def draw(d, img, S):
-        p = [(.5, .18), (.13, .80), (.87, .80)]
-        q = [(x * S, y * S) for x, y in p]
-        d.polygon(q, fill=(130, 70, 220, 110))
-        for w, c in ((.13, (120, 60, 220, 200)), (.05, (240, 220, 255, 255))):
-            d.line(q + [q[0]], fill=c, width=int(w * S))
-        g.glow_spot(img, .5 * S, .58 * S, .24 * S, (190, 130, 255), 1)
-        for x, y in p:
-            _slab(d, S, [(x - .11, y + .15), (x + .11, y + .15), (x + .05, y - .02), (x - .05, y - .02)], SSG, DARK, .025)
-            _slab(d, S, [(x, y - .19), (x + .075, y - .06), (x, y + .05), (x - .075, y - .06)], PURPLE_LIGHT, PURPLE_DARK, .025)
+        # A pylon, and the lightning it strikes with on either side
+        g.glow_spot(img, .5 * S, .30 * S, .40 * S, (190, 120, 255), 1)
+        for pts in ([(.56, .30), (.72, .22), (.70, .38), (.95, .34)], [(.44, .28), (.27, .34), (.31, .18), (.05, .22)], [(.56, .36), (.74, .52), (.68, .60), (.92, .80)], [(.44, .36), (.28, .50), (.33, .60), (.09, .78)]):
+            q = [(x * S, y * S) for x, y in pts]
+            for w, c in ((.105, (120, 60, 220, 220)), (.045, (244, 228, 255, 255))):
+                d.line(q, fill=c, width=int(w * S), joint="curve")
+        _slab(d, S, [(.30, .84), (.70, .84), (.78, .97), (.22, .97)], SSG, DARK, .03, LIGHT)
+        _turned(d, S, (.5, .86), (.5, .50), .20, .13, PURPLE, DARK, PURPLE_LIGHT, .03)
+        for s in (-1, 1):
+            for w, c in ((.105, DARK), (.060, SSG)):
+                d.line([((.5 + s * .06) * S, .56 * S), ((.5 + s * .19) * S, .42 * S), ((.5 + s * .13) * S, .20 * S)], fill=c, width=int(w * S), joint="curve")
+        _slab(d, S, [(.5, .06), (.605, .27), (.5, .47), (.395, .27)], PURPLE_LIGHT, PURPLE_DARK, .03)
+        _slab(d, S, [(.5, .10), (.5, .44), (.43, .27)], (244, 226, 255, 255), PURPLE_LIGHT, .01)
     return ck.icon(draw, BG, NIGHT)
 
 
@@ -731,14 +742,38 @@ def sound_laser():
     return _done(_hall(np.tanh(beam * .8 + hum * .5 + crack * .7 + rise + _thump(sec, .05, 220, 46, .04, .16) * 1.2) + _ring_of(sec, .06, [(1480, .5), (2220, .4), (3710, .2)], .5) * .18, 1.4, 4404, .22, 5200), .9)
 
 
-def sound_blade():
-    """.75 s: a long edge through the air, singing."""
-    sec = .75
+def sound_charge():
+    """1.6 s, as long as the cannon takes to be armed: its breech drawn back in three notches, let slam home, then a whine that climbs
+    and swells, shaking, till the shot."""
+    sec = 1.6
     t = _t(sec)
-    e = np.exp(-((t - .12) / .06) ** 2)
-    air = _band(_noise(sec, 4470), 900, 7000) * e + _band(_noise(sec, 4471), 300, 1500) * np.exp(-((t - .14) / .07) ** 2) * .7
-    sing = sum(np.sin(2 * np.pi * f * (1 + .01 * np.exp(-t / .1)) * t) * k for f, k in ((2093, .5), (3140, .4), (4710, .25), (6280, .12))) * np.clip(t / .08, 0, 1) * np.exp(-np.clip(t - .1, 0, None) / .16)
-    return _done(_hall(air * 1.3 + sing * .28, .8, 4405, .16, 6500), .8)
+    x = np.zeros_like(t)
+    for i, at in enumerate((.18, .33, .48)):
+        x += _ticks(sec, np.linspace(at - .06, at, 4), 4600 + i * 9, ring=1800 + 260 * i) * .55 + _tick(sec, at, 4604 + i * 9, 350, 5200, .014, 1.3)
+        x += _ring_of(sec, at, [(f * (.85 + .12 * i), k) for f, k in CLANK], .09) * .4
+    x += _tick(sec, .70, 4640, 250, 5200, .02, 2.0) + _thump(sec, .70, 170, 56, .03, .13) * 1.3 + _ring_of(sec, .70, CLANK, .24) * .5
+    s = np.clip((t - .72) / (1.5 - .72), 0, 1)
+    f = 150 + 1150 * s ** 2.1
+    ph = 2 * np.pi * np.cumsum(f * (1 + .012 * s * np.sin(2 * np.pi * 17 * t))) / RATE
+    whine = (np.sin(ph) + .45 * np.sin(2.005 * ph) + .22 * np.sin(3.01 * ph)) * s ** 1.4 * np.clip((1.56 - t) / .05, 0, 1)
+    hum = np.tanh(3 * np.sin(2 * np.pi * 58 * t + np.sin(2 * np.pi * 116 * t))) * s * np.clip((1.56 - t) / .05, 0, 1)
+    fizz = _band(_noise(sec, 4650), 2500, 9500) * s ** 3 * (.6 + .4 * np.sign(np.sin(2 * np.pi * 31 * t))) * np.clip((1.56 - t) / .05, 0, 1)
+    return _done(_hall(np.tanh(x + whine * .55 + hum * .35 + fizz * .30), .6, 4405, .14, 5600), .88, .02)
+
+
+def sound_smash():
+    """1.5 s: a lantern broken on someone: iron, panes bursting and raining down, its oil catching with a great soft breath."""
+    sec = 1.5
+    t = _t(sec)
+    rng = np.random.default_rng(4470)
+    x = _thump(sec, .0, 190, 52, .03, .12) * 1.3 + _ring_of(sec, .0, [(f * .8, k) for f, k in CLANK], .20) * .6 + _band(_noise(sec, 4471), 1800, 11000) * np.exp(-t / .045) * 1.7
+    for i in range(44):
+        at = .01 + .75 * rng.random() ** 2.2
+        k = (.55 - .45 * at) * (.4 + .6 * rng.random())
+        x += _ring_of(sec, at, [(2600 + 5200 * rng.random(), k), (5200 + 4800 * rng.random(), k * .5)], .022 + .04 * rng.random()) * .55
+    fire = _band(_noise(sec, 4472), 90, 1500) * np.clip((t - .05) / .12, 0, 1) * np.exp(-np.clip(t - .17, 0, None) / .42)
+    crackle = sum(_tick(sec, .25 + 1.1 * rng.random(), 4480 + i, 900, 6000, .004, .35 + .4 * rng.random()) for i in range(16))
+    return _done(_hall(np.tanh(x + fire * 1.5 + crackle), 1.0, 4412, .18, 6500), .9)
 
 
 def sound_pincer():
@@ -852,7 +887,7 @@ def sound_overload():
     return _done(_hall(np.tanh(_ticks(sec, ats, 4601, ring=1900) * .8 + whine * .7 + shake), 1.0, 4415, .2, 5000), .92, .06)
 
 
-SOUNDS = {"assemble": sound_assemble, "fold": sound_fold, "turn": sound_turn, "laser": sound_laser, "blade": sound_blade, "pincer": sound_pincer, "spring": sound_spring,
+SOUNDS = {"assemble": sound_assemble, "fold": sound_fold, "turn": sound_turn, "laser": sound_laser, "charge": sound_charge, "smash": sound_smash, "pincer": sound_pincer, "spring": sound_spring,
           "clang": sound_clang, "pylon": sound_pylon, "arc": sound_arc, "punch": sound_punch, "cog": sound_cog, "ram": sound_ram, "machine": sound_machine,
           "overload": sound_overload}
 
@@ -860,6 +895,9 @@ SOUNDS = {"assemble": sound_assemble, "fold": sound_fold, "turn": sound_turn, "l
 def write_sounds():
     with open(os.path.join(g.ROOT, "sounds.json"), encoding="utf-8") as f:
         events = json.load(f)
+    # Those it no longer makes
+    for event in [e for e in events if e.startswith("steam.") and e[6:] not in SOUNDS]:
+        del events[event]
     for name, fn in SOUNDS.items():
         write_ogg(fn(), f"sounds/steam/{name}.ogg")
         events["steam." + name] = {"subtitle": f"subtitles.arcanes_oublies.steam.{name}", "sounds": [{"name": f"arcanes_oublies:steam/{name}"}]}
@@ -880,6 +918,8 @@ def main():
     tex = ck.codex_texture(hide, (240, 192, 96), (128, 78, 30), (186, 124, 255), _cover, 9410)
     ck.write_book("steam_codex", ck.codex_icon((30, 10, 16), (62, 22, 32), (98, 40, 48), (232, 178, 84), (128, 78, 30), (186, 124, 255)), tex)
     ck.write_ring("steam", ck.ring((52, 28, 10), (206, 146, 62), (255, 226, 150), (128, 78, 30), (46, 18, 84), (206, 160, 255)))
+    # The lamp's light is neither seen nor felt: nothing to draw
+    g.write_json("blockstates/lamplight.json", {"variants": {"": {"model": "minecraft:block/air"}}})
     write_sounds()
 
 

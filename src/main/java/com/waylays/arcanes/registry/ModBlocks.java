@@ -54,6 +54,11 @@ public final class ModBlocks {
             () -> new com.waylays.arcanes.entity.magnet.PlatingBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(4, 30).sound(SoundType.NETHERITE_BLOCK)
                     .noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
+    /** The light of the arcane prosthesis's lamp: neither seen nor felt, gone with its lamp. */
+    public static final DeferredHolder<Block, Block> LAMPLIGHT = BLOCKS.register("lamplight",
+            () -> new com.waylays.arcanes.entity.steam.LamplightBlock(BlockBehaviour.Properties.of().replaceable().noCollission().noOcclusion().noLootTable()
+                    .strength(-1, 3600000).lightLevel(net.minecraft.world.level.block.LightBlock.LIGHT_EMISSION).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ArcanesOublies.MODID);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.waylays.arcanes.umbra.FlaskBlockEntity>> FLASK = BLOCK_ENTITIES.register("flask",
             () -> BlockEntityType.Builder.of(com.waylays.arcanes.umbra.FlaskBlockEntity::new, ROOTBOUND_FLASK.get(), CHAINED_PHYLACTERY.get(),

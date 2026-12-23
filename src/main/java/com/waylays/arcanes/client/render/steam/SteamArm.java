@@ -10,7 +10,7 @@ import org.joml.Vector3f;
 
 /**
  * The arcane prosthesis: an arm of violet enamel and chased gold, round violet stones at its shoulder and its elbow, gold
- * joints at its fingers; and what its hand turns into: a cannon, a blade, a pincer, a spring.
+ * joints at its fingers; and what its hand turns into: a cannon, a street lamp, a pincer, a spring.
  *
  * <p>Drawn in the space of a player's arm (its pivot at the shoulder, Y down the arm, -X outward for a right arm, -Z
  * forward), in sixteenths of a block. INSPIRED by the picture the user gave; the shapes are its own.
@@ -23,7 +23,7 @@ final class SteamArm {
     /**
      * How it stands: the hand's form, the one it is changing from, how far into the change ({@code turn} 0 to 1); how much
      * of the arm has come together ({@code made} 0 to 1); how far the elbow is bent (radians); how closed the hand or the
-     * claw is; how far the head is run out (sixteenths of a block); how much it glows; a clock.
+     * claw is (the lamp: how whole its lantern); how far the head is run out (sixteenths of a block); how much it glows; a clock.
      */
     record Stance(ArmForm form, ArmForm from, float turn, float made, float bend, float closed, float reach, float glow, float time) {}
 
@@ -31,7 +31,7 @@ final class SteamArm {
 
     // ---------------------------------------------------------------- the pieces, made once
 
-    private static Piece shoulder, upper, elbow, cog, fore, cuff, palm, knuckle, bone, tip, collar, barrel, muzzle, hilt, sword, claw, clawBase, fist, seat;
+    private static Piece shoulder, upper, elbow, cog, fore, cuff, palm, knuckle, bone, tip, collar, barrel, muzzle, post, stump, frame, roof, claw, clawBase, fist, seat;
 
     private static void make() {
         shoulder = Piece.of(p -> {
@@ -148,35 +148,65 @@ final class SteamArm {
                 p.ball(Metal.GEM, Mth.cos(a) * 1.72f, 7.72f, Mth.sin(a) * 1.72f, .22f);
             }
         });
-        hilt = Piece.of(p -> {
-            p.oval(Metal.CHASED, 24, .7f, 1.15f, 1, 1.3f, .3f, 1.55f, .8f, 1.3f, 1.5f, .75f, 1.9f, 0, 2.0f);
-            // The guard: two volutes, before and behind
-            for (int s = -1; s <= 1; s += 2) {
-                Vector3f[] pts = new Vector3f[15];
-                float[] w = new float[15];
-                for (int i = 0; i < 15; i++) {
-                    float t = i / 14f, a = -1.2f + t * 7.2f, r = 1.0f * (1 - t * .78f);
-                    pts[i] = new Vector3f(0, 1.55f + Mth.sin(a) * r * -1, s * (2.1f - Mth.cos(a) * r * -1));
-                    w[i] = .30f - .16f * t;
+        post = Piece.of(p -> {
+            // Its foot in the wrist, a fluted column, and the scrolls that carry the lantern
+            p.turned(Metal.CHASED, 28, 1, 1.35f, .1f, 1.72f, .45f, 1.72f, .95f, 1.30f, 1.35f, .78f, 1.6f);
+            p.bead(Metal.GOLD, .92f, 1.72f, .22f);
+            p.turned(Metal.IRON, 16, 1, .74f, 1.7f, .60f, 2.3f, .54f, 5.0f, .50f, 8.6f);
+            for (int k = 0; k < 6; k++) {
+                float a = k * Mth.TWO_PI / 6, x = Mth.cos(a), z = Mth.sin(a);
+                p.rod(Metal.IRON, x * .60f, 2.2f, z * .60f, x * .50f, 8.0f, z * .50f, .13f, .11f);
+            }
+            for (float y : new float[]{2.35f, 5.1f, 8.1f}) {
+                p.bead(Metal.GOLD, .80f - y * .012f, y, .20f);
+            }
+            p.ball(Metal.GEM, 0, 5.1f, -.72f, .26f);
+            p.turned(Metal.CHASED, 24, 1, .56f, 8.3f, .95f, 8.7f, .70f, 9.1f, 1.05f, 9.5f, 1.62f, 9.75f, 1.62f, 9.95f, 0, 10.0f);
+            for (int k = 0; k < 3; k++) {
+                p.ps.pushPose();
+                p.ps.mulPose(Axis.YP.rotation(k * Mth.TWO_PI / 3 + .5f));
+                Vector3f[] pts = new Vector3f[12];
+                float[] w = new float[12];
+                for (int i = 0; i < 12; i++) {
+                    float t = i / 11f, a = -1.75f + t * 5.6f, l = .78f * (1 - t * .72f);
+                    pts[i] = new Vector3f(1.18f + Mth.cos(a) * l, 8.1f + Mth.sin(a) * l, 0);
+                    w[i] = .19f - .10f * t;
                 }
                 p.pipe(Metal.GOLD, 1, null, w, pts);
-                p.ball(Metal.GEM, 0, 1.55f, s * 2.05f, .30f);
+                p.pipe(Metal.GOLD, 1, null, new float[]{.12f, .17f, .19f}, new Vector3f(.5f, 6.4f, 0), new Vector3f(.66f, 7.0f, 0), pts[0]);
+                p.ps.popPose();
             }
-            p.ps.translate(-.72f, 1.05f, 0);
-            p.ps.mulPose(Axis.ZP.rotation(Mth.HALF_PI));
-            p.ps.mulPose(Axis.XP.rotation(Mth.PI));
-            p.stone(.5f);
         });
-        sword = Piece.of(p -> {
-            // Its edge forward (-Z), sweeping back to a long point
-            float[] back = {1.05f, 1.0f, .9f, .85f, .9f, 1.05f, 1.35f, 1.75f}, ridge = {.45f, .38f, .25f, .2f, .28f, .5f, .95f, 1.75f},
-                    edge = {-1.0f, -1.15f, -1.3f, -1.35f, -1.2f, -.75f, .15f, 1.75f};
-            p.blade(Metal.STEEL, 1.7f, 16.5f, back, ridge, edge, .30f);
-            // Enamel along its back, in a gold rim
-            float[] b2 = {1.18f, 1.13f, 1.03f, .98f, 1.0f}, r2 = {.88f, .82f, .72f, .68f, .84f}, e2 = {.56f, .5f, .38f, .34f, .72f};
-            p.blade(new Metal(Metal.LAME.texture(), 0xFFFFFFFF), 1.7f, 10.5f, b2, r2, e2, .44f);
-            p.pipe(Metal.GOLD, 1, null, new float[]{.17f, .15f, .14f, .13f, .05f}, new Vector3f(0, 1.6f, 1.2f), new Vector3f(0, 4f, 1.13f), new Vector3f(0, 7, 1.02f),
-                    new Vector3f(0, 10f, 1.0f), new Vector3f(0, 12f, 1.1f));
+        frame = Piece.of(p -> {
+            // Six ribs that spread from its seat to its eaves
+            for (int k = 0; k < 6; k++) {
+                float a = k * Mth.TWO_PI / 6, x = Mth.cos(a), z = Mth.sin(a);
+                p.rod(Metal.GOLD, x * 1.45f, 9.9f, z * 1.45f, x * 2.22f, 14.1f, z * 2.22f, .15f, .15f);
+                p.ball(Metal.GOLD, x * 1.45f, 9.95f, z * 1.45f, .22f);
+            }
+            p.turned(Metal.BRASS, 12, 1, .5f, 9.9f, .42f, 10.4f, .24f, 10.7f, 0, 10.7f);
+        });
+        roof = Piece.of(p -> {
+            p.turned(Metal.CHASED, 6, 1, 0, 13.95f, 2.2f, 13.95f, 2.62f, 14.0f, 2.62f, 14.3f, 1.75f, 15.0f, 1.02f, 16.0f, .92f, 16.4f);
+            p.bead(Metal.GOLD, 1.0f, 16.35f, .16f);
+            p.turned(Metal.LAME, 18, 1, .80f, 16.4f, .74f, 16.9f, 1.05f, 17.05f, .55f, 17.5f, .16f, 17.7f);
+            p.ball(Metal.GEM, 0, 18.0f, 0, .42f);
+            p.ball(Metal.GOLD, 0, 18.5f, 0, .16f);
+            for (int k = 0; k < 6; k++) {
+                float a = k * Mth.TWO_PI / 6, x = Mth.cos(a), z = Mth.sin(a);
+                p.pipe(Metal.GOLD, 1, null, new float[]{.16f, .15f, .12f, .03f}, new Vector3f(x * 2.5f, 14.2f, z * 2.5f), new Vector3f(x * 2.85f, 14.35f, z * 2.85f), new Vector3f(x * 3.0f, 14.75f, z * 3.0f),
+                        new Vector3f(x * 2.8f, 15.1f, z * 2.8f));
+            }
+        });
+        stump = Piece.of(p -> {
+            // What is left of the lantern: ribs wrenched out of true, teeth of glass in its seat
+            for (int k = 0; k < 6; k++) {
+                float a = k * Mth.TWO_PI / 6, x = Mth.cos(a), z = Mth.sin(a), l = k % 3 == 0 ? 1.2f : k % 3 == 1 ? 2.6f : .7f, o = k % 2 == 0 ? .9f : -.3f;
+                p.pipe(Metal.GOLD, 1, null, new float[]{.15f, .14f, .12f}, new Vector3f(x * 1.45f, 9.9f, z * 1.45f), new Vector3f(x * (1.7f + o * .3f), 9.9f + l * .6f, z * (1.7f + o * .3f)),
+                        new Vector3f(x * (1.75f + o), 9.9f + l, z * (1.75f + o) + .3f));
+                p.ball(Metal.GOLD, x * 1.45f, 9.95f, z * 1.45f, .22f);
+            }
+            p.turned(Metal.BRASS, 12, 1, .5f, 9.9f, .42f, 10.4f, .24f, 10.7f, 0, 10.7f);
         });
         clawBase = Piece.of(p -> {
             p.turned(Metal.CHASED, 24, 1, 1.2f, .2f, 1.75f, .6f, 1.75f, 1.2f, 1.2f, 1.6f, 0, 1.7f);
@@ -250,24 +280,29 @@ final class SteamArm {
 
     /**
      * The arm as its bearer sees it, in the space of the eye (X right, Y up, -Z ahead), on the right; {@code act} (0 to 1
-     * and back) how far into a gesture it is.
+     * and back) how far into a gesture it is: the cannon's kick, the lamp brought down; {@code arming} (0 to 1) how far the
+     * cannon is still held back to be armed.
      */
-    static void firstPerson(PoseStack ps, MultiBufferSource buffer, Stance s, float act, int light) {
+    static void firstPerson(PoseStack ps, MultiBufferSource buffer, Stance s, float act, float arming, int light) {
         ps.pushPose();
-        float thrust = s.form == ArmForm.BLADE ? 0 : s.form == ArmForm.CANNON ? act * .10f : -act * .16f;
-        ps.translate(s.form == ArmForm.BLADE ? .34f : .47f, -.45f + (s.form == ArmForm.BLADE ? .12f * Mth.sin(act * Mth.PI) : 0), -.02f + thrust);
-        // Pointed ahead and a little in and up, rolled so that its stones and its scrolls are seen
-        ps.mulPose(Axis.YP.rotation(.16f));
-        ps.mulPose(Axis.XP.rotation(.13f));
-        if (s.form == ArmForm.BLADE) {
-            float t = Mth.sin(act * Mth.PI);
-            ps.mulPose(Axis.YP.rotation(-.25f + 1.15f * t));
-            ps.mulPose(Axis.XP.rotation(.22f - .12f * t));
-            ps.mulPose(Axis.ZP.rotation(-.5f * t));
-        } else if (s.form == ArmForm.CANNON) {
-            ps.mulPose(Axis.XP.rotation(.10f * act));
+        if (s.form == ArmForm.LAMP) {
+            // Upright on the right, its lantern in the corner of their eye; then swung over and down before them
+            ps.translate(.56f - .30f * act, -.62f + .12f * act, -1.0f + .28f * act);
+            ps.mulPose(Axis.XP.rotation(-.06f - 1.30f * act));
+            ps.mulPose(Axis.ZP.rotation(-.05f + .26f * act));
+            ps.mulPose(Axis.YP.rotation(-1.1f));
+            ps.translate(0, -.70f, 0);
+            draw(ps, buffer, s, light);
+            ps.popPose();
+            return;
         }
-        ps.mulPose(Axis.ZP.rotation(s.form == ArmForm.BLADE ? 2.2f : 2.55f));
+        boolean cannon = s.form == ArmForm.CANNON;
+        float back = cannon ? arming : 0;
+        ps.translate(.47f - .20f * back, -.45f - .03f * back + (cannon ? .05f * act : 0), -.02f + (cannon ? act * .26f + back * .05f : -act * .16f));
+        // Pointed ahead and a little in and up, rolled so that its stones and its scrolls are seen
+        ps.mulPose(Axis.YP.rotation(.16f + .52f * back));
+        ps.mulPose(Axis.XP.rotation(.13f + (cannon ? .30f * act : 0) + .16f * back));
+        ps.mulPose(Axis.ZP.rotation(2.55f - .55f * back));
         ps.mulPose(Axis.XP.rotation(-Mth.HALF_PI));
         draw(ps, buffer, s, light);
         ps.popPose();
@@ -364,10 +399,14 @@ final class SteamArm {
                 ps.popPose();
                 throat(ps, buffer, 7.0f - s.reach, .92f, .3f + .7f * s.glow);
             }
-            case BLADE -> {
-                hilt.draw(ps, buffer, glow, light);
-                sword.draw(ps, buffer, glow, light);
-                runes(ps, buffer, .45f + .55f * s.glow, s.time);
+            case LAMP -> {
+                post.draw(ps, buffer, light);
+                if (s.closed < .98f) {
+                    stump.draw(ps, buffer, light);
+                }
+                if (s.closed > .02f) {
+                    lantern(ps, buffer, s.closed, s.glow, s.time, light);
+                }
             }
             case PINCER -> {
                 if (s.reach < 0) {
@@ -445,15 +484,53 @@ final class SteamArm {
                 BossMesh.glow(Metal.BRIGHT, k), BossMesh.glow(Metal.POWER, k * .8f), 0xF000F0, true);
     }
 
-    /** The runes down the flat of the blade. */
-    private static void runes(PoseStack ps, MultiBufferSource buffer, float k, float time) {
-        var c = BossMesh.light(buffer, Metal.SCRIPT);
-        int argb = BossMesh.glow(Metal.POWER, k * (.85f + .15f * Mth.sin(time * .15f)));
-        for (int s = -1; s <= 1; s += 2) {
-            float x = s * .31f;
-            BossMesh.quad2(c, ps.last(), new Vector3f(x, 2.4f, .30f), new Vector3f(x * .6f, 10.5f, .15f), new Vector3f(x * .5f, 10.5f, -.75f), new Vector3f(x * .8f, 2.4f, -.60f),
-                    0, 0, 1, 0, 1, 1, 0, 1, argb, argb, 0xF000F0);
+    /** The lantern at the top of its post, {@code whole} (0 to 1) as it is put together, its flame's {@code glow}. */
+    private static void lantern(PoseStack ps, MultiBufferSource buffer, float whole, float glow, float time, int light) {
+        ps.pushPose();
+        ps.translate(0, 9.9f, 0);
+        ps.mulPose(Axis.YP.rotation((1 - whole) * 4));
+        ps.scale(.4f + .6f * whole, whole, .4f + .6f * whole);
+        ps.translate(0, -9.9f, 0);
+        frame.draw(ps, buffer, light);
+        ps.translate(0, (1 - whole) * 4, 0);
+        roof.draw(ps, buffer, Metal.lit(.25f * glow), light);
+        ps.popPose();
+        if (glow <= .03f) {
+            return;
         }
+        var c = BossMesh.light(buffer, BossMesh.GLOW);
+        // Its panes, lit from behind, brightest towards the flame
+        for (int k = 0; k < 6; k++) {
+            float a0 = k * Mth.TWO_PI / 6, a1 = (k + 1) * Mth.TWO_PI / 6;
+            Vector3f a = new Vector3f(Mth.cos(a0) * 1.42f, 9.95f, Mth.sin(a0) * 1.42f), b = new Vector3f(Mth.cos(a1) * 1.42f, 9.95f, Mth.sin(a1) * 1.42f),
+                    d = new Vector3f(Mth.cos(a1) * 2.18f, 14.0f, Mth.sin(a1) * 2.18f), e = new Vector3f(Mth.cos(a0) * 2.18f, 14.0f, Mth.sin(a0) * 2.18f);
+            BossMesh.quad2(c, ps.last(), a, b, d, e, .30f, .30f, .70f, .30f, .70f, .70f, .30f, .70f, BossMesh.glow(0xFFC060, .55f * glow), BossMesh.glow(0xFF9A38, .32f * glow), 0xF000F0);
+        }
+        // The flame: a tongue of gold, white at its heart
+        float lick = .06f * Mth.sin(time * .41f) + .04f * Mth.sin(time * 1.13f);
+        ps.pushPose();
+        ps.translate(0, 10.6f, 0);
+        ps.scale(1 + lick * .6f, whole * (1 + lick * 1.6f), 1 - lick * .4f);
+        Works.turned(c, ps.last(), new float[]{.06f, 0, .46f, .35f, .62f, .85f, .50f, 1.5f, .24f, 2.2f, 0, 2.9f}, 14, 1, 1, 1, BossMesh.glow(0xFF8E2A, .95f * glow), 0xF000F0);
+        Works.turned(c, ps.last(), new float[]{.04f, .1f, .28f, .4f, .36f, .8f, .26f, 1.35f, 0, 2.0f}, 12, 1, 1, 1, BossMesh.glow(0xFFF2C8, glow), 0xF000F0);
+        ps.popPose();
+        halo(ps, buffer, 12.0f, 11.5f, BossMesh.glow(0xFF9C3C, .55f * glow));
+        halo(ps, buffer, 12.0f, 5.2f, BossMesh.glow(0xFFD890, .75f * glow));
+    }
+
+    /** A glow facing whoever looks, about the point {@code y} up the pose, {@code size} across in its units. */
+    private static void halo(PoseStack ps, MultiBufferSource buffer, float y, float size, int argb) {
+        var m = ps.last().pose();
+        Vector3f at = m.transformPosition(new Vector3f(0, y, 0)), up = m.transformDirection(new Vector3f(0, 1, 0));
+        float h = up.length() * size * .5f;
+        // The world is drawn about the eye; a screen (the inventory) is looked at along Z
+        Vector3f to = at.lengthSquared() < 64 * 64 ? new Vector3f(at).negate() : new Vector3f(0, 0, 1);
+        to = to.lengthSquared() < 1.0E-6f ? new Vector3f(0, 0, 1) : to.normalize();
+        Vector3f u = BossMesh.across(to).mul(h), v = new Vector3f(to).cross(u);
+        at.add(new Vector3f(to).mul(Math.min(h * .4f, .12f)));
+        PoseStack flat = new PoseStack();
+        BossMesh.quad2(BossMesh.light(buffer, Machines.FLARE), flat.last(), new Vector3f(at).sub(u).sub(v), new Vector3f(at).add(u).sub(v), new Vector3f(at).add(u).add(v), new Vector3f(at).sub(u).add(v),
+                0, 0, 1, 0, 1, 1, 0, 1, argb, argb, 0xF000F0);
     }
 
     // ---------------------------------------------------------------- the hand

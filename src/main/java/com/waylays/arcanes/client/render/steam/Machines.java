@@ -18,6 +18,7 @@ import java.util.List;
 final class Machines {
     private static final int FULL = 0xF000F0;
     private static final ResourceLocation PUFF = com.waylays.arcanes.ArcanesOublies.id("textures/entity/rune/smoke.png");
+    static final ResourceLocation FLARE = com.waylays.arcanes.ArcanesOublies.id("textures/entity/rune/glow.png");
     private static final Vector3f X = new Vector3f(1, 0, 0), Y = new Vector3f(0, 1, 0), Z = new Vector3f(0, 0, 1);
 
     private Machines() {}
@@ -48,7 +49,8 @@ final class Machines {
 
     static void mote(PoseStack ps, MultiBufferSource b, WaterMesh.View view, Vector3f at, float size, int rgb, float k) {
         if (k > .01f && size > .005f) {
-            RitualMesh.billboard(light(b, BossMesh.MOTE), ps, view, at, size, 0, -1, BossMesh.glow(rgb, k), FULL);
+            // A spark is a few pixels; anything larger, a soft light
+            RitualMesh.billboard(light(b, size > .45f ? FLARE : BossMesh.MOTE), ps, view, at, size, 0, -1, BossMesh.glow(rgb, k), FULL);
         }
     }
 
@@ -355,7 +357,14 @@ final class Machines {
             mote(ps, b, view, v(0, 2.05f + bob, 0), .22f, Metal.BRIGHT, .5f * up);
         }
         ps.popPose();
-        circuit(ps, b, v(0, .025f, 0), 1.5f * k, age * .012f + seed, BossMesh.glow(Metal.POWER, .6f * k));
+        // Between its strikes, sparks from its stone to one or another of the claws that hold it
+        int beat = (int) (age / 3) + seed * 17;
+        for (int i = 0; i < 2 && up > .9f && gone <= 0; i++) {
+            if (hash(beat * 7 + i) > .45f) {
+                float a = Mth.HALF_PI * (int) (hash(beat * 3 + i) * 4) + seed * 1.3f;
+                bolt(ps, b, view.eye(), v(0, 2.05f, 0), v(Mth.cos(a) * .31f, 1.9f + .5f * hash(beat + i * 5), Mth.sin(a) * .31f), .02f, .7f, beat + i, age, .6f + .4f * glow);
+            }
+        }
         for (int i = 0; i < 4; i++) {
             float t = since / 16;
             if (t < 1) {
@@ -365,33 +374,35 @@ final class Machines {
         }
     }
 
-    /** The power running from {@code p0} to {@code p1} (two pylons' feet): a band of runes on the ground, lightning between their stones. */
-    static void line(PoseStack ps, MultiBufferSource b, Vector3f eye, Vector3f p0, Vector3f p1, float drawn, float k, float age, int seed) {
-        if (k <= .02f || drawn <= .01f) {
+    /** The lightning of the pylon whose stone is at {@code stone}, on the first of {@code hit}, and from that one to the next; {@code since} ticks after. */
+    static void strike(PoseStack ps, MultiBufferSource b, WaterMesh.View view, Vector3f stone, List<Vector3f> hit, float since, int seed, float age) {
+        float k = (1 - ramp(since, 3, 10)) * (since > 2.2f && since < 3.2f ? .45f : 1);
+        if (k <= .01f) {
             return;
         }
-        Vector3f way = new Vector3f(p1).sub(p0);
-        float len = way.length() * drawn;
-        way.normalize();
-        Vector3f side = new Vector3f(way).cross(Y).normalize().mul(.27f), a = new Vector3f(p0).add(0, .05f, 0), e = new Vector3f(a).add(new Vector3f(way).mul(len));
-        float u = age * -.02f;
-        int c = BossMesh.glow(Metal.POWER, k * .85f);
-        BossMesh.quad2(light(b, Metal.SCRIPT), ps.last(), new Vector3f(a).sub(side), new Vector3f(e).sub(side), new Vector3f(e).add(side), new Vector3f(a).add(side),
-                u, 0, u + len * .28f, 0, u + len * .28f, 1, u, 1, c, c, FULL);
-        for (int i = -1; i <= 1; i += 2) {
-            Vector3f o = new Vector3f(side).mul(i * 1.25f);
-            RitualMesh.shaft(light(b, BossMesh.BEAM), ps.last(), eye, new Vector3f(a).add(o), new Vector3f(e).add(o), .07f, BossMesh.glow(Metal.SPARK, k * .7f), FULL);
+        Vector3f eye = view.eye(), from = stone;
+        for (int i = 0; i < hit.size(); i++) {
+            Vector3f to = hit.get(i);
+            float w = i == 0 ? 1 : .65f;
+            RitualMesh.shaft(light(b, BossMesh.BEAM), ps.last(), eye, from, to, .55f * w * k, BossMesh.glow(Metal.POWER, .35f * k), FULL);
+            bolt(ps, b, eye, from, to, .11f * w, .42f, seed + i * 7, age, k);
+            bolt(ps, b, eye, from, to, .06f * w, .75f, seed + 40 + i * 7, age + 1, k * .9f);
+            bolt(ps, b, eye, from, to, .035f * w, 1.1f, seed + 90 + i * 7, age + 2, k * .7f);
+            mote(ps, b, view, to, 1.7f * w * k, Metal.POWER, k);
+            mote(ps, b, view, to, .7f * w * k, 0xFFFFFF, k);
+            for (int j = 0; j < 7; j++) {
+                float a = hash(seed + j * 5 + i) * Mth.TWO_PI, t = since / 10, d = t * (.6f + hash(j * 11 + seed) * .9f);
+                mote(ps, b, view, new Vector3f(to).add(Mth.cos(a) * d, (hash(j * 3 + seed) - .3f) * d * 1.4f - t * t * .7f, Mth.sin(a) * d), .13f * (1 - t), j % 3 == 0 ? Metal.SPARK : Metal.BRIGHT, 1 - t);
+            }
+            from = to;
         }
-        Vector3f h0 = new Vector3f(p0).add(0, 2.05f, 0), h1 = new Vector3f(p0).add(new Vector3f(p1).sub(p0).mul(drawn)).add(0, 2.05f, 0);
-        bolt(ps, b, eye, h0, h1, .045f, .35f, seed, age, k);
-        bolt(ps, b, eye, h0, h1, .03f, .6f, seed + 77, age + 1, k * .7f);
-        Vector3f m0 = new Vector3f(p0).add(0, 1.0f, 0), m1 = new Vector3f(h1).sub(0, 1.05f, 0);
-        bolt(ps, b, eye, m0, m1, .025f, .5f, seed + 131, age, k * .5f);
+        mote(ps, b, view, stone, 1.5f * k, Metal.POWER, k);
+        mote(ps, b, view, stone, .6f * k, 0xFFFFFF, k);
     }
 
     // ---------------------------------------------------------------- the four arms
 
-    private static Piece pack, upperArm, foreArm, joint, fistHead, catcher, finger, tome, page;
+    private static Piece pack, socket, link, cuff, palm, finger, cover;
 
     private static void harness() {
         pack = Piece.of(p -> {
@@ -416,84 +427,83 @@ final class Machines {
             p.ps.mulPose(Axis.XP.rotation(Mth.PI));
             p.stone(.045f);
         });
-        upperArm = Piece.of(p -> {
-            // One long, up Y
-            p.ps.scale(1, 1, 1);
-            p.rod(Metal.BRONZE, 0, 0, 0, 0, 1, 0, .034f, .028f);
-            p.turned(Metal.LIMB, 16, 1, .04f, .16f, .062f, .24f, .060f, .5f, .04f, .70f);
-            p.bead(Metal.GOLD, .042f, .16f, .012f);
-            p.bead(Metal.GOLD, .042f, .71f, .012f);
-            p.rod(Metal.COPPER, .05f, .05f, 0, .04f, .92f, 0, .009f, .009f);
-            p.rod(Metal.COPPER, -.05f, .05f, 0, -.04f, .92f, 0, .009f, .009f);
+        socket = Piece.of(p -> {
+            // Where an arm comes out of the pack, up Y
+            p.turned(Metal.CHASED, 18, 2, .075f, -.05f, .115f, 0, .10f, .05f, .075f, .09f);
+            p.bead(Metal.GOLD, .112f, .005f, .016f);
         });
-        foreArm = Piece.of(p -> {
-            p.rod(Metal.BRONZE, 0, 0, 0, 0, 1, 0, .026f, .022f);
-            p.turned(Metal.LAME, 14, 1, .034f, .10f, .052f, .18f, .044f, .45f, .03f, .62f);
-            p.turned(Metal.CHASED, 14, 1, .026f, .78f, .046f, .84f, .05f, .93f, .03f, 1);
-            p.rod(Metal.GOLD, 0, .08f, .045f, 0, .72f, .032f, .010f, .010f);
+        link = Piece.of(p -> {
+            // One link of an arm, up Y, one long and about .6 thick: a dark bronze neck, a cuff of violet enamel, its gold edge
+            p.turned(Metal.BRONZE, 10, 1, .40f, -.12f, .44f, .30f, .40f, .52f);
+            p.turned(Metal.LAME, 12, 1, .44f, .26f, .60f, .36f, .63f, .62f, .56f, .92f, .42f, 1.02f);
+            p.turned(Metal.GOLD, 12, 1, .57f, .30f, .66f, .36f, .66f, .44f, .60f, .50f);
         });
-        joint = Piece.of(p -> {
-            p.ball(Metal.GOLD, 0, 0, 0, .055f);
-            p.ps.mulPose(Axis.YP.rotation(Mth.HALF_PI));
-            p.wheel(Metal.COPPER_DIAL, .06f, .018f, 10, .045f, .04f, .02f, 0);
-        });
-        fistHead = Piece.of(p -> {
-            p.turned(Metal.CHASED, 18, 1, .03f, -.02f, .07f, .02f, .085f, .07f);
-            p.turned(Metal.PLATE, 18, 3, .085f, .07f, .10f, .10f, .10f, .19f, .08f, .22f);
-            p.turned(Metal.GOLD, 18, 1, .085f, .215f, .06f, .24f, 0, .25f);
-            for (int i = 0; i < 4; i++) {
-                float a = i * Mth.HALF_PI + .785f;
-                p.pipe(Metal.GOLD, 1, null, new float[]{.022f, .018f, .002f}, new Vector3f(Mth.cos(a) * .06f, .21f, Mth.sin(a) * .06f), new Vector3f(Mth.cos(a) * .062f, .25f, Mth.sin(a) * .062f),
-                        new Vector3f(Mth.cos(a) * .058f, .30f, Mth.sin(a) * .058f));
+        cuff = Piece.of(p -> {
+            // Every so often, a ring of worked gold set with stones
+            p.turned(Metal.CHASED, 16, 3, .42f, -.05f, .72f, .10f, .80f, .35f, .80f, .65f, .72f, .90f, .42f, 1.05f);
+            p.turned(Metal.GOLD, 16, 1, .78f, .28f, .87f, .34f, .87f, .42f, .78f, .48f);
+            p.turned(Metal.GOLD, 16, 1, .78f, .56f, .87f, .62f, .87f, .70f, .78f, .76f);
+            for (int s = 0; s < 3; s++) {
+                float a = s * Mth.TWO_PI / 3;
+                p.ball(Metal.GEM, Mth.cos(a) * .80f, .5f, Mth.sin(a) * .80f, .17f);
             }
         });
-        catcher = Piece.of(p -> {
-            p.turned(Metal.CHASED, 16, 1, .03f, -.02f, .06f, .01f, .055f, .05f, 0, .06f);
-            p.ps.translate(0, .05f, 0);
+        palm = Piece.of(p -> {
+            // The hand, up Y: a cup of enamel and gold about a stone
+            p.turned(Metal.CHASED, 18, 2, .04f, -.03f, .07f, .01f, .10f, .06f, .115f, .12f);
+            p.turned(Metal.PLATE, 18, 3, .115f, .12f, .135f, .16f, .125f, .20f, .09f, .205f);
+            p.bead(Metal.GOLD, .130f, .165f, .014f);
+            p.ps.translate(0, .20f, 0);
             p.ps.mulPose(Axis.XP.rotation(Mth.PI));
-            p.stone(.03f);
+            p.stone(.055f);
         });
         finger = Piece.of(p -> {
-            p.pipe(Metal.GOLD, 1.3f, new Vector3f(0, 0, 1), new float[]{.014f, .02f, .018f, .014f, .001f}, new Vector3f(0, 0, 0), new Vector3f(.045f, .07f, 0), new Vector3f(.055f, .14f, 0), new Vector3f(.03f, .20f, 0),
-                    new Vector3f(-.02f, .235f, 0));
-            p.pipe(Metal.LAME, 1.5f, new Vector3f(0, 0, 1), new float[]{.016f, .026f, .018f}, new Vector3f(.035f, .05f, 0), new Vector3f(.058f, .10f, 0), new Vector3f(.052f, .15f, 0));
+            // Up Y, bent inwards (towards -X) at its knuckle, a long gold claw at its end
+            p.pipe(Metal.BRONZE, 1, new Vector3f(0, 0, 1), new float[]{.030f, .034f, .030f, .028f}, new Vector3f(0, 0, 0), new Vector3f(.05f, .07f, 0), new Vector3f(.085f, .15f, 0), new Vector3f(.085f, .21f, 0));
+            p.pipe(Metal.LAME, 1.5f, new Vector3f(0, 0, 1), new float[]{.030f, .046f, .044f, .030f}, new Vector3f(.035f, .05f, 0), new Vector3f(.065f, .09f, 0), new Vector3f(.085f, .14f, 0), new Vector3f(.09f, .19f, 0));
+            p.ball(Metal.GOLD, .085f, .215f, 0, .038f);
+            p.pipe(Metal.GOLD, 1.3f, new Vector3f(0, 0, 1), new float[]{.032f, .034f, .026f, .015f, .001f}, new Vector3f(.085f, .21f, 0), new Vector3f(.075f, .29f, 0), new Vector3f(.045f, .37f, 0), new Vector3f(.005f, .43f, 0),
+                    new Vector3f(-.05f, .475f, 0));
         });
-        tome = Piece.of(p -> {
-            // Open, its back towards -Y, the pages up
+        cover = Piece.of(p -> {
+            // Its boards lying open, their leather outside (towards -Y), and its back
             for (int s = -1; s <= 1; s += 2) {
-                p.ps.pushPose();
-                p.ps.mulPose(Axis.ZP.rotation(s * .22f));
-                p.box(Metal.TOME, s * .135f, 0, 0, .13f, .012f, .18f);
-                p.ps.popPose();
+                p.box(Metal.TOME, s * .185f, -.012f, 0, .165f, .010f, .235f);
             }
-            p.rod(Metal.GOLD, 0, -.01f, -.185f, 0, -.01f, .185f, .018f, .018f);
-        });
-        page = Piece.of(p -> {
-            for (int s = -1; s <= 1; s += 2) {
-                p.ps.pushPose();
-                p.ps.mulPose(Axis.ZP.rotation(s * .16f));
-                p.box(new Metal(Metal.GOLD.texture(), 0xFFF3E6C8), s * .122f, .028f, 0, .115f, .016f, .165f);
-                p.ps.popPose();
+            p.rod(Metal.TOME, 0, -.034f, -.234f, 0, -.034f, .234f, .026f, .026f);
+            for (int s = -2; s <= 2; s++) {
+                p.rod(Metal.GOLD, 0, -.035f, s * .09f - .006f, 0, -.035f, s * .09f + .006f, .029f, .029f);
             }
         });
     }
 
-    /** Where arm {@code i}'s hand rests, in the space of the back (X to their right, Y up, Z ahead). */
-    private static Vector3f restAt(int i, float age) {
-        float sway = Mth.sin(age * .06f + i * 1.7f) * .05f, lift = Mth.sin(age * .045f + i * 2.3f) * .05f;
-        return switch (i) {
-            case 0 -> v(.86f + sway, .62f + lift, .42f);
-            case 1 -> v(-.86f + sway, .62f + lift, .42f);
-            case 2 -> v(.92f + sway, -.10f + lift, .48f);
-            default -> v(-.62f + sway * .4f, -.06f + lift * .4f, .72f);
-        };
+    /** Where arm {@code i}'s hand rests, in the space of the back (X to their right, Y up, Z ahead): about them, never quite still. */
+    static Vector3f restAt(int i, float age) {
+        float sway = Mth.sin(age * .055f + i * 1.7f) * .10f, lift = Mth.sin(age * .041f + i * 2.3f) * .10f, s = i % 2 == 0 ? 1 : -1;
+        return i < 2 ? v(s * 1.02f + sway, .98f + lift, .52f + sway * .8f) : v(s * 1.12f + sway, -.30f + lift, .62f - sway * .8f);
+    }
+
+    /** Which way it points there. */
+    static Vector3f restWay(int i, float age) {
+        float s = i % 2 == 0 ? 1 : -1;
+        return v(-s * (.25f + .15f * Mth.sin(age * .037f + i)), (i < 2 ? -.25f : .2f) + .18f * Mth.sin(age * .049f + i * 1.9f), 1).normalize();
     }
 
     /**
-     * The harness about the middle of the back, in the space of the body (X to their right, Y up, Z ahead): {@code since}
-     * the ticks since each arm last did something, {@code reached} where (in that space), {@code wound} how tightly.
+     * One arm of the harness, in the space of the back: where its hand is, which way that points, how far its fingers are closed
+     * (0 spread, 1 a fist), how brightly its stone burns, how long ago it struck something (ticks) and what colour that flashed.
      */
-    static void harness(PoseStack ps, MultiBufferSource b, WaterMesh.View view, float made, float gone, float wound, float[] since, Vector3f[] reached, float age, int light) {
+    record Limb(Vector3f hand, Vector3f way, float closed, float glow, float struck, int flash) {}
+
+    /** The tome open before them: where, turned by what (from pages up, its top ahead), how far open (0 to 1), how many leaves have been turned, how long since the last. */
+    record Tome(Vector3f at, org.joml.Quaternionf turn, float open, int turned, float leaf) {}
+
+    /**
+     * The harness about the middle of the back, in the space of the body (X to their right, Y up, Z ahead): {@code wound} how
+     * tightly, {@code book} (or null) the tome they read, {@code own} whether it is
+     * seen through their own eyes (what is on their chest is then left out), {@code far} from far off (fewer links, then).
+     */
+    static void harness(PoseStack ps, MultiBufferSource b, WaterMesh.View view, float made, float gone, float wound, Limb[] arms, Tome book, float age, boolean own, boolean far, int light) {
         if (pack == null) {
             harness();
         }
@@ -502,80 +512,21 @@ final class Machines {
             return;
         }
         int lit = Metal.lit(.2f + .7f * wound);
-        ps.pushPose();
-        ps.scale(k, k, k);
-        pack.draw(ps, b, lit, light);
-        ps.popPose();
-        mote(ps, b, view, v(0, 0, -.15f), .20f + .15f * wound, Metal.POWER, (.3f + .6f * wound) * k);
+        if (!own) {
+            ps.pushPose();
+            ps.scale(k, k, k);
+            pack.draw(ps, b, lit, light);
+            ps.popPose();
+        }
+        mote(ps, b, view, v(0, 0, -.15f), .46f + .3f * wound, Metal.POWER, (.25f + .5f * wound) * k);
         for (int i = 0; i < 4; i++) {
             float out = settle((made - .25f - i * .08f) / .45f) * (1 - gone);
-            if (out < .05f) {
-                continue;
+            if (out > .05f) {
+                arm(ps, b, view, i, arms[i], out, age, far, i != 3 || book == null, lit, light);
             }
-            int s = i % 2 == 0 ? 1 : -1;
-            Vector3f root = v(s * .19f, i < 2 ? .19f : -.14f, -.02f), rest = restAt(i, age), hand = new Vector3f(root).lerp(rest, out);
-            float act = i == 3 ? 0 : since[i] < 3 ? since[i] / 3 : 1 - ramp(since[i], 4, 11);
-            act = act * act * (3 - 2 * act);
-            Vector3f way = new Vector3f(rest).sub(root).normalize();
-            if (act > .01f) {
-                hand.lerp(reached[i], act);
-                way = new Vector3f(reached[i]).sub(root).normalize();
-            }
-            float far = root.distance(hand), bone = Math.max(.56f, far * .53f);
-            // The elbow out, and up for the two above, down for the others
-            Vector3f mid = new Vector3f(root).add(hand).mul(.5f), out2 = v(s * .8f, i < 2 ? .75f : -.75f, -.5f).normalize();
-            Vector3f dir = new Vector3f(hand).sub(root).normalize();
-            out2.sub(new Vector3f(dir).mul(out2.dot(dir))).normalize();
-            Vector3f elbow = mid.add(out2.mul(Mth.sqrt(Math.max(0, bone * bone - far * far * .25f))));
-            limb(ps, b, upperArm, root, elbow, lit, light);
-            limb(ps, b, foreArm, elbow, hand, lit, light);
-            at(ps, joint, b, root, 1.1f, lit, light);
-            at(ps, joint, b, elbow, 1.25f, lit, light);
-            Vector3f along = i == 3 ? v(0, 0, 1) : act > .3f ? way : new Vector3f(hand).sub(elbow).normalize().lerp(v(-s * .2f, i < 2 ? -.2f : .4f, 1), .6f).normalize();
-            ps.pushPose();
-            ps.translate(hand.x, hand.y, hand.z);
-            if (i == 3) {
-                ps.mulPose(Axis.YP.rotation(-.45f));
-                ps.mulPose(Axis.XP.rotation(-.55f));
-                ps.translate(0, .06f, .10f);
-                tome.draw(ps, b, lit, light);
-                page.draw(ps, b, light);
-                // A leaf turned every so often, and what is read out of it, rising
-                float t = Math.min(1, since[3] / 10);
-                if (t < 1) {
-                    ps.pushPose();
-                    ps.translate(0, .045f, 0);
-                    ps.mulPose(Axis.ZP.rotation(.2f + t * 2.7f));
-                    BossMesh.box(SteamLook.of(b, Metal.GOLD.texture()), ps.last(), v(.11f, 0, 0), v(.11f, 0, 0), v(0, .002f, 0), v(0, 0, .16f), 0xFFF6EBD2, light);
-                    ps.popPose();
-                }
-                ring(ps, b, Metal.SCRIPT, v(0, .16f + .02f * Mth.sin(age * .1f), 0), v(Mth.cos(age * .04f), 0, Mth.sin(age * .04f)), v(-Mth.sin(age * .04f), 0, Mth.cos(age * .04f)), .13f, .21f, 2,
-                        BossMesh.glow(Metal.BRIGHT, .8f * out), BossMesh.glow(Metal.POWER, .8f * out));
-            } else {
-                com.waylays.arcanes.client.render.BoneRender.alignUp(ps, along);
-                ps.scale(1.35f, 1.35f, 1.35f);
-                if (i < 2) {
-                    fistHead.draw(ps, b, Metal.lit(.2f + .7f * wound + .6f * act), light);
-                } else {
-                    catcher.draw(ps, b, lit, light);
-                    for (int f = 0; f < 4; f++) {
-                        ps.pushPose();
-                        ps.mulPose(Axis.YP.rotation(f * Mth.HALF_PI + .5f));
-                        ps.translate(.04f, .02f, 0);
-                        ps.mulPose(Axis.ZP.rotation(-.55f + .75f * act));
-                        finger.draw(ps, b, lit, light);
-                        ps.popPose();
-                    }
-                }
-            }
-            ps.popPose();
-            if (i < 3 && since[i] < 8 && since[i] >= 2) {
-                float t = (since[i] - 2) / 6;
-                Vector3f at = reached[i];
-                Vector3f u = BossMesh.across(way), w = new Vector3f(way).cross(u);
-                ring(ps, b, BossMesh.GLOW, at, u, w, .15f + t * .7f, .3f + t * .95f, 1, 0, BossMesh.glow(i == 2 ? Metal.POWER : Metal.SPARK, (1 - t) * .9f));
-                mote(ps, b, view, at, .8f * (1 - t), i == 2 ? Metal.POWER : Metal.SPARK, 1 - t);
-            }
+        }
+        if (book != null && book.open > .02f) {
+            tome(ps, b, book, arms[3], age, lit, light);
         }
         // Steam let off as it hurries
         for (int i = 0; i < 4; i++) {
@@ -585,22 +536,162 @@ final class Machines {
         }
     }
 
-    /** A bone of an arm (made one long, up Y), from {@code a} to {@code c}. */
-    private static void limb(PoseStack ps, MultiBufferSource b, Piece piece, Vector3f a, Vector3f c, int tint, int light) {
+    /** One arm: link after link along a curve from its socket to its hand, that never lies quite still. */
+    private static void arm(PoseStack ps, MultiBufferSource b, WaterMesh.View view, int i, Limb limb, float out, float age, boolean far, boolean hand, int lit, int light) {
+        int s = i % 2 == 0 ? 1 : -1;
+        Vector3f root = v(s * .19f, i < 2 ? .19f : -.14f, -.05f), leave = v(s * .62f, i < 2 ? .62f : -.10f, -.75f).normalize(), end = new Vector3f(root).lerp(limb.hand, out), way = limb.way;
+        float span = root.distance(end), bow = .30f + .38f * Math.min(span, 3.2f);
+        Vector3f p1 = new Vector3f(root).add(new Vector3f(leave).mul(bow * out)), p2 = new Vector3f(end).sub(new Vector3f(way).mul((.22f + .34f * Math.min(span, 3.2f)) * out));
         ps.pushPose();
-        ps.translate(a.x, a.y, a.z);
-        com.waylays.arcanes.client.render.BoneRender.alignUp(ps, new Vector3f(c).sub(a).normalize());
-        ps.scale(1.25f, Math.max(.01f, a.distance(c)), 1.25f);
-        piece.draw(ps, b, tint, light);
+        ps.translate(root.x, root.y, root.z);
+        com.waylays.arcanes.client.render.BoneRender.alignUp(ps, leave);
+        socket.draw(ps, b, lit, light);
+        ps.popPose();
+        // The curve, measured, then the links set along it at even distances
+        int fine = 28;
+        Vector3f[] pts = new Vector3f[fine + 1];
+        float[] len = new float[fine + 1];
+        Vector3f side = new Vector3f(way).cross(leave);
+        side = side.lengthSquared() < 1.0E-4f ? v(0, 1, 0) : side.normalize();
+        for (int q = 0; q <= fine; q++) {
+            float t = q / (float) fine, u = 1 - t, idle = Mth.sin(t * Mth.PI) * Mth.sin(age * .07f - t * 5 + i * 1.6f) * .05f * Math.min(2, span);
+            pts[q] = new Vector3f(root).mul(u * u * u).add(new Vector3f(p1).mul(3 * u * u * t)).add(new Vector3f(p2).mul(3 * u * t * t)).add(new Vector3f(end).mul(t * t * t)).add(new Vector3f(side).mul(idle));
+            len[q] = q == 0 ? 0 : len[q - 1] + pts[q].distance(pts[q - 1]);
+        }
+        float whole = len[fine];
+        int n = Mth.clamp(Math.round(whole / (far ? .22f : .125f)), 4, far ? 24 : 52), at = 0;
+        Vector3f a = pts[0];
+        for (int q = 0; q < n; q++) {
+            float want = whole * (q + 1) / n;
+            while (at < fine - 1 && len[at + 1] < want) {
+                at++;
+            }
+            float f = Mth.clamp((want - len[at]) / Math.max(1.0E-5f, len[at + 1] - len[at]), 0, 1);
+            Vector3f c = new Vector3f(pts[at]).lerp(pts[at + 1], f), dir = new Vector3f(c).sub(a);
+            float l = dir.length(), thick = Mth.lerp((q + .5f) / n, .150f, .095f);
+            if (l > 1.0E-4f) {
+                ps.pushPose();
+                ps.translate(a.x, a.y, a.z);
+                com.waylays.arcanes.client.render.BoneRender.alignUp(ps, dir.div(l));
+                ps.scale(thick, l, thick);
+                (q % 7 == 3 ? cuff : link).draw(ps, b, lit, light);
+                ps.popPose();
+            }
+            a = c;
+        }
+        float grown = 1.25f * out;
+        if (hand) {
+            ps.pushPose();
+            ps.translate(end.x, end.y, end.z);
+            com.waylays.arcanes.client.render.BoneRender.alignUp(ps, way);
+            ps.scale(grown, grown, grown);
+            float open = Mth.lerp(limb.closed, -1.05f, .42f);
+            hand(ps, b, .785f, open, open, age + i * 9, Metal.lit(.25f + .75f * limb.glow), lit, light);
+            ps.popPose();
+        }
+        Vector3f stone = new Vector3f(end).add(new Vector3f(way).mul(.27f * grown));
+        mote(ps, b, view, stone, .46f + .3f * limb.glow, Metal.POWER, (.25f + .65f * limb.glow) * out);
+        if (limb.struck >= 2 && limb.struck < 9) {
+            float t = (limb.struck - 2) / 7;
+            Vector3f tip = new Vector3f(end).add(new Vector3f(way).mul(.5f)), u = BossMesh.across(way), w = new Vector3f(way).cross(u);
+            ring(ps, b, BossMesh.GLOW, tip, u, w, .15f + t * .9f, .3f + t * 1.25f, 1, 0, BossMesh.glow(limb.flash, (1 - t) * .9f));
+            mote(ps, b, view, tip, 1.3f * (1 - t) + .46f, limb.flash, 1 - t);
+        }
+    }
+
+    /** A hand of the harness, up Y: its fingers about it from {@code turn}, bent by {@code a} and {@code b} (less than 0: outwards) in turn. */
+    private static void hand(PoseStack ps, MultiBufferSource buffer, float turn, float a, float b, float age, int stone, int lit, int light) {
+        palm.draw(ps, buffer, stone, light);
+        for (int f = 0; f < 4; f++) {
+            ps.pushPose();
+            ps.mulPose(Axis.YP.rotation(f * Mth.HALF_PI + turn));
+            ps.translate(.075f, .14f, 0);
+            ps.mulPose(Axis.ZP.rotation((f % 2 == 0 ? a : b) + .03f * Mth.sin(age * .09f + f * 1.4f)));
+            finger.draw(ps, buffer, lit, light);
+            ps.popPose();
+        }
+    }
+
+    /** How high the open leaves lie at {@code t} (0 at the fold, 1 at their edge). */
+    private static float leaves(float t) {
+        return .004f + .058f * (float) Math.pow(Math.max(0, Mth.sin(Mth.PI * (float) Math.pow(t, .62f))), .8) * (1 - .45f * t) + .026f * t;
+    }
+
+    private static final float LEAF = .325f, TALL = .215f, SHEETS = 608 / 640f;
+    /** How far behind the tome the hand that holds it is: the length of its fingers. */
+    static final float HELD = .70f;
+
+    private static ResourceLocation opening(int n) {
+        return com.waylays.arcanes.ArcanesOublies.id("textures/entity/steam/tome_" + Math.floorMod(n, SteamScene.OPENINGS) + ".png");
+    }
+
+    /** The tome, open before their eyes: written leaves arched from the fold, one turned every so often, motes of what is read there rising off them. */
+    private static void tome(PoseStack ps, MultiBufferSource b, Tome book, Limb held, float age, int lit, int light) {
+        // By its own light too: it is there to be read
+        int read = net.minecraft.client.renderer.LightTexture.pack(Math.max(12, net.minecraft.client.renderer.LightTexture.block(light)), net.minecraft.client.renderer.LightTexture.sky(light));
+        ps.pushPose();
+        ps.translate(book.at.x, book.at.y, book.at.z);
+        ps.mulPose(book.turn);
+        ps.scale(book.open, book.open, book.open);
+        cover.draw(ps, b, 0xFFFFFFFF, read);
+        // The hand that holds it: a finger over the top, one under the foot, one at each side
+        ps.pushPose();
+        ps.translate(0, -HELD, 0);
+        ps.scale(1.25f, 1.25f, 1.25f);
+        hand(ps, b, 0, -.60f, -.33f, age, Metal.lit(.25f + .75f * held.glow), lit, light);
+        ps.popPose();
+        // One face to each leaf, whichever way the pose turns it: two in the same place would flicker
+        var p = ps.last();
+        float t = Math.min(1, book.leaf / 14);
+        int n = 14;
+        for (int s = -1; s <= 1; s += 2) {
+            // Till the leaf has gone over, what it left is still on their left
+            VertexConsumer c = SteamLook.paper(b, opening(s < 0 && t < 1 ? book.turned - 1 : book.turned));
+            for (int q = 0; q < n; q++) {
+                float t0 = q / (float) n, t1 = (q + 1f) / n;
+                t0 *= t0 * .5f + .5f;
+                t1 *= t1 * .5f + .5f;
+                float x0 = s * LEAF * t0, x1 = s * LEAF * t1, y0 = leaves(t0), y1 = leaves(t1), u0 = .5f + s * .5f * t0, u1 = .5f + s * .5f * t1;
+                // Darker down in the fold; hardly rounder than flat to the light, or it would show how few sides it has
+                int a0 = shade(.62f + .38f * Math.min(1, t0 * 6)), a1 = shade(.62f + .38f * Math.min(1, t1 * 6));
+                BossMesh.quad(c, p, v(x0, y0, TALL), v(x1, y1, TALL), v(x1, y1, -TALL), v(x0, y0, -TALL), u0, 0, u1, 0, u1, SHEETS, u0, SHEETS, a0, a1, read, v(-(y1 - y0) * .35f, x1 - x0, 0).mul(s).normalize());
+                for (int e = -1; e <= 1; e += 2) {
+                    BossMesh.quad(c, p, v(x0, y0, e * TALL), v(x1, y1, e * TALL), v(x1, -.003f, e * TALL), v(x0, -.003f, e * TALL), u0, SHEETS, u1, SHEETS, u1, 1, u0, 1, 0xFFE4DCD0, 0xFFE4DCD0, read, v(0, 0, e));
+                }
+            }
+            float y = leaves(1);
+            BossMesh.quad(c, p, v(s * LEAF, y, -TALL), v(s * LEAF, y, TALL), v(s * LEAF, -.003f, TALL), v(s * LEAF, -.003f, -TALL), 0, SHEETS, 1, SHEETS, 1, 1, 0, 1, 0xFFF0E8DC, 0xFFF0E8DC, read, v(s, 0, 0));
+        }
+        if (t < 1) {
+            // A leaf going over from their right to their left, bowed by the air
+            t = t * t * (3 - 2 * t);
+            float lean = Mth.lerp(t, .12f, Mth.PI - .12f), bow = 1.5f * Mth.sin(t * Mth.PI), x = 0, y = .012f, l = LEAF * .985f / 10;
+            for (int q = 0; q < 10; q++) {
+                float at = lean + bow * (.5f - (q + .5f) / 10), nx = x + Mth.cos(at) * l, ny = Math.max(leaves(Math.min(1, Math.abs(nx) / LEAF)) + .004f, y + Mth.sin(at) * l);
+                float f0 = q / 10f * .5f, f1 = (q + 1) / 10f * .5f;
+                Vector3f out = v(-Mth.sin(at), Mth.cos(at), 0), d = new Vector3f(out).mul(.0012f);
+                // Its two faces, a hair apart: what was read, what comes
+                BossMesh.quad(SteamLook.paper(b, opening(book.turned - 1)), p, v(x, y, TALL).add(d), v(nx, ny, TALL).add(d), v(nx, ny, -TALL).add(d), v(x, y, -TALL).add(d), .5f + f0, 0, .5f + f1, 0, .5f + f1, SHEETS, .5f + f0, SHEETS, 0xFFFFFFFF, 0xFFFFFFFF, read, out);
+                BossMesh.quad(SteamLook.paper(b, opening(book.turned)), p, v(x, y, -TALL).sub(d), v(nx, ny, -TALL).sub(d), v(nx, ny, TALL).sub(d), v(x, y, TALL).sub(d), .5f - f0, SHEETS, .5f - f1, SHEETS, .5f - f1, 0, .5f - f0, 0, 0xFFF4EEE4, 0xFFF4EEE4, read,
+                        new Vector3f(out).negate());
+                x = nx;
+                y = ny;
+            }
+        }
+        for (int i = 0; i < 5; i++) {
+            float up = (age * .012f + i / 5f) % 1, k = Mth.sin(up * Mth.PI) * book.open;
+            int turn = (int) (age * .012f + i / 5f);
+            Vector3f at = v((hash(i * 13 + turn * 7) - .5f) * .5f + .02f * Mth.sin(age * .1f + i), .06f + up * .26f, (hash(i * 7 + turn * 11 + 3) - .5f) * .34f);
+            float r = .0035f;
+            BossMesh.quad2(light(b, BossMesh.GLOW), p, v(at.x - r * 2, at.y, at.z - r * 2), v(at.x + r * 2, at.y, at.z - r * 2), v(at.x + r * 2, at.y, at.z + r * 2), v(at.x - r * 2, at.y, at.z + r * 2), 0, 0, 1, 0, 1, 1, 0, 1,
+                    BossMesh.glow(Metal.BRIGHT, k), BossMesh.glow(Metal.BRIGHT, k), FULL);
+        }
         ps.popPose();
     }
 
-    private static void at(PoseStack ps, Piece piece, MultiBufferSource b, Vector3f at, float s, int tint, int light) {
-        ps.pushPose();
-        ps.translate(at.x, at.y, at.z);
-        ps.scale(s, s, s);
-        piece.draw(ps, b, tint, light);
-        ps.popPose();
+    private static int shade(float k) {
+        int g = (int) (255 * k);
+        return 0xFF000000 | g << 16 | g << 8 | g;
     }
 
     // ---------------------------------------------------------------- the great machine
@@ -771,14 +862,93 @@ final class Machines {
 
     // ---------------------------------------------------------------- what the arm does
 
-    /** The laser from {@code a} to {@code e}, {@code since} ticks after it was fired. */
-    static void laser(PoseStack ps, MultiBufferSource b, WaterMesh.View view, Vector3f a, Vector3f e, float since) {
-        float k = 1 - ramp(since, 3, 11);
+    /** The light drawn into the mouth of the cannon at {@code at}, pointing along {@code way}, as it is armed ({@code k} 0 to 1). */
+    static void gather(PoseStack ps, MultiBufferSource b, WaterMesh.View view, Vector3f at, Vector3f way, float k, float age) {
         if (k <= .01f) {
             return;
         }
+        Vector3f d = new Vector3f(way).normalize(), u = BossMesh.across(d), q = new Vector3f(d).cross(u);
+        float beat = .9f + .1f * Mth.sin(age * 2.1f);
+        // Rings of runes that close on it, turning
+        for (int i = 0; i < 3; i++) {
+            float r = Mth.lerp(k, .95f + i * .30f, .26f + i * .15f), a = age * (i % 2 == 0 ? .16f : -.22f);
+            Vector3f x = new Vector3f(u).mul(Mth.cos(a)).add(new Vector3f(q).mul(Mth.sin(a))), y = new Vector3f(q).mul(Mth.cos(a)).sub(new Vector3f(u).mul(Mth.sin(a)));
+            ring(ps, b, i == 1 ? Metal.SCRIPT : BossMesh.GLOW, new Vector3f(at).add(new Vector3f(d).mul(.10f + i * .16f)), x, y, r * .80f, r * 1.12f, 2, BossMesh.glow(Metal.BRIGHT, .75f * k), BossMesh.glow(Metal.POWER, .55f * k));
+        }
+        // Sparks that fall into it from all about
+        for (int i = 0; i < 22; i++) {
+            float t = (age * .075f + hash(i * 13)) % 1, a = hash(i * 7) * Mth.TWO_PI + t * 2.6f, r = (1 - t) * (1 - t) * (.7f + hash(i * 3) * .9f);
+            Vector3f p = new Vector3f(at).add(new Vector3f(u).mul(Mth.cos(a) * r)).add(new Vector3f(q).mul(Mth.sin(a) * r)).add(new Vector3f(d).mul((1 - t) * (.1f + hash(i * 5) * .9f)));
+            mote(ps, b, view, p, .05f + .09f * t, i % 4 == 0 ? Metal.SPARK : Metal.BRIGHT, k * Math.min(1, t * 4));
+        }
+        if (k > .35f) {
+            int beatNow = (int) (age / 2);
+            for (int i = 0; i < 3; i++) {
+                float a = hash(beatNow * 5 + i) * Mth.TWO_PI, r = Mth.lerp(k, .8f, .45f);
+                bolt(ps, b, view.eye(), at, new Vector3f(at).add(new Vector3f(u).mul(Mth.cos(a) * r)).add(new Vector3f(q).mul(Mth.sin(a) * r)), .022f, .6f, beatNow + i * 9, age, k);
+            }
+        }
+        mote(ps, b, view, at, (.25f + 1.0f * k) * beat, Metal.POWER, .4f + .6f * k);
+        mote(ps, b, view, at, (.10f + .52f * k) * beat, Metal.BRIGHT, k);
+        mote(ps, b, view, at, .26f * k * k * beat, 0xFFFFFF, k);
+    }
+
+    /** The steam its breech lets out on either side once it has fired. */
+    static void vent(PoseStack ps, MultiBufferSource b, WaterMesh.View view, Vector3f at, Vector3f way, float since, int light) {
+        Vector3f side = new Vector3f(way).cross(Y);
+        side = side.lengthSquared() < 1.0E-4f ? v(1, 0, 0) : side.normalize();
+        for (int i = 0; i < 12; i++) {
+            float t = (since - 2 - (i / 2) * 1.6f) / 13;
+            if (t > 0 && t < 1) {
+                float s = i % 2 == 0 ? 1 : -1, out = (.12f + 1.1f * (1 - (1 - t) * (1 - t))) * s;
+                steam(ps, b, view, new Vector3f(at).add(new Vector3f(side).mul(out)).add(0, t * .55f + hash(i) * .12f, 0).sub(new Vector3f(way).mul(t * .2f)), .16f + t * .62f, i * 1.7f + t, .5f * (1 - t), light);
+            }
+        }
+    }
+
+    /** The lantern broken at {@code at}: its panes and its frame thrown on along {@code way}, its fire spilt; {@code since} ticks after. */
+    static void shatter(PoseStack ps, MultiBufferSource b, WaterMesh.View view, Vector3f at, Vector3f way, float since, int light) {
+        if (since < 0) {
+            return;
+        }
+        float k = 1 - ramp(since, 1, 8);
+        mote(ps, b, view, at, (.8f + since * .28f) * k, 0xFFA23C, k);
+        mote(ps, b, view, at, .8f * k, 0xFFF0C0, k);
+        VertexConsumer glass = light(b, BossMesh.GLOW), metal = SteamLook.of(b, Metal.GOLD.texture());
+        for (int i = 0; i < 26; i++) {
+            float t = since / (12 + hash(i * 17) * 9);
+            if (t >= 1) {
+                continue;
+            }
+            Vector3f go = v(hash(i * 3) - .5f, hash(i * 5) * .75f - .15f, hash(i * 7) - .5f).mul(2.1f).add(new Vector3f(way).mul(.9f)), p = new Vector3f(at).add(new Vector3f(go).mul(t * 1.5f)).add(0, -2.1f * t * t, 0);
+            float a = hash(i * 11) * 6 + since * (.4f + hash(i) * .5f), r = .05f + hash(i * 13) * .10f;
+            Vector3f u = v(Mth.cos(a), Mth.sin(a) * .6f, Mth.sin(a)).mul(r), w = v(-Mth.sin(a) * .5f, Mth.cos(a), .4f).mul(r * .8f);
+            if (i % 4 == 0) {
+                BossMesh.box(metal, ps.last(), p, new Vector3f(u).mul(1.2f), new Vector3f(w).mul(.22f), new Vector3f(u).cross(w).normalize().mul(.014f), Metal.GOLD.tint(), light);
+            } else {
+                int c = BossMesh.glow(i % 3 == 0 ? 0xFFE2A8 : 0xFFB45A, .9f * (1 - t));
+                Vector3f p0 = new Vector3f(p).add(u), p1 = new Vector3f(p).add(w), p2 = new Vector3f(p).sub(u), p3 = new Vector3f(p).sub(new Vector3f(w).mul(.3f));
+                BossMesh.quad2(glass, ps.last(), p0, p1, p2, p3, .5f, .5f, .5f, .5f, .5f, .5f, .5f, .5f, c, c, FULL);
+                BossMesh.quad2(glass, ps.last(), p3, p2, p1, p0, .5f, .5f, .5f, .5f, .5f, .5f, .5f, .5f, c, c, FULL);
+            }
+        }
+        for (int i = 0; i < 14; i++) {
+            float t = since / (9 + hash(i * 19) * 12);
+            if (t < 1) {
+                Vector3f p = new Vector3f(at).add(v(hash(i * 23) - .5f, hash(i * 29) - .3f, hash(i * 31) - .5f).mul(.5f + 1.2f * t)).add(0, t * .5f, 0);
+                mote(ps, b, view, p, (.16f + .22f * hash(i)) * (1 - t), i % 2 == 0 ? 0xFF8A2A : 0xFFD070, 1 - t);
+            }
+        }
+    }
+
+    /** The laser from {@code a} to {@code e}, {@code since} ticks after it was fired. */
+    static void laser(PoseStack ps, MultiBufferSource b, WaterMesh.View view, Vector3f a, Vector3f e, float since) {
+        float k = 1 - ramp(since, 5, 15);
+        if (since < 0 || k <= .01f) {
+            return;
+        }
         Vector3f eye = view.eye(), way = new Vector3f(e).sub(a);
-        float len = Math.max(.1f, way.length()), w = (.5f + .5f * ramp(since, 0, 1.5f)) * k;
+        float len = Math.max(.1f, way.length()), w = (.5f + .5f * ramp(since, 0, 1.2f)) * k * 1.75f;
         way.div(len);
         RitualMesh.shaft(light(b, BossMesh.BEAM), ps.last(), eye, a, e, .85f * w, BossMesh.glow(Metal.POWER, .75f * k), FULL);
         RitualMesh.shaft(light(b, BossMesh.BEAM), ps.last(), eye, a, e, .36f * w, BossMesh.glow(Metal.BRIGHT, k), FULL);
@@ -803,52 +973,22 @@ final class Machines {
                 ring(ps, b, i % 2 == 0 ? Metal.SCRIPT : BossMesh.GLOW, new Vector3f(a).add(new Vector3f(way).mul(d)), u, q, rr * .72f, rr * 1.15f, 2, BossMesh.glow(Metal.BRIGHT, k * .8f), BossMesh.glow(Metal.POWER, k * .5f));
             }
         }
-        mote(ps, b, view, a, .9f * k, Metal.BRIGHT, k);
-        mote(ps, b, view, e, 1.6f * k, Metal.POWER, k);
-        mote(ps, b, view, e, .7f * k, 0xFFFFFF, k);
-        for (int i = 0; i < 10; i++) {
-            float an = hash(i * 3) * Mth.TWO_PI, t = since / 11, d = t * (.5f + hash(i * 7) * 1.2f);
+        // The blast at its mouth, the shock where it lands
+        float flash = 1 - ramp(since, 0, 5);
+        mote(ps, b, view, a, 1.2f * k + 1.6f * flash, Metal.POWER, Math.max(k * .8f, flash));
+        mote(ps, b, view, a, .6f * k + .8f * flash, 0xFFFFFF, Math.max(k, flash));
+        for (int i = 0; i < 3; i++) {
+            float t = ramp(since, i * .8f, 7 + i * 2), r = .3f + (1.5f - i * .3f) * t;
+            ring(ps, b, BossMesh.GLOW, new Vector3f(a).add(new Vector3f(way).mul(.2f + i * .55f)), u, q, r * .82f, r * 1.1f, 1, BossMesh.glow(i == 1 ? Metal.SPARK : Metal.BRIGHT, (1 - t) * .9f), 0);
+            float far = .4f + (2.6f - i * .5f) * t;
+            ring(ps, b, BossMesh.GLOW, new Vector3f(e).sub(new Vector3f(way).mul(.06f + i * .2f)), u, q, far * .8f, far * 1.1f, 1, BossMesh.glow(i == 1 ? Metal.SPARK : Metal.POWER, (1 - t) * .8f), 0);
+        }
+        mote(ps, b, view, e, 2.4f * k, Metal.POWER, k);
+        mote(ps, b, view, e, 1.1f * k, 0xFFFFFF, k);
+        for (int i = 0; i < 18; i++) {
+            float an = hash(i * 3) * Mth.TWO_PI, t = Math.min(1, since / 15), d = t * (.5f + hash(i * 7) * 1.2f);
             Vector3f at = new Vector3f(e).add(new Vector3f(u).mul(Mth.cos(an) * d)).add(new Vector3f(q).mul(Mth.sin(an) * d)).sub(new Vector3f(way).mul(d * .6f)).add(0, -t * t * .6f, 0);
             mote(ps, b, view, at, .12f * (1 - t), Metal.SPARK, 1 - t);
-        }
-    }
-
-    /** The cut the blade leaves in the air: an arc about {@code at}, across {@code look}, one way then the other ({@code hand}). */
-    static void slash(PoseStack ps, MultiBufferSource b, WaterMesh.View view, Vector3f at, Vector3f look, int hand, float since) {
-        float head = ramp(since, 0, 3), tail = ramp(since, 1.5f, 8), k = 1 - ramp(since, 4, 9);
-        if (k <= .01f || head - tail < .01f) {
-            return;
-        }
-        Vector3f fwd = new Vector3f(look).normalize(), right = new Vector3f(fwd).cross(Y);
-        right = right.lengthSquared() < 1.0E-4f ? v(1, 0, 0) : right.normalize();
-        Vector3f up = new Vector3f(right).cross(fwd);
-        float s = hand % 2 == 0 ? 1 : -1, lean = hand % 3 == 0 ? .55f : hand % 3 == 1 ? -.35f : .1f;
-        Vector3f across = new Vector3f(right).mul(Mth.cos(lean) * s).add(new Vector3f(up).mul(Mth.sin(lean)));
-        int n = 26;
-        float from = 1.35f - 2.7f * tail, to = 1.35f - 2.7f * head;
-        VertexConsumer c = light(b, BossMesh.GLOW);
-        float[][] bands = {{1.7f, 3.9f, 0}, {3.3f, 4.3f, 1}, {3.85f, 4.12f, 2}};
-        for (float[] band : bands) {
-            Vector3f pa = null, pb = null;
-            int pc = 0;
-            for (int i = 0; i <= n; i++) {
-                float t = (float) i / n, a = Mth.lerp(t, from, to), thin = Mth.sin(Math.min(1, t * 1.15f) * Mth.PI * .5f), taper = Mth.sqrt(Math.max(0, 1 - a * a / 2.1f));
-                Vector3f d = new Vector3f(fwd).mul(Mth.cos(a)).add(new Vector3f(across).mul(Mth.sin(a)));
-                float r1 = band[1], r0 = Mth.lerp(thin * taper, band[1], band[0]);
-                Vector3f ia = new Vector3f(at).add(new Vector3f(d).mul(r0)), ib = new Vector3f(at).add(new Vector3f(d).mul(r1));
-                int col = band[2] == 0 ? BossMesh.glow(Metal.POWER, k * thin * .55f) : band[2] == 1 ? BossMesh.glow(Metal.BRIGHT, k * thin * .8f) : BossMesh.glow(Metal.SPARK, k * thin);
-                if (pa != null) {
-                    BossMesh.quad2(c, ps.last(), pa, ia, ib, pb, .5f, .5f, .5f, .5f, .5f, band[2] == 2 ? .5f : .9f, .5f, band[2] == 2 ? .5f : .9f, pc, col, FULL);
-                }
-                pa = ia;
-                pb = ib;
-                pc = col;
-            }
-        }
-        for (int i = 0; i < 9; i++) {
-            float a = 1.2f - 2.4f * hash(i * 7), t = ramp(since, 1 + i * .25f, 9);
-            Vector3f d = new Vector3f(fwd).mul(Mth.cos(a)).add(new Vector3f(across).mul(Mth.sin(a)));
-            mote(ps, b, view, new Vector3f(at).add(d.mul(3.9f + t)), .13f * (1 - t), Metal.SPARK, head > .3f ? 1 - t : 0);
         }
     }
 
@@ -882,45 +1022,5 @@ final class Machines {
         com.waylays.arcanes.client.render.BoneRender.alignUp(ps, new Vector3f(e).sub(a).div(len));
         SteamArm.runOut(ps, b, len, closed, scale, glow, light);
         ps.popPose();
-    }
-
-    static void circuits(PoseStack ps, MultiBufferSource b, WaterMesh.View view, List<Vector3f> p, float[] since, float gone, float pulse, List<Vector3f> hit, float age, int light) {
-        boolean closed = p.size() >= SteamScene.PYLONS;
-        float k = 1 - gone;
-        Vector3f eye = view.eye();
-        for (int i = 0; i < p.size(); i++) {
-            Vector3f at = p.get(i);
-            ps.pushPose();
-            ps.translate(at.x, at.y, at.z);
-            pylon(ps, b, new WaterMesh.View(view.camera(), new Vector3f(eye).sub(at)), since[i], gone, closed ? .5f + .5f * pulse : .25f, age, i, light);
-            ps.popPose();
-            if (i > 0) {
-                line(ps, b, eye, p.get(i - 1), at, ramp(since[i], 5, 14), k * (.75f + .25f * pulse), age, i * 41);
-            }
-        }
-        if (!closed) {
-            return;
-        }
-        float in = ramp(since[2], 9, 20);
-        line(ps, b, eye, p.get(2), p.get(0), ramp(since[2], 9, 18), k * (.75f + .25f * pulse), age, 7);
-        Vector3f mid = new Vector3f(p.get(0)).add(p.get(1)).add(p.get(2)).div(3);
-        float r = Math.max(1.5f, Math.min(mid.distance(p.get(0)), Math.min(mid.distance(p.get(1)), mid.distance(p.get(2)))));
-        circuit(ps, b, new Vector3f(mid).add(0, .045f, 0), r * 1.15f * in, age * .008f, BossMesh.glow(Metal.POWER, (.45f + .5f * pulse) * k * in));
-        for (int i = 0; i < 3; i++) {
-            Vector3f h = new Vector3f(p.get(i)).add(0, 2.05f, 0);
-            // A thread of light from each stone to the middle, where the power gathers
-            RitualMesh.shaft(light(b, BossMesh.BEAM), ps.last(), eye, h, new Vector3f(mid).add(0, 1.4f, 0), .09f, BossMesh.glow(Metal.POWER, .5f * k * in), FULL);
-            for (Vector3f t : hit) {
-                bolt(ps, b, eye, h, t, .05f, .5f, i * 13 + (int) (t.x * 7), age, pulse * k);
-            }
-        }
-        for (Vector3f t : hit) {
-            mote(ps, b, view, t, 1.2f * pulse, Metal.POWER, pulse * k);
-        }
-        Vector3f core = new Vector3f(mid).add(0, 1.4f, 0);
-        mote(ps, b, view, core, (.6f + .9f * pulse) * in, Metal.POWER, k * in);
-        mote(ps, b, view, core, (.25f + .3f * pulse) * in, Metal.BRIGHT, k * in);
-        float c = Mth.cos(age * .05f), s = Mth.sin(age * .05f);
-        ring(ps, b, Metal.SCRIPT, core, v(c, .2f, s), v(-s, .1f, c), .55f * in, .78f * in, 3, BossMesh.glow(Metal.BRIGHT, .8f * k), BossMesh.glow(Metal.POWER, .8f * k));
     }
 }
