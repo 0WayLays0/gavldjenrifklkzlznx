@@ -135,6 +135,38 @@ public final class EclipseSuit {
         p.wire(LIGHT, 6, 1, new Vector3f(0, 1, .01f).normalize(), w, at);
     }
 
+    /** A hinge on the side of a joint, its pin across it. */
+    private static void hinge(Piece p, float x, float y, float z, float r) {
+        p.ps.pushPose();
+        p.ps.translate(x / 16, y / 16, z / 16);
+        p.ps.mulPose(new Quaternionf().rotationZ(x > 0 ? -Mth.HALF_PI : Mth.HALF_PI));
+        p.turned(DEEP, 18, 2, r / 16, -.35f / 16, r / 16, .10f / 16, r * .82f / 16, .24f / 16, r * .55f / 16, .24f / 16);
+        p.turned(SILVER, 6, 1, r * .5f / 16, .10f / 16, r * .5f / 16, .36f / 16, .01f / 16, .36f / 16);
+        p.ps.popPose();
+    }
+
+    /** A piston: a dark sleeve, a bright rod out of it, a joint at each end. */
+    private static void piston(Piece p, float ax, float ay, float az, float bx, float by, float bz, float r) {
+        float mx = Mth.lerp(.55f, ax, bx) / 16, my = Mth.lerp(.55f, ay, by) / 16, mz = Mth.lerp(.55f, az, bz) / 16;
+        p.rod(DEEP, ax / 16, ay / 16, az / 16, mx, my, mz, r / 16, r / 16);
+        p.rod(SILVER, mx, my, mz, bx / 16, by / 16, bz / 16, r * .55f / 16, r * .55f / 16);
+        p.ball(SILVER, ax / 16, ay / 16, az / 16, r * 1.25f / 16);
+        p.ball(SILVER, bx / 16, by / 16, bz / 16, r * 1.1f / 16);
+    }
+
+    /** A seam between two sheets of a plate, and the heads of the bolts at its ends. */
+    private static void seam(Piece p, float... pts) {
+        Vector3f[] at = new Vector3f[pts.length / 3];
+        float[] w = new float[at.length];
+        for (int i = 0; i < at.length; i++) {
+            at[i] = px(pts[3 * i], pts[3 * i + 1], pts[3 * i + 2]);
+            w[i] = .055f / 16;
+        }
+        p.wire(GLASS, 5, 1, new Vector3f(0, 1, .01f).normalize(), w, at);
+        p.ball(SILVER, at[0].x, at[0].y, at[0].z, .13f / 16);
+        p.ball(SILVER, at[at.length - 1].x, at[at.length - 1].y, at[at.length - 1].z, .13f / 16);
+    }
+
     // ---------------------------------------------------------------- the pieces ({@code s}: -1 on the right side of the body, 1 on its left)
 
     private static void shin(List<Plate> to, float s) {
@@ -154,6 +186,14 @@ public final class EclipseSuit {
             line(p, .13f, s * 1.62f, .9f, .15f, s * 1.88f, 1.9f, .15f, s * 1.35f, 3.9f, .15f);
             line(p, .10f, 0, 1.0f, 1.95f, 0, 2.0f, 2.3f, 0, 3.2f, 1.95f);
         });
+        add(to, 21 + late, 0, 1, 1, s, 0, .4f, p -> {
+            hinge(p, 1.45f, 0, 0, .95f);
+            hinge(p, -1.45f, 0, 0, .95f);
+            for (int k = -1; k <= 1; k += 2) {
+                piston(p, k * .75f, 3.1f, 1.45f, k * .85f, 5.1f, 1.55f, .22f);
+                seam(p, k * 1.28f, 1.2f, -1.38f, k * 1.45f, 2.1f, -1.35f, k * .95f, 4.0f, -1.15f);
+            }
+        }, null);
         // The knee, like an arrowhead
         add(to, 23 + late, 0, 0, -1.6f, 0, -.2f, -1, p -> p
                 .shard(SILVER, .35f, .25f, .45f, 0, 0, -1, 0, -1.7f, -1.45f, 1.0f, -.9f, -1.3f, 1.15f, .1f, -1.35f, 0, 1.3f, -1.75f, -1.15f, .1f, -1.35f, -1.0f, -.9f, -1.3f), null);
@@ -166,6 +206,12 @@ public final class EclipseSuit {
                 .shard(SILVER, .25f, .2f, .1f, 0, 0, -1, 0, 2.6f, -2.35f, .75f, 3.4f, -2.0f, .5f, 4.6f, -1.75f, 0, 5.0f, -1.8f, -.5f, 4.6f, -1.75f, -.75f, 3.4f, -2.0f), null);
         add(to, 27 + late, 0, 2.6f, 1.8f, s * .3f, 0, 1, p -> p
                 .lame(DEEP, BACK, .35f, 1.0f, 1.9f, 1.9f, 0, 2.6f, 1.85f, 1.95f, 0, 4.8f, 1.4f, 1.5f, 0), null);
+        add(to, 29 + late, 0, 3.4f, 1, s, 0, .5f, p -> {
+            for (int k = -1; k <= 1; k += 2) {
+                piston(p, k * .8f, 3.0f, 1.95f, k * .8f, 6.2f, 1.55f, .26f);
+                seam(p, k * 1.55f, 1.2f, -1.55f, k * 1.75f, 2.4f, -1.62f, k * 1.35f, 4.4f, -1.35f);
+            }
+        }, null);
         // The plate hung at the hip
         add(to, 31 + late, s * 2.2f, .7f, 0, s, -.2f, 0, p -> p
                 .shard(CRIMSON, .4f, .3f, .3f, s, 0, 0, on(s, 1.95f, -1.1f, -1.5f, 2.15f, -1.2f, .2f, 1.95f, -.9f, 1.5f, 2.2f, 1.4f, 1.3f, 2.1f, 3.2f, .1f, 2.2f, 2.0f, -1.2f))
@@ -190,6 +236,13 @@ public final class EclipseSuit {
         float late = s > 0 ? 1.5f : 0;
         add(to, 53 + late, 0, 2, 0, s, .1f, -.3f, p -> p
                 .sleeve(CRIMSON, CUT, .3f, 1.35f, 1.45f, 0, 1.2f, 1.75f, 1.85f, 0, 3.0f, 1.6f, 1.7f, 0, 4.7f, 1.15f, 1.25f, 0), null);
+        add(to, 54 + late, 0, 1, 1, s, 0, .5f, p -> {
+            hinge(p, 1.3f, 0, 0, .85f);
+            hinge(p, -1.3f, 0, 0, .85f);
+            piston(p, -s * .7f, -1.3f, 1.35f, -s * .8f, 1.5f, 1.75f, .20f);
+            piston(p, s * .1f, -1.3f, 1.45f, s * .1f, 1.5f, 1.85f, .20f);
+            seam(p, -s * 1.55f, .9f, -1.05f, -s * 1.72f, 2.0f, -1.0f, -s * 1.3f, 4.2f, -.8f);
+        }, null);
         // A blade along it, past the elbow
         add(to, 55 + late, s * 1.8f, 2, 0, s, -.2f, 0, p -> p
                 .shard(SILVER, .3f, .25f, .3f, s, 0, 0, on(s, 1.45f, -1.7f, 1.3f, 1.75f, .6f, -.7f, 1.7f, 2.6f, -.75f, 1.25f, 4.8f, -.2f, 1.3f, 4.6f, .45f, 1.75f, 1.7f, 1.0f))
@@ -258,6 +311,19 @@ public final class EclipseSuit {
             for (int i = 0; i < 7; i++) {
                 float y = .6f + 1.35f * i, w = .5f - .03f * i;
                 p.shard(SILVER, .3f, .15f, .15f, 0, 0, 1, -w, y, 2.0f, 0, y - .3f, 2.1f, w, y, 2.0f, w * .7f, y + .95f, 1.95f, 0, y + 1.2f, 2.0f, -w * .7f, y + .95f, 1.95f);
+            }
+        }, null);
+        add(to, 37, 0, 8, 0, 0, .3f, 1, p -> {
+            for (int k = -1; k <= 1; k += 2) {
+                piston(p, k * 3.15f, 6.4f, .9f, k * 2.95f, 10.2f, 1.0f, .30f);
+                piston(p, k * 3.05f, 6.9f, -.4f, k * 3.0f, 10.1f, -.5f, .22f);
+                piston(p, k * 1.05f, -1.2f, 1.75f, k * 1.7f, .7f, 2.05f, .22f);
+            }
+        }, null);
+        add(to, 44, 0, 3, -2.6f, 0, 0, -1, p -> {
+            for (int k = -1; k <= 1; k += 2) {
+                seam(p, k * 2.35f, 1.35f, -3.0f, k * 2.75f, 2.8f, -3.15f, k * 2.55f, 4.7f, -2.95f);
+                seam(p, k * 2.75f, 2.8f, -3.15f, k * 4.2f, 2.7f, -1.95f);
             }
         }, null);
         // The collar, open before
@@ -351,13 +417,22 @@ public final class EclipseSuit {
             if (k <= 0) {
                 continue;
             }
-            float t = st.age - p.time - FLY, far = (1 - k) * (1 - k), knock = t > 0 && t < 6 ? .5f / 16 * (1 - t / 6) * Mth.sin(t * 2.2f) : 0;
+            float t = st.age - p.time - FLY, fly = Math.max(0, 1 - k / .62f), wait = 1 - Mth.clamp((k - .62f) / .38f, 0, 1), far = fly * fly * .88f + .12f * wait * wait * wait, turn = fly * fly, knock = t > 0 && t < 6 ? .5f / 16 * (1 - t / 6) * Mth.sin(t * 2.2f) : 0;
             ps.pushPose();
+            if (p.mask) {
+                // It hangs from the brow, and comes down over the face
+                float up = 1 - k * k * (3 - 2 * k);
+                ps.translate(0, -6.9f / 16, -2.2f / 16);
+                ps.mulPose(new Quaternionf().rotationX(-1.75f * up));
+                ps.translate(0, 6.9f / 16, (2.2f - 1.1f * Mth.sin(up * Mth.PI)) / 16);
+                far = 0;
+                turn = 0;
+            }
             ps.translate(p.mid.x + p.out.x * (far * 1.9f + knock) + p.out.z * Mth.sin(far * 3) * .5f, p.mid.y + p.out.y * (far * 1.9f + knock) + far * .25f,
                     p.mid.z + p.out.z * (far * 1.9f + knock) - p.out.x * Mth.sin(far * 3) * .5f);
-            if (far > 0) {
-                ps.mulPose(new Quaternionf().rotateY(far * 3.4f).rotateX(far * 2.1f));
-                float size = .3f + .7f * k;
+            if (turn > 0) {
+                ps.mulPose(new Quaternionf().rotateY(turn * 3.4f).rotateX(turn * 2.1f));
+                float size = 1 - .7f * turn;
                 ps.scale(size, size, size);
             }
             ps.translate(-p.mid.x, -p.mid.y, -p.mid.z);
@@ -379,11 +454,11 @@ public final class EclipseSuit {
         if (st.thrust > .01f) {
             float d = st.thrust;
             switch (part) {
-                case RIGHT_SHIN, LEFT_SHIN -> jet(ps, b, st, 0, 6.1f, -.4f, 0, 1, .10f, .75f + 1.35f * d, 1.35f + .5f * d, part.ordinal());
-                case RIGHT_FOREARM, LEFT_FOREARM -> jet(ps, b, st, 0, 7.4f, 0, 0, 1, 0, .42f + .6f * d, .62f + .3f * d, part.ordinal());
+                case RIGHT_SHIN, LEFT_SHIN -> jet(ps, b, st, 0, 6.1f, -.4f, 0, 1, .12f, .34f + .52f * d, 1.35f + .45f * d, part.ordinal());
+                case RIGHT_FOREARM, LEFT_FOREARM -> jet(ps, b, st, 0, 7.4f, 0, 0, 1, 0, .17f + .24f * d, .60f + .25f * d, part.ordinal());
                 case BODY -> {
-                    jet(ps, b, st, -1.95f, 5.0f, 2.8f, 0, .78f, .62f, .40f + 1.2f * d, .85f + .45f * d, 11);
-                    jet(ps, b, st, 1.95f, 5.0f, 2.8f, 0, .78f, .62f, .40f + 1.2f * d, .85f + .45f * d, 12);
+                    jet(ps, b, st, -1.95f, 5.0f, 2.8f, 0, .78f, .62f, .22f + .40f * d, .85f + .4f * d, 11);
+                    jet(ps, b, st, 1.95f, 5.0f, 2.8f, 0, .78f, .62f, .22f + .40f * d, .85f + .4f * d, 12);
                 }
                 default -> {
                 }
@@ -397,22 +472,33 @@ public final class EclipseSuit {
      */
     private static void jet(PoseStack ps, MultiBufferSource b, State st, float x, float y, float z, float dx, float dy, float dz, float far, float wide, int seed) {
         Vector3f way = new Vector3f(dx, dy, dz).normalize(), u = BossMesh.across(way), v = new Vector3f(way).cross(u).normalize(), at = px(x, y, z);
-        float k = Mth.clamp(st.thrust, 0, 1), r = wide / 16 * 2.6f;
+        float k = Mth.clamp(st.thrust, 0, 1), r = wide / 16 * 3.4f, t = st.age;
         int look = EclipseJet.look(k, st.heat, (seed * 37 % 100) / 100f, Math.min(1, st.thrust * 5));
         VertexConsumer c = EclipseJet.of(b);
-        Vector3f back = new Vector3f(way).mul(-wide / 16 * .35f).add(at), tip = new Vector3f(way).mul(far).add(at);
+        // It never goes straight: it sways, more and more the further it is from its mouth, each of them in its own time
+        float su = far * (.16f * Mth.sin(t * .37f + seed * 2.1f) + .09f * Mth.sin(t * .91f + seed)), sv = far * (.14f * Mth.cos(t * .31f + seed * 1.7f) + .09f * Mth.sin(t * 1.13f + seed * 3));
+        int n = 6;
         for (int i = 0; i < 4; i++) {
             float a = i * Mth.PI / 4 + seed;
-            Vector3f side = new Vector3f(u).mul(Mth.cos(a) * r).add(new Vector3f(v).mul(Mth.sin(a) * r)), n = new Vector3f(way).cross(side).normalize();
-            corner(c, ps.last(), back, side, -1, 0, look, n);
-            corner(c, ps.last(), tip, side, -1, 1, look, n);
-            corner(c, ps.last(), tip, side, 1, 1, look, n);
-            corner(c, ps.last(), back, side, 1, 0, look, n);
+            Vector3f side = new Vector3f(u).mul(Mth.cos(a) * r).add(new Vector3f(v).mul(Mth.sin(a) * r)), face = new Vector3f(way).cross(side).normalize();
+            for (int q = 0; q < n; q++) {
+                float e0 = q / (float) n, e1 = (q + 1) / (float) n;
+                Vector3f p0 = along(at, way, u, v, far, su, sv, wide, t, seed, e0), p1 = along(at, way, u, v, far, su, sv, wide, t, seed, e1);
+                corner(c, ps.last(), p0, side, -1, e0, look, face);
+                corner(c, ps.last(), p1, side, -1, e1, look, face);
+                corner(c, ps.last(), p1, side, 1, e1, look, face);
+                corner(c, ps.last(), p0, side, 1, e0, look, face);
+            }
         }
         float live = 1 + .12f * Mth.sin(st.age * 2.9f + seed) + .08f * Mth.sin(st.age * 5.3f + seed * 2);
         int cold = BossMesh.mix(COLD, 0xFFA64A, st.heat);
         BossMesh.plate(BossMesh.light(b, BossMesh.GLOW), ps.last(), new Vector3f(way).mul(.03f).add(at), u, v, wide / 16 * (4.5f + 3.5f * k) * live, BossMesh.glow(cold, .55f * Math.min(1, st.thrust * 3)), FULL);
         BossMesh.plate(BossMesh.light(b, BossMesh.GLOW), ps.last(), new Vector3f(way).mul(.035f).add(at), u, v, wide / 16 * 2.3f * live, BossMesh.glow(WHITE, .95f * Math.min(1, st.thrust * 4)), FULL);
+    }
+
+    private static Vector3f along(Vector3f at, Vector3f way, Vector3f u, Vector3f v, float far, float su, float sv, float wide, float t, int seed, float e) {
+        float bend = e * e, ripple = far * .05f * e * Mth.sin(e * 7 - t * 1.6f + seed);
+        return new Vector3f(way).mul(far * e - wide / 16 * .3f * (1 - e)).add(new Vector3f(u).mul(su * bend + ripple)).add(new Vector3f(v).mul(sv * bend - ripple)).add(at);
     }
 
     private static void corner(VertexConsumer c, PoseStack.Pose p, Vector3f at, Vector3f side, float s, float along, int look, Vector3f n) {
