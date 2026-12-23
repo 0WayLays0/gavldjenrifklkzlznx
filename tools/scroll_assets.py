@@ -89,9 +89,7 @@ PALETTES = {
     "umbra": ["12142a", "181b36", "20244a", "0a0b1a", "0e1022", "f0f6ff", "a8c0ff", "4a5a9a", "dee6f4", "9aa4c0", "545c7c"],
     # Wine-dark paper, the writing in violet light and gold, brass rod ends
     "steam": ["4a2430", "582c38", "683642", "381a24", "421f2a", "e6c8ff", "a55cff", "4a1c86", "f0be62", "c8923c", "6e4618"],
-    # Deep green paper, the writing in emerald light, gold rod ends
     "magnet": ["4a1c26", "58222e", "6a2c3a", "30121a", "3c1820", "ffd2c8", "ff4a62", "7a1428", "c8ccd6", "8a90a0", "4a4e5c"],
-    "illusion": ["1c4a38", "225644", "2c6852", "123428", "183e30", "b8ffd8", "35e890", "0a5a38", "f6c65c", "c8963c", "7a5820"],
     # Clay-brown paper, the writing in amber, granite rod ends
     "terra": ["b08a64", "c09a72", "d2b08a", "8e6c4c", "a07c58", "ffd070", "d88a28", "5a3010", "d8b8a4", "a07c6c", "5c4238"],
 }

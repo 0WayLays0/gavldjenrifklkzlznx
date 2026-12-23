@@ -118,9 +118,6 @@ public final class ModItems {
     /** Arcane Steampunk's spellbook: 8 slots, +10% Arcane Steampunk Spell Power, +200 max mana. */
     public static final DeferredHolder<Item, Item> STEAM_CODEX = ITEMS.register("steam_codex",
             () -> spellbook(8, ModAttributes.STEAM_SPELL_POWER));
-    /** Illusion Magic's spellbook: 8 slots, +10% Illusion Spell Power, +200 max mana. */
-    public static final DeferredHolder<Item, Item> ILLUSION_CODEX = ITEMS.register("illusion_codex",
-            () -> spellbook(8, ModAttributes.ILLUSION_SPELL_POWER));
     /** Magnetomancy's spellbook: 8 slots, +10% Magnetomancy Spell Power, +200 max mana. */
     public static final DeferredHolder<Item, Item> MAGNET_CODEX = ITEMS.register("magnet_codex",
             () -> spellbook(8, ModAttributes.MAGNET_SPELL_POWER));

@@ -101,8 +101,6 @@ public final class ModEffects {
             com.waylays.arcanes.effect.CrushingGravityEffect::new);
     /** Arcane Steampunk: walking on the air, wheels turning up underfoot. */
     public static final DeferredHolder<MobEffect, MobEffect> COGWALK = EFFECTS.register("cogwalk", com.waylays.arcanes.effect.CogwalkEffect::new);
-    /** Illusion Magic: nothing is where it seems to be. */
-    public static final DeferredHolder<MobEffect, MobEffect> DISTORTED = EFFECTS.register("distorted", com.waylays.arcanes.effect.DistortedEffect::new);
     /** Magnetomancy: a body magnets act on as if it wore metal; one held by chains of iron. */
     public static final DeferredHolder<MobEffect, MobEffect> MAGNETIZED = EFFECTS.register("magnetized", com.waylays.arcanes.effect.MagnetizedEffect::new);
     public static final DeferredHolder<MobEffect, MobEffect> IRON_BOUND = EFFECTS.register("iron_bound", com.waylays.arcanes.effect.IronBoundEffect::new);

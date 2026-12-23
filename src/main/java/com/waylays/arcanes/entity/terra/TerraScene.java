@@ -60,14 +60,12 @@ import java.util.UUID;
  * <li>{@link Kind#PRISON}: pillars closing on one foe, or round several (Telluric Prison).</li>
  * <li>{@link Kind#DANCE}: eight shards of obsidian round the caster, sent, scattered, or joined in a blade (Obsidian Dance).</li>
  * <li>{@link Kind#STRIDE}: the strength of a colossus (Colossus Stride), rooted while its bearer stands still.</li>
- * <li>{@link Kind#CATHEDRAL}: a nave of giant crystals (Crystal Cathedral); {@link Kind#GROWTH}: one more cluster, grown at
- * the end of a vein.</li>
  * <li>{@link Kind#JUDGMENT}: a hand of rock that rises, then falls (Titan's Judgment).</li>
  * <li>{@link Kind#TREMOR}: a small shock in the ground (a landing).</li>
  * </ul>
  */
 public class TerraScene extends SpellEffectEntity {
-    public enum Kind { STRIKE, BASTION, LANCE, SHARD, PRISON, DANCE, STRIDE, CATHEDRAL, GROWTH, JUDGMENT, TREMOR }
+    public enum Kind { STRIKE, BASTION, LANCE, SHARD, PRISON, DANCE, STRIDE, JUDGMENT, TREMOR }
 
     /** Seismic Strike: blocks the wave runs each tick, how long its cracks stay, the share of its strength lost at its end. */
     public static final float WAVE_SPEED = 1.15f, WAVE_LOSS = .65f;
@@ -85,9 +83,6 @@ public class TerraScene extends SpellEffectEntity {
     public static final float DANCE_REACH = 16, BLADE_REACH = 6.5f;
     /** Colossus Stride: ticks without a step before each degree of anchoring. */
     public static final int ANCHOR_EVERY = 20, ANCHORS = 3;
-    /** Crystal Cathedral: when its crystals burst out, how long they take, how long to break; a vein's way to a new cluster. */
-    public static final int GROW_AT = 12, GROWING = 9, SHATTER = 16, VEIN = 9;
-    public static final float VEIN_REACH = 11;
     /** Titan's Judgment: the hand comes out, is up, hangs, lands, falls apart, is gone. */
     public static final int EMERGE = 14, RISEN = 44, HANG = 53, SLAM = 59, CRUMBLE = 80, HAND_END = 116;
     public static final float HAND_HEIGHT = 13;
@@ -119,8 +114,6 @@ public class TerraScene extends SpellEffectEntity {
     private float fell;
     private boolean landed = true;
     private Vec3 last = Vec3.ZERO;
-    /** The cathedral: where its crystals stand, those grown later among them. */
-    private final List<Vec3> crystals = new ArrayList<>();
     /** Client: what the renderer worked out once for this scene (the ground's heights under it, say). */
     @Nullable
     public Object cache;
@@ -246,7 +239,7 @@ public class TerraScene extends SpellEffectEntity {
 
     /** Its caster sends it away: it falls apart. */
     public void sentAway() {
-        endIn(getKind() == Kind.CATHEDRAL ? SHATTER : FALL_APART);
+        endIn(FALL_APART);
     }
 
     /** Server: the scene of {@code kind} {@code caster} has at work within {@code reach} blocks of them, if any (one still going). */
@@ -344,8 +337,6 @@ public class TerraScene extends SpellEffectEntity {
             case PRISON -> prison();
             case DANCE -> dance(caster);
             case STRIDE -> stride(caster);
-            case CATHEDRAL -> cathedral();
-            case GROWTH -> growth();
             case JUDGMENT -> judgment(caster);
             case TREMOR -> {
             }
@@ -387,11 +378,6 @@ public class TerraScene extends SpellEffectEntity {
                 case LANCE -> {
                     if (caster != null) {
                         TerraSpell.closeRecast(ModSpells.SCHIST_LANCE.get(), caster);
-                    }
-                }
-                case CATHEDRAL -> {
-                    if (caster != null) {
-                        TerraSpell.closeRecast(ModSpells.CRYSTAL_CATHEDRAL.get(), caster);
                     }
                 }
                 case PRISON -> {
@@ -592,24 +578,18 @@ public class TerraScene extends SpellEffectEntity {
             boolean wall = block.getType() != HitResult.Type.MISS;
             Vec3 stop = wall ? block.getLocation() : to;
             LivingEntity first = null;
-            Entity pillar = null;
             double near = Double.MAX_VALUE;
-            for (Entity e : level().getEntities(this, new AABB(from, stop).inflate(wide + .3), e -> e instanceof LivingEntity || e instanceof CrystalPillar)) {
+            for (Entity e : level().getEntities(this, new AABB(from, stop).inflate(wide + .3), e -> e instanceof LivingEntity)) {
                 Vec3 f = from;
-                double d = e.getBoundingBox().inflate(e instanceof CrystalPillar ? 0 : wide).clip(from, stop).map(p -> p.distanceToSqr(f))
-                        .orElse(e.getBoundingBox().inflate(e instanceof CrystalPillar ? 0 : wide).contains(from) ? 0. : Double.MAX_VALUE);
-                if (d < near && (e instanceof CrystalPillar || e instanceof LivingEntity l && l.isAlive() && !l.isSpectator() && !SpellUtil.isAlly(getLivingOwner(), l))) {
+                double d = e.getBoundingBox().inflate(wide).clip(from, stop).map(p -> p.distanceToSqr(f))
+                        .orElse(e.getBoundingBox().inflate(wide).contains(from) ? 0. : Double.MAX_VALUE);
+                if (d < near && e instanceof LivingEntity l && l.isAlive() && !l.isSpectator() && !SpellUtil.isAlly(getLivingOwner(), l)) {
                     near = d;
-                    first = e instanceof LivingEntity l ? l : null;
-                    pillar = first == null ? e : null;
+                    first = l;
                 }
             }
             if (first != null) {
                 land(first.getBoundingBox().getCenter(), first, whole);
-                return;
-            }
-            if (pillar != null) {
-                land(from.add(way.scale(Math.sqrt(near))), null, whole);
                 return;
             }
             if (!wall) {
@@ -945,141 +925,6 @@ public class TerraScene extends SpellEffectEntity {
             if (hurt(e, power * (.7f + Math.min(1.3f, height * .1f)))) {
                 thrown(e, caster.position(), .45, .38);
             }
-        }
-    }
-
-    // ---------------------------------------------------------------- Crystal Cathedral
-
-    /**
-     * One crystal of the cathedral: where it stands (across the nave, along it), its height, how thick it is, the way it leans
-     * (across, along), when it comes, its colour (0: turquoise, 1: violet).
-     */
-    public record Crystal(float x, float z, float tall, float thick, float leanX, float leanZ, float at, float hue) {}
-
-    /** The crystals of a cathedral: two rows of columns, taller towards the choir, a crown of spires behind it, two before its door. */
-    public static final List<Crystal> CHURCH = church();
-
-    private static List<Crystal> church() {
-        List<Crystal> out = new ArrayList<>();
-        for (int row = 0; row < 4; row++) {
-            for (int side = -1; side <= 1; side += 2) {
-                out.add(new Crystal(side * 3.7f, -4.5f + row * 3, 6.2f + row * .5f, .62f, -side * .06f, 0, GROW_AT + row * 2.2f, row % 2 == 0 ? 0 : .85f));
-            }
-        }
-        for (int side = -1; side <= 1; side += 2) {
-            out.add(new Crystal(side * 4.6f, -7.6f, 9.4f, .82f, side * .04f, -.03f, GROW_AT, .3f));
-            out.add(new Crystal(side * 2.9f, 7.3f, 9.8f, .85f, side * .07f, .05f, GROW_AT + 9, .9f));
-        }
-        out.add(new Crystal(0, 8.6f, 14.5f, 1.25f, 0, .05f, GROW_AT + 11, .15f));
-        return List.copyOf(out);
-    }
-
-    /** Where {@code c} stands on the ground of this cathedral (flat: its height is the ground's own there). */
-    public Vec3 stands(Crystal c) {
-        Vec3 f = aim(), right = new Vec3(-f.z, 0, f.x);
-        return position().add(right.scale(c.x * getSize())).add(f.scale(c.z * getSize()));
-    }
-
-    private void cathedral() {
-        if (tickCount == 1) {
-            sound(ModSounds.TERRA_QUAKE.get(), 2.4f, .8f);
-        }
-        for (Crystal c : CHURCH) {
-            if (tickCount == Math.round(c.at)) {
-                Vec3 at = Ground.near(level(), stands(c), 4, 6);
-                crystals.add(at);
-                burstOut(at, c.thick * getSize(), c.tall * getSize(), 1);
-            }
-        }
-        if (tickCount == GROW_AT) {
-            sound(ModSounds.TERRA_CRYSTAL.get(), 4, 1);
-            SpellUtil.cameraShake(level(), position(), 22, 20);
-        }
-        if (tickCount % 10 == 0 && tickCount > GROW_AT && tickCount < getLife() - SHATTER) {
-            // In the nave, its foes' steps are heavy
-            for (LivingEntity e : enemies(5 * getSize(), position())) {
-                effect(e, MobEffects.MOVEMENT_SLOWDOWN, 25, 0);
-            }
-        }
-        if (tickCount == getLife() - SHATTER) {
-            sound(SoundEvents.GLASS_BREAK, 4, .5f);
-            sound(SoundEvents.AMETHYST_CLUSTER_BREAK, 4, .6f);
-            for (Vec3 at : crystals) {
-                crumbs(at.add(0, 2, 0), Blocks.AMETHYST_BLOCK.defaultBlockState(), 12, .8);
-            }
-        }
-    }
-
-    /** A crystal comes out of the ground: who stands there is hurt and pushed aside, and it is solid from then on. */
-    private void burstOut(Vec3 at, float thick, float tall, float share) {
-        rubble(at, 24, thick, .2);
-        soundAt(at, SoundEvents.AMETHYST_BLOCK_PLACE, 2, .5f + .3f * random.nextFloat());
-        float r = thick + .25f;
-        for (LivingEntity e : enemies(r + 1, at.add(0, .8, 0))) {
-            if (hit.add(e.getUUID()) && hurt(e, power * share)) {
-                thrown(e, at, .55, .55);
-            }
-        }
-        // No one is caught inside it
-        for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(r, 0, r).expandTowards(0, tall * .7, 0), LivingEntity::isAlive)) {
-            Vec3 out = e.position().subtract(at).multiply(1, 0, 1);
-            out = out.lengthSqr() < 1.0E-3 ? aim().scale(-1) : out.normalize();
-            Vec3 to = at.add(out.scale(r + e.getBbWidth() / 2 + .05));
-            Vec3 foot = Ground.near(level(), new Vec3(to.x, e.getY(), to.z), 1, 2);
-            if (level().noCollision(e, e.getBoundingBox().move(foot.subtract(e.position())))) {
-                e.teleportTo(foot.x, foot.y, foot.z);
-            }
-        }
-        LivingEntity caster = getLivingOwner();
-        if (caster != null) {
-            CrystalPillar.raise(level(), caster, at, r * 1.75f, tall * .72f, Math.max(20, getLife() - SHATTER - tickCount));
-        }
-    }
-
-    /** The nearest crystal of this cathedral to {@code at} a vein can run from, if one is near enough. */
-    @Nullable
-    public Vec3 rootFor(Vec3 at) {
-        Vec3 best = null;
-        for (Vec3 c : crystals) {
-            if (c.distanceTo(at) <= VEIN_REACH && (best == null || c.distanceToSqr(at) < best.distanceToSqr(at))) {
-                best = c;
-            }
-        }
-        return best;
-    }
-
-    /** A vein runs from the nearest crystal to {@code at}, and new crystals grow there; null if none is near enough. */
-    @Nullable
-    public TerraScene grow(LivingEntity caster, Vec3 at) {
-        Vec3 from = rootFor(at);
-        if (from == null || age(0) > getLife() - SHATTER - 20) {
-            return null;
-        }
-        // Not in a crystal that is already there
-        Vec3 away = at.subtract(from).multiply(1, 0, 1);
-        if (away.length() < 2.4) {
-            away = away.lengthSqr() < .01 ? aim() : away.normalize();
-            at = Ground.near(level(), from.add(away.scale(2.4)), 3, 4);
-        }
-        TerraScene s = spawn(level(), caster, spell, spellLevel, Kind.GROWTH, at, from.subtract(at), (float) from.distanceTo(at), getLife() - (int) age(0), power);
-        crystals.add(at);
-        soundAt(from, SoundEvents.AMETHYST_BLOCK_RESONATE, 2.5f, .8f);
-        return s;
-    }
-
-    private void growth() {
-        if (tickCount == VEIN) {
-            soundAt(position(), ModSounds.TERRA_CRYSTAL.get(), 2, 1.35f);
-            SpellUtil.cameraShake(level(), position(), 8, 10);
-            for (LivingEntity e : enemies(2.8, position().add(0, .6, 0))) {
-                if (hit.add(e.getUUID()) && hurt(e, power * .8f)) {
-                    thrown(e, position(), .5, .5);
-                }
-            }
-            burstOut(position(), .8f, 4.6f, .8f);
-        }
-        if (tickCount == getLife() - SHATTER) {
-            crumbs(position().add(0, 1.5, 0), Blocks.AMETHYST_BLOCK.defaultBlockState(), 16, .8);
         }
     }
 

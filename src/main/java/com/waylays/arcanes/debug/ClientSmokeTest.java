@@ -301,8 +301,6 @@ public final class ClientSmokeTest {
                 case "black_doppelganger", "false_presence", "thousand_faces" -> new int[]{8, 22, 48};
                 // The hand out of the ground, over its foe, fallen
                 case "titan_judgment" -> new int[]{34, 54, 66};
-                // Its crystals coming out, then grown
-                case "crystal_cathedral" -> new int[]{16, 36, 50};
                 // The arm on, its cannon firing, its panel open over the arm as its bearer sees it
                 case "arcane_prosthesis" -> new int[]{14, 33, 50};
                 // Rising, then its rams at work
@@ -859,7 +857,6 @@ public final class ClientSmokeTest {
                     : school.equals(ModSchools.ALPHARD_RESOURCE) ? ModItems.ALPHARD_CODEX.get()
                     : school.equals(ModSchools.UMBRA_RESOURCE) ? ModItems.ECLIPSE_CODEX.get()
                     : school.equals(ModSchools.STEAM_RESOURCE) ? ModItems.STEAM_CODEX.get()
-                    : school.equals(ModSchools.ILLUSION_RESOURCE) ? ModItems.ILLUSION_CODEX.get()
                     : school.equals(ModSchools.MAGNET_RESOURCE) ? ModItems.MAGNET_CODEX.get()
                     : school.equals(ModSchools.TERRA_RESOURCE) ? ModItems.TERRA_CODEX.get() : ModItems.GOLDEN_GRIMOIRE.get();
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(book));

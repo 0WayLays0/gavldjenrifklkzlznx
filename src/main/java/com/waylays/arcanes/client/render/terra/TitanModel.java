@@ -101,11 +101,10 @@ final class TitanModel {
         float open = (1 - end) * ramp(age, 0, 6);
         for (int k = 0; k < 9; k++) {
             float a = (k + .35f * swing(k, 1)) * Mth.TWO_PI / 9, far = reach * (.8f + .3f * rnd(k, 2)), shown = after < 0 ? Math.min(age * .22f, far * .45f) : far * .45f + after * 1.5f;
-            Heat heat = after < 0 ? x -> .75f + .2f * Mth.sin(age * .2f - x) : x -> Mth.clamp(1.2f - Math.max(0, after - x * .6f) / 46, 0, 1);
-            fissure(ps, b, land, new Vector3f(), new Vector3f(Mth.cos(a), 0, Mth.sin(a)), far, shown, after < 0 ? .22f : .40f, heat, open, k * 11, age, light);
+            fissure(ps, b, land, new Vector3f(), new Vector3f(Mth.cos(a), 0, Mth.sin(a)), far, shown, after < 0 ? .22f : .40f, open, k * 11, light);
             for (int j = 1; j < 3 && after > 0; j++) {
                 float t = a + (j == 1 ? .55f : -.6f), at = far * .3f * j;
-                fissure(ps, b, land, new Vector3f(Mth.cos(a) * at, 0, Mth.sin(a) * at), new Vector3f(Mth.cos(t), 0, Mth.sin(t)), reach * .33f, after * 1.4f - at, .18f, x -> heat.at(at + x) * .9f, open, k * 7 + j, age, light);
+                fissure(ps, b, land, new Vector3f(Mth.cos(a) * at, 0, Mth.sin(a) * at), new Vector3f(Mth.cos(t), 0, Mth.sin(t)), reach * .33f, after * 1.4f - at, .18f, open, k * 7 + j, light);
             }
         }
         // The blocks of the ground: heaved up round the wrist, then flung up by the blow, ring after ring
@@ -139,7 +138,7 @@ final class TitanModel {
         if (after > 0 && after < 16) {
             float t = after / 16;
             BossMesh.pool(BossMesh.light(b, BossMesh.RING), ps.last(), 0, .3f, 0, reach * 2.6f * (1 - (1 - t) * (1 - t)), 0, BossMesh.glow(0xFFD890, .9f * (1 - t)), FULL);
-            BossMesh.pool(BossMesh.light(b, BossMesh.RING), ps.last(), 0, .2f, 0, reach * 1.7f * (1 - (1 - t) * (1 - t)), 1, BossMesh.glow(HOT, .7f * (1 - t)), FULL);
+            BossMesh.pool(BossMesh.light(b, BossMesh.RING), ps.last(), 0, .2f, 0, reach * 1.7f * (1 - (1 - t) * (1 - t)), 1, BossMesh.glow(DUST, .5f * (1 - t)), FULL);
             glow(ps, b, view, new Vector3f(0, 1.4f, 0), reach * 1.9f, 0xFFC070, .95f * (1 - ramp(after, 0, 7)));
         }
         for (int i = 0; i < 110; i++) {
@@ -220,7 +219,7 @@ final class TitanModel {
             glow(ps, b, view, palm, 9 * size, GOLD, .22f * breath * (1 - fall) + .10f * climb);
             if (breath > 0) {
                 // The place it will come down on
-                BossMesh.pool(BossMesh.light(b, BossMesh.RING), ps.last(), 0, .1f, 0, TerraScene.slamRadius(size) * 2 * (1.05f - .1f * breath), 0, BossMesh.glow(HOT, .55f * breath), FULL);
+                BossMesh.pool(BossMesh.light(b, BossMesh.RING), ps.last(), 0, .1f, 0, TerraScene.slamRadius(size) * 2 * (1.05f - .1f * breath), 0, BossMesh.glow(GOLD, .5f * breath), FULL);
             }
         }
     }

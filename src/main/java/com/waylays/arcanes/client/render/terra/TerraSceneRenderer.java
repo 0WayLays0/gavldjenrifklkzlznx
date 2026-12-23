@@ -60,8 +60,6 @@ public class TerraSceneRenderer extends EntityRenderer<TerraScene> {
             case SHARD -> TerraModels.shard(s, age, since, ps, buffer, view, light);
             case PRISON -> TerraModels.prison(s, land(s, false), age, ps, buffer, view, light);
             case DANCE -> TerraModels.dance(s, age, since, pt, feet, ps, buffer, view, light);
-            case CATHEDRAL -> CathedralModel.cathedral(s, land(s, false), age, ps, buffer, view, light);
-            case GROWTH -> CathedralModel.growth(s, land(s, false), age, ps, buffer, view, light);
             case JUDGMENT -> TitanModel.judgment(s, land(s, false), age, ps, buffer, view, light);
         }
         buffer.flush(out);

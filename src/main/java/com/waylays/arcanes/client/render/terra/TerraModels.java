@@ -89,13 +89,11 @@ final class TerraModels {
             }
             cracked(ps, b, land, t.x, t.z, t.high > .5f, .85f * Math.min(1, since / 3) * (1 - end), light);
         }
-        Heat heat = x -> Mth.clamp(1.15f - Math.max(0, age - x / TerraScene.WAVE_SPEED - 6) / 40, 0, 1);
-        fissure(ps, b, land, new Vector3f(dir).mul(.3f), dir, len, front, .42f, heat, 1 - end, s.getId(), age, light);
+        fissure(ps, b, land, new Vector3f(dir).mul(.3f), dir, len, front, .42f, 1 - end, s.getId(), light);
         for (int i = 1; i < way.size(); i += 2) {
             float a = (i % 4 == 1 ? 1 : -1) * (.55f + .5f * rnd(i, 5)), l = 1.1f + .07f * i + rnd(i, 6);
             Vector3f d = new Vector3f(dir).rotateY(a), from = new Vector3f((float) (way.get(i).x - here.x), 0, (float) (way.get(i).z - here.z));
-            int at = i;
-            fissure(ps, b, land, from, d, l, (front - i) * .8f, .17f * s.waveLeft(i) + .05f, x -> heat.at(at + x) * .9f, 1 - end, i * 7, age, light);
+            fissure(ps, b, land, from, d, l, (front - i) * .8f, .17f * s.waveLeft(i) + .05f, 1 - end, i * 7, light);
         }
         for (int i = 0; i < way.size(); i++) {
             float since = age - i / TerraScene.WAVE_SPEED, left = s.waveLeft(i);
@@ -112,7 +110,7 @@ final class TerraModels {
                 }
             }
             if (since > -1 && since < 5) {
-                glow(ps, b, view, new Vector3f(at).add(0, .5f, 0), 3.2f, HOT, .55f * (1 - Math.abs(since - 1) / 5) * left);
+                glow(ps, b, view, new Vector3f(at).add(0, .5f, 0), 3.2f, DUST, .3f * (1 - Math.abs(since - 1) / 5) * left);
             }
         }
         if (age < 9) {
@@ -122,8 +120,8 @@ final class TerraModels {
 
     /** The mark of a blow on the ground: a ring running out, a flash. */
     private static void blow(PoseStack ps, MultiBufferSource b, View view, float r, float t) {
-        BossMesh.pool(BossMesh.light(b, BossMesh.RING), ps.last(), 0, .08f, 0, r * 2 * ramp(t, -.3f, 1), 0, BossMesh.glow(0xFFC080, .8f * (1 - t)), FULL);
-        glow(ps, b, view, new Vector3f(0, .4f, 0), 3.5f, 0xFFB060, .9f * (1 - t) * (1 - t));
+        BossMesh.pool(BossMesh.light(b, BossMesh.RING), ps.last(), 0, .08f, 0, r * 2 * ramp(t, -.3f, 1), 0, BossMesh.glow(DUST, .6f * (1 - t)), FULL);
+        glow(ps, b, view, new Vector3f(0, .4f, 0), 3.5f, DUST, .5f * (1 - t) * (1 - t));
     }
 
     static void tremor(TerraScene s, Land land, float age, PoseStack ps, MultiBufferSource b, View view, int light) {
@@ -146,7 +144,7 @@ final class TerraModels {
         for (int k = 0; k < 6; k++) {
             float a = k * Mth.TWO_PI / 6 + swing(s.getId() + k, 1) * .4f;
             fissure(ps, b, land, new Vector3f(), new Vector3f(Mth.cos(a), 0, Mth.sin(a)), r * (.6f + .35f * rnd(k, 2)), age * 1.1f, .16f,
-                    x -> Mth.clamp(1.1f - age / 18, 0, 1), 1 - end, k * 5 + s.getId(), age, light);
+                    1 - end, k * 5 + s.getId(), light);
         }
         thrown(ps, b, LUMPS, RUBBLE, new Vector3f(), 12, .17f, .42f, .26f, age, 0, s.getId(), light);
         for (int k = 0; k < 18; k++) {
@@ -215,7 +213,7 @@ final class TerraModels {
             for (int i = 0; i < 3; i++) {
                 float a = i * Mth.TWO_PI / 3 + level * .9f;
                 fissure(ps, b, land, new Vector3f(feet), new Vector3f(Mth.cos(a), 0, Mth.sin(a)), .7f + .45f * level, level < rooted ? 9 : since * .3f, .1f + .02f * level,
-                        x -> .72f + .2f * Mth.sin(age * .12f - x * 3), 1, level * 9 + i, age, light);
+                        1, level * 9 + i, light);
             }
         }
         if (rooted > 0) {
@@ -393,12 +391,12 @@ final class TerraModels {
             // The stone that closes it
             stone(ps, b, LUMPS[2], TerraLook.COBBLED_DEEPSLATE, new Vector3f(0, 3.12f - (1 - spring((age - 2) / (TerraScene.PRISON_RISE - 1.5f))) * 4 - Math.max(0, over) * .3f, 0), new Quaternionf(), .68f * (1 - ramp(over, 7, 12)), WHITE, light);
         }
-        // The seal of it: a ring of fire under the ground, seen through its cracks
+        // The ground split all round it
         float open = ramp(age, 0, 5) * (1 - ramp(over, 0, 9));
         for (int i = 0; i < (pen ? 14 : 6); i++) {
             float a = i * Mth.TWO_PI / (pen ? 14 : 6), step = Mth.TWO_PI / (pen ? 14 : 6) * r;
             Vector3f at = new Vector3f(Mth.cos(a) * r, 0, Mth.sin(a) * r);
-            fissure(ps, b, land, at, new Vector3f(-Mth.sin(a + .12f), 0, Mth.cos(a + .12f)), step * 1.05f, 9, pen ? .17f : .11f, x -> .8f + .18f * Mth.sin(age * .14f + x + a * 2), open, i * 3, age, light);
+            fissure(ps, b, land, at, new Vector3f(-Mth.sin(a + .12f), 0, Mth.cos(a + .12f)), step * 1.05f, 9, pen ? .17f : .11f, open, i * 3, light);
         }
         if (age < 16) {
             for (int i = 0; i < (pen ? 34 : 14); i++) {

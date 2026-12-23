@@ -14,10 +14,10 @@ import org.joml.Matrix3f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-/** What the drawings of Earth and Stone share: stones placed and turned, the ground's own blocks thrown up, fissures with lava in them. */
+/** What the drawings of Earth and Stone share: stones placed and turned, the ground's own blocks thrown up, fissures. */
 final class TerraKit {
     static final int FULL = LightTexture.FULL_BRIGHT, WHITE = 0xFFFFFFFF;
-    static final int HOT = 0xFF7A1E, GOLD = 0xFFC23C, VIOLET = 0x9A4DFF, TURQUOISE = 0x46E2D6, DUST = 0xD6C8B0;
+    static final int GOLD = 0xFFC23C, VIOLET = 0x9A4DFF, DUST = 0xD6C8B0;
 
     private TerraKit() {}
 
@@ -118,17 +118,15 @@ final class TerraKit {
 
     /**
      * The ground split from {@code from} along {@code dir} (flat, unit), {@code len} blocks in all, open as far as {@code reach}:
-     * its edges in steps of the game's pixels, lava in it as hot as {@code heat} says at each place, {@code open} (0 to 1) its width.
+     * its edges in steps of the game's pixels, broken stone at its lips, darker the deeper it goes, {@code open} (0 to 1) its width.
      */
-    static void fissure(PoseStack ps, MultiBufferSource buffer, Land land, Vector3f from, Vector3f dir, float len, float reach, float wide, Heat heat, float open,
-                        int seed, float age, int light) {
+    static void fissure(PoseStack ps, MultiBufferSource buffer, Land land, Vector3f from, Vector3f dir, float len, float reach, float wide, float open, int seed, int light) {
         if (open <= .01f) {
             return;
         }
         PoseStack.Pose p = ps.last();
-        VertexConsumer rock = solid(buffer, TerraLook.COBBLED_DEEPSLATE), lava = solid(buffer, TerraLook.LAVA), glow = BossMesh.light(buffer, BossMesh.GLOW);
+        VertexConsumer rock = solid(buffer, TerraLook.COBBLED_DEEPSLATE);
         Vector3f side = new Vector3f(-dir.z, 0, dir.x);
-        int frame = Mth.floor(age * .5f) % TerraLook.LAVA_FRAMES;
         float step = .25f;
         for (int i = 0; i * step < Math.min(len, reach); i++) {
             float s = i * step, taper = Math.min(1, (len - s) / (len * .55f)) * Math.min(1, .45f + s * .8f);
@@ -138,19 +136,11 @@ final class TerraKit {
             if (Float.isNaN(y)) {
                 continue;
             }
-            float h = heat.at(s);
-            strip(rock, p, x, y + .014f, z, dir, side, step, w + (rnd(seed, i + 500) < .5f ? 1 : 2) / 16f, 0, s, 1, 0xFF3A3634, light);
-            int hue = h > .6f ? BossMesh.mix(0xE08050, 0xFFFFFF, (h - .6f) / .4f) : h > .25f ? BossMesh.mix(0x501E14, 0xE08050, (h - .25f) / .35f) : BossMesh.mix(0x140C0A, 0x501E14, h / .25f);
-            strip(lava, p, x, y + .026f, z, dir, side, step, w, frame / (float) TerraLook.LAVA_FRAMES, s, 1f / TerraLook.LAVA_FRAMES, 0xFF000000 | hue, h > .2f ? FULL : light);
-            if (h > .1f && i % 3 == 0) {
-                BossMesh.pool(glow, p, x, y + .05f, z, 1.3f + w * 3, 0, BossMesh.glow(HOT, .42f * h * open), FULL);
-            }
+            strip(rock, p, x, y + .014f, z, dir, side, step, w + (rnd(seed, i + 500) < .5f ? 1 : 2) / 16f, 0, s, 1, 0xFF8A827C, light);
+            strip(rock, p, x, y + .020f, z, dir, side, step, w, 0, s + .5f, 1, 0xFF38322E, light);
+            // The bottom, out of any light's reach
+            strip(rock, p, x, y + .026f, z, dir, side, step, Math.max(w > .1f ? 1 / 16f : 0, w - 2 / 16f), 0, s, 1, 0xFF090706, light);
         }
-    }
-
-    /** How hot the lava is {@code s} blocks along a fissure. */
-    interface Heat {
-        float at(float s);
     }
 
     private static float pixel(float x) {

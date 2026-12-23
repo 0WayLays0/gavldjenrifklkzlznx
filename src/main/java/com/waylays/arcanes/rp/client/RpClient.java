@@ -83,8 +83,7 @@ public final class RpClient {
         }
     }
 
-    /** Whether names are shown over heads. */
-    public static boolean nameplates() {
+    private static boolean nameplates() {
         if (namesHidden) {
             return false;
         }

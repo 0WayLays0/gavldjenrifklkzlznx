@@ -15,14 +15,14 @@ from PIL import Image, ImageDraw, ImageFilter
 import codex_kit as ck
 import gen_assets as g
 from alphard_assets import _tile_noise, _ridged, _ramp, _shade, _blend, _cells
-from umbra_assets import RATE, _band, _done, _hall, _high, _img, _light, _low, _noise, _t, write_ogg
+from umbra_assets import RATE, _band, _done, _hall, _high, _img, _low, _noise, _t, write_ogg
 
 DIR = "textures/entity/terra/"
 BG = (54, 42, 34)
 NIGHT = (16, 12, 10)
-AMBER = (255, 176, 64)
 GOLD = (255, 208, 96)
-TURQUOISE = (70, 226, 214)
+DUST = (214, 200, 176)
+CRACK = (26, 19, 16)
 VIOLET = (170, 96, 255)
 
 
@@ -119,6 +119,11 @@ def obsidian(size=64):
     return _img(rgb)
 
 
+def _light(k, colour=(255, 255, 255)):
+    """Light to be added: {k} (0 to 1) of {colour} on black."""
+    return _img(np.clip(k, 0, 1)[..., None] * np.array(colour, float))
+
+
 def skin_veins():
     """Mineral veins over a player's skin (laid out as one: 64 by 64, a pixel for each of the skin's), light on black."""
     size = 64
@@ -184,14 +189,14 @@ def _icon(draw):
 
 def strike_icon():
     def draw(d, img, S):
-        g.glow_spot(img, .5 * S, .66 * S, .62 * S, AMBER, 1.0)
+        g.glow_spot(img, .5 * S, .66 * S, .62 * S, DUST, .8)
         # The ground broken in slabs, tipped up round the blow
         _rock(img, S, "titan", [(0, .72), (.3, .58), (.42, .8), (.3, 1), (0, 1)], 1.05)
         _rock(img, S, "titan", [(1, .7), (.72, .56), (.58, .8), (.7, 1), (1, 1)], .85)
         _rock(img, S, "titan", [(.36, .86), (.5, .78), (.66, .86), (.7, 1), (.3, 1)], .7)
         for pts in ([(.5, .74), (.4, .84), (.3, .8), (.16, .9)], [(.5, .74), (.62, .86), (.74, .8), (.9, .92)]):
-            _zig(d, S, pts, AMBER, .05)
-            _zig(d, S, pts, (255, 240, 200), .02)
+            _zig(d, S, pts, DUST, .06)
+            _zig(d, S, pts, CRACK, .036)
         # A fist of stone coming down
         _rock(img, S, "granite", [(.36, .02), (.64, .02), (.62, .24), (.38, .24)], .85)
         _rock(img, S, "granite", [(.28, .22), (.72, .22), (.78, .42), (.7, .62), (.3, .62), (.22, .42)], 1.1)
@@ -234,7 +239,7 @@ def lance_icon():
 
 def prison_icon():
     def draw(d, img, S):
-        g.glow_spot(img, .5 * S, .6 * S, .4 * S, AMBER, 1.0)
+        g.glow_spot(img, .5 * S, .6 * S, .4 * S, DUST, .9)
         d.ellipse((.42 * S, .4 * S, .58 * S, .56 * S), fill=(20, 14, 12, 255))
         d.rounded_rectangle((.38 * S, .54 * S, .62 * S, .92 * S), radius=int(.05 * S), fill=(20, 14, 12, 255))
         for x0, x1, f in ((.02, .32, 1.2), (.98, .66, .85), (.26, .43, 1.05), (.74, .58, .8)):
@@ -263,26 +268,16 @@ def dance_icon():
 
 def stride_icon():
     def draw(d, img, S):
-        g.glow_spot(img, .5 * S, .9 * S, .5 * S, AMBER, 1.0)
+        g.glow_spot(img, .5 * S, .9 * S, .5 * S, GOLD, .7)
         # A leg of stone coming down, veins alight in it
         _rock(img, S, "basalt", [(.34, .0), (.72, .0), (.7, .34), (.38, .36)], 1.25)
         _rock(img, S, "basalt", [(.32, .3), (.74, .28), (.76, .62), (.36, .64)], 1.6)
         _rock(img, S, "basalt", [(.36, .6), (.76, .58), (.8, .84), (.1, .84), (.14, .7)], 1.3)
         for pts in ([(.5, .02), (.56, .16), (.48, .3), (.58, .44), (.5, .58)], [(.58, .44), (.68, .52)], [(.5, .62), (.4, .74), (.24, .76)]):
-            _zig(d, S, pts, AMBER, .045)
+            _zig(d, S, pts, GOLD, .045)
             _zig(d, S, pts, (255, 238, 190), .018)
         for pts in ([(.44, .86), (.3, .94), (.1, .92)], [(.6, .86), (.76, .95), (.94, .9)]):
-            _zig(d, S, pts, AMBER, .045)
-    return _icon(draw)
-
-
-def cathedral_icon():
-    def draw(d, img, S):
-        g.glow_spot(img, .5 * S, .5 * S, .62 * S, (90, 160, 230), .9)
-        for x, y, w, h, c, lean in ((.14, .96, .06, .42, VIOLET, -.02), (.86, .96, .06, .42, TURQUOISE, .02), (.3, .98, .075, .62, TURQUOISE, 0),
-                                    (.7, .98, .075, .62, VIOLET, 0), (.5, 1.0, .1, .94, TURQUOISE, 0)):
-            _gem(d, S, x, y, w, h, c, lean)
-        g.glow_spot(img, .5 * S, .3 * S, .2 * S, (255, 255, 255), .7)
+            _zig(d, S, pts, DUST, .05)
     return _icon(draw)
 
 
@@ -302,7 +297,7 @@ def judgment_icon():
 
 
 ICONS = (("seismic_strike", strike_icon), ("granite_bastion", bastion_icon), ("schist_lance", lance_icon), ("telluric_prison", prison_icon),
-         ("obsidian_dance", dance_icon), ("colossus_stride", stride_icon), ("crystal_cathedral", cathedral_icon), ("titan_judgment", judgment_icon))
+         ("obsidian_dance", dance_icon), ("colossus_stride", stride_icon), ("titan_judgment", judgment_icon))
 
 
 def effect_icons():
@@ -323,13 +318,13 @@ def effect_icons():
     def colossus(d, img):
         _rock(img, S, "basalt", [(.14, .3), (.5, .1), (.88, .3), (.88, .66), (.6, .92), (.2, .84)], 1.7)
         for pts in ([(.5, .14), (.44, .36), (.58, .52), (.46, .86)], [(.58, .52), (.84, .46)], [(.44, .36), (.18, .44)]):
-            _zig(d, S, pts, AMBER, .07)
+            _zig(d, S, pts, GOLD, .07)
 
     def anchored(d, img):
         _rock(img, S, "basalt", [(.36, .02), (.64, .02), (.64, .5), (.36, .5)], 1.7)
         _rock(img, S, "titan", [(.06, .62), (.3, .42), (.7, .42), (.94, .62), (.8, .74), (.2, .74)], 1.2)
         for pts in ([(.5, .72), (.5, .98)], [(.3, .72), (.14, .94)], [(.7, .72), (.86, .94)]):
-            _zig(d, S, pts, AMBER, .08)
+            _zig(d, S, pts, GOLD, .08)
 
     def fatigue(d, img):
         _rock(img, S, "titan", [(.2, .3), (.44, .12), (.5, .4), (.36, .64), (.5, .92), (.2, .78)], 1.0)
@@ -419,20 +414,6 @@ def sound_shards():
     return _done(_hall(out, .9, 1223, .3, 6500), .8)
 
 
-def sound_crystal():
-    """3 s: crystals bursting out of the ground and singing."""
-    t = _t(3.0)
-    crack = _band(_noise(3.0, 1231), 900, 8000) * np.exp(-t / .07) * .8 + _boom(t, 0, 160, 46, .05, .3)
-    song = np.zeros_like(t)
-    rng = np.random.default_rng(1232)
-    for i, f in enumerate((392, 587.3, 784, 880, 1174.7, 1568, 1760)):
-        s = np.clip(t - .05 * i, 0, None)
-        for det in (-.0015, .0015):
-            song += np.sin(2 * np.pi * f * (1 + det) * s + rng.random() * 6) * np.exp(-s / (1.3 - .1 * i)) * np.clip(s / .02, 0, 1) * .3
-        song += np.sin(2 * np.pi * f * 2.76 * s) * np.exp(-s / .2) * .12
-    return _done(_hall(crack + song + _grains(3.0, 1233, 26, .02, .8, 1200, 5000, .05) * .4, 2.2, 1234, .42, 7000), .85)
-
-
 def sound_titan():
     """4.2 s: something vast rising: the ground groans, tears, rocks grind up over each other."""
     t = _t(4.2)
@@ -454,7 +435,7 @@ def sound_impact():
     return _done(_hall(np.tanh((hit + roll) * 1.4) + _grains(4.0, 1253, 90, .25, 3.0, 110, 900, .09) * .35, 2.4, 1254, .32, 1700), .97, .3)
 
 
-SOUNDS = {"terra.quake": sound_quake, "terra.slabs": sound_slabs, "terra.shards": sound_shards, "terra.crystal": sound_crystal, "terra.titan": sound_titan,
+SOUNDS = {"terra.quake": sound_quake, "terra.slabs": sound_slabs, "terra.shards": sound_shards, "terra.titan": sound_titan,
           "terra.impact": sound_impact}
 
 

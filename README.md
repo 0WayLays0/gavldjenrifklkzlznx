@@ -702,8 +702,8 @@ Chair, os, gueule, icônes et codex dessinés pour l'addon (`tools/alphard_asset
 
 ### Terre et Roche (Earth and Stone)
 
-Huit sorts de pierre, d'après la fiche donnée. Tout ce qui sort du sol porte **les textures de Minecraft** (granit, ardoise,
-basalte, obsidienne, améthyste, or brut, lave, minerais…), donc celles du pack de ressources du joueur ; les blocs soulevés
+Sept sorts de pierre, d'après la fiche donnée. Tout ce qui sort du sol porte **les textures de Minecraft** (granit, ardoise,
+basalte, obsidienne, or brut, minerais…), donc celles du pack de ressources du joueur ; les blocs soulevés
 sont ceux du terrain. Livre : **Codex of Earth and Stone** ; focus : granit, boule d'argile, ardoise des abîmes, silex.
 Aucun sort ne modifie le terrain, sauf la lance, qui casse le verre, les feuilles et la glace si la casse est permise.
 
@@ -715,7 +715,6 @@ Aucun sort ne modifie le terrain, sauf la lance, qui casse le verre, les feuille
 | **Telluric Prison** (rare) | Des piliers de roche jaillissent et se referment en **cage** sur la cible (5 à 8 s) : elle ne peut ni bouger ni sauter, mais peut encore lancer des sorts. Accroupi : un **enclos** de 4,5 blocs de rayon pour plusieurs ennemis. À la fin, la prison s'écroule sur ceux qui y sont. Un boss n'est que ralenti. |
 | **Obsidian Dance** (épique) | **8 éclats d'obsidienne** tournent autour du lanceur, 16 à 26 s. Relancer envoie 3 éclats sur l'ennemi regardé, ou un sur chacun des ennemis proches ; accroupi, ils se fondent en une **grande lame** qui balaie devant lui (150 % des dégâts, 6,5 blocs). |
 | **Colossus Stride** (épique) | Bras et jambes de basalte, veines d'or sous la peau, 24 à 40 s : coups plus forts, armure +4, marches montées sans sauter. **Atterrir fait trembler le sol** (d'autant plus que la chute est haute). Immobile, on **s'ancre** : au bout de 3 s, plus rien ne fait reculer. Relancer pour y mettre fin. |
-| **Crystal Cathedral** (épique) | Des **cristaux géants** (améthyste violette et turquoise) sortent du sol en forme de cathédrale, 16 à 24 s : ils projettent ceux qui s'y tiennent, sont **solides** et ralentissent les ennemis dans la nef. Relancer près d'un cristal (3 à 7 fois) envoie une **veine** qui en fait pousser d'autres. |
 | **Titan's Judgment** (ultime, légendaire) | Le sol craque et une **main de pierre géante** aux veines d'or en sort, puis **s'abat** sur les ennemis (rayon de 6 à 10 blocs). Plus il y a de roche et de terre dessous, plus elle est grande et forte (de 60 à 150 % des dégâts). Le lanceur en sort épuisé 12 s : mana, sorts et gestes ralentis. |
 
 Avec Epic Fight, les plaques du bastion et du colosse suivent les bras et les jambes qu'il anime. Icônes, codex, veines de la
@@ -785,33 +784,6 @@ originaux. Laiton, cuivre, or et émail violet, rouages qui tournent vraiment, r
 
 Sous Epic Fight, en mode combat, la prothèse n'est pas encore posée sur ses os à lui : elle suit la pose de Minecraft.
 Textures et sons : `tools/steam_assets.py` ; matière : `shaders/core/steam_metal`.
-
-### École Illusion (le Reflet, phase 1 : Asta Selfort, avant le Nexus)
-
-École **INSPIRÉE** du personnage et du cahier des charges de l'utilisateur ; textures, sons, runes et modèles **ORIGINAUX**.
-Vert et or, **sans rien du Void** : aucune énergie noire, aucun bloc posé, aucun dégât, personne n'est déplacé. Ces sorts
-ne font que **tromper** : ce qu'on voit, ce qu'on entend, où l'on croit que sont les choses. Les créatures y croient aussi.
-
-Les copies du lanceur (et *Disguise* en joueur) portent **le skin que le jeu lui voit** : si le mod **Quick Skin** est
-installé et qu'un skin HD y est choisi, c'est celui-là, avec son modèle (fin ou large) et sa cape. Les sorts du Void, eux,
-gardent leurs doubles noirs.
-
-| Sort | Ce qu'il fait |
-|---|---|
-| **Doppelgänger** | Un **double illusoire** sort du lanceur, court sur les ennemis et les attire. Il ne blesse pas ; un ou plusieurs coups le défont, et qui l'a brisé voit tout de travers un moment. Relancer l'envoie où l'on regarde. |
-| **Disguise** | On prend **l'apparence** de la cible, joueur ou créature : forme, skin, équipement, nom. En monstre, les monstres vous laissent tranquille tant que vous ne les frappez pas. Le masque glisse un instant quand on est blessé. Relancer le retire. |
-| **Mirage** | Une **roue de choix** : trésor, gardes, bête, incendie, mur ou gouffre. Rien n'est là : on passe à travers. Trésor et gardes attirent les créatures, bête, feu et gouffre les font fuir, le mur cache qui est derrière. |
-| **Vanishing Act** | Le lanceur, son armure et ce qu'il tient **ne se voient plus** et ses pas ne s'entendent plus. Frapper le trahit. Relancer pour réapparaître. |
-| **False Reality** | Autour du lanceur, **un autre lieu** : une salle de marbre vert sans fin, un ciel sous les pieds ou une nuit de runes. De dehors, un dôme de lumière. Les créatures y oublient leur proie. |
-| **Distortion** | Une onde trompe **distances et positions** : les créatures ratent 65 % de leurs coups, les joueurs voient chacun ailleurs qu'il n'est. |
-| **Phantom Sound** | Une **roue de choix** : pas, voix, grondement, explosion, porte ou cri, entendu au loin. Les créatures vont voir. |
-| **Blind Spot** | **Une** cible ne remarque plus le lanceur, quoi qu'il fasse à côté d'elle, tant qu'il ne la frappe pas. |
-| **Remote Projection** | Une image de lumière **au loin** fait tout ce que fait le lanceur, au même instant. Relancer la déplace. |
-| **Multiple Reflections** | **Plusieurs doubles** côte à côte, tous en même temps ; un coup en défait un. |
-| **Echo** | Les **trois dernières secondes** du lanceur se revoient sur place, plusieurs fois. |
-| **Master of Illusions** (ultime) | Un **grand anneau de runes** s'ouvre au-dessus du lanceur : disparition, reflets, distorsion, sons et mirages **tous ensemble**. |
-
-Textures et sons : `tools/illusion_assets.py` ; matières : `shaders/core/illusion_*`.
 
 ### École Magnétomancie (Asta Selfort)
 

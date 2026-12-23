@@ -64,22 +64,6 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_RAM = register("steam.ram");
     public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_OVERLOAD = register("steam.overload");
 
-    /** Illusion Magic's own sounds (made by tools/illusion_assets.py): glass and small bells, breath, voices no one can make out. */
-    public static final DeferredHolder<SoundEvent, SoundEvent> ILLUSION_DOUBLE = register("illusion.double");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ILLUSION_MASK = register("illusion.mask");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ILLUSION_MIRAGE = register("illusion.mirage");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ILLUSION_VANISH = register("illusion.vanish");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ILLUSION_REALITY = register("illusion.reality");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ILLUSION_WARP = register("illusion.warp");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ILLUSION_VOICE = register("illusion.voice");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ILLUSION_SCREAM = register("illusion.scream");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ILLUSION_BLIND = register("illusion.blind");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ILLUSION_PROJECT = register("illusion.project");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ILLUSION_ECHO = register("illusion.echo");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ILLUSION_MASTER = register("illusion.master");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ILLUSION_SHATTER = register("illusion.shatter");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ILLUSION_MISS = register("illusion.miss");
-
     /** Magnetomancy's own sounds (made by tools/magnet_assets.py): a hum that draws, iron on iron, chains, plates falling into place. */
     public static final DeferredHolder<SoundEvent, SoundEvent> MAGNET_PULL = register("magnet.pull");
     public static final DeferredHolder<SoundEvent, SoundEvent> MAGNET_PUSH = register("magnet.push");
@@ -100,7 +84,6 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> TERRA_QUAKE = register("terra.quake");
     public static final DeferredHolder<SoundEvent, SoundEvent> TERRA_SLABS = register("terra.slabs");
     public static final DeferredHolder<SoundEvent, SoundEvent> TERRA_SHARDS = register("terra.shards");
-    public static final DeferredHolder<SoundEvent, SoundEvent> TERRA_CRYSTAL = register("terra.crystal");
     public static final DeferredHolder<SoundEvent, SoundEvent> TERRA_TITAN = register("terra.titan");
     public static final DeferredHolder<SoundEvent, SoundEvent> TERRA_IMPACT = register("terra.impact");
 

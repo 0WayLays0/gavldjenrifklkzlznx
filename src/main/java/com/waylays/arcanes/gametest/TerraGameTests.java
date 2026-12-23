@@ -1,13 +1,11 @@
 package com.waylays.arcanes.gametest;
 
 import com.waylays.arcanes.ArcanesOublies;
-import com.waylays.arcanes.entity.terra.CrystalPillar;
 import com.waylays.arcanes.entity.terra.TerraScene;
 import com.waylays.arcanes.registry.ModEffects;
 import com.waylays.arcanes.registry.ModSchools;
 import com.waylays.arcanes.registry.ModSpells;
 import com.waylays.arcanes.spells.terra.ColossusStrideSpell;
-import com.waylays.arcanes.spells.terra.CrystalCathedralSpell;
 import com.waylays.arcanes.spells.terra.GraniteBastionSpell;
 import com.waylays.arcanes.spells.terra.ObsidianDanceSpell;
 import com.waylays.arcanes.spells.terra.SchistLanceSpell;
@@ -38,11 +36,10 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import java.util.List;
 
 /**
- * Server-side checks run by CI for Earth and Stone: eight spells, all of the school; the wave hurts whoever it runs under
+ * Server-side checks run by CI for Earth and Stone: seven spells, all of the school; the wave hurts whoever it runs under
  * and grows weaker as it goes; the bastion's layers need rock, and add up; the lance goes through glass, and breaks into
  * seven; the cage holds its foe, then lets them go; the shards strike who they are sent to, the blade what is before the
- * caster; the colossus hits harder and takes root; the cathedral's crystals are solid and veins grow new ones; the
- * titan's hand strikes harder over rock, and spends its caster. Pigs stand in for foes.
+ * caster; the colossus hits harder and takes root; the titan's hand strikes harder over rock, and spends its caster. Pigs stand in for foes.
  */
 @GameTestHolder(ArcanesOublies.MODID)
 @PrefixGameTestTemplate(false)
@@ -82,7 +79,7 @@ public final class TerraGameTests {
                 count++;
             }
         }
-        helper.assertTrue(count == 8, "expected 8 Earth and Stone spells, found " + count);
+        helper.assertTrue(count == 7, "expected 7 Earth and Stone spells, found " + count);
         helper.succeed();
     }
 
@@ -218,31 +215,6 @@ public final class TerraGameTests {
         });
         helper.runAtTickTime(100, () -> {
             helper.assertTrue(!w.hasEffect(ModEffects.COLOSSUS) && !w.hasEffect(ModEffects.ANCHORED), "the stone did not fall off");
-            done(helper);
-        });
-    }
-
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "terra_cathedral", timeoutTicks = 160)
-    public static void crystalsAreSolidAndSpread(GameTestHelper helper) {
-        GameTestSetup.clearLeftovers(helper);
-        // Its crystals stand well past the platform: the chunks around are kept ticking
-        List<ChunkPos> forced = GameTestSetup.forceChunksAround(helper, 1);
-        Witch w = caster(helper, 4.5, 4.5);
-        Vec3 at = w.position();
-        TerraScene s = CrystalCathedralSpell.build(helper.getLevel(), w, ModSpells.CRYSTAL_CATHEDRAL.get(), 1, at, 8);
-        AABB about = new AABB(at, at).inflate(20);
-        int[] before = new int[1];
-        helper.runAtTickTime(40, () -> {
-            before[0] = helper.getLevel().getEntitiesOfClass(CrystalPillar.class, about).size();
-            helper.assertTrue(before[0] == TerraScene.CHURCH.size(), "expected " + TerraScene.CHURCH.size() + " solid crystals, found " + before[0]);
-            helper.assertTrue(lost(w) == 0, "the crystals hurt their own caster");
-            helper.assertTrue(s.grow(w, at) != null, "no vein ran out");
-        });
-        helper.runAtTickTime(40 + TerraScene.VEIN + 6, () -> {
-            helper.assertTrue(helper.getLevel().getEntitiesOfClass(CrystalPillar.class, about).size() == before[0] + 1, "no crystal grew at the vein's end");
-            s.sentAway();
-            helper.getLevel().getEntitiesOfClass(CrystalPillar.class, about).forEach(CrystalPillar::discard);
-            forced.forEach(chunk -> helper.getLevel().setChunkForced(chunk.x, chunk.z, false));
             done(helper);
         });
     }

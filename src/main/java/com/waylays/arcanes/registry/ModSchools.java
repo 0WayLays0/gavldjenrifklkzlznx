@@ -649,25 +649,6 @@ public final class ModSchools {
     ));
 
     /**
-     * Illusion Magic (the Reflection before the Nexus): nothing it shows is there; emerald light and gold, rings of
-     * runes; doubles, masks, false places, sounds from nowhere. It harms no one and moves nothing. Twelve spells.
-     */
-    public static final ResourceLocation ILLUSION_RESOURCE = ArcanesOublies.id("illusion");
-    public static final TagKey<Item> ILLUSION_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("illusion_focus"));
-    public static final ResourceKey<DamageType> ILLUSION_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("illusion_magic"));
-    public static final int ILLUSION_COLOR = 0x43D68C;
-
-    public static final DeferredHolder<SchoolType, SchoolType> ILLUSION = SCHOOLS.register(ILLUSION_RESOURCE.getPath(), () -> new SchoolType(
-            ILLUSION_RESOURCE,
-            ILLUSION_FOCUS,
-            Component.translatable("school." + ArcanesOublies.MODID + ".illusion").withStyle(Style.EMPTY.withColor(ILLUSION_COLOR)),
-            ModAttributes.ILLUSION_SPELL_POWER,
-            ModAttributes.ILLUSION_MAGIC_RESIST,
-            sound(SoundEvents.ILLUSIONER_MIRROR_MOVE),
-            ILLUSION_MAGIC
-    ));
-
-    /**
      * Magnetomancy: all that is iron, gold or steel answers; crimson lines of force, dark plates and girders, sparks.
      * Eight spells ("magnet" in the code).
      */
