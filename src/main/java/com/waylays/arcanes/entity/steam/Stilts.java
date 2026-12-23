@@ -60,10 +60,16 @@ public final class Stilts {
      */
     @Nullable
     public static Vec3 velocity(LivingEntity e, Vec3 now, float ahead, float side, boolean up, boolean down) {
+        return velocity(e, now, ahead, side, up, down, REACH, HEIGHT, SPEED);
+    }
+
+    /** As above, holding on from {@code reach}, kept {@code height} off the ground, taken at {@code speed}. */
+    @Nullable
+    public static Vec3 velocity(LivingEntity e, Vec3 now, float ahead, float side, boolean up, boolean down, double reach, double height, double speed) {
         Vec3 heart = heart(e);
         double held = Double.MAX_VALUE, wall = Double.MAX_VALUE;
         for (Vec3 way : AROUND) {
-            BlockHitResult hit = ray(e, heart, way, REACH);
+            BlockHitResult hit = ray(e, heart, way, reach);
             if (hit.getType() != HitResult.Type.MISS) {
                 double d = hit.getLocation().distanceTo(heart);
                 held = Math.min(held, d);
@@ -75,30 +81,30 @@ public final class Stilts {
         if (held == Double.MAX_VALUE) {
             return null;
         }
-        BlockHitResult floor = ray(e, e.position().add(0, .1, 0), new Vec3(0, -1, 0), REACH);
-        double under = floor.getType() == HitResult.Type.MISS ? REACH : e.getY() - floor.getLocation().y;
+        BlockHitResult floor = ray(e, e.position().add(0, .1, 0), new Vec3(0, -1, 0), reach);
+        double under = floor.getType() == HitResult.Type.MISS ? reach : e.getY() - floor.getLocation().y;
         float yaw = e.getYRot() * Mth.DEG_TO_RAD;
         Vec3 left = new Vec3(Mth.cos(yaw), 0, Mth.sin(yaw));
         Vec3 want = e.getLookAngle().scale(ahead).add(left.scale(side)).add(0, (up ? 1 : 0) - (down ? 1 : 0), 0);
         if (want.lengthSqr() > 1) {
             want = want.normalize();
         }
-        want = want.scale(SPEED * (e.isSprinting() ? 1.45 : 1));
+        want = want.scale(speed * (e.isSprinting() ? 1.45 : 1));
         double y = want.y;
         if (e.horizontalCollision && ahead > 0 && e.getXRot() < 40) {
             // Up what stands in their way
-            y = Math.max(y, SPEED * .8);
+            y = Math.max(y, speed * .8);
         }
-        if (wall > REACH * .6 && Math.abs(y) < .08) {
+        if (wall > reach * .6 && Math.abs(y) < .08) {
             // Nothing beside them to hang from: back to where it stands best
-            y += Mth.clamp((HEIGHT - under) * .12, -.14, 0);
+            y += Mth.clamp((height - under) * .12, -.14, 0);
         }
-        if (wall == Double.MAX_VALUE && under > REACH - 2) {
+        if (wall == Double.MAX_VALUE && under > reach - 2) {
             // As high as it goes on the ground alone
-            y = Math.min(y, (REACH - 2 - under) * .2);
+            y = Math.min(y, (reach - 2 - under) * .2);
         }
-        if (!down && under < HEIGHT) {
-            y = Math.max(y, Math.min(.34, (HEIGHT - under) * .22));
+        if (!down && under < height) {
+            y = Math.max(y, Math.min(.34, (height - under) * .22));
         }
         Vec3 to = new Vec3(want.x, y, want.z);
         // What gravity took last tick is given back

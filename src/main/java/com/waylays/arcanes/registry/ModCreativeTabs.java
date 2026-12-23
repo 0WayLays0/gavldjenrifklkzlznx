@@ -121,6 +121,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.ALEMBIC.get());
                 output.accept(ModItems.MEDICAL_TABLE.get());
                 output.accept(ModItems.CANE.get());
+                output.accept(ModItems.ARACHNID_EXOSKELETON.get());
                 output.accept(ModItems.ROOTBOUND_FLASK.get());
                 output.accept(ModItems.CHAINED_PHYLACTERY.get());
                 output.accept(ModItems.BLOODGLASS_BOTTLE.get());

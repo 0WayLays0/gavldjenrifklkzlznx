@@ -85,6 +85,24 @@ public final class Piece {
         return this;
     }
 
+    /** Armour, in pixels: a sleeve of flat facets, closed, see {@link Works#facet}. */
+    public Piece sleeve(Metal m, float[] section, float... rows) {
+        Works.facet(in(m), ps.last(), section, true, 0, rows, m.tint(), FULL);
+        return this;
+    }
+
+    /** Armour, in pixels: a plate bent round a limb, see {@link Works#facet}. */
+    public Piece lame(Metal m, float[] section, float thick, float... rows) {
+        Works.facet(in(m), ps.last(), section, false, thick, rows, m.tint(), FULL);
+        return this;
+    }
+
+    /** Armour, in pixels: a plate cut to an outline in space, facing {@code (ox, oy, oz)}, see {@link Works#shard}. */
+    public Piece shard(Metal m, float thick, float bevel, float peak, float ox, float oy, float oz, float... pts) {
+        Works.shard(in(m), ps.last(), thick, bevel, peak, ox, oy, oz, pts, m.tint(), FULL);
+        return this;
+    }
+
     /** A round stone in a setting, facing out along Y of the pose (upwards on the arm: -Y). */
     public Piece stone(float r) {
         turned(Metal.CHASED, 20, 2, r * 1.75f, r * .10f, r * 1.7f, -r * .22f, r * 1.32f, -r * .46f, r * 1.05f, -r * .40f, r * .95f, 0);

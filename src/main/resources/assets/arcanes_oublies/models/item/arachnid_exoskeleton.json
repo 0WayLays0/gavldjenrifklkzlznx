@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "arcanes_oublies:item/arachnid_exoskeleton"
+  }
+}

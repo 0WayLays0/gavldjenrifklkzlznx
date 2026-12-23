@@ -767,6 +767,15 @@ images données, modèles originaux :
 
 Textures et sons : `tools/umbra_assets.py` ; matières (vide, verre, liquide, foudre, métal, fumée) : `shaders/core/`.
 
+## Exosquelette arachnéen (équipement)
+
+**Six pattes mécaniques** noires et anthracite portées aux **hanches** (emplacement « ceinture » de Curios ; clic droit pour le mettre).
+Repliées, elles se rangent derrière le dos. **J** les déploie ou les range ; déployées, elles prennent la place des jambes : chaque patte se
+pose et avance seule, elles se rassemblent pendant un saut. Pas plus long (+18 %), saut plus haut, un bloc franchi sans sauter, aucune chute.
+**Clic molette** : s'accrocher au sol, aux murs et aux plafonds et y aller où l'on regarde. **V** (ou clic gauche, main vide) : un coup de griffe
+(8 dégâts, 4,5 blocs), une patte avant puis l'autre. Fabrication : 4 blocs de fer, 1 piston, 2 débris de netherite, 1 œil d'araignée fermenté,
+1 bloc de redstone. Design original, inspiré du brief et de l'ambiance des images fournies.
+
 ### École Arcane Steampunk
 
 INSPIRÉE du cahier des charges et de l'image donnés (un bras d'émail violet et d'or ciselé) ; modèles, textures et sons
