@@ -27,8 +27,9 @@ import java.util.Optional;
 
 /**
  * Sacrifice (alchemy, on and off): one of the caster's senses, chosen at random, is given up (sight, speed, balance,
- * or some health) for spider legs of rune-stone on their back, which strike whoever comes near (or whom the caster looks
- * at, further than a hand reaches), throwing them back and leaving them withered or in darkness. Cast again to end it:
+ * or some health) for spider legs of rune-stone on their back, which strike when a player presses the right button (a
+ * creature's strike by themselves) whoever is near, or whom the caster looks at, further than a hand reaches, throwing them
+ * back and leaving them withered or in darkness. Cast again to end it:
  * for a player that second cast is Iron's recast (free, at once, whatever their mana), open as long as the legs are on.
  * It has no end of its own, but the red lightning in the legs grows the longer they are kept, and after two minutes it
  * turns on the caster, harder each minute. INSPIRED by the "kagune" of a manga (Tokyo Ghoul): an original rune.
@@ -53,6 +54,7 @@ public class SacrificeSpell extends RuneSpell {
     @Override
     protected List<MutableComponent> info(int spellLevel, LivingEntity caster) {
         return List.of(Component.translatable("ui.irons_spellbooks.damage", Utils.stringTruncation(getPower(spellLevel, caster), 1)),
+                Component.translatable("ui.arcanes_oublies.rune.sacrifice_click"),
                 Component.translatable("ui.arcanes_oublies.rune.sacrifice_reach", Utils.stringTruncation(AlchemyRite.LEGS_AIM, 1)),
                 Component.translatable("ui.arcanes_oublies.rune.sacrifice_price", Utils.timeFromTicks(AlchemyRite.BACKLASH, 1)));
     }

@@ -303,7 +303,7 @@ public final class SteamClient {
     }
 
     /** Whether what they look at has something to do with a right click of its own (a chest, a door, a villager...): the panel lets it. */
-    private static boolean answers(Minecraft mc) {
+    public static boolean answers(Minecraft mc) {
         if (mc.hitResult instanceof EntityHitResult hit) {
             Entity e = hit.getEntity();
             return e instanceof AbstractVillager || e instanceof AbstractHorse || e instanceof VehicleEntity || e instanceof ArmorStand || e instanceof HangingEntity;

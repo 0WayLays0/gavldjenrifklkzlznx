@@ -110,6 +110,9 @@ public class AlchemyRite extends SpellEffectEntity {
     private final Map<Integer, Integer> lastHurt = new HashMap<>();
     /** How many it struck or swallowed (read by the tests). */
     private int strikes;
+    /** The legs: whether they strike only when told (a player's), till when the last order stands, when they last struck. */
+    private boolean told;
+    private int toldTill = -1, struckAt = -1000;
 
     public AlchemyRite(EntityType<? extends AlchemyRite> type, Level level) {
         super(type, level);
@@ -364,6 +367,7 @@ public class AlchemyRite extends SpellEffectEntity {
     /** Starts the Sacrifice on {@code caster}: a sense chosen at random is given up. */
     public static AlchemyRite sacrifice(Level level, LivingEntity caster, @Nullable AbstractSpell spell, int spellLevel, float power) {
         AlchemyRite r = spawn(level, caster, spell, spellLevel, Kind.LEGS, caster.position(), new Vec3(0, 1, 0), 1, Integer.MAX_VALUE, power);
+        r.told = caster instanceof net.minecraft.world.entity.player.Player;
         Sense sense = Sense.values()[caster.getRandom().nextInt(Sense.values().length)];
         r.setState(sense.ordinal());
         r.giveUp(caster);
@@ -455,6 +459,16 @@ public class AlchemyRite extends SpellEffectEntity {
         return last == null || tickCount - last >= LEGS_SAME;
     }
 
+    /** The legs are told to strike: at once, or as soon as they are ready again. */
+    public void strike() {
+        toldTill = Math.max(tickCount + 1, struckAt + LEGS_EVERY);
+    }
+
+    /** From now on these legs strike only when told, whoever's they are (the tests). */
+    public void waitForOrders() {
+        told = true;
+    }
+
     private void legs(LivingEntity caster) {
         if (tickCount == 1) {
             sound(SoundEvents.SPIDER_AMBIENT, 1.2f, .5f);
@@ -476,13 +490,16 @@ public class AlchemyRite extends SpellEffectEntity {
             }
             sound(SoundEvents.LIGHTNING_BOLT_IMPACT, .5f, 1.8f);
         }
-        if (tickCount % LEGS_EVERY != 0) {
+        // A player's wait for the right button; a creature's, that has none, strike by themselves
+        if (told ? tickCount > toldTill || tickCount - struckAt < LEGS_EVERY : tickCount % LEGS_EVERY != 0) {
             return;
         }
         LivingEntity e = legsTarget(caster);
         if (e == null) {
             return;
         }
+        toldTill = -1;
+        struckAt = tickCount;
         lastHurt.put(e.getId(), tickCount);
         if (hurt(e, power)) {
             Vec3 out = e.position().subtract(caster.position()).multiply(1, 0, 1);

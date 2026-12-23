@@ -163,6 +163,31 @@ public final class AlchemyGameTests {
         });
     }
 
+    /** A player's legs (here a witch's, told to wait as those do) leave the pig alone till they are told, then strike it once. */
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "alchemy_sacrifice_click", timeoutTicks = 100)
+    public static void sacrificeLegsWaitForTheClick(GameTestHelper helper) {
+        GameTestSetup.clearLeftovers(helper);
+        Witch w = caster(helper, 2.5, 4.5);
+        Pig pig = pig(helper, 5.5, 4.5);
+        AlchemyRite legs = ((SacrificeSpell) ModSpells.SACRIFICE.get()).toggle(helper.getLevel(), 1, w);
+        helper.assertTrue(legs != null, "no legs");
+        legs.waitForOrders();
+        helper.runAfterDelay(AlchemyRite.LEGS_EVERY * 4, () -> {
+            helper.assertTrue(!hurt(pig), "the legs struck without being told");
+            legs.strike();
+            helper.runAfterDelay(4, () -> {
+                helper.assertTrue(hurt(pig), "told to strike, the legs did not");
+                float health = pig.getHealth();
+                pig.removeAllEffects();
+                helper.runAfterDelay(AlchemyRite.LEGS_SAME + 6, () -> {
+                    helper.assertTrue(pig.getHealth() >= health, "the legs went on striking after one order");
+                    legs.discard();
+                    done(helper);
+                });
+            });
+        });
+    }
+
     /** The pig stepping on the portal is swallowed by the void, chokes, and is put back beside it; the caster is slowed meanwhile. */
     @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "alchemy_portal", timeoutTicks = 160)
     public static void judgementPortalSwallowsAndPutsBack(GameTestHelper helper) {

@@ -9,12 +9,11 @@ on:
       - '.github/workflows/ef-reference.yml'
   workflow_dispatch:
 
-concurrency:
-  group: build-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   build:
+    concurrency:
+      group: build-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -81,6 +80,9 @@ jobs:
     # A dedicated server with Epic Fight and Custom NPCs (from Modrinth; Custom NPCs does not start on the GameTest
     # server): an NPC gets an Epic Fight body from the built-in data pack, and its blow is held back while its attack
     # animation swings (debug/EpicNpcServerCheck)
+    concurrency:
+      group: epic-npc-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -123,6 +125,10 @@ jobs:
   client-smoke:
     # Real client under xvfb + Mesa software rendering: creative world, every addon spell cast in front of the
     # camera (debug/ClientSmokeTest). Fails on a client crash, a spell that throws, or no PASS line.
+    # Half an hour of pictures: a newer push waits for them instead of throwing them away
+    concurrency:
+      group: client-smoke-${{ github.ref }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -215,6 +221,9 @@ jobs:
     # The same real client, run with Epic Fight and Custom NPCs: an NPC's skin layers, the Rings' rings on Epic Fight's
     # forearms, a tall and a small player's Epic Fight body, photographed (debug/ClientSmokeTest with
     # -Darcanes.epicfight=true).
+    concurrency:
+      group: client-epicfight-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 32
     steps:
