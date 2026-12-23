@@ -39,6 +39,7 @@ import com.waylays.arcanes.client.render.sand.*;
 import com.waylays.arcanes.client.render.lotus.*;
 import com.waylays.arcanes.client.render.gem.*;
 import com.waylays.arcanes.client.render.aurora.*;
+import com.waylays.arcanes.client.render.pollution.PollutedModels;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import net.minecraft.util.Mth;
@@ -83,6 +84,31 @@ public final class Scenes {
             scene = scene.substring(0, scene.indexOf(':'));
         }
         switch (scene) {
+            case "miasma" -> {
+                husk(ctx, 1.5f, 0, 2);
+                Vector3f o = new Vector3f();
+                PollutedModels.miasma(Lab.at(o), ctx.rec(), Lab.view(ctx, o), 5, 20, age, age % 30, java.util.List.of(new PollutedModels.Held(new Vector3f(1.5f, 0, 2), 1.95f, .6f)), 77, 1);
+            }
+            case "contagion" -> {
+                Vector3f o = new Vector3f();
+                java.util.List<PollutedModels.Held> sick = new java.util.ArrayList<>();
+                for (float[] p : new float[][]{{0, 0}, {2.8f, 1}, {4.2f, -1.6f}}) {
+                    husk(ctx, p[0], 0, p[1]);
+                    sick.add(new PollutedModels.Held(new Vector3f(p[0], 0, p[1]), 1.95f, .6f));
+                }
+                PollutedModels.contagion(Lab.at(o), ctx.rec(), Lab.view(ctx, o), age, age % 20, sick, 77, 1);
+            }
+            case "crimson" -> {
+                caster(ctx, 0, 0);
+                husk(ctx, 3, 0, 2);
+                Vector3f o = new Vector3f();
+                PollutedModels.storm(Lab.at(o), ctx.rec(), Lab.view(ctx, o), 6, age, age % 12, java.util.List.of(new PollutedModels.Held(new Vector3f(3, 0, 2), 1.95f, .6f)), 77, 1);
+            }
+            case "scarlet" -> {
+                husk(ctx, 3, 0, 2);
+                Vector3f o = new Vector3f();
+                PollutedModels.collapse(Lab.at(o), ctx.rec(), Lab.view(ctx, o), 9, 60, 30, age, 77);
+            }
             case "jet" -> {
                 caster(ctx, 0, 0);
                 husk(ctx, 0, 0, 9);

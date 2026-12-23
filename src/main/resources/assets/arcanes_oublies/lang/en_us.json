@@ -2684,6 +2684,7 @@
   "spell.arcanes_oublies.scarlet_collapse": "Scarlet Collapse",
   "spell.arcanes_oublies.scarlet_collapse.guide": "A seed of red mana falls where you aim. For three seconds it draws the smoke and everyone round it in, then it bursts: everyone within is struck hard, thrown out, poisoned, sickened and slowed, allies with them, and a miasma is left where it was.",
   "ui.arcanes_oublies.polluted.spares_none": "Spares no one but its caster: allies too",
+  "ui.arcanes_oublies.polluted.blinds": "Blinds Everyone Who Breathes It",
   "ui.arcanes_oublies.polluted.strike": "%s Damage a Strike",
   "ui.arcanes_oublies.polluted.bite": "%s Damage a Second, to Each",
   "ui.arcanes_oublies.polluted.poison": "Poison %s",

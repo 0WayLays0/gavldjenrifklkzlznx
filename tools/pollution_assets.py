@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
-"""Polluted Magic's art: a thick smoke painted solid and hard-edged, like Dispersement's but foul (black outlines and
-seams, a body of soot and dried blood, crimson where the light catches its lobes, rare specks of red), four billows
-each in four stages (whole, holed, in shreds, last scraps); the spell icons; the Codex of Polluted Mana (black and
-crimson leather, blackened iron fittings, a red bolt out of a cloud of smoke on its covers, a ruby at its heart) and
-its affinity ring. Its red lightning is drawn in the game (the glyph stroke, tinted).
+"""Polluted Magic's art: puffs of blood-red smoke, soft and thick (dusky plum in their folds, red where the light takes
+them); the spell icons; the Codex of Polluted Mana (black and crimson leather, blackened iron fittings, a red bolt out
+of a cloud of smoke on its covers, a ruby at its heart) and its affinity ring. Its red lightning is drawn in the game (the glyph stroke, tinted).
 
 Called by gen_assets.py (run that one, or this file alone). Original art, drawn here (the colours after the user's
 references: thick red and black swirling smoke, red lightning; the shapes are this file's own).
@@ -15,7 +13,7 @@ from PIL import Image
 
 import codex_kit as ck
 import gen_assets as g
-import smoke_assets as sm
+import smog_kit
 
 OUTLINE = (12, 4, 6)
 SOOT = (22, 14, 16)
@@ -28,49 +26,11 @@ IRON = (120, 112, 118)
 IRON_DARK = (54, 48, 54)
 BG = (44, 8, 14)
 NIGHT = (10, 2, 4)
-CELL = sm.CELL
-
-
-def _paint_smog(mask, light, seam, rng):
-    """Colours a billow as the polluted smoke: black outline and seams, each lobe rounded by the light (a crimson rim on top,
-    dried blood, mostly soot below), a rare speck of red."""
-    h, w = mask.shape
-    out = np.zeros((h, w, 4), np.uint8)
-    depth = sm._depth(mask)
-    n = sm._noise(rng, h, w, ((4, 1.0), (8, .5)))
-    for yy in range(h):
-        for xx in range(w):
-            if not mask[yy, xx]:
-                continue
-            l = light[yy, xx] + .12 * n[yy, xx]
-            if depth[yy, xx] <= 1 or seam[yy, xx]:
-                c = OUTLINE
-            elif l > .72:
-                c = RED if n[yy, xx] > .62 else CRIMSON
-            elif l > .4:
-                c = BLOOD
-            elif l > -.05:
-                c = DRIED
-            else:
-                c = SOOT
-            if depth[yy, xx] >= 4 and n[yy, xx] > .5 and (xx * 7 + yy * 3) % 13 == 0:
-                c = EMBER
-            out[yy, xx] = c + (255,)
-    return out
 
 
 def smog_texture():
-    """256 x 256: a 4 x 4 sheet, four billows (a bank, a heap, a long drift, a leaning heap), one a row, each in four
-    stages: whole, holed, in shreds, last scraps."""
-    sheet = np.zeros((CELL * 4, CELL * 4, 4), np.uint8)
-    for kind in range(4):
-        field, light, seam = sm._puff(kind, np.random.default_rng(8371 + kind))
-        holes = sm._noise(np.random.default_rng(8381 + kind), CELL, CELL, ((6, 1.0), (12, .5)))
-        for stage in range(4):
-            mask = (field > stage * .04) & (holes < .78 - stage * .32)
-            img = _paint_smog(mask, light, seam, np.random.default_rng(8391 + kind * 4 + stage))
-            sheet[kind * CELL:(kind + 1) * CELL, stage * CELL:(stage + 1) * CELL] = img
-    return Image.fromarray(sheet, "RGBA")
+    """1024 x 1024: a 4 x 4 sheet of sixteen puffs of blood-red smoke, each worked out as a volume (see smog_kit.py)."""
+    return smog_kit.sheet(9100, [(0, (34, 6, 16)), (.25, (92, 10, 28)), (.5, (168, 16, 36)), (.75, (226, 34, 50)), (1, (255, 132, 120))])
 
 
 # ---------------------------------------------------------------- icons

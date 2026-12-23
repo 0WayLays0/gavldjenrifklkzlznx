@@ -15,6 +15,10 @@ public final class SpellRenderTypes {
         return RenderType.entityTranslucentCull(texture);
     }
 
+    public static RenderType smoke(ResourceLocation texture) {
+        return RenderType.entityTranslucent(texture);
+    }
+
     public static RenderType glow(ResourceLocation texture) {
         return RenderType.eyes(texture);
     }

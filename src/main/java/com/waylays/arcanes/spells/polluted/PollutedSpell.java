@@ -73,6 +73,7 @@ public abstract class PollutedSpell extends AbstractSpell {
     @Override
     public final List<MutableComponent> getUniqueInfo(int spellLevel, LivingEntity caster) {
         List<MutableComponent> lines = new ArrayList<>(info(spellLevel, caster));
+        lines.add(Component.translatable("ui.arcanes_oublies.polluted.blinds"));
         lines.add(Component.translatable("ui.arcanes_oublies.polluted.spares_none").withStyle(ChatFormatting.RED));
         return lines;
     }

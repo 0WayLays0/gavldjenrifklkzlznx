@@ -9,12 +9,12 @@ CACHE=$HOME/.cache/renderlab
 JOML=$CACHE/joml.jar
 mkdir -p "$CACHE"
 if ! unzip -tq "$JOML" >/dev/null 2>&1; then
-    curl -sSL -o "$JOML" https://repo.maven.apache.org/maven2/org/joml/joml/1.10.5/joml-1.10.5.jar
+    curl -sSL -o "$JOML" https://repo1.maven.org/maven2/org/joml/joml/1.10.5/joml-1.10.5.jar
 fi
 SRC=$ROOT/src/main/java/com/waylays/arcanes/client/render
 BUILD=$CACHE/build
 rm -rf "$BUILD" && mkdir -p "$BUILD"
-FILES=$(find "$HERE/stubs" "$HERE/lab" -name '*.java'; echo "$SRC/RenderHelper.java"; echo "$ROOT/src/main/java/com/waylays/arcanes/spells/fire/HeatColors.java"; find "$SRC/water" "$SRC/fire" "$SRC/ritual" "$SRC/wind" "$SRC/boss" "$SRC/sand" "$SRC/lotus" "$SRC/gem" "$SRC/aurora" "$SRC/clockwork" -name "*.java" 2>/dev/null || true)
+FILES=$(find "$HERE/stubs" "$HERE/lab" -name '*.java'; echo "$SRC/RenderHelper.java"; echo "$ROOT/src/main/java/com/waylays/arcanes/spells/fire/HeatColors.java"; find "$SRC/water" "$SRC/fire" "$SRC/ritual" "$SRC/wind" "$SRC/boss" "$SRC/sand" "$SRC/lotus" "$SRC/gem" "$SRC/aurora" "$SRC/clockwork" "$SRC/pollution" -name "*.java" 2>/dev/null || true)
 javac -nowarn -d "$BUILD" -cp "$JOML" $FILES
 SCENE=$1 AGE=$2 EYE=$3 AT=$4 OUT=$5
 shift 5

@@ -17,3 +17,4 @@ era-phones-forge/build/
 era-phones-forge/run/
 era-phones-forge/run-gametest/
 era-phones-forge/.gradle/
+javac.*.args

@@ -32,15 +32,15 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Polluted Magic's scenes, one entity for its four spells: red mana gone foul, a thick smoke of black and crimson with
- * red lightning crawling through it. A miasma that lingers where it was thrown ({@link Kind#MIASMA}), a contagion that
+ * Polluted Magic's scenes, one entity for its four spells: red mana gone foul, thick clouds of blood-red smoke with
+ * red lightning striking through them. A miasma that lingers where it was thrown ({@link Kind#MIASMA}), a contagion that
  * clings to one creature and jumps to everyone who comes near ({@link Kind#CONTAGION}), a storm of smoke and lightning
  * crescents round the caster ({@link Kind#STORM}) and a seed of red mana that draws everything in, then bursts
  * ({@link Kind#COLLAPSE}).
  * <p>
  * They spare no one but their caster: allies, team-mates and the caster's own summons breathe the smoke and are struck
  * like anyone else (Iron's spares allies from spell damage, so they are dealt the school's damage without a source).
- * Whoever breathes it is poisoned (withered if poison cannot touch them, as the undead), sickened (nausea), and slowed
+ * Whoever breathes it is blinded, poisoned (withered if poison cannot touch them, as the undead), sickened (nausea), and slowed
  * the longer they stay in it ({@link #breathe}).
  */
 public class PollutedScene extends SpellEffectEntity {
@@ -52,6 +52,8 @@ public class PollutedScene extends SpellEffectEntity {
     public static final int SICK_AT = 20, SLOW_1 = 60, SLOW_2 = 120, SLOW_3 = 200;
     /** Out of the smoke this long, exposure starts again from nothing. */
     public static final int EXPOSURE_RESET = 60;
+    /** How long a breath of it blinds: longer than the time between two, so that whoever stays in it sees nothing. */
+    public static final int BLIND = 80;
     public static final String EXPOSURE = "arcanes_oublies:pollution", EXPOSED_AT = "arcanes_oublies:pollution_at";
 
     /** Red Miasma: how long it takes to billow out to its full size, how often its lightning strikes. */
@@ -199,7 +201,7 @@ public class PollutedScene extends SpellEffectEntity {
     // ---------------------------------------------------------------- breathing the smoke
 
     /**
-     * {@code e} breathes the polluted smoke: poisoned (withered if poison cannot touch it), sickened once it has been in
+     * {@code e} breathes the polluted smoke: blinded at once, poisoned (withered if poison cannot touch it), sickened once it has been in
      * it a second, and slowed the longer it stays (I after 3 s, II after 6 s, III after 10 s). Returns its exposure.
      */
     public static int breathe(LivingEntity e, int poison) {
@@ -216,6 +218,7 @@ public class PollutedScene extends SpellEffectEntity {
         if (now0 == null || now0.getAmplifier() < poison || now0.getDuration() < 30) {
             e.addEffect(new MobEffectInstance(kind, 100, poison, false, true, true));
         }
+        e.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, BLIND, 0, false, true, true));
         if (exposure >= SICK_AT) {
             e.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 160, 0, false, true, true));
         }
@@ -361,9 +364,10 @@ public class PollutedScene extends SpellEffectEntity {
         sound(SoundEvents.FIRE_EXTINGUISH, .5f, .6f);
     }
 
-    /** Starts the contagion on {@code first}. */
+    /** Starts the contagion on {@code first}, who breathes it at once. */
     public void infect(LivingEntity first) {
         hold(List.of(first));
+        breathe(first, poison);
     }
 
     /** Crimson Storm: the caster is its eye; its crescents strike the nearest round it, whoever they are. */

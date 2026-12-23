@@ -553,27 +553,27 @@ the Spirit Fists** ; focus : émeraude, éclat d'améthyste, perle de l'Ender. A
 
 ### Magie Polluée (Polluted)
 
-Du **mana rouge corrompu** : une **fumée épaisse**, noire et cramoisie, peinte pleine et à bords nets, que parcourt une
-**électricité rouge** (éclairs, croissants d'éclairs). Quatre sorts, **tous de zone**, chacun sa spécialité. Ils sont faits
+Du **mana rouge corrompu** : de vrais **nuages de fumée rouge sang**, doux et épais, que traversent de grands **éclairs
+rouges** qui les illuminent de l'intérieur. Quatre sorts, **tous de zone**, chacun sa spécialité. Ils sont faits
 pour **dévaster**, et **pas du tout pour se battre en groupe** : la fumée **n'épargne que son lanceur**. Alliés,
 coéquipiers (même dans une équipe sans tir ami) et créatures du lanceur la respirent et sont frappés comme les autres
 (seuls les joueurs en créatif ou en spectateur y échappent). L'infobulle de chaque sort le rappelle en rouge.
 
-**Respirer la fumée** (toutes les demi-secondes pour qui est dedans) : **poison** (les morts-vivants, que le poison
+**Respirer la fumée** (toutes les demi-secondes pour qui est dedans) : **cécité** immédiate (les quatre sorts), **poison** (les morts-vivants, que le poison
 n'atteint pas, sont **desséchés** à la place), **nausée** dès qu'on y est resté une seconde, puis **lenteur** si l'on y
 reste trop : I après 3 s, II après 6 s, III après 10 s. Trois secondes hors de la fumée et le compte repart de zéro.
 
 | Sort | Spécialité | Effet |
 |---|---|---|
-| **Red Miasma** (miasme rouge, peu commun) | la zone qui dure | Un nuage de fumée noire et cramoisie s'étend là où l'on vise (24 blocs) et y reste (rayon 4,5 à 6,5 blocs, 9 à 13 s) : tous ceux qui sont dedans la respirent, et toutes les 1,5 s un éclair rouge en sort et frappe l'un d'eux (4 à 8 dégâts). Poison II à partir du niveau 4. |
+| **Red Miasma** (miasme rouge, peu commun) | la zone qui dure | Un nuage de fumée rouge sang s'étend là où l'on vise (24 blocs) et y reste (rayon 4,5 à 6,5 blocs, 9 à 13 s) : tous ceux qui sont dedans la respirent, et toutes les 1,5 s un éclair rouge en sort et frappe l'un d'eux (4 à 8 dégâts). Poison II à partir du niveau 4. |
 | **Contagion** (rare) | ce qui se propage | Un jet de fumée rouge s'accroche à la créature regardée (24 blocs ; amie ou ennemie) et la mord chaque seconde (2 à 6 dégâts). Chaque seconde, il **saute à tous ceux qui s'approchent à moins de 3,5 blocs** d'un contaminé, puis d'eux aux suivants (jusqu'à 12), des éclairs de l'un à l'autre ; 7 à 11 s. Le lanceur n'est jamais pris. Sans créature en vue, le sort ne part pas (message sur la barre d'action). |
-| **Crimson Storm** (tempête écarlate, épique) | le corps à corps | Le lanceur devient l'**œil d'une tempête** : un mur de fumée tourbillonne autour de lui (6 blocs, 6 à 8 s, il le suit), des croissants d'éclairs rouges tournent dedans, et toutes les 0,6 s des éclairs frappent les **4 plus proches**, quels qu'ils soient (5 à 9 dégâts), et les repoussent. Tous ceux qui sont dedans respirent la fumée. |
-| **Scarlet Collapse** (effondrement écarlate, légendaire) | la dévastation | Une graine de mana rouge tombe là où l'on vise (28 blocs) ; un anneau de fumée au sol montre jusqu'où elle frappera (9 à 11 blocs). Pendant **3 s** elle **attire** la fumée et tout le monde vers elle, puis elle **éclate** : 16 à 24 dégâts au centre (moitié au bord), projetés au loin, poison II, nausée 12 s, lenteur II 5 s ; un miasme reste là où elle a éclaté (6 s). |
+| **Crimson Storm** (tempête écarlate, épique) | le corps à corps | Le lanceur devient l'**œil d'une tempête** : trois bras de nuages tourbillonnent autour de lui (6 blocs, 6 à 8 s, il le suit), des croissants d'éclairs rouges tournent dedans, et toutes les 0,6 s des éclairs frappent les **4 plus proches**, quels qu'ils soient (5 à 9 dégâts), et les repoussent. Tous ceux qui sont dedans respirent la fumée. |
+| **Scarlet Collapse** (effondrement écarlate, légendaire) | la dévastation | Une graine de mana rouge tombe là où l'on vise (28 blocs) ; un anneau de fumée au sol montre jusqu'où elle frappera (9 à 11 blocs). Pendant **3 s** elle **attire** la fumée et tout le monde vers elle, puis elle **éclate** : 16 à 24 dégâts au centre (moitié au bord), projetés au loin, cécité, poison II, nausée 12 s, lenteur II 5 s ; un miasme reste là où elle a éclaté (6 s). |
 
 Livre : **Codex of Polluted Mana** (cuir noir et cramoisi, ferrures de fer noirci, un éclair rouge qui tombe d'un nuage de
 fumée sur les couvertures, un rubis au cœur ; 8 emplacements) ; focus : redstone, bloc de redstone, œil d'araignée
 fermenté, verrue du Nether. Aucune invocation. Fumée, icônes, livre et anneau dessinés pour l'addon
-(`tools/pollution_assets.py`).
+(`tools/pollution_assets.py`, `tools/smog_kit.py` pour les nuages).
 
 ### Griffes du Fléau (Plague Claws)
 

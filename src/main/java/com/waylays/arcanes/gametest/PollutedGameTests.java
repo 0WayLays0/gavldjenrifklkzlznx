@@ -25,7 +25,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
- * Server-side checks run by CI for Polluted Magic: four spells, all of the school; the miasma poisons, sickens and
+ * Server-side checks run by CI for Polluted Magic: four spells, all of the school, and all four blind; the miasma poisons, sickens and
  * slows (the longer one stays) everyone in it but its caster; its lightning strikes the caster's own ally (a team-mate
  * Iron's would spare); the undead, whom poison cannot touch, are withered instead; the contagion jumps from one to the
  * next and never to the caster; the storm strikes the nearest round its eye; the collapse does nothing while it
@@ -87,6 +87,8 @@ public final class PollutedGameTests {
         PollutedScene.spawn(helper.getLevel(), w, spell(ModSpells.RED_MIASMA), PollutedScene.Kind.MIASMA, at(helper, 4.5, 4.5), 4, 200, 0, 0);
         helper.runAfterDelay(PollutedScene.BREATH_EVERY * 3 + 2, () -> {
             helper.assertTrue(a.hasEffect(MobEffects.POISON) && b.hasEffect(MobEffects.POISON), "the miasma did not poison those in it");
+            helper.assertTrue(a.hasEffect(MobEffects.BLINDNESS) && b.hasEffect(MobEffects.BLINDNESS), "the miasma did not blind those in it");
+            helper.assertTrue(!w.hasEffect(MobEffects.BLINDNESS), "the miasma blinded its caster");
             helper.assertTrue(a.hasEffect(MobEffects.CONFUSION), "breathing the miasma did not sicken");
             helper.assertTrue(!w.hasEffect(MobEffects.POISON) && !w.hasEffect(MobEffects.CONFUSION), "the miasma touched its caster");
             helper.assertTrue(!a.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "slowed before being in it long");
@@ -155,6 +157,7 @@ public final class PollutedGameTests {
         Pig third = pig(helper, 8.3, 6.3);
         ContagionSpell contagion = (ContagionSpell) ModSpells.CONTAGION.get();
         PollutedScene s = contagion.infect(helper.getLevel(), 1, w, first);
+        helper.assertTrue(first.hasEffect(MobEffects.BLINDNESS), "the contagion did not blind the first at once");
         helper.assertTrue(first.distanceTo(third) > PollutedScene.CONTAGION_REACH && second.distanceTo(third) <= PollutedScene.CONTAGION_REACH,
                 "the pigs stand wrong (test setup)");
         helper.runAfterDelay(PollutedScene.CONTAGION_EVERY + 2, () -> {
@@ -164,6 +167,7 @@ public final class PollutedGameTests {
             helper.assertTrue(!s.holds(w) && !hurt(w), "the contagion caught its caster");
         });
         helper.runAfterDelay(PollutedScene.CONTAGION_EVERY * 2 + 2, () -> {
+            helper.assertTrue(second.hasEffect(MobEffects.BLINDNESS) && !w.hasEffect(MobEffects.BLINDNESS), "the contagion must blind the second, never its caster");
             helper.assertTrue(s.holds(third), "the contagion did not go on from the second to the third");
             helper.assertTrue(!s.holds(w), "the contagion caught its caster");
             done(helper);
@@ -182,7 +186,8 @@ public final class PollutedGameTests {
         helper.runAfterDelay(PollutedScene.STORM_EVERY + 2, () -> {
             helper.assertTrue(s.strikes() >= 2, "the storm did not strike both round its eye (" + s.strikes() + " struck)");
             helper.assertTrue(hurt(near) && hurt(far), "the storm did not strike those round its eye");
-            helper.assertTrue(!hurt(w), "the storm struck its own eye");
+            helper.assertTrue(near.hasEffect(MobEffects.BLINDNESS) && far.hasEffect(MobEffects.BLINDNESS), "the storm did not blind those round its eye");
+            helper.assertTrue(!hurt(w) && !w.hasEffect(MobEffects.BLINDNESS), "the storm struck or blinded its own eye");
             done(helper);
         });
     }
@@ -199,6 +204,7 @@ public final class PollutedGameTests {
         helper.runAfterDelay(PollutedScene.COLLAPSE_GATHER - 10, () -> helper.assertTrue(!hurt(p), "the collapse struck before it burst"));
         helper.runAfterDelay(PollutedScene.COLLAPSE_GATHER + 2, () -> {
             helper.assertTrue(hurt(p), "the collapse's burst did not strike the pig");
+            helper.assertTrue(p.hasEffect(MobEffects.BLINDNESS), "the collapse's burst did not blind the pig");
             helper.assertTrue(!hurt(w), "the collapse struck its caster");
             boolean lingers = !helper.getLevel().getEntitiesOfClass(PollutedScene.class, new net.minecraft.world.phys.AABB(c, c).inflate(2),
                     s -> s.getKind() == PollutedScene.Kind.MIASMA).isEmpty();

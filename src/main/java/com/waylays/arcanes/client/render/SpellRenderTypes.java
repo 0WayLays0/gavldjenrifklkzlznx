@@ -22,6 +22,7 @@ public abstract class SpellRenderTypes extends RenderType {
     private static final Map<ResourceLocation, RenderType> FLOOR_VEILS = new HashMap<>();
     private static final Map<ResourceLocation, RenderType> GLOWS = new HashMap<>();
     private static final Map<ResourceLocation, RenderType> IN_ORDER = new HashMap<>();
+    private static final Map<ResourceLocation, RenderType> SMOKES = new HashMap<>();
 
     private SpellRenderTypes(String name, VertexFormat format, VertexFormat.Mode mode, int size, boolean crumbling, boolean sort, Runnable setup,
                              Runnable clear) {
@@ -30,7 +31,7 @@ public abstract class SpellRenderTypes extends RenderType {
 
     /** See-through, from both sides, hiding nothing behind it. */
     public static RenderType veil(ResourceLocation texture) {
-        return VEILS.computeIfAbsent(texture, t -> make(ArcanesOublies.MODID + "_veil", t, NO_CULL, true));
+        return VEILS.computeIfAbsent(texture, t -> make(ArcanesOublies.MODID + "_veil", t, NO_CULL, true, false));
     }
 
     /**
@@ -40,12 +41,17 @@ public abstract class SpellRenderTypes extends RenderType {
      * or a volley of swords, thousands.
      */
     public static RenderType veilInOrder(ResourceLocation texture) {
-        return IN_ORDER.computeIfAbsent(texture, t -> make(ArcanesOublies.MODID + "_veil_in_order", t, NO_CULL, false));
+        return IN_ORDER.computeIfAbsent(texture, t -> make(ArcanesOublies.MODID + "_veil_in_order", t, NO_CULL, false, false));
     }
 
     /** See-through from the side its faces turn to only (things lying on the ground, a shell seen from outside), hiding nothing behind it. */
     public static RenderType veilCull(ResourceLocation texture) {
-        return FLOOR_VEILS.computeIfAbsent(texture, t -> make(ArcanesOublies.MODID + "_veil_cull", t, CULL, true));
+        return FLOOR_VEILS.computeIfAbsent(texture, t -> make(ArcanesOublies.MODID + "_veil_cull", t, CULL, true, false));
+    }
+
+    /** See-through like {@link #veil}, its texture smoothed: soft smoke, with no pixels to be seen however near it is. */
+    public static RenderType smoke(ResourceLocation texture) {
+        return SMOKES.computeIfAbsent(texture, t -> make(ArcanesOublies.MODID + "_smoke", t, NO_CULL, true, true));
     }
 
     /**
@@ -64,10 +70,10 @@ public abstract class SpellRenderTypes extends RenderType {
                         .createCompositeState(false)));
     }
 
-    private static RenderType make(String name, ResourceLocation texture, CullStateShard cull, boolean sort) {
+    private static RenderType make(String name, ResourceLocation texture, CullStateShard cull, boolean sort, boolean smooth) {
         CompositeState state = CompositeState.builder()
                 .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)
-                .setTextureState(new TextureStateShard(texture, false, false))
+                .setTextureState(new TextureStateShard(texture, smooth, false))
                 .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
                 .setCullState(cull)
                 .setLightmapState(LIGHTMAP)
