@@ -61,7 +61,7 @@ final class Tentacles {
                 Vector3f reared = new Vector3f(over).lerp(at, .42f).add(new Vector3f(right).mul(way * .9f)).add(0, 1.0f + .4f * hash(s + 5), 0);
                 to = reared.lerp(at, struck * struck * (3 - 2 * struck));
             }
-            limb(ps, b, root, up, over, to, grip, way, (.27f - .030f * rank) * size * (own ? .62f : 1), out, age, s);
+            limb(ps, b, root, up, over, to, grip, way, (.23f - .026f * rank) * size * (own ? .62f : 1), out, age, s);
         }
         // Thin ones, that only taste the air
         for (int i = 0; i < 12; i++) {

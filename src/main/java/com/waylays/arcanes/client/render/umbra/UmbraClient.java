@@ -258,7 +258,7 @@ public final class UmbraClient {
         // What is there multiplied by next to nothing
         RenderSystem.blendFunc(GlStateManager.SourceFactor.DST_COLOR, GlStateManager.DestFactor.ZERO);
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        float r = Mth.lerp(k, 1, .30f), g = Mth.lerp(k, 1, .31f), b = Mth.lerp(k, 1, .35f);
+        float r = Mth.lerp(k, 1, .40f), g = Mth.lerp(k, 1, .42f), b = Mth.lerp(k, 1, .48f);
         BufferBuilder quad = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         quad.addVertex(-1, -1, 0).setColor(r, g, b, 1);
         quad.addVertex(1, -1, 0).setColor(r, g, b, 1);

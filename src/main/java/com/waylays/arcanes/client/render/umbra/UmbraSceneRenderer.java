@@ -621,7 +621,7 @@ public class UmbraSceneRenderer extends EntityRenderer<UmbraScene> {
                 // In totality, of all that lives only the eyes
                 Vector3f head = v(at.add(0, f.getEyeHeight(), 0)), to = new Vector3f(view.eye()).sub(head).normalize(), right = BossMesh.across(to), above = new Vector3f(right).cross(to);
                 head.add(new Vector3f(to).mul(f.getBbWidth() * .55f));
-                lights.add(b -> VoidBodies.points(ps, b, head, right, above.y < 0 ? above.negate(new Vector3f()) : above, .12f, .055f, 1, none));
+                lights.add(b -> VoidBodies.points(ps, b, head, right, above.y < 0 ? above.negate(new Vector3f()) : above, .13f, .10f, 1, none));
             }
         }
         // And other eyes, that are no one's: more and more of them, all looking
@@ -633,10 +633,10 @@ public class UmbraSceneRenderer extends EntityRenderer<UmbraScene> {
                 if (open < .03f) {
                     continue;
                 }
-                float a = i * 2.39996f, far = 5 + 22 * hash(seed + i * 3), w = .05f + .10f * hash(seed + i * 5);
+                float a = i * 2.39996f, far = 5 + 22 * hash(seed + i * 3), w = .11f + .19f * hash(seed + i * 5);
                 Vector3f at = new Vector3f(Mth.cos(a) * far, -1.0f + (far * .42f) * hash(seed + i * 7), Mth.sin(a) * far).add(eye);
                 Vector3f to = new Vector3f(eye).sub(at).normalize(), right = BossMesh.across(to), above = new Vector3f(right).cross(to);
-                lights.add(b -> VoidBodies.points(ps, b, at, right, above.y < 0 ? above.negate(new Vector3f()) : above, w * 2.2f, w, open, open));
+                lights.add(b -> VoidBodies.points(ps, b, at, right, above.y < 0 ? above.negate(new Vector3f()) : above, w * 1.7f, w, open, open));
             }
         }
     }

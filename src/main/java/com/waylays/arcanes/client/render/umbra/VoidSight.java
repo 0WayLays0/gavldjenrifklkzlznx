@@ -76,7 +76,7 @@ public final class VoidSight {
                 case ECLIPSE -> .90f * s.nightOver(mc.player, pt);
                 case BURST -> 0f;
             });
-            if (!mc.player.getUUID().equals(s.getOwnerUUID())) {
+            if (s.caster() != mc.player) {
                 fear = Math.max(fear, switch (s.getKind()) {
                     case RIFT -> .7f * within(far, 30);
                     case ERASURE, ORB -> .5f * within(far, 18);
@@ -99,7 +99,7 @@ public final class VoidSight {
         }
         for (HollowScene s : mc.level.getEntitiesOfClass(HollowScene.class, near)) {
             float age = s.age(pt), far = (float) s.getPosition(pt).distanceTo(cam);
-            if (!mc.player.getUUID().equals(s.getOwnerUUID())) {
+            if (s.caster() != mc.player) {
                 fear = Math.max(fear, switch (s.getKind()) {
                     case INCARNATE, OTHER -> within(far, 40) * s.turned(pt);
                     case HALO, MONOLITH, RAIN -> .75f * within(far, 34);
@@ -152,7 +152,7 @@ public final class VoidSight {
         }
         for (ShadeScene s : mc.level.getEntitiesOfClass(ShadeScene.class, near, ShadeScene::active)) {
             float far = (float) s.getPosition(pt).distanceTo(cam);
-            boolean own = mc.player.getUUID().equals(s.getOwnerUUID()) || s.caster() == mc.player;
+            boolean own = s.caster() == mc.player;
             drain = Math.max(drain, switch (s.getKind()) {
                 case POOL -> s.state() == 0 ? .55f * within(far, 16) : 0;
                 case HARROW, PUPPET -> .55f * within(far, 22);
@@ -178,7 +178,7 @@ public final class VoidSight {
         away = Mth.approach(away, nowhere() ? 1 : 0, step * 1.6f);
         float since = now - paleAt, pale = Math.max(away, since < 0 || since > PALE ? 0 : Math.min(1, since / .8f) * (1 - Mth.clamp((since - 2.2f) / (PALE - 2.2f), 0, 1)));
         Dread.tick(mc, fear, now, step);
-        float left = Mth.lerp(none, .60f * night, .995f);
+        float left = Mth.lerp(none, .42f * night, .99f);
         if (drained < .01f && pale < .01f && line == null && Dread.fear < .01f && left < .01f) {
             return;
         }

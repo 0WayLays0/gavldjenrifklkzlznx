@@ -588,8 +588,9 @@ public final class ClientSmokeTest {
     /** The Void's barest spells: cast again when there is most to see, and seen from where it shows. */
     private static void hollowAgain(Minecraft mc, IntegratedServer server, int since) {
         String name = shotName;
-        if (name.equals("passing_shadow") && since == 6) {
-            aim(mc, shotYaw + 180, 0);
+        if (name.equals("passing_shadow") && (since == 2 || since == 6 || since == 11)) {
+            // Seen aside of the way they went; back along it; aside again
+            aim(mc, shotYaw + (since == 2 ? 48 : since == 6 ? 180 : 228), since == 6 ? 0 : 8);
         } else if (name.equals("total_eclipse") && since == 2) {
             // Where the sun is
             boolean west = Mth.wrapDegrees(mc.level.getTimeOfDay(1) * 360) >= 0;
