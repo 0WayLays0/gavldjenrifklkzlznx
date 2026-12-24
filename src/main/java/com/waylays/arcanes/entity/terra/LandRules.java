@@ -1,5 +1,6 @@
 package com.waylays.arcanes.entity.terra;
 
+import com.waylays.arcanes.entity.HeldPose;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.registry.ModSpells;
 import io.redspace.ironsspellbooks.api.events.SpellPreCastEvent;
@@ -16,9 +17,6 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
-import java.util.Collections;
-import java.util.Set;
-import java.util.WeakHashMap;
 
 /**
  * What goes for those the land has hold of: one under it is out of reach, sees from its level, and does nothing there but
@@ -26,8 +24,8 @@ import java.util.WeakHashMap;
  */
 @EventBusSubscriber(modid = ArcanesOublies.MODID)
 public final class LandRules {
-    /** Those seen from the ground's level for now (each side has its own players). */
-    private static final Set<Player> LOW = Collections.newSetFromMap(new WeakHashMap<>());
+    /** Under the ground, one is no higher than a mound (and goes where a mound can). */
+    private static final HeldPose LOW = new HeldPose(Pose.SWIMMING);
 
     private LandRules() {}
 
@@ -88,16 +86,8 @@ public final class LandRules {
         }
     }
 
-    /** Under the ground, one is no higher than a mound (and goes where a mound can). */
     @SubscribeEvent
     public static void onTick(PlayerTickEvent.Post event) {
-        Player player = event.getEntity();
-        boolean low = under(player);
-        if (low && player.getForcedPose() == null) {
-            LOW.add(player);
-            player.setForcedPose(Pose.SWIMMING);
-        } else if (!low && LOW.remove(player) && player.getForcedPose() == Pose.SWIMMING) {
-            player.setForcedPose(null);
-        }
+        LOW.hold(event.getEntity(), under(event.getEntity()));
     }
 }

@@ -487,7 +487,7 @@ public class LandScene extends SpellEffectEntity {
             case 0 -> {
                 Vec3 at = overhead(caster, 1);
                 setPos(at.x, at.y, at.z);
-                effect(caster, MobEffects.MOVEMENT_SLOWDOWN, 5, 0);
+                caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 0, false, false, false));
                 if (tickCount % 12 == 0) {
                     SpellUtil.particles(level(), new BlockParticleOption(ParticleTypes.BLOCK, groundAt(from())), at.x, at.y - 1, at.z, 5, .8, .1, .8, .02);
                 }

@@ -621,6 +621,10 @@ public final class ClientSmokeTest {
         if ("burrow".equals(shotName)) {
             mc.options.keyUp.setDown(since > 3 && since < 26);
         }
+        if ("burrow".equals(shotName) && since == 45 && mc.player.getForcedPose() != null) {
+            failures.incrementAndGet();
+            ArcanesOublies.LOGGER.error("[SmokeTest] FAIL still lying down after Burrow: {}", mc.player.getForcedPose());
+        }
         if ("burrow".equals(shotName) && since == 29 || "uproot".equals(shotName) && since == 28) {
             castAgain(mc, server);
         }

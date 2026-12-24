@@ -332,10 +332,10 @@ public class LandSceneRenderer extends EntityRenderer<LandScene> {
                 Quaternionf turn = new Quaternionf().rotationAxis(x / r, (float) f.z, 0, (float) -f.x).mul(tumble(seed, 0));
                 ROUND[i % ROUND.length].draw(solid(b, look), ps, new Vector3f(at).add(0, (out - 1) * r * 1.8f, 0), turn, r, r, r, WHITE, light);
                 torn(ps, b, land, at.x, at.z, .10f + .08f * Mth.sin(age + i), new Quaternionf().rotationXYZ(swing(seed + (int) x, 1) * .12f, 0, swing(seed + (int) x, 2) * .12f), .985f, light);
-                for (int k = 1; k < 5; k++) {
-                    float t = (k - 1 + age * .3f % 1) / 4;
+                for (int k = 1; k < 4; k++) {
+                    float t = (k - 1 + age * .3f % 1) / 3;
                     Vector3f q = new Vector3f(at).add((float) f.x * -(r + t * 2.4f) + swing(seed + k, 3) * .4f, -r + .3f + t * .5f, (float) f.z * -(r + t * 2.4f) + swing(seed + k, 4) * .4f);
-                    dust(ps, b, view, q, 1 + t, t, .7f, DUST, light);
+                    dust(ps, b, view, q, .7f + .6f * t, t, .4f, DUST, light);
                 }
             } else {
                 thrown(ps, b, TerraModels.LUMPS, new ResourceLocation[]{look}, at, 12, .13f, .30f, r * .55f * (1 - ramp(x - end, 8, 14)), (x - end) / LandScene.ROLLS, at.y - r, seed, light);

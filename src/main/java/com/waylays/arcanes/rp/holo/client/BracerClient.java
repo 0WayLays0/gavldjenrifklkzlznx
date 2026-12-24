@@ -1,5 +1,6 @@
 package com.waylays.arcanes.rp.holo.client;
 
+import com.waylays.arcanes.client.ClientAnimations;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.rp.bracer.Bracer;
 import net.minecraft.client.Minecraft;
@@ -41,6 +42,10 @@ public final class BracerClient {
     }
 
     public static void opened() {
+        if (Minecraft.getInstance().player != null) {
+            // A spell's gesture still going would have the arm elsewhere
+            ClientAnimations.stop(Minecraft.getInstance().player);
+        }
         Minecraft.getInstance().setScreen(new BracerScreen());
     }
 
