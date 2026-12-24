@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Void Magic's art and sounds (the school of the Eclipse): the small white eyes in its dark, the potions' glass, bark,
-moss, leaves, crystal and iron, the twelve spell icons, the Abyssal Forge's things and its panel, the shader that bends
-space, the effects' icons, the smoke at the edge of sight, the Codex of the Eclipse, its affinity ring, and thirteen sounds
+moss, leaves, crystal and iron, the fourteen spell icons, the Abyssal Forge's things and its panel, the shaders that bend
+space, drain the world of its colours and cut it in two, the effects' icons, the smoke at the edge of sight, the Codex of the Eclipse, its affinity ring, and nineteen sounds
 made here from noise and sines. The darkness itself, and its smoke, are not textures but shaders (shaders/core/umbra_dark, umbra_smoke; void_body: what the Chained Phylactery holds).
 Called by gen_assets.py (run that one, or this file alone; needs ffmpeg with libvorbis for the sounds). Original art,
 INSPIRED by the user's brief (a living darkness, matte black, white eyes) and by the mood of the pictures they sent;
@@ -21,8 +21,9 @@ import codex_kit as ck
 import gen_assets as g
 from alphard_assets import _tile_noise, _ridged, _ramp, _shade, _blend
 
-BG = (124, 130, 142)
-NIGHT = (14, 15, 19)
+# A pale, empty world, and black on it
+BG = (206, 216, 222)
+NIGHT = (78, 86, 98)
 PALE = (232, 238, 248)
 DIR = "textures/entity/umbra/"
 
@@ -48,6 +49,15 @@ def eye():
     glow = np.exp(-((x / .62) ** 2 + (y / .5) ** 2) * 1.5) * .5 * np.clip((1 - np.maximum(np.abs(x), np.abs(y))) / .25, 0, 1)
     k = np.maximum(inside, glow)
     return _img(np.dstack([k * 238 + inside * 17, k * 244 + inside * 11, k * 255]))
+
+
+def point():
+    """A point of white, nothing round it but the faintest breath of light: an eye, from far off."""
+    x, y = _grid(64, 64)
+    d = np.hypot(x, y)
+    k = np.clip((.34 - d) / .10, 0, 1) + .30 * np.exp(-(d / .30) ** 2) * np.clip((1 - d) / .3, 0, 1)
+    k = np.clip(k, 0, 1)
+    return _img(np.dstack([k * 250, k * 252, k * 255]))
 
 
 def veil(w=512, h=288):
@@ -212,7 +222,7 @@ def _person(q, S, x, y, h, lean=0, arms=(.8, .8)):
 def _pixels(d, S, rows):
     """What is too small to be drawn otherwise, square by square of the icon's 16 by 16: "#" the void, "+" its edge, "e" its eyes, "g" someone
     pale, "w" their eyes, "r" a foe."""
-    tone = {"#": (5, 5, 8), "+": (70, 75, 88), "e": (255, 255, 255), "g": (214, 220, 232), "w": (92, 98, 112), "r": (206, 70, 62), "k": (150, 40, 38)}
+    tone = {"#": (5, 5, 8), "+": (70, 75, 88), "e": (255, 255, 255), "g": (250, 252, 255), "w": (92, 98, 112), "r": (206, 70, 62), "k": (150, 40, 38)}
     u = S / 16
     for y, line in enumerate(rows.strip("\n").split("\n")):
         for x, c in enumerate(line):
@@ -242,48 +252,133 @@ def doppel_icon():
 """), BG, NIGHT)
 
 
-def presence_icon():
-    # A foe, and round them shapes that watch
+def incarnate_icon():
+    # A hole in the shape of someone, cloaked, a hand held out
     return ck.icon(lambda d, img, S: _pixels(d, S, """
 ................
-.++++......++++.
-+####+....+####+
-+e##e+.rr.+e##e+
-+####+.rr.+####+
-.+##+.rrrr.+##+.
-+####+rrrr+####+
-+#####+rr+#####+
-+####++++++####+
-+###+######+###+
-+##+########+##+
-+#+##e####e##+#+
-.++##########++.
-..+##########+..
-...+########+...
-.++##########++.
+.#.#..####......
+.#.#.######.....
+.###.######.....
+..##.#e##e#.....
+..##.######.....
+..###.####......
+...#########....
+....#########...
+....#########...
+....##########..
+...###########..
+..#############.
+.##############.
+.##.####.###.##.
+.#...##...#...#.
 """), BG, NIGHT)
 
 
-def grasp_icon():
-    # A hand out of the ground, closed on someone
+def halo_icon():
+    # Someone, and the black sun at their back
+    return ck.icon(lambda d, img, S: _pixels(d, S, """
+.......#........
+.#.....#.....#..
+..#..#####..#...
+...#########....
+..###gggg####...
+..###gggg####...
+..###gwgw####...
+####.gggg.######
+..###.gg.####...
+..#gggggggg##...
+...gggggggg#....
+...gggggggg.#...
+.#.gggggggg..#..
+...gg.gg.gg.....
+.....gg.gg......
+.....gg.gg......
+"""), BG, NIGHT)
+
+
+def severance_icon():
+    # What there was, cut in two and slid apart along the line
     return ck.icon(lambda d, img, S: _pixels(d, S, """
 ................
-......rrrr......
-.++...rrrr...++.
-+##+...rr...+##+
-+##+.rrrrrr.+##+
-+###+rkrrkr+###+
-.+##+.krrk.+##+.
-.+###+.rr.+###+.
-+++###+rr+###+++
-##++###++###++##
-###+########+###
-+##############+
-.+############+.
-..+##########+..
-...+########+...
-...+########+...
+......#####.....
+....#########..e
+...##########.e.
+...#########.e..
+..#########.e...
+..########.e.###
+..#######.e.####
+..#####..e.#####
+..###...e.######
+..#..e.e.#######
+...e.....#######
+.e......#######.
+e......#######..
+........#####...
+................
 """), BG, NIGHT)
+
+
+def monolith_icon():
+    def draw(d, img, S):
+        d.polygon([(0, .80 * S), (S, .80 * S), (S, S), (0, S)], fill=(168, 178, 188, 255))
+        # Its shadow, long, and as black as it is
+        d.polygon([(.36 * S, .83 * S), (.62 * S, .87 * S), (1.02 * S, 1.0 * S), (.72 * S, 1.02 * S)], fill=(12, 12, 16, 255))
+        d.polygon([(.36 * S, .06 * S), (.62 * S, .02 * S), (.62 * S, .87 * S), (.36 * S, .83 * S)], fill=(2, 2, 3, 255))
+        d.polygon([(.28 * S, .10 * S), (.36 * S, .06 * S), (.36 * S, .83 * S), (.28 * S, .81 * S)], fill=(34, 37, 45, 255))
+        d.line([(.36 * S, .06 * S), (.36 * S, .83 * S)], fill=(255, 255, 255, 255), width=max(2, int(.016 * S)))
+        d.line([(.28 * S, .10 * S), (.36 * S, .06 * S), (.62 * S, .02 * S)], fill=(226, 234, 244, 255), width=max(1, int(.012 * S)))
+    return ck.icon(draw, BG, NIGHT)
+
+
+def rain_icon():
+    def draw(d, img, S):
+        def hole(q):
+            q.ellipse((.08 * S, .03 * S, .92 * S, .27 * S), fill=255)
+        _body(img, S, hole, rim=(255, 255, 255))
+        def needles(q):
+            for x, y0, y1, w in ((.18, .34, .72, .018), (.28, .24, .55, .014), (.36, .42, .93, .024), (.46, .20, .50, .014), (.53, .50, 1.0, .026), (.62, .26, .66, .018), (.71, .40, .88, .022),
+                                 (.80, .22, .52, .014), (.86, .46, .80, .018), (.12, .60, .92, .016)):
+                q.polygon([((x - w) * S, (y0 + .10) * S), (x * S, (y0 - .04) * S), ((x + w) * S, (y0 + .10) * S), (x * S, y1 * S)], fill=255)
+        _body(img, S, needles, rim=(150, 160, 174))
+    return ck.icon(draw, BG, NIGHT)
+
+
+def nowhere_icon():
+    def draw(d, img, S):
+        # Someone's shadow, long on the ground; and no one
+        shape = lambda q: _person(q, S, .42, .80, .66, 0, (.25, .25))
+        m = Image.new("L", (S, S), 0)
+        shape(ImageDraw.Draw(m))
+        inside = np.asarray(m, float)
+        ring = np.asarray(m.filter(ImageFilter.MaxFilter(5)), float) - inside
+        yy, xx = np.mgrid[0:S, 0:S]
+        ring = ring * (((xx + yy) // max(2, S // 22)) % 2 == 0)
+        base = np.asarray(img, float)
+        base[..., :3] = base[..., :3] * (1 - inside[..., None] / 255 * .75) + 255 * inside[..., None] / 255 * .75
+        base[..., :3] *= 1 - ring[..., None] / 255 * .85
+        img.paste(Image.fromarray(base.astype(np.uint8), "RGBA"))
+        cast = np.asarray(m.transpose(Image.FLIP_TOP_BOTTOM).transform((S, S), Image.AFFINE, (1, -1.5, 1.21 * S, 0, 2.6, -1.90 * S), Image.BILINEAR), float) / 255
+        base = np.asarray(img, float)
+        base[..., :3] = base[..., :3] * (1 - cast[..., None]) + 3 * cast[..., None]
+        img.paste(Image.fromarray(base.astype(np.uint8), "RGBA"))
+    return ck.icon(draw, BG, NIGHT)
+
+
+def swallowed_icon():
+    def draw(d, img, S):
+        # What is shot at it, going in
+        for y, x0 in ((.18, .02), (.36, -.02), (.66, .0), (.84, .05)):
+            ty = .5 + (y - .5) * .35
+            d.line([(x0 * S, y * S), (.30 * S, ty * S)], fill=(255, 255, 255, 255), width=max(2, int(.026 * S)))
+        def beam(q):
+            q.rectangle((.40 * S, .425 * S, 1.02 * S, .575 * S), fill=255)
+        def disc(q):
+            q.ellipse((.22 * S, .10 * S, .62 * S, .90 * S), fill=255)
+        _body(img, S, beam, rim=(255, 255, 255))
+        _body(img, S, disc, rim=(255, 255, 255))
+        for k in (.72, .86):
+            d.ellipse(((k - .035) * S, .30 * S, (k + .035) * S, .70 * S), outline=(2, 2, 3, 255), width=max(2, int(.022 * S)))
+    return ck.icon(draw, BG, NIGHT)
 
 
 def forge_icon():
@@ -305,78 +400,9 @@ def forge_icon():
     return ck.icon(draw, BG, NIGHT)
 
 
-def shift_icon():
-    def draw(d, img, S):
-        # Two doors that are one, and a road between them that has been folded
-        for k in range(7):
-            t = k / 6
-            y = .80 + .10 * math.sin(t * math.pi)
-            d.line([((.22 + .56 * t) * S, y * S), ((.22 + .56 * min(1, t + .09)) * S, (.80 + .10 * math.sin(min(1, t + .09) * math.pi)) * S)], fill=(236, 240, 250, 255), width=max(2, int(.030 * S)))
-        for cx, s, k in ((.27, 1, 31), (.75, -1, 32)):
-            box = ((cx - .17) * S, .10 * S, (cx + .17) * S, .82 * S)
-            _body(img, S, lambda q, box=box: q.ellipse(box, fill=255), fray=.9, seed=k)
-            d.ellipse(box, fill=(3, 3, 5, 255), outline=ck.a(PALE), width=max(2, int(.020 * S)))
-            for i in range(1, 4):
-                w = 1 - i * .25
-                x = cx + s * .035 * i
-                v = 170 - 42 * i
-                d.ellipse(((x - .17 * w) * S, (.46 - .36 * w) * S, (x + .17 * w) * S, (.46 + .36 * w) * S), outline=(v, v + 6, v + 18, 255), width=max(1, int(.010 * S)))
-        shape = lambda q: _person(q, S, .5, .72, .36, 1.2, (.9, .9))
-        _body(img, S, shape)
-        _eyes(img, d, S, .555, .40, .022, .020, .012)
-    return ck.icon(draw, BG, NIGHT)
-
-
-def oblivion_icon():
-    def draw(d, img, S):
-        def ball(q):
-            q.ellipse((.20 * S, .20 * S, .80 * S, .80 * S), fill=255)
-        def drawn(q):
-            for i in range(7):
-                a = i * math.tau / 7 + .3
-                pts = [(.5 + math.cos(a + u * 1.5) * (.30 + .24 * u), .5 + math.sin(a + u * 1.5) * (.30 + .24 * u)) for u in (0, .33, .66, 1)]
-                _tendril(q, S, pts, .06, .012, 30)
-        _body(img, S, drawn, rim=(120, 128, 142))
-        _body(img, S, ball, fray=1, seed=33)
-        d.ellipse((.20 * S, .20 * S, .80 * S, .80 * S), fill=(2, 2, 3, 255))
-        x, y = np.meshgrid((np.arange(S) + .5) / S, (np.arange(S) + .5) / S)
-        rr, a = np.hypot(x - .5, y - .5), np.arctan2(y - .5, x - .5)
-        k = np.exp(-((rr - .305) / .009) ** 2) * (.35 + .65 * (.5 + .5 * np.cos(a + 2.2)) ** 2)
-        base = np.asarray(img, float)
-        base[..., :3] = np.clip(base[..., :3] + k[..., None] * np.array(PALE, float) * 1.1, 0, 255)
-        img.paste(Image.fromarray(base.astype(np.uint8), "RGBA"))
-        # What goes into it: a spark, a gem, a star of magic, half gone
-        for px, py, c in ((.13, .22, (255, 170, 70)), (.88, .28, (110, 200, 255)), (.82, .86, (190, 120, 255)), (.14, .82, (120, 230, 140))):
-            g.glow_spot(img, px * S, py * S, .10 * S, c, .8)
-            d.polygon([((px - .035) * S, py * S), (px * S, (py - .045) * S), ((px + .035) * S, py * S), (px * S, (py + .045) * S)], fill=c + (255,))
-    return ck.icon(draw, BG, NIGHT)
-
-
-def faces_icon():
-    # The same face, over and over
-    return ck.icon(lambda d, img, S: _pixels(d, S, """
-................
-.++++.++++.++++.
-+####+####+####+
-+e##e+e##e+e##e+
-+####+####+####+
-.+##+++##+++##+.
-.+++++.++.+++++.
-+#####+##+#####+
-+#####+##+#####+
-+#e#e#+##+#e#e#+
-+#####+##+#####+
-.+###++++++###+.
-+###+######+###+
-+##+########+##+
-+##+#ee##ee#+##+
-+##+########+##+
-"""), BG, NIGHT)
-
-
 ICONS = (("black_rift", rift_icon), ("erasure", erasure_icon), ("world_in_hand", orb_icon), ("devouring_tendrils", tendrils_icon),
-         ("total_eclipse", eclipse_icon), ("black_doppelganger", doppel_icon), ("false_presence", presence_icon), ("void_grasp", grasp_icon),
-         ("abyssal_forge", forge_icon), ("void_shift", shift_icon), ("oblivion", oblivion_icon), ("thousand_faces", faces_icon))
+         ("total_eclipse", eclipse_icon), ("black_doppelganger", doppel_icon), ("abyssal_forge", forge_icon), ("void_incarnate", incarnate_icon), ("black_halo", halo_icon),
+         ("severance", severance_icon), ("monolith", monolith_icon), ("black_rain", rain_icon), ("nowhere", nowhere_icon), ("swallowed_light", swallowed_icon))
 
 
 def effect_icons():
@@ -559,32 +585,6 @@ def sound_double():
     return _done(_hall(peel + out * .8 + thud + hum, 1.0, 973, .3, 2400), .85)
 
 
-def sound_faces():
-    """2.8 s: one becomes a crowd: the same step taken by twenty, spreading, their breaths, a low chord under them."""
-    t = _t(2.8)
-    rng = np.random.default_rng(974)
-    s = np.zeros_like(t)
-    for i in range(26):
-        at = .12 + rng.random() ** 1.6 * 1.3
-        u = np.clip(t - at, 0, None)
-        s += (_band(_noise(2.8, 9800 + i), 200 + 200 * rng.random(), 2600) * np.exp(-u / .05) * .5 + np.sin(2 * np.pi * (52 + 30 * rng.random()) * u) * np.exp(-u / .09)) * (t >= at) * (.4 + .6 * rng.random())
-    breath = _band(_noise(2.8, 975), 500, 2400) * np.clip(t / .5, 0, 1) * np.clip((2.8 - t) / 1.6, 0, 1) * (.5 + .5 * np.sin(2 * np.pi * 1.7 * t)) * .3
-    chord = sum(np.sin(2 * np.pi * f * t + i) for i, f in enumerate((55, 58.3, 82.4, 110, 116.5))) * np.clip(t / .3, 0, 1) * np.exp(-t / 1.1) * .22
-    return _done(_hall(s * .8 + breath + chord, 2.0, 976, .4, 2200), .92, .2)
-
-
-def sound_grasp():
-    """1.2 s: arms close on someone: a lash, the creak of something wound tight, a blunt catch."""
-    t = _t(1.2)
-    lash = _band(_noise(1.2, 977), 600, 5200) * np.clip(t / .09, 0, 1) ** 2 * np.exp(-np.clip(t - .09, 0, None) / .025)
-    s = np.clip(t - .10, 0, None)
-    hold = np.sin(2 * np.pi * np.cumsum(58 + 90 * np.exp(-s / .03)) / RATE) * np.exp(-s / .16) * (t >= .10) * 1.6
-    f = 150 + 60 * np.sin(2 * np.pi * 1.7 * t)
-    creak = np.sign(np.sin(2 * np.pi * np.cumsum(22 + 26 * np.clip(s / .6, 0, 1)) / RATE)) * np.sin(2 * np.pi * np.cumsum(f) / RATE)
-    creak = _band(creak, 160, 1400) * np.clip(s / .08, 0, 1) * np.clip((1.0 - t) / .5, 0, 1) * .55
-    return _done(_hall(lash + hold + creak, .8, 978, .22, 2600), .9)
-
-
 def sound_forge():
     """1.6 s: the mass heaves and takes shape: thick bubbles rising in pitch, a slow drag underneath."""
     t = _t(1.6)
@@ -625,22 +625,114 @@ def sound_shift():
     return _done(_hall(up + down + air + snap + fall, 1.3, 987, .32, 2800), .88)
 
 
-def sound_oblivion():
-    """4.5 s: a globe of nothing opens: every sound drawn down into one low note, and the hush there is about it."""
-    t = _t(4.5)
-    k = np.clip(t / .8, 0, 1)
-    drawn = _band(_noise(4.5, 988), 200, 4200) * k ** 3 * (t < .82) * .7
-    s = np.clip(t - .8, 0, None)
-    hole = np.sin(2 * np.pi * np.cumsum(29 + 70 * np.exp(-s / .09)) / RATE) * np.exp(-s / 1.2) * (t >= .8) * 2
-    drone = sum(np.sin(2 * np.pi * f * (1 + .004 * np.sin(2 * np.pi * (.7 + .2 * i) * t)) * t) / (i + 1.3) for i, f in enumerate((41.2, 61.7, 65.4, 98.6)))
-    drone *= np.clip(s / .4, 0, 1) * np.clip((4.5 - t) / 2.4, 0, 1) * .8
-    hush = _band(_noise(4.5, 989), 90, 360) * (.6 + .4 * np.sin(2 * np.pi * .6 * t)) * np.clip(s / .6, 0, 1) * np.clip((4.5 - t) / 2, 0, 1) * .5
-    return _done(_hall(np.tanh(drawn + hole + drone + hush), 2.4, 990, .35, 1700), .95, .4)
+def sound_incarnate():
+    """3.4 s: someone, then the lack of them: the air drawn out of the place, a blow with no echo, and a chord as hollow as they are."""
+    t = _t(3.4)
+    k = np.clip(t / .68, 0, 1)
+    drawn = _band(_noise(3.4, 1101), 160, 4800) * k ** 4 * (t < .69)
+    s = np.clip(t - .70, 0, None)
+    on = t >= .70
+    blow = np.sin(2 * np.pi * np.cumsum(27 + 90 * np.exp(-s / .05)) / RATE) * np.exp(-s / .5) * on * 2.2
+    chord = sum(np.sin(2 * np.pi * f * (1 + .0025 * np.sin(2 * np.pi * (.5 + .13 * i) * t)) * t + i) / (1 + .5 * i) for i, f in enumerate((49.0, 73.4, 98.0, 110.0, 146.8)))
+    chord *= np.clip(s / .7, 0, 1) * np.clip((3.4 - t) / 1.8, 0, 1) * .5
+    beat = sum(np.sin(2 * np.pi * np.cumsum(40 + 30 * np.exp(-np.clip(t - at, 0, None) / .03)) / RATE) * np.exp(-np.clip(t - at, 0, None) / .11) * (t >= at) for at in (1.45, 1.70, 2.45, 2.70)) * .8
+    return _done(_hall(np.tanh(drawn * .8 + blow + chord + beat), 2.4, 1102, .28, 1500), .95, .3)
 
 
-SOUNDS = {"void.double": sound_double, "void.faces": sound_faces, "void.grasp": sound_grasp, "void.forge": sound_forge, "void.harden": sound_harden,
-          "void.shift": sound_shift, "void.oblivion": sound_oblivion, "void.rift": sound_rift, "void.erase": sound_erase, "void.orb": sound_orb, "void.tendrils": sound_tendrils, "void.eclipse": sound_eclipse,
-          "void.wave": sound_wave}
+def sound_cut():
+    """1.7 s: a line drawn: a hair of high metal going away, a quarter of a second of nothing, and the world coming apart along it."""
+    t = _t(1.7)
+    line = sum(np.sin(2 * np.pi * f * (1 + .05 * t) * t) * a for f, a in ((3170, .5), (4720, .35), (7050, .2))) * np.exp(-t / .045) + _high(_noise(1.7, 1103), 5000) * np.exp(-t / .02) * .5
+    s = np.clip(t - .25, 0, None)
+    on = t >= .25
+    rng = np.random.default_rng(1104)
+    split = _band(_noise(1.7, 1105), 900, 9000) * np.exp(-s / .018) * on * 1.4
+    for at in .25 + rng.random(14) ** 2 * .22:
+        u = np.clip(t - at, 0, None)
+        split += _band(_noise(1.7, int(at * 1e6)), 1800, 9000) * np.exp(-u / .006) * (t >= at) * rng.random()
+    sub = np.sin(2 * np.pi * np.cumsum(34 + 120 * np.exp(-s / .025)) / RATE) * np.exp(-s / .34) * on * 1.8
+    slide = _band(_noise(1.7, 1106), 90, 700) * np.exp(-s / .16) * on * .9
+    return _done(_hall(line * .35 + split * .8 + sub + slide, 1.0, 1107, .18, 3200), .95)
+
+
+def sound_monolith():
+    """3.6 s: something without a flaw comes straight down: the air giving way before it, a blow the ground keeps, a low note that will not end."""
+    t = _t(3.6)
+    at = .45
+    k = np.clip(t / at, 0, 1)
+    fall = _band(_noise(3.6, 1108), 120, 2600) * k ** 3 * (t < at) * .8 + np.sin(2 * np.pi * np.cumsum(210 - 120 * k) / RATE) * k ** 2 * (t < at) * .3
+    s = np.clip(t - at, 0, None)
+    on = t >= at
+    blow = np.sin(2 * np.pi * np.cumsum(24 + 110 * np.exp(-s / .035)) / RATE) * np.exp(-s / .7) * on * 2.6
+    slam = _band(_noise(3.6, 1109), 50, 1600) * np.exp(-s / .06) * on * 1.6
+    stone = sum(np.sin(2 * np.pi * f * s) * np.exp(-s / d) * a for f, d, a in ((58.3, 1.6, .6), (87.3, 1.3, .45), (139, .8, .25), (233, .4, .2))) * on
+    grit = _band(_noise(3.6, 1110), 700, 4200) * np.exp(-s / .4) * on * .14
+    return _done(_hall(np.tanh(fall + blow + slam + stone + grit), 2.6, 1111, .3, 1700), .97, .4)
+
+
+def sound_rain():
+    """5 s: a hole opens in the sky: a note going down out of hearing, a dry wind out of it."""
+    t = _t(5.0)
+    down = np.sin(2 * np.pi * np.cumsum(30 + 150 * np.exp(-t / .5)) / RATE) * np.clip(t / .05, 0, 1) * np.exp(-t / 1.6) * 1.4
+    wind = _band(_noise(5.0, 1112), 260, 1300) * (.55 + .45 * np.sin(2 * np.pi * .7 * t + 2 * np.sin(2 * np.pi * .23 * t))) * np.clip(t / .8, 0, 1) * np.clip((5 - t) / 2, 0, 1) * .4
+    drone = sum(np.sin(2 * np.pi * f * t + i) for i, f in enumerate((36.7, 55.0, 58.3))) * np.clip(t / .6, 0, 1) * np.clip((5 - t) / 2.5, 0, 1) * .3
+    return _done(_hall(np.tanh(down + wind + drone), 2.2, 1113, .35, 1800), .9, .4)
+
+
+def sound_needle():
+    """0.4 s: a needle of nothing, home: a tick, a short dead knock."""
+    t = _t(.4)
+    tick = _band(_noise(.4, 1114), 2400, 11000) * np.exp(-t / .004) * 1.2
+    knock = np.sin(2 * np.pi * np.cumsum(120 + 240 * np.exp(-t / .012)) / RATE) * np.exp(-t / .05) * 1.1
+    ring = np.sin(2 * np.pi * 1870 * t) * np.exp(-t / .03) * .25
+    return _done(tick + knock + ring, .85, .03)
+
+
+def sound_nowhere():
+    """1.8 s: everything goes away: the world's noise shut out as by a door of wool, then one's own heart, twice."""
+    t = _t(1.8)
+    n = _noise(1.8, 1115)
+    shut = np.zeros_like(t)
+    for i, fc in enumerate((6000, 2600, 1100, 460, 190)):
+        shut += _low(n, fc) * np.clip(1 - np.abs(t - .07 * i) / .10, 0, 1) * (1 + .5 * i)
+    pull = np.sin(2 * np.pi * np.cumsum(420 * np.exp(-t / .16) + 26) / RATE) * np.exp(-t / .35) * .9
+    beat = sum(np.sin(2 * np.pi * np.cumsum(42 + 34 * np.exp(-np.clip(t - at, 0, None) / .025)) / RATE) * np.exp(-np.clip(t - at, 0, None) / .10) * (t >= at) * a
+               for at, a in ((.72, 1), (.95, .7), (1.42, .6))) * 1.1
+    return _done(_hall(shut * .7 + pull + beat, .9, 1116, .15, 900), .85, .15)
+
+
+def sound_hush():
+    """2.6 s: near it, no sound carries: only a weight on the ears, that comes and goes."""
+    t = _t(2.6)
+    e = np.sin(np.pi * t / 2.6) ** 1.5
+    low = (np.sin(2 * np.pi * 38 * t) + .8 * np.sin(2 * np.pi * 39.4 * t) + .3 * np.sin(2 * np.pi * 76 * t)) * e
+    return _done(low + _band(_noise(2.6, 1117), 60, 220) * e * .5, .7, .2)
+
+
+def sound_disc():
+    """1.1 s: a disc of nothing opens: a breath held, one round low note."""
+    t = _t(1.1)
+    breath = _band(_noise(1.1, 1118), 300, 2600) * np.clip(t / .16, 0, 1) ** 2 * (t < .17) * .8
+    s = np.clip(t - .16, 0, None)
+    note = (np.sin(2 * np.pi * np.cumsum(62 + 40 * np.exp(-s / .04)) / RATE) + .4 * np.sin(2 * np.pi * 124 * t)) * np.exp(-s / .28) * (t >= .16) * 1.3
+    return _done(_hall(breath + note, .8, 1119, .2, 1800), .85, .08)
+
+
+def sound_ray():
+    """1.9 s: all of it given back: a crack with no warning, a flat black roar that stops dead."""
+    t = _t(1.9)
+    crack = _band(_noise(1.9, 1120), 700, 9000) * np.exp(-t / .012) * 1.6
+    e = np.clip(t / .008, 0, 1) * np.clip((.62 - t) / .05, 0, 1)
+    roar = np.tanh(5 * np.sin(2 * np.pi * 46.2 * t + 1.6 * np.sin(2 * np.pi * 92.7 * t))) * e
+    air = _band(_noise(1.9, 1121), 80, 900) * e * 1.2
+    sub = np.sin(2 * np.pi * np.cumsum(26 + 100 * np.exp(-t / .04)) / RATE) * np.exp(-t / .5) * 1.8
+    return _done(_hall(np.tanh(crack + _low(roar, 700) * 1.1 + air + sub), 1.3, 1122, .22, 2200), .96, .1)
+
+
+SOUNDS = {"void.double": sound_double, "void.forge": sound_forge, "void.harden": sound_harden, "void.shift": sound_shift, "void.rift": sound_rift,
+          "void.erase": sound_erase, "void.orb": sound_orb, "void.tendrils": sound_tendrils, "void.eclipse": sound_eclipse, "void.wave": sound_wave,
+          "void.incarnate": sound_incarnate, "void.cut": sound_cut, "void.monolith": sound_monolith, "void.rain": sound_rain, "void.needle": sound_needle,
+          "void.nowhere": sound_nowhere, "void.hush": sound_hush, "void.disc": sound_disc, "void.ray": sound_ray}
 
 
 def write_ogg(s, rel):
@@ -895,9 +987,8 @@ def forge_panel():
 
 BEND_FSH = """#version 150
 
-// Space bent on the picture (Void Shift, Oblivion: client/render/umbra/SpaceBend): up to four places, about each of which
-// what is seen is drawn in (Pull) and turned (Turn), less and less out to R (of the picture's height); and the whole of it
-// swaying (Sway), for one whom a fold leads astray.
+// Space bent on the picture (Black Rift, Swallowed Light: client/render/umbra/SpaceBend): up to four places, about each of
+// which what is seen is drawn in (Pull) and turned (Turn), less and less out to R (of the picture's height).
 // Written by tools/umbra_assets.py.
 
 uniform sampler2D DiffuseSampler;
@@ -905,9 +996,7 @@ uniform sampler2D DiffuseSampler;
 in vec2 texCoord;
 in vec2 oneTexel;
 
-%(uniforms)suniform float Sway;
-uniform float Clock;
-
+%(uniforms)s
 out vec4 fragColor;
 
 vec2 bend(vec2 uv, float aspect, vec2 at, float r, float pull, float turn) {
@@ -929,38 +1018,118 @@ vec2 bend(vec2 uv, float aspect, vec2 at, float r, float pull, float turn) {
 void main() {
     float aspect = oneTexel.y / max(oneTexel.x, 1e-6);
     vec2 uv = texCoord;
-%(bends)s    if (Sway > 0.001) {
-        vec2 p = uv - 0.5;
-        float far = dot(p, p) * 2.0;
-        uv += Sway * vec2(sin(uv.y * 7.0 + Clock * 1.3) + 0.6 * sin(uv.y * 15.0 - Clock * 2.1), 0.7 * sin(uv.x * 8.0 - Clock * 1.1)) * (0.004 + 0.010 * far);
+%(bends)s    fragColor = vec4(texture(DiffuseSampler, clamp(uv, oneTexel, 1.0 - oneTexel)).rgb, 1.0);
+}
+"""
+
+SIGHT = ("Drain", "Pale", "LineX", "LineY", "LineC", "Slip", "Gap", "Clock")
+SIGHT_FSH = """#version 150
+
+// The world as the void leaves it, on the picture (client/render/umbra/VoidSight): its colours gone (Drain); or all of it
+// pale and empty, only what is black still there (Pale); and cut in two along a line, its halves slid apart (Slip), nothing
+// between them (Gap). The line: the points p where p.x * LineX + p.y * LineY = LineC, p from -1 to 1 up the picture.
+// Written by tools/umbra_assets.py.
+
+uniform sampler2D DiffuseSampler;
+uniform sampler2D DiffuseDepthSampler;
+
+in vec2 texCoord;
+in vec2 oneTexel;
+
+%s
+out vec4 fragColor;
+
+float hash1(vec2 p) {
+    vec3 q = fract(vec3(p.xyx) * 0.1031);
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x + q.y) * q.z);
+}
+
+float noise(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash1(i), hash1(i + vec2(1, 0)), f.x), mix(hash1(i + vec2(0, 1)), hash1(i + vec2(1, 1)), f.x), f.y);
+}
+
+float light(vec2 uv) {
+    return dot(texture(DiffuseSampler, uv).rgb, vec3(0.299, 0.587, 0.114));
+}
+
+void main() {
+    float aspect = oneTexel.y / max(oneTexel.x, 1e-6);
+    vec2 n = vec2(LineX, LineY), p = (texCoord - 0.5) * vec2(2.0 * aspect, 2.0);
+    float off = dot(p, n) - LineC, side = off < 0.0 ? -1.0 : 1.0;
+    vec2 uv = texCoord;
+    if (Slip != 0.0) {
+        uv += vec2(-n.y, n.x) * side * Slip / vec2(2.0 * aspect, 2.0);
     }
-    fragColor = vec4(texture(DiffuseSampler, clamp(uv, oneTexel, 1.0 - oneTexel)).rgb, 1.0);
+    uv = clamp(uv, oneTexel, 1.0 - oneTexel);
+    vec3 c = texture(DiffuseSampler, uv).rgb;
+    float lum = dot(c, vec3(0.299, 0.587, 0.114));
+    if (Drain > 0.001) {
+        vec3 grey = vec3(lum) * vec3(0.95, 0.99, 1.05);
+        // What is left of it is harder: its darks darker
+        grey = mix(grey, grey * grey * (3.0 - 2.0 * grey), 0.55);
+        c = mix(c, grey, Drain);
+    }
+    if (Pale > 0.001) {
+        bool sky = texture(DiffuseDepthSampler, uv).r > 0.99999;
+        float most = max(c.r, max(c.g, c.b));
+        float black = sky ? 0.0 : 1.0 - smoothstep(0.030, 0.075, most);
+        // An empty sheet, brushed over: broad strokes, all one way; the land only a paler or a darker grey on it, and its lines
+        vec2 q = vec2(p.x * 0.80 + p.y * 0.60, p.y * 0.80 - p.x * 0.60);
+        float brush = smoothstep(0.42, 0.60, noise(q * vec2(1.1, 4.6) + 3.0) * 0.65 + noise(q * vec2(3.1, 13.0)) * 0.35);
+        float land = sky ? 1.0 : 0.62 + 0.38 * smoothstep(0.0, 0.42, sqrt(lum));
+        float line = 0.0;
+        if (!sky) {
+            float a = light(uv + vec2(oneTexel.x * 1.5, 0.0)) - light(uv - vec2(oneTexel.x * 1.5, 0.0)), b = light(uv + vec2(0.0, oneTexel.y * 1.5)) - light(uv - vec2(0.0, oneTexel.y * 1.5));
+            line = clamp(length(vec2(a, b)) * 1.6, 0.0, 0.35);
+        }
+        vec3 sheet = mix(vec3(0.80, 0.86, 0.87), vec3(0.95, 0.99, 1.0), brush) * land * (1.0 - line);
+        c = mix(c, mix(sheet, vec3(0.0), black), Pale);
+        // The white of eyes stays what it is
+        c = mix(c, vec3(1.0), Pale * step(0.97, min(texture(DiffuseSampler, uv).r, texture(DiffuseSampler, uv).b)) * (sky ? 0.0 : 1.0));
+    }
+    if (Gap > 0.0) {
+        // Ragged by a hair, thinner towards its ends
+        float wide = Gap * (0.75 + 0.5 * noise(vec2(dot(p, vec2(-n.y, n.x)) * 9.0, Clock))), far = abs(off);
+        c = mix(c, vec3(0.95, 0.98, 1.0), smoothstep(wide * 1.9 + 0.006, wide, far) * 0.75);
+        c = mix(c, vec3(0.0), smoothstep(wide + 0.0025, wide, far));
+    }
+    fragColor = vec4(c, 1.0);
 }
 """
 
 
-def bend_shader(lenses=4):
-    names = [f"{n}{i}" for i in range(lenses) for n in ("X", "Y", "R", "Pull", "Turn")]
-    path = os.path.join(g.ROOT, "shaders/program/space_bend.fsh")
+def _picture_shader(name, source, uniforms, depth=False):
+    """A shader over the whole picture: its source, its uniforms (each a number), and the chain that runs it."""
+    path = os.path.join(g.ROOT, f"shaders/program/{name}.fsh")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
-        f.write(BEND_FSH % {"uniforms": "".join(f"uniform float {n};\n" for n in names),
-                            "bends": "".join(f"    uv = bend(uv, aspect, vec2(X{i}, Y{i}), R{i}, Pull{i}, Turn{i});\n" for i in range(lenses))})
+        f.write(source)
     unit = [1.0 if i % 5 == 0 else 0.0 for i in range(16)]
-    uniforms = [{"name": "ProjMat", "type": "matrix4x4", "count": 16, "values": unit}, {"name": "InSize", "type": "float", "count": 2, "values": [1.0, 1.0]},
-                {"name": "OutSize", "type": "float", "count": 2, "values": [1.0, 1.0]}]
-    uniforms += [{"name": n, "type": "float", "count": 1, "values": [0.0]} for n in names + ["Sway", "Clock"]]
-    g.write_json("shaders/program/space_bend.json", {"blend": {"func": "add", "srcrgb": "one", "dstrgb": "zero"}, "vertex": "sobel",
-                                                    "fragment": "arcanes_oublies:space_bend", "attributes": ["Position"],
-                                                    "samplers": [{"name": "DiffuseSampler"}], "uniforms": uniforms})
-    g.write_json("shaders/post/space_bend.json", {"targets": ["swap"], "passes": [
-        {"name": "arcanes_oublies:space_bend", "intarget": "minecraft:main", "outtarget": "swap"},
-        {"name": "blit", "intarget": "swap", "outtarget": "minecraft:main"}]})
+    all_ = [{"name": "ProjMat", "type": "matrix4x4", "count": 16, "values": unit}, {"name": "InSize", "type": "float", "count": 2, "values": [1.0, 1.0]},
+            {"name": "OutSize", "type": "float", "count": 2, "values": [1.0, 1.0]}]
+    all_ += [{"name": n, "type": "float", "count": 1, "values": [0.0]} for n in uniforms]
+    samplers = [{"name": "DiffuseSampler"}] + ([{"name": "DiffuseDepthSampler"}] if depth else [])
+    g.write_json(f"shaders/program/{name}.json", {"blend": {"func": "add", "srcrgb": "one", "dstrgb": "zero"}, "vertex": "sobel",
+                                                  "fragment": f"arcanes_oublies:{name}", "attributes": ["Position"], "samplers": samplers, "uniforms": all_})
+    first = {"name": f"arcanes_oublies:{name}", "intarget": "minecraft:main", "outtarget": "swap"}
+    if depth:
+        first["auxtargets"] = [{"name": "DiffuseDepthSampler", "id": "minecraft:main:depth"}]
+    g.write_json(f"shaders/post/{name}.json", {"targets": ["swap"], "passes": [first, {"name": "blit", "intarget": "swap", "outtarget": "minecraft:main"}]})
+
+
+def picture_shaders(lenses=4):
+    names = [f"{n}{i}" for i in range(lenses) for n in ("X", "Y", "R", "Pull", "Turn")]
+    _picture_shader("space_bend", BEND_FSH % {"uniforms": "".join(f"uniform float {n};\n" for n in names),
+                                              "bends": "".join(f"    uv = bend(uv, aspect, vec2(X{i}, Y{i}), R{i}, Pull{i}, Turn{i});\n" for i in range(lenses))}, names)
+    _picture_shader("void_sight", SIGHT_FSH % "".join(f"uniform float {n};\n" for n in SIGHT), SIGHT, True)
 
 
 def main():
     g.save(Image.new("RGBA", (8, 8), (255, 255, 255, 255)), DIR + "white.png")
-    for name, fn in (("eye", eye), ("iron", iron)):
+    for name, fn in (("eye", eye), ("point", point), ("iron", iron)):
         g.save(fn(), DIR + name + ".png")
     g.save(veil(), "textures/gui/umbra_veil.png")
     for name, fn in ICONS:
@@ -973,7 +1142,7 @@ def main():
     ck.write_ring("umbra", ck.ring((8, 8, 10), (84, 90, 102), (206, 212, 224), (56, 60, 70), (18, 19, 23), (240, 244, 252)))
     abyssal_items()
     forge_panel()
-    bend_shader()
+    picture_shaders()
     write_sounds()
 
 

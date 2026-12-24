@@ -1,8 +1,7 @@
 #version 150
 
-// Space bent on the picture (Void Shift, Oblivion: client/render/umbra/SpaceBend): up to four places, about each of which
-// what is seen is drawn in (Pull) and turned (Turn), less and less out to R (of the picture's height); and the whole of it
-// swaying (Sway), for one whom a fold leads astray.
+// Space bent on the picture (Black Rift, Swallowed Light: client/render/umbra/SpaceBend): up to four places, about each of
+// which what is seen is drawn in (Pull) and turned (Turn), less and less out to R (of the picture's height).
 // Written by tools/umbra_assets.py.
 
 uniform sampler2D DiffuseSampler;
@@ -30,8 +29,6 @@ uniform float Y3;
 uniform float R3;
 uniform float Pull3;
 uniform float Turn3;
-uniform float Sway;
-uniform float Clock;
 
 out vec4 fragColor;
 
@@ -58,10 +55,5 @@ void main() {
     uv = bend(uv, aspect, vec2(X1, Y1), R1, Pull1, Turn1);
     uv = bend(uv, aspect, vec2(X2, Y2), R2, Pull2, Turn2);
     uv = bend(uv, aspect, vec2(X3, Y3), R3, Pull3, Turn3);
-    if (Sway > 0.001) {
-        vec2 p = uv - 0.5;
-        float far = dot(p, p) * 2.0;
-        uv += Sway * vec2(sin(uv.y * 7.0 + Clock * 1.3) + 0.6 * sin(uv.y * 15.0 - Clock * 2.1), 0.7 * sin(uv.x * 8.0 - Clock * 1.1)) * (0.004 + 0.010 * far);
-    }
     fragColor = vec4(texture(DiffuseSampler, clamp(uv, oneTexel, 1.0 - oneTexel)).rgb, 1.0);
 }

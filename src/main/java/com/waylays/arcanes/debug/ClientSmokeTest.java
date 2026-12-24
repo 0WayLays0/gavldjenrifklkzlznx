@@ -299,7 +299,15 @@ public final class ClientSmokeTest {
                 // Its panel, the mass churning, the blade in hand
                 case "abyssal_forge" -> new int[]{10, 26, 52};
                 // Stepping out, round their foe, falling on them
-                case "black_doppelganger", "false_presence", "thousand_faces" -> new int[]{8, 22, 48};
+                case "black_doppelganger" -> new int[]{8, 22, 48};
+                // The void at its barest: see hollowAgain for what is cast again on the way
+                case "void_incarnate" -> new int[]{22, 37, 56};
+                case "black_halo" -> new int[]{22, 33, 56};
+                case "severance" -> new int[]{4, 7, 29};
+                case "monolith" -> new int[]{6, 24, 47};
+                case "black_rain" -> new int[]{10, 26, 54};
+                case "nowhere" -> new int[]{8, 24, 46};
+                case "swallowed_light" -> new int[]{8, 24, 33};
                 // The hand out of the ground, over its foe, fallen
                 case "titan_judgment" -> new int[]{34, 54, 66};
                 // Its panel open over the arm as its bearer sees it, its cannon being armed, then firing
@@ -368,6 +376,9 @@ public final class ClientSmokeTest {
         if (shotName != null && shotSpell instanceof com.waylays.arcanes.spells.nightmare.NightmareSpell && mc.player != null) {
             nightmareAgain(mc, server, ticks - shotCastTick);
         }
+        if (shotName != null && shotSpell instanceof com.waylays.arcanes.spells.umbra.UmbraSpell && mc.player != null) {
+            hollowAgain(mc, server, ticks - shotCastTick);
+        }
         if ("arcane_prosthesis".equals(shotName) && mc.player != null) {
             prosthesis(mc, server, ticks - shotCastTick);
         }
@@ -393,7 +404,11 @@ public final class ClientSmokeTest {
         if (shotName != null && mc.player != null) {
             // Seen from a little to the right and looking down, then from the left, then looking up over the caster
             int since = ticks - shotCastTick;
-            if (since == shotDelays[0] - 2) {
+            // What is seen through one's own eyes is seen where one looks
+            boolean still = List.of("severance", "nowhere").contains(shotName);
+            if (still) {
+                shotYaw = since == 1 ? mc.player.getYRot() : shotYaw;
+            } else if (since == shotDelays[0] - 2) {
                 shotYaw = mc.player.getYRot();
                 aim(mc, shotYaw + 32, 24);
             } else if (since == shotDelays[1] - 2) {
@@ -557,6 +572,36 @@ public final class ClientSmokeTest {
      * Nightmare photographed: the pit gathered under the dummy; a wall and a shield drawn after the swords; and the player themselves made to dream (by the
      * dummy), as only dreamers see what is dreamt.
      */
+    /** The Void's barest spells: cast again when there is most to see, and seen from where it shows. */
+    private static void hollowAgain(Minecraft mc, IntegratedServer server, int since) {
+        String name = shotName;
+        boolean own = name.equals("nowhere") && since < 40 || name.equals("severance") && since < 16;
+        boolean front = name.equals("void_incarnate") && since < 46 || name.equals("black_halo") && since > 44;
+        if (List.of("nowhere", "severance", "void_incarnate", "black_halo").contains(name)) {
+            boolean over = since >= shotDelays[2] + 2;
+            mc.options.setCameraType(own && !over ? CameraType.FIRST_PERSON : front && !over ? CameraType.THIRD_PERSON_FRONT : CameraType.THIRD_PERSON_BACK);
+        }
+        int again = switch (name) {
+            case "void_incarnate" -> 31;
+            case "black_halo" -> 26;
+            case "severance" -> 22;
+            case "monolith" -> 35;
+            case "nowhere" -> 42;
+            case "swallowed_light" -> 30;
+            default -> -1;
+        };
+        if (since == again) {
+            AbstractSpell spell = shotSpell;
+            java.util.UUID id = mc.player.getUUID();
+            server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayer(id);
+                if (player != null) {
+                    spell.onCast(player.serverLevel(), SPELL_LEVEL, player, CastSource.COMMAND, MagicData.getPlayerMagicData(player));
+                }
+            });
+        }
+    }
+
     private static void nightmareAgain(Minecraft mc, IntegratedServer server, int since) {
         String name = shotName;
         AbstractSpell spell = shotSpell;

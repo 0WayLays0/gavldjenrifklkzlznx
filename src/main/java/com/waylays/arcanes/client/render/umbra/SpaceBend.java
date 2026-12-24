@@ -2,11 +2,11 @@ package com.waylays.arcanes.client.render.umbra;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.waylays.arcanes.ArcanesOublies;
-import com.waylays.arcanes.entity.umbra.ReflectScene;
+import com.waylays.arcanes.entity.umbra.HollowScene;
+import com.waylays.arcanes.entity.umbra.UmbraScene;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.PostChain;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
@@ -28,9 +28,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Space bent, on the picture itself (shaders/post/space_bend): turned about the doorways of a Void Shift and round its
- * caster, drawn in about the globe of Oblivion; and all of it swaying, for one whom a fold leads astray. If it cannot be
- * drawn, the game goes on without it.
+ * Space bent, on the picture itself (shaders/post/space_bend): drawn in and turned about a Black Rift, a ball of darkness, and
+ * the disc of Swallowed Light. If it cannot be drawn, the game goes on without it.
  */
 @EventBusSubscriber(modid = ArcanesOublies.MODID, value = Dist.CLIENT)
 public final class SpaceBend {
@@ -46,7 +45,6 @@ public final class SpaceBend {
     private static PostChain chain;
     private static boolean failed;
     private static int width, height;
-    private static float astray;
 
     private SpaceBend() {}
 
@@ -57,9 +55,10 @@ public final class SpaceBend {
             return;
         }
         Vec3 cam = event.getCamera().getPosition();
-        List<ReflectScene> scenes = mc.level.getEntitiesOfClass(ReflectScene.class, new AABB(cam, cam).inflate(RANGE),
-                s -> s.getKind() == ReflectScene.Kind.SHIFT || s.getKind() == ReflectScene.Kind.OBLIVION);
-        if (scenes.isEmpty() && astray < .01f) {
+        AABB near = new AABB(cam, cam).inflate(RANGE);
+        List<UmbraScene> rifts = mc.level.getEntitiesOfClass(UmbraScene.class, near, s -> s.getKind() == UmbraScene.Kind.RIFT || s.getKind() == UmbraScene.Kind.ORB);
+        List<HollowScene> discs = mc.level.getEntitiesOfClass(HollowScene.class, near, s -> s.getKind() == HollowScene.Kind.DISC);
+        if (rifts.isEmpty() && discs.isEmpty()) {
             SEEN.clear();
             return;
         }
@@ -68,30 +67,22 @@ public final class SpaceBend {
         float zoom = Math.abs(event.getProjectionMatrix().m11());
         List<Lens> all = new ArrayList<>();
         Set<Long> known = new HashSet<>();
-        boolean led = false;
-        for (ReflectScene s : scenes) {
-            long id = (long) s.getId() << 2;
-            float age = s.age(pt), sway = Mth.sin(age * .09f);
-            if (s.getKind() == ReflectScene.Kind.OBLIVION) {
-                float r = s.radius(pt);
-                add(all, known, id, s.getPosition(pt), r * 1.9f, r, .55f, .5f, cam, onScreen, zoom, step);
-                continue;
+        for (UmbraScene s : rifts) {
+            float age = s.age(pt);
+            if (s.getKind() == UmbraScene.Kind.RIFT) {
+                float open = UmbraSceneRenderer.ramp(age, 2, UmbraScene.RIFT_OPENING) * (s.state() == 1 ? 1 - Mth.clamp(s.sinceFlash(pt) / UmbraScene.RIFT_SHUT, 0, 1) : 1);
+                add(all, known, s.getId(), s.getPosition(pt), 4.2f, 1, .42f * open, .35f * Mth.sin(age * .06f) * open, cam, onScreen, zoom, step);
+            } else if (s.caster() != mc.getCameraEntity() || s.state() == 1) {
+                add(all, known, s.getId(), s.getPosition(pt), 1.1f, .3f, .5f, .4f, cam, onScreen, zoom, step);
             }
-            led |= s.misleads(mc.player);
-            float open = UmbraSceneRenderer.ramp(age, 0, 6) * (s.state() == 1 ? 1 - Mth.clamp(s.sinceFlash(pt) / ReflectScene.SHUT, 0, 1) : 1);
-            Vec3 up = new Vec3(0, ReflectScene.DOOR_HALF, 0);
-            // As it opens, it wrenches
-            float wrench = 1 + 2 * (1 - UmbraSceneRenderer.ramp(age, 2, 14));
-            add(all, known, id | 1, s.getPosition(pt).add(up), 2.7f, .5f, .30f * open * wrench, (1.3f + .3f * sway) * open, cam, onScreen, zoom, step);
-            add(all, known, id | 2, s.end().add(up), 2.7f, .5f, .30f * open * wrench, -(1.3f + .3f * sway) * open, cam, onScreen, zoom, step);
-            LivingEntity caster = s.caster();
-            if (caster != null && caster != mc.getCameraEntity()) {
-                add(all, known, id | 3, caster.getPosition(pt).add(0, caster.getBbHeight() * .5, 0), 3.2f, .5f, .22f * sway * open, .8f * Mth.cos(age * .07f) * open, cam, onScreen, zoom, step);
+        }
+        for (HollowScene s : discs) {
+            if (s.caster() != mc.getCameraEntity()) {
+                add(all, known, s.getId(), s.getPosition(pt), 3.1f, HollowScene.DISC_R, .45f * UmbraSceneRenderer.ramp(s.age(pt), 0, 5), .5f, cam, onScreen, zoom, step);
             }
         }
         SEEN.keySet().retainAll(known);
-        astray = Mth.approach(astray, led ? 1 : 0, step * .3f);
-        if (all.isEmpty() && astray < .01f) {
+        if (all.isEmpty()) {
             return;
         }
         all.sort(Comparator.comparingDouble(l -> -l.r));
@@ -137,14 +128,12 @@ public final class SpaceBend {
                 chain.setUniform("Pull" + i, l.pull);
                 chain.setUniform("Turn" + i, l.turn);
             }
-            chain.setUniform("Sway", astray);
-            chain.setUniform("Clock", mc.level == null ? 0 : (mc.level.getGameTime() % 24000 + pt) / 20f);
             RenderSystem.disableBlend();
             RenderSystem.disableDepthTest();
             chain.process(pt);
         } catch (Exception e) {
             failed = true;
-            ArcanesOublies.LOGGER.warn("Space could not be bent on the picture (Void Shift, Oblivion); the game goes on without it", e);
+            ArcanesOublies.LOGGER.warn("Space could not be bent on the picture (Black Rift, Swallowed Light); the game goes on without it", e);
             if (chain != null) {
                 chain.close();
                 chain = null;
@@ -157,6 +146,5 @@ public final class SpaceBend {
     @SubscribeEvent
     public static void onLeave(ClientPlayerNetworkEvent.LoggingOut event) {
         SEEN.clear();
-        astray = 0;
     }
 }

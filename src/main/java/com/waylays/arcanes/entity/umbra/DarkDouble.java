@@ -68,21 +68,16 @@ import java.util.UUID;
 
 /**
  * The caster, all in black: a copy of them made of the void, in their own shape, white eyes in it (Void, the Reflection).
- * Some have a body: they strike, are struck, work levers and doors, weigh on plates, fetch what lies about. The others are
- * lies: nothing they do touches anyone, and a single blow undoes them. Nothing tells one from the other but that.
- * <ul>
- * <li>{@link Role#DOPPEL}: the Black Doppelgänger: it does what its caster does, as they do it; set free, it acts by itself.</li>
- * <li>{@link Role#PRESENCE}: False Presence: they stand round a foe, walk round them, and fall on them one after another.</li>
- * <li>{@link Role#FACE}: Thousand Faces: a crowd of casters, each going its own way.</li>
- * </ul>
+ * It has a body: it strikes, is struck, works levers and doors, weighs on plates, fetches what lies about.
+ * The Black Doppelgänger: it does what its caster does, as they do it; set free, it acts by itself.
  */
 public class DarkDouble extends PathfinderMob implements OwnedSummon {
-    public enum Role { DOPPEL, PRESENCE, FACE }
+    public enum Role { DOPPEL }
 
     /** Ticks it takes to come, and to come apart. */
     public static final int COMING = 10, GOING = 9;
-    /** How far a double's own blow reaches; how far from their foe those of False Presence walk. */
-    public static final float REACH = 3.4f, RING = 2.8f;
+    /** How far a double's own blow reaches. */
+    public static final float REACH = 3.4f;
 
     private static final EntityDataAccessor<Integer> DATA_OWNER = SynchedEntityData.defineId(DarkDouble.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_ROLE = SynchedEntityData.defineId(DarkDouble.class, EntityDataSerializers.INT);
@@ -99,11 +94,6 @@ public class DarkDouble extends PathfinderMob implements OwnedSummon {
     private int life = 200;
     private float blow = 1;
     private int struck;
-    /** The one those of False Presence are round, and their place in the ring. */
-    @Nullable
-    private LivingEntity quarry;
-    private float place;
-    private int nextLunge, lunging;
     /** Doing as its caster does: where they were last, whether their arm was swinging, how far along. */
     @Nullable
     private Vec3 last;
@@ -148,9 +138,8 @@ public class DarkDouble extends PathfinderMob implements OwnedSummon {
         d.blow = blow;
         d.entityData.set(DATA_OWNER, caster.getId());
         d.entityData.set(DATA_ROLE, role.ordinal());
-        d.entityData.set(DATA_FREE, role == Role.FACE);
         d.entityData.set(DATA_BORN, (int) level.getGameTime());
-        base(d.getAttribute(Attributes.MAX_HEALTH), solid ? Math.max(8, caster.getMaxHealth() * (role == Role.DOPPEL ? 1 : .5)) : 1);
+        base(d.getAttribute(Attributes.MAX_HEALTH), solid ? Math.max(8, caster.getMaxHealth()) : 1);
         base(d.getAttribute(Attributes.SCALE), caster.getScale());
         d.setHealth(d.getMaxHealth());
         // What it has in its hands is only what they look like: it is never dropped
@@ -162,7 +151,7 @@ public class DarkDouble extends PathfinderMob implements OwnedSummon {
         d.setLeftHanded(caster.getMainArm() == HumanoidArm.LEFT);
         d.moveTo(at.x, at.y, at.z, caster.getYRot(), caster.getXRot());
         d.faceAs(caster);
-        d.giveMind(role);
+        d.giveMind();
         level.addFreshEntity(d);
         return d;
     }
@@ -183,18 +172,13 @@ public class DarkDouble extends PathfinderMob implements OwnedSummon {
         builder.define(DATA_GONE, 0);
     }
 
-    /** What it has a mind to do, by what it is for (a double that does as its caster does has a mind only once set free). */
-    private void giveMind(Role role) {
+    /** What it has a mind to do (it has one only once set free). */
+    private void giveMind() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        if (role == Role.PRESENCE) {
-            return;
-        }
-        boolean face = role == Role.FACE;
         goalSelector.addGoal(1, new OpenDoorGoal(this, false));
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.25, true));
-        goalSelector.addGoal(3, new SummonFollowOwnerGoal(this, 1.2, face ? 14 : 9, 4, -1));
-        // Those of the crowd are never still
-        goalSelector.addGoal(4, new RandomStrollGoal(this, face ? 1.15 : .8, face ? 8 : 80));
+        goalSelector.addGoal(3, new SummonFollowOwnerGoal(this, 1.2, 9, 4, -1));
+        goalSelector.addGoal(4, new RandomStrollGoal(this, .8, 80));
         goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8));
         goalSelector.addGoal(6, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new OwnerTargetGoal(this, true));
@@ -228,7 +212,7 @@ public class DarkDouble extends PathfinderMob implements OwnedSummon {
     }
 
     private boolean mirrors() {
-        return role() == Role.DOPPEL && !free();
+        return !free();
     }
 
     public boolean going() {
@@ -255,46 +239,12 @@ public class DarkDouble extends PathfinderMob implements OwnedSummon {
         return all;
     }
 
-    /** The one {@code caster} looks at most nearly among {@code all} (null: there is none). */
-    @Nullable
-    public static DarkDouble lookedAt(LivingEntity caster, List<DarkDouble> all) {
-        Vec3 eye = caster.getEyePosition(), look = caster.getLookAngle();
-        DarkDouble best = null;
-        double most = -2;
-        for (DarkDouble d : all) {
-            double k = d.getBoundingBox().getCenter().subtract(eye).normalize().dot(look);
-            if (k > most) {
-                most = k;
-                best = d;
-            }
-        }
-        return best;
-    }
-
-    /** The creatures after {@code caster} go after their doubles instead. */
-    public static void lure(LivingEntity caster, List<DarkDouble> all) {
-        if (all.isEmpty()) {
-            return;
-        }
-        for (Mob m : caster.level().getEntitiesOfClass(Mob.class, caster.getBoundingBox().inflate(24), m -> m.getTarget() == caster)) {
-            m.setTarget(all.get(caster.getRandom().nextInt(all.size())));
-        }
-    }
-
     // ---------------------------------------------------------------- what its spells have it do
 
     /** It comes out of the caster's own body, {@code way} (how far, and which way) in a few steps. */
     public void stepAside(Vec3 way, int ticks) {
         stepping = Math.max(1, ticks);
         aside = way.scale(1d / stepping);
-    }
-
-    /** False Presence: it is round {@code foe}, at {@code angle} of the ring, and falls on them first in {@code first} ticks. */
-    public void haunt(LivingEntity foe, float angle, int first) {
-        quarry = foe;
-        place = angle;
-        nextLunge = first;
-        faceTowards(foe.getEyePosition());
     }
 
     /** It no longer does as its caster does, but as it sees fit. */
@@ -398,9 +348,7 @@ public class DarkDouble extends PathfinderMob implements OwnedSummon {
         if (stepping > 0) {
             stepping--;
         }
-        if (role() == Role.PRESENCE) {
-            stalk(caster);
-        } else if (role() == Role.DOPPEL && free()) {
+        if (free()) {
             fetch(caster);
         }
     }
@@ -510,47 +458,6 @@ public class DarkDouble extends PathfinderMob implements OwnedSummon {
         }
     }
 
-    /** Round their foe, eyes on them; now and then, one falls on them. */
-    private void stalk(LivingEntity caster) {
-        if (quarry == null || !quarry.isAlive() || quarry.level() != level() || quarry.distanceToSqr(this) > 24 * 24) {
-            // The next one near, or there is nothing left for it to do
-            List<LivingEntity> near = SpellUtil.enemiesAround(level(), position(), 12, caster, e -> !e.isSpectator() && !(e instanceof ArmorStand));
-            if (near.isEmpty()) {
-                fade();
-                return;
-            }
-            quarry = near.get(random.nextInt(near.size()));
-        }
-        if (tickCount < COMING) {
-            faceTowards(quarry.getEyePosition());
-            return;
-        }
-        getLookControl().setLookAt(quarry, 40, 40);
-        if (lunging > 0) {
-            lunging--;
-            if (getBoundingBox().inflate(.55).intersects(quarry.getBoundingBox())) {
-                lunging = 0;
-                doHurtTarget(quarry);
-                nextLunge = tickCount + 26 + random.nextInt(24);
-            }
-            return;
-        }
-        if (tickCount >= nextLunge) {
-            Vec3 to = quarry.position().subtract(position()).multiply(1, 0, 1);
-            double far = Math.max(.5, to.length());
-            setDeltaMovement(to.scale(Math.min(1.1, .32 * far) / far).add(0, onGround() ? .24 : 0, 0));
-            hasImpulse = true;
-            swing(InteractionHand.MAIN_HAND);
-            faceTowards(quarry.getEyePosition());
-            lunging = 9;
-            nextLunge = tickCount + 34 + random.nextInt(24);
-            return;
-        }
-        place += .03f;
-        float r = RING + quarry.getBbWidth() * .5f;
-        getMoveControl().setWantedPosition(quarry.getX() + Mth.cos(place) * r, quarry.getY(), quarry.getZ() + Mth.sin(place) * r, .85);
-    }
-
     // ---------------------------------------------------------------- blows given and taken
 
     @Override
@@ -561,7 +468,7 @@ public class DarkDouble extends PathfinderMob implements OwnedSummon {
         }
         if (!solid) {
             // A lie: its hand goes through them, and it with it
-            if (role() == Role.PRESENCE || random.nextInt(3) == 0) {
+            if (random.nextInt(3) == 0) {
                 fade();
             }
             return false;

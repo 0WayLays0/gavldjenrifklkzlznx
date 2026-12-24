@@ -23,8 +23,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Draws the caster's black doubles ({@link DarkDouble}): their own shape (their skin's, its hat and its sleeves), all of
- * it an absolute black that smokes at the edges, two white eyes in it. Those with a body and those without are drawn alike.
+ * Draws the caster's black double ({@link DarkDouble}): their own shape (their skin's, its hat and its sleeves), all of
+ * it an absolute black that smokes at the edges, two white points for eyes in it.
  */
 public class DoubleRenderer extends LivingEntityRenderer<DarkDouble, PlayerModel<DarkDouble>> {
     private final PlayerModel<DarkDouble> wide, slim;
@@ -92,22 +92,16 @@ public class DoubleRenderer extends LivingEntityRenderer<DarkDouble, PlayerModel
         SceneBuffers buffer = SceneBuffers.begin();
         int seed = e.getId() * 11;
         float age = e.tickCount + pt, h = e.getBbHeight();
-        boolean rises = e.role() == DarkDouble.Role.PRESENCE && !e.going();
         ps.pushPose();
-        if (rises && there < 1) {
-            // Up out of the ground, out of a pool of black
-            float down = 1 - UmbraSceneRenderer.ramp(there, .1f, 1);
-            ps.translate(0, -down * (h + .1f), 0);
-        }
-        body(e, pt, ps, buffer, rises ? 1 : e.going() ? there : Math.max(.45f, there));
+        body(e, pt, ps, buffer, e.going() ? there : Math.max(.45f, there));
         ps.popPose();
-        float pool = rises ? 1 - UmbraSceneRenderer.ramp(age, 10, 26) : e.going() ? 1 - there : .35f;
+        float pool = e.going() ? 1 - there : .35f;
         for (int i = 0; i < 3; i++) {
             float a = i * 2.1f + seed;
             UmbraSceneRenderer.blot(ps, buffer, UmbraSceneRenderer.v(Mth.cos(a) * .12 * i, .015 + i * .004, Mth.sin(a) * .12 * i), 1.1f + .7f * pool, a + age * .01f, seed + i, .8f * Math.max(.4f, pool));
         }
         UmbraSceneRenderer.rising(ps, buffer, view, e.going() ? 9 : 4, .3f, .1f, h * .95f, .55f, age, .022f, seed, e.going() ? .9f : .45f);
-        if (e.role() == DarkDouble.Role.DOPPEL && !e.free() && !e.going() && e.original() != null) {
+        if (!e.free() && !e.going() && e.original() != null) {
             shadowTo(e, e.original(), ps, buffer, pt, age, seed, there);
         }
         buffer.flush(out);
@@ -127,7 +121,7 @@ public class DoubleRenderer extends LivingEntityRenderer<DarkDouble, PlayerModel
         }
     }
 
-    /** {@code e}, {@code there} (0 to 1) of them, as black as a double is: the doubles themselves, and the caster among them. */
+    /** {@code e}, {@code there} (0 to 1) of them, as black as a double is. */
     static void body(LivingEntity e, float pt, PoseStack ps, MultiBufferSource buffer, float there) {
         float beat = (e.tickCount + pt + e.getId() * 37) % 90, blink = Mth.clamp(Math.abs(beat - 60) / 2, 0, 1);
         VoidBodies.draw(e, pt, ps, buffer, Dark.left(Dark.BODY, there), there * blink, null, true);

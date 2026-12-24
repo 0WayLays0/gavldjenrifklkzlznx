@@ -29,7 +29,7 @@ import java.util.function.Consumer;
 
 /**
  * Draws the void at work ({@link UmbraScene}): shapes of an absolute black that take no light ({@link Dark}), the smoke
- * that comes off them, a hairline of cold light here and there, small white eyes in the dark.
+ * that comes off them, a hairline of cold light here and there, two points of white in the dark, here and there.
  */
 public class UmbraSceneRenderer extends EntityRenderer<UmbraScene> {
     static final int FULL = VoidBodies.FULL, COLD = 0xC8D4E8;
@@ -96,10 +96,13 @@ public class UmbraSceneRenderer extends EntityRenderer<UmbraScene> {
         return BossMesh.hash(seed);
     }
 
+    /** How thick its smoke is: thin. The void is a hard thing. */
+    private static final float SMOKE = .58f;
+
     /** One puff of smoke. */
     static void puff(PoseStack ps, SceneBuffers buffer, WaterMesh.View view, Vector3f at, float size, float spin, int seed, float thick) {
         if (thick > .01f && size > .01f) {
-            RitualMesh.billboard(Dark.smoke(buffer), ps, view, at, size, spin, -1, Dark.puff(seed, thick, 0), FULL);
+            RitualMesh.billboard(Dark.smoke(buffer), ps, view, at, size * .85f, spin, -1, Dark.puff(seed, thick * SMOKE, 0), FULL);
         }
     }
 
@@ -111,10 +114,14 @@ public class UmbraSceneRenderer extends EntityRenderer<UmbraScene> {
         }
     }
 
-    /** Smoke rising round (0, y, 0), within {@code r}, up to {@code h} above it, each puff {@code size} big at its widest. */
+    /**
+     * What comes off it round (0, y, 0), within {@code r}, up to {@code h} above it: a little smoke, each puff {@code size}
+     * big at its widest, and hard flecks of black.
+     */
     static void rising(PoseStack ps, SceneBuffers buffer, WaterMesh.View view, int n, float r, float y, float h, float size, float age, float speed, int seed,
                                float thick) {
-        for (int i = 0; i < n; i++) {
+        HollowArt.flecks(ps, buffer, n * 2, r, y, h, Math.min(.2f, size * .13f), age, speed * .7f, seed, Math.min(1, thick * 1.4f));
+        for (int i = 0; i < n; i += 2) {
             float t = (age * speed * (.7f + .6f * hash(seed + i * 5)) + hash(seed + i * 7)) % 1;
             float a = hash(seed + i * 11) * Mth.TWO_PI + t * 1.3f, rr = r * Mth.sqrt(hash(seed + i * 13)) * (1 + .3f * t);
             puff(ps, buffer, view, v(Mth.cos(a) * rr, y + t * h, Mth.sin(a) * rr), size * (.5f + .7f * t), a, seed + i * 17, thick * Mth.sin(t * Mth.PI));
@@ -164,7 +171,7 @@ public class UmbraSceneRenderer extends EntityRenderer<UmbraScene> {
         }
         Vector3f to = new Vector3f(view.eye()).sub(at).normalize(), right = BossMesh.across(to), up = new Vector3f(right).cross(to);
         float wide = open;
-        lights.add(b -> VoidBodies.eyes(ps, b, at, right, up.y < 0 ? up.negate() : up, w * 1.35f, w, wide, k));
+        lights.add(b -> VoidBodies.points(ps, b, at, right, up.y < 0 ? up.negate() : up, w * 1.35f, w * .55f, wide, k));
     }
 
     /** How far {@code e}'s feet are above the ground (99: further than a few blocks). */

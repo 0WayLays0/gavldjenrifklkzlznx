@@ -735,18 +735,29 @@ Codex** ; focus : œil de l'Ender, obsidienne pleureuse, éclat d'écho, teintur
 | **Devouring Tendrils** (rare, maintenu) | Des **tentacules noirs** montent de l'ombre du lanceur, passent ses épaules et jaillissent de sa main (22 blocs), là où il regarde. Ils broient ce qu'ils traversent, **saisissent** jusqu'à 4 ennemis, les promènent en l'air au gré du regard et les **fracassent au sol** quand on relâche. |
 | **Total Eclipse** (ultime, légendaire) | L'obscurité **déferle** autour du lanceur (22 à 30 blocs, 15 à 23 s) sous un **soleil noir**. Ses ennemis y sont ralentis et affaiblis ; toutes les 2,6 s, une nouvelle **vague** de ténèbres part du lanceur, les renverse et les aveugle. Le lanceur s'y régénère. À la fin, tout reflue en entraînant ceux qu'elle tient, et se referme sur eux. |
 
-**Le reflet : illusions obscures** (7 sorts, même école, même livre). ORIGINAL, d'après le cahier des charges donné. Le lanceur
-tire de son ombre des doubles entièrement noirs aux yeux blancs, et donne au vide un corps, une forme, une direction.
+**Le vide pur** (7 sorts, même école, même livre). INSPIRÉ des images données (une silhouette d'un noir total, deux points
+blancs pour les yeux, une cape déchirée, une main tendue ; aucun nom ni emblème repris). Formes dures, noir absolu, sans fumée.
+
+| Sort | Effet |
+|---|---|
+| **Void Incarnate** (ultime, légendaire) | Le lanceur n'est plus un corps mais **un trou en forme de lui** : tout noir, deux points blancs, une cape en lambeaux qui suit ses mouvements. Il **vole** 21 à 33 s, ce qu'on lui tire ne rencontre rien, les coups lui font moitié moins mal. Relancer (4 fois) : il **tend la main** et jusqu'à 6 ennemis devant lui (16 blocs) sont écrasés dans leur ombre d'un seul geste. |
+| **Black Halo** (ultime, légendaire) | Le même genre de puissance **sans changer d'apparence** : un **soleil noir** hérissé de pointes se tient dans le dos du lanceur, 20 à 30 s. Toutes les 0,9 s, une de ses pointes traverse l'ennemi le plus proche devant lui (18 blocs). Relancer (5 fois) le **lance** à plat : un disque de 2,7 blocs de rayon file à 24 blocs, coupe tout, et revient en coupant encore. |
+| **Severance** (épique) | Un trait est tiré à travers le monde, sans un bruit ; puis **le monde se défait le long du trait** : l'image elle-même est coupée en deux et glisse. Tout ce que le plan traverse est coupé (18 à 28 blocs), **à travers les murs**, et le terrain en garde la cicatrice quelques secondes. Relancer : 2 coupes de plus, chacune d'un autre biais, la dernière à 150 %. |
+| **Monolith** (épique) | Une **dalle de néant** de 11 blocs de haut tombe droit du ciel (28 blocs). Tant qu'elle est debout (9 à 13 s), aucun ennemi à moins de 9 blocs ne peut **lancer de sort**. Relancer la fait **basculer** là où regarde le lanceur : 160 % des dégâts à ceux qui sont dessous. |
+| **Black Rain** (rare) | Un **trou parfaitement rond** s'ouvre dans le ciel et des centaines d'**aiguilles** noires en tombent tout droit (4,6 à 7,6 s) ; elles restent plantées. Chacune qui traverse un ennemi le cloue un peu plus sur place. |
+| **Nowhere** (épique) | Le lanceur **n'est plus là** (3,6 à 6 s) : ni vu, ni touché, plus rapide. À ses yeux le monde devient une **feuille pâle et vide** où ne restent que les vivants, en noir. Seule son ombre au sol le trahit. Relancer (ou frapper) : il reprend sa place et rejette ceux qui s'y trouvent (4,5 blocs). |
+| **Swallowed Light** (rare) | Un **disque noir parfait** devant la main (6,7 à 10 s) avale les tirs et 80 % des coups venus de devant. Relancer **rend tout** d'un coup, en un rayon noir et droit de 40 blocs (jusqu'à 450 % des dégâts). |
+
+Sur l'image (`client/render/umbra/VoidSight`, shader `void_sight`) : près du vide, **les couleurs s'en vont** ; aux coups les plus
+lourds, le monde entier devient pâle un instant et seul le noir reste. Ces instants sont espacés, et ils n'ont pas lieu si l'option
+du jeu « Masquer les flashs d'éclairs » est active.
+
+**Le reflet** (2 sorts, même école, même livre). ORIGINAL, d'après le cahier des charges donné.
 
 | Sort | Effet |
 |---|---|
 | **Black Doppelgänger** (épique) | Un **double noir** sort du corps du lanceur et fait ce qu'il fait au même instant : il marche, frappe, s'accroupit, tient le même objet, ouvre portes et leviers devant lui. Il a un corps et de la vie (35 à 55 s). Relancer le **libère** : il se bat seul et rapporte les objets au sol. Relancer encore : on **échange sa place** avec lui. |
-| **False Presence** (rare) | Des **silhouettes noires** (4 à 6) se lèvent en cercle autour de 3 à 5 ennemis (16 blocs) et leur tombent dessus l'une après l'autre. Une sur trois a un corps et frappe vraiment ; rien ne les distingue. Les créatures qui visaient le lanceur s'en prennent à elles. |
-| **Void Grasp** (rare) | Des **bras noirs** sortent du sol, des murs et du plafond (26 blocs) et saisissent ennemis, objets, barques et wagonnets. Relancer : tout est **porté là où l'on regarde**, puis fracassé. Un boss est seulement ralenti. |
 | **Abyssal Forge** (rare) | Une **masse noire** attend devant le lanceur ; un panneau demande sa forme (clic, ou touches 1 à 6) : **lame, hache, pioche, bouclier, pont** (12 à 20 blocs) ou **mur** (5 × 3). Elle bouillonne, prend forme, durcit. Ce qu'elle fait dure 50 à 90 s ; lâché, il retourne au vide. |
-| **Void Shift** (épique) | L'espace se **plie** : la distance jusqu'au point visé (18 à 30 blocs, plus avec la puissance) disparaît, et deux **portes** restent ouvertes entre les deux lieux, pour tous. À 7 blocs du lanceur, les ennemis **ne vont plus où ils croient** et leurs tirs dévient. Relancer pour revenir. |
-| **Oblivion** (épique) | Une **sphère de néant** (5,5 à 7,5 blocs) avale projectiles, sorts et invocations ennemis, fait taire ceux qui y sont et leur prend leurs bénédictions (rendues en mana). Les **objets** qui y tombent disparaissent et sont **rendus** quand elle se ferme. |
-| **Thousand Faces** (ultime, légendaire) | Le lanceur se **disperse** en 12 à 20 lui-même, noirs, et devient noir parmi eux. Chacun court et se bat de son côté ; un sur trois a un corps. Relancer (3 fois) : on **prend la place** de celui qu'on regarde. |
 
 La **lame abyssale** est un vrai modèle 3D (en main, dans l'inventaire, au sol, dans la forge) : lame de vide aux bords fumants, traînée violette qui jaillit de la garde et se perd avant la pointe, garde de métal vert-de-gris creusée de trous et armée de deux cornes, poignée torsadée hérissée d'épines, cristal noir dans une griffe au pommeau. *Modèle original, INSPIRÉ de l'image fournie (`AbyssalBlade`, shader `umbra_blade`).*
 

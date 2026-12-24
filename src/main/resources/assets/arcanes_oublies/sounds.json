@@ -467,22 +467,6 @@
       }
     ]
   },
-  "void.faces": {
-    "subtitle": "subtitles.arcanes_oublies.void.faces",
-    "sounds": [
-      {
-        "name": "arcanes_oublies:umbra/faces"
-      }
-    ]
-  },
-  "void.grasp": {
-    "subtitle": "subtitles.arcanes_oublies.void.grasp",
-    "sounds": [
-      {
-        "name": "arcanes_oublies:umbra/grasp"
-      }
-    ]
-  },
   "void.forge": {
     "subtitle": "subtitles.arcanes_oublies.void.forge",
     "sounds": [
@@ -504,14 +488,6 @@
     "sounds": [
       {
         "name": "arcanes_oublies:umbra/shift"
-      }
-    ]
-  },
-  "void.oblivion": {
-    "subtitle": "subtitles.arcanes_oublies.void.oblivion",
-    "sounds": [
-      {
-        "name": "arcanes_oublies:umbra/oblivion"
       }
     ]
   },
@@ -977,6 +953,78 @@
     "sounds": [
       {
         "name": "arcanes_oublies:teleport/mark"
+      }
+    ]
+  },
+  "void.incarnate": {
+    "subtitle": "subtitles.arcanes_oublies.void.incarnate",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:umbra/incarnate"
+      }
+    ]
+  },
+  "void.cut": {
+    "subtitle": "subtitles.arcanes_oublies.void.cut",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:umbra/cut"
+      }
+    ]
+  },
+  "void.monolith": {
+    "subtitle": "subtitles.arcanes_oublies.void.monolith",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:umbra/monolith"
+      }
+    ]
+  },
+  "void.rain": {
+    "subtitle": "subtitles.arcanes_oublies.void.rain",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:umbra/rain"
+      }
+    ]
+  },
+  "void.needle": {
+    "subtitle": "subtitles.arcanes_oublies.void.needle",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:umbra/needle"
+      }
+    ]
+  },
+  "void.nowhere": {
+    "subtitle": "subtitles.arcanes_oublies.void.nowhere",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:umbra/nowhere"
+      }
+    ]
+  },
+  "void.hush": {
+    "subtitle": "subtitles.arcanes_oublies.void.hush",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:umbra/hush"
+      }
+    ]
+  },
+  "void.disc": {
+    "subtitle": "subtitles.arcanes_oublies.void.disc",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:umbra/disc"
+      }
+    ]
+  },
+  "void.ray": {
+    "subtitle": "subtitles.arcanes_oublies.void.ray",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:umbra/ray"
       }
     ]
   }

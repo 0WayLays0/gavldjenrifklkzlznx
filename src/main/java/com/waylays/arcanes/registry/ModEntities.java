@@ -747,6 +747,9 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.umbra.ReflectScene>> REFLECT_SCENE = register("reflect_scene",
             EntityType.Builder.<com.waylays.arcanes.entity.umbra.ReflectScene>of(com.waylays.arcanes.entity.umbra.ReflectScene::new, MobCategory.MISC)
                     .sized(.5f, .5f).clientTrackingRange(16).updateInterval(1).fireImmune());
+    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.umbra.HollowScene>> HOLLOW_SCENE = register("hollow_scene",
+            EntityType.Builder.<com.waylays.arcanes.entity.umbra.HollowScene>of(com.waylays.arcanes.entity.umbra.HollowScene::new, MobCategory.MISC)
+                    .sized(.5f, .5f).clientTrackingRange(16).updateInterval(1).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.umbra.DarkDouble>> DARK_DOUBLE = register("dark_double",
             EntityType.Builder.<com.waylays.arcanes.entity.umbra.DarkDouble>of(com.waylays.arcanes.entity.umbra.DarkDouble::new, MobCategory.MISC)
                     .sized(.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(12).updateInterval(1).fireImmune());

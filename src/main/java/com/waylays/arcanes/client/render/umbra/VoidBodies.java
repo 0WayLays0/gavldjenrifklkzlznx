@@ -28,13 +28,14 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 import javax.annotation.Nullable;
+import java.util.function.Consumer;
 
 /**
  * Any creature's body gone to darkness ({@link Dark}), drawn with its renderer's model as it moves right now: standing
- * where it is, or cast down flat as its shadow; and small cold white eyes.
+ * where it is, or cast down flat as its shadow; and two points of white for eyes.
  */
 public final class VoidBodies {
-    public static final ResourceLocation EYE = tex("eye");
+    public static final ResourceLocation EYE = tex("eye"), POINT = tex("point");
     public static final int FULL = 0xF000F0;
     /** Pixels of a model, in blocks. */
     private static final float PX = 1 / 16f;
@@ -54,8 +55,13 @@ public final class VoidBodies {
     }
 
     /** As above; {@code hands}: with what it holds, gone to darkness too. */
-    @SuppressWarnings({"unchecked", "rawtypes"})
     public static void draw(LivingEntity e, float pt, PoseStack ps, MultiBufferSource buffer, int look, float eyes, @Nullable Matrix4f morph, boolean hands) {
+        draw(e, pt, ps, buffer, look, eyes, morph, hands, null);
+    }
+
+    /** As above; {@code pose}: has the last word on how its model stands. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    static void draw(LivingEntity e, float pt, PoseStack ps, MultiBufferSource buffer, int look, float eyes, @Nullable Matrix4f morph, boolean hands, @Nullable Consumer<EntityModel<?>> pose) {
         EntityRenderer<?> found = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(e);
         if (!(found instanceof LivingEntityRenderer renderer)) {
             return;
@@ -93,12 +99,15 @@ public final class VoidBodies {
             }
             model.prepareMobModel(e, swing, speed, pt);
             model.setupAnim(e, swing, speed, bob, head, pitch);
+            if (pose != null) {
+                pose.accept(model);
+            }
             model.renderToBuffer(ps, buffer.getBuffer(Dark.of(renderer.getTextureLocation(e))), FULL, OverlayTexture.NO_OVERLAY, look);
             if (eyes > .01f && model instanceof HeadedModel headed) {
                 ps.pushPose();
                 headed.getHead().translateAndRotate(ps);
                 ps.translate(0, -3.6f * PX, -4.72f * PX);
-                eyes(ps, buffer, new Vector3f(), new Vector3f(1, 0, 0), new Vector3f(0, -1, 0), 2.05f * PX, 1.7f * PX, eyes, 1);
+                points(ps, buffer, new Vector3f(), new Vector3f(1, 0, 0), new Vector3f(0, -1, 0), 1.95f * PX, .95f * PX, eyes, 1);
                 ps.popPose();
             }
             if (hands && model instanceof ArmedModel armed) {
@@ -154,6 +163,17 @@ public final class VoidBodies {
             float tilt = s * .22f, c = Mth.cos(tilt), n = Mth.sin(tilt);
             Vector3f u = new Vector3f(right).mul(c).add(new Vector3f(up).mul(n)), v = new Vector3f(up).mul(c).sub(new Vector3f(right).mul(n));
             card(eye, ps.last(), new Vector3f(right).mul(s * gap).add(at), u, v, w, w * .5f * open, BossMesh.glow(0xF2F6FF, k));
+        }
+    }
+
+    /** Two points of white: as {@link #eyes}, but no more than that, as eyes are from far off. */
+    static void points(PoseStack ps, MultiBufferSource buffer, Vector3f at, Vector3f right, Vector3f up, float gap, float w, float open, float k) {
+        if (open < .03f || k < .01f) {
+            return;
+        }
+        VertexConsumer eye = BossMesh.light(buffer, POINT);
+        for (int s = -1; s <= 1; s += 2) {
+            card(eye, ps.last(), new Vector3f(right).mul(s * gap).add(at), right, up, w, w * open, BossMesh.glow(0xFFFFFF, k));
         }
     }
 

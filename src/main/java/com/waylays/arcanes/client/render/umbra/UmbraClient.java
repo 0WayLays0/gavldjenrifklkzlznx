@@ -1,5 +1,15 @@
 package com.waylays.arcanes.client.render.umbra;
 
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.neoforged.neoforge.client.event.RenderArmEvent;
+import com.waylays.arcanes.entity.umbra.HollowForms;
+import com.waylays.arcanes.entity.umbra.HollowScene;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -11,7 +21,6 @@ import com.mojang.blaze3d.vertex.VertexSorting;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.client.render.SceneBuffers;
 import com.waylays.arcanes.entity.umbra.DarkDouble;
-import com.waylays.arcanes.entity.umbra.ReflectScene;
 import com.waylays.arcanes.entity.umbra.UmbraScene;
 import com.waylays.arcanes.entity.umbra.VoidForms;
 import com.waylays.arcanes.registry.ModEffects;
@@ -19,7 +28,6 @@ import com.waylays.arcanes.registry.ModItems;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.player.Input;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ShaderInstance;
@@ -27,13 +35,11 @@ import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -88,17 +94,23 @@ public final class UmbraClient {
     /**
      * A body wholly the void's is not drawn as itself, armour and all: first of all the listeners, so that a mod drawing
      * bodies its own way (Epic Fight) does not draw theirs either. One erased is drawn by its scene, as its shadow; one
-     * shut in a ball of darkness is not to be seen.
+     * shut in a ball of darkness, or who is nowhere, is not to be seen; one who is hollow is drawn so. And to the eyes of one
+     * who is nowhere, all that lives is black.
      */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void before(RenderLivingEvent.Pre<?, ?> event) {
         LivingEntity e = event.getEntity();
-        if (VoidForms.shaded(e) && !(e instanceof DarkDouble)) {
-            // Among their thousand faces, nothing tells them from the others
+        float pt = event.getPartialTick();
+        if (HollowForms.of(e, HollowScene.Kind.NOWHERE) != null) {
+            event.setCanceled(true);
+            return;
+        }
+        HollowScene hollow = HollowForms.of(e, HollowScene.Kind.INCARNATE);
+        if (hollow != null && hollow.turned(pt) >= .995f) {
             event.setCanceled(true);
             if (!e.isInvisible()) {
                 SceneBuffers buffer = SceneBuffers.begin();
-                DoubleRenderer.body(e, event.getPartialTick(), event.getPoseStack(), buffer, 1);
+                Incarnate.draw(e, hollow, pt, event.getPoseStack(), buffer, 1);
                 buffer.flush(event.getMultiBufferSource());
             }
             return;
@@ -107,6 +119,11 @@ public final class UmbraClient {
         if (scene != null && turned(scene, event.getPartialTick()) >= .995f
                 || e.getVehicle() instanceof UmbraScene ball && ball.getKind() == UmbraScene.Kind.ORB) {
             event.setCanceled(true);
+        } else if (scene == null && !e.isInvisible() && !(e instanceof DarkDouble) && VoidSight.nowhere()) {
+            event.setCanceled(true);
+            SceneBuffers buffer = SceneBuffers.begin();
+            DoubleRenderer.body(e, pt, event.getPoseStack(), buffer, 1);
+            buffer.flush(event.getMultiBufferSource());
         }
     }
 
@@ -114,6 +131,13 @@ public final class UmbraClient {
     @SubscribeEvent
     public static void after(RenderLivingEvent.Post<?, ?> event) {
         LivingEntity e = event.getEntity();
+        HollowScene hollow = HollowForms.of(e, HollowScene.Kind.INCARNATE);
+        if (hollow != null && !e.isInvisible() && hollow.turned(event.getPartialTick()) > .02f) {
+            SceneBuffers buffer = SceneBuffers.begin();
+            Incarnate.draw(e, hollow, event.getPartialTick(), event.getPoseStack(), buffer, hollow.turned(event.getPartialTick()));
+            buffer.flush(event.getMultiBufferSource());
+            return;
+        }
         UmbraScene scene = VoidForms.of(e);
         if (scene == null || e.isInvisible()) {
             return;
@@ -126,22 +150,34 @@ public final class UmbraClient {
         }
     }
 
-    // ---------------------------------------------------------------- no way leads where it seems to
-
-    /** Led astray by a fold (Void Shift): one's own steps go another way than one means them to, and it changes. */
+    /** One's own arm, hollow: as black as the rest of one. */
     @SubscribeEvent
-    public static void astray(MovementInputUpdateEvent event) {
-        Player player = event.getEntity();
-        if (player.isSpectator() || player.isPassenger()) {
+    public static void arm(RenderArmEvent event) {
+        AbstractClientPlayer player = event.getPlayer();
+        boolean gone = HollowForms.of(player, HollowScene.Kind.NOWHERE) != null;
+        if (event.isCanceled() || !gone && HollowForms.of(player, HollowScene.Kind.INCARNATE) == null
+                || !(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer)) {
             return;
         }
-        for (ReflectScene s : player.level().getEntitiesOfClass(ReflectScene.class, player.getBoundingBox().inflate(96), s -> s.misleads(player))) {
-            Input in = event.getInput();
-            float a = (s.getId() % 2 == 0 ? 1 : -1) * (1.25f + .55f * Mth.sin(s.age(0) * .045f)), c = Mth.cos(a), n = Mth.sin(a), left = in.leftImpulse, on = in.forwardImpulse;
-            in.leftImpulse = left * c - on * n;
-            in.forwardImpulse = left * n + on * c;
+        event.setCanceled(true);
+        if (gone) {
             return;
         }
+        // As PlayerRenderer poses a hand
+        PlayerModel<AbstractClientPlayer> model = renderer.getModel();
+        model.attackTime = 0;
+        model.crouching = false;
+        model.swimAmount = 0;
+        model.setupAnim(player, 0, 0, 0, 0, 0);
+        boolean right = event.getArm() == HumanoidArm.RIGHT;
+        ModelPart arm = right ? model.rightArm : model.leftArm, sleeve = right ? model.rightSleeve : model.leftSleeve;
+        arm.xRot = 0;
+        sleeve.xRot = 0;
+        SceneBuffers b = SceneBuffers.begin();
+        VertexConsumer c = b.getBuffer(Dark.of(renderer.getTextureLocation(player)));
+        arm.render(event.getPoseStack(), c, VoidBodies.FULL, OverlayTexture.NO_OVERLAY, Dark.BLACK);
+        sleeve.render(event.getPoseStack(), c, VoidBodies.FULL, OverlayTexture.NO_OVERLAY, Dark.BLACK);
+        b.flush(event.getMultiBufferSource());
     }
 
     // ---------------------------------------------------------------- the night

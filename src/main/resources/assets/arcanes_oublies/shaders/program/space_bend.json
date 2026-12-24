@@ -215,22 +215,6 @@
       "values": [
         0.0
       ]
-    },
-    {
-      "name": "Sway",
-      "type": "float",
-      "count": 1,
-      "values": [
-        0.0
-      ]
-    },
-    {
-      "name": "Clock",
-      "type": "float",
-      "count": 1,
-      "values": [
-        0.0
-      ]
     }
   ]
 }
