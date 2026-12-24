@@ -104,6 +104,8 @@ public final class ModEffects {
     /** Magnetomancy: a body magnets act on as if it wore metal; one held by chains of iron. */
     public static final DeferredHolder<MobEffect, MobEffect> MAGNETIZED = EFFECTS.register("magnetized", com.waylays.arcanes.effect.MagnetizedEffect::new);
     public static final DeferredHolder<MobEffect, MobEffect> IRON_BOUND = EFFECTS.register("iron_bound", com.waylays.arcanes.effect.IronBoundEffect::new);
+    /** A broken bone, when no other mod brings that effect (see rp/medical/ConsequenceEffects). */
+    public static final DeferredHolder<MobEffect, MobEffect> BONE_FRACTURE = EFFECTS.register("bone_fracture", com.waylays.arcanes.effect.BoneFractureEffect::new);
     /** Walking on water (/marchesurleau, for the staff). */
     public static final DeferredHolder<MobEffect, MobEffect> WATER_WALKING = EFFECTS.register("water_walking",
             com.waylays.arcanes.effect.WaterWalkingEffect::new);

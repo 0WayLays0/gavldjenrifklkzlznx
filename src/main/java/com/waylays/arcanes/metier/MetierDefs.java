@@ -67,7 +67,19 @@ public final class MetierDefs {
          * replaced).
          */
         @com.google.gson.annotations.SerializedName(value = "HEAT", alternate = "CHOP")
-        HEAT
+        HEAT,
+        /** Cut an ingredient on the chopping board: the knife slides over it, brought down on each cut's mark. */
+        CUT,
+        /** Mix in a bowl: the whisk moved over the lumps to break them, not so fast that it splashes out. */
+        MIX,
+        /** Dress a plate: the ingredients on the left put on the bare board in the order the ticket showed. */
+        PLATE,
+        /** Gather a peony's blooms: each picked while it is open, not in bud, not withered, not with a bee on it. */
+        PEONY,
+        /** Sew a wound shut: each stitch drawn from one lip to the other, along its line. */
+        SEW,
+        /** Wind a bandage: the roll carried round the limb, up in front and down behind, pulled neither loose nor too tight. */
+        BANDAGE
     }
 
     /** How an attempt ended. */
@@ -270,7 +282,7 @@ public final class MetierDefs {
     }
 
     /** The version of the file the mod writes: trades it brought in since are added to an older file (see {@link #load}). */
-    public static final int VERSION = 4;
+    public static final int VERSION = 5;
 
     /** The whole file. */
     public static final class Config {
@@ -649,6 +661,22 @@ public final class MetierDefs {
                 }
             }
         }
+        if (c.version < 5) {
+            // The peony, and the kitchen's three minigames (a recipe each), came in version 5
+            Def kitchen = byIdIn(c, "cuisine");
+            for (Def d : defaults().metiers) {
+                if (d.id.equals("cueillette_pivoine") && byIdIn(c, d.id) == null) {
+                    c.metiers.add(d);
+                } else if (d.id.equals("cuisine") && kitchen != null) {
+                    for (Recipe r : d.recipes) {
+                        if ((r.game == Game.CUT || r.game == Game.MIX || r.game == Game.PLATE)
+                                && kitchen.recipes.stream().noneMatch(k -> k.name.equals(r.name))) {
+                            kitchen.recipes.add(r);
+                        }
+                    }
+                }
+            }
+        }
         c.version = VERSION;
         sanitize(c);
     }
@@ -885,10 +913,52 @@ public final class MetierDefs {
         skewer.partial = new ArrayList<>(List.of(kebab));
         skewer.perfect = new ArrayList<>(List.of(feast));
         skewer.critical = new ArrayList<>(List.of(new Reward("minecraft:stick", 2, 2)));
-        kitchen.recipes = new ArrayList<>(List.of(ragout, soup, skewer));
+        Recipe melon = new Recipe();
+        melon.name = "Pastèque en tranches";
+        melon.difficulty = .8;
+        melon.game = Game.CUT;
+        melon.inputs = new ArrayList<>(List.of(new Ingredient("minecraft:melon", 1)));
+        melon.partial = new ArrayList<>(List.of(new Reward("minecraft:melon_slice", 6, 7)));
+        melon.perfect = new ArrayList<>(List.of(new Reward("minecraft:melon_slice", 9, 9)));
+        melon.critical = new ArrayList<>(List.of(new Reward("minecraft:melon_slice", 2, 3)));
+        Recipe cake = new Recipe();
+        cake.name = "Pâte à gâteau";
+        cake.game = Game.MIX;
+        cake.inputs = new ArrayList<>(List.of(new Ingredient("minecraft:wheat", 3), new Ingredient("minecraft:sugar", 2), new Ingredient("minecraft:egg", 1)));
+        cake.partial = new ArrayList<>(List.of(new Reward("minecraft:cookie", 6, 8)));
+        cake.perfect = new ArrayList<>(List.of(new Reward("minecraft:cake", 1, 1)));
+        Recipe plate = new Recipe();
+        plate.name = "Assiette du chef";
+        plate.difficulty = 1.1;
+        plate.game = Game.PLATE;
+        plate.inputs = new ArrayList<>(List.of(new Ingredient("minecraft:cooked_beef", 1), new Ingredient("minecraft:baked_potato", 1),
+                new Ingredient("minecraft:carrot", 1), new Ingredient("minecraft:bowl", 1)));
+        Reward dressed = new Reward("minecraft:rabbit_stew", 1, 1);
+        dressed.components = parseObject("{\"minecraft:custom_name\":\"{\\\"text\\\":\\\"Assiette composée\\\",\\\"italic\\\":false}\"}");
+        Reward dressedWell = new Reward("minecraft:rabbit_stew", 2, 2);
+        dressedWell.components = parseObject("{\"minecraft:custom_name\":\"{\\\"text\\\":\\\"Assiette du chef\\\",\\\"italic\\\":false,\\\"color\\\":\\\"gold\\\"}\"}");
+        plate.partial = new ArrayList<>(List.of(dressed));
+        plate.perfect = new ArrayList<>(List.of(dressedWell));
+        kitchen.recipes = new ArrayList<>(List.of(ragout, soup, skewer, melon, cake, plate));
         kitchen.durability = 0;
         kitchen.durabilityCritical = 0;
         c.metiers.add(kitchen);
+
+        Def peony = new Def();
+        peony.id = "cueillette_pivoine";
+        peony.name = "Cueillette de la pivoine";
+        peony.game = Game.PEONY;
+        peony.blocks = new ArrayList<>(List.of("minecraft:peony"));
+        peony.tools = new ArrayList<>();
+        peony.durability = 1;
+        peony.durabilityCritical = 3;
+        peony.partial = new ArrayList<>(List.of(new Reward("minecraft:peony", 1, 1)));
+        Reward petals = new Reward("minecraft:pink_petals", 2, 4);
+        petals.chance = .5;
+        peony.perfect = new ArrayList<>(List.of(new Reward("minecraft:peony", 2, 3), petals));
+        peony.depletedBlock = "minecraft:short_grass";
+        peony.respawnSeconds = 600;
+        c.metiers.add(peony);
         return sanitize(c);
     }
 

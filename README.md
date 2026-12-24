@@ -1335,13 +1335,20 @@ d'expérience, les cases comme celles de l'inventaire.
 | Récolte de terre | Déplacer le tamis (souris, ou ← → / Q D) sous la bonne terre jetée en l'air, loin des cailloux ; trop de cailloux déchirent le tamis. | Un chantier de fouille sous le ciel (argile, gravier, terre) ; la pelle qui lance chaque pelletée, les mottes et les cailloux qui tournent en l'air, le tamis qui tremble quand un caillou le frappe. |
 | Cuisine : mijoter | Garder la souris sur la marque de la louche qui tourne dans la marmite (elle change de sens et de vitesse) ; laissé seul, le plat accroche et brûle. | La marmite vue d'en haut : le plat qui passe de la couleur de ses ingrédients au brun cuit (noir s'il brûle), les bulles, la vapeur (fumée s'il brûle), les ingrédients emportés par la louche. |
 | Cuisine : chauffe | Maintenir (clic ou Espace) pour attiser le feu au soufflet, relâcher pour qu'il retombe : garder la chaleur dans la bande verte du thermomètre, qui bouge (« Plus de feu ! », « Moins de feu ! ») ; courants d'air et flambées dérèglent le feu ; trop chaud trop longtemps, le plat brûle. | Le four de pierre et de brique, ses flammes aussi hautes qu'il chauffe (cœur blanc quand il ronfle), les braises, les étincelles du soufflet, la marmite dessus qui fume (ou noircit), le thermomètre. |
+| Cuisine : découpe | Clic ou Espace : abattre le couteau, qui va et vient, quand il passe sur un trait pointillé de l'ingrédient. Cinq coups à côté et l'ingrédient est en charpie ; puis l'ingrédient suivant, plus vite. | La planche à découper, l'ingrédient qui se sépare en tranches, le couteau de fer et de chêne noir. |
+| Cuisine : mélange | Souris : passer le fouet sur les grumeaux que font les ingrédients en tombant, assez vite pour les casser, pas trop pour que la pâte ne passe pas par-dessus bord. | Un saladier de bois vu de dessus, la pâte qui tourne et s'éclaircit, le fouet. |
+| Cuisine : dressage | Le bon de commande montre ce qu'il faut poser et dans quel ordre, puis se retourne : prendre les ingrédients à gauche (clic, ou 1 à 8) dans cet ordre. Trois commandes, de plus en plus longues ; une erreur remontre le bon un instant, cinq et l'assiette est renvoyée. | Une planche nue où l'assiette se compose, les ingrédients dans les cases du jeu, le bon de commande. |
+| Cueillette : pivoine | Cueillir (clic, ou 1 à 5) chaque pivoine quand elle est grande ouverte : pas en bouton, pas fanée. Une abeille s'y pose parfois : attendre qu'elle parte (trois piqûres et il faut fuir). | Cinq pivoines dans un champ, qui bourgeonnent, s'ouvrent et fanent, les abeilles du jeu. |
+| Soin : couture | L'Aiguille : pour chaque point, maintenir le clic sur le carré doré, suivre le pointillé, lâcher sur le vert. La douleur monte, et plus à chaque erreur. | Un bras sur le lit de l'infirmerie, la plaie qui se referme point après point. |
+| Soin : bandage | Le Bandage : la souris porte le rouleau, on monte devant le bras et on redescend derrière. La vitesse fait la tension : la garder dans le vert (trop lâche, le sang traverse ; trop fort, ça se déchire). | Le même bras, les tours de bandage qui le couvrent, le sang qui les traverse. |
 
 Les règles, la difficulté et les récompenses n'ont pas changé : seul l'aspect est nouveau. La station (table de craft,
 forge, alambic…) montre le même lieu, assombri, derrière son titre.
 
 La **menuiserie** se fait sur le tailleur de pierre (la « scie » ; recettes de départ : planches de chêne, porte en chêne,
-tonneau), la **médecine** sur la **Table de soins**, un bloc du mod (une table de chêne avec un tiroir, un chemin de lin
-à croix rouge, un mortier et son pilon, une fiole, un rouleau de bandage et un bouquet d'herbes ; recettes de départ :
+tonneau), la **médecine** sur la **Table de soins**, un bloc du mod (une table à tréteaux de chêne sombre sous une nappe violette,
+un livre ouvert, un encrier et sa plume, deux bougies allumées, des livres, une potion rouge et un rouleau de bandage ;
+INSPIRÉ d'une image fournie par l'utilisateur, dessin de l'addon ; recettes de départ :
 cataplasme de soin, élixir de régénération, antidote au miel). Un serveur qui avait déjà son fichier des métiers reçoit
 ces deux métiers en plus au démarrage, sans rien perdre du reste.
 
@@ -1352,6 +1359,15 @@ champignons (*mijoter* ; parfait : « Ragoût du chef »), soupe de betterave et
 fois plus, ou « Brochette du chef »). Comme toujours, tout se règle dans `/arcanes metiers`, et chaque recette peut
 avoir son propre mini-jeu. Un serveur qui avait déjà son fichier reçoit ces deux métiers en plus au démarrage.
 
+La cuisine a aussi une recette pour chacun de ses trois autres mini-jeux : pastèque en tranches (*découpe*), pâte à
+gâteau (*mélange* ; parfait : un gâteau, sinon des biscuits), assiette du chef (*dressage*). **Cueillette de la pivoine**
+(sur la **pivoine**, main nue) : une pivoine, deux ou trois si c'est parfait, et parfois des pétales ; elle repousse au
+bout de dix minutes, entière. Un serveur qui avait déjà son fichier reçoit ce métier et ces trois recettes au démarrage.
+
+L'**Alambic** est un petit alambic de cuivre poli sur une planche de bois : la cuve ronde sur son trépied, son brûleur
+allumé, le col, le tuyau et sa vanne de laiton, le condenseur (INSPIRÉ d'une image fournie par l'utilisateur, dessin de
+l'addon ; modèle et texture : `tools/alembic_art.py`).
+
 ### Système médical : les conséquences
 
 Après un combat ou un accident, le staff donne au personnage des **conséquences**, et décide quels objets les soignent
@@ -1359,17 +1375,34 @@ Après un combat ou un accident, le staff donne au personnage des **conséquence
 
 | Commande | Qui | Ce qu'elle fait |
 | --- | --- | --- |
-| `/setconséquence <joueur>` | Staff (op 2) | Ouvre le tableau des conséquences du personnage (même hors ligne) : chaque ligne sa conséquence en couleur, sa note, la date et qui l'a donnée ; ✎ change la note, ✕ la retire. En bas, les dix conséquences : on en choisit une, on écrit une note si besoin (où, comment, à quel point…), puis **Ajouter**. Le joueur reçoit un message. |
-| `/setitemconséquence` | Staff (op 2) | Ouvre la liste des objets de soin : les dix conséquences à gauche (avec combien d'objets soignent chacune), à droite les objets de celle choisie. **+ Ajouter l'objet en main** ajoute l'objet tenu **tel qu'il est fait** : son nom, sa description et ses stats comptent (objets faits avec `/arme` ou ItemEdit), pas sa quantité ni son usure. Un clic sur un objet le retire. |
-| `/seteffetconséquence` | Staff (op 2) | Ouvre la liste des **effets des conséquences** : les dix conséquences à gauche (avec combien d'effets chacune donne), à droite les effets de celle choisie (son niveau, sa durée ; ✕ le retire). En bas : **Choisir un effet…** (tous les effets du jeu et des mods, avec une recherche), son **niveau** (I à X, boutons - et +), sa **durée en secondes**, puis **+ Ajouter**. Voir plus bas comment ils s'appliquent. |
+| `/setconséquence <joueur>` | Staff (op 2) | Ouvre le tableau des conséquences du personnage (même hors ligne) : chaque ligne sa conséquence en couleur, sa note, la date et qui l'a donnée ; ✎ change la note, ✕ la retire. En bas, les conséquences : on en choisit une, on écrit une note si besoin (où, comment, à quel point…), puis **Ajouter**. Le joueur reçoit un message. |
+| `/setitemconséquence` | Staff (op 2) | Ouvre la liste des objets de soin : les conséquences à gauche (avec combien d'objets soignent chacune), à droite les objets de celle choisie. **+ Ajouter l'objet en main** ajoute l'objet tenu **tel qu'il est fait** : son nom, sa description et ses stats comptent (objets faits avec `/arme` ou ItemEdit), pas sa quantité ni son usure. Un clic sur un objet le retire. |
+| `/seteffetconséquence` | Staff (op 2) | Ouvre la liste des **effets des conséquences** : les conséquences à gauche (avec combien d'effets chacune donne), à droite les effets de celle choisie (son niveau, sa durée ; ✕ le retire). En bas : **Choisir un effet…** (tous les effets du jeu et des mods, avec une recherche), son **niveau** (I à X, boutons - et +), sa **durée en secondes**, puis **+ Ajouter**. Voir plus bas comment ils s'appliquent. |
 | `/conséquence` | Tout le monde | Montre au joueur **ses propres** conséquences, et seulement les siennes. |
 
-Les dix conséquences : Brûlure, Fracture, Dommages internes, Hémorragie, Organe touché, Membre coupé, Intoxication,
-Plaies superficielles, Infection, Paralysie. Les commandes marchent aussi sans accent (`/setconsequence`,
+Les conséquences : Brûlure, Fracture, Dommages internes, Hémorragie, Organe touché, Membre coupé, Intoxication,
+Plaies superficielles, Infection, Paralysie, Hémorragie grave. Les commandes marchent aussi sans accent (`/setconsequence`,
 `/setitemconsequence`, `/seteffetconsequence`, `/consequence`).
 
-**Effets des conséquences** (`/seteffetconséquence`) : quand un joueur reçoit une conséquence, il reçoit ses effets
-(exemple : Fracture → Lenteur II ; Hémorragie → Faiblesse).
+**Effets des conséquences** (`/seteffetconséquence`) : quand un joueur reçoit une conséquence, il reçoit ses effets.
+Ceux de départ (à changer comme on veut) :
+
+| Conséquence | Effets |
+| --- | --- |
+| Brûlure | Weakness I |
+| Fracture | Bone Fracture II (l'effet de ce nom d'un autre mod, comme Born in Chaos, s'il est installé ; sinon celui de l'addon : 10 % de vitesse, de force et de vitesse d'attaque en moins par niveau) |
+| Dommages internes | Slowness I |
+| Hémorragie | au bout de 30 s Nausea I, de 2 min Slowness II, de 3 min 30 Blindness I, de 8 min Slowness V et une nouvelle conséquence, **Hémorragie grave** : « Tu t'effondres, la perte de sang est bien trop importante » |
+| Hémorragie grave | Slowness V |
+| Organe touché | Mining Fatigue III, Darkness I |
+| Membre coupé | Weakness I, Slowness I |
+| Intoxication | au bout de 30 s Poison I, de 5 min Wither I |
+| Plaies superficielles, Infection | rien |
+| Paralysie | Slowness V, Mining Fatigue III |
+
+Un monde qui avait déjà ses propres effets les voit remplacés **une fois** par ceux-ci (les anciens sont écrits dans le
+journal du serveur). La case **Au bout de** retarde un effet : il commence quand le joueur porte la conséquence depuis ce
+nombre de secondes. Ce temps ne compte que quand il est connecté, et repart de zéro après une mort.
 
 **Effets d'écran** (à choisir dans `/seteffetconséquence`, ou avec `/effect`) : ils ne font rien d'autre que se voir sur
 l'écran du joueur qui les a, plus forts à chaque niveau (I, II, III), et arrivent et partent en douceur. **Spotted Vision**
@@ -1396,6 +1429,13 @@ l'addon (`tools/screen_fx_assets.py`).
   annule une hémorragie quand on la boit) ;
 - un autre objet soigne d'un clic droit celui qui le tient (exemple : un papier renommé « Bandage » avec ItemEdit) ;
 - un clic droit sur un autre joueur avec l'objet le soigne, lui.
+
+**L'Aiguille et le Bandage** (`needle`, `bandage`, dans l'onglet de l'addon) sont déjà parmi les objets de soin : l'Aiguille
+soigne les **plaies superficielles**, le Bandage l'**hémorragie** (et l'hémorragie grave, avec un second bandage). Ils ne
+soignent pas d'un simple clic, il faut réussir leur mini-jeu : **clic gauche** en main pour se soigner soi-même, **clic
+droit sur une personne** pour la soigner, elle. Réussi, la conséquence est soignée et l'objet s'use ; raté, rien n'est
+soigné et l'objet reste. Le **Scalpel**, la **Béquille** et la **Seringue** (`scalpel`, `crutch`, `syringe`) sont des objets
+du même ensemble, sans effet par eux-mêmes : le staff choisit ce qu'ils soignent dans `/setitemconséquence`.
 
 Le joueur soigné (et celui qui soigne) reçoit un message. Les conséquences n'ont pas d'effet en jeu par elles-mêmes :
 elles servent au jeu de rôle, comme une fiche de blessures. Tout est gardé dans la sauvegarde du monde.

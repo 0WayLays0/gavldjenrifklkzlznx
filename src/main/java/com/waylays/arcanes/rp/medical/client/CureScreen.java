@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The items that heal each kind of consequence, for the game masters: the ten kinds down the left (with how many items
+ * The items that heal each kind of consequence, for the game masters: the kinds down the left (with how many items
  * heal each), the chosen kind's items on the right as slots (an item's tooltip on hover, a click takes it away), and
  * "+ Ajouter l'objet en main", which adds the item held exactly as it is made (renamed, given lore or stats by /arme or
  * ItemEdit: only that one heals, not every item of its kind).

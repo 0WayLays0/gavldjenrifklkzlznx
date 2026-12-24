@@ -19,15 +19,15 @@ import java.util.Locale;
 
 /**
  * The effects each kind of consequence puts on the player who carries it, for the game masters
- * ({@code /seteffetconséquence}): the ten kinds down the left (with how many effects each gives), the chosen kind's
- * effects on the right (each with its level and its seconds; its ✕ takes it away), and under them what adds one: the
- * effect (picked from every effect of the game and of the mods, searched by name), its level, its seconds (0: as long
- * as the consequence is carried; more: once, when it is given).
+ * ({@code /seteffetconséquence}): the kinds down the left (with how many effects each gives), the chosen kind's
+ * effects on the right (each with its level, its seconds and when it starts; its ✕ takes it away), and under them what
+ * adds one: the effect (picked from every effect of the game and of the mods, searched by name), its level, its seconds
+ * (0: as long as the consequence is carried; more: once), and how long the consequence is carried before it starts.
  */
 public class ConsequenceEffectScreen extends Screen {
     private static final int BG = 0xF2141210, HEAD = 0xFF221D18, LINE = 0xFF3A3028, EDGE = 0xFF5A4630, GOLD = 0xFFE8B86A, TEXT = 0xFFEEE6DA,
             DIM = 0xFF9A8E80, RED = 0xFFE0705A, FIELD = 0xFF0E0C0A;
-    private static final int PAD = 10, LIST_W = 150, TOP = 36, ROW = 14, FORM = 50;
+    private static final int PAD = 10, LIST_W = 150, TOP = 36, ROW = 14, FORM = 86;
 
     private List<List<Consequences.Effect>> effects;
     private int chosen;
@@ -39,7 +39,7 @@ public class ConsequenceEffectScreen extends Screen {
     /** What the form would add: the effect (null: none picked yet) and its level; the seconds are in their box. */
     private String effect;
     private int level = 1;
-    private EditBox seconds;
+    private EditBox seconds, after;
     private Button pickButton, levelDown, levelUp, addButton;
 
     /** The effect list, open over the rest while an effect is being picked. */
@@ -113,6 +113,11 @@ public class ConsequenceEffectScreen extends Screen {
         return n >= 1 && n <= r.length ? r[n - 1] : String.valueOf(n);
     }
 
+    /** "30 s", "2 min", "3 min 30 s". */
+    static String time(int seconds) {
+        return seconds < 60 ? seconds + " s" : seconds / 60 + " min" + (seconds % 60 == 0 ? "" : " " + seconds % 60 + " s");
+    }
+
     @Override
     protected void init() {
         w = Mth.clamp(width - 20, 400, 440);
@@ -120,20 +125,27 @@ public class ConsequenceEffectScreen extends Screen {
         h = TOP + Consequences.Kind.values().length * row + 16;
         x0 = (width - w) / 2;
         y0 = Math.max(4, (height - h) / 2);
-        String typed = seconds == null ? "0" : seconds.getValue();
+        String typed = seconds == null ? "0" : seconds.getValue(), late = after == null ? "0" : after.getValue();
         clearWidgets();
         int rx = rightX(), fy = formY();
         pickButton = addRenderableWidget(Button.builder(pickLabel(), b -> openPicker()).bounds(rx, fy, room(), 20).build());
-        levelDown = addRenderableWidget(Button.builder(Component.literal("-"), b -> level = Math.max(1, level - 1)).bounds(rx, fy + 24, 16, 20).build());
+        levelDown = addRenderableWidget(Button.builder(Component.literal("-"), b -> level = Math.max(1, level - 1)).bounds(rx, fy + 32, 16, 20).build());
         levelUp = addRenderableWidget(Button.builder(Component.literal("+"), b -> level = Math.min(Consequences.MAX_LEVEL, level + 1))
-                .bounds(rx + 60, fy + 24, 16, 20).build());
-        seconds = new EditBox(font, rx + 82, fy + 25, 44, 18, Component.translatable("rp.arcanes_oublies.consequence.effect_seconds"));
+                .bounds(rx + 60, fy + 32, 16, 20).build());
+        // The boxes: how long it lasts, and how long after the consequence is given it starts (their names over them)
+        int half = (room() - 82) / 2;
+        seconds = new EditBox(font, rx + 84, fy + 34, 40, 16, Component.translatable("rp.arcanes_oublies.consequence.effect_seconds"));
         seconds.setFilter(s -> s.matches("\\d{0,4}"));
         seconds.setValue(typed);
         seconds.setTooltip(Tooltip.create(Component.translatable("rp.arcanes_oublies.consequence.effect_seconds_help")));
         addRenderableWidget(seconds);
+        after = new EditBox(font, rx + 84 + half, fy + 34, 40, 16, Component.translatable("rp.arcanes_oublies.consequence.effect_after_box"));
+        after.setFilter(s -> s.matches("\\d{0,4}"));
+        after.setValue(late);
+        after.setTooltip(Tooltip.create(Component.translatable("rp.arcanes_oublies.consequence.effect_after_help")));
+        addRenderableWidget(after);
         addButton = addRenderableWidget(Button.builder(Component.translatable("rp.arcanes_oublies.consequence.effect_add"), b -> add())
-                .bounds(rx + 148, fy + 24, room() - 148, 20).build());
+                .bounds(rx, fy + 58, room(), 20).build());
         if (picking) {
             openPicker();
         }
@@ -144,9 +156,9 @@ public class ConsequenceEffectScreen extends Screen {
                 : Component.translatable("rp.arcanes_oublies.consequence.effect_picked", Effects.name(effect));
     }
 
-    private int secondsTyped() {
+    private static int typed(EditBox box, int most) {
         try {
-            return Mth.clamp(Integer.parseInt(seconds.getValue()), 0, Consequences.MAX_SECONDS);
+            return Mth.clamp(Integer.parseInt(box.getValue()), 0, most);
         } catch (NumberFormatException e) {
             return 0;
         }
@@ -154,7 +166,8 @@ public class ConsequenceEffectScreen extends Screen {
 
     private void add() {
         if (effect != null) {
-            PacketDistributor.sendToServer(new Consequences.EffectEdit(chosen, true, effect, level, secondsTyped(), -1));
+            PacketDistributor.sendToServer(new Consequences.EffectEdit(chosen, true, effect, level, typed(seconds, Consequences.MAX_SECONDS),
+                    typed(after, Consequences.MAX_AFTER), -1));
         }
     }
 
@@ -258,7 +271,7 @@ public class ConsequenceEffectScreen extends Screen {
         }
         int i = crossAt(mx, my);
         if (i >= 0) {
-            PacketDistributor.sendToServer(new Consequences.EffectEdit(chosen, false, "", 1, 0, i));
+            PacketDistributor.sendToServer(new Consequences.EffectEdit(chosen, false, "", 1, 0, 0, i));
             return true;
         }
         return false;
@@ -353,7 +366,9 @@ public class ConsequenceEffectScreen extends Screen {
             }
             Effects.icon(g, e.id(), rx + 1, ry + 1, 12);
             String name = Effects.name(e.id()).getString() + " " + roman(e.level());
-            Component when = e.lasting() ? Component.translatable("rp.arcanes_oublies.consequence.effect_lasting")
+            Component when = e.after() > 0 ? e.lasting() ? Component.translatable("rp.arcanes_oublies.consequence.effect_after", time(e.after()))
+                    : Component.translatable("rp.arcanes_oublies.consequence.effect_timed_after", time(e.seconds()), time(e.after()))
+                    : e.lasting() ? Component.translatable("rp.arcanes_oublies.consequence.effect_lasting")
                     : Component.translatable("rp.arcanes_oublies.consequence.effect_timed", e.seconds());
             int whenW = font.width(when);
             g.drawString(font, font.plainSubstrByWidth(name, room - 34 - whenW), rx + 16, ry + 3, Effects.colour(e.id()), false);
@@ -372,16 +387,20 @@ public class ConsequenceEffectScreen extends Screen {
         int fy = formY();
         g.fill(rx, fy - 5, rx + room, fy - 4, LINE);
         String lv = roman(level);
-        g.drawCenteredString(font, Component.translatable("rp.arcanes_oublies.consequence.effect_level", lv), rx + 38, fy + 30, TEXT);
-        g.drawString(font, "s", rx + 130, fy + 30, DIM, false);
+        g.drawCenteredString(font, Component.translatable("rp.arcanes_oublies.consequence.effect_level", lv), rx + 38, fy + 38, TEXT);
+        int half = (room - 82) / 2;
+        g.drawString(font, Component.translatable("rp.arcanes_oublies.consequence.effect_for"), rx + 84, fy + 24, DIM, false);
+        g.drawString(font, Component.translatable("rp.arcanes_oublies.consequence.effect_from"), rx + 84 + half, fy + 24, DIM, false);
+        g.drawString(font, "s", rx + 128, fy + 38, DIM, false);
+        g.drawString(font, "s", rx + 128 + half, fy + 38, DIM, false);
         if (addButton != null) {
             addButton.active = effect != null;
         }
         if (picking) {
             // The widgets under the list are drawn, then the list over them
-            pickButton.visible = levelDown.visible = levelUp.visible = addButton.visible = seconds.visible = false;
+            pickButton.visible = levelDown.visible = levelUp.visible = addButton.visible = seconds.visible = after.visible = false;
             super.render(g, mx, my, pt);
-            pickButton.visible = levelDown.visible = levelUp.visible = addButton.visible = seconds.visible = true;
+            pickButton.visible = levelDown.visible = levelUp.visible = addButton.visible = seconds.visible = after.visible = true;
             picker(g, mx, my);
             return;
         }

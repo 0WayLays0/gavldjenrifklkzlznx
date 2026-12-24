@@ -26,6 +26,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * at a time, "ambient" (like a beacon's), so that it ends soon even if the server stops before taking it away.</li>
  * <li>No particles: an effect given from a screen shows its icon only.</li>
  * <li>An effect of more seconds is put on once, when the consequence is given to a player who is online.</li>
+ * <li>An effect may start only after the consequence has been carried a while (its carrier online): a bleeding gets
+ * worse and worse. A death starts that time over.</li>
  * </ul>
  * When several consequences give the same lasting effect, the highest level counts. An effect a player has from
  * elsewhere (a potion) at a higher level, or the same level for longer, is left as it is.
@@ -38,20 +40,36 @@ public final class ConsequenceEffects {
     /** The lasting effects each player was last given here, and at which amplifier (to take away only what was given here). */
     private static final Map<UUID, Map<Holder<MobEffect>, Integer>> GIVEN = new ConcurrentHashMap<>();
 
+    /** A broken bone's effect: another mod's Bone Fracture when one is there (Born in Chaos has one), this mod's own otherwise. */
+    public static final String BONE_FRACTURE = ArcanesOublies.MODID + ":bone_fracture";
+    private static Holder<MobEffect> boneFracture;
+
     private ConsequenceEffects() {}
+
+    private static Holder<MobEffect> boneFracture() {
+        if (boneFracture == null) {
+            boneFracture = BuiltInRegistries.MOB_EFFECT.holders().filter(h -> h.key().location().getPath().equals("bone_fracture")
+                            && !h.key().location().getNamespace().equals(ArcanesOublies.MODID)).findFirst()
+                    .orElseGet(() -> BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.parse(BONE_FRACTURE)).orElseThrow());
+        }
+        return boneFracture;
+    }
 
     /** The effect {@code id} names, or null. */
     public static Holder<MobEffect> holder(String id) {
+        if (BONE_FRACTURE.equals(id)) {
+            return boneFracture();
+        }
         ResourceLocation rl = ResourceLocation.tryParse(id);
         return rl == null ? null : BuiltInRegistries.MOB_EFFECT.getHolder(rl).orElse(null);
     }
 
-    /** The lasting effects {@code p}'s consequences give, each at its highest amplifier. */
+    /** The lasting effects {@code p}'s consequences give by now, each at its highest amplifier. */
     static Map<Holder<MobEffect>, Integer> wanted(Consequences.Data data, UUID id) {
         Map<Holder<MobEffect>, Integer> out = new HashMap<>();
         for (Consequences.Entry e : data.people.getOrDefault(id, List.of())) {
             for (Consequences.Effect effect : data.effects.get(Consequences.Kind.of(e.kind()).ordinal())) {
-                Holder<MobEffect> h = effect.lasting() ? holder(effect.id()) : null;
+                Holder<MobEffect> h = effect.lasting() && e.age() >= effect.after() ? holder(effect.id()) : null;
                 if (h != null) {
                     out.merge(h, effect.level() - 1, Math::max);
                 }
@@ -91,21 +109,30 @@ public final class ConsequenceEffects {
         }
     }
 
-    /** {@code p} just given a consequence of {@code kind}: the effects it gives once, for their seconds. */
-    public static void given(ServerPlayer p, Consequences.Kind kind) {
-        for (Consequences.Effect effect : Consequences.data(p.server).effectsOf(kind)) {
-            Holder<MobEffect> h = effect.lasting() ? null : holder(effect.id());
+    /** {@code p} has carried a consequence of {@code kind} for {@code age} seconds (0: just given it): the effects it gives once, then, for their seconds. */
+    public static void given(ServerPlayer p, Consequences.Kind kind, int age) {
+        for (Consequences.Effect effect : Consequences.data(p.server).effects.get(kind.ordinal())) {
+            Holder<MobEffect> h = effect.lasting() || effect.after() != age ? null : holder(effect.id());
             if (h != null) {
                 p.addEffect(new MobEffectInstance(h, effect.seconds() * 20, effect.level() - 1, false, false, true));
             }
         }
     }
 
-    /** Every second, for each player: the lasting effects kept up. */
+    /** Every second, for each player alive: their consequences a second older, the lasting effects kept up. */
     @SubscribeEvent
     public static void onTick(PlayerTickEvent.Post event) {
-        if (event.getEntity() instanceof ServerPlayer p && p.tickCount % 20 == 7) {
+        if (event.getEntity() instanceof ServerPlayer p && p.tickCount % 20 == 7 && p.isAlive()) {
+            Consequences.age(p, 1);
             sync(p);
+        }
+    }
+
+    /** Back from death: what comes with time starts over. */
+    @SubscribeEvent
+    public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer p && !event.isEndConquered()) {
+            Consequences.data(p.server).young(p.getUUID());
         }
     }
 

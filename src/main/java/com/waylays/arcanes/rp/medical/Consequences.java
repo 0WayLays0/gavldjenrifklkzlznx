@@ -60,7 +60,8 @@ import java.util.UUID;
  * <li>{@code /conséquence} (everyone): one's own consequences, and no one else's.</li>
  * </ul>
  * A healing item heals one consequence of its kind: drunk or eaten (a potion, a food), used with a right click (any
- * other item), or used with a right click on another player (healing them). It is used up (one of the stack).
+ * other item), or used with a right click on another player (healing them). It is used up (one of the stack). The
+ * needle and the bandage are worked with first, in a minigame (see {@link Care}).
  * Each command also answers without its accent ({@code /setconsequence}...).
  */
 @EventBusSubscriber(modid = ArcanesOublies.MODID)
@@ -68,7 +69,9 @@ public final class Consequences {
     /** The kinds of consequence, in the order the screens show them, with their colour. */
     public enum Kind {
         BRULURE(0xFF8A3A), FRACTURE(0xE8DCC0), DOMMAGES_INTERNES(0xC0303A), HEMORRAGIE(0xFF3A3A), ORGANE_TOUCHE(0xC870D8),
-        MEMBRE_COUPE(0xD8507A), INTOXICATION(0x8CD040), PLAIES_SUPERFICIELLES(0xF0A8A0), INFECTION(0xD8C840), PARALYSIE(0x80B4FF);
+        MEMBRE_COUPE(0xD8507A), INTOXICATION(0x8CD040), PLAIES_SUPERFICIELLES(0xF0A8A0), INFECTION(0xD8C840), PARALYSIE(0x80B4FF),
+        /** What a bleeding left too long turns into ({@link #COLLAPSE_AFTER}); added last, the kinds are sent by their place. */
+        HEMORRAGIE_GRAVE(0xA00018);
 
         public final int color;
 
@@ -88,14 +91,21 @@ public final class Consequences {
 
     /** The most consequences a character can carry, the longest note, the most healing items and the most effects for a kind. */
     public static final int MAX_ENTRIES = 40, MAX_NOTE = 200, MAX_CURES = 27, MAX_EFFECTS = 12;
-    /** An effect's highest level, and its longest seconds (an hour). */
-    public static final int MAX_LEVEL = 10, MAX_SECONDS = 3600;
+    /** An effect's highest level, its longest seconds (an hour), and the longest it waits before it starts (an hour). */
+    public static final int MAX_LEVEL = 10, MAX_SECONDS = 3600, MAX_AFTER = 3600;
+    /** A bleeding carried this long (seconds, its carrier online) makes them collapse: {@link Kind#HEMORRAGIE_GRAVE} comes too. */
+    public static final int COLLAPSE_AFTER = 480;
 
     /**
-     * An effect a kind of consequence puts on the player who carries it: the effect's id, its level (1 for I), and its
-     * seconds: 0, as long as the consequence is carried; more, once, when the consequence is given.
+     * An effect a kind of consequence puts on the player who carries it: the effect's id, its level (1 for I), its
+     * seconds (0, as long as the consequence is carried; more, once), and how long the consequence is carried before it
+     * starts ({@code after}, in seconds; 0, as soon as it is given).
      */
-    public record Effect(String id, int level, int seconds) {
+    public record Effect(String id, int level, int seconds, int after) {
+        public Effect(String id, int level, int seconds) {
+            this(id, level, seconds, 0);
+        }
+
         public boolean lasting() {
             return seconds <= 0;
         }
@@ -104,25 +114,34 @@ public final class Consequences {
             b.writeUtf(e.id, 256);
             b.writeVarInt(e.level);
             b.writeVarInt(e.seconds);
+            b.writeVarInt(e.after);
         }
 
         static Effect read(FriendlyByteBuf b) {
-            return new Effect(b.readUtf(256), b.readVarInt(), b.readVarInt());
+            return new Effect(b.readUtf(256), b.readVarInt(), b.readVarInt(), b.readVarInt());
         }
     }
 
-    /** A consequence a character carries: its kind, the note, who gave it and when (milliseconds since 1970). */
-    public record Entry(int id, int kind, String note, String by, long at) {
+    /**
+     * A consequence a character carries: its kind, the note, who gave it and when (milliseconds since 1970), and for how
+     * long it has been carried ({@code age}: seconds spent online with it, since it was given or since the last death).
+     */
+    public record Entry(int id, int kind, String note, String by, long at, int age) {
         static void write(FriendlyByteBuf b, Entry e) {
             b.writeVarInt(e.id);
             b.writeVarInt(e.kind);
             b.writeUtf(e.note, MAX_NOTE * 4);
             b.writeUtf(e.by, 64);
             b.writeLong(e.at);
+            b.writeVarInt(e.age);
         }
 
         static Entry read(FriendlyByteBuf b) {
-            return new Entry(b.readVarInt(), b.readVarInt(), b.readUtf(MAX_NOTE * 4), b.readUtf(64), b.readLong());
+            return new Entry(b.readVarInt(), b.readVarInt(), b.readUtf(MAX_NOTE * 4), b.readUtf(64), b.readLong(), b.readVarInt());
+        }
+
+        Entry aged(int seconds) {
+            return new Entry(id, kind, note, by, at, seconds);
         }
     }
 
@@ -136,12 +155,44 @@ public final class Consequences {
         final List<List<ItemStack>> cures = new ArrayList<>();
         final List<List<Effect>> effects = new ArrayList<>();
         int nextId = 1;
+        /** Which of the mod's own settings this world has been given ({@link #SETTINGS}). */
+        int settings;
 
         Data() {
             for (int i = 0; i < Kind.values().length; i++) {
                 cures.add(new ArrayList<>());
                 effects.add(new ArrayList<>());
             }
+        }
+
+        /** A new world's: with the effects and the healing items the mod comes with. */
+        static Data fresh() {
+            Data d = new Data();
+            d.bringSettings();
+            return d;
+        }
+
+        /**
+         * The effects of each kind and the needle and the bandage as healing items, as the mod brings them: given once to
+         * a world (new, or from before them), then the game masters' to change like any other.
+         */
+        void bringSettings() {
+            if (settings >= SETTINGS) {
+                return;
+            }
+            settings = SETTINGS;
+            for (Kind kind : Kind.values()) {
+                List<Effect> before = List.copyOf(effects.get(kind.ordinal()));
+                effects.get(kind.ordinal()).clear();
+                effects.get(kind.ordinal()).addAll(ownEffects(kind));
+                if (!before.isEmpty()) {
+                    ArcanesOublies.LOGGER.info("Consequences: the effects of {} are now the mod's own; they were {}", kind, before);
+                }
+            }
+            addCure(Kind.PLAIES_SUPERFICIELLES, new ItemStack(com.waylays.arcanes.registry.ModItems.NEEDLE.get()));
+            addCure(Kind.HEMORRAGIE, new ItemStack(com.waylays.arcanes.registry.ModItems.BANDAGE.get()));
+            addCure(Kind.HEMORRAGIE_GRAVE, new ItemStack(com.waylays.arcanes.registry.ModItems.BANDAGE.get()));
+            setDirty();
         }
 
         public List<Effect> effectsOf(Kind kind) {
@@ -162,13 +213,14 @@ public final class Consequences {
 
         /**
          * {@code effect} put on whoever is given {@code kind}: in place of the same effect given the same way (lasting, or
-         * for some seconds) if it has it already; false if it has the most effects already.
+         * for some seconds) after the same time if it has it already; false if it has the most effects already.
          */
         public boolean addEffect(Kind kind, Effect effect) {
             List<Effect> list = effects.get(kind.ordinal());
-            Effect e = new Effect(effect.id(), Math.max(1, Math.min(MAX_LEVEL, effect.level())), Math.max(0, Math.min(MAX_SECONDS, effect.seconds())));
+            Effect e = new Effect(effect.id(), Math.max(1, Math.min(MAX_LEVEL, effect.level())), Math.max(0, Math.min(MAX_SECONDS, effect.seconds())),
+                    Math.max(0, Math.min(MAX_AFTER, effect.after())));
             for (int i = 0; i < list.size(); i++) {
-                if (list.get(i).id().equals(e.id()) && list.get(i).lasting() == e.lasting()) {
+                if (list.get(i).id().equals(e.id()) && list.get(i).lasting() == e.lasting() && list.get(i).after() == e.after()) {
                     list.set(i, e);
                     setDirty();
                     return true;
@@ -206,9 +258,34 @@ public final class Consequences {
             if (list.size() >= MAX_ENTRIES) {
                 return false;
             }
-            list.add(new Entry(nextId++, kind.ordinal(), note, by, System.currentTimeMillis()));
+            list.add(new Entry(nextId++, kind.ordinal(), note, by, System.currentTimeMillis(), 0));
             setDirty();
             return true;
+        }
+
+        /** Every consequence {@code id} carries, {@code seconds} older; what they were and are now. */
+        List<Entry> age(UUID id, int seconds) {
+            List<Entry> list = people.get(id);
+            if (list == null || list.isEmpty()) {
+                return List.of();
+            }
+            list.replaceAll(e -> e.aged(Math.min(1_000_000, e.age() + seconds)));
+            setDirty();
+            return List.copyOf(list);
+        }
+
+        /** {@code id} has died: what their consequences do with time starts over (or a poisoning would kill them again and again). */
+        void young(UUID id) {
+            List<Entry> list = people.get(id);
+            if (list != null && !list.isEmpty()) {
+                list.replaceAll(e -> e.aged(0));
+                setDirty();
+            }
+        }
+
+        /** Whether {@code id} carries a consequence of {@code kind}. */
+        public boolean carries(UUID id, Kind kind) {
+            return people.getOrDefault(id, List.of()).stream().anyMatch(e -> e.kind() == kind.ordinal());
         }
 
         public boolean remove(UUID id, int entry) {
@@ -231,7 +308,7 @@ public final class Consequences {
             for (int i = 0; i < list.size(); i++) {
                 Entry e = list.get(i);
                 if (e.id() == entry) {
-                    list.set(i, new Entry(e.id(), e.kind(), note, e.by(), e.at()));
+                    list.set(i, new Entry(e.id(), e.kind(), note, e.by(), e.at(), e.age()));
                     setDirty();
                     return true;
                 }
@@ -280,7 +357,7 @@ public final class Consequences {
                     }
                     int entryId = c.getInt("Id");
                     d.nextId = Math.max(d.nextId, entryId + 1);
-                    list.add(new Entry(entryId, kind, c.getString("Note"), c.getString("By"), c.getLong("At")));
+                    list.add(new Entry(entryId, kind, c.getString("Note"), c.getString("By"), c.getLong("At"), Math.max(0, c.getInt("Age"))));
                 }
                 if (!list.isEmpty()) {
                     d.people.put(id, list);
@@ -298,16 +375,19 @@ public final class Consequences {
                     CompoundTag c = (CompoundTag) t;
                     if (!c.getString("Id").isBlank() && d.effects.get(kind.ordinal()).size() < MAX_EFFECTS) {
                         d.effects.get(kind.ordinal()).add(new Effect(c.getString("Id"), Math.max(1, Math.min(MAX_LEVEL, c.getInt("Level"))),
-                                Math.max(0, Math.min(MAX_SECONDS, c.getInt("Seconds")))));
+                                Math.max(0, Math.min(MAX_SECONDS, c.getInt("Seconds"))), Math.max(0, Math.min(MAX_AFTER, c.getInt("After")))));
                     }
                 }
             }
+            d.settings = tag.getInt("Settings");
+            d.bringSettings();
             return d;
         }
 
         @Override
         public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
             tag.putInt("NextId", nextId);
+            tag.putInt("Settings", settings);
             CompoundTag all = new CompoundTag();
             people.forEach((id, list) -> {
                 ListTag l = new ListTag();
@@ -319,6 +399,7 @@ public final class Consequences {
                     c.putString("Note", e.note());
                     c.putString("By", e.by());
                     c.putLong("At", e.at());
+                    c.putInt("Age", e.age());
                     l.add(c);
                 }
                 all.put(id.toString(), l);
@@ -341,6 +422,7 @@ public final class Consequences {
                     c.putString("Id", e.id());
                     c.putInt("Level", e.level());
                     c.putInt("Seconds", e.seconds());
+                    c.putInt("After", e.after());
                     l.add(c);
                 }
                 effects.put(kind.name(), l);
@@ -351,8 +433,80 @@ public final class Consequences {
     }
 
     public static Data data(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(Data::new, Data::load, null),
+        return server.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(Data::fresh, Data::load, null),
                 ArcanesOublies.MODID + "_consequences");
+    }
+
+    /** The version of the settings the mod brings to a world ({@link Data#bringSettings}). */
+    static final int SETTINGS = 1;
+
+    /** The effects each kind puts on its carrier, as the mod brings them (changed with {@code /seteffetconséquence}). */
+    static List<Effect> ownEffects(Kind kind) {
+        return switch (kind) {
+            case BRULURE -> List.of(new Effect("minecraft:weakness", 1, 0));
+            case FRACTURE -> List.of(new Effect(ConsequenceEffects.BONE_FRACTURE, 2, 0));
+            case DOMMAGES_INTERNES -> List.of(new Effect("minecraft:slowness", 1, 0));
+            // Worse and worse as the blood is lost, until they collapse (COLLAPSE_AFTER)
+            case HEMORRAGIE -> List.of(new Effect("minecraft:nausea", 1, 0, 30), new Effect("minecraft:slowness", 2, 0, 120),
+                    new Effect("minecraft:blindness", 1, 0, 210), new Effect("minecraft:slowness", 5, 0, COLLAPSE_AFTER));
+            case ORGANE_TOUCHE -> List.of(new Effect("minecraft:mining_fatigue", 3, 0), new Effect("minecraft:darkness", 1, 0));
+            case MEMBRE_COUPE -> List.of(new Effect("minecraft:weakness", 1, 0), new Effect("minecraft:slowness", 1, 0));
+            case INTOXICATION -> List.of(new Effect("minecraft:poison", 1, 0, 30), new Effect("minecraft:wither", 1, 0, 300));
+            case PLAIES_SUPERFICIELLES, INFECTION -> List.of();
+            case PARALYSIE -> List.of(new Effect("minecraft:slowness", 5, 0), new Effect("minecraft:mining_fatigue", 3, 0));
+            case HEMORRAGIE_GRAVE -> List.of(new Effect("minecraft:slowness", 5, 0));
+        };
+    }
+
+    /**
+     * {@code target} (online or not) given a consequence: kept, told to them in the chat with its note, its effects put
+     * on; false if they carry the most already. The screens showing them are left to {@link #refresh}.
+     */
+    static boolean give(MinecraftServer server, UUID id, Kind kind, String note, String by) {
+        if (!data(server).add(id, kind, note, by)) {
+            return false;
+        }
+        ServerPlayer target = server.getPlayerList().getPlayer(id);
+        if (target != null) {
+            tell(target, kind, Component.literal(note));
+            // The effects given once, at once (those lasting as long as it is carried come with the refresh)
+            ConsequenceEffects.given(target, kind, 0);
+        }
+        return true;
+    }
+
+    /** "Nouvelle conséquence : Hémorragie — the note", to the one who carries it. */
+    private static void tell(ServerPlayer target, Kind kind, Component note) {
+        net.minecraft.network.chat.MutableComponent line = Component.translatable("rp.arcanes_oublies.consequence.given", kindName(kind))
+                .withStyle(ChatFormatting.GRAY);
+        if (!note.getString().isEmpty()) {
+            line.append(Component.literal(" — ").append(note).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+        }
+        target.sendSystemMessage(line);
+    }
+
+    /**
+     * {@code seconds} more carried by {@code p}, online: what starts after a while starts, and a bleeding left too long
+     * makes them collapse (a new consequence, told to them).
+     */
+    public static void age(ServerPlayer p, int seconds) {
+        Data data = data(p.server);
+        boolean collapse = false;
+        for (Entry e : data.age(p.getUUID(), seconds)) {
+            Kind kind = Kind.of(e.kind());
+            for (int s = e.age() - seconds + 1; s <= e.age(); s++) {
+                ConsequenceEffects.given(p, kind, s);
+            }
+            collapse |= kind == Kind.HEMORRAGIE && e.age() >= COLLAPSE_AFTER && e.age() - seconds < COLLAPSE_AFTER;
+        }
+        if (collapse && !data.carries(p.getUUID(), Kind.HEMORRAGIE_GRAVE)) {
+            // The note is kept as text (the players' notes are): the interface is French whatever the game's language
+            String note = Component.translatable("rp.arcanes_oublies.consequence.collapse").getString();
+            if (give(p.server, p.getUUID(), Kind.HEMORRAGIE_GRAVE, note, "")) {
+                p.level().playSound(null, p.blockPosition(), SoundEvents.PLAYER_BIG_FALL, SoundSource.PLAYERS, 1, .7f);
+                refresh(p.server, p.getUUID());
+            }
+        }
     }
 
     /**
@@ -423,6 +577,11 @@ public final class Consequences {
             return;
         }
         ItemStack held = event.getItemStack();
+        // The needle and the bandage are worked with (Care): a left click for oneself, a right click on who is hurt
+        if (Care.handles(held)) {
+            Care.hint(p, held);
+            return;
+        }
         // What is drunk or eaten heals when it is finished (above), not at the click
         if (held.getUseDuration(p) > 0) {
             return;
@@ -441,6 +600,12 @@ public final class Consequences {
             return;
         }
         ItemStack held = event.getItemStack();
+        if (Care.handles(held)) {
+            Care.start(p, target);
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.SUCCESS);
+            return;
+        }
         if (heal(target, p, held)) {
             use(p, held);
             event.setCanceled(true);
@@ -448,7 +613,7 @@ public final class Consequences {
         }
     }
 
-    private static void use(Player p, ItemStack held) {
+    static void use(Player p, ItemStack held) {
         if (!p.getAbilities().instabuild) {
             held.shrink(1);
         }
@@ -561,6 +726,11 @@ public final class Consequences {
         r.playToServer(CureEdit.TYPE, CureEdit.CODEC, (e, c) -> c.enqueueWork(() -> cureEdit(e, c)));
         r.playToClient(Effects.TYPE, Effects.CODEC, (s, c) -> c.enqueueWork(() -> com.waylays.arcanes.rp.medical.client.ConsequenceEffectScreen.show(s)));
         r.playToServer(EffectEdit.TYPE, EffectEdit.CODEC, (e, c) -> c.enqueueWork(() -> effectEdit(e, c)));
+        r.playToServer(Care.Self.TYPE, Care.Self.CODEC, (e, c) -> c.enqueueWork(() -> {
+            if (c.player() instanceof ServerPlayer p) {
+                Care.start(p, p);
+            }
+        }));
     }
 
     /** A game master's change to a character's consequences: kept, the character told, the screens brought up to date. */
@@ -574,22 +744,12 @@ public final class Consequences {
         if (note.length() > MAX_NOTE) {
             note = note.substring(0, MAX_NOTE);
         }
-        ServerPlayer target = server.getPlayerList().getPlayer(e.id());
         switch (e.action()) {
             case Edit.ADD -> {
                 Kind kind = Kind.of(e.kind());
-                if (!data.add(e.id(), kind, note, p.getGameProfile().getName())) {
+                if (!give(server, e.id(), kind, note, p.getGameProfile().getName())) {
                     p.sendSystemMessage(Component.translatable("rp.arcanes_oublies.consequence.full", MAX_ENTRIES).withStyle(ChatFormatting.RED));
                     return;
-                }
-                if (target != null) {
-                    Component line = Component.translatable("rp.arcanes_oublies.consequence.given", kindName(kind)).withStyle(ChatFormatting.GRAY);
-                    if (!note.isEmpty()) {
-                        line = line.copy().append(Component.literal(" — " + note).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
-                    }
-                    target.sendSystemMessage(line);
-                    // The effects given once, when it is given (those lasting as long as it is carried come with the refresh below)
-                    ConsequenceEffects.given(target, kind);
                 }
             }
             case Edit.REMOVE -> data.remove(e.id(), e.entry());
@@ -651,7 +811,7 @@ public final class Consequences {
                 p.sendSystemMessage(Component.translatable("rp.arcanes_oublies.consequence.effect_unknown", e.effect()).withStyle(ChatFormatting.RED));
                 return;
             }
-            if (!data.addEffect(kind, new Effect(e.effect(), e.level(), e.seconds()))) {
+            if (!data.addEffect(kind, new Effect(e.effect(), e.level(), e.seconds(), e.after()))) {
                 p.sendSystemMessage(Component.translatable("rp.arcanes_oublies.consequence.effect_full", MAX_EFFECTS).withStyle(ChatFormatting.RED));
                 return;
             }
@@ -794,10 +954,11 @@ public final class Consequences {
     }
 
     /**
-     * From the effects' screen: {@code effect} at {@code level} for {@code seconds} (0: as long as it is carried) added to
-     * {@code kind} ({@code add}), or its effect {@code index} taken away.
+     * From the effects' screen: {@code effect} at {@code level} for {@code seconds} (0: as long as it is carried), starting
+     * once the consequence has been carried {@code after} seconds, added to {@code kind} ({@code add}), or its effect
+     * {@code index} taken away.
      */
-    public record EffectEdit(int kind, boolean add, String effect, int level, int seconds, int index) implements CustomPacketPayload {
+    public record EffectEdit(int kind, boolean add, String effect, int level, int seconds, int after, int index) implements CustomPacketPayload {
         public static final Type<EffectEdit> TYPE = new Type<>(ArcanesOublies.id("rp_consequence_effect_edit"));
         public static final StreamCodec<FriendlyByteBuf, EffectEdit> CODEC = CustomPacketPayload.codec((e, b) -> {
             b.writeVarInt(e.kind);
@@ -805,8 +966,9 @@ public final class Consequences {
             b.writeUtf(e.effect, 256);
             b.writeVarInt(e.level);
             b.writeVarInt(e.seconds);
+            b.writeVarInt(e.after);
             b.writeVarInt(e.index);
-        }, b -> new EffectEdit(b.readVarInt(), b.readBoolean(), b.readUtf(256), b.readVarInt(), b.readVarInt(), b.readVarInt()));
+        }, b -> new EffectEdit(b.readVarInt(), b.readBoolean(), b.readUtf(256), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt()));
 
         @Override
         public Type<EffectEdit> type() {

@@ -30,6 +30,12 @@ public final class MetierClient {
             case EARTH -> new EarthGame(start, difficulty, seed, subject, tool, heading, sub, perfectAt, criticalBelow);
             case STIR -> new StirGame(start, difficulty, seed, subject, tool, inputs, heading, sub, perfectAt, criticalBelow);
             case HEAT -> new HeatGame(start, difficulty, seed, subject, tool, inputs, heading, sub, perfectAt, criticalBelow);
+            case CUT -> new CutGame(start, difficulty, seed, subject, tool, inputs, heading, sub, perfectAt, criticalBelow);
+            case MIX -> new MixGame(start, difficulty, seed, subject, tool, inputs, heading, sub, perfectAt, criticalBelow);
+            case PLATE -> new PlateGame(start, difficulty, seed, subject, tool, inputs, heading, sub, perfectAt, criticalBelow);
+            case PEONY -> new PeonyGame(start, difficulty, seed, subject, tool, heading, sub, perfectAt, criticalBelow);
+            case SEW -> new SewGame(start, difficulty, seed, subject, tool, inputs, heading, sub, perfectAt, criticalBelow);
+            case BANDAGE -> new BandageGame(start, difficulty, seed, subject, tool, inputs, heading, sub, perfectAt, criticalBelow);
         };
     }
 

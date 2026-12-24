@@ -28,7 +28,7 @@ public final class ModBlocks {
     /** The Medical Table: the healers' station (its recipes set in the trades' editor). */
     public static final DeferredHolder<Block, Block> MEDICAL_TABLE = BLOCKS.register("medical_table",
             () -> new com.waylays.arcanes.metier.MedicalTableBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2f, 3)
-                    .sound(SoundType.WOOD).noOcclusion().ignitedByLava()));
+                    .sound(SoundType.WOOD).lightLevel(state -> 9).noOcclusion().ignitedByLava()));
 
     /** What the Abyssal Forge's bridges and walls are made of: there for a time only (see ReflectScene), and worth nothing. */
     public static final DeferredHolder<Block, Block> VOID_MATTER = BLOCKS.register("void_matter",

@@ -86,6 +86,22 @@ public final class MetierGameTests {
         MetierDefs.Def kitchen = MetierDefs.forBlock(Blocks.SMOKER.defaultBlockState());
         helper.assertTrue(kitchen != null && kitchen.isStation() && kitchen.game == MetierDefs.Game.STIR, "the smoker is not the kitchen");
         helper.assertTrue(kitchen.recipes.stream().anyMatch(r -> r.game == MetierDefs.Game.HEAT), "the kitchen has nothing to heat");
+        for (MetierDefs.Game dish : new MetierDefs.Game[] {MetierDefs.Game.CUT, MetierDefs.Game.MIX, MetierDefs.Game.PLATE}) {
+            helper.assertTrue(kitchen.recipes.stream().anyMatch(r -> r.game == dish), "the kitchen has nothing to play " + dish + " with");
+        }
+        MetierDefs.Def peonies = MetierDefs.forBlock(Blocks.PEONY.defaultBlockState());
+        helper.assertTrue(peonies != null && !peonies.isStation() && peonies.game == MetierDefs.Game.PEONY, "peonies are not gathered with their own minigame");
+        // A kitchen from before: its three new dishes added, its own recipes kept
+        MetierDefs.Config v4 = MetierDefs.copy(MetierDefs.defaults());
+        v4.version = 4;
+        v4.metiers.removeIf(d -> d.id.equals("cueillette_pivoine"));
+        MetierDefs.Def cook = v4.metiers.stream().filter(d -> d.id.equals("cuisine")).findFirst().orElseThrow();
+        cook.recipes.removeIf(r -> r.game == MetierDefs.Game.CUT || r.game == MetierDefs.Game.MIX || r.game == MetierDefs.Game.PLATE);
+        int dishes = cook.recipes.size();
+        MetierDefs.upgrade(v4);
+        MetierDefs.upgrade(v4);
+        helper.assertTrue(cook.recipes.size() == dishes + 3 && v4.metiers.stream().filter(d -> d.id.equals("cueillette_pivoine")).count() == 1,
+                "a kitchen from before did not get its three dishes once: " + cook.recipes.size());
         ItemStack poultice = MetierDefs.stack(medic.recipes.get(0).partial.get(0), 1, helper.getLevel().registryAccess());
         helper.assertTrue(poultice.is(Items.SUSPICIOUS_STEW) && poultice.has(DataComponents.SUSPICIOUS_STEW_EFFECTS), "the poultice lost its effect: " + poultice);
         // A file from before the two new trades gets them, and keeps its own
@@ -95,7 +111,7 @@ public final class MetierGameTests {
         mine.id = "ma_mine";
         old.metiers.add(mine);
         MetierDefs.upgrade(old);
-        helper.assertTrue(old.metiers.size() == 5 && old.metiers.get(0).id.equals("ma_mine") && old.version == MetierDefs.VERSION,
+        helper.assertTrue(old.metiers.size() == 6 && old.metiers.get(0).id.equals("ma_mine") && old.version == MetierDefs.VERSION,
                 "an old file was not brought up to date: " + old.metiers.stream().map(d -> d.id).toList());
         // A file of 1.8.0: the healers' golden apple becomes the antidote, the rest of the trade kept
         MetierDefs.Config v2 = MetierDefs.copy(MetierDefs.defaults());
@@ -121,6 +137,30 @@ public final class MetierGameTests {
         ItemStack blade = MetierDefs.stack(forge.recipes.get(0).perfect.get(0), 1, helper.getLevel().registryAccess());
         helper.assertTrue(blade.is(Items.IRON_SWORD) && blade.isEnchanted() && blade.has(DataComponents.CUSTOM_NAME),
                 "the master's blade lost its enchantment or name: " + blade);
+        helper.succeed();
+    }
+
+    /** A peony is two blocks tall: gathered by its top as by its foot, both go, nothing drops, and both come back. */
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true)
+    public static void aPeonyIsGatheredWhole(GameTestHelper helper) {
+        BlockPos foot = helper.absolutePos(ORE);
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        level.setBlock(foot.below(), Blocks.GRASS_BLOCK.defaultBlockState(), 3);
+        level.setBlock(foot, Blocks.AIR.defaultBlockState(), 3);
+        net.minecraft.world.level.block.DoublePlantBlock.placeAt(level, Blocks.PEONY.defaultBlockState(), foot, 3);
+        ServerPlayer p = player(helper, ItemStack.EMPTY);
+        helper.assertTrue(MetierService.startForTest(p, foot.above()), "the peony's top does not start its minigame");
+        MetierService.finishForTest(p, .95f, false);
+        helper.assertTrue(p.getInventory().countItem(Items.PEONY) >= 2, "a perfect gathering gives 2 to 3 peonies");
+        helper.assertTrue(level.getBlockState(foot).is(Blocks.SHORT_GRASS) && level.getBlockState(foot.above()).isAir(),
+                "the peony gathered left " + level.getBlockState(foot) + " and " + level.getBlockState(foot.above()));
+        helper.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(foot).inflate(2),
+                e -> e.getItem().is(Items.PEONY)).isEmpty(), "the peony gathered dropped one more");
+        Deposits.Spent spent = Deposits.get(level.getServer()).spent(level.dimension(), foot);
+        helper.assertTrue(spent != null, "the peony gathered is not remembered by its foot");
+        MetierService.restore(level, foot, Blocks.PEONY.defaultBlockState());
+        helper.assertTrue(level.getBlockState(foot).is(Blocks.PEONY) && level.getBlockState(foot.above()).is(Blocks.PEONY), "the peony did not come back whole");
+        Deposits.get(level.getServer()).forget(level.dimension(), foot);
         helper.succeed();
     }
 

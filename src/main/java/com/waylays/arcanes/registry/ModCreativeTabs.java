@@ -122,6 +122,11 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.ALTAR_OF_RITES.get());
                 output.accept(ModItems.ALEMBIC.get());
                 output.accept(ModItems.MEDICAL_TABLE.get());
+                output.accept(ModItems.NEEDLE.get());
+                output.accept(ModItems.BANDAGE.get());
+                output.accept(ModItems.SCALPEL.get());
+                output.accept(ModItems.SYRINGE.get());
+                output.accept(ModItems.CRUTCH.get());
                 output.accept(ModItems.CANE.get());
                 output.accept(ModItems.OVERSEER_BRACER.get());
                 output.accept(ModItems.GOBLIN_SPAWN_EGG.get());

@@ -386,7 +386,7 @@ public final class RoleplayGameTests {
             data.addEffect(fracture, new com.waylays.arcanes.rp.medical.Consequences.Effect("minecraft:slowness", 2, 0));
             helper.assertTrue(data.effectsOf(fracture).size() == fractureBefore + 2, "the same lasting effect was added twice");
             data.add(p.getUUID(), fracture, "", "tester");
-            com.waylays.arcanes.rp.medical.ConsequenceEffects.given(p, fracture);
+            com.waylays.arcanes.rp.medical.ConsequenceEffects.given(p, fracture, 0);
             com.waylays.arcanes.rp.medical.ConsequenceEffects.sync(p);
             helper.assertTrue(p.hasEffect(nausea) && p.getEffect(nausea).getDuration() <= 100, "the nausea given once was not given for its 5 seconds");
             helper.assertTrue(p.hasEffect(slow) && p.getEffect(slow).getAmplifier() == 1, "the fracture's slowness II is not on its carrier");
@@ -424,6 +424,135 @@ public final class RoleplayGameTests {
                 data.remove(p.getUUID(), e.id());
             }
             com.waylays.arcanes.rp.medical.ConsequenceEffects.sync(p);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * The effects the consequences come with, as asked for, and the needle and the bandage among the healing items; those
+     * of a bleeding and of a poisoning start only after a while; a bleeding left eight minutes makes its carrier collapse,
+     * a new consequence with its note; a death starts the time over, and what is healed takes its effects with it.
+     */
+    @GameTest(template = "platform", skyAccess = true)
+    public static void consequencesGetWorseWithTime(GameTestHelper helper) {
+        var effects = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT;
+        net.minecraft.server.level.ServerPlayer p = net.neoforged.neoforge.common.util.FakePlayerFactory.get(helper.getLevel(),
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "bleeding_tester"));
+        com.waylays.arcanes.rp.medical.Consequences.Data data = com.waylays.arcanes.rp.medical.Consequences.data(helper.getLevel().getServer());
+        java.util.Map<com.waylays.arcanes.rp.medical.Consequences.Kind, String> asked = new java.util.EnumMap<>(com.waylays.arcanes.rp.medical.Consequences.Kind.class);
+        for (var kind : com.waylays.arcanes.rp.medical.Consequences.Kind.values()) {
+            asked.put(kind, switch (kind) {
+                case BRULURE -> "minecraft:weakness 1 0";
+                case FRACTURE -> "arcanes_oublies:bone_fracture 2 0";
+                case DOMMAGES_INTERNES -> "minecraft:slowness 1 0";
+                case HEMORRAGIE -> "minecraft:nausea 1 30, minecraft:slowness 2 120, minecraft:blindness 1 210, minecraft:slowness 5 480";
+                case ORGANE_TOUCHE -> "minecraft:mining_fatigue 3 0, minecraft:darkness 1 0";
+                case MEMBRE_COUPE -> "minecraft:weakness 1 0, minecraft:slowness 1 0";
+                case INTOXICATION -> "minecraft:poison 1 30, minecraft:wither 1 300";
+                case PLAIES_SUPERFICIELLES, INFECTION -> "";
+                case PARALYSIE -> "minecraft:slowness 5 0, minecraft:mining_fatigue 3 0";
+                case HEMORRAGIE_GRAVE -> "minecraft:slowness 5 0";
+            });
+        }
+        asked.forEach((kind, wanted) -> {
+            String is = data.effectsOf(kind).stream().map(e -> e.id() + " " + e.level() + " " + e.after()).collect(java.util.stream.Collectors.joining(", "));
+            helper.assertTrue(is.equals(wanted), kind + " gives [" + is + "], not [" + wanted + "]");
+            data.effectsOf(kind).forEach(e -> helper.assertTrue(e.lasting() && com.waylays.arcanes.rp.medical.ConsequenceEffects.holder(e.id()) != null,
+                    e.id() + " of " + kind + " is not an effect that lasts"));
+        });
+        net.minecraft.world.item.ItemStack needle = new net.minecraft.world.item.ItemStack(com.waylays.arcanes.registry.ModItems.NEEDLE.get());
+        net.minecraft.world.item.ItemStack bandage = new net.minecraft.world.item.ItemStack(com.waylays.arcanes.registry.ModItems.BANDAGE.get());
+        var bleeding = com.waylays.arcanes.rp.medical.Consequences.Kind.HEMORRAGIE;
+        var collapse = com.waylays.arcanes.rp.medical.Consequences.Kind.HEMORRAGIE_GRAVE;
+        helper.assertTrue(data.curesOf(com.waylays.arcanes.rp.medical.Consequences.Kind.PLAIES_SUPERFICIELLES).stream().anyMatch(s -> s.is(needle.getItem())),
+                "the needle does not heal the superficial wounds");
+        helper.assertTrue(data.curesOf(bleeding).stream().anyMatch(s -> s.is(bandage.getItem())), "the bandage does not heal the bleeding");
+        var nausea = net.minecraft.world.effect.MobEffects.CONFUSION;
+        var slow = net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN;
+        var blind = net.minecraft.world.effect.MobEffects.BLINDNESS;
+        try {
+            data.add(p.getUUID(), bleeding, "", "tester");
+            int[] ages = {29, 1, 90, 90, 269, 1};
+            String[] on = {"", "n", "n s1", "n s1 b", "n s1 b", "n s4 b"};
+            for (int i = 0; i < ages.length; i++) {
+                com.waylays.arcanes.rp.medical.Consequences.age(p, ages[i]);
+                com.waylays.arcanes.rp.medical.ConsequenceEffects.sync(p);
+                String is = ((p.hasEffect(nausea) ? "n " : "") + (p.hasEffect(slow) ? "s" + p.getEffect(slow).getAmplifier() + " " : "")
+                        + (p.hasEffect(blind) ? "b" : "")).strip();
+                helper.assertTrue(is.equals(on[i]), "after " + data.of(p.getUUID()).get(0).age() + " s of bleeding: [" + is + "], not [" + on[i] + "]");
+                helper.assertTrue(data.carries(p.getUUID(), collapse) == (i == ages.length - 1), "the collapse came at the wrong time (step " + i + ")");
+            }
+            helper.assertTrue(data.of(p.getUUID()).stream().anyMatch(e -> e.kind() == collapse.ordinal() && !e.note().isBlank()), "the collapse has no note");
+            com.waylays.arcanes.rp.medical.Consequences.age(p, 600);
+            helper.assertTrue(data.of(p.getUUID()).size() == 2, "the collapse came twice");
+            // It is kept with the world, its age too
+            var again = com.waylays.arcanes.rp.medical.Consequences.Data.load(data.save(new net.minecraft.nbt.CompoundTag(), helper.getLevel().registryAccess()),
+                    helper.getLevel().registryAccess());
+            helper.assertTrue(again.of(p.getUUID()).get(0).age() == 1080 && again.effectsOf(bleeding).equals(data.effectsOf(bleeding))
+                    && again.curesOf(bleeding).size() == data.curesOf(bleeding).size(), "the consequences' time or settings were lost with the world");
+            // The bandage: the bleeding, then the collapse
+            helper.assertTrue(com.waylays.arcanes.rp.medical.Consequences.heal(p, p, bandage) && com.waylays.arcanes.rp.medical.Consequences.heal(p, p, bandage)
+                    && data.of(p.getUUID()).isEmpty(), "two bandages did not stop the bleeding and the collapse");
+            helper.assertTrue(!p.hasEffect(nausea) && !p.hasEffect(slow) && !p.hasEffect(blind), "the bleeding's effects stayed once it was stopped");
+            helper.assertTrue(effects.containsKey(net.minecraft.resources.ResourceLocation.parse("arcanes_oublies:bone_fracture")), "no bone fracture effect");
+        } finally {
+            for (var e : data.of(p.getUUID())) {
+                data.remove(p.getUUID(), e.id());
+            }
+            com.waylays.arcanes.rp.medical.ConsequenceEffects.sync(p);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * The needle and the bandage: nothing to treat, nothing opens; a failed care heals nothing and keeps the item; done
+     * well it heals one consequence and uses the item up, on oneself or on someone else, but only on who is near.
+     */
+    @GameTest(template = "platform", skyAccess = true)
+    public static void theNeedleAndTheBandageAreWorkedWith(GameTestHelper helper) {
+        var level = helper.getLevel();
+        net.minecraft.server.level.ServerPlayer healer = net.neoforged.neoforge.common.util.FakePlayerFactory.get(level,
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "healer_tester"));
+        net.minecraft.server.level.ServerPlayer hurt = net.neoforged.neoforge.common.util.FakePlayerFactory.get(level,
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "hurt_tester"));
+        var at = helper.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 3, 2.5));
+        healer.setPos(at);
+        hurt.setPos(at.add(1.5, 0, 0));
+        com.waylays.arcanes.rp.medical.Consequences.Data data = com.waylays.arcanes.rp.medical.Consequences.data(level.getServer());
+        var wounds = com.waylays.arcanes.rp.medical.Consequences.Kind.PLAIES_SUPERFICIELLES;
+        var bleeding = com.waylays.arcanes.rp.medical.Consequences.Kind.HEMORRAGIE;
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        try {
+            healer.setItemInHand(hand, new net.minecraft.world.item.ItemStack(com.waylays.arcanes.registry.ModItems.NEEDLE.get(), 3));
+            helper.assertTrue(!com.waylays.arcanes.rp.medical.Care.start(healer, healer), "the needle was worked with and there was no wound");
+            data.add(healer.getUUID(), wounds, "", "tester");
+            helper.assertTrue(com.waylays.arcanes.rp.medical.Care.start(healer, healer), "the needle did not open its minigame");
+            helper.assertTrue(!com.waylays.arcanes.rp.medical.Care.start(healer, healer), "a second one opened over the first");
+            com.waylays.arcanes.metier.MetierService.finishForTest(healer, .1f, false);
+            helper.assertTrue(data.carries(healer.getUUID(), wounds) && healer.getMainHandItem().getCount() == 3, "a failed stitching healed, or used the needle");
+            helper.assertTrue(com.waylays.arcanes.rp.medical.Care.start(healer, healer), "the needle did not open its minigame again");
+            com.waylays.arcanes.metier.MetierService.finishForTest(healer, .9f, false);
+            helper.assertTrue(!data.carries(healer.getUUID(), wounds), "the wound sewn is still open");
+            helper.assertTrue(healer.getMainHandItem().getCount() == 2, "the needle was not used up once: " + healer.getMainHandItem().getCount() + " left");
+            // The bandage on someone else: only the bleeding, and only near them
+            data.add(hurt.getUUID(), wounds, "", "tester");
+            data.add(hurt.getUUID(), bleeding, "", "tester");
+            healer.setItemInHand(hand, new net.minecraft.world.item.ItemStack(com.waylays.arcanes.registry.ModItems.BANDAGE.get(), 2));
+            hurt.setPos(at.add(20, 0, 0));
+            helper.assertTrue(!com.waylays.arcanes.rp.medical.Care.start(healer, hurt), "someone twenty blocks away was treated");
+            hurt.setPos(at.add(1.5, 0, 0));
+            helper.assertTrue(com.waylays.arcanes.rp.medical.Care.start(healer, hurt), "the bandage did not open its minigame on someone else");
+            com.waylays.arcanes.metier.MetierService.finishForTest(healer, .6f, false);
+            helper.assertTrue(!data.carries(hurt.getUUID(), bleeding) && data.carries(hurt.getUUID(), wounds) && healer.getMainHandItem().getCount() == 1,
+                    "the bandage did not stop the bleeding alone, for one bandage");
+        } finally {
+            for (var p : new net.minecraft.server.level.ServerPlayer[] {healer, hurt}) {
+                for (var e : data.of(p.getUUID())) {
+                    data.remove(p.getUUID(), e.id());
+                }
+                com.waylays.arcanes.rp.medical.ConsequenceEffects.sync(p);
+                p.setItemInHand(hand, net.minecraft.world.item.ItemStack.EMPTY);
+            }
         }
         helper.succeed();
     }

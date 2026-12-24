@@ -95,7 +95,7 @@ public final class ClientSmokeTest {
     /** Later than the slowest summons takes to come (Monstrous Bloom hatches after 60 ticks), on a server that lags behind the client too. */
     private static final int RECAST_DELAY = 74;
     /** Let the last spells (the ultimates, about 8 s) finish before stopping. */
-    private static final int FINAL_TICKS = 430;
+    private static final int FINAL_TICKS = 560;
     private static final long WATCHDOG_SECONDS = 1950;
     /** Spells (ids without the namespace, or prefixes ending in *) whose casts are photographed into the log. */
     private static final List<String> SHOTS = Arrays.stream(System.getProperty("arcanes.shots", "").split(","))
@@ -448,11 +448,13 @@ public final class ClientSmokeTest {
             }
         }
         if (SHOTS.contains("bracer") && spellIndex >= spells.size()) {
-            // The staff's bracer: open before its bearer's own eyes, then as others see it
+            // The staff's bracer: open before its bearer's own eyes, then as others see it; each step once the client knows of it
+            // (the server may lag behind)
             int since = ticks - ((spells.size() - 1) * TICKS_PER_SPELL + 1 + THINGS_AFTER) - 180;
+            java.util.UUID id = mc.player.getUUID();
             if (since == 0) {
                 mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
-                java.util.UUID id = mc.player.getUUID();
+                bracerTick = bracerStep = 0;
                 server.execute(() -> {
                     ServerPlayer p = server.getPlayerList().getPlayer(id);
                     if (p != null) {
@@ -461,25 +463,50 @@ public final class ClientSmokeTest {
                         log("bracer open: {}", com.waylays.arcanes.rp.bracer.Bracer.open(p, true));
                     }
                 });
-            } else if (since == 26) {
-                com.waylays.arcanes.rp.holo.client.BracerClient.opened();
-            } else if (since == 46) {
-                screenshot(mc, "bracer_1");
-            } else if (since == 48) {
-                mc.setScreen(null);
-            } else if (since == 54) {
-                // As others see it: open for all, though this eye does not read it
+            } else if (since > 0) {
+                ItemStack worn = com.waylays.arcanes.rp.bracer.Bracer.worn(mc.player);
+                boolean open = com.waylays.arcanes.rp.bracer.Bracer.since(worn) >= 0;
+                bracerTick++;
+                if (bracerStep == 0 && !worn.isEmpty()) {
+                    aim(mc, 0, 10);
+                    com.waylays.arcanes.rp.holo.client.BracerClient.opened();
+                    bracerNext(1);
+                } else if (bracerStep == 1 && bracerTick == 24) {
+                    screenshot(mc, "bracer_1");
+                    mc.setScreen(null);
+                    bracerNext(2);
+                } else if (bracerStep == 2 && bracerTick == 8) {
+                    // As others see it: open for all, though this eye does not read it
+                    server.execute(() -> {
+                        ServerPlayer p = server.getPlayerList().getPlayer(id);
+                        if (p != null) {
+                            com.waylays.arcanes.rp.bracer.Bracer.open(p, true);
+                        }
+                    });
+                    mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+                    bracerNext(3);
+                } else if (bracerStep == 3 && open && bracerTick >= 18) {
+                    screenshot(mc, "bracer_2");
+                    mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+                    bracerNext(4);
+                }
+            }
+        }
+        if (SHOTS.contains("stations") && spellIndex >= spells.size()) {
+            // The alembic and the medical table, on two stones before the player's eyes; then what the healers hold
+            int since = ticks - ((spells.size() - 1) * TICKS_PER_SPELL + 1 + THINGS_AFTER) - 330;
+            if (since == 0) {
                 java.util.UUID id = mc.player.getUUID();
-                server.execute(() -> {
-                    ServerPlayer p = server.getPlayerList().getPlayer(id);
-                    if (p != null) {
-                        com.waylays.arcanes.rp.bracer.Bracer.open(p, true);
-                    }
-                });
-                mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
-            } else if (since == 72) {
-                screenshot(mc, "bracer_2");
-            } else if (since == 74) {
+                server.execute(() -> setStationsUp(server, id));
+            } else if (since > 0 && since <= 60) {
+                mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+                mc.options.hideGui = since <= 40;
+                aim(mc, since <= 40 ? 0 : 180, since <= 40 ? 14 : 0);
+                if (since == 38 || since == 58) {
+                    screenshot(mc, since == 38 ? "stations_1" : "stations_2");
+                }
+            } else if (since == 61) {
+                mc.options.hideGui = false;
                 mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
             }
         }
@@ -659,6 +686,39 @@ public final class ClientSmokeTest {
     }
 
     /** Every spellbook of the mod in the air before the player, in three rows, turned a little aside, its front cover to them. */
+    private static void setStationsUp(IntegratedServer server, java.util.UUID id) {
+        ServerPlayer player = server.getPlayerList().getPlayer(id);
+        if (player == null) {
+            return;
+        }
+        ServerLevel level = player.serverLevel();
+        toPhotoFloor(level, player);
+        for (Entity e : level.getEntities((Entity) null, player.getBoundingBox().inflate(64), x -> !(x instanceof Player))) {
+            e.discard();
+        }
+        lastDummy = null;
+        player.removeAllEffects();
+        BlockPos at = player.blockPosition();
+        net.minecraft.world.level.block.Block[] stations = {com.waylays.arcanes.registry.ModBlocks.MEDICAL_TABLE.get(), com.waylays.arcanes.registry.ModBlocks.ALEMBIC.get()};
+        for (int i = 0; i < 2; i++) {
+            BlockPos foot = at.offset(i == 0 ? 1 : -1, 0, 2);
+            level.setBlock(foot, net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState(), 3);
+            level.setBlock(foot.above(), stations[i].defaultBlockState(), 3);
+        }
+        net.minecraft.world.item.Item[] things = {ModItems.NEEDLE.get(), ModItems.BANDAGE.get(), ModItems.SCALPEL.get(), ModItems.SYRINGE.get(), ModItems.CRUTCH.get()};
+        for (int i = 0; i < things.length; i++) {
+            player.getInventory().setItem(i, new ItemStack(things[i]));
+        }
+        player.getInventory().selected = 0;
+    }
+
+    private static int bracerStep, bracerTick;
+
+    private static void bracerNext(int step) {
+        bracerStep = step;
+        bracerTick = 0;
+    }
+
     private static void setTomesUp(IntegratedServer server, java.util.UUID id) {
         ServerPlayer player = server.getPlayerList().getPlayer(id);
         if (player == null) {
@@ -1743,7 +1803,10 @@ public final class ClientSmokeTest {
                             com.waylays.arcanes.metier.MetierDefs.Game.DISTILL, com.waylays.arcanes.metier.MetierDefs.Game.CARPENTRY,
                             com.waylays.arcanes.metier.MetierDefs.Game.MEDICINE, com.waylays.arcanes.metier.MetierDefs.Game.GRIND,
                             com.waylays.arcanes.metier.MetierDefs.Game.EARTH, com.waylays.arcanes.metier.MetierDefs.Game.STIR,
-                            com.waylays.arcanes.metier.MetierDefs.Game.HEAT};
+                            com.waylays.arcanes.metier.MetierDefs.Game.HEAT, com.waylays.arcanes.metier.MetierDefs.Game.CUT,
+                            com.waylays.arcanes.metier.MetierDefs.Game.MIX, com.waylays.arcanes.metier.MetierDefs.Game.PLATE,
+                            com.waylays.arcanes.metier.MetierDefs.Game.PEONY, com.waylays.arcanes.metier.MetierDefs.Game.SEW,
+                            com.waylays.arcanes.metier.MetierDefs.Game.BANDAGE};
                     int index = metierTrial;
                     if (index >= others.length) {
                         // Last, a station's recipe list (built here: no station block is right-clicked)
@@ -1789,8 +1852,19 @@ public final class ClientSmokeTest {
                                 new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_AXE),
                                 new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CLAY_BALL),
                                 new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.MUSHROOM_STEW),
-                                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BEETROOT_SOUP)};
-                        List<net.minecraft.world.item.ItemStack> inputs = List.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_NUGGET, 8),
+                                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BEETROOT_SOUP),
+                                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.MELON_SLICE),
+                                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CAKE),
+                                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.RABBIT_STEW),
+                                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.PEONY),
+                                new net.minecraft.world.item.ItemStack(com.waylays.arcanes.registry.ModItems.NEEDLE.get()),
+                                new net.minecraft.world.item.ItemStack(com.waylays.arcanes.registry.ModItems.BANDAGE.get())};
+                        // The three new dishes with ingredients of their own: a carrot and a melon to cut, a cake's to mix, a plate's to dress
+                        List<net.minecraft.world.item.ItemStack> inputs = index == 10 ? List.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CARROT),
+                                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.MELON)) : index == 11 ? List.of() : index == 12 ? List.of(
+                                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COOKED_BEEF),
+                                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BAKED_POTATO),
+                                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CARROT)) : List.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_NUGGET, 8),
                                 new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TORCH));
                         mc.setScreen(com.waylays.arcanes.client.metier.MetierClient.create(others[index], null, 1, 42L + index, subjects[index],
                                 net.minecraft.world.item.ItemStack.EMPTY, inputs, net.minecraft.network.chat.Component.literal("Smoke test"),
@@ -1798,6 +1872,9 @@ public final class ClientSmokeTest {
                         metierTick = ticks;
                         metierStep = 8;
                         return false;
+                    }
+                    if (ticks - metierTick == 68 && mc.screen instanceof com.waylays.arcanes.client.metier.MinigameScreen played) {
+                        played.showPlayed();
                     }
                     if (ticks - metierTick < 80) {
                         return false;

@@ -9,6 +9,7 @@ import com.waylays.arcanes.metier.MetierDefs.Outcome;
 import com.waylays.arcanes.metier.MetierDefs.Recipe;
 import com.waylays.arcanes.metier.MetierDefs.Reward;
 import com.waylays.arcanes.metier.MetierDefs.Tool;
+import com.waylays.arcanes.rp.medical.Care;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -24,7 +25,9 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -86,7 +89,7 @@ public final class MetierService {
         if (!(event.getEntity() instanceof ServerPlayer player) || !(event.getLevel() instanceof ServerLevel level)) {
             return;
         }
-        BlockPos pos = event.getPos();
+        BlockPos pos = foot(level, event.getPos());
         BlockState state = level.getBlockState(pos);
         Deposits deposits = Deposits.get(level.getServer());
         Deposits.Spent spent = deposits.spent(level.dimension(), pos);
@@ -153,6 +156,22 @@ public final class MetierService {
                 tool == null ? ItemStack.EMPTY : held.copyWithCount(1), List.of(), def.name, tool == null ? "" : held.getHoverName().getString());
     }
 
+    /** The block a deposit at {@code pos} is kept by: a plant two blocks tall (a peony) by its lower half. */
+    private static BlockPos foot(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return state.getBlock() instanceof DoublePlantBlock && state.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.UPPER
+                && level.getBlockState(pos.below()).is(state.getBlock()) ? pos.below() : pos;
+    }
+
+    /** A worked-out deposit back as it was (both halves of a plant two blocks tall). */
+    public static void restore(ServerLevel level, BlockPos pos, BlockState original) {
+        if (original.getBlock() instanceof DoublePlantBlock && level.getBlockState(pos.above()).canBeReplaced()) {
+            DoublePlantBlock.placeAt(level, original, pos, 3);
+        } else {
+            level.setBlock(pos, original, 3);
+        }
+    }
+
     private static void cancel(PlayerInteractEvent.RightClickBlock event) {
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
@@ -172,6 +191,18 @@ public final class MetierService {
                 difficulty));
         PacketDistributor.sendToPlayer(player, new MetierNet.Start(id, game.ordinal(), difficulty, RANDOM.nextLong(), title, subtitle, subject,
                 toolStack, inputs, perfectAt, criticalBelow));
+    }
+
+    /**
+     * Care given by {@code healer} to {@code patient} (themselves, perhaps) with what they hold, as a minigame (see
+     * {@code rp/medical/Care}, which settles it).
+     */
+    public static void beginCare(ServerPlayer healer, ServerPlayer patient, Game game, ItemStack held, String title, String subtitle, float perfectAt,
+                                 float failBelow) {
+        ServerLevel level = healer.serverLevel();
+        BlockPos pos = patient.blockPosition();
+        begin(healer, level, pos, level.getBlockState(pos), Care.ID, game, -1, held.getItem(), 1, held.copyWithCount(1), held.copyWithCount(1), List.of(),
+                title, subtitle, perfectAt, failBelow);
     }
 
     private static Component toolNames(Def def) {
@@ -315,6 +346,10 @@ public final class MetierService {
                     System.currentTimeMillis() - s.started() < MIN_MILLIS);
             return;
         }
+        if (Care.ID.equals(s.def())) {
+            Care.settle(player, s.id(), result.score(), result.critical(), System.currentTimeMillis() - s.started() < MIN_MILLIS);
+            return;
+        }
         Def def = MetierDefs.byId(s.def());
         ServerLevel level = s.level();
         if (def == null || player.level() != level || player.distanceToSqr(s.pos().getCenter()) > MAX_DISTANCE * MAX_DISTANCE
@@ -407,6 +442,10 @@ public final class MetierService {
 
     private static void deplete(ServerLevel level, BlockPos pos, BlockState original, Def def, Deposits deposits) {
         BlockState into = MetierDefs.block(def.depletedBlock);
+        if (original.getBlock() instanceof DoublePlantBlock && level.getBlockState(pos.above()).is(original.getBlock())) {
+            // Its top goes with it, without the drops of a plant broken
+            level.setBlock(pos.above(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
+        }
         level.setBlock(pos, into == null ? net.minecraft.world.level.block.Blocks.AIR.defaultBlockState() : into, 3);
         long back = level.getServer().overworld().getGameTime() + def.respawnSeconds * 20L;
         deposits.deplete(level.dimension(), pos, original, def.id, back);
@@ -442,7 +481,7 @@ public final class MetierService {
             BlockState here = level.getBlockState(s.pos);
             BlockState spentState = def == null ? null : MetierDefs.block(def.depletedBlock);
             if (here.isAir() || spentState == null || here.is(spentState.getBlock())) {
-                level.setBlock(s.pos, s.original, 3);
+                restore(level, s.pos, s.original);
             }
             deposits.removeSpent(s);
         }
@@ -483,6 +522,7 @@ public final class MetierService {
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         SESSIONS.remove(event.getEntity().getUUID());
         UPLOADS.remove(event.getEntity().getUUID());
+        Care.forget(event.getEntity().getUUID());
     }
 
     // ---------------------------------------------------------------- the editor
@@ -518,7 +558,7 @@ public final class MetierService {
             }
             ServerLevel level = server.getLevel(s.dim);
             if (level != null && level.isLoaded(s.pos)) {
-                level.setBlock(s.pos, s.original, 3);
+                restore(level, s.pos, s.original);
                 deposits.removeSpent(s);
                 n++;
             }
@@ -570,6 +610,7 @@ public final class MetierService {
     /** Starts the minigame of {@code def} on {@code pos} for {@code player} as a right click would (tests). */
     public static boolean startForTest(ServerPlayer player, BlockPos pos) {
         ServerLevel level = player.serverLevel();
+        pos = foot(level, pos);
         Def def = MetierDefs.forBlock(level.getBlockState(pos));
         if (def == null || def.isStation()) {
             return false;

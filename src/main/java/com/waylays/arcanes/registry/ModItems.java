@@ -165,6 +165,17 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> MEDICAL_TABLE = ITEMS.register("medical_table",
             () -> new net.minecraft.world.item.BlockItem(ModBlocks.MEDICAL_TABLE.get(), new Item.Properties()));
 
+    /** The healers' things: the needle sews a wound shut, the bandage stops a bleeding, each in its minigame (see rp/medical/Care). */
+    public static final DeferredHolder<Item, Item> NEEDLE = medical("needle", 16);
+    public static final DeferredHolder<Item, Item> BANDAGE = medical("bandage", 16);
+    public static final DeferredHolder<Item, Item> SCALPEL = medical("scalpel", 1);
+    public static final DeferredHolder<Item, Item> CRUTCH = medical("crutch", 1);
+    public static final DeferredHolder<Item, Item> SYRINGE = medical("syringe", 16);
+
+    private static DeferredHolder<Item, Item> medical(String name, int stack) {
+        return ITEMS.register(name, () -> new com.waylays.arcanes.item.MedicalItem(name, new Item.Properties().stacksTo(stack)));
+    }
+
     /** What the Abyssal Forge puts in a hand, for a time (see umbra/Abyssal). */
     public static final DeferredHolder<Item, Item> ABYSSAL_BLADE = ITEMS.register("abyssal_blade",
             () -> new com.waylays.arcanes.umbra.Abyssal.Blade(new Item.Properties().rarity(Rarity.RARE).fireResistant()

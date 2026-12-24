@@ -1,13 +1,22 @@
 package com.waylays.arcanes.client.metier;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.MeshData;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
+import org.joml.Matrix4f;
 
 /**
  * The minigames drawn in the game's own textures: block textures (animated ones too: fire, lava, water, magma, as in the
@@ -64,5 +73,78 @@ final class McArt {
     /** One of the eight frames of the game's smoke as {@code t} goes 0 to 1 (as a puff does: generic_7, thick, to generic_0). */
     static String smoke(float t) {
         return "generic_" + (7 - Mth.clamp((int) (t * 8), 0, 7));
+    }
+
+    /** The picture of an item: its own texture (a flat item), or the side of its block. */
+    static TextureAtlasSprite sprite(ItemStack stack) {
+        return Minecraft.getInstance().getItemRenderer().getModel(stack, null, null, 0).getParticleIcon();
+    }
+
+    /**
+     * Many pieces of the game's textures drawn in one go: whole textures or parts of them (u and v from 0 to 1), each
+     * with its own colour. Added in the order they are to cover each other, then {@link #draw}.
+     */
+    static final class Batch {
+        private final Matrix4f pose;
+        private BufferBuilder buffer;
+
+        Batch(GuiGraphics g) {
+            g.flush();
+            pose = g.pose().last().pose();
+        }
+
+        Batch add(TextureAtlasSprite s, float x, float y, float w, float h, int argb) {
+            return part(s, x, y, w, h, 0, 0, 1, 1, argb);
+        }
+
+        Batch part(TextureAtlasSprite s, float x, float y, float w, float h, float u0, float v0, float u1, float v1, int argb) {
+            return slanted(s, x, x, y, w, h, u0, v0, u1, v1, argb);
+        }
+
+        /** Its top edge from {@code topX}, its bottom edge from {@code bottomX}. */
+        Batch slanted(TextureAtlasSprite s, float topX, float bottomX, float y, float w, float h, float u0, float v0, float u1, float v1, int argb) {
+            if (buffer == null) {
+                buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            }
+            float a = s.getU(u0), b = s.getU(u1), c = s.getV(v0), d = s.getV(v1);
+            buffer.addVertex(pose, topX, y, 0).setUv(a, c).setColor(argb);
+            buffer.addVertex(pose, bottomX, y + h, 0).setUv(a, d).setColor(argb);
+            buffer.addVertex(pose, bottomX + w, y + h, 0).setUv(b, d).setColor(argb);
+            buffer.addVertex(pose, topX + w, y, 0).setUv(b, c).setColor(argb);
+            return this;
+        }
+
+        void draw() {
+            MeshData mesh = buffer == null ? null : buffer.build();
+            buffer = null;
+            if (mesh == null) {
+                return;
+            }
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.disableDepthTest();
+            RenderSystem.setShaderColor(1, 1, 1, 1);
+            RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+            RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_BLOCKS);
+            BufferUploader.drawWithShader(mesh);
+            RenderSystem.enableDepthTest();
+        }
+    }
+
+    /** {@code rgb} at {@code light} (0 to 1), as an opaque colour. */
+    static int lit(int rgb, float light) {
+        float l = Mth.clamp(light, 0, 1);
+        return 0xFF000000 | (int) ((rgb >> 16 & 255) * l) << 16 | (int) ((rgb >> 8 & 255) * l) << 8 | (int) ((rgb & 255) * l);
+    }
+
+    /** A wooden board seen from above, as the game would build it: planks, an edge lit above and dark below, its shadow. */
+    static void board(GuiGraphics g, String texture, String edge, float x0, float y0, float x1, float y1) {
+        Draw.rect(g, x0 - 2, y0 + 2, x1 + 5, y1 + 7, 0x70000000);
+        tiles(g, edge, x0 - 4, y0 - 4, x1 + 4, y1 + 4, 16, .75f);
+        tiles(g, texture, x0, y0, x1, y1, 16, 1f);
+        Draw.rect(g, x0, y0, x1, y0 + 1, 0x60FFFFFF);
+        Draw.rect(g, x0, y0, x0 + 1, y1, 0x40FFFFFF);
+        Draw.rect(g, x0, y1 - 1, x1, y1, 0x60000000);
+        Draw.rect(g, x1 - 1, y0, x1, y1, 0x50000000);
     }
 }

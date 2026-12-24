@@ -140,6 +140,16 @@ public abstract class MinigameScreen extends Screen {
     /** The one line that says what to do, along the top of the play area; a move's feedback stands in its place a moment. */
     protected abstract Component how();
 
+    /** What the result says when no item is given: nothing got, or (the healers' care) what was done. */
+    protected Component nothingGiven(MetierDefs.Outcome outcome) {
+        return tr("game.nothing");
+    }
+
+    /** The sprite {@code texture} of the blocks' sheet. */
+    protected static net.minecraft.client.renderer.texture.TextureAtlasSprite tex(String texture) {
+        return PixelScene.sprite(texture);
+    }
+
     /** How far down that line is (window units). */
     protected float howY() {
         return AY0 + 14;
@@ -165,6 +175,17 @@ public abstract class MinigameScreen extends Screen {
     }
 
     protected void onScroll(double mx, double my, double dy) {
+    }
+
+    /** As if it had been played a while (for the photos of the smoke test, where no hand plays). */
+    protected void demo() {
+    }
+
+    /** See {@link #demo}: only in a trial, once it has begun. */
+    public void showPlayed() {
+        if (start == null && playing()) {
+            demo();
+        }
     }
 
     protected boolean playing() {
@@ -361,6 +382,9 @@ public abstract class MinigameScreen extends Screen {
         g.enableScissor((int) (left + AX0 * k), (int) (top + AY0 * k), (int) Math.ceil(left + AX1 * k), (int) Math.ceil(top + AY1 * k));
         // The trade's place, behind everything in the play area
         PixelScene.draw(g, game(), AX0, AY0, AX1, (now % 1_000_000L) / 1000f);
+        // In front of the blocks drawn whole in the scene (they stand forward, as items do)
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 300);
         if (state == State.PLAY) {
             drawGame(g, mx, my);
             drawControls(g);
@@ -377,6 +401,7 @@ public abstract class MinigameScreen extends Screen {
         } else {
             drawResult(g, now);
         }
+        g.pose().popPose();
         g.disableScissor();
         drawQuality(g);
         g.pose().popPose();
@@ -485,7 +510,7 @@ public abstract class MinigameScreen extends Screen {
                 y += 12;
             }
             if (items.isEmpty()) {
-                centered(g, tr("game.nothing"), cx, y, DIM, 1);
+                centered(g, nothingGiven(oc), cx, y, DIM, 1);
                 y += 12;
             }
             if (outcome.durability() > 0) {
