@@ -492,6 +492,8 @@ public final class RoleplayGameTests {
             // The bandage: the bleeding, then the collapse
             helper.assertTrue(com.waylays.arcanes.rp.medical.Consequences.heal(p, p, bandage) && com.waylays.arcanes.rp.medical.Consequences.heal(p, p, bandage)
                     && data.of(p.getUUID()).isEmpty(), "two bandages did not stop the bleeding and the collapse");
+            // (a player on the server's list has them brought up to date by the healing itself; this one is on none)
+            com.waylays.arcanes.rp.medical.ConsequenceEffects.sync(p);
             helper.assertTrue(!p.hasEffect(nausea) && !p.hasEffect(slow) && !p.hasEffect(blind), "the bleeding's effects stayed once it was stopped");
             helper.assertTrue(effects.containsKey(net.minecraft.resources.ResourceLocation.parse("arcanes_oublies:bone_fracture")), "no bone fracture effect");
         } finally {
