@@ -37,7 +37,7 @@ public final class Care {
     static final float FAIL_BELOW = .35f, PERFECT_AT = .85f;
 
     /** Who each healer is treating. */
-    private static final Map<UUID, UUID> PATIENTS = new HashMap<>();
+    private static final Map<UUID, ServerPlayer> PATIENTS = new HashMap<>();
     /** The ticks at which a minigame was last opened for each healer (the right click that opened it asks for nothing else). */
     private static final Map<UUID, Integer> OPENED = new HashMap<>();
 
@@ -68,7 +68,7 @@ public final class Care {
                     .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), true);
             return false;
         }
-        PATIENTS.put(healer.getUUID(), patient.getUUID());
+        PATIENTS.put(healer.getUUID(), patient);
         OPENED.put(healer.getUUID(), healer.server.getTickCount());
         String title = Component.translatable(Consequences.Kind.of(wound.kind()).key()).getString();
         String of = self ? Component.translatable("rp.arcanes_oublies.care.self").getString() : RpService.name(patient);
@@ -94,9 +94,9 @@ public final class Care {
 
     /** Whoever {@code healer} is treating, if they are still there, near enough. */
     private static ServerPlayer patient(ServerPlayer healer) {
-        UUID id = PATIENTS.get(healer.getUUID());
-        ServerPlayer p = id == null ? null : id.equals(healer.getUUID()) ? healer : healer.server.getPlayerList().getPlayer(id);
-        return p != null && p.isAlive() && p.level() == healer.level() && p.distanceToSqr(healer) <= (REACH + 2) * (REACH + 2) ? p : null;
+        ServerPlayer p = PATIENTS.get(healer.getUUID());
+        // (gone if they left, or died: whoever comes back is another body)
+        return p != null && !p.isRemoved() && p.isAlive() && p.level() == healer.level() && p.distanceToSqr(healer) <= (REACH + 2) * (REACH + 2) ? p : null;
     }
 
     /** The minigame's end. */

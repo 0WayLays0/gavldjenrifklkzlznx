@@ -377,14 +377,17 @@ public final class RoleplayGameTests {
         var slow = net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN;
         var nausea = net.minecraft.world.effect.MobEffects.CONFUSION;
         var weak = net.minecraft.world.effect.MobEffects.WEAKNESS;
-        int fractureBefore = data.effectsOf(fracture).size(), paralysisBefore = data.effectsOf(paralysis).size();
+        var fractureBefore = data.effectsOf(fracture);
+        var paralysisBefore = data.effectsOf(paralysis);
         try {
+            data.setEffects(fracture, java.util.List.of());
+            data.setEffects(paralysis, java.util.List.of());
             helper.assertTrue(data.addEffect(fracture, new com.waylays.arcanes.rp.medical.Consequences.Effect("minecraft:slowness", 1, 0)), "slowness was not added");
             helper.assertTrue(data.addEffect(fracture, new com.waylays.arcanes.rp.medical.Consequences.Effect("minecraft:nausea", 1, 5)), "nausea was not added");
             helper.assertTrue(data.addEffect(paralysis, new com.waylays.arcanes.rp.medical.Consequences.Effect("minecraft:slowness", 3, 0)), "slowness III was not added");
             // Added again with another level: changed in place, not added twice
             data.addEffect(fracture, new com.waylays.arcanes.rp.medical.Consequences.Effect("minecraft:slowness", 2, 0));
-            helper.assertTrue(data.effectsOf(fracture).size() == fractureBefore + 2, "the same lasting effect was added twice");
+            helper.assertTrue(data.effectsOf(fracture).size() == 2, "the same lasting effect was added twice");
             data.add(p.getUUID(), fracture, "", "tester");
             com.waylays.arcanes.rp.medical.ConsequenceEffects.given(p, fracture, 0);
             com.waylays.arcanes.rp.medical.ConsequenceEffects.sync(p);
@@ -414,12 +417,8 @@ public final class RoleplayGameTests {
             helper.assertTrue(!p.hasEffect(slow), "the slowness stayed after the fracture was healed");
             helper.assertTrue(p.hasEffect(weak), "an effect from elsewhere was taken away");
         } finally {
-            while (data.effectsOf(fracture).size() > fractureBefore) {
-                data.removeEffect(fracture, data.effectsOf(fracture).size() - 1);
-            }
-            while (data.effectsOf(paralysis).size() > paralysisBefore) {
-                data.removeEffect(paralysis, data.effectsOf(paralysis).size() - 1);
-            }
+            data.setEffects(fracture, fractureBefore);
+            data.setEffects(paralysis, paralysisBefore);
             for (var e : data.of(p.getUUID())) {
                 data.remove(p.getUUID(), e.id());
             }

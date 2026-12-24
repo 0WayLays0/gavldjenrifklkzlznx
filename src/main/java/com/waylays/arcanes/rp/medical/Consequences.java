@@ -234,6 +234,13 @@ public final class Consequences {
             return true;
         }
 
+        /** {@code kind} gives these effects, and no others. */
+        public void setEffects(Kind kind, List<Effect> now) {
+            effects.get(kind.ordinal()).clear();
+            now.forEach(e -> addEffect(kind, e));
+            setDirty();
+        }
+
         /** The effect {@code index} of {@code kind} taken away; whether there was one. */
         public boolean removeEffect(Kind kind, int index) {
             List<Effect> list = effects.get(kind.ordinal());
