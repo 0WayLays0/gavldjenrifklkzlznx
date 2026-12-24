@@ -165,7 +165,7 @@ public final class SteamGameTests {
                 helper.assertTrue(arm.act(), "the claw did not throw");
                 helper.assertTrue(arm.target() == null, "the claw still holds the golem");
                 helper.assertTrue(g.getDeltaMovement().z > .5, "the golem was not thrown: " + g.getDeltaMovement());
-                helper.assertTrue(hurt(g), "being seized and thrown did not hurt the golem");
+                helper.assertTrue(!hurt(g), "being seized, held and thrown hurt the golem: " + g.getHealth());
                 done(helper);
             });
         });
@@ -318,6 +318,7 @@ public final class SteamGameTests {
             g.setDeltaMovement(Vec3.ZERO);
             g.moveTo(helper.absoluteVec(new Vec3(4.5, 2, 7.5)));
             aim(w, g);
+            g.setHealth(g.getMaxHealth());
             helper.assertTrue(s.grab() && s.target() == g && s.found() == 0, "the harness did not seize the golem");
             helper.assertTrue(SteamScene.holding(g) == s, "the golem does not know what holds it");
         });
@@ -325,6 +326,7 @@ public final class SteamGameTests {
             helper.assertTrue(s.target() == g && g.distanceTo(w) < 6.5, "the golem was not kept close: " + g.distanceTo(w));
             helper.assertTrue(s.push() && s.target() == null, "what it held was not thrown");
             helper.assertTrue(g.getDeltaMovement().length() > .8, "the golem was hardly thrown: " + g.getDeltaMovement());
+            helper.assertTrue(!hurt(g), "being seized, held and thrown by the harness hurt the golem: " + g.getHealth());
             s.stow();
             helper.assertTrue(!s.push(), "it pushed as it was put away");
         });

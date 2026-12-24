@@ -32,7 +32,7 @@ final class SteamArm {
 
     // ---------------------------------------------------------------- the pieces, made once
 
-    private static Piece shoulder, upper, elbow, cog, fore, cuff, palm, bone, tip, collar, barrel, muzzle, heart, post, stump, frame, roof, claw, clawBase, fist, seat, tubeWide, tubeNarrow, coilWide, coilNarrow, cell;
+    private static Piece shoulder, upper, elbow, cog, fore, cuff, palm, bone, tip, collar, barrel, muzzle, heart, post, stump, frame, roof, claw, clawBase, fist, seat, tubeWide, tubeNarrow, coilWide, coilNarrow;
 
     /** A piece in sixteenths of a block, three pixels to each. */
     private static Piece built(java.util.function.Consumer<Piece> maker) {
@@ -40,7 +40,7 @@ final class SteamArm {
     }
 
     /** A pink stone in its thin gold setting on the face that looks along {@code -X} at {@code x}, about (y, z), {@code r} to its edge. */
-    private static void set(Piece p, float x, float y, float z, float r) {
+    static void set(Piece p, float x, float y, float z, float r) {
         p.cube(Skin.GOLD, x - .25f, y - r - .25f, z - r - .25f, x + .1f, y + r + .25f, z + r + .25f);
         p.cube(Skin.ROSE_GEM, x - .6f, y - r, z - r, x - .2f, y + r, z + r);
     }
@@ -56,7 +56,7 @@ final class SteamArm {
     }
 
     /** Four posts at the corners of a limb, from {@code in} to {@code out} from its middle: between them, on each side, a groove. */
-    private static void posts(Piece p, Skin skin, float in, float out, float y0, float y1) {
+    static void posts(Piece p, Skin skin, float in, float out, float y0, float y1) {
         for (int k = 0; k < 4; k++) {
             float x = k % 2 == 0 ? in : -out, z = k < 2 ? in : -out;
             p.cube(skin, x, y0, z, x + out - in, y1, z + out - in);
@@ -205,54 +205,25 @@ final class SteamArm {
                 p.cube(Skin.GOLD, x - .4f, 2.5f, z - .4f, x + .4f, 3.1f, z + .4f);
             }
         });
-        // What runs out on a line: a link of its arm; a plate of its spring, wide then narrow. One unit long up Y. And a cell of its energy
+        // What runs out on a line: a link of its arm; a plate of its spring, wide then narrow. One unit long up Y
         tubeWide = built(p -> p.slab(Skin.COPPER, 1, 0, 1));
         tubeNarrow = built(p -> p.slab(Skin.GOLD, 1.12f, 0, 1));
         coilWide = built(p -> p.slab(Skin.GOLD, 1.5f, -.25f, .25f));
         coilNarrow = built(p -> p.slab(Skin.COPPER, 1.05f, -.25f, .25f));
-        cell = built(p -> p.cube(Skin.ENERGY, 0, 0, 0, 1, 1, 1));
     }
 
     // ---------------------------------------------------------------- what runs through it
 
-    /** The pink of its energy, dim and at its brightest. */
-    private static final int ENERGY = 0xD23A96, SURGE = 0xFFE6F6;
-    /** The same, as light in the air. */
-    private static final int ENERGY_LIGHT = 0xFF62C4;
-
-    /** How bright its energy is at {@code along} (from the shoulder, down the arm): surges run to the hand, quicker and brighter as it works. */
-    private static int surge(Stance s, float along) {
-        float wave = .5f + .5f * Mth.cos(along * .62f - s.time * .30f), k = wave * wave * wave * wave;
-        k = Mth.clamp(k * (.75f + .25f * s.glow) + .55f * Math.max(0, s.glow - .2f), 0, 1);
-        float on = Mth.clamp(s.made * 6 - 5, 0, 1);
-        int r = (int) (Mth.lerp(k, ENERGY >> 16 & 255, SURGE >> 16 & 255) * on), g = (int) (Mth.lerp(k, ENERGY >> 8 & 255, SURGE >> 8 & 255) * on), b = (int) (Mth.lerp(k, ENERGY & 255, SURGE & 255) * on);
-        return 0xFF000000 | r << 16 | g << 8 | b;
+    private static Flow.Beat beat(Stance s) {
+        return new Flow.Beat(s.time, s.glow, Mth.clamp(s.made * 6 - 5, 0, 1));
     }
 
-    /** A line of it from (x0, y0, z0) to (x1, y1, z1), in cells down Y; {@code start}: how far down the arm its 0 is. */
     private static void flow(PoseStack ps, MultiBufferSource buffer, Stance s, float start, float x0, float y0, float z0, float x1, float y1, float z1) {
-        if (s.made < .84f) {
-            return;
-        }
-        int n = Math.max(1, Math.round((y1 - y0) / .55f));
-        float h = (y1 - y0) / n;
-        for (int i = 0; i < n; i++) {
-            ps.pushPose();
-            ps.translate(x0, y0 + i * h, z0);
-            ps.scale(x1 - x0, h, z1 - z0);
-            cell.drawIn(ps, buffer, surge(s, start + y0 + (i + .5f) * h));
-            ps.popPose();
-        }
+        Flow.line(ps, buffer, beat(s), start, x0, y0, z0, x1, y1, z1);
     }
 
-    /** Down the middle of each of the four sides, {@code out} from the middle, {@code w} wide. */
     private static void flowRound(PoseStack ps, MultiBufferSource buffer, Stance s, float start, float out, float w, float y0, float y1) {
-        for (int k = 0; k < 4; k++) {
-            ps.pushPose();
-            ps.mulPose(Axis.YP.rotation(k * Mth.HALF_PI));
-            flow(ps, buffer, s, start, -w / 2, y0, -out, w / 2, y1, -out + .3f);
-            ps.popPose();
-        }
+        Flow.round(ps, buffer, beat(s), start, out, w, y0, y1);
     }
 
     // ---------------------------------------------------------------- drawing it
@@ -409,7 +380,7 @@ final class SteamArm {
                 ps.mulPose(Axis.YP.rotation(s.time * .12f));
                 heart.draw(ps, buffer, Metal.lit(.35f + .6f * s.glow), light);
                 ps.popPose();
-                halo(ps, buffer, 2 - s.reach, 5.5f, BossMesh.glow(ENERGY_LIGHT, .15f + .6f * s.glow));
+                halo(ps, buffer, 2 - s.reach, 5.5f, BossMesh.glow(Flow.LIGHT, .15f + .6f * s.glow));
                 throat(ps, buffer, 7.1f - s.reach, 1.25f, .3f + .7f * s.glow);
             }
             case LAMP -> {
@@ -495,15 +466,11 @@ final class SteamArm {
 
     /** Links of copper on necks of its energy, {@code len} long up Y, {@code r0} to their side where they start and {@code r1} where they end. */
     private static void links(PoseStack ps, MultiBufferSource buffer, float len, float r0, float r1, float time, float glow, int light) {
-        Stance s = new Stance(ArmForm.PINCER, ArmForm.PINCER, 1, 1, 0, 0, 0, glow, time);
+        Flow.Beat beat = new Flow.Beat(time, glow, 1);
         int n = Mth.clamp(Math.round(len / 2.2f), 1, 72);
         for (int i = 0; i < n; i++) {
             float a = len * i / n, l = len / n, r = Mth.lerp((i + .5f) / n, r0, r1);
-            ps.pushPose();
-            ps.translate(-r * .55f, a, -r * .55f);
-            ps.scale(r * 1.1f, l * .4f, r * 1.1f);
-            cell.drawIn(ps, buffer, surge(s, 16 + a * .5f));
-            ps.popPose();
+            Flow.cell(ps, buffer, Flow.colour(beat, 16 + a * .5f), -r * .55f, a, -r * .55f, r * 1.1f, l * .4f, r * 1.1f);
             ps.pushPose();
             ps.translate(0, a + l * .3f, 0);
             ps.scale(r, l * .7f, r);
@@ -516,7 +483,7 @@ final class SteamArm {
     private static void throat(PoseStack ps, MultiBufferSource buffer, float y, float r, float k) {
         // (of four sides, its corners in those of the mouth)
         BossMesh.annulus(BossMesh.light(buffer, BossMesh.GLOW), ps.last(), new Vector3f(0, y, 0), new Vector3f(.707f, 0, .707f), new Vector3f(-.707f, 0, .707f), .01f, r * 1.414f, 4, 1, 0, 0,
-                BossMesh.glow(SURGE, k), BossMesh.glow(ENERGY_LIGHT, k * .8f), 0xF000F0, true);
+                BossMesh.glow(Flow.SURGE, k), BossMesh.glow(Flow.LIGHT, k * .8f), 0xF000F0, true);
     }
 
     /** The lantern at the top of its post, {@code whole} (0 to 1) as it is put together, its flame's {@code glow}. */

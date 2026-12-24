@@ -934,13 +934,10 @@ public class SteamScene extends SpellEffectEntity {
         }
     }
 
-    /** What the claw holds is thrown. */
+    /** What the claw holds is thrown. Nothing of a grab hurts: not being seized, nor held, nor thrown (only where one lands may). */
     private void launch(LivingEntity caster, Entity held, Vec3 eye, Vec3 look) {
         letGo();
         this.entityData.set(DATA_END, eye.add(look.scale(3)).toVector3f());
-        if (held instanceof LivingEntity e && !SpellUtil.isAlly(caster, e)) {
-            hurt(e, power * .5f);
-        }
         // Lifted off its feet, even one who stands firm goes far
         fling(held, look.scale(1.9).add(0, .28, 0), .35);
         sound(ModSounds.STEAM_SPRING.get(), 1, 1.2f);
@@ -974,9 +971,6 @@ public class SteamScene extends SpellEffectEntity {
             return best;
         }
         LivingEntity e = (LivingEntity) best;
-        if (!SpellUtil.isAlly(caster, e)) {
-            hurt(e, power * .4f);
-        }
         if (Cosmos.isBoss(e) || e.getBbWidth() > 3) {
             // Too great to be lifted: it is the caster who is hauled to it
             fling(caster, e.getBoundingBox().getCenter().subtract(eye).normalize().scale(1.5).add(0, .25, 0));
@@ -1013,7 +1007,7 @@ public class SteamScene extends SpellEffectEntity {
         }
     }
 
-    /** The one in the claw is kept before the caster, wherever they look, and squeezed. */
+    /** The one in the claw is kept before the caster, wherever they look, unhurt. */
     private void hold(LivingEntity caster, Entity held) {
         heldFor++;
         if (!held.isAlive() || heldFor > PINCER_HOLD || held.level() != level() || held.distanceToSqr(caster) > 30 * 30 || getKind() == Kind.ARM && form() != ArmForm.PINCER) {
@@ -1033,8 +1027,7 @@ public class SteamScene extends SpellEffectEntity {
         this.entityData.set(DATA_END, held.getBoundingBox().getCenter().toVector3f());
         if (held instanceof LivingEntity e) {
             effect(e, MobEffects.MOVEMENT_SLOWDOWN, 10, 3);
-            if (heldFor % 20 == 0 && !SpellUtil.isAlly(caster, e)) {
-                hurt(e, power * .15f);
+            if (heldFor % 20 == 0) {
                 soundAt(e.position(), SoundEvents.CHAIN_PLACE, .8f, .6f);
             }
         }
