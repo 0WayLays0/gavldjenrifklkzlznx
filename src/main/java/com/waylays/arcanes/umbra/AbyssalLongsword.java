@@ -58,7 +58,7 @@ public class AbyssalLongsword extends SwordItem {
         if (!level.isClientSide) {
             HollowScene.cut(level, player, ModSpells.SEVERANCE.get(), 1, level.random.nextInt(2), FAR, CUT).alone();
         }
-        player.swing(hand);
+        player.swing(hand, true);
         player.getCooldowns().addCooldown(this, AGAIN);
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
