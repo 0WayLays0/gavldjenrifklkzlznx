@@ -1,5 +1,6 @@
 package com.waylays.arcanes.entity.terra;
 
+import net.minecraft.world.entity.player.Player;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.entity.SpellEffectEntity;
 import com.waylays.arcanes.registry.ModEffects;
@@ -403,12 +404,17 @@ public class LandScene extends SpellEffectEntity {
 
     /** Whether {@code e} stands on something to go under. */
     public static boolean diggable(LivingEntity e) {
-        return e.onGround() && Ground.isEarth(e.level().getBlockState(BlockPos.containing(e.getX(), e.getY() - .2, e.getZ())));
+        // (one who flies, their feet on it, is not said to be on the ground)
+        return Ground.isEarth(e.level().getBlockState(BlockPos.containing(e.getX(), e.getY() - .2, e.getZ())));
     }
 
     public static LandScene burrow(Level level, LivingEntity caster, AbstractSpell spell, int spellLevel, int life, float power) {
         LandScene s = spawn(level, caster, spell, spellLevel, Kind.BURROW, caster.position(), TerraSpell.facing(caster), 1, life, power);
         s.before = caster.position();
+        if (caster instanceof Player player && player.getAbilities().flying) {
+            player.getAbilities().flying = false;
+            player.onUpdateAbilities();
+        }
         speed(caster, 1.1);
         for (Mob mob : level.getEntitiesOfClass(Mob.class, caster.getBoundingBox().inflate(32), m -> m.getTarget() == caster)) {
             mob.setTarget(null);
