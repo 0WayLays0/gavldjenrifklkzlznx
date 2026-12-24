@@ -223,8 +223,8 @@ public class ShadeSceneRenderer extends EntityRenderer<ShadeScene> {
         if (e.state() == 2) {
             // Straight down, a line of black after them
             float over = victim == null ? 3 : victim.getBbHeight() + 1.7f * size;
-            Vector3f top = v(e.to().add(0, over + 1.5, 0).subtract(here));
-            column(ps, b, new Vector3f(0, over, 0), top, .26f);
+            Vector3f top = v(e.to().add(0, over + 2.7, 0).subtract(here));
+            column(ps, b, new Vector3f(0, over + 1.2f, 0), top, .26f);
             for (int i = 0; i < 5; i++) {
                 // And the air parted about them
                 float a = i * 1.257f + .4f;
@@ -237,12 +237,13 @@ public class ShadeSceneRenderer extends EntityRenderer<ShadeScene> {
         }
     }
 
-    /** A line of black from {@code a} to {@code z}, drawn to a point at {@code z}. */
+    /** A line of black from {@code a} to {@code z}, drawn to a point at {@code z}; and to a shorter one below {@code a}, never cut flat. */
     private static void column(PoseStack ps, SceneBuffers b, Vector3f a, Vector3f z, float r) {
         Vector3f way = new Vector3f(z).sub(a);
         float len = way.length();
         if (len > .1f && r > .01f) {
             BossMesh.horn(Dark.plain(b), ps.last(), a, way.div(len), new Vector3f(), len, r, 8, 6, Dark.look(.5f, 0, 0, 1), Dark.BLACK, HollowArt.FULL);
+            BossMesh.horn(Dark.plain(b), ps.last(), a, way.negate(new Vector3f()), new Vector3f(), Math.min(1.2f, len * .4f), r, 8, 4, Dark.BLACK, Dark.BLACK, HollowArt.FULL);
         }
     }
 

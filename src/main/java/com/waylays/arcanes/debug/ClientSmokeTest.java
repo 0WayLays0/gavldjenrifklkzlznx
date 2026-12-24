@@ -301,7 +301,7 @@ public final class ClientSmokeTest {
                 case "passing_shadow" -> new int[]{4, 13, 31};
                 // Going down, running, up again; dragged, coming down, in the ground; hung, thrown about, brought down; going in, within, out
                 case "shadow_pool" -> new int[]{5, 26, 41};
-                case "harrow" -> new int[]{12, 43, 50};
+                case "harrow" -> new int[]{12, 46, 52};
                 case "marionette" -> new int[]{16, 28, 48};
                 case "possession" -> new int[]{6, 28, 44};
                 case "undying" -> new int[]{24, 40, 60};
