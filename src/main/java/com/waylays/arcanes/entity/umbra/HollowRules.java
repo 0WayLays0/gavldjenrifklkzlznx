@@ -1,5 +1,6 @@
 package com.waylays.arcanes.entity.umbra;
 
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.registry.ModSpells;
 import io.redspace.ironsspellbooks.api.events.SpellPreCastEvent;
@@ -44,6 +45,17 @@ public final class HollowRules {
         if (disc != null && from != null && disc.between(e, from)) {
             disc.swallow(event.getAmount() * (1 - HollowScene.LET_THROUGH));
             event.setAmount(event.getAmount() * HollowScene.LET_THROUGH);
+        }
+    }
+
+    /** Whom one strikes with their own hand, the Other strikes too. */
+    @SubscribeEvent
+    public static void onStruck(LivingDamageEvent.Post event) {
+        if (event.getNewDamage() > 0 && event.getSource().getDirectEntity() instanceof LivingEntity by && !by.level().isClientSide && by != event.getEntity()) {
+            HollowScene other = HollowScene.on(by, HollowScene.Kind.OTHER);
+            if (other != null) {
+                other.strikeWith(event.getEntity());
+            }
         }
     }
 

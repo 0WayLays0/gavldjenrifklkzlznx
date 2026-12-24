@@ -1,5 +1,7 @@
 package com.waylays.arcanes.entity.umbra;
 
+import com.waylays.arcanes.registry.ModSpells;
+import com.waylays.arcanes.spells.umbra.TotalEclipseSpell;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.entity.SpellEffectEntity;
 import com.waylays.arcanes.registry.ModEffects;
@@ -17,7 +19,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -44,10 +45,8 @@ import javax.annotation.Nullable;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * The void at work (Void Magic, the school of the Eclipse). Each spell is a kind of this scene: its renderer draws the
@@ -60,8 +59,8 @@ import java.util.Set;
  * <li>{@link Kind#ORB}: a foe shut in a ball of pure darkness over the caster's palm (World in Hand), held, then thrown.</li>
  * <li>{@link Kind#TENDRILS}: a torrent of black tendrils poured from the hand (Devouring Tendrils): it seizes those it
  * meets, swings them about as the caster looks about, and dashes them down when it is let go.</li>
- * <li>{@link Kind#ECLIPSE}: the sun put out (Total Eclipse): darkness rolls out over the land under a black sun, wave after
- * wave, then rolls back in on all it holds.</li>
+ * <li>{@link Kind#ECLIPSE}: the sun put out (Total Eclipse): a black sun over the land, every shadow on it long; again and
+ * again those of its foes stand up behind them and strike; then totality, when there is nothing at all but eyes.</li>
  * <li>{@link Kind#BURST}: the void closing again (a cut snapped shut, a ball broken).</li>
  * </ul>
  */
@@ -82,13 +81,14 @@ public class UmbraScene extends SpellEffectEntity {
     /** How tall the one held is made. */
     public static final float HELD_TALL = .34f;
     /** Devouring Tendrils: how far they run, how near they must pass, how often they crush, how many they can hold up at once. */
-    public static final float TENDRILS_RANGE = 22, TENDRILS_R = 1.25f;
-    public static final int TENDRILS_EVERY = 10, SEIZED = 4;
+    public static final float TENDRILS_RANGE = 30, TENDRILS_R = 1.6f;
+    public static final int TENDRILS_EVERY = 10, SEIZED = 8;
     /**
-     * Total Eclipse: how long the darkness takes to cover its land, how long a wave after it takes, how often one rolls (the
-     * first how long after the land is covered), and the end's length.
+     * Total Eclipse: how long the black sun takes to cover the other, how often shadows stand up, how long they take to, how
+     * long after that they are gone; how many at most; what a shadow's blow is worth; totality: how long, what its end is worth.
      */
-    public static final int NIGHTFALL = 34, WAVE_RUN = 30, WAVE_EVERY = 52, FIRST_WAVE = 12, DAWN = 22;
+    public static final int COVERS = 44, SHADOWS_EVERY = 56, STANDS_UP = 16, SHADOW_GONE = 12, SHADOWS = 20, TOTALITY = 56, DAWN = 20;
+    public static final float SHADOW_BLOW = .8f, TOTALITY_BLOW = 4;
 
     private static final EntityDataAccessor<Integer> DATA_KIND = SynchedEntityData.defineId(UmbraScene.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_LIFE = SynchedEntityData.defineId(UmbraScene.class, EntityDataSerializers.INT);
@@ -99,11 +99,11 @@ public class UmbraScene extends SpellEffectEntity {
     /** When its state last changed, or it last struck. */
     private static final EntityDataAccessor<Integer> DATA_FLASH = SynchedEntityData.defineId(UmbraScene.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_BORN = SynchedEntityData.defineId(UmbraScene.class, EntityDataSerializers.INT);
-    /** Erasure: 0 falling or down, 1 rising, 2 never to rise. The ball: 0 held, 1 thrown. The rift, the eclipse: 1 closing. */
+    /** Erasure: 0 falling or down, 1 rising, 2 never to rise. The ball: 0 held, 1 thrown. The rift: 1 closing. The eclipse: 1 totality, 2 day coming back. */
     private static final EntityDataAccessor<Integer> DATA_STATE = SynchedEntityData.defineId(UmbraScene.class, EntityDataSerializers.INT);
     /** The tendrils: where they run to. The ball: where the one in it stood. */
     private static final EntityDataAccessor<Vector3f> DATA_END = SynchedEntityData.defineId(UmbraScene.class, EntityDataSerializers.VECTOR3);
-    /** Those the rift draws in, or the tendrils hold up. */
+    /** Those the rift draws in, or the tendrils hold up; whose shadows stand up, and since when (At). */
     private static final EntityDataAccessor<CompoundTag> DATA_STRUCK = SynchedEntityData.defineId(UmbraScene.class, EntityDataSerializers.COMPOUND_TAG);
 
     private static final net.minecraft.resources.ResourceLocation SHRUNK = ArcanesOublies.id("world_in_hand");
@@ -118,9 +118,6 @@ public class UmbraScene extends SpellEffectEntity {
     private int swallowed;
     /** The tendrils: those they hold, and how far along each is held. */
     private final Map<Integer, Double> seized = new HashMap<>();
-    /** The eclipse: those the wave rolling now has gone over already, and which wave that is. */
-    private final Set<Integer> swept = new HashSet<>();
-    private int wave = -1;
     /** The ball: the one in it is let go (until then nothing takes them out). */
     private boolean lettingGo;
     /** Client: the one it works on, kept once they are gone (their shadow stays), and the tendrils' end as drawn. */
@@ -759,7 +756,7 @@ public class UmbraScene extends SpellEffectEntity {
         // Those they hold are carried where the torrent goes, and drawn in along it
         for (var it = seized.entrySet().iterator(); it.hasNext(); ) {
             var held = it.next();
-            if (!(level().getEntity(held.getKey()) instanceof LivingEntity e) || !e.isAlive() || e.distanceToSqr(caster) > 34 * 34) {
+            if (!(level().getEntity(held.getKey()) instanceof LivingEntity e) || !e.isAlive() || e.distanceToSqr(caster) > 42 * 42) {
                 it.remove();
                 continue;
             }
@@ -821,104 +818,118 @@ public class UmbraScene extends SpellEffectEntity {
     // ---------------------------------------------------------------- Total Eclipse
 
     private void eclipse(LivingEntity caster) {
-        float r = getSize(), age = age(0);
+        float r = getSize();
         if (tickCount == 1) {
-            level().playSound(null, getX(), getY(), getZ(), ModSounds.VOID_ECLIPSE.get(), SoundSource.PLAYERS, 5, 1);
-            SpellUtil.cameraShake(level(), position(), 40, r);
+            level().playSound(null, getX(), getY(), getZ(), ModSounds.VOID_ECLIPSE.get(), SoundSource.PLAYERS, 8, 1);
         }
-        int life = getLife();
-        if (state() == 0 && age >= life - DAWN) {
-            setState(1);
-            sound(ModSounds.VOID_WAVE.get(), 4, .7f);
+        if (tickCount % 12 == 0 && state() < 2) {
+            HollowScene.flee(level(), caster, position(), r * .6);
         }
-        if (age >= life) {
-            // The darkness closes on all it holds
-            for (LivingEntity e : enemies(r, position())) {
-                hurt(e, power * 1.5f);
-            }
-            burst(position().add(0, 1.5, 0), 6);
-            SpellUtil.cameraShake(level(), position(), 16, r);
-            sound(ModSounds.VOID_ERASE.get(), 4, .6f);
-            discard();
-            return;
-        }
-        if (state() == 1) {
-            // Rolling back in, it drags them along
-            for (LivingEntity e : enemies(r, position())) {
-                Vec3 in = position().subtract(e.position()).multiply(1, 0, 1);
-                if (!tooVast(e) && in.lengthSqr() > 4) {
-                    e.setDeltaMovement(e.getDeltaMovement().scale(.7).add(in.normalize().scale(.22)));
-                    e.hurtMarked = true;
+        switch (state()) {
+            case 0 -> {
+                int since = tickCount - COVERS;
+                if (since >= 0 && since % SHADOWS_EVERY == 0 && tickCount < getLife() - TOTALITY) {
+                    rise(r);
+                }
+                if (since >= STANDS_UP && since % SHADOWS_EVERY == STANDS_UP) {
+                    for (int id : struck()) {
+                        if (level().getEntity(id) instanceof LivingEntity e && e.isAlive()) {
+                            e.invulnerableTime = 0;
+                            if (hurt(e, power * SHADOW_BLOW) && !tooVast(e)) {
+                                Vec3 on = aim().scale(-1);
+                                e.setDeltaMovement(e.getDeltaMovement().add(on.x * .5, .28, on.z * .5));
+                                e.hurtMarked = true;
+                            }
+                            level().playSound(null, e.getX(), e.getY(), e.getZ(), ModSounds.VOID_ERASE.get(), SoundSource.PLAYERS, 1.2f, 1.25f);
+                        }
+                    }
+                }
+                if (tickCount % 10 == 0 && since >= 0) {
+                    for (LivingEntity e : enemies(r, position())) {
+                        effect(e, MobEffects.MOVEMENT_SLOWDOWN, 30, 1);
+                        effect(e, MobEffects.WEAKNESS, 30, 1);
+                    }
+                    if (caster.distanceTo(this) <= r) {
+                        effect(caster, MobEffects.REGENERATION, 60, 2);
+                        effect(caster, MobEffects.DAMAGE_RESISTANCE, 40, 1);
+                    }
+                }
+                if (tickCount >= getLife() - TOTALITY) {
+                    TotalEclipseSpell.closeRecast(ModSpells.TOTAL_ECLIPSE.get(), caster);
+                    setState(1);
+                    level().playSound(null, getX(), getY(), getZ(), ModSounds.VOID_HUSH.get(), SoundSource.PLAYERS, 8, .7f);
                 }
             }
-            return;
-        }
-        roll(age, r);
-        if (tickCount % 10 == 0) {
-            float dark = radius(0);
-            for (LivingEntity e : enemies(dark, position())) {
-                effect(e, MobEffects.MOVEMENT_SLOWDOWN, 30, 1);
-                effect(e, MobEffects.WEAKNESS, 30, 0);
-            }
-            if (caster.distanceTo(this) <= dark) {
-                effect(caster, MobEffects.REGENERATION, 60, 1);
-                effect(caster, MobEffects.DAMAGE_RESISTANCE, 40, 0);
-            }
-        }
-    }
-
-    /** The wave rolling now goes over those its front has reached, each once. */
-    private void roll(float age, float r) {
-        int now = waveAt(age);
-        if (now != wave) {
-            wave = now;
-            swept.clear();
-            if (now > 0) {
-                sound(ModSounds.VOID_WAVE.get(), 4, 1);
-                SpellUtil.cameraShake(level(), position(), 14, r);
-            }
-        }
-        float front = front(age);
-        if (front < 0) {
-            return;
-        }
-        for (LivingEntity e : enemies(r + 2, position())) {
-            double d = Math.sqrt(Mth.square(e.getX() - getX()) + Mth.square(e.getZ() - getZ()));
-            if (d < front + .4 && d > front - 4 && swept.add(e.getId()) && hurt(e, power * WAVE_BLOW)) {
-                Vec3 out = e.position().subtract(position()).multiply(1, 0, 1);
-                out = out.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : out.normalize();
-                if (!tooVast(e)) {
-                    e.setDeltaMovement(out.scale(.55).add(0, .5, 0));
-                    e.hurtMarked = true;
+            case 1 -> {
+                // Nothing at all, for as long as three breaths
+                for (LivingEntity e : enemies(r, position())) {
+                    if (tickCount % 4 == 0) {
+                        effect(e, ModEffects.STUNNED, 8, 0);
+                    }
                 }
-                effect(e, MobEffects.BLINDNESS, 40, 0);
-                if (swept.size() <= 10) {
-                    burst(e.position().add(0, e.getBbHeight() * .4, 0), .9f);
+                if (sinceFlash(0) >= TOTALITY) {
+                    for (LivingEntity e : enemies(r, position())) {
+                        e.invulnerableTime = 0;
+                        hurt(e, power * TOTALITY_BLOW);
+                    }
+                    burst(position().add(0, 1.5, 0), 6);
+                    SpellUtil.cameraShake(level(), position(), 24, r);
+                    level().playSound(null, getX(), getY(), getZ(), ModSounds.VOID_MONOLITH.get(), SoundSource.PLAYERS, 8, .8f);
+                    setState(2);
+                }
+            }
+            default -> {
+                if (sinceFlash(0) > DAWN) {
+                    discard();
                 }
             }
         }
     }
 
-    /** What a wave does, of the spell's power. */
-    public static final float WAVE_BLOW = .7f;
-
-    /** Which wave rolls at {@code age}: 0 the one that brings the darkness, 1 and on those after it, -1 none. */
-    public static int waveAt(float age) {
-        if (age < NIGHTFALL) {
-            return 0;
+    /** {@code caster}'s black sun, if there is one still to come to its end. */
+    @Nullable
+    public static UmbraScene eclipseOf(LivingEntity caster) {
+        for (UmbraScene s : caster.level().getEntitiesOfClass(UmbraScene.class, caster.getBoundingBox().inflate(160), s -> s.getKind() == Kind.ECLIPSE && !s.isRemoved() && caster.getUUID().equals(s.getOwnerUUID()))) {
+            return s;
         }
-        float since = age - NIGHTFALL - FIRST_WAVE;
-        return since >= 0 && since % WAVE_EVERY < WAVE_RUN ? 1 + (int) (since / WAVE_EVERY) : -1;
+        return null;
     }
 
-    /** How far out the wave rolling at {@code age} is (none: under 0). */
-    public float front(float age) {
-        int k = waveAt(age);
-        if (k < 0) {
-            return -1;
+    /** Totality, now. */
+    public void hasten() {
+        if (getKind() == Kind.ECLIPSE && state() == 0) {
+            setLife(Math.min(getLife(), Math.max(tickCount, COVERS) + TOTALITY));
         }
-        float t = k == 0 ? age / NIGHTFALL : (age - NIGHTFALL - FIRST_WAVE) % WAVE_EVERY / WAVE_RUN;
-        return getSize() * (k == 0 ? 1 - (float) Math.pow(1 - Mth.clamp(t, 0, 1), 1.5) : t);
+    }
+
+    /** The shadows of its foes stand up behind them, the nearest to the middle first. */
+    private void rise(float r) {
+        List<LivingEntity> foes = enemies(r, position());
+        foes.sort(Comparator.comparingDouble(e -> e.distanceToSqr(this)));
+        CompoundTag tag = new CompoundTag();
+        tag.putIntArray("Ids", foes.stream().limit(SHADOWS).map(Entity::getId).toList());
+        tag.putInt("At", (int) level().getGameTime());
+        this.entityData.set(DATA_STRUCK, tag);
+        if (!foes.isEmpty()) {
+            level().playSound(null, getX(), getY(), getZ(), ModSounds.VOID_WAVE.get(), SoundSource.PLAYERS, 5, .8f);
+        }
+    }
+
+    /** How long ago the shadows began to stand up. */
+    public float sinceRise(float partialTicks) {
+        return ((int) level().getGameTime() - this.entityData.get(DATA_STRUCK).getInt("At")) + partialTicks;
+    }
+
+    /** How much of the other sun the black one covers (0 to 1). */
+    public float covered(float partialTicks) {
+        float in = Mth.clamp(age(partialTicks) / COVERS, 0, 1);
+        return state() == 2 ? 1 - Mth.clamp(sinceFlash(partialTicks) / DAWN, 0, 1) : in * in * (3 - 2 * in);
+    }
+
+    /** How near to nothing the light is in totality (0 to 1). */
+    public float totality(float partialTicks) {
+        float since = sinceFlash(partialTicks);
+        return state() == 1 ? Mth.clamp(since / 12, 0, 1) : state() == 2 ? 1 - Mth.clamp(since / 3, 0, 1) : 0;
     }
 
     /** Who cannot be taken out of the world for long: bosses. */
@@ -926,20 +937,12 @@ public class UmbraScene extends SpellEffectEntity {
         return Cosmos.isBoss(e);
     }
 
-    /** A player's own view of whether they are in the night of an eclipse (0 to 1), wherever they stand. */
+    /** A player's own view of how deep in the eclipse they are (0 to 1), wherever they stand. */
     public float nightOver(Player player, float partialTicks) {
         if (getKind() != Kind.ECLIPSE) {
             return 0;
         }
-        float age = age(partialTicks);
-        float r = radius(partialTicks);
         double d = player.getPosition(partialTicks).distanceTo(position());
-        return (float) Mth.clamp((r - d) / 3, 0, 1) * Mth.clamp(age / 10, 0, 1);
-    }
-
-    /** How far the darkness reaches now: it rolls out, then back in at the end. */
-    public float radius(float partialTicks) {
-        float in = state() == 1 ? Mth.clamp(sinceFlash(partialTicks) / DAWN, 0, 1) : 0;
-        return (age(partialTicks) < NIGHTFALL ? Math.max(0, front(age(partialTicks))) : getSize()) * (1 - in * in);
+        return (float) Mth.clamp((getSize() * 1.5 - d) / (getSize() * .4), 0, 1) * covered(partialTicks);
     }
 }

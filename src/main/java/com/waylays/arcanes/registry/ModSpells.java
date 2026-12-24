@@ -662,12 +662,13 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> WORLD_IN_HAND = register(new com.waylays.arcanes.spells.umbra.WorldInHandSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> DEVOURING_TENDRILS = register(new com.waylays.arcanes.spells.umbra.DevouringTendrilsSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> TOTAL_ECLIPSE = register(new com.waylays.arcanes.spells.umbra.TotalEclipseSpell());
-    // The Void's Reflection: the caster's black doubles, arms out of the walls, things forged of the dark, a distance folded away, a globe that forgets
+    // The Void's Reflection: the caster's black double
     public static final DeferredHolder<AbstractSpell, AbstractSpell> BLACK_DOPPELGANGER = register(new com.waylays.arcanes.spells.umbra.BlackDoppelgangerSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> ABYSSAL_FORGE = register(new com.waylays.arcanes.spells.umbra.AbyssalForgeSpell());
     // The void at its barest: hard, black, without smoke
     public static final DeferredHolder<AbstractSpell, AbstractSpell> VOID_INCARNATE = register(new com.waylays.arcanes.spells.umbra.VoidIncarnateSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> BLACK_HALO = register(new com.waylays.arcanes.spells.umbra.BlackHaloSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> THE_OTHER = register(new com.waylays.arcanes.spells.umbra.TheOtherSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> PASSING_SHADOW = register(new com.waylays.arcanes.spells.umbra.PassingShadowSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> SEVERANCE = register(new com.waylays.arcanes.spells.umbra.SeveranceSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> MONOLITH = register(new com.waylays.arcanes.spells.umbra.MonolithSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> BLACK_RAIN = register(new com.waylays.arcanes.spells.umbra.BlackRainSpell());

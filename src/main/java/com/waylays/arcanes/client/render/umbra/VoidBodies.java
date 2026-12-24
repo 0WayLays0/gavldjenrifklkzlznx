@@ -173,7 +173,10 @@ public final class VoidBodies {
         }
         VertexConsumer eye = BossMesh.light(buffer, POINT);
         for (int s = -1; s <= 1; s += 2) {
-            card(eye, ps.last(), new Vector3f(right).mul(s * gap).add(at), right, up, w, w * open, BossMesh.glow(0xFFFFFF, k));
+            Vector3f in = new Vector3f(right).mul(s * gap).add(at);
+            card(eye, ps.last(), in, right, up, w, w * open, BossMesh.glow(0xFFFFFF, k));
+            // And the cold they give off, faint
+            card(eye, ps.last(), in, right, up, w * 3.4f, w * 2.2f * open, BossMesh.glow(0xBFD0F0, .20f * k));
         }
     }
 

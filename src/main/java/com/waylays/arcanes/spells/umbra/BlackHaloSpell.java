@@ -30,10 +30,10 @@ public class BlackHaloSpell extends UmbraSpell {
     public static final int THROWS = 5;
 
     public BlackHaloSpell() {
-        super("black_halo", SpellRarity.LEGENDARY, 5, 90, CastType.INSTANT, SpellAnimations.SELF_CAST_ANIMATION);
+        super("black_halo", SpellRarity.LEGENDARY, 5, 45, CastType.INSTANT, SpellAnimations.SELF_CAST_ANIMATION);
         this.manaCostPerLevel = 22;
-        this.baseSpellPower = 9;
-        this.spellPowerPerLevel = 2;
+        this.baseSpellPower = 24;
+        this.spellPowerPerLevel = 6;
         this.castTime = 0;
         this.baseManaCost = 160;
     }

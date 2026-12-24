@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Void Magic's art and sounds (the school of the Eclipse): the small white eyes in its dark, the potions' glass, bark,
-moss, leaves, crystal and iron, the fourteen spell icons, the Abyssal Forge's things and its panel, the shaders that bend
-space, drain the world of its colours and cut it in two, the effects' icons, the smoke at the edge of sight, the Codex of the Eclipse, its affinity ring, and nineteen sounds
+moss, leaves, crystal and iron, the fifteen spell icons, the longsword of the void as it is held, the blurred shape of one gone by, the shaders that bend
+space, drain the world of its colours and cut it in two, the effects' icons, the smoke at the edge of sight, the Codex of the Eclipse, its affinity ring, and eighteen sounds
 made here from noise and sines. The darkness itself, and its smoke, are not textures but shaders (shaders/core/umbra_dark, umbra_smoke; void_body: what the Chained Phylactery holds).
 Called by gen_assets.py (run that one, or this file alone; needs ffmpeg with libvorbis for the sounds). Original art,
 INSPIRED by the user's brief (a living darkness, matte black, white eyes) and by the mood of the pictures they sent;
@@ -221,8 +221,8 @@ def _person(q, S, x, y, h, lean=0, arms=(.8, .8)):
 
 def _pixels(d, S, rows):
     """What is too small to be drawn otherwise, square by square of the icon's 16 by 16: "#" the void, "+" its edge, "e" its eyes, "g" someone
-    pale, "w" their eyes, "r" a foe."""
-    tone = {"#": (5, 5, 8), "+": (70, 75, 88), "e": (255, 255, 255), "g": (250, 252, 255), "w": (92, 98, 112), "r": (206, 70, 62), "k": (150, 40, 38)}
+    pale, "w" their eyes, "r" a foe, "-" what is left of a shape gone by."""
+    tone = {"#": (5, 5, 8), "+": (70, 75, 88), "-": (128, 136, 152), "e": (255, 255, 255), "g": (250, 252, 255), "w": (92, 98, 112), "r": (206, 70, 62), "k": (150, 40, 38)}
     u = S / 16
     for y, line in enumerate(rows.strip("\n").split("\n")):
         for x, c in enumerate(line):
@@ -381,28 +381,54 @@ def swallowed_icon():
     return ck.icon(draw, BG, NIGHT)
 
 
-def forge_icon():
-    def draw(d, img, S):
-        def mass(q):
-            q.ellipse((.12 * S, .50 * S, .88 * S, 1.08 * S), fill=255)
-            for x, y, r in ((.24, .60, .13), (.76, .62, .14), (.5, .55, .15)):
-                q.ellipse(((x - r) * S, (y - r) * S, (x + r) * S, (y + r) * S), fill=255)
-            for x0, x1, y1 in ((.20, .10, .34), (.80, .92, .36), (.34, .28, .30), (.68, .74, .28)):
-                _tendril(q, S, [(x0, .62), ((x0 + x1) / 2 + .02, .48), (x1, y1)], .07, .012)
-        def blade(q):
-            q.polygon([(.5 * S, .02 * S), (.575 * S, .14 * S), (.56 * S, .52 * S), (.44 * S, .52 * S), (.425 * S, .14 * S)], fill=255)
-            q.polygon([(.30 * S, .50 * S), (.70 * S, .50 * S), (.66 * S, .575 * S), (.34 * S, .575 * S)], fill=255)
-            q.rectangle((.465 * S, .55 * S, .535 * S, .80 * S), fill=255)
-        _body(img, S, mass, fray=1, seed=28)
-        _body(img, S, mass, rim=(120, 128, 142))
-        _body(img, S, blade)
-        d.line([(.5 * S, .07 * S), (.5 * S, .49 * S)], fill=(150, 160, 178, 255), width=max(2, int(.012 * S)))
-    return ck.icon(draw, BG, NIGHT)
+def other_icon():
+    # The one who casts, pale; and what stands behind them, taller, cloaked, its hand out over their shoulder
+    return ck.icon(lambda d, img, S: _pixels(d, S, """
+....#####.......
+...#######......
+...#e###e#......
+...#######..#.#.
+...#######..###.
+....#####..####.
+..############..
+.###gggg######..
+.##gggggg####...
+.##gwggwg####...
+.##gggggg####...
+.###gggg#####...
+.#gggggggg###...
+.#gggggggg####..
+.#gg.gg.gg####..
+.#...gg.gg#.##..
+"""), BG, NIGHT)
+
+
+def passing_icon():
+    # Someone gone by too quick to be seen: themselves, and where they were
+    return ck.icon(lambda d, img, S: _pixels(d, S, """
+................
+...-....+...###.
+..---..+++.#####
+..---..+++.###e#
+...-....+..#####
+.----.++++.###..
+-----++++#####..
+-.--.+.++.####.#
+..--...++..#####
+..---..+++.###..
+.--.-.++.+######
+.-..-.+..+##..##
+--..-++..##....#
+-...-+...#.....#
+................
+................
+"""), BG, NIGHT)
 
 
 ICONS = (("black_rift", rift_icon), ("erasure", erasure_icon), ("world_in_hand", orb_icon), ("devouring_tendrils", tendrils_icon),
-         ("total_eclipse", eclipse_icon), ("black_doppelganger", doppel_icon), ("abyssal_forge", forge_icon), ("void_incarnate", incarnate_icon), ("black_halo", halo_icon),
-         ("severance", severance_icon), ("monolith", monolith_icon), ("black_rain", rain_icon), ("nowhere", nowhere_icon), ("swallowed_light", swallowed_icon))
+         ("total_eclipse", eclipse_icon), ("black_doppelganger", doppel_icon), ("void_incarnate", incarnate_icon), ("black_halo", halo_icon),
+         ("severance", severance_icon), ("monolith", monolith_icon), ("black_rain", rain_icon), ("nowhere", nowhere_icon), ("swallowed_light", swallowed_icon),
+         ("the_other", other_icon), ("passing_shadow", passing_icon))
 
 
 def effect_icons():
@@ -412,8 +438,18 @@ def effect_icons():
         d.ellipse((9, 8, 69, 68), fill=(4, 4, 6, 255))
         for x in (27, 47):
             d.polygon([(x - 7, 38), (x, 33), (x + 7, 38), (x, 43)], fill=(255, 255, 255, 255))
+    def dread(d, img, S):
+        # A heart gone black, and the two eyes that look at it
+        d.ellipse((8, 10, 38, 40), fill=(226, 232, 244, 255))
+        d.ellipse((34, 10, 64, 40), fill=(226, 232, 244, 255))
+        d.polygon([(9, 31), (63, 31), (36, 66)], fill=(226, 232, 244, 255))
+        d.ellipse((12, 14, 37, 38), fill=(6, 6, 9, 255))
+        d.ellipse((35, 14, 60, 38), fill=(6, 6, 9, 255))
+        d.polygon([(14, 31), (58, 31), (36, 60)], fill=(6, 6, 9, 255))
+        for x in (28, 44):
+            d.ellipse((x - 4, 27, x + 4, 35), fill=(255, 255, 255, 255))
     out = {}
-    for name, fn in (("void_held", held),):
+    for name, fn in (("void_held", held), ("dread", dread)):
         img = Image.new("RGBA", (72, 72), (0, 0, 0, 0))
         fn(ImageDraw.Draw(img), img, 72)
         out[name] = img.resize((18, 18), Image.LANCZOS)
@@ -598,20 +634,6 @@ def sound_forge():
     return _done(_hall(s * .8 + drag * .9, .9, 981, .25, 1900), .85)
 
 
-def sound_harden():
-    """1.4 s: it sets: a crackle running through it, then a dark ring, as of a black bell struck and held."""
-    t = _t(1.4)
-    rng = np.random.default_rng(982)
-    crackle = np.zeros_like(t)
-    for at in np.sort(rng.random(34)) * .30:
-        u = np.clip(t - at, 0, None)
-        crackle += _band(_noise(1.4, int(at * 1e6) + 7), 1500, 7500) * np.exp(-u / .005) * (t >= at) * rng.random()
-    s = np.clip(t - .30, 0, None)
-    ring = sum(np.sin(2 * np.pi * f * s) * np.exp(-s / d) * a for f, d, a in ((196, .55, 1), (297, .42, .6), (531, .30, .45), (822, .20, .3), (1391, .10, .2))) * (t >= .30)
-    thud = np.sin(2 * np.pi * np.cumsum(50 + 80 * np.exp(-s / .03)) / RATE) * np.exp(-s / .18) * (t >= .30) * 1.3
-    return _done(_hall(crackle * .6 + ring * .7 + thud, 1.1, 983, .3, 3000), .88)
-
-
 def sound_shift():
     """1.5 s: a distance folded away: a tone drawn in on itself, up and down at once, a snap, the air falling back."""
     t = _t(1.5)
@@ -729,7 +751,7 @@ def sound_ray():
     return _done(_hall(np.tanh(crack + _low(roar, 700) * 1.1 + air + sub), 1.3, 1122, .22, 2200), .96, .1)
 
 
-SOUNDS = {"void.double": sound_double, "void.forge": sound_forge, "void.harden": sound_harden, "void.shift": sound_shift, "void.rift": sound_rift,
+SOUNDS = {"void.double": sound_double, "void.forge": sound_forge, "void.shift": sound_shift, "void.rift": sound_rift,
           "void.erase": sound_erase, "void.orb": sound_orb, "void.tendrils": sound_tendrils, "void.eclipse": sound_eclipse, "void.wave": sound_wave,
           "void.incarnate": sound_incarnate, "void.cut": sound_cut, "void.monolith": sound_monolith, "void.rain": sound_rain, "void.needle": sound_needle,
           "void.nowhere": sound_nowhere, "void.hush": sound_hush, "void.disc": sound_disc, "void.ray": sound_ray}
@@ -760,11 +782,10 @@ def write_sounds():
     g.write_json("sounds.json", events)
 
 
-# ---------------------------------------------------------------- the Abyssal Forge's things
+# ---------------------------------------------------------------- the longsword of the void
 
-# Each 16 by 16: "#" the void, "o" its lit edge (a hairline of cold light), "+" an edge half in the dark, "g" the grip. The blade's
-# is only its picture on the forge's panel (in hand and in a slot it is client/render/umbra/AbyssalBlade, in 3D): "v" and "w" the
-# violet and its white heat, "T", "t" and "d" its verdigris, light to dark, "c" its crystal
+# Its picture, 16 by 16, for the bits that fly off it (in hand and in a slot it is client/render/umbra/AbyssalBlade, in 3D): "#" the
+# void, "v" and "w" the violet and its white heat, "T", "t" and "d" its verdigris, light to dark, "c" its crystal
 ABYSSAL = {
     "abyssal_blade": """
 ..............##
@@ -783,40 +804,6 @@ ABYSSAL = {
 .tt....tTT......
 ct..............
 cc..............""",
-    "abyssal_axe": """
-................
-.......oo.......
-......o##o......
-.....o###+gg....
-....o####gg+....
-....o###gg##o...
-....+##gg+##+...
-.....+gg..++....
-.....gg.........
-....gg..........
-...gg...........
-..gg............
-.gg.............
-gg..............
-g...............
-................""",
-    "abyssal_pickaxe": """
-................
-.....ooooo......
-...oo#####o.....
-....++++###g....
-........+gg#o...
-........gg##o...
-.......gg+##o...
-......gg.+##o...
-.....gg...+#o...
-....gg....+#o...
-...gg.....+#o...
-..gg.......+o...
-.gg.........+...
-gg..............
-g...............
-................""",
 }
 
 
@@ -834,155 +821,43 @@ def _abyssal(rows, seed):
     return img
 
 
-def void_matter(size=16, edge=True):
-    """A block of the void: next to black, a little smoke in it, its rim a shade less dark."""
-    rng = np.random.default_rng(995)
-    n = _tile_noise(size, 4, 996, 3)
-    a = 7 + 13 * n + rng.random((size, size)) * 4
-    if edge:
-        rim = np.zeros((size, size), bool)
-        rim[0], rim[-1], rim[:, 0], rim[:, -1] = True, True, True, True
-        a = np.where(rim, a + 9, a)
-    return _img(np.dstack([a, a * 1.03, a * 1.18]))
-
-
-def shield_texture():
-    """64 by 64, the abyssal shield's (models/item/abyssal_shield): its face at the left, a cold rim, a slit of an eye."""
-    a = np.asarray(void_matter(64, False), float).copy()
-    a[..., :3] *= .9
-    img = Image.fromarray(a.astype(np.uint8), "RGBA")
-    d = ImageDraw.Draw(img)
-    # Face (0..28 by 0..48): ragged cold cracks from the eye out, a hairline rim
-    d.rectangle((0, 0, 27, 47), outline=(150, 160, 178, 255))
-    d.rectangle((1, 1, 26, 46), outline=(44, 47, 56, 255))
-    rng = np.random.default_rng(997)
-    for i in range(9):
-        t = i * math.tau / 9 + .2
-        x, y = 13.5 + 6 * math.cos(t), 21 + 5 * math.sin(t)
-        for _ in range(4):
-            nx, ny = x + math.cos(t) * 3 + rng.normal() * 1.2, y + math.sin(t) * 4 + rng.normal() * 1.2
-            if not (2 < nx < 25 and 2 < ny < 45):
-                break
-            d.line((x, y, nx, ny), fill=(74, 80, 94, 255))
-            x, y = nx, ny
-    d.polygon([(6, 21), (13.5, 16), (21, 21), (13.5, 26)], fill=(18, 19, 24, 255), outline=(150, 160, 178, 255))
-    d.polygon([(8, 21), (13.5, 19), (19, 21), (13.5, 23)], fill=(244, 247, 255, 255))
-    return img
-
-
 def abyssal_items():
     for i, (name, rows) in enumerate(ABYSSAL.items()):
         g.save(_abyssal(rows, 991 + i), f"textures/item/{name}.png")
-        g.write_json(f"models/item/{name}.json", {"parent": "minecraft:item/handheld", "textures": {"layer0": f"arcanes_oublies:item/{name}"}})
-    # The blade is drawn by the game's code, in 3D, held as any sword is
+    # Drawn by the game's code, in 3D, held as any sword is
     third = {"translation": [0, 4, .5], "scale": [.85, .85, .85]}
-    # Before its bearer's eyes: turned a little to show its flat, the whole of it in sight, leaning in
-    first = {"translation": [-1, 3.4, -2.6], "scale": [.68, .68, .68]}
+    # Before its bearer's eyes: turned a little to show its flat, leaning in
+    first = {"translation": [-1, 3.4, -2.6], "scale": [.62, .62, .62]}
     g.write_json("models/item/abyssal_blade.json", {
-        "parent": "minecraft:builtin/entity", "gui_light": "front", "textures": {"particle": "arcanes_oublies:block/void_matter"},
+        "parent": "minecraft:builtin/entity", "gui_light": "front", "textures": {"particle": "arcanes_oublies:item/abyssal_blade"},
         "display": {
-            "ground": {"translation": [0, 2, 0], "scale": [.5, .5, .5]},
-            "fixed": {"rotation": [0, 180, 0], "scale": [1, 1, 1]},
+            "ground": {"translation": [0, 2, 0], "scale": [.6, .6, .6]},
+            "fixed": {"rotation": [0, 180, 0], "scale": [1.3, 1.3, 1.3]},
             "head": {"rotation": [0, 180, 0], "translation": [0, 13, 7]},
             "thirdperson_righthand": {"rotation": [0, -90, 55], **third}, "thirdperson_lefthand": {"rotation": [0, 90, -55], **third},
             "firstperson_righthand": {"rotation": [27.4, -58.1, 45.4], **first}, "firstperson_lefthand": {"rotation": [27.4, -58.1, -44.6], **first}}})
-    g.save(shield_texture(), "textures/item/abyssal_shield.png")
-    # Held as the game's own shield is, but a model of its own: a slab, its two horned corners, a spike below, a handle
-    face = {"uv": [0, 0, 7, 12], "texture": "#0"}
-    side = {"uv": [7.5, 0, 8.5, 12], "texture": "#0"}
-    cap = {"uv": [7.5, 0, 14.5, 1], "texture": "#0"}
-    dark = {"uv": [8, 8, 12, 12], "texture": "#0"}
-    def box(a, b, front=None):
-        f = {k: dict(dark) for k in ("north", "south", "east", "west", "up", "down")}
-        if front:
-            f["north"], f["south"] = dict(face), dict(dark)
-            f["east"], f["west"], f["up"], f["down"] = dict(side), dict(side), dict(cap), dict(cap)
-        return {"from": a, "to": b, "faces": f}
-    elements = [box([1, -3, 7], [15, 17, 8.2], True), box([-.4, 11, 6.9], [1, 19.5, 8.1]), box([15, 11, 6.9], [16.4, 19.5, 8.1]),
-                box([4.5, -6, 7.05], [11.5, -3, 8.1]), box([6.6, -8.6, 7.1], [9.4, -6, 8.05]), box([7, 5, 8.2], [9, 11, 12.5])]
-    hold = {
-        "thirdperson_righthand": {"rotation": [0, 90, 0], "translation": [2, 3, 1], "scale": [.95, .95, .95]},
-        "thirdperson_lefthand": {"rotation": [0, 90, 0], "translation": [2, 3, 1], "scale": [.95, .95, .95]},
-        "firstperson_righthand": {"rotation": [0, 0, 5], "translation": [-3.5, .5, -3], "scale": [.9, .9, .9]},
-        "firstperson_lefthand": {"rotation": [0, 0, 5], "translation": [2.5, .5, -3], "scale": [.9, .9, .9]},
-        "gui": {"rotation": [12, 200, -4], "translation": [0, 1, 0], "scale": [.60, .60, .60]},
-        "fixed": {"rotation": [0, 180, 0], "translation": [0, 1.5, 0], "scale": [.62, .62, .62]},
-        "ground": {"translation": [0, 3, 0], "scale": [.4, .4, .4]},
-        "head": {"translation": [0, 10, 0]}}
-    raised = dict(hold)
-    raised["thirdperson_righthand"] = {"rotation": [45, 155, 0], "translation": [-1.5, 3, 1], "scale": [.95, .95, .95]}
-    raised["thirdperson_lefthand"] = {"rotation": [45, 155, 0], "translation": [3.5, 3, 1], "scale": [.95, .95, .95]}
-    raised["firstperson_righthand"] = {"rotation": [0, 0, -5], "translation": [-9, 3.5, -4], "scale": [.95, .95, .95]}
-    raised["firstperson_lefthand"] = {"rotation": [0, 0, -5], "translation": [-3, 3.5, -4], "scale": [.95, .95, .95]}
-    textures = {"0": "arcanes_oublies:item/abyssal_shield", "particle": "arcanes_oublies:item/abyssal_shield"}
-    g.write_json("models/item/abyssal_shield_blocking.json", {"gui_light": "front", "textures": textures, "elements": elements, "display": raised})
-    g.write_json("models/item/abyssal_shield.json", {"gui_light": "front", "textures": textures, "elements": elements, "display": hold,
-                                                    "overrides": [{"predicate": {"blocking": 1}, "model": "arcanes_oublies:item/abyssal_shield_blocking"}]})
-    g.save(void_matter(), "textures/block/void_matter.png")
-    g.write_json("models/block/void_matter.json", {"parent": "minecraft:block/cube_all", "textures": {"all": "arcanes_oublies:block/void_matter"}})
-    g.write_json("blockstates/void_matter.json", {"variants": {"": {"model": "arcanes_oublies:block/void_matter"}}})
 
 
-def _smoke_disc(size, r, rag, seed, soft=.10):
-    """A ragged black disc gone to smoke at its rim: how much of it there is at each point."""
-    x, y = _grid(size, size)
-    a = np.arctan2(y, x)
-    n = _tile_noise(size, 4, seed, 5)
-    wob = sum(math.sin(seed + k) * np.cos(a * k + seed * k) / k for k in (2, 3, 5, 7))
-    d = np.hypot(x, y) + (n - .5) * rag + wob * rag * .22
-    return np.clip((r - d) / soft, 0, 1)
-
-
-def forge_panel():
-    """The Abyssal Forge's panel (client/render/umbra/ForgeScreen), 128 by 128 each: the mass, a shard, a shard lit, a strand, the
-    six shapes."""
-    S = 128
-    mass = _smoke_disc(S, .70, .75, 998, .22)
-    g.save(_img(np.full((S, S, 3), 3.0), mass * 252), "textures/gui/forge/mass.png")
-    k = _smoke_disc(S, .74, .34, 1000, .06)
-    soft = _smoke_disc(S, .90, .60, 1000, .34)
-    rim = np.clip(k * (1 - k) * 4, 0, 1)
-    g.save(_img(np.dstack([6 + rim * 52, 6 + rim * 57, 9 + rim * 68]), np.maximum(k, soft * .7) * 255), "textures/gui/forge/shard.png")
-    x, y = _grid(S, S)
-    halo = np.exp(-((np.hypot(x, y) - .74) / .10) ** 2) * .55
-    g.save(_img(np.dstack([np.full((S, S), 226.0), np.full((S, S), 233.0), np.full((S, S), 246.0)]), np.clip(rim * .95 + halo * .6, 0, 1) * 255), "textures/gui/forge/shard_lit.png")
-    strand = np.zeros((S, S))
-    for j, (amp, ph, w) in enumerate(((.07, 0, .045), (.10, 2, .026), (.06, 4, .020))):
-        line = amp * np.sin(x * 5 + ph) * (1 - x * x)
-        strand = np.maximum(strand, np.clip((w * (1 - .45 * np.abs(x)) - np.abs(y - line)) / .018, 0, 1))
-    g.save(_img(np.full((S, S, 3), 4.0), strand * 245), "textures/gui/forge/strand.png")
-    # What it can be: the things themselves, in the light of the panel
-    for name in ("blade", "axe", "pickaxe"):
-        img = _abyssal(ABYSSAL["abyssal_" + name], 1)
-        lit = np.asarray(img, float).copy()
-        lit[..., :3] = np.clip(lit[..., :3] * 1.12 + (22 if name == "blade" else 46), 0, 255)
-        g.save(Image.fromarray(lit.astype(np.uint8), "RGBA").resize((S, S), Image.NEAREST), f"textures/gui/forge/{name}.png")
-    def flat(draw):
-        img = Image.new("RGBA", (S * 4, S * 4), (0, 0, 0, 0))
-        draw(ImageDraw.Draw(img), S * 4)
-        return img.resize((S, S), Image.LANCZOS)
-    lit, mid, low = (226, 233, 246, 255), (96, 102, 116, 255), (40, 43, 51, 255)
-    def shield(d, W):
-        p = [(.14, .12), (.32, .18), (.5, .12), (.68, .18), (.86, .12), (.84, .52), (.70, .78), (.5, .95), (.30, .78), (.16, .52)]
-        d.polygon([(px * W, py * W) for px, py in p], fill=low, outline=lit, width=int(.03 * W))
-        d.polygon([(.28 * W, .46 * W), (.5 * W, .33 * W), (.72 * W, .46 * W), (.5 * W, .59 * W)], fill=(14, 15, 19, 255), outline=mid, width=int(.02 * W))
-        d.polygon([(.36 * W, .46 * W), (.5 * W, .41 * W), (.64 * W, .46 * W), (.5 * W, .51 * W)], fill=lit)
-    def bridge(d, W):
-        for k in range(6):
-            y0, y1 = .90 - k * .135, .90 - k * .135 - .105
-            w0, w1 = .44 - k * .058, .44 - (k + .78) * .058
-            d.polygon([((.5 - w0) * W, y0 * W), ((.5 + w0) * W, y0 * W), ((.5 + w1) * W, y1 * W), ((.5 - w1) * W, y1 * W)], fill=low if k % 2 else (56, 60, 70, 255), outline=lit if k == 0 else mid, width=int(.014 * W))
-    def wall(d, W):
-        for r in range(4):
-            y0 = .16 + r * .18
-            for c in range(4):
-                x0 = .08 + c * .28 - (.14 if r % 2 else 0)
-                a, b = max(.08, x0), min(.92, x0 + .26)
-                if b - a > .04:
-                    d.rectangle((a * W, y0 * W, b * W, (y0 + .16) * W), fill=low if (r + c) % 2 else (56, 60, 70, 255), outline=mid, width=int(.012 * W))
-        d.line((.08 * W, .155 * W, .92 * W, .155 * W), fill=lit, width=int(.02 * W))
-    for name, fn in (("shield", shield), ("bridge", bridge), ("wall", wall)):
-        g.save(flat(fn), f"textures/gui/forge/{name}.png")
+def shade(size=128):
+    """Someone gone by too quick to be seen (Passing Shadow): a shape drawn out sideways, soft all round, more there in its middle."""
+    img = Image.new("L", (size, size), 0)
+    d = ImageDraw.Draw(img)
+    def pt(x, y):
+        return (size * (.5 + x), size * (.96 - y * .90))
+    head, w = pt(0, .87), size * .072
+    d.ellipse((head[0] - w, head[1] - w * 1.15, head[0] + w, head[1] + w * 1.15), fill=255)
+    d.polygon([pt(-.055, .80), pt(.055, .80), pt(.15, .74), pt(.17, .42), pt(.13, .02), pt(.03, 0), pt(0, .34), pt(-.05, 0), pt(-.15, .02), pt(-.17, .42), pt(-.15, .74)], fill=255)
+    a = np.asarray(img, float) / 255
+    out = np.zeros_like(a)
+    # Where it is, where it was, where it is about to be
+    for k in range(-14, 15):
+        out += np.roll(a, k * size // 128, 1) * math.exp(-(k / 8) ** 2)
+    out /= sum(math.exp(-(k / 8) ** 2) for k in range(-14, 15))
+    out = np.asarray(Image.fromarray((out * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(size / 64)), float) / 255
+    n = _tile_noise(size, 4, 1711, 4)
+    out = np.clip(out * (1.15 - .55 * (1 - out) * n), 0, 1)
+    edge = np.clip(np.minimum.reduce([np.arange(size)[None, :].repeat(size, 0), np.arange(size)[::-1][None, :].repeat(size, 0)]) / (size * .08), 0, 1)
+    return _img(np.zeros((size, size, 3)), out * edge * 255)
 
 
 BEND_FSH = """#version 150
@@ -1022,12 +897,15 @@ void main() {
 }
 """
 
-SIGHT = ("Drain", "Pale", "LineX", "LineY", "LineC", "Slip", "Gap", "Clock")
+SIGHT = ("Drain", "Pale", "LineX", "LineY", "LineC", "Slip", "Gap", "Clock", "Night", "Fear", "Beat", "ShadeX", "ShadeK")
 SIGHT_FSH = """#version 150
 
 // The world as the void leaves it, on the picture (client/render/umbra/VoidSight): its colours gone (Drain); or all of it
 // pale and empty, only what is black still there (Pale); and cut in two along a line, its halves slid apart (Slip), nothing
 // between them (Gap). The line: the points p where p.x * LineX + p.y * LineY = LineC, p from -1 to 1 up the picture.
+// Under a black sun (Night) there is next to no light left, but for what shines white. To one who is afraid (Fear) it is
+// darker from the edges in, closer at each beat of their heart (Beat), and something goes by at the edge of their sight:
+// a blurred shape (ShadeK) at ShadeX, from -1 to 1 across the picture.
 // Written by tools/umbra_assets.py.
 
 uniform sampler2D DiffuseSampler;
@@ -1055,6 +933,19 @@ float light(vec2 uv) {
     return dot(texture(DiffuseSampler, uv).rgb, vec3(0.299, 0.587, 0.114));
 }
 
+// Someone standing there, near, seen as one sees what has just gone by: a head, shoulders, the rest lost
+float shade(vec2 p, float aspect) {
+    vec2 q = vec2(p.x - ShadeX * aspect, p.y);
+    q.x += 0.10 * (noise(vec2(q.y * 2.4, Clock * 2.0)) - 0.5);
+    float head = length((q - vec2(0.0, 0.50)) * vec2(1.05, 0.88)) - 0.17;
+    float wide = mix(0.52, 0.33, smoothstep(-0.9, 0.12, q.y));
+    vec2 b = abs(q - vec2(0.0, -0.75)) - vec2(wide - 0.20, 0.80);
+    float body = length(max(b, 0.0)) + min(max(b.x, b.y), 0.0) - 0.20;
+    float d = min(head, body), join = clamp(0.5 + 0.5 * (body - head) / 0.16, 0.0, 1.0);
+    d = mix(body, head, join) - 0.16 * join * (1.0 - join);
+    return 1.0 - smoothstep(-0.13, 0.20, d);
+}
+
 void main() {
     float aspect = oneTexel.y / max(oneTexel.x, 1e-6);
     vec2 n = vec2(LineX, LineY), p = (texCoord - 0.5) * vec2(2.0 * aspect, 2.0);
@@ -1063,14 +954,37 @@ void main() {
     if (Slip != 0.0) {
         uv += vec2(-n.y, n.x) * side * Slip / vec2(2.0 * aspect, 2.0);
     }
+    uv = 0.5 + (uv - 0.5) * (1.0 - 0.014 * Beat * Fear);
     uv = clamp(uv, oneTexel, 1.0 - oneTexel);
     vec3 c = texture(DiffuseSampler, uv).rgb;
+    float there = 0.0;
+    if (ShadeK > 0.001) {
+        there = shade(p, aspect) * ShadeK;
+        if (there > 0.004) {
+            // What is behind it is dragged along
+            vec3 all = c;
+            for (int i = 1; i < 6; i++) {
+                float d = float(i) * 0.011 * there;
+                all += texture(DiffuseSampler, clamp(uv + vec2(d, 0.0), oneTexel, 1.0 - oneTexel)).rgb + texture(DiffuseSampler, clamp(uv - vec2(d, 0.0), oneTexel, 1.0 - oneTexel)).rgb;
+            }
+            c = all / 11.0;
+        }
+    }
     float lum = dot(c, vec3(0.299, 0.587, 0.114));
     if (Drain > 0.001) {
         vec3 grey = vec3(lum) * vec3(0.95, 0.99, 1.05);
         // What is left of it is harder: its darks darker
         grey = mix(grey, grey * grey * (3.0 - 2.0 * grey), 0.55);
         c = mix(c, grey, Drain);
+    }
+    if (Night > 0.001) {
+        c *= mix(1.0 - Night, 1.0, smoothstep(0.90, 0.99, min(c.r, min(c.g, c.b))));
+    }
+    if (Fear > 0.001) {
+        vec2 e = (texCoord - 0.5) * 2.0;
+        float edge = smoothstep(0.10, 1.55, dot(e, e) * (1.0 + 0.35 * Beat));
+        c *= 1.0 - Fear * (0.30 + 0.62 * edge);
+        c *= 1.0 - 0.94 * there;
     }
     if (Pale > 0.001) {
         bool sky = texture(DiffuseDepthSampler, uv).r > 0.99999;
@@ -1141,7 +1055,7 @@ def main():
     ck.write_book("eclipse_codex", ck.codex_icon((6, 6, 8), (18, 19, 23), (44, 46, 54), (206, 212, 224), (84, 90, 102), (255, 255, 255)), tex)
     ck.write_ring("umbra", ck.ring((8, 8, 10), (84, 90, 102), (206, 212, 224), (56, 60, 70), (18, 19, 23), (240, 244, 252)))
     abyssal_items()
-    forge_panel()
+    g.save(shade(), DIR + "shade.png")
     picture_shaders()
     write_sounds()
 

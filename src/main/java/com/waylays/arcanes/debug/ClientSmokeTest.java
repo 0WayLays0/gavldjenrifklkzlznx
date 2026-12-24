@@ -292,12 +292,13 @@ public final class ClientSmokeTest {
                     ? name : null;
             shotCastTick = ticks;
             shotDelays = switch (name) {
-                // The darkness rolling out, the first wave after it starting, then well on its way
-                case "total_eclipse" -> new int[]{20, 52, 64};
+                // The sun half covered, the shadows standing up, then nothing but eyes
+                case "total_eclipse" -> new int[]{34, 57, 77};
                 // Struck, smashed flat, a shadow
                 case "erasure" -> new int[]{7, 10, 30};
-                // Its panel, the mass churning, the blade in hand
-                case "abyssal_forge" -> new int[]{10, 26, 52};
+                // Behind them; before them, a foe by the throat; its fist closed. The way they went, and back; all of it striking
+                case "the_other" -> new int[]{19, 40, 50};
+                case "passing_shadow" -> new int[]{4, 13, 31};
                 // Stepping out, round their foe, falling on them
                 case "black_doppelganger" -> new int[]{8, 22, 48};
                 // The void at its barest: see hollowAgain for what is cast again on the way
@@ -407,15 +408,11 @@ public final class ClientSmokeTest {
         if ("gearwrights_harness".equals(shotName) && mc.player != null) {
             harness(mc, server, ticks - shotCastTick);
         }
-        // The Abyssal Forge asks what to be: told as a player would, or its panel would stay up over what comes next
-        if (mc.screen instanceof com.waylays.arcanes.client.render.umbra.ForgeScreen && ticks - shotCastTick >= 14) {
-            mc.screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_1, 0, 0);
-        }
         if (shotName != null && mc.player != null) {
             // Seen from a little to the right and looking down, then from the left, then looking up over the caster
             int since = ticks - shotCastTick;
             // What is seen through one's own eyes is seen where one looks
-            boolean still = List.of("severance", "nowhere").contains(shotName);
+            boolean still = List.of("severance", "nowhere", "passing_shadow", "total_eclipse").contains(shotName);
             if (still) {
                 shotYaw = since == 1 ? mc.player.getYRot() : shotYaw;
             } else if (since == shotDelays[0] - 2) {
@@ -585,15 +582,27 @@ public final class ClientSmokeTest {
     /** The Void's barest spells: cast again when there is most to see, and seen from where it shows. */
     private static void hollowAgain(Minecraft mc, IntegratedServer server, int since) {
         String name = shotName;
-        boolean own = name.equals("nowhere") && since < 40 || name.equals("severance") && since < 16;
-        boolean front = name.equals("void_incarnate") && since < 46 || name.equals("black_halo") && since > 44;
-        if (List.of("nowhere", "severance", "void_incarnate", "black_halo").contains(name)) {
+        if (name.equals("passing_shadow") && since == 6) {
+            aim(mc, shotYaw + 180, 0);
+        } else if (name.equals("total_eclipse") && since == 2) {
+            // Where the sun is
+            boolean west = Mth.wrapDegrees(mc.level.getTimeOfDay(1) * 360) >= 0;
+            aim(mc, west ? 90 : -90, -36);
+        } else if (name.equals("total_eclipse") && since == 36) {
+            aim(mc, shotYaw + 24, 12);
+        }
+        boolean own = name.equals("total_eclipse") && since < 36 || name.equals("nowhere") && since < 40 || name.equals("severance") && since < 16;
+        boolean front = name.equals("void_incarnate") && since < 46 || name.equals("black_halo") && since > 44 || name.equals("the_other") && since < 21 || name.equals("passing_shadow");
+        if (List.of("nowhere", "severance", "void_incarnate", "black_halo", "the_other", "passing_shadow", "total_eclipse").contains(name)) {
             boolean over = since >= shotDelays[2] + 2;
             mc.options.setCameraType(own && !over ? CameraType.FIRST_PERSON : front && !over ? CameraType.THIRD_PERSON_FRONT : CameraType.THIRD_PERSON_BACK);
         }
         int again = switch (name) {
             case "void_incarnate" -> 31;
             case "black_halo" -> 26;
+            case "the_other" -> since > 30 ? 44 : 23;
+            case "passing_shadow" -> 9;
+            case "total_eclipse" -> 60;
             case "severance" -> 22;
             case "monolith" -> 35;
             case "nowhere" -> 42;
@@ -752,7 +761,14 @@ public final class ClientSmokeTest {
             case 44 -> screenshot(mc, "blade_3");
             case 45 -> mc.setScreen(new InventoryScreen(mc.player));
             case 54 -> screenshot(mc, "blade_4");
-            case 55 -> mc.setScreen(null);
+            case 55 -> {
+                mc.setScreen(null);
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                aim(mc, 0, 0);
+            }
+            // Someone afraid, and what goes by at the edge of their sight
+            case 56, 57, 58, 59, 60 -> com.waylays.arcanes.client.render.umbra.UmbraClient.scare();
+            case 61 -> screenshot(mc, "dread_1");
             default -> {
             }
         }

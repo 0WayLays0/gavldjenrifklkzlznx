@@ -105,7 +105,7 @@ public final class ModCreativeTabs {
             new Section(ModSchools.CHRONOMANCY, () -> new ItemStack(ModItems.CHRONOMANCY_CODEX.get()), List.of(ModItems.CHRONOMANCY_CODEX)),
             new Section(ModSchools.SCRIPTOMANCY, () -> new ItemStack(ModItems.SCRIPTOMANCY_CODEX.get()), List.of(ModItems.SCRIPTOMANCY_CODEX)),
             new Section(ModSchools.ALPHARD, () -> new ItemStack(ModItems.ALPHARD_CODEX.get()), List.of(ModItems.ALPHARD_CODEX)),
-            new Section(ModSchools.UMBRA, () -> new ItemStack(ModItems.ECLIPSE_CODEX.get()), List.of(ModItems.ECLIPSE_CODEX)),
+            new Section(ModSchools.UMBRA, () -> new ItemStack(ModItems.ECLIPSE_CODEX.get()), List.of(ModItems.ECLIPSE_CODEX, ModItems.ABYSSAL_BLADE)),
             new Section(ModSchools.STEAM, () -> new ItemStack(ModItems.STEAM_CODEX.get()), List.of(ModItems.STEAM_CODEX)),
             new Section(ModSchools.MAGNET, () -> new ItemStack(ModItems.MAGNET_CODEX.get()), List.of(ModItems.MAGNET_CODEX)),
             new Section(ModSchools.NIGHTMARE, () -> new ItemStack(ModItems.NIGHTMARE_CODEX.get()), List.of(ModItems.NIGHTMARE_CODEX)),

@@ -33,10 +33,10 @@ public class WorldInHandSpell extends UmbraSpell {
     public static final int RANGE = 14;
 
     public WorldInHandSpell() {
-        super("world_in_hand", SpellRarity.EPIC, 5, 35, CastType.INSTANT, SpellAnimations.ONE_HANDED_HORIZONTAL_SWING_ANIMATION);
+        super("world_in_hand", SpellRarity.LEGENDARY, 5, 14, CastType.INSTANT, SpellAnimations.ONE_HANDED_HORIZONTAL_SWING_ANIMATION);
         this.manaCostPerLevel = 12;
-        this.baseSpellPower = 10;
-        this.spellPowerPerLevel = 2;
+        this.baseSpellPower = 26;
+        this.spellPowerPerLevel = 6;
         this.castTime = 0;
         this.baseManaCost = 80;
     }

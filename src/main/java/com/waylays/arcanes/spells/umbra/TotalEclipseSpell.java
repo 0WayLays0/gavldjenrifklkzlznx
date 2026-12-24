@@ -20,39 +20,45 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Total Eclipse, the school's last word: the sun goes out. Darkness rolls out from the caster over the land like a tide,
- * swallowing it, a black sun over it; every foe in it is slowed and weakened, and wave after wave of it rolls over them. When
- * day comes back, the darkness rolls back in on all it holds.
+ * Total Eclipse, the school's last word: a black sun slides over the other, and there is no colour left in the world. Under it
+ * every shadow is long; again and again those of the caster's foes stand up behind them, and strike. Then totality: nothing
+ * but eyes, for as long as three breaths, and a blow few get up from. Cast again, it is totality at once.
  */
 @AutoSpellConfig
 @SuppressWarnings("unused")
 public class TotalEclipseSpell extends UmbraSpell {
     public TotalEclipseSpell() {
-        super("total_eclipse", SpellRarity.LEGENDARY, 5, 180, CastType.LONG, SpellAnimations.CHARGE_RAISED_HAND);
+        super("total_eclipse", SpellRarity.LEGENDARY, 5, 120, CastType.LONG, SpellAnimations.CHARGE_RAISED_HAND);
         this.manaCostPerLevel = 35;
-        this.baseSpellPower = 10;
-        this.spellPowerPerLevel = 3;
+        this.baseSpellPower = 26;
+        this.spellPowerPerLevel = 8;
         this.castTime = 40;
         this.baseManaCost = 280;
     }
 
     public static int duration(int spellLevel) {
-        return 260 + 40 * spellLevel;
+        return 480 + 60 * spellLevel;
     }
 
     public static float radius(int spellLevel) {
-        return 20 + 2 * spellLevel;
+        return 36 + 3 * spellLevel;
     }
 
     @Override
     public void onCast(Level level, int spellLevel, LivingEntity entity, CastSource castSource, MagicData playerMagicData) {
-        darken(level, entity, this, spellLevel, getPower(spellLevel, entity));
+        UmbraScene there = UmbraScene.eclipseOf(entity);
+        if (there != null && there.state() == 0) {
+            there.hasten();
+        } else {
+            darken(level, entity, this, spellLevel, getPower(spellLevel, entity));
+            openRecast(this, spellLevel, entity, castSource, playerMagicData, duration(spellLevel));
+        }
         super.onCast(level, spellLevel, entity, castSource, playerMagicData);
     }
 
     /** The night falls round the caster (an earlier one of theirs goes). */
     public static UmbraScene darken(Level level, LivingEntity caster, AbstractSpell spell, int spellLevel, float power) {
-        for (UmbraScene old : level.getEntitiesOfClass(UmbraScene.class, caster.getBoundingBox().inflate(64),
+        for (UmbraScene old : level.getEntitiesOfClass(UmbraScene.class, caster.getBoundingBox().inflate(96),
                 s -> s.getKind() == UmbraScene.Kind.ECLIPSE && caster.getUUID().equals(s.getOwnerUUID()))) {
             old.discard();
         }
@@ -65,8 +71,9 @@ public class TotalEclipseSpell extends UmbraSpell {
         float p = getPower(spellLevel, caster);
         return List.of(Component.translatable("ui.irons_spellbooks.duration", Utils.timeFromTicks(duration(spellLevel), 1)),
                 Component.translatable("ui.irons_spellbooks.radius", Utils.stringTruncation(radius(spellLevel), 1)),
-                Component.translatable("ui.arcanes_oublies.umbra.waves", Utils.stringTruncation(p * UmbraScene.WAVE_BLOW, 1)),
-                Component.translatable("ui.arcanes_oublies.umbra.dawn", Utils.stringTruncation(p * 1.5f, 1)));
+                Component.translatable("ui.arcanes_oublies.umbra.waves", Utils.stringTruncation(p * UmbraScene.SHADOW_BLOW, 1)),
+                Component.translatable("ui.arcanes_oublies.umbra.dawn", Utils.stringTruncation(p * UmbraScene.TOTALITY_BLOW, 1)),
+                Component.translatable("ui.arcanes_oublies.umbra.again_totality"));
     }
 
     @Override

@@ -176,18 +176,8 @@ public final class ModItems {
         return ITEMS.register(name, () -> new com.waylays.arcanes.item.MedicalItem(name, new Item.Properties().stacksTo(stack)));
     }
 
-    /** What the Abyssal Forge puts in a hand, for a time (see umbra/Abyssal). */
-    public static final DeferredHolder<Item, Item> ABYSSAL_BLADE = ITEMS.register("abyssal_blade",
-            () -> new com.waylays.arcanes.umbra.Abyssal.Blade(new Item.Properties().rarity(Rarity.RARE).fireResistant()
-                    .attributes(net.minecraft.world.item.DiggerItem.createAttributes(com.waylays.arcanes.umbra.Abyssal.TIER, 5, -2.2f))));
-    public static final DeferredHolder<Item, Item> ABYSSAL_AXE = ITEMS.register("abyssal_axe",
-            () -> new com.waylays.arcanes.umbra.Abyssal.Axe(new Item.Properties().rarity(Rarity.RARE).fireResistant()
-                    .attributes(net.minecraft.world.item.DiggerItem.createAttributes(com.waylays.arcanes.umbra.Abyssal.TIER, 8, -3.1f))));
-    public static final DeferredHolder<Item, Item> ABYSSAL_PICKAXE = ITEMS.register("abyssal_pickaxe",
-            () -> new com.waylays.arcanes.umbra.Abyssal.Pickaxe(new Item.Properties().rarity(Rarity.RARE).fireResistant()
-                    .attributes(net.minecraft.world.item.DiggerItem.createAttributes(com.waylays.arcanes.umbra.Abyssal.TIER, 1, -2.8f))));
-    public static final DeferredHolder<Item, Item> ABYSSAL_SHIELD = ITEMS.register("abyssal_shield",
-            () -> new com.waylays.arcanes.umbra.Abyssal.Shield(new Item.Properties().rarity(Rarity.RARE).fireResistant().durability(1200)));
+    /** The longsword of the void: for whoever it is given to, and kept. */
+    public static final DeferredHolder<Item, Item> ABYSSAL_BLADE = ITEMS.register("abyssal_blade", com.waylays.arcanes.umbra.AbyssalLongsword::new);
 
     private ModItems() {}
 

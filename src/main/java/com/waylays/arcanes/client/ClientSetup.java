@@ -332,7 +332,6 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.ARITHMANCY_SCENE.get(), com.waylays.arcanes.client.render.ArithmancySceneRenderer::new);
         event.registerEntityRenderer(ModEntities.CHRONOMANCY_SCENE.get(), com.waylays.arcanes.client.render.ChronomancySceneRenderer::new);
         event.registerEntityRenderer(ModEntities.UMBRA_SCENE.get(), com.waylays.arcanes.client.render.umbra.UmbraSceneRenderer::new);
-        event.registerEntityRenderer(ModEntities.REFLECT_SCENE.get(), com.waylays.arcanes.client.render.umbra.ReflectSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.HOLLOW_SCENE.get(), com.waylays.arcanes.client.render.umbra.HollowSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.DARK_DOUBLE.get(), com.waylays.arcanes.client.render.umbra.DoubleRenderer::new);
         event.registerEntityRenderer(ModEntities.LEG_SCENE.get(), com.waylays.arcanes.client.render.steam.LegSceneRenderer::new);
@@ -445,7 +444,7 @@ public final class ClientSetup {
                 return com.waylays.arcanes.client.render.CodexOutOfTimeRenderer.get();
             }
         }, ModItems.CODEX_OUT_OF_TIME.get());
-        // The Abyssal Forge's blade, drawn whole by its own renderer
+        // The longsword of the void, drawn whole by its own renderer
         event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
             @Override
             public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {

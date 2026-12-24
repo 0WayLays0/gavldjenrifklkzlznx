@@ -27,10 +27,10 @@ import java.util.Optional;
 @SuppressWarnings("unused")
 public class SwallowedLightSpell extends UmbraSpell {
     public SwallowedLightSpell() {
-        super("swallowed_light", SpellRarity.RARE, 6, 26, CastType.INSTANT, SpellAnimations.ANIMATION_INSTANT_CAST);
+        super("swallowed_light", SpellRarity.LEGENDARY, 5, 12, CastType.INSTANT, SpellAnimations.ANIMATION_INSTANT_CAST);
         this.manaCostPerLevel = 8;
-        this.baseSpellPower = 9;
-        this.spellPowerPerLevel = 2;
+        this.baseSpellPower = 24;
+        this.spellPowerPerLevel = 6;
         this.castTime = 0;
         this.baseManaCost = 60;
     }

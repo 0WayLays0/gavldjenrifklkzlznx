@@ -1,5 +1,6 @@
 package com.waylays.arcanes.effect;
 
+import com.waylays.arcanes.entity.umbra.HollowScene;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.entity.umbra.UmbraScene;
 import com.waylays.arcanes.registry.ModEffects;
@@ -65,7 +66,7 @@ public class VoidHeldEffect extends MobEffect {
 
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onIncoming(LivingIncomingDamageEvent event) {
-        if (event.getSource().getDirectEntity() instanceof UmbraScene || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+        if (event.getSource().getDirectEntity() instanceof UmbraScene || event.getSource().getDirectEntity() instanceof HollowScene || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return;
         }
         if (event.getSource().getDirectEntity() instanceof LivingEntity by && held(by) || held(event.getEntity())) {

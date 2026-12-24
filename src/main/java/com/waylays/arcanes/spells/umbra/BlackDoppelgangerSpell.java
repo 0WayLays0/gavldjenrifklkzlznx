@@ -31,10 +31,10 @@ import java.util.Optional;
 @SuppressWarnings("unused")
 public class BlackDoppelgangerSpell extends UmbraSpell {
     public BlackDoppelgangerSpell() {
-        super("black_doppelganger", SpellRarity.EPIC, 5, 45, CastType.INSTANT, SpellAnimations.SELF_CAST_ANIMATION);
+        super("black_doppelganger", SpellRarity.LEGENDARY, 5, 30, CastType.INSTANT, SpellAnimations.SELF_CAST_ANIMATION);
         this.manaCostPerLevel = 15;
-        this.baseSpellPower = 6;
-        this.spellPowerPerLevel = 2;
+        this.baseSpellPower = 14;
+        this.spellPowerPerLevel = 4;
         this.castTime = 0;
         this.baseManaCost = 110;
     }

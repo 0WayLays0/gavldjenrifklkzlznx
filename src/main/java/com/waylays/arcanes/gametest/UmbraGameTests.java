@@ -1,13 +1,14 @@
 package com.waylays.arcanes.gametest;
 
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.entity.player.Player;
+import com.waylays.arcanes.umbra.VoidBearers;
 import com.waylays.arcanes.entity.umbra.HollowScene;
 import net.minecraft.world.entity.animal.IronGolem;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.entity.umbra.DarkDouble;
-import com.waylays.arcanes.entity.umbra.ForgeForm;
-import com.waylays.arcanes.entity.umbra.ReflectScene;
 import com.waylays.arcanes.entity.umbra.UmbraScene;
-import com.waylays.arcanes.registry.ModBlocks;
 import com.waylays.arcanes.registry.ModEffects;
 import com.waylays.arcanes.registry.ModItems;
 import com.waylays.arcanes.registry.ModSchools;
@@ -39,12 +40,13 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 
 /**
- * Server-side checks run by CI for Void Magic: fourteen spells, all of the school; the rift draws foes in,
+ * Server-side checks run by CI for Void Magic: fifteen spells, all of the school; the rift draws foes in,
  * swallows shots, and brings its caster to it as it snaps shut; one erased is held, hurt, then let go, one it kills leaves
  * their shadow, one nearly dead does not get up; the ball shrinks who is in it, breaks where it is thrown and gives them
- * back their size; the tendrils crush, seize and lift who they run over; the eclipse's darkness, then its waves, strike
- * its foes; the double does as its caster does, then as it sees fit, and changes places with them;
- * the forge gives a blade, or lays a wall and takes it up again; one who is hollow is not touched by shots, and erases those
+ * back their size; the tendrils crush, seize and lift who they run over; under the black sun their own shadows, then totality,
+ * strike its foes; the double does as its caster does, then as it sees fit, and changes places with them;
+ * the Other strikes whom its caster strikes, lifts those before them and dashes them down; one who passes strikes all they
+ * went through once they have stopped; the longsword is heavy and long, and only those it answers to call on the void; one who is hollow is not touched by shots, and erases those
  * before them; the halo strikes, is thrown, comes home; the cut goes through walls; the slab silences, then topples; the
  * needles pin; one who is nowhere cannot be struck, and throws others off as they come back; the disc swallows, then gives
  * back. Pigs stand
@@ -72,14 +74,14 @@ public final class UmbraGameTests {
     }
 
     @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true)
-    public static void voidHasFourteenSpells(GameTestHelper helper) {
+    public static void voidHasFifteenSpells(GameTestHelper helper) {
         int count = 0;
         for (DeferredHolder<AbstractSpell, ? extends AbstractSpell> entry : ModSpells.SPELLS.getEntries()) {
             if (SpellRegistry.getSpell(entry.getId()).getSchoolType() == ModSchools.UMBRA.get()) {
                 count++;
             }
         }
-        helper.assertTrue(count == 14, "expected 14 Void spells, found " + count);
+        helper.assertTrue(count == 15, "expected 15 Void spells, found " + count);
         helper.succeed();
     }
 
@@ -207,21 +209,27 @@ public final class UmbraGameTests {
         });
     }
 
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "umbra_eclipse", timeoutTicks = 160)
-    public static void darknessRollsOverFoes(GameTestHelper helper) {
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "umbra_eclipse", timeoutTicks = 200)
+    public static void theirOwnShadowsStrikeThem(GameTestHelper helper) {
         GameTestSetup.clearLeftovers(helper);
         Witch w = caster(helper, 1.5, 1.5);
         Pig p = pig(helper, 6.5, 6.5);
-        TotalEclipseSpell.darken(helper.getLevel(), w, ModSpells.TOTAL_ECLIPSE.get(), 1, 4);
-        float[] left = new float[1];
-        helper.runAtTickTime(UmbraScene.NIGHTFALL + 4, () -> {
-            helper.assertTrue(hurt(p) && p.isAlive(), "the darkness did not strike the pig as it rolled over it: " + p.getHealth());
-            helper.assertTrue(p.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "the darkness does not slow the pig");
-            left[0] = p.getHealth();
+        UmbraScene s = TotalEclipseSpell.darken(helper.getLevel(), w, ModSpells.TOTAL_ECLIPSE.get(), 1, 4);
+        helper.runAtTickTime(UmbraScene.COVERS + 6, () -> {
+            helper.assertTrue(s.struck().length == 1, "the pig's shadow does not stand up");
+            helper.assertTrue(!hurt(p), "the pig was struck before its shadow stood");
         });
-        helper.runAtTickTime(UmbraScene.NIGHTFALL + UmbraScene.FIRST_WAVE + UmbraScene.WAVE_RUN + 4, () -> {
-            helper.assertTrue(!p.isAlive() || p.getHealth() < left[0], "the first wave did not strike the pig");
-            helper.assertTrue(!hurt(w), "the waves struck their own caster");
+        helper.runAtTickTime(UmbraScene.COVERS + UmbraScene.STANDS_UP + 6, () -> {
+            helper.assertTrue(hurt(p) && p.isAlive(), "its own shadow did not strike the pig: " + p.getHealth());
+            helper.assertTrue(p.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "the pig is not slowed under the black sun");
+            s.hasten();
+        });
+        helper.runAtTickTime(UmbraScene.COVERS + UmbraScene.STANDS_UP + UmbraScene.TOTALITY + 16, () -> {
+            helper.assertTrue(!p.isAlive(), "the pig outlived totality: " + p.getHealth());
+            helper.assertTrue(!hurt(w), "the eclipse struck its own caster");
+        });
+        helper.runAtTickTime(UmbraScene.COVERS + UmbraScene.STANDS_UP + UmbraScene.TOTALITY + UmbraScene.DAWN + 24, () -> {
+            helper.assertTrue(s.isRemoved(), "day does not come back");
             GameTestSetup.clearLeftovers(helper);
             helper.succeed();
         });
@@ -263,38 +271,73 @@ public final class UmbraGameTests {
         });
     }
 
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "umbra_forge", timeoutTicks = 80)
-    public static void forgeGivesABlade(GameTestHelper helper) {
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "umbra_other", timeoutTicks = 160)
+    public static void theOtherStrikesLiftsAndCrushes(GameTestHelper helper) {
         GameTestSetup.clearLeftovers(helper);
         Witch w = caster(helper, 4.5, 1.5);
-        ReflectScene s = ReflectScene.forge(helper.getLevel(), w, ModSpells.ABYSSAL_FORGE.get(), 1, 12, 200);
-        helper.assertTrue(ReflectScene.forgeOf(w) == s, "no mass waits before the caster");
-        s.shape(ForgeForm.BLADE);
-        helper.runAtTickTime(ReflectScene.FORMING + 6, () -> {
-            helper.assertTrue(w.getMainHandItem().is(ModItems.ABYSSAL_BLADE.get()), "the caster holds no blade");
-            helper.assertTrue(w.getAttributeValue(Attributes.ATTACK_DAMAGE) >= 11, "the blade is blunt: " + w.getAttributeValue(Attributes.ATTACK_DAMAGE));
+        IronGolem g = golem(helper, 4.5, 5.5);
+        double ground = g.getY();
+        float[] left = new float[1];
+        HollowScene s = HollowScene.other(helper.getLevel(), w, ModSpells.THE_OTHER.get(), 1, 100, 10);
+        helper.runAtTickTime(16, () -> {
+            helper.assertTrue(HollowScene.on(w, HollowScene.Kind.OTHER) == s, "nothing stands behind the caster");
+            g.hurt(helper.getLevel().damageSources().mobAttack(w), 2);
+            helper.assertTrue(g.getHealth() < g.getMaxHealth() - 4, "it did not strike whom its caster struck: " + g.getHealth());
         });
-        helper.runAtTickTime(ReflectScene.FORMING + ReflectScene.FORGE_GONE + 8, () -> {
-            helper.assertTrue(s.isRemoved(), "the mass is still there");
+        helper.runAtTickTime(30, () -> helper.assertTrue(s.grip(w) == 1, "it lifts no one"));
+        helper.runAtTickTime(48, () -> {
+            helper.assertTrue(g.getY() > ground + 1.2, "the golem was not lifted: " + (g.getY() - ground));
+            left[0] = g.getHealth();
+            s.crush(w);
+        });
+        helper.runAtTickTime(52, () -> helper.assertTrue(g.getHealth() < left[0] - 10, "the golem was not broken: " + g.getHealth()));
+        helper.runAtTickTime(100 + HollowScene.LEAVING + 6, () -> {
+            helper.assertTrue(s.isRemoved(), "it is there for ever");
+            helper.assertTrue(!hurt(w), "it hurt its own caster");
             GameTestSetup.clearLeftovers(helper);
             helper.succeed();
         });
     }
 
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "umbra_forge_wall", timeoutTicks = 160)
-    public static void forgeLaysAWallThenTakesItUp(GameTestHelper helper) {
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "umbra_passage", timeoutTicks = 100)
+    public static void shadowsStrikeWhomTheyWentThrough(GameTestHelper helper) {
         GameTestSetup.clearLeftovers(helper);
         Witch w = caster(helper, 4.5, 1.5);
-        BlockPos middle = new BlockPos(4, 3, 4);
-        ReflectScene s = ReflectScene.forge(helper.getLevel(), w, ModSpells.ABYSSAL_FORGE.get(), 1, 12, 60);
-        s.shape(ForgeForm.WALL);
-        helper.runAtTickTime(ReflectScene.FORMING + 16, () -> {
-            helper.assertTrue(s.laid() == 15, "expected a wall of 15 blocks, got " + s.laid());
-            helper.assertBlockPresent(ModBlocks.VOID_MATTER.get(), middle);
+        IronGolem g = golem(helper, 4.5, 4.5);
+        double from = w.getZ();
+        HollowScene s = HollowScene.pass(helper.getLevel(), w, ModSpells.PASSING_SHADOW.get(), 1, 6, 12);
+        helper.assertTrue(s != null && w.getZ() > from + 5, "the caster went nowhere");
+        helper.assertTrue(!hurt(g), "the golem was struck before they had stopped");
+        helper.runAtTickTime(HollowScene.SETTLES + 6, () -> {
+            helper.assertTrue(g.getHealth() <= g.getMaxHealth() - 8, "the shadows did not strike the golem: " + g.getHealth());
+            helper.assertTrue(!hurt(w), "the shadows struck their own caster");
         });
-        helper.runAtTickTime(ReflectScene.FORMING + 60 + 16, () -> {
-            helper.assertTrue(s.isRemoved(), "the wall outlasts its time");
-            helper.assertBlockPresent(Blocks.AIR, middle);
+        helper.runAtTickTime(HollowScene.SETTLES + HollowScene.FADES + 10, () -> {
+            helper.assertTrue(s.isRemoved(), "the shadows are still there");
+            GameTestSetup.clearLeftovers(helper);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "umbra_bearers")
+    public static void onlyThoseNamedCallOnTheVoid(GameTestHelper helper) {
+        Player p = helper.makeMockPlayer(GameType.SURVIVAL);
+        helper.assertTrue(!VoidBearers.may(p), "the void answers to anyone");
+        VoidBearers.name(p, true);
+        helper.assertTrue(VoidBearers.may(p), "the void does not answer to one it was given to");
+        VoidBearers.name(p, false);
+        helper.assertTrue(!VoidBearers.may(p), "what was given cannot be taken back");
+        for (DeferredHolder<AbstractSpell, ? extends AbstractSpell> entry : ModSpells.SPELLS.getEntries()) {
+            AbstractSpell spell = SpellRegistry.getSpell(entry.getId());
+            if (spell.getSchoolType() == ModSchools.UMBRA.get()) {
+                helper.assertTrue(!spell.allowLooting() && !spell.canBeCraftedBy(p), spell.getSpellId() + " can be found, or made");
+            }
+        }
+        Witch w = caster(helper, 4.5, 4.5);
+        double bare = w.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        w.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.ABYSSAL_BLADE.get()));
+        helper.runAfterDelay(3, () -> {
+            helper.assertTrue(w.getAttributeValue(Attributes.ATTACK_DAMAGE) >= bare + 20, "the longsword is blunt: " + w.getAttributeValue(Attributes.ATTACK_DAMAGE));
             GameTestSetup.clearLeftovers(helper);
             helper.succeed();
         });

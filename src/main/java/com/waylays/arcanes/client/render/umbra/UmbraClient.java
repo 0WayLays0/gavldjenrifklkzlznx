@@ -1,5 +1,10 @@
 package com.waylays.arcanes.client.render.umbra;
 
+import net.minecraft.client.renderer.MultiBufferSource;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.world.level.Level;
+import org.lwjgl.opengl.GL11;
+import org.joml.Vector3f;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.HumanoidArm;
@@ -24,14 +29,12 @@ import com.waylays.arcanes.entity.umbra.DarkDouble;
 import com.waylays.arcanes.entity.umbra.UmbraScene;
 import com.waylays.arcanes.entity.umbra.VoidForms;
 import com.waylays.arcanes.registry.ModEffects;
-import com.waylays.arcanes.registry.ModItems;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -39,7 +42,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -57,6 +59,9 @@ import java.io.IOException;
 public final class UmbraClient {
     private static final ResourceLocation VEIL = ArcanesOublies.id("textures/gui/umbra_veil.png");
 
+    /** The black sun's light. */
+    private static final SceneBuffers SUNLIGHT = SceneBuffers.apart();
+
     private UmbraClient() {}
 
     @EventBusSubscriber(modid = ArcanesOublies.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
@@ -69,13 +74,6 @@ public final class UmbraClient {
             Dark.load(event);
             ForgedLook.load(event);
             AbyssalLook.load(event);
-        }
-
-        /** The abyssal shield raised is held as a shield is. */
-        @SubscribeEvent
-        public static void shield(FMLClientSetupEvent event) {
-            event.enqueueWork(() -> ItemProperties.register(ModItems.ABYSSAL_SHIELD.get(), ResourceLocation.withDefaultNamespace("blocking"),
-                    (stack, level, holder, seed) -> holder != null && holder.isUsingItem() && holder.getUseItem() == stack ? 1 : 0));
         }
 
         @SubscribeEvent
@@ -180,6 +178,13 @@ public final class UmbraClient {
         b.flush(event.getMultiBufferSource());
     }
 
+    /** For the smoke test: the one looking is afraid, now. */
+    public static void scare() {
+        if (Minecraft.getInstance().level != null) {
+            Dread.now(Minecraft.getInstance().level.getGameTime() % 1000000);
+        }
+    }
+
     // ---------------------------------------------------------------- the night
 
     /** How deep in the night of an eclipse the one looking is. */
@@ -189,19 +194,53 @@ public final class UmbraClient {
             return 0;
         }
         float k = 0;
-        for (UmbraScene s : mc.level.getEntitiesOfClass(UmbraScene.class, mc.player.getBoundingBox().inflate(40), s -> s.getKind() == UmbraScene.Kind.ECLIPSE)) {
+        for (UmbraScene s : mc.level.getEntitiesOfClass(UmbraScene.class, mc.player.getBoundingBox().inflate(110), s -> s.getKind() == UmbraScene.Kind.ECLIPSE)) {
             k = Math.max(k, s.nightOver(mc.player, pt));
         }
         return k;
     }
 
-    /** The land goes dark, its colours gone out: a veil over what is drawn of it so far, before the creatures and the night itself. */
+    /** Which way the black sun is: where the other is, or nearly, never overhead (there would be no shadows), never down. */
+    static Vector3f sun(Level level, float covered) {
+        float at = Mth.wrapDegrees(level.getTimeOfDay(1) * 360), to = (at < 0 ? -1 : 1) * Mth.clamp(Math.abs(at), 34, 62), a = Mth.lerp(covered, Math.abs(at) > 80 ? to : at, to) * Mth.DEG_TO_RAD;
+        return new Vector3f(-Mth.sin(a), Mth.cos(a), 0);
+    }
+
+    /** Black and its crown of light, where nothing of the land is in the way. */
+    private static void blackSun(Minecraft mc, RenderLevelStageEvent event, float k, float pt) {
+        float covered = 0, none = 0;
+        for (UmbraScene s : mc.level.getEntitiesOfClass(UmbraScene.class, mc.player.getBoundingBox().inflate(110), s -> s.getKind() == UmbraScene.Kind.ECLIPSE)) {
+            covered = Math.max(covered, s.covered(pt));
+            none = Math.max(none, s.totality(pt));
+        }
+        Vector3f way = sun(mc.level, covered);
+        Vector3f[] flat = HollowArt.plane(new Vector3f(way).negate());
+        Matrix4fStack view = RenderSystem.getModelViewStack();
+        view.pushMatrix();
+        view.identity();
+        RenderSystem.applyModelViewMatrix();
+        PoseStack ps = new PoseStack();
+        ps.last().pose().mul(event.getModelViewMatrix());
+        SceneBuffers dark = SceneBuffers.begin();
+        HollowArt.eclipse(ps, dark, SUNLIGHT, way.mul(8), flat[0], flat[1], 8 * (.05f + .085f * covered) * (1 + .10f * none), mc.level.getGameTime() % 100000 + pt, k * covered);
+        MultiBufferSource.BufferSource out = mc.renderBuffers().bufferSource();
+        // As far as anything can be: behind all there is
+        GL11.glDepthRange(1, 1);
+        dark.flush(out);
+        SUNLIGHT.flush(out);
+        out.endBatch();
+        GL11.glDepthRange(0, 1);
+        view.popMatrix();
+        RenderSystem.applyModelViewMatrix();
+    }
+
+    /** The land goes dark, its colours gone out: a veil over what is drawn of it so far, before the creatures; and the sun is black. */
     @SubscribeEvent
     public static void darken(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS) {
             return;
         }
-        float k = night(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
+        float pt = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false), k = night(pt);
         if (k <= .01f) {
             return;
         }
@@ -219,7 +258,7 @@ public final class UmbraClient {
         // What is there multiplied by next to nothing
         RenderSystem.blendFunc(GlStateManager.SourceFactor.DST_COLOR, GlStateManager.DestFactor.ZERO);
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        float r = Mth.lerp(k, 1, .20f), g = Mth.lerp(k, 1, .21f), b = Mth.lerp(k, 1, .24f);
+        float r = Mth.lerp(k, 1, .30f), g = Mth.lerp(k, 1, .31f), b = Mth.lerp(k, 1, .35f);
         BufferBuilder quad = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         quad.addVertex(-1, -1, 0).setColor(r, g, b, 1);
         quad.addVertex(1, -1, 0).setColor(r, g, b, 1);
@@ -234,6 +273,7 @@ public final class UmbraClient {
         RenderSystem.setProjectionMatrix(projection, sorting);
         view.popMatrix();
         RenderSystem.applyModelViewMatrix();
+        blackSun(Minecraft.getInstance(), event, k, pt);
     }
 
     // ---------------------------------------------------------------- the screen

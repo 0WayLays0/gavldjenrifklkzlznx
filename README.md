@@ -733,39 +733,58 @@ repris). La matière de l'école est un **noir absolu** qui ne prend aucune lumi
 étoile ni nébuleuse, seulement un filet de lumière froide ici et là et de petits yeux blancs dans le noir. Livre : **Eclipse
 Codex** ; focus : œil de l'Ender, obsidienne pleureuse, éclat d'écho, teinture noire.
 
+**Une magie pour le staff et les événements.** Elle est volontairement **surpuissante**. Ses parchemins ne se fabriquent pas et
+ne se trouvent pas, et un joueur ordinaire qui en reçoit un ne peut pas s'en servir : le Vide ne lui répond pas. Peuvent
+l'utiliser les opérateurs (niveau 2), le propriétaire d'un monde solo, les créatures à qui on l'a donnée, et ceux que le
+staff désigne :
+
+| Commande (opérateur) | Effet |
+|---|---|
+| `/void donner <joueurs>` | Le Vide leur répond désormais, même après leur mort. |
+| `/void retirer <joueurs>` | Il ne leur répond plus. |
+| `/void liste` | Ceux à qui il répond, parmi les joueurs connectés. |
+| `/void peur <joueurs> <secondes>` | Ils ont peur (voir plus bas), sans que personne lance rien ; `0` pour arrêter. |
+
+**La peur.** Près de quelqu'un qui use du Vide, tous les autres joueurs ont peur : **la lumière baisse** depuis les bords, les
+couleurs partent, ils entendent **leur cœur**, plus vite à mesure qu'il approche, et de temps en temps **une ombre floue passe
+au bord de l'écran**. Le lanceur ne voit pas cela. Les ombres et les battements suivent l'option « Effets de distorsion » du jeu.
+Les créatures ordinaires (moins de 100 de vie) s'enfuient devant Void Incarnate, The Other et Total Eclipse.
+
 | Sort | Effet |
 |---|---|
-| **Black Rift** (épique) | Le monde se **déchire** là où vise le lanceur (26 blocs) : une entaille noire, debout, 4,5 à 6,5 s. Elle **aspire** les ennemis (7 blocs), mord ceux qui la touchent et **avale les projectiles** qui passent près d'elle. Relancer le sort pour **en ressortir** : elle se referme d'un coup sur tous ceux qui sont autour (4,5 blocs), 20 % plus fort par projectile avalé (jusqu'à 5). |
-| **Erasure** (rare) | L'air se fend jusqu'à l'ennemi visé (24 blocs) et un pilier de noir l'**écrase dans sa propre ombre** : hors du monde 2,8 à 4,3 s, il ne peut ni agir ni être touché. Plus il est blessé, plus le coup est lourd (jusqu'à ×3) ; sous 20 % de sa vie, il ne se relève pas (sauf un boss). |
-| **World in Hand** (épique) | L'ennemi visé (14 blocs) est **enfermé, minuscule, dans une boule de noir** au-dessus de la paume, 4 à 8 s. Relancer le sort la **jette** : elle éclate à l'impact (4 blocs). Pas sur les boss. |
-| **Devouring Tendrils** (rare, maintenu) | Des **tentacules noirs** montent de l'ombre du lanceur, passent ses épaules et jaillissent de sa main (22 blocs), là où il regarde. Ils broient ce qu'ils traversent, **saisissent** jusqu'à 4 ennemis, les promènent en l'air au gré du regard et les **fracassent au sol** quand on relâche. |
-| **Total Eclipse** (ultime, légendaire) | L'obscurité **déferle** autour du lanceur (22 à 30 blocs, 15 à 23 s) sous un **soleil noir**. Ses ennemis y sont ralentis et affaiblis ; toutes les 2,6 s, une nouvelle **vague** de ténèbres part du lanceur, les renverse et les aveugle. Le lanceur s'y régénère. À la fin, tout reflue en entraînant ceux qu'elle tient, et se referme sur eux. |
+| **Black Rift** | Le monde se **déchire** là où vise le lanceur (26 blocs) : une entaille noire, debout, 4,5 à 6,5 s. Elle **aspire** les ennemis (7 blocs), mord ceux qui la touchent et **avale les projectiles** qui passent près d'elle. Relancer le sort pour **en ressortir** : elle se referme d'un coup sur tous ceux qui sont autour (4,5 blocs), 20 % plus fort par projectile avalé (jusqu'à 5). |
+| **Erasure** | L'air se fend jusqu'à l'ennemi visé (24 blocs) et un pilier de noir l'**écrase dans sa propre ombre** : hors du monde 2,8 à 4,3 s, il ne peut ni agir ni être touché. Plus il est blessé, plus le coup est lourd (jusqu'à ×3) ; sous 20 % de sa vie, il ne se relève pas (sauf un boss). |
+| **World in Hand** | L'ennemi visé (14 blocs) est **enfermé, minuscule, dans une boule de noir** au-dessus de la paume, 4 à 8 s. Relancer le sort la **jette** : elle éclate à l'impact (4 blocs). Pas sur les boss. |
+| **Devouring Tendrils** (maintenu) | **Huit gros membres noirs**, crochus, sortent d'une flaque de noir **derrière** le lanceur, passent au-dessus de ses épaules et frappent où il regarde (30 blocs), chacun à son rythme. Ils **s'enroulent** autour de 8 ennemis au plus, les promènent au gré du regard et les **fracassent au sol** quand on relâche. |
+| **Total Eclipse** (ultime) | Un **soleil noir** couvre l'autre dans le ciel, avec sa couronne ; le monde n'a plus de couleur (39 à 51 blocs, 27 à 39 s). Toutes les 2,8 s, **l'ombre de chaque ennemi se lève derrière lui et le frappe**. Puis la **totalité** : plus rien que des yeux blancs dans le noir, personne ne peut bouger, et un coup dont peu se relèvent (400 %). Relancer : la totalité tout de suite. |
 
-**Le vide pur** (7 sorts, même école, même livre). INSPIRÉ des images données (une silhouette d'un noir total, deux points
-blancs pour les yeux, une cape déchirée, une main tendue ; aucun nom ni emblème repris). Formes dures, noir absolu, sans fumée.
+**Le vide pur** (9 sorts, même école, même livre). INSPIRÉ des images données (une silhouette d'un noir total, deux points
+blancs pour les yeux, une cape déchirée, une main tendue, des ombres floues ; aucun nom ni emblème repris). Formes dures, noir
+absolu, et une fumée fine comme de l'encre dans l'eau.
 
 | Sort | Effet |
 |---|---|
-| **Void Incarnate** (ultime, légendaire) | Le lanceur n'est plus un corps mais **un trou en forme de lui** : tout noir, deux points blancs, une cape en lambeaux qui suit ses mouvements. Il **vole** 21 à 33 s, ce qu'on lui tire ne rencontre rien, les coups lui font moitié moins mal. Relancer (4 fois) : il **tend la main** et jusqu'à 6 ennemis devant lui (16 blocs) sont écrasés dans leur ombre d'un seul geste. |
-| **Black Halo** (ultime, légendaire) | Le même genre de puissance **sans changer d'apparence** : un **soleil noir** hérissé de pointes se tient dans le dos du lanceur, 20 à 30 s. Toutes les 0,9 s, une de ses pointes traverse l'ennemi le plus proche devant lui (18 blocs). Relancer (5 fois) le **lance** à plat : un disque de 2,7 blocs de rayon file à 24 blocs, coupe tout, et revient en coupant encore. |
-| **Severance** (épique) | Un trait est tiré à travers le monde, sans un bruit ; puis **le monde se défait le long du trait** : l'image elle-même est coupée en deux et glisse. Tout ce que le plan traverse est coupé (18 à 28 blocs), **à travers les murs**, et le terrain en garde la cicatrice quelques secondes. Relancer : 2 coupes de plus, chacune d'un autre biais, la dernière à 150 %. |
-| **Monolith** (épique) | Une **dalle de néant** de 11 blocs de haut tombe droit du ciel (28 blocs). Tant qu'elle est debout (9 à 13 s), aucun ennemi à moins de 9 blocs ne peut **lancer de sort**. Relancer la fait **basculer** là où regarde le lanceur : 160 % des dégâts à ceux qui sont dessous. |
-| **Black Rain** (rare) | Un **trou parfaitement rond** s'ouvre dans le ciel et des centaines d'**aiguilles** noires en tombent tout droit (4,6 à 7,6 s) ; elles restent plantées. Chacune qui traverse un ennemi le cloue un peu plus sur place. |
-| **Nowhere** (épique) | Le lanceur **n'est plus là** (3,6 à 6 s) : ni vu, ni touché, plus rapide. À ses yeux le monde devient une **feuille pâle et vide** où ne restent que les vivants, en noir. Seule son ombre au sol le trahit. Relancer (ou frapper) : il reprend sa place et rejette ceux qui s'y trouvent (4,5 blocs). |
-| **Swallowed Light** (rare) | Un **disque noir parfait** devant la main (6,7 à 10 s) avale les tirs et 80 % des coups venus de devant. Relancer **rend tout** d'un coup, en un rayon noir et droit de 40 blocs (jusqu'à 450 % des dégâts). |
+| **Void Incarnate** (ultime) | Le lanceur n'est plus un corps mais **un trou en forme de lui** : tout noir, plus grand, deux points blancs, **de l'encre qui s'échappe de lui**, une grande cape déchirée simulée comme un vrai tissu (elle traîne, claque, se pose). Il **vole** 21 à 33 s, ce qu'on lui tire ne rencontre rien, les coups lui font moitié moins mal. Relancer (4 fois) : il **tend la main** et jusqu'à 6 ennemis devant lui (16 blocs) sont écrasés dans leur ombre d'un seul geste. |
+| **Black Halo** (ultime) | Le même genre de puissance **sans changer d'apparence** : un **soleil noir** hérissé de pointes se tient dans le dos du lanceur, 20 à 30 s. Toutes les 0,9 s, une de ses pointes traverse l'ennemi le plus proche devant lui (18 blocs). Relancer (5 fois) le **lance** à plat : un disque de 2,7 blocs de rayon file à 24 blocs, coupe tout, et revient en coupant encore. |
+| **The Other** (ultime) | Le lanceur **ne change pas**. Derrière lui se tient sa propre forme, noire, plus grande, en cape, deux points blancs pour les yeux (35 à 55 s). Qui il frappe, **elle le frappe aussi**. Relancer : elle passe devant lui, **tend la main**, et jusqu'à 8 ennemis regardés (22 blocs) sont soulevés par la gorge, sans pouvoir rien faire. Relancer encore : elle ferme le poing, ils sont **fracassés au sol** (180 %). |
+| **Passing Shadow** | Un pas, et le lanceur est ailleurs (15 à 23 blocs), **à travers** ceux qui étaient sur le chemin ; ses **ombres floues** y passent encore. Quatre autres pas peuvent suivre aussitôt. Quand il s'arrête, **toutes ses ombres frappent en même temps** ceux qu'il a traversés ; 50 % plus fort avec l'Abyssal Longsword en main. |
+| **Severance** | Un trait est tiré à travers le monde, sans un bruit ; puis **le monde se défait le long du trait** : l'image elle-même est coupée en deux et glisse. Tout ce que le plan traverse est coupé (18 à 28 blocs), **à travers les murs**, et le terrain en garde la cicatrice quelques secondes. Relancer : 2 coupes de plus, chacune d'un autre biais, la dernière à 150 %. |
+| **Monolith** | Une **dalle de néant** de 11 blocs de haut tombe droit du ciel (28 blocs). Tant qu'elle est debout (9 à 13 s), aucun ennemi à moins de 9 blocs ne peut **lancer de sort**. Relancer la fait **basculer** là où regarde le lanceur : 160 % des dégâts à ceux qui sont dessous. |
+| **Black Rain** | Un **trou parfaitement rond** s'ouvre dans le ciel et des centaines d'**aiguilles** noires en tombent tout droit (4,6 à 7,6 s) ; elles restent plantées. Chacune qui traverse un ennemi le cloue un peu plus sur place. |
+| **Nowhere** | Le lanceur **n'est plus là** (3,6 à 6 s) : ni vu, ni touché, plus rapide. À ses yeux le monde devient une **feuille pâle et vide** où ne restent que les vivants, en noir. Seule son ombre au sol le trahit. Relancer (ou frapper) : il reprend sa place et rejette ceux qui s'y trouvent (4,5 blocs). |
+| **Swallowed Light** | Un **disque noir parfait** devant la main (6,7 à 10 s) avale les tirs et 80 % des coups venus de devant. Relancer **rend tout** d'un coup, en un rayon noir et droit de 40 blocs (jusqu'à 450 % des dégâts). |
 
 Sur l'image (`client/render/umbra/VoidSight`, shader `void_sight`) : près du vide, **les couleurs s'en vont** ; aux coups les plus
 lourds, le monde entier devient pâle un instant et seul le noir reste. Ces instants sont espacés, et ils n'ont pas lieu si l'option
 du jeu « Masquer les flashs d'éclairs » est active.
 
-**Le reflet** (2 sorts, même école, même livre). ORIGINAL, d'après le cahier des charges donné.
+**Le reflet** (1 sort, même école, même livre). ORIGINAL, d'après le cahier des charges donné.
 
 | Sort | Effet |
 |---|---|
-| **Black Doppelgänger** (épique) | Un **double noir** sort du corps du lanceur et fait ce qu'il fait au même instant : il marche, frappe, s'accroupit, tient le même objet, ouvre portes et leviers devant lui. Il a un corps et de la vie (35 à 55 s). Relancer le **libère** : il se bat seul et rapporte les objets au sol. Relancer encore : on **échange sa place** avec lui. |
-| **Abyssal Forge** (rare) | Une **masse noire** attend devant le lanceur ; un panneau demande sa forme (clic, ou touches 1 à 6) : **lame, hache, pioche, bouclier, pont** (12 à 20 blocs) ou **mur** (5 × 3). Elle bouillonne, prend forme, durcit. Ce qu'elle fait dure 50 à 90 s ; lâché, il retourne au vide. |
+| **Black Doppelgänger** | Un **double noir** sort du corps du lanceur et fait ce qu'il fait au même instant : il marche, frappe, s'accroupit, tient le même objet, ouvre portes et leviers devant lui. Il a un corps et de la vie (35 à 55 s). Relancer le **libère** : il se bat seul et rapporte les objets au sol. Relancer encore : on **échange sa place** avec lui. |
 
-La **lame abyssale** est un vrai modèle 3D (en main, dans l'inventaire, au sol, dans la forge) : lame de vide aux bords fumants, traînée violette qui jaillit de la garde et se perd avant la pointe, garde de métal vert-de-gris creusée de trous et armée de deux cornes, poignée torsadée hérissée d'épines, cristal noir dans une griffe au pommeau. *Modèle original, INSPIRÉ de l'image fournie (`AbyssalBlade`, shader `umbra_blade`).*
+**Abyssal Longsword** (objet, onglet créatif) : une épée longue, à deux mains, **qui ne s'use pas** : 24 de dégâts, 1,5 bloc d'allonge en plus. Clic droit, pour ceux à qui le Vide répond : une **coupure** à travers le monde (16 blocs, toutes les 2,5 s). Vrai modèle 3D : lame de vide aux bords fumants, traînée violette qui jaillit de la garde et se perd avant la pointe, garde de métal vert-de-gris creusée de trous et armée de deux cornes, poignée torsadée hérissée d'épines, cristal noir dans une griffe au pommeau. *Modèle original, INSPIRÉ de l'image fournie (`AbyssalBlade`, shader `umbra_blade`).*
 
 Textures et sons : `tools/umbra_assets.py` ; matières (vide, métal, jais, lueur) : `shaders/core/`.
 

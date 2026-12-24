@@ -33,10 +33,10 @@ public class VoidIncarnateSpell extends UmbraSpell {
     public static final int GESTURES = 4;
 
     public VoidIncarnateSpell() {
-        super("void_incarnate", SpellRarity.LEGENDARY, 5, 150, CastType.LONG, SpellAnimations.CHARGE_RAISED_HAND);
+        super("void_incarnate", SpellRarity.LEGENDARY, 5, 75, CastType.LONG, SpellAnimations.CHARGE_RAISED_HAND);
         this.manaCostPerLevel = 30;
-        this.baseSpellPower = 9;
-        this.spellPowerPerLevel = 2;
+        this.baseSpellPower = 26;
+        this.spellPowerPerLevel = 6;
         this.castTime = 30;
         this.baseManaCost = 220;
     }

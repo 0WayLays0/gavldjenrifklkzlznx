@@ -44,7 +44,7 @@ final class HollowArt {
         for (int i = 0; i < n; i++) {
             int s = seed + i * 31;
             float t = (age * speed * (.6f + .8f * hash(s)) + hash(s + 1)) % 1, a = hash(s + 2) * Mth.TWO_PI + t * (hash(s + 3) - .3f) * 2, rr = r * (.35f + .75f * Mth.sqrt(hash(s + 4))) * (1 + .35f * t);
-            splinter(c, ps.last(), v(Mth.cos(a) * rr, y + t * h, Mth.sin(a) * rr), size * (.25f + 1.6f * hash(s + 5) * hash(s + 5) * hash(s + 5)) * Mth.sin(t * Mth.PI) * k, age * .05f, s);
+            splinter(c, ps.last(), v(Mth.cos(a) * rr, y + t * h, Mth.sin(a) * rr), size * (.20f + 1.0f * hash(s + 5) * hash(s + 5) * hash(s + 5)) * Mth.sin(t * Mth.PI) * k, age * .05f, s);
         }
     }
 
@@ -58,72 +58,39 @@ final class HollowArt {
         BossMesh.horn(c, p, at, d, new Vector3f(), size, size * (.16f + .2f * hash(seed + 10)), 3, 1, Dark.BLACK, Dark.BLACK, FULL);
     }
 
-    // ---------------------------------------------------------------- the cloak
-
-    /** The cloak's columns (four to each point of its hem) and rows. */
-    private static final int COLS = 44, ROWS = 17;
+    // ---------------------------------------------------------------- ink
 
     /**
-     * The cloak of one who is hollow, in the frame of their body (feet at the origin, facing +Z, their left to +X), let down
-     * as far as {@code down} (0 to 1). {@code back}, {@code side}, {@code rise}: how the air pulls at it as they go (blocks a
-     * tick, behind them, to their left, up). {@code reach}: how far their right arm is out of it (0 to 1).
+     * The ink that comes off one who is hollow, as ink does in water: great thin sheets of it, slowly turning, rising from their
+     * feet past their shoulders, on both sides and behind; {@code size} of a man, {@code k} (0 to 1) of it.
      */
-    static void cloak(PoseStack ps, MultiBufferSource b, float down, float age, float back, float side, float rise, float reach, int seed) {
-        if (down < .02f) {
+    static void ink(PoseStack ps, MultiBufferSource b, WaterMesh.View view, float size, float age, float k, int seed) {
+        if (k < .02f) {
             return;
         }
-        Vector3f[][] pts = new Vector3f[ROWS + 1][COLS + 1];
-        float[][] tu = new float[ROWS + 1][COLS + 1], tv = new float[ROWS + 1][COLS + 1];
-        int[][] look = new int[ROWS + 1][COLS + 1];
-        float pull = Mth.clamp(back, -.35f, 1.1f), wind = .16f + .05f * Mth.sin(age * .045f + seed);
-        for (int j = 0; j <= COLS; j++) {
-            float q = (float) j / COLS * 2 - 1;
-            // How long it hangs there: its hem in points, no two of a length
-            float hang = .98f + .52f * tongue(j, seed);
-            for (int i = 0; i <= ROWS; i++) {
-                float f = (i - 1f) / (ROWS - 1);
-                // Round the shoulders from one side of the chest to the other; further over the left; open below
-                float left = Mth.lerp(Mth.clamp(f, 0, 1), 2.3f, 1.85f), right = Mth.lerp(Mth.clamp(f, 0, 1), 2.1f, 1.62f) - .75f * reach * Mth.clamp(f * 3, 0, 1);
-                float a = q * (q > 0 ? left : right), rx, rz, y;
-                if (i == 0) {
-                    // Close about the neck
-                    rx = .20f;
-                    rz = .20f;
-                    y = 1.50f;
-                } else {
-                    rx = Mth.lerp(f, .53f, .84f);
-                    rz = Mth.lerp(f, .235f, .52f);
-                    y = 1.455f - f * hang * down;
-                }
-                float fold = 1 + .10f * Mth.clamp(f, 0, 1) * Mth.sin(a * 6.5f + seed) + .05f * Mth.clamp(f, 0, 1) * Mth.sin(a * 5 - age * .11f + f * 5);
-                float sx = Mth.sin(a) * rx * fold, sz = -Mth.cos(a) * rz * fold, k = f <= 0 ? 0 : (float) Math.pow(f, 1.5) * down;
-                float behind = .5f + .5f * Mth.cos(a), wave = .06f * k * Mth.sin(age * .13f - f * 6 + q * 3);
-                sx += k * (side * -1.5f + .06f * Mth.sin(age * .06f + f * 3));
-                sz -= k * ((wind + pull * 1.7f) * (.35f + .65f * behind) + wave);
-                y += k * (Math.abs(pull) * .75f - rise * 1.1f + .05f * Mth.sin(age * .09f + q * 4)) * (.4f + .6f * behind);
-                pts[i][j] = v(sx, y, sz);
-                look[i][j] = Dark.look(.14f, f > .82f ? .16f : 0, 0, 1);
-            }
+        VertexConsumer c = Dark.smoke(b);
+        Vector3f to = new Vector3f(view.eye()).mul(1, 0, 1);
+        to = to.lengthSquared() < 1.0E-4f ? new Vector3f(0, 0, 1) : to.normalize();
+        Vector3f side = new Vector3f(to.z, 0, -to.x);
+        for (int i = 0; i < 15; i++) {
+            int s = seed * 31 + i * 17;
+            float t = (age * .0045f * (.7f + .6f * hash(s)) + hash(s + 1)) % 1, way = i % 2 == 0 ? 1 : -1;
+            // Out from behind them, as they are seen
+            float out = way * (.34f + .36f * hash(s + 2) + .30f * Mth.sin(t * Mth.PI)), high = -.10f + 2.05f * t, near = -.28f - .25f * hash(s + 3);
+            Vector3f at = new Vector3f(side).mul(out * size).add(new Vector3f(to).mul(near * size)).add(0, high * size, 0);
+            float big = (1.05f + .75f * hash(s + 4)) * (.75f + .5f * t) * size;
+            RitualMesh.billboard(c, ps, view, at, big, hash(s + 5) * 6.28f + way * t * .9f, -1, Dark.puff(s, k * .62f * Mth.sin(Math.min(1, t * 1.15f) * Mth.PI), 0), FULL);
         }
-        WaterMesh.grid(Dark.plain(b), ps.last(), pts, tu, tv, look, FULL);
     }
 
-    /** How long the hem is at column {@code j}: 0 (between two points) to 1 (the longest). */
-    private static float tongue(int j, int seed) {
-        int part = j / 4, in = j % 4;
-        float here = part % 2 == 0 ? .15f + .35f * hash(seed + part * 7) : .55f + .45f * hash(seed + part * 7), next = part % 2 == 0 ? .55f + .45f * hash(seed + part * 7 + 7) : .15f + .35f * hash(seed + part * 7 + 7);
-        return Mth.lerp(in / 4f, here, next);
-    }
+    // ---------------------------------------------------------------- Monolith
 
-    // ---------------------------------------------------------------- a line of light on an edge
-
+    /** A line of light on an edge. */
     static void edge(PoseStack ps, MultiBufferSource lights, WaterMesh.View view, Vector3f a, Vector3f b, float wide, float k) {
         if (k > .01f) {
             RitualMesh.shaft(BossMesh.light(lights, VoidBody.WHITE), ps.last(), view.eye(), a, b, wide, BossMesh.glow(COLD, k), FULL);
         }
     }
-
-    // ---------------------------------------------------------------- Monolith
 
     /**
      * The slab: {@code w}, {@code h}, {@code t} its measures, standing on the origin and facing +Z in the pose given; {@code lit}
@@ -215,6 +182,33 @@ final class HollowArt {
             BossMesh.quad2(c, ps.last(), root, new Vector3f(waist).add(s), tip, new Vector3f(waist).sub(s), 0, 0, 1, 0, 1, 1, 0, 1, Dark.BLACK, Dark.BLACK, FULL);
         }
         ring(ps, lights, new Vector3f(n).mul(.004f).add(at), u, w, r * 1.005f, r * .016f, lit * .55f);
+    }
+
+    // ---------------------------------------------------------------- Total Eclipse
+
+    /**
+     * The sun put out: round {@code at} in the plane of {@code u} and {@code w}, a disc of nothing {@code r} across its middle, a
+     * thread of white all round it, and its crown: long thin veils of cold light, slowly turning. {@code k}: how bright.
+     */
+    static void eclipse(PoseStack ps, MultiBufferSource b, MultiBufferSource lights, Vector3f at, Vector3f u, Vector3f w, float r, float age, float k) {
+        VertexConsumer c = BossMesh.light(lights, VoidBody.WHITE);
+        int none = 0xFF000000;
+        crown(c, ps, at, u, w, r * .97f, r * 1.75f, BossMesh.glow(0x9FB4D8, .30f * k), none);
+        crown(c, ps, at, u, w, r * .97f, r * 1.22f, BossMesh.glow(0xC8D8F4, .55f * k), none);
+        crown(c, ps, at, u, w, r * .985f, r * 1.045f, BossMesh.glow(0xFFFFFF, k), BossMesh.glow(0xE8F0FF, .4f * k));
+        for (int i = 0; i < 46; i++) {
+            float a = i * 2.39996f + age * .0011f * (i % 2 == 0 ? 1 : -1), h = hash(i * 7), len = r * (.35f + 2.1f * h * h * h + .25f * hash(i * 3)) * (1 + .10f * Mth.sin(age * .03f + i * 2)), half = r * (.05f + .11f * hash(i * 5));
+            Vector3f d = new Vector3f(u).mul(Mth.cos(a)).add(new Vector3f(w).mul(Mth.sin(a))), s = new Vector3f(u).mul(-Mth.sin(a)).add(new Vector3f(w).mul(Mth.cos(a)));
+            Vector3f root = new Vector3f(d).mul(r * .99f).add(at), tip = new Vector3f(d).mul(r + len).add(new Vector3f(s).mul(len * .16f * (hash(i * 11) - .5f))).add(at);
+            int lit = BossMesh.glow(0xB8CCF0, k * (.13f + .20f * hash(i * 13)));
+            BossMesh.quad2(c, ps.last(), new Vector3f(root).sub(new Vector3f(s).mul(half)), new Vector3f(root).add(new Vector3f(s).mul(half)), tip, tip, 0, 0, 1, 0, 1, 1, 0, 1, lit, none, FULL);
+        }
+        BossMesh.annulus(Dark.plain(b), ps.last(), at, u, w, 0, r, 96, 1, 0, 0, Dark.BLACK, Dark.BLACK, FULL, true);
+    }
+
+    /** Light from {@code r0} out to {@code r1}, one colour to the other. */
+    private static void crown(VertexConsumer c, PoseStack ps, Vector3f at, Vector3f u, Vector3f w, float r0, float r1, int in, int out) {
+        BossMesh.annulus(c, ps.last(), at, u, w, r0, r1, 96, 1, 0, 0, in, out, FULL, true);
     }
 
     // ---------------------------------------------------------------- Swallowed Light

@@ -27,7 +27,6 @@ public final class ArcanesNetwork {
         SpellParticles.register(registrar);
         SpellAnchors.register(registrar);
         ArmPackets.register(registrar);
-        ForgePackets.register(registrar);
         SacrificePackets.register(registrar);
         LegPackets.register(registrar);
         com.waylays.arcanes.editor.SpellEditorNet.register(registrar);

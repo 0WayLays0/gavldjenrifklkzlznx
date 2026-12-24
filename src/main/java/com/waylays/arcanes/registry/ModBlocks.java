@@ -30,11 +30,6 @@ public final class ModBlocks {
             () -> new com.waylays.arcanes.metier.MedicalTableBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2f, 3)
                     .sound(SoundType.WOOD).lightLevel(state -> 9).noOcclusion().ignitedByLava()));
 
-    /** What the Abyssal Forge's bridges and walls are made of: there for a time only (see ReflectScene), and worth nothing. */
-    public static final DeferredHolder<Block, Block> VOID_MATTER = BLOCKS.register("void_matter",
-            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(3, 12).sound(SoundType.SCULK_SHRIEKER).noLootTable()
-                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
-
     /** What the Iron Wall is made of: there for a time only (see MagnetScene), and worth nothing. */
     public static final DeferredHolder<Block, Block> IRON_PLATING = BLOCKS.register("iron_plating",
             () -> new com.waylays.arcanes.entity.magnet.PlatingBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(4, 30).sound(SoundType.NETHERITE_BLOCK)

@@ -26,10 +26,10 @@ import java.util.Optional;
 @SuppressWarnings("unused")
 public class DevouringTendrilsSpell extends UmbraSpell {
     public DevouringTendrilsSpell() {
-        super("devouring_tendrils", SpellRarity.RARE, 8, 18, CastType.CONTINUOUS, null);
+        super("devouring_tendrils", SpellRarity.LEGENDARY, 5, 8, CastType.CONTINUOUS, null);
         this.manaCostPerLevel = 1;
-        this.baseSpellPower = 5;
-        this.spellPowerPerLevel = 1;
+        this.baseSpellPower = 14;
+        this.spellPowerPerLevel = 3;
         this.castTime = 100;
         this.baseManaCost = 12;
     }

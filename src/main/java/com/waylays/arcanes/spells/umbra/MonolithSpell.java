@@ -31,10 +31,10 @@ public class MonolithSpell extends UmbraSpell {
     public static final float RANGE = 28;
 
     public MonolithSpell() {
-        super("monolith", SpellRarity.EPIC, 5, 45, CastType.LONG, SpellAnimations.CHARGE_RAISED_HAND);
+        super("monolith", SpellRarity.LEGENDARY, 5, 20, CastType.LONG, SpellAnimations.CHARGE_RAISED_HAND);
         this.manaCostPerLevel = 15;
-        this.baseSpellPower = 13;
-        this.spellPowerPerLevel = 3;
+        this.baseSpellPower = 34;
+        this.spellPowerPerLevel = 8;
         this.castTime = 16;
         this.baseManaCost = 110;
     }

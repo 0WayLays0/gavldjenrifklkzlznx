@@ -744,9 +744,6 @@ public final class ModEntities {
             EntityType.Builder.<com.waylays.arcanes.entity.umbra.UmbraScene>of(com.waylays.arcanes.entity.umbra.UmbraScene::new, MobCategory.MISC)
                     .sized(.5f, .5f).clientTrackingRange(16).updateInterval(1).fireImmune());
     // The Void's Reflection: its other spells' scene, and the caster's black doubles
-    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.umbra.ReflectScene>> REFLECT_SCENE = register("reflect_scene",
-            EntityType.Builder.<com.waylays.arcanes.entity.umbra.ReflectScene>of(com.waylays.arcanes.entity.umbra.ReflectScene::new, MobCategory.MISC)
-                    .sized(.5f, .5f).clientTrackingRange(16).updateInterval(1).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.umbra.HollowScene>> HOLLOW_SCENE = register("hollow_scene",
             EntityType.Builder.<com.waylays.arcanes.entity.umbra.HollowScene>of(com.waylays.arcanes.entity.umbra.HollowScene::new, MobCategory.MISC)
                     .sized(.5f, .5f).clientTrackingRange(16).updateInterval(1).fireImmune());

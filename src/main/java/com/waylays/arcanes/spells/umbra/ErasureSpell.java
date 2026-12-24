@@ -33,10 +33,10 @@ public class ErasureSpell extends UmbraSpell {
     public static final float RANGE = 24;
 
     public ErasureSpell() {
-        super("erasure", SpellRarity.RARE, 6, 22, CastType.INSTANT, SpellAnimations.ANIMATION_INSTANT_CAST);
+        super("erasure", SpellRarity.LEGENDARY, 5, 8, CastType.INSTANT, SpellAnimations.ANIMATION_INSTANT_CAST);
         this.manaCostPerLevel = 10;
-        this.baseSpellPower = 10;
-        this.spellPowerPerLevel = 2;
+        this.baseSpellPower = 30;
+        this.spellPowerPerLevel = 8;
         this.castTime = 0;
         this.baseManaCost = 60;
     }

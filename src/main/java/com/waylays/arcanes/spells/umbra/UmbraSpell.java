@@ -1,5 +1,6 @@
 package com.waylays.arcanes.spells.umbra;
 
+import net.minecraft.world.entity.player.Player;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.registry.ModSchools;
 import io.redspace.ironsspellbooks.api.config.DefaultConfig;
@@ -22,7 +23,10 @@ import net.minecraft.world.phys.Vec3;
 import javax.annotation.Nullable;
 import java.util.List;
 
-/** Base of the Void's spells (the school of the Eclipse): the school, the config and the caster's gesture. */
+/**
+ * Base of the Void's spells (the school of the Eclipse): the school, the config and the caster's gesture. Stronger than any
+ * other, they are the staff's and those they name (see {@link com.waylays.arcanes.umbra.VoidBearers}): not to be made, nor found.
+ */
 public abstract class UmbraSpell extends AbstractSpell {
     private final ResourceLocation spellId;
     private final DefaultConfig defaultConfig;
@@ -44,6 +48,16 @@ public abstract class UmbraSpell extends AbstractSpell {
                 .setMaxLevel(maxLevel)
                 .setCooldownSeconds(cooldownSeconds)
                 .build();
+    }
+
+    @Override
+    public boolean allowLooting() {
+        return false;
+    }
+
+    @Override
+    public boolean canBeCraftedBy(Player player) {
+        return false;
     }
 
     @Override

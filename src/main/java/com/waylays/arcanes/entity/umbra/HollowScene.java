@@ -4,6 +4,7 @@ import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.entity.SpellEffectEntity;
 import com.waylays.arcanes.registry.ModEffects;
 import com.waylays.arcanes.registry.ModEntities;
+import com.waylays.arcanes.registry.ModItems;
 import com.waylays.arcanes.registry.ModSounds;
 import com.waylays.arcanes.registry.ModSpells;
 import com.waylays.arcanes.spells.SpellUtil;
@@ -44,6 +45,7 @@ import net.neoforged.neoforge.common.NeoForgeMod;
 import org.joml.Vector3f;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -63,11 +65,15 @@ import java.util.Set;
  * <li>{@link Kind#NOWHERE}: the caster is not (Nowhere): unseen, untouched, till they take their place in the world back.</li>
  * <li>{@link Kind#DISC}: a disc of black before the caster that swallows what is done to them (Swallowed Light), and
  * {@link Kind#RAY}: all it swallowed, given back at once.</li>
+ * <li>{@link Kind#OTHER}: a black shape behind the caster that does in their stead (The Other): it strikes whom they strike,
+ * lifts those before them by the throat, and crushes them.</li>
+ * <li>{@link Kind#PASSAGE}: the way of one step too quick to be seen (Passing Shadow): their shadows still on it, that strike
+ * all at once, once they have stopped.</li>
  * <li>{@link Kind#HALO}: a black sun at the caster's back (Black Halo), whose rays strike by themselves, and that can be thrown.</li>
  * </ul>
  */
 public class HollowScene extends SpellEffectEntity {
-    public enum Kind { INCARNATE, CUT, MONOLITH, RAIN, NOWHERE, DISC, RAY, HALO }
+    public enum Kind { INCARNATE, CUT, MONOLITH, RAIN, NOWHERE, DISC, RAY, HALO, OTHER, PASSAGE }
 
     /** Void Incarnate: how long it takes to become it, and to be oneself again; the gesture: how long, how far, how wide, how many it takes. */
     public static final int COMING = 14, LEAVING = 14, GESTURE = 16, GESTURE_MOST = 6;
@@ -94,6 +100,15 @@ public class HollowScene extends SpellEffectEntity {
     public static final float HALO_R = .78f, THROWN_R = 2.7f, THROW_FAR = 24, RAY_REACH = 18, RAY_SHARE = .35f;
     public static final int THROW = 13, RAY_EVERY = 18;
 
+    /** The Other: how much bigger than its caster, how far it reaches, how many it lifts, how high, how long at most; what a blow with theirs is worth, and its grip. */
+    public static final float TALLER = 1.28f, OTHER_REACH = 22, LIFTS = 2.8f, WITH_THEIRS = .6f, CRUSHES = 1.8f;
+    public static final int OTHER_MOST = 8, GRIP = 110, LUNGE = 9;
+    /** Passing Shadow: how wide it cuts, how long after the last step the shadows strike, how long they are to be seen after; what a longsword of the void adds. */
+    public static final float PASS_WIDE = 1.7f, WITH_BLADE = 1.5f;
+    public static final int SETTLES = 20, FADES = 16;
+    /** How far those who are only creatures run from one who is hollow, and from how much life on they stand. */
+    public static final float DREAD = 15, FEARLESS = 100;
+
     private static final EntityDataAccessor<Integer> DATA_KIND = SynchedEntityData.defineId(HollowScene.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_LIFE = SynchedEntityData.defineId(HollowScene.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> DATA_SIZE = SynchedEntityData.defineId(HollowScene.class, EntityDataSerializers.FLOAT);
@@ -118,6 +133,8 @@ public class HollowScene extends SpellEffectEntity {
     private int strikes;
     /** The halo thrown: those it has cut on its way (out, then back). */
     private final Set<Integer> passed = new HashSet<>();
+    /** The Other: where those it lifts stood. */
+    private final Map<Integer, Vec3> lifted = new HashMap<>();
     /** The rain: how many needles have struck each. */
     private final Map<Integer, Integer> pierced = new HashMap<>();
     /** Nowhere: the sight it lent them, taken back at the end. */
@@ -320,7 +337,7 @@ public class HollowScene extends SpellEffectEntity {
             return;
         }
         LivingEntity caster = getLivingOwner();
-        if ((kind == Kind.INCARNATE || kind == Kind.NOWHERE || kind == Kind.DISC || kind == Kind.HALO) && (caster == null || !caster.isAlive() || caster.level() != level())) {
+        if ((kind == Kind.INCARNATE || kind == Kind.NOWHERE || kind == Kind.DISC || kind == Kind.HALO || kind == Kind.OTHER) && (caster == null || !caster.isAlive() || caster.level() != level())) {
             discard();
             return;
         }
@@ -333,6 +350,8 @@ public class HollowScene extends SpellEffectEntity {
             case DISC -> disc(caster);
             case RAY -> ray();
             case HALO -> halo(caster);
+            case OTHER -> other(caster);
+            case PASSAGE -> passage(caster);
         }
     }
 
@@ -375,6 +394,7 @@ public class HollowScene extends SpellEffectEntity {
                     case MONOLITH -> UmbraSpell.closeRecast(ModSpells.MONOLITH.get(), caster);
                     case DISC -> UmbraSpell.closeRecast(ModSpells.SWALLOWED_LIGHT.get(), caster);
                     case HALO -> UmbraSpell.closeRecast(ModSpells.BLACK_HALO.get(), caster);
+                    case OTHER -> UmbraSpell.closeRecast(ModSpells.THE_OTHER.get(), caster);
                     default -> {
                     }
                 }
@@ -426,6 +446,7 @@ public class HollowScene extends SpellEffectEntity {
             return;
         }
         swallowShots(caster, caster.getBoundingBox().getCenter(), UNTOUCHED);
+        dread(caster, DREAD);
         if (tickCount % 60 == 30) {
             sound(SoundEvents.WARDEN_HEARTBEAT, 1.2f, .5f);
         }
@@ -488,6 +509,12 @@ public class HollowScene extends SpellEffectEntity {
         s.entityData.set(DATA_STATE, k);
         s.sound(ModSounds.VOID_CUT.get(), 2.6f, 1.1f - .1f * k);
         return s;
+    }
+
+    /** One that is not of a casting of three: drawn by the longsword of the void. */
+    public HollowScene alone() {
+        entityData.set(DATA_STATE, TILT.length);
+        return this;
     }
 
     /** Server: the cut {@code caster} drew last, if it is still to be seen. */
@@ -914,6 +941,245 @@ public class HollowScene extends SpellEffectEntity {
         if (since >= THROW * 2) {
             setState(tickCount >= getLife() ? 1 : 0);
             sound(ModSounds.VOID_DISC.get(), 1.2f, .9f);
+        }
+    }
+
+    // ---------------------------------------------------------------- the dread of it
+
+    /** Creatures near {@code caster} that are only creatures run from them. */
+    private void dread(LivingEntity caster, double r) {
+        if (tickCount % 12 == 0) {
+            flee(level(), caster, caster.position(), r);
+        }
+    }
+
+    /** Every foe within {@code r} of {@code at} that is no more than a creature forgets what it was after, and runs. */
+    static void flee(Level level, LivingEntity caster, Vec3 at, double r) {
+        for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(at, at).inflate(r, r * .5, r),
+                m -> m.isAlive() && !m.isNoAi() && m.getMaxHealth() < FEARLESS && !UmbraScene.tooVast(m) && !SpellUtil.isAlly(caster, m))) {
+            Vec3 away = mob.position().subtract(at).multiply(1, 0, 1);
+            away = away.lengthSqr() < .01 ? new Vec3(1, 0, 0) : away.normalize();
+            mob.setTarget(null);
+            Vec3 to = mob.position().add(away.scale(9));
+            mob.getNavigation().moveTo(to.x, to.y, to.z, 1.45);
+        }
+    }
+
+    // ---------------------------------------------------------------- The Other
+
+    public static HollowScene other(Level level, LivingEntity caster, AbstractSpell spell, int spellLevel, int life, float power) {
+        HollowScene s = spawn(level, caster, spell, spellLevel, Kind.OTHER, caster.position(), caster.getLookAngle(), Vec3.ZERO, 1, life, power);
+        s.sound(ModSounds.VOID_INCARNATE.get(), 2.6f, .8f);
+        return s;
+    }
+
+    /** Whom it struck last with its caster, and how long ago. */
+    public int struckWith() {
+        return entityData.get(DATA_STRUCK).getInt("Hit") - 1;
+    }
+
+    /** Those it holds up. */
+    private List<LivingEntity> gripped() {
+        List<LivingEntity> all = new ArrayList<>();
+        for (int id : struck()) {
+            if (level().getEntity(id) instanceof LivingEntity e && e.isAlive() && e.distanceToSqr(this) < 48 * 48) {
+                all.add(e);
+            }
+        }
+        return all;
+    }
+
+    private void other(LivingEntity caster) {
+        follow(caster, 0);
+        dread(caster, DREAD);
+        if (state() == 1) {
+            if (sinceFlash(0) >= LEAVING) {
+                discard();
+            }
+            return;
+        }
+        if (tickCount >= getLife()) {
+            letFall();
+            setState(1);
+            sound(ModSounds.VOID_NOWHERE.get(), 1.6f, .8f);
+            return;
+        }
+        if (state() != 2) {
+            return;
+        }
+        float since = sinceFlash(0);
+        for (LivingEntity e : gripped()) {
+            // Up by the throat, and there they hang
+            Vec3 from = lifted.computeIfAbsent(e.getId(), k -> e.position());
+            Vec3 to = from.add(0, LIFTS + .12 * Math.sin(since * .2 + e.getId()), 0).subtract(e.position()).scale(.28);
+            e.setDeltaMovement(to.lengthSqr() > 1 ? to.normalize() : to);
+            e.hurtMarked = true;
+            e.resetFallDistance();
+            effect(e, ModEffects.STUNNED, 6, 0);
+            if (tickCount % 20 == 0) {
+                hurt(e, power * .15f);
+            }
+        }
+        if (since > GRIP) {
+            crush(caster);
+        }
+    }
+
+    /** Its hand held out: all those before {@code caster} are lifted. How many. */
+    public int grip(LivingEntity caster) {
+        if (getKind() != Kind.OTHER || state() != 0) {
+            return 0;
+        }
+        Vec3 eye = caster.getEyePosition(), look = caster.getLookAngle();
+        List<LivingEntity> foes = SpellUtil.enemiesAround(level(), eye, OTHER_REACH, caster, e -> {
+            Vec3 to = e.getBoundingBox().getCenter().subtract(eye);
+            return !e.isSpectator() && !UmbraScene.tooVast(e) && (to.lengthSqr() < 4 || to.normalize().dot(look) > GESTURE_CONE) && caster.hasLineOfSight(e);
+        });
+        foes.sort(Comparator.comparingDouble(e -> e.distanceToSqr(caster)));
+        if (foes.isEmpty()) {
+            return 0;
+        }
+        foes = foes.size() > OTHER_MOST ? foes.subList(0, OTHER_MOST) : foes;
+        lifted.clear();
+        CompoundTag tag = entityData.get(DATA_STRUCK).copy();
+        tag.putIntArray("Ids", foes.stream().map(Entity::getId).toList());
+        entityData.set(DATA_STRUCK, tag);
+        entityData.set(DATA_AIM, look.toVector3f());
+        setState(2);
+        sound(ModSounds.VOID_ORB.get(), 2, .7f);
+        return foes.size();
+    }
+
+    /** Its fist closed: they are dashed down, broken. */
+    public void crush(LivingEntity caster) {
+        if (getKind() != Kind.OTHER || state() != 2) {
+            return;
+        }
+        List<LivingEntity> foes = gripped();
+        letFall();
+        setState(0);
+        for (LivingEntity e : foes) {
+            e.invulnerableTime = 0;
+            hurt(e, power * CRUSHES);
+            e.setDeltaMovement(0, -1.7, 0);
+            e.hurtMarked = true;
+            burst(e.position().add(0, e.getBbHeight() * .5, 0), foes.size() == 1 ? 2.3f : 1.4f);
+        }
+        if (!foes.isEmpty()) {
+            sound(ModSounds.VOID_ERASE.get(), 3, .75f);
+            SpellUtil.cameraShake(level(), foes.getFirst().position(), 14, 30);
+        }
+    }
+
+    private void letFall() {
+        for (LivingEntity e : gripped()) {
+            e.removeEffect(ModEffects.STUNNED);
+        }
+        lifted.clear();
+        CompoundTag tag = entityData.get(DATA_STRUCK).copy();
+        tag.remove("Ids");
+        entityData.set(DATA_STRUCK, tag);
+    }
+
+    /** Its caster has struck {@code e}: so does it. */
+    public void strikeWith(LivingEntity e) {
+        if (getKind() != Kind.OTHER || state() != 0 || sinceRay(0) < LUNGE) {
+            return;
+        }
+        CompoundTag tag = entityData.get(DATA_STRUCK).copy();
+        tag.putInt("Hit", e.getId() + 1);
+        tag.putInt("At", (int) level().getGameTime());
+        entityData.set(DATA_STRUCK, tag);
+        e.invulnerableTime = 0;
+        hurt(e, power * WITH_THEIRS);
+        soundAt(e.position(), ModSounds.VOID_CUT.get(), 1.2f, 1.2f);
+    }
+
+    // ---------------------------------------------------------------- Passing Shadow
+
+    /** How far one can go from {@code from} along {@code way} before something stops them: up a step, if there is one. */
+    private static Vec3 passes(Level level, LivingEntity e, Vec3 from, Vec3 way, float far) {
+        Vec3 at = from;
+        AABB body = e.getDimensions(e.getPose()).makeBoundingBox(Vec3.ZERO).deflate(1.0E-3);
+        for (float gone = 0; gone < far; gone += .25f) {
+            Vec3 next = at.add(way.scale(.25));
+            if (!level.noCollision(e, body.move(next))) {
+                next = next.add(0, 1.02, 0);
+                if (!level.noCollision(e, body.move(next))) {
+                    break;
+                }
+            }
+            at = next;
+        }
+        return at;
+    }
+
+    /** {@code caster} is elsewhere, {@code far} blocks on at most, and all those on the way are marked. Null: there is no way. */
+    @Nullable
+    public static HollowScene pass(Level level, LivingEntity caster, AbstractSpell spell, int spellLevel, float far, float power) {
+        Vec3 from = caster.position(), look = caster.getLookAngle();
+        Vec3 way = caster.onGround() && Math.abs(look.y) < .5 && look.multiply(1, 0, 1).lengthSqr() > .1 ? look.multiply(1, 0, 1).normalize() : look;
+        Vec3 to = passes(level, caster, from, way, far);
+        if (to.distanceToSqr(from) < 1) {
+            return null;
+        }
+        HollowScene s = spawn(level, caster, spell, spellLevel, Kind.PASSAGE, from, way, to, PASS_WIDE, 200, power * (caster.getMainHandItem().is(ModItems.ABYSSAL_BLADE.get()) ? WITH_BLADE : 1));
+        Vec3 up = new Vec3(0, caster.getBbHeight() * .5, 0), a = from.add(up), b = to.add(up);
+        List<Integer> crossed = new ArrayList<>();
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(a, b).inflate(PASS_WIDE + 1), e -> e.isAlive() && !e.isSpectator() && !SpellUtil.isAlly(caster, e))) {
+            AABB body = e.getBoundingBox().inflate(PASS_WIDE);
+            if (body.contains(a) || body.clip(a, b).isPresent()) {
+                crossed.add(e.getId());
+                effect(e, MobEffects.MOVEMENT_SLOWDOWN, SETTLES + 6, 4);
+            }
+        }
+        CompoundTag tag = new CompoundTag();
+        tag.putIntArray("Ids", crossed);
+        s.entityData.set(DATA_STRUCK, tag);
+        if (caster.isPassenger()) {
+            caster.stopRiding();
+        }
+        caster.teleportTo(to.x, to.y, to.z);
+        caster.setDeltaMovement(way.scale(.25));
+        caster.hurtMarked = true;
+        caster.resetFallDistance();
+        s.sound(ModSounds.VOID_SHIFT.get(), 1.6f, 1.25f);
+        s.soundAt(to, ModSounds.VOID_CUT.get(), 1.4f, 1.3f);
+        return s;
+    }
+
+    private void passage(@Nullable LivingEntity caster) {
+        if (state() == 1) {
+            if (sinceFlash(0) > FADES) {
+                discard();
+            }
+            return;
+        }
+        // Not before they have stopped: the last of their steps settles for all
+        float last = age(0);
+        for (HollowScene s : level().getEntitiesOfClass(HollowScene.class, getBoundingBox().inflate(96),
+                s -> !s.isRemoved() && s.getKind() == Kind.PASSAGE && s.getOwnerUUID() != null && s.getOwnerUUID().equals(getOwnerUUID()))) {
+            last = Math.min(last, s.age(0));
+        }
+        if (last < SETTLES) {
+            return;
+        }
+        setState(1);
+        boolean any = false;
+        for (int id : struck()) {
+            if (level().getEntity(id) instanceof LivingEntity e && e.isAlive()) {
+                any = true;
+                e.invulnerableTime = 0;
+                if (hurt(e, power)) {
+                    e.setDeltaMovement(e.getDeltaMovement().add(aim().multiply(.25, 0, .25)).add(0, .18, 0));
+                    e.hurtMarked = true;
+                    soundAt(e.position(), ModSounds.VOID_ERASE.get(), 1, 1.5f);
+                }
+            }
+        }
+        if (any) {
+            soundAt(end(), ModSounds.VOID_CUT.get(), 2.4f, .9f);
+            SpellUtil.cameraShake(level(), end(), 8, 20);
         }
     }
 

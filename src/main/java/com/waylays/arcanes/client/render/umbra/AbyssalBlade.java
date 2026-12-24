@@ -25,23 +25,24 @@ import static com.waylays.arcanes.client.render.umbra.ForgedShapes.put;
 import static com.waylays.arcanes.client.render.umbra.ForgedShapes.v;
 
 /**
- * The Abyssal Blade, whole: a broad blade of the void, smoking, a violet pouring down it out of a guard of verdigrised metal
- * eaten full of hollows, two horns on it; a gnarled, twisted grip; a black crystal held in the claw of its pommel. An original
- * model, INSPIRED by the picture the user sent. Upright, flat to the front, the middle of its grip on the origin, a block and a
- * half long. Worked out once and kept.
+ * The longsword of the void, whole: a long blade of the void, smoking, a violet pouring down it out of a guard of verdigrised
+ * metal eaten full of hollows, two horns on it; a gnarled, twisted grip for two hands; a black crystal held in the claw of its
+ * pommel. An original model, INSPIRED by the picture the user sent. Upright, flat to the front, the upper hand's place on its
+ * grip on the origin, two blocks long. Worked out once and kept.
  */
 public final class AbyssalBlade {
     private static final int FULL = VoidBodies.FULL, WHITE = 0xFFFFFFFF;
     /** How much of the metal's texture its horns and splinters take, that its grain be as fine on them as on the guard. */
     private static final float GRAIN = .16f;
     /** From where to where: the grip, the guard, the blade (which begins inside the guard). */
-    private static final float GRIP = -.150f, GUARD = .118f, SHOULDER = .235f, POINT = 1.210f;
+    private static final float GRIP = -.275f, GUARD = .118f, SHOULDER = .235f, POINT = 1.700f;
     /** The metal: where it is worn, as it mostly is, in its hollows; and what shows in the deepest of them. */
     private static final int WORN = 0xB4EEE4, GREEN = 0x569C98, DEEP = 0x14292E, VIOLET = 0x4A1F66;
 
     /** Half the blade's width, left and right of its middle line, along it. */
-    private static final float[][] EDGE = {{0, .0541f, .052f}, {.045f, .0811f, .077f}, {.095f, .109f, .0998f}, {.17f, .1021f, .0905f}, {.26f, .0905f, .0812f}, {.34f, .0708f, .0789f}, {.41f, .0812f, .0835f},
-            {.5f, .0882f, .0789f}, {.59f, .087f, .0905f}, {.67f, .0893f, .087f}, {.76f, .0766f, .0789f}, {.86f, .0545f, .0545f}, {.94f, .0255f, .0267f}, {1, .0006f, .0006f}};
+    private static final float[][] EDGE = {{0, 0.0541f, 0.052f}, {0.0258f, 0.0811f, 0.077f}, {0.0622f, 0.109f, 0.0998f}, {0.1236f, 0.098f, 0.0869f}, {0.204f, 0.0804f, 0.0721f}, {0.28f, 0.0583f, 0.065f},
+            {0.3492f, 0.065f, 0.0668f}, {0.4414f, 0.0706f, 0.0631f}, {0.5365f, 0.0696f, 0.0724f}, {0.6234f, 0.0714f, 0.0696f}, {0.7234f, 0.0613f, 0.0631f}, {0.837f, 0.0436f, 0.0436f},
+            {0.9296f, 0.0204f, 0.0214f}, {1, 0.0005f, 0.0005f}};
     /** The guard, up it: half its width, half its depth. */
     private static final float[][] MASS = {{0, .026f, .025f}, {.07f, .040f, .036f}, {.19f, .064f, .050f}, {.33f, .083f, .060f}, {.48f, .088f, .061f}, {.62f, .078f, .053f}, {.76f, .066f, .043f},
             {.90f, .060f, .034f}, {1, .054f, .024f}};
@@ -149,7 +150,7 @@ public final class AbyssalBlade {
 
     private static void grip(Parts out, PoseStack.Pose p, boolean plain) {
         float high = GUARD + .02f - GRIP;
-        skin(out.metal, p, plain ? 12 : 26, plain ? 24 : 72, (a, t) -> {
+        skin(out.metal, p, plain ? 12 : 26, plain ? 32 : 104, (a, t) -> {
             float y = GRIP + high * t, turn = a * Mth.TWO_PI, r = .0185f + .0115f * wound(a, y) + .0030f * bump(Mth.cos(turn) * 3, y * 60, Mth.sin(turn) * 3);
             // Thicker in the middle, spreading out into the guard
             r *= 1 + .14f * Mth.sin(t * Mth.PI) + .35f * BossMesh.ramp(t, .90f, 1);
@@ -159,7 +160,7 @@ public final class AbyssalBlade {
             return w < .22f ? metal(BossMesh.mix(VIOLET, DEEP, w / .22f), .3f) : worn(.18f + .72f * w + .25f * bump(at.x * 90, at.y * 40, at.z * 90));
         }, .4f, .9f);
         // Splinters of it standing off the ridges
-        int n = plain ? 7 : 13;
+        int n = plain ? 9 : 18;
         for (int i = 0; i < n; i++) {
             float t = (i + .5f) / n, y = GRIP + .02f + (high - .05f) * t, a = i * 2.39996f + .4f, len = .014f + .012f * BossMesh.hash(i * 7 + 3), up = i % 3 == 0 ? -.4f : .75f;
             Vector3f way = v(Mth.cos(a), up, Mth.sin(a) * .8f).normalize(), from = v(Mth.cos(a) * .018f, y, Mth.sin(a) * .016f);
@@ -313,7 +314,7 @@ public final class AbyssalBlade {
     }
 
     private static void blade(Parts out, PoseStack.Pose p, boolean plain) {
-        int rows = plain ? 26 : 64, round = plain ? 12 : 24;
+        int rows = plain ? 34 : 88, round = plain ? 12 : 24;
         for (int layer = 0; layer < 2; layer++) {
             boolean smoke = layer == 1;
             Vector3f[][] pts = new Vector3f[rows + 1][round];
@@ -376,8 +377,8 @@ public final class AbyssalBlade {
         @Override
         public void renderByItem(ItemStack stack, ItemDisplayContext context, PoseStack ps, MultiBufferSource out, int light, int overlay) {
             boolean first = context.firstPerson(), held = first || context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND;
-            // Held: by the middle of its grip, and larger than a common sword. Else: the whole of it within the slot
-            float at = held ? .19f : .214f, size = held ? 1.16f : .86f;
+            // Held: by its grip under the guard. Else: the whole of it within the slot
+            float at = held ? .19f : .222f, size = held ? 1.10f : .60f;
             ps.pushPose();
             ps.translate(at, at, .5f);
             ps.mulPose(Axis.ZP.rotationDegrees(-45));
@@ -405,7 +406,7 @@ public final class AbyssalBlade {
             return;
         }
         // Sparks of the violet drawn off its edges, towards the point
-        for (int i = 0; i < (plain ? 5 : 11); i++) {
+        for (int i = 0; i < (plain ? 7 : 16); i++) {
             float t = RenderHelper.rem(time * (.007f + .006f * BossMesh.hash(i * 3)) + BossMesh.hash(i), 1), y = Mth.lerp(BossMesh.hash(i * 5 + 1) * .55f + t * .42f, SHOULDER + .05f, POINT);
             float side = i % 2 == 0 ? 1 : -1, x = side * (.070f + .075f * t) + .012f * Mth.sin(time * .11f + i * 2), size = (.0026f + .0034f * BossMesh.hash(i * 7)) * Mth.sin(t * Mth.PI);
             ball(glow, p, v(x, y, .03f * Mth.sin(i * 1.9f + t * 2)), size, size * 1.7f, 6, 4, BossMesh.argb(0xC46CFF, .95f), FULL);

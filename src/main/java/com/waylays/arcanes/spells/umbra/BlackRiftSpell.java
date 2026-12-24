@@ -32,10 +32,10 @@ public class BlackRiftSpell extends UmbraSpell {
     public static final float RANGE = 26;
 
     public BlackRiftSpell() {
-        super("black_rift", SpellRarity.EPIC, 5, 30, CastType.INSTANT, SpellAnimations.ANIMATION_INSTANT_CAST);
+        super("black_rift", SpellRarity.LEGENDARY, 5, 14, CastType.INSTANT, SpellAnimations.ANIMATION_INSTANT_CAST);
         this.manaCostPerLevel = 14;
-        this.baseSpellPower = 9;
-        this.spellPowerPerLevel = 2;
+        this.baseSpellPower = 24;
+        this.spellPowerPerLevel = 6;
         this.castTime = 0;
         this.baseManaCost = 90;
     }

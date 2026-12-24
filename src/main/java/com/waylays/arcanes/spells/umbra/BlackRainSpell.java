@@ -29,10 +29,10 @@ public class BlackRainSpell extends UmbraSpell {
     public static final float RANGE = 30;
 
     public BlackRainSpell() {
-        super("black_rain", SpellRarity.RARE, 6, 30, CastType.LONG, SpellAnimations.CHARGE_RAISED_HAND);
+        super("black_rain", SpellRarity.LEGENDARY, 5, 16, CastType.LONG, SpellAnimations.CHARGE_RAISED_HAND);
         this.manaCostPerLevel = 12;
-        this.baseSpellPower = 6;
-        this.spellPowerPerLevel = 2;
+        this.baseSpellPower = 18;
+        this.spellPowerPerLevel = 4;
         this.castTime = 18;
         this.baseManaCost = 85;
     }

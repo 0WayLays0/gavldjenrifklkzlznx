@@ -1,5 +1,6 @@
 package com.waylays.arcanes.client.render.umbra;
 
+import net.minecraft.client.renderer.RenderType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.waylays.arcanes.client.render.SceneBuffers;
@@ -28,7 +29,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Draws the hollow at work ({@link HollowScene}) with its shapes ({@link HollowArt}): hard, black, without smoke. What it does
+ * Draws the hollow at work ({@link HollowScene}) with its shapes ({@link HollowArt}): hard, black. What it does
  * to a body is drawn in its place (UmbraClient, {@link Incarnate}); what it does to the picture, by {@link VoidSight}.
  */
 public class HollowSceneRenderer extends EntityRenderer<HollowScene> {
@@ -55,7 +56,7 @@ public class HollowSceneRenderer extends EntityRenderer<HollowScene> {
         WaterMesh.View view = WaterViews.of(this.entityRenderDispatcher, e, pt);
         float age = e.age(pt);
         switch (e.getKind()) {
-            case INCARNATE -> incarnate(e, ps, dark, age, pt);
+            case INCARNATE -> incarnate(e, ps, dark, view, age, pt);
             case CUT -> cut(e, ps, dark, lights, view, age);
             case MONOLITH -> monolith(e, ps, dark, lights, view, age, pt);
             case RAIN -> rain(e, ps, dark, lights, age);
@@ -63,6 +64,8 @@ public class HollowSceneRenderer extends EntityRenderer<HollowScene> {
             case DISC -> disc(e, ps, dark, lights, view, age, pt);
             case RAY -> ray(e, ps, dark, lights, view, age, pt);
             case HALO -> halo(e, ps, dark, lights, view, age, pt);
+            case OTHER -> other(e, ps, dark, view, pt);
+            case PASSAGE -> passage(e, ps, dark, lights, view, age, pt);
         }
         dark.flush(out);
         lights.flush(out);
@@ -79,13 +82,16 @@ public class HollowSceneRenderer extends EntityRenderer<HollowScene> {
 
     // ---------------------------------------------------------------- Void Incarnate
 
-    private void incarnate(HollowScene e, PoseStack ps, SceneBuffers b, float age, float pt) {
+    private void incarnate(HollowScene e, PoseStack ps, SceneBuffers b, WaterMesh.View view, float age, float pt) {
         LivingEntity caster = e.caster();
         if (caster == null) {
             return;
         }
         float k = e.turned(pt), size = caster.getBbHeight() / 1.8f;
         boolean own = UmbraSceneRenderer.own(caster);
+        if (!own) {
+            HollowArt.ink(ps, b, view, size * Incarnate.GRAND, age, k, e.getId() * 3);
+        }
         // Flecks of what they were, going up; a gust of them as they go over, or come back
         HollowArt.flecks(ps, b, own ? 22 : 64, (own ? 2.6f : 1.35f) * size, -.6f, 3.2f * size, .12f, age, .012f, e.getId() * 7, k);
         float gust = 1 - Math.abs(k * 2 - 1);
@@ -378,6 +384,94 @@ public class HollowSceneRenderer extends EntityRenderer<HollowScene> {
             to.add(way.normalize(.7f));
             float k = 1 - since / 7;
             HollowArt.ray(ps, b, lights, view, from, to, .055f * k, 12, k);
+        }
+    }
+
+    // ---------------------------------------------------------------- The Other
+
+    private void other(HollowScene e, PoseStack ps, SceneBuffers b, WaterMesh.View view, float pt) {
+        LivingEntity caster = e.caster();
+        if (caster != null) {
+            Other.draw(e, caster, pt, ps, b, view, e.getPosition(pt));
+        }
+    }
+
+    // ---------------------------------------------------------------- Passing Shadow
+
+    private static final ResourceLocation SHADE = VoidBodies.tex("shade");
+
+    /** A shape gone by too quick to be seen, feet at {@code at}: blurred, drawn out along {@code way}, facing whoever looks. */
+    private static void shade(PoseStack ps, SceneBuffers b, WaterMesh.View view, Vector3f at, Vector3f way, float tall, float drawnOut, float k) {
+        if (k < .01f) {
+            return;
+        }
+        Vector3f to = new Vector3f(view.eye()).sub(at).mul(1, 0, 1), side = to.lengthSquared() < 1.0E-4f ? new Vector3f(1, 0, 0) : to.cross(0, 1, 0).normalize();
+        // The more they went across one's sight, the longer they are drawn out
+        float across = Math.abs(side.dot(way)), w = tall * .52f * (1 + drawnOut * across);
+        Vector3f s = side.mul(w), up = new Vector3f(0, tall * 1.12f, 0), foot = new Vector3f(at).add(0, -tall * .04f, 0);
+        int argb = Mth.clamp((int) (255 * k), 0, 255) << 24;
+        BossMesh.quad2(b.getBuffer(RenderType.entityTranslucentEmissive(SHADE)), ps.last(), new Vector3f(foot).sub(s), new Vector3f(foot).add(s), new Vector3f(foot).add(s).add(up), new Vector3f(foot).sub(s).add(up),
+                0, 1, 1, 1, 1, 0, 0, 0, argb, argb, HollowArt.FULL);
+    }
+
+    private void passage(HollowScene e, PoseStack ps, SceneBuffers b, SceneBuffers lights, WaterMesh.View view, float age, float pt) {
+        LivingEntity caster = e.caster();
+        float tall = caster == null ? 1.8f : caster.getBbHeight(), since = e.sinceFlash(pt);
+        boolean struck = e.state() == 1, own = caster != null && UmbraSceneRenderer.own(caster);
+        Vector3f to = v(e.end().subtract(e.position())), way = v(e.aim());
+        float len = to.length();
+        List<LivingEntity> foes = new ArrayList<>();
+        for (int id : e.struck()) {
+            if (e.level().getEntity(id) instanceof LivingEntity f && f.isAlive()) {
+                foes.add(f);
+            }
+        }
+        int n = Math.max(3, Math.round(len / 1.9f));
+        for (int i = 0; i < n; i++) {
+            float t = (i + .35f) / n, come = Mth.clamp(age * 2.5f - i * .5f, 0, 1);
+            Vector3f at = new Vector3f(to).mul(t).add(new Vector3f(way.z, 0, -way.x).mul(.30f * Mth.sin(i * 2.4f + e.getId())));
+            float k = come * (.42f + .36f * t) * (1 - .35f * ramp(age, 4, 26)), drawnOut = 1.5f * (1 - ramp(age, 0, 9)) + .35f;
+            // Their own place kept clear, for the one who sees with their eyes
+            if (own) {
+                k *= ramp(new Vector3f(view.eye()).sub(at).mul(1, 0, 1).length(), 1.2f, 3);
+            }
+            if (struck) {
+                if (!foes.isEmpty()) {
+                    // All of them, through the one nearest to each, and gone
+                    LivingEntity f = foes.get(i % foes.size());
+                    Vector3f there = v(f.getPosition(pt).subtract(e.position()));
+                    float go = ramp(since, 0, 4);
+                    way = new Vector3f(there).sub(at);
+                    float far = way.length();
+                    way = far < .05f ? v(e.aim()) : way.div(far);
+                    at.lerp(new Vector3f(there).add(new Vector3f(way).mul(1.6f)), go);
+                    drawnOut = 2.2f * Mth.sin(go * Mth.PI) + .4f;
+                }
+                k *= 1 - ramp(since, 3, HollowScene.FADES - 4);
+            }
+            shade(ps, b, view, at, way, tall, drawnOut, k);
+        }
+        // Whom they went through: marked while it waits, then struck from every side
+        for (LivingEntity f : foes) {
+            Vector3f mid = v(f.getBoundingBox().getCenter().subtract(e.getPosition(pt)));
+            float wide = f.getBbWidth() * .8f + .5f;
+            if (!struck) {
+                Vector3f a = new Vector3f(way).mul(-wide).add(mid), z = new Vector3f(way).mul(wide).add(mid);
+                HollowArt.edge(ps, lights, view, a, z, .022f, .55f * ramp(age, 1, 5));
+            } else if (since < 9) {
+                float k = 1 - since / 9;
+                for (int i = 0; i < 4; i++) {
+                    float a = i * 2.39996f + f.getId();
+                    Vector3f d = new Vector3f(Mth.cos(a), .8f * (HollowArt.hash(f.getId() + i * 3) - .5f), Mth.sin(a)).normalize(), at = new Vector3f(mid).add(0, (HollowArt.hash(f.getId() + i * 5) - .5f) * f.getBbHeight() * .6f, 0);
+                    float l = wide * (1.5f + .8f * HollowArt.hash(i * 7)) * Math.min(1, since * .6f + .3f);
+                    BossMesh.horn(Dark.plain(b), ps.last(), at, d, new Vector3f(), l, .07f * k + .008f, 4, 1, Dark.BLACK, Dark.BLACK, HollowArt.FULL);
+                    BossMesh.horn(Dark.plain(b), ps.last(), at, new Vector3f(d).negate(), new Vector3f(), l, .07f * k + .008f, 4, 1, Dark.BLACK, Dark.BLACK, HollowArt.FULL);
+                }
+                ps.pushPose();
+                ps.translate(mid.x, mid.y, mid.z);
+                HollowArt.flecks(ps, b, 34, .9f, -.7f, 1.8f, .15f, since, .07f, f.getId() * 3, k);
+                ps.popPose();
+            }
         }
     }
 }

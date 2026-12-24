@@ -27,10 +27,10 @@ import java.util.Optional;
 @SuppressWarnings("unused")
 public class NowhereSpell extends UmbraSpell {
     public NowhereSpell() {
-        super("nowhere", SpellRarity.EPIC, 5, 35, CastType.INSTANT, SpellAnimations.SELF_CAST_ANIMATION);
+        super("nowhere", SpellRarity.LEGENDARY, 5, 14, CastType.INSTANT, SpellAnimations.SELF_CAST_ANIMATION);
         this.manaCostPerLevel = 10;
-        this.baseSpellPower = 9;
-        this.spellPowerPerLevel = 2;
+        this.baseSpellPower = 24;
+        this.spellPowerPerLevel = 6;
         this.castTime = 0;
         this.baseManaCost = 90;
     }

@@ -25,8 +25,9 @@ import java.util.Set;
 
 /**
  * What the void does to the picture itself (shaders/post/void_sight): near it the world loses its colours; at its heaviest
- * blows, and to the eyes of one who is nowhere, the world is a pale empty sheet with only what is black left on it; and a
- * cut (Severance) goes through the picture as through the rest, its two halves slid apart. The pale instants never come one
+ * blows, and to the eyes of one who is nowhere, the world is a pale empty sheet with only what is black left on it; a
+ * cut (Severance) goes through the picture as through the rest, its two halves slid apart; under a black sun there is next to
+ * no light; and whoever is near one who calls on it is afraid ({@link Dread}). The pale instants never come one
  * upon another, and not at all to those who have asked the game for no flashes. If it cannot be drawn, the game goes on
  * without it.
  */
@@ -62,9 +63,9 @@ public final class VoidSight {
         Vec3 cam = event.getCamera().getPosition();
         float pt = mc.getTimer().getGameTimeDeltaPartialTick(false), step = Math.min(1, mc.getTimer().getRealtimeDeltaTicks() * .12f), now = mc.level.getGameTime() % 1000000 + pt;
         AABB near = new AABB(cam, cam).inflate(RANGE);
-        float drain = 0;
+        float drain = 0, fear = 0, night = 0, none = 0;
         HollowScene line = null;
-        for (UmbraScene s : mc.level.getEntitiesOfClass(UmbraScene.class, near)) {
+        for (UmbraScene s : mc.level.getEntitiesOfClass(UmbraScene.class, near.inflate(48))) {
             float age = s.age(pt), far = (float) s.getPosition(pt).distanceTo(cam);
             drain = Math.max(drain, switch (s.getKind()) {
                 case RIFT -> .60f * within(far, 18);
@@ -74,16 +75,37 @@ public final class VoidSight {
                 case ECLIPSE -> .90f * s.nightOver(mc.player, pt);
                 case BURST -> 0f;
             });
+            if (!mc.player.getUUID().equals(s.getOwnerUUID())) {
+                fear = Math.max(fear, switch (s.getKind()) {
+                    case RIFT -> .7f * within(far, 30);
+                    case ERASURE, ORB -> .5f * within(far, 18);
+                    case TENDRILS -> .8f * within(far, 32);
+                    case ECLIPSE -> s.nightOver(mc.player, pt);
+                    case BURST -> 0f;
+                });
+            }
+            if (s.getKind() == UmbraScene.Kind.ECLIPSE) {
+                night = Math.max(night, s.nightOver(mc.player, pt));
+                none = Math.max(none, s.totality(pt) * Math.min(1, 1.5f * s.nightOver(mc.player, pt)));
+            }
             if (s.getKind() == UmbraScene.Kind.ERASURE && s.state() == 0 && age >= UmbraScene.FLAT && age < UmbraScene.FLAT + 2) {
                 strike(s.getId(), 0, far, 26, now);
             } else if (s.getKind() == UmbraScene.Kind.BURST && s.getSize() >= 2.3f && age < 2) {
                 strike(s.getId(), 0, far, 26, now);
-            } else if (s.getKind() == UmbraScene.Kind.ECLIPSE && age >= UmbraScene.NIGHTFALL * .3f && age < UmbraScene.NIGHTFALL * .3f + 2) {
-                strike(s.getId(), 0, far, 40, now);
+            } else if (s.getKind() == UmbraScene.Kind.ECLIPSE && s.state() == 2 && s.sinceFlash(pt) < 2) {
+                strike(s.getId(), 0, far, 80, now);
             }
         }
         for (HollowScene s : mc.level.getEntitiesOfClass(HollowScene.class, near)) {
             float age = s.age(pt), far = (float) s.getPosition(pt).distanceTo(cam);
+            if (!mc.player.getUUID().equals(s.getOwnerUUID())) {
+                fear = Math.max(fear, switch (s.getKind()) {
+                    case INCARNATE, OTHER -> within(far, 40) * s.turned(pt);
+                    case HALO, MONOLITH, RAIN -> .75f * within(far, 34);
+                    case NOWHERE -> .6f * within(far, 14);
+                    case DISC, RAY, CUT, PASSAGE -> .5f * within(far, 20);
+                });
+            }
             switch (s.getKind()) {
                 case INCARNATE -> {
                     drain = Math.max(drain, .72f * within(far, 22) * s.turned(pt));
@@ -102,6 +124,13 @@ public final class VoidSight {
                 case RAIN -> drain = Math.max(drain, .60f * within(far, 26));
                 case DISC -> drain = Math.max(drain, .35f * within(far, 10));
                 case HALO -> drain = Math.max(drain, .45f * within(far, 14) * (s.state() == 1 ? 0 : 1));
+                case OTHER -> drain = Math.max(drain, .72f * within(far, 22) * s.turned(pt));
+                case PASSAGE -> {
+                    drain = Math.max(drain, .45f * within(far, 26));
+                    if (s.state() == 1 && s.sinceFlash(pt) < 2 && s.struck().length > 0) {
+                        strike(s.getId(), 2, (float) s.end().distanceTo(cam), 32, now);
+                    }
+                }
                 case RAY -> {
                     drain = Math.max(drain, .6f * within(far, 32));
                     if (age >= 1 && age < 3) {
@@ -126,10 +155,12 @@ public final class VoidSight {
         drained += (drain - drained) * step;
         away = Mth.approach(away, nowhere() ? 1 : 0, step * 1.6f);
         float since = now - paleAt, pale = Math.max(away, since < 0 || since > PALE ? 0 : Math.min(1, since / .8f) * (1 - Mth.clamp((since - 2.2f) / (PALE - 2.2f), 0, 1)));
-        if (drained < .01f && pale < .01f && line == null) {
+        Dread.tick(mc, fear, now, step);
+        float left = Mth.lerp(none, .60f * night, .995f);
+        if (drained < .01f && pale < .01f && line == null && Dread.fear < .01f && left < .01f) {
             return;
         }
-        draw(mc, event, pt, now, pale, line);
+        draw(mc, event, pt, now, pale, left, line);
     }
 
     /** 1 near, 0 at {@code r} blocks and further. */
@@ -164,7 +195,7 @@ public final class VoidSight {
         return Math.abs(to.dot(s.end())) < .8 && to.length() < s.getSize() && to.normalize().dot(s.aim()) > .5;
     }
 
-    private static void draw(Minecraft mc, RenderLevelStageEvent event, float pt, float now, float pale, @javax.annotation.Nullable HollowScene line) {
+    private static void draw(Minecraft mc, RenderLevelStageEvent event, float pt, float now, float pale, float night, @javax.annotation.Nullable HollowScene line) {
         int w = mc.getWindow().getWidth(), h = mc.getWindow().getHeight();
         try {
             if (chain == null) {
@@ -200,6 +231,12 @@ public final class VoidSight {
             chain.setUniform("Slip", slip);
             chain.setUniform("Gap", gap);
             chain.setUniform("Clock", now % 1000 / 20f);
+            float[] shade = Dread.shade(now);
+            chain.setUniform("Night", night);
+            chain.setUniform("Fear", Dread.dark());
+            chain.setUniform("Beat", Dread.beat(now));
+            chain.setUniform("ShadeK", shade[0]);
+            chain.setUniform("ShadeX", shade[1]);
             RenderSystem.disableBlend();
             RenderSystem.disableDepthTest();
             chain.process(pt);
@@ -220,5 +257,6 @@ public final class VoidSight {
         drained = away = 0;
         paleAt = -1000;
         DONE.clear();
+        Dread.forget();
     }
 }

@@ -475,14 +475,6 @@
       }
     ]
   },
-  "void.harden": {
-    "subtitle": "subtitles.arcanes_oublies.void.harden",
-    "sounds": [
-      {
-        "name": "arcanes_oublies:umbra/harden"
-      }
-    ]
-  },
   "void.shift": {
     "subtitle": "subtitles.arcanes_oublies.void.shift",
     "sounds": [

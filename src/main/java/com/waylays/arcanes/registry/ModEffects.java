@@ -67,6 +67,9 @@ public final class ModEffects {
             () -> new com.waylays.arcanes.effect.ScreenFxEffect(0x9AC8F0));
     public static final DeferredHolder<MobEffect, MobEffect> STAINS = EFFECTS.register("stains",
             () -> new com.waylays.arcanes.effect.ScreenFxEffect(0x6A3018));
+    /** The dread of the Void (see client/render/umbra/Dread): less light, one's own heart, someone at the edge of sight. Given by /void peur too. */
+    public static final DeferredHolder<MobEffect, MobEffect> DREAD = EFFECTS.register("dread",
+            () -> new com.waylays.arcanes.effect.ScreenFxEffect(0x101014));
     /** The Void: its hold on those it takes out of the world. */
     public static final DeferredHolder<MobEffect, MobEffect> VOID_HELD = EFFECTS.register("void_held", com.waylays.arcanes.effect.VoidHeldEffect::new);
     /** Earth and Stone: granite worn, a cage's hold, a colossus's strength and its roots, and what a titan's hand costs. */
