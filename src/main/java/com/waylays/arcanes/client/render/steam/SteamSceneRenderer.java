@@ -99,7 +99,7 @@ public class SteamSceneRenderer extends EntityRenderer<SteamScene> {
             Entity held = e.target();
             Vec3 end = (held != null ? SteamArms.middle(held, pt) : e.end()).subtract(origin);
             Vec3 from = hand.subtract(caster.getViewVector(pt).scale(.35));
-            Machines.claw(ps, b, from.toVector3f(), from.lerp(end, out).toVector3f(), held != null ? .75f : since < 3 ? 0 : .9f, held != null ? 1.5f : 1.1f, .4f, light);
+            Machines.claw(ps, b, from.toVector3f(), from.lerp(end, out).toVector3f(), held != null ? .75f : since < 3 ? 0 : .9f, held != null ? 1.5f : 1.1f, .4f, e.age(pt), light);
         }
         switch (form) {
             case CANNON -> {

@@ -161,6 +161,15 @@ public final class Piece {
         return this;
     }
 
+    /** What is built in blocks, in that colour, by its own light. */
+    void drawIn(PoseStack ps, MultiBufferSource buffer, int color) {
+        for (Baked b : blocks) {
+            if (b != null) {
+                b.draw(SteamLook.bright(buffer, Skin.SHEET), ps.last(), 1, color, FULL);
+            }
+        }
+    }
+
     /** {@code light}, as if a lamp of that strength (0 to 15) were at it. */
     private static int lit(int light, float lamp) {
         return light & 0xFFFF0000 | Math.max(light & 0xFFFF, Math.min(240, Math.round(lamp * 16)));

@@ -21,7 +21,7 @@ import java.util.Map;
  * hold their relief in their alpha. The alpha drawn with is how much they do not glow from within (see {@link Metal#lit}).
  */
 public abstract class SteamLook extends RenderType {
-    private static final Map<ResourceLocation, RenderType> TYPES = new HashMap<>(), PAPER = new HashMap<>(), PIXELS = new HashMap<>();
+    private static final Map<ResourceLocation, RenderType> TYPES = new HashMap<>(), PAPER = new HashMap<>(), PIXELS = new HashMap<>(), BRIGHT = new HashMap<>();
     @Nullable
     private static ShaderInstance shader;
 
@@ -54,6 +54,16 @@ public abstract class SteamLook extends RenderType {
                         .setCullState(NO_CULL)
                         .setLightmapState(LIGHTMAP)
                         .setOverlayState(OVERLAY)
+                        .createCompositeState(true))));
+    }
+
+    /** What is built in blocks and shines by itself: its own colour, whatever the light and however it is turned. */
+    public static VertexConsumer bright(MultiBufferSource buffer, ResourceLocation texture) {
+        return buffer.getBuffer(BRIGHT.computeIfAbsent(texture, t -> create(ArcanesOublies.MODID + "_entity_solid_bright_blocks", DefaultVertexFormat.NEW_ENTITY,
+                VertexFormat.Mode.QUADS, 1536, false, false, CompositeState.builder()
+                        .setShaderState(RENDERTYPE_EYES_SHADER)
+                        .setTextureState(new TextureStateShard(t, false, false))
+                        .setCullState(NO_CULL)
                         .createCompositeState(true))));
     }
 

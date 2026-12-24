@@ -14,10 +14,12 @@ import org.joml.Vector3f;
 enum Skin {
     /** Violet enamel framed in gold; plain gold; gold worked all over; steel; dark iron; copper; a violet stone; a wheel's face; wine leather; bronze. */
     ENAMEL(0, 0), GOLD(16, 0), CHASED(32, 0), STEEL(48, 0), IRON(0, 16), COPPER(16, 16), GEM(32, 16), DIAL(48, 16), LEATHER(0, 32), BRONZE(16, 32),
-    /** Violet enamel alone; pink enamel alone; a pink panel in a violet frame; a pink stone. */
-    SHELL(0, 48), ROSE(16, 48), PANEL(32, 48), ROSE_GEM(48, 48),
+    /** Violet enamel alone; a pink stone. */
+    SHELL(0, 48), ROSE_GEM(48, 48),
     /** The shell of a link of the harness's arms and its neck: small pictures, each whole on every face. */
-    LINK(32, 32, 6, 4), NECK(40, 32, 6, 4);
+    LINK(32, 32, 6, 4), NECK(40, 32, 6, 4),
+    /** The energy that runs through the prosthesis, white: it takes the colour it is drawn in. */
+    ENERGY(48, 32, 4, 4);
 
     static final ResourceLocation SHEET = Metal.tex("blocks");
     private static final float SIDE = 64;
@@ -44,8 +46,8 @@ enum Skin {
     /** How it is lit when what it is on glows: 0 not at all, 1 a little (enamel), 2 from within (a stone). */
     int glow() {
         return switch (this) {
-            case GEM, ROSE_GEM -> 2;
-            case ENAMEL, SHELL, ROSE, PANEL, LINK -> 1;
+            case GEM, ROSE_GEM, ENERGY -> 2;
+            case ENAMEL, SHELL, LINK -> 1;
             default -> 0;
         };
     }

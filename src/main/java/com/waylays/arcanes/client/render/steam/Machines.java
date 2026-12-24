@@ -996,7 +996,7 @@ final class Machines {
     }
 
     /** The claw run out from {@code a} to {@code e} on tubes that slide out of one another, {@code closed} on what is there. */
-    static void claw(PoseStack ps, MultiBufferSource b, Vector3f a, Vector3f e, float closed, float scale, float glow, int light) {
+    static void claw(PoseStack ps, MultiBufferSource b, Vector3f a, Vector3f e, float closed, float scale, float glow, float time, int light) {
         float len = a.distance(e);
         if (len < .05f) {
             return;
@@ -1004,7 +1004,7 @@ final class Machines {
         ps.pushPose();
         ps.translate(a.x, a.y, a.z);
         com.waylays.arcanes.client.render.BoneRender.alignUp(ps, new Vector3f(e).sub(a).div(len));
-        SteamArm.runOut(ps, b, len, closed, scale, glow, light);
+        SteamArm.runOut(ps, b, len, closed, scale, glow, time, light);
         ps.popPose();
     }
 }

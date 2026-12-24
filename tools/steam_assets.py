@@ -407,9 +407,7 @@ def blocks():
     tile(16, 32, BRONZES)
     # Enamel alone, for a shell whose gold edge is a block of its own
     tile(0, 48, VIOLETS, grain=.06)
-    # Pink enamel alone; a pink panel in a violet frame; a pink stone
-    tile(16, 48, ROSES, grain=.06)
-    tile(32, 48, ROSES, frame=VIOLETS, grain=.06)
+    # A pink stone
     tile(48, 48, ROSES, ("............", ".ll.........", ".lLL........", "..L.........", "............", "............", "............", "............", ".........D..", "........DD..",
                          ".......DD...", "............"), mid=4, grain=0)
     # The links of the harness's arms, 6 x 4: a shell of enamel between two edges of gold; the dark neck between two shells
@@ -419,6 +417,10 @@ def blocks():
     for y in range(4):
         for x in range(6):
             img.putpixel((40 + x, 32 + y), BRONZES[(3, 2, 2, 1)[y] - (1 if x == 5 else 0) + (1 if x == 1 else 0)])
+    # The energy that runs through the prosthesis, 4 x 4: nearly white, for the colour it is drawn in (SteamArm#flow)
+    for y in range(4):
+        for x in range(4):
+            img.putpixel((48 + x, 32 + y), (255, 255, 255) if x in (1, 2) else (226, 206, 222))
     g.save(img, "textures/entity/steam/blocks.png")
 
 
