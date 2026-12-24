@@ -354,73 +354,137 @@ ROSES = [(92, 22, 72), (142, 40, 106), (194, 66, 144), (232, 102, 178), (250, 15
 GEMS = [(98, 44, 176), (138, 72, 224), (176, 108, 250), (208, 152, 255), (234, 200, 255), (255, 244, 255)]
 
 
+PATINA = [(40, 92, 84), (62, 128, 114), (96, 166, 146)]
+
+
+
+def _emblem():
+    """Inlaid at the middle of the great plates, 9 x 7: a lozenge of gold (g lit, G in shadow) in a line cut dark (d)."""
+    return ("....d....", "..ddgdd..", ".dggdgGd.", "dggd.dGGd", ".dggdGGd.", "..ddGdd..", "....d....")
+
+
 def blocks():
-    """64 x 64: the materials of the arms built in blocks (client/render/steam/Skin), 16 x 16 each, drawn pixel by pixel: an
-    edge lit above and on the left, dark below and on the right, kept as it is round a face of any size; what is in their
-    middle stays in the middle of it."""
+    """128 x 128: the materials of the arms built in blocks (client/render/steam/Skin), 32 x 32 each, painted as metal: an
+    edge that catches the light above and on the left and falls into shadow below and on the right, a second line within it,
+    rivets in the corners, a sheen across, and what is particular to each (engraving, hammer marks, brushing, patina). Their
+    edge is kept as it is round a face of any size; what is in their middle stays in the middle of it."""
     rng = np.random.default_rng(4400)
-    img = Image.new("RGB", (64, 64), VIOLETS[1])
+    img = Image.new("RGB", (128, 128), VIOLETS[1])
 
-    def tile(tx, ty, ramp, art=None, frame=None, mid=3, grain=.10):
-        for y in range(16):
-            for x in range(16):
-                level = mid
-                if frame is None:
-                    if x == 0 or y == 0:
-                        level = mid + 1
-                    if x == 15 or y == 15:
-                        level = mid - 2
-                    elif (x == 1 or y == 1) and not (x == 0 or y == 0):
-                        level = mid
-                if 1 < x < 14 and 1 < y < 14:
-                    level = mid + (1 if x + y < 11 else 0) - (1 if x + y > 20 else 0)
-                    if rng.random() < grain:
-                        level += int(rng.choice((-1, 1)))
-                c = ramp[max(0, min(5, level))]
-                if frame is not None:
-                    if x in (0, 15) or y in (0, 15):
-                        c = frame[4] if (x == 0 or y == 0) and x != 15 and y != 15 else frame[2]
-                    elif x in (1, 14) or y in (1, 14):
-                        c = ramp[0]
-                img.putpixel((tx + x, ty + y), c)
-        for y, row in enumerate(art or ()):
-            for x, k in enumerate(row):
-                if k != ".":
-                    img.putpixel((tx + 2 + x, ty + 2 + y), {"g": GOLDS[4], "G": GOLDS[2], "d": ramp[0], "D": ramp[1], "l": ramp[5], "L": ramp[4]}[k])
+    def tile(tx, ty, ramp, rivets=None, sheen=1.0, hammer=0, brush=0, art=None, colours=None, patina=0, line=False):
+        lvl = np.full((32, 32), 2.75)
+        yy, xx = np.mgrid[0:32, 0:32]
+        # Two streaks of light across it, darker towards its lower right corner
+        d = xx + yy * .8
+        lvl += sheen * (.95 * np.exp(-((d - 18) / 4.2) ** 2) + .55 * np.exp(-((d - 30) / 1.8) ** 2)) - .55 * np.clip((d - 34) / 18, 0, 1)
+        if hammer:
+            for _ in range(hammer):
+                x, y = rng.integers(3, 28, 2)
+                lvl[y, x] += .8
+                lvl[y + 1, x + 1] -= .8
+                lvl[y, x + 1] += .3
+        if brush:
+            lvl += np.repeat(rng.normal(0, brush, (32, 1)), 32, 1) + rng.normal(0, brush * .4, (32, 32))
+        if line:
+            # A line cut along the border, its lower lip lit
+            for i in range(5, 27):
+                for (x, y, v) in ((i, 5, 1.0), (i, 26, 1.0), (5, i, 1.0), (26, i, 1.0)):
+                    lvl[y, x] = v
+                for (x, y) in ((i, 6), (6, i)):
+                    if 5 < i < 26:
+                        lvl[y, x] = max(lvl[y, x], 4)
+        # The edges last
+        lvl[0, :], lvl[:, 0] = 4.9, 4.7
+        lvl[1, 1:31], lvl[1:31, 1] = 3.9, 3.7
+        lvl[31, :], lvl[:, 31] = .6, .9
+        lvl[30, 1:31], lvl[1:31, 30] = 1.6, 1.8
+        lvl[0, 31] = lvl[31, 0] = 2.4
+        lvl[0, 0] = 5.4
+        rgb = np.array([[ramp[int(np.clip(round(v), 0, 5))] for v in row] for row in lvl], dtype=np.uint8)
+        if patina:
+            for _ in range(patina):
+                x, y = int(rng.integers(2, 30)), int(27 + rng.integers(0, 4)) if rng.random() < .7 else int(rng.integers(2, 30))
+                rgb[min(y, 30), x] = PATINA[int(rng.integers(0, 3))]
+        if rivets is not None:
+            for (x, y) in ((3, 3), (27, 3), (3, 27), (27, 27)):
+                rgb[y:y + 2, x:x + 2] = rivets[4]
+                rgb[y, x] = rivets[5]
+                rgb[y + 1, x + 1] = rivets[2]
+                rgb[y + 2, x:x + 3] = ramp[1]
+                rgb[y:y + 2, x + 2] = ramp[1]
+        if art:
+            oy, ox = 16 - len(art) // 2, 16 - len(art[0]) // 2
+            for y, row in enumerate(art):
+                for x, k in enumerate(row):
+                    if k != ".":
+                        rgb[oy + y, ox + x] = colours[k]
+        img.paste(Image.fromarray(rgb), (tx, ty))
 
-    # Violet enamel framed in gold, a gold flourish at its middle
-    tile(0, 0, VIOLETS, ("............", ".g........g.", "..G......G..", "............", ".....gg.....", "...g.gG.g...", "...gGGGGG...", ".....GG.....", "............",
-                         "..G......G..", ".G........G.", "............"), frame=GOLDS)
-    tile(16, 0, GOLDS)
-    # Gold worked all over: scrolls sunk into it
-    tile(32, 0, GOLDS, ("DD..DD..DD..", "D.L.D.L.D.L.", ".LL..LL..LL.", "..DD..DD..DD", ".LD.LD.LD.LD", "LL..LL..LL..", "DD..DD..DD..", "D.L.D.L.D.L.", ".LL..LL..LL.", "..DD..DD..DD",
-                         ".LD.LD.LD.LD", "LL..LL..LL.."), grain=0)
-    tile(48, 0, STEELS)
-    tile(0, 16, IRONS)
-    tile(16, 16, COPPERS)
-    tile(32, 16, GEMS, ("............", ".ll.........", ".lLL........", "..L.........", "............", "............", "............", "............", ".........D..", "........DD..",
-                        ".......DD...", "............"), mid=2, grain=0)
-    # A wheel's face: its hub, its spokes
-    tile(48, 16, GOLDS, (".....DD.....", ".....DD.....", "..d..DD..d..", "...d.DD.d...", "....dLLd....", "DDDDLddLDDDD", "DDDDLddLDDDD", "....dLLd....", "...d.DD.d...",
-                         "..d..DD..d..", ".....DD.....", ".....DD....."), grain=0)
-    tile(0, 32, LEATHERS)
-    tile(16, 32, BRONZES)
-    # Enamel alone, for a shell whose gold edge is a block of its own
-    tile(0, 48, VIOLETS, grain=.06)
-    # A pink stone
-    tile(48, 48, ROSES, ("............", ".ll.........", ".lLL........", "..L.........", "............", "............", "............", "............", ".........D..", "........DD..",
-                         ".......DD...", "............"), mid=4, grain=0)
-    # The links of the harness's arms, 6 x 4: a shell of enamel between two edges of gold; the dark neck between two shells
-    for y, row in enumerate(((4, 4, 5, 4, 4, 3), None, None, (2, 2, 3, 2, 2, 1))):
-        for x in range(6):
-            img.putpixel((32 + x, 32 + y), GOLDS[row[x]] if row else VIOLETS[(4, 3, 4, 3, 3, 2)[x] - (y - 1)])
-    for y in range(4):
-        for x in range(6):
-            img.putpixel((40 + x, 32 + y), BRONZES[(3, 2, 2, 1)[y] - (1 if x == 5 else 0) + (1 if x == 1 else 0)])
+    inlay = {"g": GOLDS[5], "G": GOLDS[3], "d": BRONZES[0]}
+    # Violet enamel in a gold frame; polished gold; bronze engraved and inlaid; brushed steel
+    tile(0, 0, VIOLETS, sheen=1.5)
+    frame = np.array(img.crop((0, 0, 32, 32)))
+    for i in range(32):
+        for (x, y, c) in ((i, 0, 5), (0, i, 4), (i, 31, 1), (31, i, 2), (i, 1, 3), (1, i, 3), (i, 30, 2), (30, i, 2)):
+            frame[y, x] = GOLDS[c]
+        if 1 < i < 30:
+            for (x, y) in ((i, 2), (2, i), (i, 29), (29, i)):
+                frame[y, x] = VIOLETS[0]
+    img.paste(Image.fromarray(frame), (0, 0))
+    tile(32, 0, GOLDS, sheen=1.25)
+    tile(64, 0, BRONZES, rivets=GOLDS, art=_emblem(), colours=inlay, brush=.16)
+    tile(96, 0, STEELS, sheen=.4, brush=.22)
+    # Dark iron; hammered copper with its patina; a violet stone and a pink one, cut in facets
+    tile(0, 32, IRONS, rivets=STEELS, brush=.2)
+    tile(32, 32, COPPERS, rivets=GOLDS, hammer=16, patina=11)
+    for tx, ty, ramp in ((64, 32, GEMS), (96, 32, ROSES)):
+        for y in range(32):
+            for x in range(32):
+                e = min(x, y, 31 - x, 31 - y)
+                if e < 9:
+                    v = 5 if y == e and x != e else 3.6 if x == e else 1 if 31 - y == e else 1.9
+                    v += .7 if e in (0, 8) and v > 3 else 0
+                else:
+                    v = 3.2 + (1.4 if x + y < 27 else 0) - (.8 if x + y > 37 else 0)
+                img.putpixel((tx + x, ty + y), ramp[max(0, min(5, round(v)))])
+        for (x, y) in ((11, 11), (12, 11), (11, 12), (13, 11), (12, 12), (18, 19)):
+            img.putpixel((tx + x, ty + y), (255, 255, 255))
+    # A wheel's face: its rim, its spokes, its hub, the dark between them
+    for y in range(32):
+        for x in range(32):
+            dx, dy = x - 15.5, y - 15.5
+            r, turn = math.hypot(dx, dy), math.degrees(math.atan2(dy, dx)) % 60
+            spoke = min(turn, 60 - turn) * r < 105
+            v = (3.4 if r < 4 else 1.2 if r < 5 else (2.9 if spoke else .2) if r < 10.5 else 3.2) - .055 * (dx + dy) + (1 if 13 < r < 14.2 else 0)
+            img.putpixel((x, 64 + y), GOLDS[max(0, min(5, round(v)))] if v > .4 or r < 5 else IRONS[0])
+    # Wine leather, stitched; plain bronze, brushed and riveted; violet enamel alone
+    tile(32, 64, LEATHERS, sheen=.4, hammer=26)
+    for i in range(3, 29, 3):
+        for (x, y) in ((i, 3), (i, 28), (3, i), (28, i)):
+            img.putpixel((32 + x, 64 + y), GOLDS[4])
+    tile(64, 64, BRONZES, rivets=GOLDS, brush=.24, sheen=.9)
+    tile(96, 64, VIOLETS, sheen=1.7)
+    # A beaded edge of gold, for thin lines: bead after bead, lit above, dark between
+    for y in range(32):
+        for x in range(32):
+            k = x % 4
+            up = min(y, 31 - y)
+            v = (4.8, 4.2, 3.0, 1.2)[k] if 0 < up else (5.2, 4.4, 3.4, 2.2)[k]
+            v -= 0 if y < 16 else 1.3 if y < 31 else 2.2
+            img.putpixel((x, 96 + y), GOLDS[max(0, min(5, round(v)))])
+    # The links of the harness's arms, 9 x 6: a shell of enamel between two edges of gold; the dark neck between two shells
+    shell = ("545454543", None, None, None, None, "323232321")
+    for y, row in enumerate(shell):
+        for x in range(9):
+            glint = 2 if (x, y) in ((1, 1), (2, 1), (1, 2)) else 0
+            img.putpixel((32 + x, 96 + y), GOLDS[int(row[x])] if row else VIOLETS[max(0, min(5, (4, 3, 3, 4, 3, 3, 3, 2, 1)[x] - (y - 1) // 2 + glint))])
+    for y in range(6):
+        for x in range(9):
+            img.putpixel((48 + x, 96 + y), BRONZES[max(0, (3, 1, 3, 1, 2, 0)[y] - (1 if x > 6 else 0) + (1 if x == 1 else 0))])
     # The energy that runs through the prosthesis, 4 x 4: nearly white, for the colour it is drawn in (SteamArm#flow)
     for y in range(4):
         for x in range(4):
-            img.putpixel((48 + x, 32 + y), (255, 255, 255) if x in (1, 2) else (226, 206, 222))
+            img.putpixel((64 + x, 96 + y), (255, 255, 255) if x in (1, 2) else (214, 186, 208))
     g.save(img, "textures/entity/steam/blocks.png")
 
 

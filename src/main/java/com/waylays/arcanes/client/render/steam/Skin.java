@@ -7,28 +7,31 @@ import net.minecraft.resources.ResourceLocation;
 import org.joml.Vector3f;
 
 /**
- * The materials of what is built in blocks (the arcane prosthesis, the harness's arms): 16 x 16 pixels each on one small
+ * The materials of what is built in blocks (the arcane prosthesis, the harness's arms): 32 x 32 pixels each on one small
  * sheet (tools/steam_assets.py, {@code blocks}). A block's face shows them pixel for pixel, whatever its size: their edge
- * (two pixels wide; one on a small face) goes round it, and what is in their middle stays in its middle.
+ * (seven pixels wide, its rivets in it; less on a small face) goes round it, and what is in their middle stays in its
+ * middle. Each is a little darker towards the bottom, as if what is over the next cast its shadow on it.
  */
 enum Skin {
-    /** Violet enamel framed in gold; plain gold; gold worked all over; steel; dark iron; copper; a violet stone; a wheel's face; wine leather; bronze. */
-    ENAMEL(0, 0), GOLD(16, 0), CHASED(32, 0), STEEL(48, 0), IRON(0, 16), COPPER(16, 16), GEM(32, 16), DIAL(48, 16), LEATHER(0, 32), BRONZE(16, 32),
-    /** Violet enamel alone; a pink stone. */
-    SHELL(0, 48), ROSE_GEM(48, 48),
+    /** Violet enamel framed in gold; polished gold; bronze inlaid with a wheel of gold; brushed steel. */
+    ENAMEL(0, 0), GOLD(32, 0), CHASED(64, 0), STEEL(96, 0),
+    /** Dark iron; hammered copper with its patina; a violet stone; a pink one (their facets whole on every face). */
+    IRON(0, 32), COPPER(32, 32), GEM(64, 32, 32, 32), ROSE_GEM(96, 32, 32, 32),
+    /** A wheel's face; stitched leather; plain bronze, riveted; violet enamel alone; a beaded edge of gold, for thin lines. */
+    DIAL(0, 64), LEATHER(32, 64), BRONZE(64, 64), SHELL(96, 64), TRIM(0, 96),
     /** The shell of a link of the harness's arms and its neck: small pictures, each whole on every face. */
-    LINK(32, 32, 6, 4), NECK(40, 32, 6, 4),
+    LINK(32, 96, 9, 6), NECK(48, 96, 9, 6),
     /** The energy that runs through the prosthesis, white: it takes the colour it is drawn in. */
-    ENERGY(48, 32, 4, 4);
+    ENERGY(64, 96, 4, 4);
 
     static final ResourceLocation SHEET = Metal.tex("blocks");
-    private static final float SIDE = 64;
+    private static final float SIDE = 128;
     private static final int FULL = 0xF000F0;
     private final int u, v, w, h;
     private final boolean whole;
 
     Skin(int u, int v) {
-        this(u, v, 16, 16, false);
+        this(u, v, 32, 32, false);
     }
 
     Skin(int u, int v, int w, int h) {
@@ -86,14 +89,21 @@ enum Skin {
      */
     private static float[] cuts(float n) {
         n = Math.max(1, Math.round(n));
-        float e = n >= 9 ? 2 : n >= 3 ? 1 : n / 2, mid = Math.min(12, n - 2 * e);
-        return new float[] {0, e / n, 1 - e / n, 1, 0, e, 8 - mid / 2, 8 + mid / 2, 16 - e, 16};
+        float e = n >= 17 ? 7 : n >= 8 ? 2 : n >= 3 ? 1 : n / 2, mid = Math.min(32 - 2 * e, n - 2 * e);
+        return new float[] {0, e / n, 1 - e / n, 1, 0, e, 16 - mid / 2, 16 + mid / 2, 32 - e, 32};
     }
 
     private void part(VertexConsumer c, PoseStack.Pose p, Vector3f o, Vector3f a, Vector3f d, Vector3f n, float a0, float a1, float d0, float d1, float s0, float s1, float t0, float t1) {
         // A hair within the picture's own pixels, or its neighbour's would show along the seams
         float i = .02f, u0 = (u + s0 + i) / SIDE, u1 = (u + s1 - i) / SIDE, v0 = (v + t0 + i) / SIDE, v1 = (v + t1 - i) / SIDE;
-        BossMesh.quad(c, p, at(o, a, d, a0, d0), at(o, a, d, a0, d1), at(o, a, d, a1, d1), at(o, a, d, a1, d0), u0, v0, u0, v1, u1, v1, u1, v0, 0xFFFFFFFF, 0xFFFFFFFF, FULL, n);
+        boolean side = n.y == 0 && this != ENERGY;
+        BossMesh.quad(c, p, at(o, a, d, a0, d0), at(o, a, d, a1, d0), at(o, a, d, a1, d1), at(o, a, d, a0, d1), u0, v0, u1, v0, u1, v1, u0, v1, side ? shade(d0) : -1, side ? shade(d1) : -1, FULL, n);
+    }
+
+    /** White at the top of a side, a cool grey at its bottom. */
+    private static int shade(float down) {
+        int g = Math.round(255 - 74 * down * down);
+        return 0xFF000000 | g << 16 | Math.max(0, g - 6) << 8 | Math.min(255, g + 4);
     }
 
     private static Vector3f at(Vector3f o, Vector3f a, Vector3f d, float s, float t) {

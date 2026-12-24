@@ -34,9 +34,9 @@ final class SteamArm {
 
     private static Piece shoulder, upper, elbow, cog, fore, cuff, palm, bone, tip, collar, barrel, muzzle, heart, post, stump, frame, roof, claw, clawBase, fist, seat, tubeWide, tubeNarrow, coilWide, coilNarrow, cell;
 
-    /** A piece in sixteenths of a block, two pixels to each. */
+    /** A piece in sixteenths of a block, three pixels to each. */
     private static Piece built(java.util.function.Consumer<Piece> maker) {
-        return Piece.built(2, maker);
+        return Piece.built(3, maker);
     }
 
     /** A pink stone in its thin gold setting on the face that looks along {@code -X} at {@code x}, about (y, z), {@code r} to its edge. */
@@ -67,42 +67,71 @@ final class SteamArm {
     private static void make() {
         shoulder = built(p -> {
             p.ps.translate(OUT, 0, 0);
-            // A square pauldron in two steps, a rim of gold, two plates out from under each other
-            p.slab(Skin.BRONZE, 2.9f, -3.2f, -1).slab(Skin.GOLD, 2.2f, -4, -3.2f).slab(Skin.COPPER, .7f, -4.5f, -4);
-            p.slab(Skin.GOLD, 3.1f, -1, -.5f).slab(Skin.COPPER, 2.65f, -.5f, .8f).slab(Skin.SHELL, 2.3f, .8f, 1.5f).slab(Skin.GOLD, 2.4f, 1.5f, 1.9f);
-            posts(p, Skin.COPPER, 2.2f, 3.05f, -3.3f, -1);
-            set(p, -2.9f, -2.1f, 0, .8f);
+            // Its body, and on it a cap in two steps
+            p.slab(Skin.BRONZE, 2.5f, -3, -.6f).slab(Skin.TRIM, 2.45f, -3.35f, -2.95f).slab(Skin.COPPER, 2, -3.8f, -3.35f).slab(Skin.GOLD, .9f, -4.2f, -3.8f);
+            // Three great plates hung from it, flared outwards like a pauldron's: over the arm, before it and behind it
+            for (int k = -1; k <= 1; k++) {
+                float half = k == 0 ? 2.5f : 2.1f, tall = k == 0 ? 3.7f : 3;
+                p.ps.pushPose();
+                p.ps.mulPose(Axis.YP.rotation(k * Mth.HALF_PI));
+                p.ps.translate(-2.45f, -3.1f, 0);
+                p.ps.mulPose(Axis.ZP.rotation(k == 0 ? .21f : .15f));
+                p.cube(k == 0 ? Skin.BRONZE : Skin.COPPER, -.55f, 0, -half, 0, tall, half);
+                p.cube(Skin.TRIM, -.75f, tall - .05f, -half - .15f, .1f, tall + .4f, half + .15f).cube(Skin.GOLD, -.7f, -.25f, -half - .1f, .1f, .1f, half + .1f);
+                if (k == 0) {
+                    set(p, -.55f, 1.85f, 0, .85f);
+                } else {
+                    // A wheel standing out of it, a little stone at its hub
+                    p.ps.translate(-.65f, 1.6f, 0);
+                    p.ps.mulPose(Axis.YP.rotation(Mth.HALF_PI));
+                    p.blockWheel(Skin.GOLD, Skin.GOLD, 1.05f, .22f).cube(Skin.ROSE_GEM, -.35f, -.35f, -.5f, .35f, .35f, .5f);
+                }
+                p.ps.popPose();
+            }
+            // What shows under them
+            p.slab(Skin.BRONZE, 2.25f, -.6f, .9f).slab(Skin.GOLD, 2.35f, .8f, 1.1f).slab(Skin.SHELL, 2, 1.1f, 1.9f);
         });
         upper = built(p -> {
             p.ps.translate(OUT, 0, 0);
-            p.slab(Skin.SHELL, 1.5f, 1.9f, 4.4f);
-            posts(p, Skin.BRONZE, .55f, 1.85f, 1.9f, 4.4f);
+            p.slab(Skin.SHELL, 1.4f, 1.9f, 4.5f);
+            posts(p, Skin.BRONZE, .5f, 1.75f, 1.9f, 4.5f);
         });
         elbow = built(p -> {
-            p.slab(Skin.COPPER, 1.5f, -1.2f, 1.1f);
-            set(p, -1.5f, 0, 0, .75f);
-            // The guard behind it: a plate, and one that stands up out of it
-            p.cube(Skin.BRONZE, -1.2f, -1.6f, 1.4f, 1.2f, 1, 2.1f).cube(Skin.GOLD, -.6f, -2.7f, 1.6f, .6f, -1.6f, 2.3f);
+            // An axle across it, eight-sided, its wheel outside round a stone
+            p.cube(Skin.GOLD, -1.55f, -1.2f, -1.2f, 1.55f, 1.2f, 1.2f);
+            p.ps.pushPose();
+            p.ps.mulPose(Axis.XP.rotation(Mth.PI / 4));
+            p.cube(Skin.COPPER, -1.45f, -1.2f, -1.2f, 1.45f, 1.2f, 1.2f);
+            p.ps.popPose();
+            p.cube(Skin.ROSE_GEM, -2.45f, -.6f, -.6f, -1.5f, .6f, .6f);
+            // The guard behind it, leaning away from the arm: a plate, and a point of gold that stands up out of it
+            p.ps.translate(0, .9f, 1.5f);
+            p.ps.mulPose(Axis.XP.rotation(-.22f));
+            p.cube(Skin.BRONZE, -1.2f, -2.4f, 0, 1.2f, 0, .6f).cube(Skin.TRIM, -1.3f, -.2f, -.1f, 1.3f, .15f, .7f).cube(Skin.GOLD, -.7f, -3.2f, .1f, .7f, -2.4f, .65f);
         });
-        cog = built(p -> p.blockWheel(Skin.DIAL, Skin.GOLD, 1.4f, .3f));
+        cog = built(p -> p.blockWheel(Skin.DIAL, Skin.GOLD, 1.75f, .22f));
         fore = built(p -> {
-            p.slab(Skin.GOLD, 1.95f, .8f, 1.2f).slab(Skin.SHELL, 1.5f, 1.2f, 4.4f);
-            posts(p, Skin.COPPER, .55f, 1.85f, 1.2f, 4.4f);
-            // Two rams along it, in front
+            // Two storeys: broad by the elbow, slimmer to the wrist
+            p.slab(Skin.TRIM, 2.15f, .85f, 1.2f).slab(Skin.SHELL, 1.55f, 1.2f, 3.1f).slab(Skin.SHELL, 1.35f, 3.1f, 4.45f);
+            posts(p, Skin.COPPER, .5f, 2, 1.2f, 3.1f);
+            posts(p, Skin.BRONZE, .5f, 1.7f, 3.1f, 4.45f);
             for (int s = -1; s <= 1; s += 2) {
-                p.cube(Skin.GOLD, s * 1.2f - .4f, 1.2f, -2.3f, s * 1.2f + .4f, 2.3f, -1.75f).cube(Skin.STEEL, s * 1.2f - .25f, 2.3f, -2.1f, s * 1.2f + .25f, 4.4f, -1.75f);
+                // Two pipes behind it, held by a clamp
+                p.cube(Skin.COPPER, s * 1.1f - .28f, .4f, 1.9f, s * 1.1f + .28f, 4.5f, 2.4f);
             }
+            p.cube(Skin.GOLD, -1.55f, 3.5f, 1.65f, 1.55f, 3.85f, 2.5f);
         });
         cuff = built(p -> {
-            p.slab(Skin.BRONZE, 1.95f, -.7f, .2f).slab(Skin.GOLD, 2.1f, .2f, .6f);
-            setRound(p, 1.95f, -.25f, .3f);
+            p.slab(Skin.COPPER, 1.9f, -.7f, .2f).slab(Skin.TRIM, 2.1f, .2f, .6f);
+            setRound(p, 1.9f, -.25f, .28f);
         });
         palm = built(p -> {
-            p.cube(Skin.BRONZE, -.8f, .5f, -1.5f, .8f, 2.2f, 1.5f).cube(Skin.GOLD, -.9f, 2.1f, -1.55f, .9f, 2.6f, 1.55f);
-            set(p, -.8f, 1.2f, 0, .4f);
+            p.cube(Skin.BRONZE, -.75f, .5f, -1.45f, .75f, 2.2f, 1.45f).cube(Skin.TRIM, -.9f, 2.1f, -1.6f, .9f, 2.55f, 1.6f);
+            // A plate on the back of the hand, a stone in it
+            p.cube(Skin.GOLD, -1, .6f, -1.15f, -.7f, 2, 1.15f).cube(Skin.ROSE_GEM, -1.3f, .85f, -.45f, -.9f, 1.75f, .45f);
         });
-        bone = built(p -> p.cube(Skin.COPPER, -.42f, 0, -.45f, .42f, 1.35f, .45f));
-        tip = built(p -> p.cube(Skin.GOLD, -.46f, -.1f, -.47f, .46f, .25f, .47f).cube(Skin.BRONZE, -.38f, .25f, -.4f, .38f, 1.3f, .4f));
+        bone = built(p -> p.cube(Skin.COPPER, -.42f, 0, -.44f, .42f, 1.35f, .44f));
+        tip = built(p -> p.cube(Skin.GOLD, -.48f, -.12f, -.48f, .48f, .25f, .48f).cube(Skin.BRONZE, -.37f, .25f, -.39f, .37f, 1.05f, .39f).cube(Skin.GOLD, -.26f, 1.05f, -.28f, .26f, 1.4f, .28f));
         collar = built(p -> {
             p.slab(Skin.BRONZE, 1.6f, .3f, 1.1f);
             p.ps.translate(0, .7f, 0);
@@ -112,28 +141,29 @@ final class SteamArm {
         barrel = built(p -> {
             // The chamber: four posts round a stone, then the barrel in its hoops
             posts(p, Skin.GOLD, .95f, 1.55f, 1, 3);
-            p.slab(Skin.GOLD, 1.6f, 2.9f, 3.6f).slab(Skin.SHELL, 1.05f, 3.6f, 6.5f);
+            p.slab(Skin.BRONZE, 1.5f, 2.9f, 3.4f).slab(Skin.TRIM, 1.65f, 3.3f, 3.65f).slab(Skin.SHELL, 1.05f, 3.6f, 6.5f);
             posts(p, Skin.COPPER, .45f, 1.35f, 3.6f, 6.5f);
+            p.slab(Skin.TRIM, 1.5f, 4.9f, 5.25f);
         });
         muzzle = built(p -> {
             // Square, wider at its mouth, hollow, a line of gold round it
-            p.slab(Skin.GOLD, 1.5f, 6.4f, 7);
+            p.slab(Skin.TRIM, 1.6f, 6.4f, 6.8f).slab(Skin.IRON, 1.5f, 6.8f, 7);
             for (int k = 0; k < 4; k++) {
                 p.ps.pushPose();
                 p.ps.mulPose(Axis.YP.rotation(k * Mth.HALF_PI));
-                p.cube(Skin.BRONZE, -2, 6.9f, -2, 1.3f, 8, -1.3f).cube(Skin.GOLD, -2.1f, 8, -2.1f, 1.3f, 8.35f, -1.3f).cube(Skin.ROSE_GEM, -.35f, 7.1f, -2.25f, .35f, 7.8f, -1.9f);
+                p.cube(Skin.BRONZE, -2, 6.9f, -2, 1.3f, 8, -1.3f).cube(Skin.TRIM, -2.15f, 8, -2.15f, 1.25f, 8.4f, -1.25f).cube(Skin.ROSE_GEM, -.35f, 7.1f, -2.25f, .35f, 7.8f, -1.9f);
                 p.ps.popPose();
             }
         });
         heart = built(p -> p.slab(Skin.ROSE_GEM, .75f, -.75f, .75f));
         post = built(p -> {
             // Its foot in the wrist, a square post in its bands, and the brackets that carry the lantern
-            p.slab(Skin.BRONZE, 1.7f, .1f, 1).slab(Skin.GOLD, 1.2f, 1, 1.7f).slab(Skin.SHELL, .45f, 1.7f, 8.4f);
+            p.slab(Skin.BRONZE, 1.65f, .1f, .8f).slab(Skin.TRIM, 1.75f, .75f, 1.1f).slab(Skin.COPPER, 1.15f, 1.1f, 1.7f).slab(Skin.SHELL, .45f, 1.7f, 8.4f);
             posts(p, Skin.BRONZE, .2f, .65f, 1.7f, 8.4f);
             for (float y : new float[]{2.2f, 5, 7.6f}) {
-                p.slab(Skin.GOLD, .85f, y, y + .5f);
+                p.slab(Skin.TRIM, .85f, y, y + .45f);
             }
-            p.slab(Skin.COPPER, 1.05f, 8.4f, 9.3f).slab(Skin.GOLD, 1.9f, 9.3f, 9.9f);
+            p.slab(Skin.COPPER, 1.05f, 8.4f, 9.3f).slab(Skin.BRONZE, 1.75f, 9.3f, 9.6f).slab(Skin.TRIM, 1.95f, 9.55f, 9.9f);
             for (int k = 0; k < 4; k++) {
                 p.ps.pushPose();
                 p.ps.mulPose(Axis.YP.rotation(k * Mth.HALF_PI));
@@ -147,7 +177,7 @@ final class SteamArm {
             p.slab(Skin.COPPER, .55f, 9.9f, 10.5f);
         });
         roof = built(p -> {
-            p.slab(Skin.GOLD, 2.5f, 14, 14.4f).slab(Skin.BRONZE, 2.35f, 14.4f, 14.9f).slab(Skin.COPPER, 1.9f, 14.9f, 15.6f).slab(Skin.SHELL, 1.25f, 15.6f, 16.2f).slab(Skin.GOLD, .85f, 16.2f, 17).slab(Skin.ROSE_GEM, .45f, 17, 17.9f);
+            p.slab(Skin.TRIM, 2.55f, 14, 14.4f).slab(Skin.BRONZE, 2.35f, 14.4f, 14.9f).slab(Skin.COPPER, 1.9f, 14.9f, 15.6f).slab(Skin.SHELL, 1.25f, 15.6f, 16.2f).slab(Skin.GOLD, .85f, 16.2f, 17).slab(Skin.ROSE_GEM, .45f, 17, 17.9f);
         });
         stump = built(p -> {
             // What is left of the lantern: its posts broken off, each at its own height
@@ -158,7 +188,7 @@ final class SteamArm {
             }
             p.slab(Skin.COPPER, .55f, 9.9f, 10.5f);
         });
-        clawBase = built(p -> p.slab(Skin.BRONZE, 1.75f, .2f, 1.1f).slab(Skin.GOLD, 1.85f, 1.1f, 1.4f).slab(Skin.COPPER, 1.2f, 1.4f, 1.7f).slab(Skin.ROSE_GEM, .6f, 1.7f, 2.2f));
+        clawBase = built(p -> p.slab(Skin.BRONZE, 1.7f, .2f, 1.05f).slab(Skin.TRIM, 1.85f, 1.05f, 1.4f).slab(Skin.COPPER, 1.2f, 1.4f, 1.7f).slab(Skin.ROSE_GEM, .6f, 1.7f, 2.2f));
         claw = built(p -> {
             // One finger of the claw, from its hinge: out, then in, in three straight lengths
             p.cube(Skin.GOLD, -.5f, -.5f, -.75f, .5f, .5f, .75f);
@@ -167,9 +197,9 @@ final class SteamArm {
             p.bar(Skin.BRONZE, 1, 2.8f, .3f, 4.5f, .85f, 1.1f);
             p.bar(Skin.GOLD, .35f, 4.3f, -.6f, 5.35f, .7f, .85f).bar(Skin.STEEL, -.5f, 5.2f, -1.1f, 5.6f, .42f, .52f);
         });
-        seat = built(p -> p.slab(Skin.GOLD, 1.95f, .3f, .9f).slab(Skin.BRONZE, 1.2f, .9f, 1.4f));
+        seat = built(p -> p.slab(Skin.BRONZE, 1.85f, .2f, .65f).slab(Skin.TRIM, 2, .6f, .95f).slab(Skin.COPPER, 1.2f, .95f, 1.4f));
         fist = built(p -> {
-            p.slab(Skin.GOLD, 1.9f, 0, .5f).slab(Skin.BRONZE, 2.4f, .5f, 1.9f).slab(Skin.GOLD, 2.1f, 1.9f, 2.2f).slab(Skin.COPPER, 1.9f, 2.2f, 2.5f).slab(Skin.ROSE_GEM, .65f, 2.5f, 2.9f);
+            p.slab(Skin.COPPER, 1.8f, 0, .5f).slab(Skin.TRIM, 2.45f, .4f, .75f).slab(Skin.BRONZE, 2.35f, .75f, 1.75f).slab(Skin.TRIM, 2.45f, 1.7f, 2.05f).slab(Skin.COPPER, 1.9f, 2.2f, 2.5f).slab(Skin.ROSE_GEM, .65f, 2.5f, 2.9f);
             for (int k = 0; k < 4; k++) {
                 float x = k % 2 == 0 ? 1.4f : -1.4f, z = k < 2 ? 1.4f : -1.4f;
                 p.cube(Skin.GOLD, x - .4f, 2.5f, z - .4f, x + .4f, 3.1f, z + .4f);
@@ -244,10 +274,15 @@ final class SteamArm {
         part(ps, buffer, shoulder, there(s.made, 0), OUT, -1, 0, glow, light);
         part(ps, buffer, upper, there(s.made, .22f), OUT, .6f, 0, glow, light);
         ps.translate(OUT, 0, 0);
-        flowRound(ps, buffer, s, 4, 2.98f, .6f, -3.1f, -1.05f);
-        flowRound(ps, buffer, s, 4, 2.72f, .6f, -.45f, .8f);
-        flowRound(ps, buffer, s, 4, 2.36f, .6f, .8f, 1.5f);
-        flowRound(ps, buffer, s, 4, 1.62f, .55f, 1.95f, 4.4f);
+        // On the plate over the arm, two lines on either side of its stone; then down its grooves
+        ps.pushPose();
+        ps.translate(-2.45f, -3.1f, 0);
+        ps.mulPose(Axis.ZP.rotation(.21f));
+        flow(ps, buffer, s, 1, -.62f, .4f, -1.95f, -.4f, 3.4f, -1.65f);
+        flow(ps, buffer, s, 1, -.62f, .4f, 1.65f, -.4f, 3.4f, 1.95f);
+        ps.popPose();
+        flowRound(ps, buffer, s, 4, 2.06f, .5f, 1.1f, 1.9f);
+        flowRound(ps, buffer, s, 4, 1.58f, .5f, 1.95f, 4.5f);
         ps.translate(0, ELBOW, 0);
         ps.mulPose(Axis.XP.rotation(-s.bend));
         lower(ps, buffer, s, light);
@@ -295,7 +330,7 @@ final class SteamArm {
         if (k > .02f) {
             // The wheel inside the elbow turns as it bends, and never quite stops
             ps.pushPose();
-            ps.translate(1.7f, 0, 0);
+            ps.translate(-1.75f, 0, 0);
             ps.scale(k, k, k);
             ps.mulPose(Axis.YP.rotation(Mth.HALF_PI));
             ps.mulPose(Axis.ZP.rotation(s.time * .06f + s.bend * 2));
@@ -306,14 +341,15 @@ final class SteamArm {
         part(ps, buffer, fore, k, 0, .6f, 0, glow, light);
         if (k > .02f) {
             ps.pushPose();
-            ps.translate(0, 2.9f, 1.75f);
-            ps.scale(.72f * k, .72f * k, .72f * k);
+            ps.translate(0, 2.1f, 1.95f);
+            ps.scale(.42f * k, .42f * k, .42f * k);
             ps.mulPose(Axis.YP.rotation(Mth.HALF_PI));
             ps.mulPose(Axis.ZP.rotation(-s.time * .09f - s.turn * 9));
             cog.draw(ps, buffer, light);
             ps.popPose();
         }
-        flowRound(ps, buffer, s, 4 + ELBOW, 1.62f, .55f, 1.25f, 4.4f);
+        flowRound(ps, buffer, s, 4 + ELBOW, 1.76f, .6f, 1.2f, 3.1f);
+        flowRound(ps, buffer, s, 4 + ELBOW, 1.5f, .5f, 3.1f, 4.45f);
         ps.pushPose();
         ps.translate(0, WRIST, 0);
         part(ps, buffer, cuff, there(s.made, .7f), 0, 0, 0, glow, light);

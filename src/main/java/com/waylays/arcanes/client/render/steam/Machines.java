@@ -405,8 +405,8 @@ final class Machines {
     private static Piece pack, socket, link, cuff, palm, finger, cover;
 
     private static void harness() {
-        // Built in blocks, as the game's own creatures are; thirty-two pixels to a block, or so many to a link's width
-        pack = Piece.built(32, p -> {
+        // Built in blocks, as the game's own creatures are; forty-eight pixels to a block, or so many to a link's width
+        pack = Piece.built(48, p -> {
             // On the back: a plate of enamel, a square of worked gold on it, a great stone at its middle, a mount at each corner
             p.cube(Skin.ENAMEL, -.22f, -.33f, -.045f, .22f, .34f, .06f).cube(Skin.CHASED, -.17f, -.16f, -.10f, .17f, .18f, -.04f).cube(Skin.GEM, -.08f, -.07f, -.14f, .08f, .09f, -.09f);
             for (int s = -1; s <= 1; s += 2) {
@@ -417,12 +417,12 @@ final class Machines {
             p.cube(Skin.LEATHER, -.21f, -.10f, .335f, .21f, -.02f, .38f).cube(Skin.GOLD, -.075f, -.135f, .36f, .075f, .015f, .40f).cube(Skin.GEM, -.045f, -.105f, .38f, .045f, -.015f, .42f);
         });
         // Where an arm comes out of the pack, up Y
-        socket = Piece.built(32, p -> p.slab(Skin.CHASED, .115f, -.05f, .05f).slab(Skin.GOLD, .09f, .05f, .09f));
+        socket = Piece.built(48, p -> p.slab(Skin.BRONZE, .115f, -.05f, .03f).slab(Skin.TRIM, .12f, .03f, .06f).slab(Skin.GOLD, .09f, .06f, .09f));
         // One link of an arm, up Y, one long and as much across: a dark neck, a shell of enamel between two edges of gold
-        link = Piece.built(6, p -> p.slab(Skin.NECK, .39f, -.04f, .38f).slab(Skin.LINK, .56f, .36f, 1));
-        cuff = Piece.built(6, p -> {
+        link = Piece.built(8, p -> p.slab(Skin.NECK, .39f, -.04f, .38f).slab(Skin.LINK, .56f, .36f, 1));
+        cuff = Piece.built(8, p -> {
             // Every so often, a square of worked gold with a stone on each side
-            p.slab(Skin.CHASED, .74f, .06f, .96f);
+            p.slab(Skin.BRONZE, .72f, .22f, .80f).slab(Skin.TRIM, .80f, .02f, .24f).slab(Skin.TRIM, .80f, .78f, 1);
             for (int k = 0; k < 4; k++) {
                 p.ps.pushPose();
                 p.ps.mulPose(Axis.YP.rotation(k * Mth.HALF_PI));
@@ -431,12 +431,12 @@ final class Machines {
             }
         });
         // The hand, up Y: a block of enamel on one of gold, a stone in its palm
-        palm = Piece.built(32, p -> p.slab(Skin.CHASED, .085f, -.03f, .06f).slab(Skin.SHELL, .135f, .06f, .17f).slab(Skin.GOLD, .105f, .17f, .20f).slab(Skin.GEM, .06f, .20f, .245f));
-        finger = Piece.built(32, p -> {
+        palm = Piece.built(48, p -> p.slab(Skin.BRONZE, .085f, -.03f, .04f).slab(Skin.TRIM, .142f, .04f, .07f).slab(Skin.SHELL, .135f, .07f, .16f).slab(Skin.TRIM, .142f, .16f, .19f).slab(Skin.GEM, .06f, .20f, .245f));
+        finger = Piece.built(48, p -> {
             // Up Y, in three straight lengths: out, up, then bent inwards (towards -X) in a claw of gold
             p.bar(Skin.SHELL, 0, 0, .085f, .19f, .085f, .10f);
             p.cube(Skin.GOLD, .035f, .165f, -.06f, .135f, .255f, .06f);
-            p.bar(Skin.GOLD, .085f, .24f, .055f, .385f, .07f, .085f).bar(Skin.CHASED, .06f, .37f, -.05f, .475f, .052f, .062f);
+            p.bar(Skin.GOLD, .085f, .24f, .055f, .385f, .07f, .085f).bar(Skin.BRONZE, .06f, .37f, -.05f, .475f, .052f, .062f);
         });
         cover = Piece.of(p -> {
             // Its boards lying open, their leather outside (towards -Y), and its back
