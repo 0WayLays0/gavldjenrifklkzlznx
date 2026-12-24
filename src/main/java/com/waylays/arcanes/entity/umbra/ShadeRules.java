@@ -1,5 +1,7 @@
 package com.waylays.arcanes.entity.umbra;
 
+import net.neoforged.neoforge.event.entity.EntityEvent;
+import net.minecraft.world.phys.AABB;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.entity.HeldPose;
 import com.waylays.arcanes.registry.ModSpells;
@@ -29,6 +31,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 @EventBusSubscriber(modid = ArcanesOublies.MODID)
 public final class ShadeRules {
     private static final HeldPose LOW = new HeldPose(Pose.SWIMMING);
+    private static final float SEES = 1.25f;
 
     private ShadeRules() {}
 
@@ -131,11 +134,27 @@ public final class ShadeRules {
         }
     }
 
+    /** How high one spilt on the ground sees from: as high as they knelt, if there is room, that they see where they run. */
+    private static float sees(Player player) {
+        Vec3 at = player.position();
+        return player.level().noCollision(player, new AABB(at.x - .25, at.y + .7, at.z - .25, at.x + .25, at.y + SEES + .2, at.z + .25)) ? SEES : .4f;
+    }
+
+    @SubscribeEvent
+    public static void onSize(EntityEvent.Size event) {
+        if (event.getEntity() instanceof Player player && player.tickCount > 0 && event.getPose() == Pose.SWIMMING && spilt(player) != null) {
+            event.setNewSize(event.getNewSize().withEyeHeight(sees(player)));
+        }
+    }
+
     @SubscribeEvent
     public static void onTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
         boolean flat = spilt(player) != null;
         LOW.hold(player, flat);
+        if (flat && player.getPose() == Pose.SWIMMING && Math.abs(player.getEyeHeight() - sees(player)) > .05f) {
+            player.refreshDimensions();
+        }
         if (flat && player.level().isClientSide && player.horizontalCollision && (player.zza != 0 || player.xxa != 0)) {
             // Up whatever is in the way, as a shadow goes
             Vec3 go = player.getDeltaMovement();

@@ -208,12 +208,12 @@ public class ShadeSceneRenderer extends EntityRenderer<ShadeScene> {
             }
         }
         if (caster != null && e.state() == 0 && !UmbraSceneRenderer.own(caster)) {
-            // The ink that comes off them, left behind
+            // The ink that comes off them, left behind: thin, or it would hide the one they drag
             Vec3 at = caster.getPosition(pt).subtract(here), go = new Vec3(caster.getX() - caster.xo, caster.getY() - caster.yo, caster.getZ() - caster.zo);
-            for (int i = 0; i < 12; i++) {
-                float t = (age * .07f + i * .083f) % 1;
-                Vector3f p = v(at.subtract(go.scale(t * 3.2)).add(0, .9 * size, 0)).add((BossMesh.hash(i * 3) - .5f) * .7f, (BossMesh.hash(i * 5) - .5f) * .9f, (BossMesh.hash(i * 7) - .5f) * .7f);
-                UmbraSceneRenderer.puff(ps, b, view, p, (.9f + 1.3f * t) * size, i + t, e.getId() + i * 11, .95f * Mth.sin(t * Mth.PI) * Math.min(1, (float) go.length() * 2));
+            for (int i = 0; i < 9; i++) {
+                float t = (age * .07f + i * .111f) % 1;
+                Vector3f p = v(at.subtract(go.scale(.6 + t * 3.6)).add(0, 1.15 * size, 0)).add((BossMesh.hash(i * 3) - .5f) * .7f, (BossMesh.hash(i * 5) - .5f) * .9f, (BossMesh.hash(i * 7) - .5f) * .7f);
+                UmbraSceneRenderer.puff(ps, b, view, p, (.6f + .9f * t) * size, i + t, e.getId() + i * 11, .55f * Mth.sin(t * Mth.PI) * Math.min(1, (float) go.length() * 2));
             }
         }
         if (e.state() == 1 && since < ShadeScene.TOSS) {
@@ -222,9 +222,15 @@ public class ShadeSceneRenderer extends EntityRenderer<ShadeScene> {
         }
         if (e.state() == 2) {
             // Straight down, a line of black after them
-            Vector3f top = v(e.to().add(0, 1.5, 0).subtract(here));
-            column(ps, b, new Vector3f(0, 1, 0), top, .55f);
-            HollowArt.edge(ps, lights, view, new Vector3f(.6f, 1, 0), new Vector3f(top).add(.6f, 0, 0), .03f, .8f);
+            float over = victim == null ? 3 : victim.getBbHeight() + 1.7f * size;
+            Vector3f top = v(e.to().add(0, over + 1.5, 0).subtract(here));
+            column(ps, b, new Vector3f(0, over, 0), top, .26f);
+            for (int i = 0; i < 5; i++) {
+                // And the air parted about them
+                float a = i * 1.257f + .4f;
+                Vector3f p = new Vector3f(Mth.cos(a) * .95f, over * (.1f + .15f * i), Mth.sin(a) * .95f);
+                HollowArt.edge(ps, lights, view, p, new Vector3f(p).add(0, 5 + i, 0), .022f, .6f);
+            }
         }
         if (e.state() == 3) {
             broken(e, ps, b, v(e.from().subtract(here)), since);
@@ -249,9 +255,9 @@ public class ShadeSceneRenderer extends EntityRenderer<ShadeScene> {
             UmbraSceneRenderer.crack(ps, b, new Vector3f(Mth.cos(a) * .4f, .03f, Mth.sin(a) * .4f).add(at), new Vector3f(Mth.cos(a) * r, .03f, Mth.sin(a) * r).add(at), 10, .24f, .095f * stays, seed + i * 5);
         }
         for (int i = 0; i < 16; i++) {
-            float a = i * 2.39996f, r = 1.4f + 1.7f * BossMesh.hash(seed + i * 7), h = (.6f + 1.5f * BossMesh.hash(seed + i * 11)) * open * stays;
+            float a = i * 2.39996f, r = 1.4f + 1.7f * BossMesh.hash(seed + i * 7), h = (.4f + 1.0f * BossMesh.hash(seed + i * 11)) * open * stays;
             Vector3f d = new Vector3f(Mth.cos(a), 0, Mth.sin(a));
-            BossMesh.horn(Dark.plain(b), ps.last(), new Vector3f(d).mul(r).add(at).add(0, -.1f, 0), new Vector3f(d).mul(.75f).add(0, 1, 0).normalize(), new Vector3f(), h, .17f, 4, 1, Dark.look(.4f, 0, 0, 1), Dark.BLACK, HollowArt.FULL);
+            BossMesh.horn(Dark.plain(b), ps.last(), new Vector3f(d).mul(r).add(at).add(0, -.1f, 0), new Vector3f(d).mul(.75f).add(0, 1, 0).normalize(), new Vector3f(), h, .13f, 4, 1, Dark.look(.4f, 0, 0, 1), Dark.BLACK, HollowArt.FULL);
         }
         Puddle.spill(ps, b, at, UP, new Vector3f(), 1.7f * open * stays, since, seed);
         if (since < 10) {
