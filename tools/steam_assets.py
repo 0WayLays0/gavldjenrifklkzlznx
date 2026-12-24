@@ -341,7 +341,89 @@ def gem(size=64, seed=4260):
     return _save(rgb, np.full((size, size), .3) + .08 * n)
 
 
+# ---------------------------------------------------------------- the arms built in blocks
+
+VIOLETS = [(48, 20, 78), (78, 34, 128), (106, 48, 170), (128, 62, 200), (156, 92, 226), (192, 140, 246)]
+GOLDS = [(92, 54, 16), (138, 88, 28), (184, 126, 48), (218, 166, 76), (242, 204, 116), (255, 236, 176)]
+STEELS = [(58, 54, 72), (92, 88, 108), (128, 124, 146), (166, 162, 184), (206, 204, 222), (240, 240, 250)]
+IRONS = [(30, 26, 36), (46, 42, 54), (62, 58, 72), (82, 76, 92), (106, 100, 118), (136, 130, 150)]
+COPPERS = [(88, 40, 22), (130, 62, 36), (172, 88, 54), (206, 118, 78), (234, 156, 112), (252, 204, 166)]
+BRONZES = [(54, 32, 20), (82, 50, 32), (112, 70, 44), (144, 94, 60), (174, 122, 82), (206, 158, 116)]
+LEATHERS = [(44, 22, 26), (66, 34, 38), (90, 48, 50), (112, 64, 62), (138, 86, 80), (166, 112, 102)]
+ROSES = [(92, 22, 72), (142, 40, 106), (194, 66, 144), (232, 102, 178), (250, 152, 210), (255, 210, 236)]
+GEMS = [(98, 44, 176), (138, 72, 224), (176, 108, 250), (208, 152, 255), (234, 200, 255), (255, 244, 255)]
+
+
+def blocks():
+    """64 x 64: the materials of the arms built in blocks (client/render/steam/Skin), 16 x 16 each, drawn pixel by pixel: an
+    edge lit above and on the left, dark below and on the right, kept as it is round a face of any size; what is in their
+    middle stays in the middle of it."""
+    rng = np.random.default_rng(4400)
+    img = Image.new("RGB", (64, 64), VIOLETS[1])
+
+    def tile(tx, ty, ramp, art=None, frame=None, mid=3, grain=.10):
+        for y in range(16):
+            for x in range(16):
+                level = mid
+                if frame is None:
+                    if x == 0 or y == 0:
+                        level = mid + 1
+                    if x == 15 or y == 15:
+                        level = mid - 2
+                    elif (x == 1 or y == 1) and not (x == 0 or y == 0):
+                        level = mid
+                if 1 < x < 14 and 1 < y < 14:
+                    level = mid + (1 if x + y < 11 else 0) - (1 if x + y > 20 else 0)
+                    if rng.random() < grain:
+                        level += int(rng.choice((-1, 1)))
+                c = ramp[max(0, min(5, level))]
+                if frame is not None:
+                    if x in (0, 15) or y in (0, 15):
+                        c = frame[4] if (x == 0 or y == 0) and x != 15 and y != 15 else frame[2]
+                    elif x in (1, 14) or y in (1, 14):
+                        c = ramp[0]
+                img.putpixel((tx + x, ty + y), c)
+        for y, row in enumerate(art or ()):
+            for x, k in enumerate(row):
+                if k != ".":
+                    img.putpixel((tx + 2 + x, ty + 2 + y), {"g": GOLDS[4], "G": GOLDS[2], "d": ramp[0], "D": ramp[1], "l": ramp[5], "L": ramp[4]}[k])
+
+    # Violet enamel framed in gold, a gold flourish at its middle
+    tile(0, 0, VIOLETS, ("............", ".g........g.", "..G......G..", "............", ".....gg.....", "...g.gG.g...", "...gGGGGG...", ".....GG.....", "............",
+                         "..G......G..", ".G........G.", "............"), frame=GOLDS)
+    tile(16, 0, GOLDS)
+    # Gold worked all over: scrolls sunk into it
+    tile(32, 0, GOLDS, ("DD..DD..DD..", "D.L.D.L.D.L.", ".LL..LL..LL.", "..DD..DD..DD", ".LD.LD.LD.LD", "LL..LL..LL..", "DD..DD..DD..", "D.L.D.L.D.L.", ".LL..LL..LL.", "..DD..DD..DD",
+                         ".LD.LD.LD.LD", "LL..LL..LL.."), grain=0)
+    tile(48, 0, STEELS)
+    tile(0, 16, IRONS)
+    tile(16, 16, COPPERS)
+    tile(32, 16, GEMS, ("............", ".ll.........", ".lLL........", "..L.........", "............", "............", "............", "............", ".........D..", "........DD..",
+                        ".......DD...", "............"), mid=2, grain=0)
+    # A wheel's face: its hub, its spokes
+    tile(48, 16, GOLDS, (".....DD.....", ".....DD.....", "..d..DD..d..", "...d.DD.d...", "....dLLd....", "DDDDLddLDDDD", "DDDDLddLDDDD", "....dLLd....", "...d.DD.d...",
+                         "..d..DD..d..", ".....DD.....", ".....DD....."), grain=0)
+    tile(0, 32, LEATHERS)
+    tile(16, 32, BRONZES)
+    # Enamel alone, for a shell whose gold edge is a block of its own
+    tile(0, 48, VIOLETS, grain=.06)
+    # Pink enamel alone; a pink panel in a violet frame; a pink stone
+    tile(16, 48, ROSES, grain=.06)
+    tile(32, 48, ROSES, frame=VIOLETS, grain=.06)
+    tile(48, 48, ROSES, ("............", ".ll.........", ".lLL........", "..L.........", "............", "............", "............", "............", ".........D..", "........DD..",
+                         ".......DD...", "............"), mid=4, grain=0)
+    # The links of the harness's arms, 6 x 4: a shell of enamel between two edges of gold; the dark neck between two shells
+    for y, row in enumerate(((4, 4, 5, 4, 4, 3), None, None, (2, 2, 3, 2, 2, 1))):
+        for x in range(6):
+            img.putpixel((32 + x, 32 + y), GOLDS[row[x]] if row else VIOLETS[(4, 3, 4, 3, 3, 2)[x] - (y - 1)])
+    for y in range(4):
+        for x in range(6):
+            img.putpixel((40 + x, 32 + y), BRONZES[(3, 2, 2, 1)[y] - (1 if x == 5 else 0) + (1 if x == 1 else 0)])
+    g.save(img, "textures/entity/steam/blocks.png")
+
+
 def textures():
+    blocks()
     return {"limb": limb(), "chased": chased(), "lame": lame(), "plate": plate(), "brushed": brushed(), "dial": dial(), "circuit": ring_of_runes(), "script": script(), "tome": tome(),
             "gem": gem(), **{f"tome_{n}": steam_tome.spread(n, _tile_noise) for n in range(4)}}
 

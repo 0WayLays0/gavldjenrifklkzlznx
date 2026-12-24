@@ -15,7 +15,8 @@ import java.util.List;
 /**
  * Sewing a wound shut (the needle): the wound gapes across the skin, and each stitch is drawn from one lip to the other:
  * the button held from the gold point, the needle taken along the dotted line to the green one, and let go there. The
- * closer to the line, the better the stitch; the thread slips if it strays or is let go too soon. The pain rises all the
+ * closer to the line, the better the stitch; the thread slips if it strays or is let go too soon. The wound itself is
+ * still, for those the sight of one upsets: nothing runs from it, and its lips stay where they are under the thread. The pain rises all the
  * while, more with each mistake: too much, and whoever is being sewn cannot stay still any more. Harder: more stitches, a
  * tighter line, a quicker pain.
  */
@@ -25,7 +26,7 @@ public class SewGame extends MinigameScreen {
 
     private final int stitches;
     private final float stray, painRate;
-    private final float[] quality, closed;
+    private final float[] quality;
     private final int[] tries;
     private int at;
     private boolean pulling;
@@ -38,7 +39,6 @@ public class SewGame extends MinigameScreen {
         this.stray = (float) Mth.clamp(13 / Math.sqrt(difficulty), 7, 18);
         this.painRate = (float) (.026 * difficulty);
         this.quality = new float[stitches];
-        this.closed = new float[stitches];
         this.tries = new int[stitches];
     }
 
@@ -94,9 +94,6 @@ public class SewGame extends MinigameScreen {
     protected void update(float dt) {
         hurt = Math.max(0, hurt - dt);
         pain += painRate * dt;
-        for (int i = 0; i < at; i++) {
-            closed[i] = Math.min(1, closed[i] + dt * 3);
-        }
         if (pulling && at < stitches) {
             float d = off(mx, my, points(at));
             worst = Math.max(worst, d);
@@ -149,7 +146,6 @@ public class SewGame extends MinigameScreen {
     protected void demo() {
         at = stitches / 2 + 1;
         java.util.Arrays.fill(quality, 0, at, .9f);
-        java.util.Arrays.fill(closed, 0, at, 1);
     }
 
     @Override
@@ -167,14 +163,9 @@ public class SewGame extends MinigameScreen {
         return 7;
     }
 
-    /** How open the wound is at {@code x} (0 to 1): each stitch done closes it round itself. */
-    private float open(float x) {
-        float o = Math.min(1, Math.min(x - WX0, WX1 - x) / 22f);
-        for (int i = 0; i < stitches; i++) {
-            float near = Math.max(0, 1 - Math.abs(x - stitchX(i)) / ((WX1 - WX0) / stitches));
-            o *= 1 - .88f * closed[i] * Math.min(1, near * 1.6f);
-        }
-        return Math.max(0, o);
+    /** How far apart the wound's lips are at {@code x} (0 to 1): narrower towards its ends, and never changing. */
+    private static float open(float x) {
+        return Math.max(0, Math.min(1, Math.min(x - WX0, WX1 - x) / 22f));
     }
 
     @Override
@@ -199,19 +190,11 @@ public class SewGame extends MinigameScreen {
             b.add(tex("block/white_concrete_powder"), px, c - half - 7, 4, 2 * half + 14, 0x90D86A60);
             b.add(tex("block/red_terracotta"), px, c - half - 2.5f, 4, 2 * half + 5, McArt.lit(0xFF9A90, .95f));
             if (o > .05f) {
-                b.add(tex("block/nether_wart_block"), px, c - half, 4, 2 * half, McArt.lit(0xFF7070, .55f + .1f * Mth.sin(px + time * 3)));
+                b.add(tex("block/nether_wart_block"), px, c - half, 4, 2 * half, McArt.lit(0xFF7070, .55f + .1f * Mth.sin(px)));
                 b.add(tex("block/nether_wart_block"), px, c - half * .5f, 4, half, McArt.lit(0xFF6060, .32f));
             }
         }
         b.draw();
-        // Blood running from what is still open
-        for (int i = 0; i < 6; i++) {
-            float t = (time * .45f + i * .17f) % 1, px = WX0 + 20 + (i * 53) % (WX1 - WX0 - 40);
-            if (open(px) > .3f) {
-                float from = wound(px) + 13 * open(px);
-                Draw.rect(g, px, from, px + 3, from + 26 * t, Draw.argb((int) (220 * (1 - t * .7f)), 0xFFA01820));
-            }
-        }
         // The stitches done: the thread over each, its knots, and under the skin from one to the next
         for (int i = 0; i < at; i++) {
             float[] p = points(i);

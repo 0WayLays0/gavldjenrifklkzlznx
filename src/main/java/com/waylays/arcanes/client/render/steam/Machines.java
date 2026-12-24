@@ -405,65 +405,38 @@ final class Machines {
     private static Piece pack, socket, link, cuff, palm, finger, cover;
 
     private static void harness() {
-        pack = Piece.of(p -> {
-            // On the back: a wheel in a frame of worked gold, a great stone at its middle, two straps over the shoulders
-            p.ps.pushPose();
-            p.ps.translate(0, 0, -.03f);
-            p.wheel(Metal.BRASS_DIAL, .21f, .045f, 16, .03f, .17f, .10f, 5);
-            p.ps.mulPose(Axis.XP.rotation(Mth.HALF_PI));
-            p.turned(Metal.CHASED, 28, 3, .20f, .05f, .25f, .03f, .25f, .07f, .20f, .09f);
-            p.ps.translate(0, -.03f, 0);
-            p.stone(.085f);
-            p.ps.popPose();
-            p.oval(Metal.PLATE, 20, 1, .35f, 2, 0, -.30f, .17f, -.27f, .20f, -.05f, .16f, .20f, .10f, .33f, 0, .36f);
+        // Built in blocks, as the game's own creatures are; thirty-two pixels to a block, or so many to a link's width
+        pack = Piece.built(32, p -> {
+            // On the back: a plate of enamel, a square of worked gold on it, a great stone at its middle, a mount at each corner
+            p.cube(Skin.ENAMEL, -.22f, -.33f, -.045f, .22f, .34f, .06f).cube(Skin.CHASED, -.17f, -.16f, -.10f, .17f, .18f, -.04f).cube(Skin.GEM, -.08f, -.07f, -.14f, .08f, .09f, -.09f);
             for (int s = -1; s <= 1; s += 2) {
-                p.pipe(Metal.BRONZE, .4f, new Vector3f(0, 1, 0), new float[]{.045f, .05f, .05f, .045f, .04f}, new Vector3f(s * .12f, .22f, .03f), new Vector3f(s * .17f, .31f, .16f), new Vector3f(s * .18f, .28f, .33f),
-                        new Vector3f(s * .16f, .10f, .40f), new Vector3f(s * .06f, -.04f, .41f));
-                p.ball(Metal.GOLD, s * .19f, .19f, -.02f, .075f);
-                p.ball(Metal.GOLD, s * .19f, -.14f, -.02f, .075f);
+                p.cube(Skin.GOLD, s * .19f - .08f, .11f, -.09f, s * .19f + .08f, .27f, .02f).cube(Skin.GOLD, s * .19f - .08f, -.22f, -.09f, s * .19f + .08f, -.06f, .02f);
+                // Two straps over the shoulders, down the chest
+                p.cube(Skin.LEATHER, s * .16f - .05f, .30f, -.02f, s * .16f + .05f, .35f, .38f).cube(Skin.LEATHER, s * .16f - .05f, -.03f, .335f, s * .16f + .05f, .35f, .38f);
             }
-            p.ps.translate(0, -.05f, .42f);
-            p.ps.mulPose(Axis.XP.rotation(Mth.HALF_PI));
-            p.ps.mulPose(Axis.XP.rotation(Mth.PI));
-            p.stone(.045f);
+            p.cube(Skin.LEATHER, -.21f, -.10f, .335f, .21f, -.02f, .38f).cube(Skin.GOLD, -.075f, -.135f, .36f, .075f, .015f, .40f).cube(Skin.GEM, -.045f, -.105f, .38f, .045f, -.015f, .42f);
         });
-        socket = Piece.of(p -> {
-            // Where an arm comes out of the pack, up Y
-            p.turned(Metal.CHASED, 18, 2, .075f, -.05f, .115f, 0, .10f, .05f, .075f, .09f);
-            p.bead(Metal.GOLD, .112f, .005f, .016f);
-        });
-        link = Piece.of(p -> {
-            // One link of an arm, up Y, one long and about .6 thick: a dark bronze neck, a cuff of violet enamel, its gold edge
-            p.turned(Metal.BRONZE, 10, 1, .40f, -.12f, .44f, .30f, .40f, .52f);
-            p.turned(Metal.LAME, 12, 1, .44f, .26f, .60f, .36f, .63f, .62f, .56f, .92f, .42f, 1.02f);
-            p.turned(Metal.GOLD, 12, 1, .57f, .30f, .66f, .36f, .66f, .44f, .60f, .50f);
-        });
-        cuff = Piece.of(p -> {
-            // Every so often, a ring of worked gold set with stones
-            p.turned(Metal.CHASED, 16, 3, .42f, -.05f, .72f, .10f, .80f, .35f, .80f, .65f, .72f, .90f, .42f, 1.05f);
-            p.turned(Metal.GOLD, 16, 1, .78f, .28f, .87f, .34f, .87f, .42f, .78f, .48f);
-            p.turned(Metal.GOLD, 16, 1, .78f, .56f, .87f, .62f, .87f, .70f, .78f, .76f);
-            for (int s = 0; s < 3; s++) {
-                float a = s * Mth.TWO_PI / 3;
-                p.ball(Metal.GEM, Mth.cos(a) * .80f, .5f, Mth.sin(a) * .80f, .17f);
+        // Where an arm comes out of the pack, up Y
+        socket = Piece.built(32, p -> p.slab(Skin.CHASED, .115f, -.05f, .05f).slab(Skin.GOLD, .09f, .05f, .09f));
+        // One link of an arm, up Y, one long and as much across: a dark neck, a shell of enamel between two edges of gold
+        link = Piece.built(6, p -> p.slab(Skin.NECK, .39f, -.04f, .38f).slab(Skin.LINK, .56f, .36f, 1));
+        cuff = Piece.built(6, p -> {
+            // Every so often, a square of worked gold with a stone on each side
+            p.slab(Skin.CHASED, .74f, .06f, .96f);
+            for (int k = 0; k < 4; k++) {
+                p.ps.pushPose();
+                p.ps.mulPose(Axis.YP.rotation(k * Mth.HALF_PI));
+                p.cube(Skin.GEM, .70f, .30f, -.21f, .84f, .72f, .21f);
+                p.ps.popPose();
             }
         });
-        palm = Piece.of(p -> {
-            // The hand, up Y: a cup of enamel and gold about a stone
-            p.turned(Metal.CHASED, 18, 2, .04f, -.03f, .07f, .01f, .10f, .06f, .115f, .12f);
-            p.turned(Metal.PLATE, 18, 3, .115f, .12f, .135f, .16f, .125f, .20f, .09f, .205f);
-            p.bead(Metal.GOLD, .130f, .165f, .014f);
-            p.ps.translate(0, .20f, 0);
-            p.ps.mulPose(Axis.XP.rotation(Mth.PI));
-            p.stone(.055f);
-        });
-        finger = Piece.of(p -> {
-            // Up Y, bent inwards (towards -X) at its knuckle, a long gold claw at its end
-            p.pipe(Metal.BRONZE, 1, new Vector3f(0, 0, 1), new float[]{.030f, .034f, .030f, .028f}, new Vector3f(0, 0, 0), new Vector3f(.05f, .07f, 0), new Vector3f(.085f, .15f, 0), new Vector3f(.085f, .21f, 0));
-            p.pipe(Metal.LAME, 1.5f, new Vector3f(0, 0, 1), new float[]{.030f, .046f, .044f, .030f}, new Vector3f(.035f, .05f, 0), new Vector3f(.065f, .09f, 0), new Vector3f(.085f, .14f, 0), new Vector3f(.09f, .19f, 0));
-            p.ball(Metal.GOLD, .085f, .215f, 0, .038f);
-            p.pipe(Metal.GOLD, 1.3f, new Vector3f(0, 0, 1), new float[]{.032f, .034f, .026f, .015f, .001f}, new Vector3f(.085f, .21f, 0), new Vector3f(.075f, .29f, 0), new Vector3f(.045f, .37f, 0), new Vector3f(.005f, .43f, 0),
-                    new Vector3f(-.05f, .475f, 0));
+        // The hand, up Y: a block of enamel on one of gold, a stone in its palm
+        palm = Piece.built(32, p -> p.slab(Skin.CHASED, .085f, -.03f, .06f).slab(Skin.SHELL, .135f, .06f, .17f).slab(Skin.GOLD, .105f, .17f, .20f).slab(Skin.GEM, .06f, .20f, .245f));
+        finger = Piece.built(32, p -> {
+            // Up Y, in three straight lengths: out, up, then bent inwards (towards -X) in a claw of gold
+            p.bar(Skin.SHELL, 0, 0, .085f, .19f, .085f, .10f);
+            p.cube(Skin.GOLD, .035f, .165f, -.06f, .135f, .255f, .06f);
+            p.bar(Skin.GOLD, .085f, .24f, .055f, .385f, .07f, .085f).bar(Skin.CHASED, .06f, .37f, -.05f, .475f, .052f, .062f);
         });
         cover = Piece.of(p -> {
             // Its boards lying open, their leather outside (towards -Y), and its back
@@ -559,7 +532,10 @@ final class Machines {
             len[q] = q == 0 ? 0 : len[q - 1] + pts[q].distance(pts[q - 1]);
         }
         float whole = len[fine];
-        int n = Mth.clamp(Math.round(whole / (far ? .22f : .125f)), 4, far ? 24 : 52), at = 0;
+        int n = Mth.clamp(Math.round(whole / (far ? .24f : .15f)), 4, far ? 24 : 44), at = 0;
+        // Which way one of their sides looks, carried along the arm without turning about it (they are square)
+        Vector3f flank = new Vector3f(pts[1]).sub(pts[0]).cross(v(0, 0, 1));
+        flank = flank.lengthSquared() < 1.0E-8f ? v(1, 0, 0) : flank.normalize();
         Vector3f a = pts[0];
         for (int q = 0; q < n; q++) {
             float want = whole * (q + 1) / n;
@@ -568,11 +544,11 @@ final class Machines {
             }
             float f = Mth.clamp((want - len[at]) / Math.max(1.0E-5f, len[at + 1] - len[at]), 0, 1);
             Vector3f c = new Vector3f(pts[at]).lerp(pts[at + 1], f), dir = new Vector3f(c).sub(a);
-            float l = dir.length(), thick = Mth.lerp((q + .5f) / n, .150f, .095f);
+            float l = dir.length(), thick = Mth.lerp((q + .5f) / n, .185f, .125f);
             if (l > 1.0E-4f) {
                 ps.pushPose();
                 ps.translate(a.x, a.y, a.z);
-                com.waylays.arcanes.client.render.BoneRender.alignUp(ps, dir.div(l));
+                flank = along(ps, dir.div(l), flank);
                 ps.scale(thick, l, thick);
                 (q % 7 == 3 ? cuff : link).draw(ps, b, lit, light);
                 ps.popPose();
@@ -583,10 +559,10 @@ final class Machines {
         if (hand) {
             ps.pushPose();
             ps.translate(end.x, end.y, end.z);
-            com.waylays.arcanes.client.render.BoneRender.alignUp(ps, way);
+            along(ps, way, flank);
             ps.scale(grown, grown, grown);
             float open = Mth.lerp(limb.closed, -1.05f, .42f);
-            hand(ps, b, .785f, open, open, age + i * 9, Metal.lit(.25f + .75f * limb.glow), lit, light);
+            hand(ps, b, 0, open, open, age + i * 9, Metal.lit(.25f + .75f * limb.glow), lit, light);
             ps.popPose();
         }
         Vector3f stone = new Vector3f(end).add(new Vector3f(way).mul(.27f * grown));
@@ -597,6 +573,14 @@ final class Machines {
             ring(ps, b, BossMesh.GLOW, tip, u, w, .15f + t * .9f, .3f + t * 1.25f, 1, 0, BossMesh.glow(limb.flash, (1 - t) * .9f));
             mote(ps, b, view, tip, 1.3f * (1 - t) + .46f, limb.flash, 1 - t);
         }
+    }
+
+    /** Turns the pose so that Y goes along {@code up} and X as near {@code flank} as can be; the way X then looks. */
+    private static Vector3f along(PoseStack ps, Vector3f up, Vector3f flank) {
+        Vector3f x = new Vector3f(flank).sub(new Vector3f(up).mul(flank.dot(up)));
+        x = x.lengthSquared() < 1.0E-6f ? BossMesh.across(up) : x.normalize();
+        ps.mulPose(new org.joml.Quaternionf().setFromNormalized(new org.joml.Matrix3f(x, up, new Vector3f(x).cross(up))));
+        return x;
     }
 
     /** A hand of the harness, up Y: its fingers about it from {@code turn}, bent by {@code a} and {@code b} (less than 0: outwards) in turn. */

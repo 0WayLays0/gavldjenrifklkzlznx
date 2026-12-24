@@ -15,6 +15,10 @@ import java.util.function.Consumer;
 public final class Piece {
     private static final int FULL = 0xF000F0;
     private final Map<net.minecraft.resources.ResourceLocation, Baked> parts = new LinkedHashMap<>();
+    /** What of it is built in blocks: what does not glow, what does a little, what does from within (see {@link Skin#glow}). */
+    private final Baked[] blocks = new Baked[3];
+    /** How many pixels there are to a unit on what is built in blocks. */
+    private float px = 2;
     /** Where it is being made: moved and turned as a pose is, while making it. */
     public final PoseStack ps = new PoseStack();
 
@@ -22,6 +26,53 @@ public final class Piece {
         Piece p = new Piece();
         maker.accept(p);
         return p;
+    }
+
+    /** For something built in blocks, {@code px} pixels to each of its units. */
+    static Piece built(float px, Consumer<Piece> maker) {
+        Piece p = new Piece();
+        p.px = px;
+        maker.accept(p);
+        return p;
+    }
+
+    /** A block, its edges straight, from one corner to the other. */
+    Piece cube(Skin s, float x0, float y0, float z0, float x1, float y1, float z1) {
+        int g = s.glow();
+        if (blocks[g] == null) {
+            blocks[g] = new Baked();
+        }
+        s.block(blocks[g], ps.last(), px, x0, y0, z0, x1, y1, z1);
+        return this;
+    }
+
+    /** A block {@code 2 r} square about the axis Y, from {@code y0} to {@code y1}. */
+    Piece slab(Skin s, float r, float y0, float y1) {
+        return cube(s, -r, y0, -r, r, y1, r);
+    }
+
+    /** A block that leans: from (ax, ay) to (bx, by) in the plane of X and Y, {@code thick} across it there, {@code wide} along Z. */
+    Piece bar(Skin s, float ax, float ay, float bx, float by, float thick, float wide) {
+        float dx = bx - ax, dy = by - ay;
+        ps.pushPose();
+        ps.translate(ax, ay, 0);
+        ps.mulPose(com.mojang.math.Axis.ZP.rotation((float) -Math.atan2(dx, dy)));
+        cube(s, -thick / 2, 0, -wide / 2, thick / 2, (float) Math.sqrt(dx * dx + dy * dy), wide / 2);
+        ps.popPose();
+        return this;
+    }
+
+    /** A toothed wheel as blocks make one: a square hub, two bars across it, two more between them; about the axis Z. */
+    Piece blockWheel(Skin face, Skin teeth, float r, float half) {
+        cube(face, -r * .68f, -r * .68f, -half, r * .68f, r * .68f, half);
+        for (int i = 0; i < 2; i++) {
+            ps.pushPose();
+            ps.mulPose(com.mojang.math.Axis.ZP.rotation(i * (float) Math.PI / 4));
+            cube(teeth, -r, -r * .2f, -half * .8f, r, r * .2f, half * .8f);
+            cube(teeth, -r * .2f, -r, -half * .8f, r * .2f, r, half * .8f);
+            ps.popPose();
+        }
+        return this;
     }
 
     private VertexConsumer in(Metal m) {
@@ -110,11 +161,22 @@ public final class Piece {
         return this;
     }
 
+    /** {@code light}, as if a lamp of that strength (0 to 15) were at it. */
+    private static int lit(int light, float lamp) {
+        return light & 0xFFFF0000 | Math.max(light & 0xFFFF, Math.min(240, Math.round(lamp * 16)));
+    }
+
     public void draw(PoseStack ps, MultiBufferSource buffer, int light) {
         draw(ps, buffer, 0xFFFFFFFF, light);
     }
 
     public void draw(PoseStack ps, MultiBufferSource buffer, int tint, int light) {
         parts.forEach((texture, baked) -> baked.draw(SteamLook.of(buffer, texture), ps.last(), 1, tint, light));
+        float glow = 1 - (tint >>> 24) / 255f;
+        for (int g = 0; g < 3; g++) {
+            if (blocks[g] != null) {
+                blocks[g].draw(SteamLook.pixels(buffer, Skin.SHEET), ps.last(), 1, 0xFFFFFFFF, lit(light, g == 0 ? 0 : g == 1 ? glow * 11 : 9 + glow * 6));
+            }
+        }
     }
 }

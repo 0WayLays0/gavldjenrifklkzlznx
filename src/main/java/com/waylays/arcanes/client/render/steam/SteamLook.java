@@ -21,7 +21,7 @@ import java.util.Map;
  * hold their relief in their alpha. The alpha drawn with is how much they do not glow from within (see {@link Metal#lit}).
  */
 public abstract class SteamLook extends RenderType {
-    private static final Map<ResourceLocation, RenderType> TYPES = new HashMap<>(), PAPER = new HashMap<>();
+    private static final Map<ResourceLocation, RenderType> TYPES = new HashMap<>(), PAPER = new HashMap<>(), PIXELS = new HashMap<>();
     @Nullable
     private static ShaderInstance shader;
 
@@ -39,6 +39,18 @@ public abstract class SteamLook extends RenderType {
                 VertexFormat.Mode.QUADS, 1536, false, false, CompositeState.builder()
                         .setShaderState(RENDERTYPE_ENTITY_CUTOUT_NO_CULL_SHADER)
                         .setTextureState(new TextureStateShard(t, true, false))
+                        .setCullState(NO_CULL)
+                        .setLightmapState(LIGHTMAP)
+                        .setOverlayState(OVERLAY)
+                        .createCompositeState(true))));
+    }
+
+    /** What is built in blocks: lit as the game lights its creatures, its pixels sharp. */
+    public static VertexConsumer pixels(MultiBufferSource buffer, ResourceLocation texture) {
+        return buffer.getBuffer(PIXELS.computeIfAbsent(texture, t -> create(ArcanesOublies.MODID + "_entity_solid_blocks", DefaultVertexFormat.NEW_ENTITY,
+                VertexFormat.Mode.QUADS, 1536, false, false, CompositeState.builder()
+                        .setShaderState(RENDERTYPE_ENTITY_CUTOUT_NO_CULL_SHADER)
+                        .setTextureState(new TextureStateShard(t, false, false))
                         .setCullState(NO_CULL)
                         .setLightmapState(LIGHTMAP)
                         .setOverlayState(OVERLAY)
