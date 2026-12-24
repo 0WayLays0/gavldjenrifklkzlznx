@@ -778,6 +778,16 @@ Sur l'image (`client/render/umbra/VoidSight`, shader `void_sight`) : près du vi
 lourds, le monde entier devient pâle un instant et seul le noir reste. Ces instants sont espacés, et ils n'ont pas lieu si l'option
 du jeu « Masquer les flashs d'éclairs » est active.
 
+**L'ombre** (5 sorts, même école, même livre). ORIGINAL, d'après les idées choisies.
+
+| Sort | Effet |
+|---|---|
+| **Shadow Pool** | Le lanceur **se répand au sol** : une flaque noire avec deux yeux blancs, vue de derrière. Il file plus vite que n'importe qui à pied, **grimpe aux murs**, passe dans les trous d'un bloc, et rien ne le touche (8 à 14 s). Ceux sous qui il passe sont pris par les chevilles ; la **traînée** noire qu'il laisse colle les pieds de qui marche dedans (5 s). Relancer, ou clic gauche : il se relève et rejette ceux qui sont là (4,2 blocs). |
+| **Harrow** | Il est sur l'ennemi visé (28 blocs) avant qu'on l'ait vu bouger, le prend **à la gorge** et vole là où il regarde (2,6 à 4,2 s) en le **traînant au sol, à travers les autres, le long des murs**. Relancer (ou à la fin) : il le **jette au ciel**, l'attend en haut, et **l'enfonce dans la terre** (300 %, la moitié à 5,5 blocs). |
+| **Marionette** | Cinq fils, et l'**ombre de l'ennemi** est dans sa main (26 blocs, 9 à 13 s) : là où le lanceur regarde, l'ennemi est tiré. Plus le geste est brusque, plus il s'**écrase** fort contre un mur, le sol ou ses propres amis. Relancer (5 fois) : tiré en l'air, puis **fracassé** (220 %). |
+| **Possession** | Le lanceur **entre dans l'ombre** d'un ennemi (22 blocs) et disparaît (9,5 à 15,5 s). Les **yeux** de l'ennemi deviennent blancs ; son corps marche, regarde et **frappe** (clic gauche) comme le lanceur, ses amis les premiers, qui voient le coup venir de lui. Ce qu'on fait au corps, c'est l'ennemi qui le subit. Seul indice : l'ombre à ses pieds est celle du lanceur. Relancer : il en ressort **par le dos** (160 %). |
+| **Undying** | Pendant 70 à 110 s, l'ombre du lanceur veille, les yeux ouverts. **S'il est tué, il ne meurt pas** : il fond dans son ombre, une flaque que rien ne touche, et se relève plus loin avec 60 % de sa vie, plus fort pendant 15 s. Une seule fois. Pas contre le vide du monde ni `/kill`. |
+
 **Le reflet** (1 sort, même école, même livre). ORIGINAL, d'après le cahier des charges donné.
 
 | Sort | Effet |

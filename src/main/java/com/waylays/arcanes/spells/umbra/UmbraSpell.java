@@ -1,5 +1,12 @@
 package com.waylays.arcanes.spells.umbra;
 
+import io.redspace.ironsspellbooks.capabilities.magic.TargetEntityCastData;
+import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.network.chat.Component;
+import io.redspace.ironsspellbooks.api.util.Utils;
+import com.waylays.arcanes.entity.umbra.ShadeScene;
+import com.waylays.arcanes.entity.umbra.UmbraScene;
 import net.minecraft.world.entity.player.Player;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.registry.ModSchools;
@@ -48,6 +55,30 @@ public abstract class UmbraSpell extends AbstractSpell {
                 .setMaxLevel(maxLevel)
                 .setCooldownSeconds(cooldownSeconds)
                 .build();
+    }
+
+    /** Whether {@code entity} looks at someone within {@code range} the void can take hold of (told so if they are too vast for it). */
+    static boolean aimed(AbstractSpell spell, Level level, LivingEntity entity, MagicData data, int range) {
+        if (!Utils.preCastTargetHelper(level, entity, data, spell, range, .35f)) {
+            return false;
+        }
+        if (data.getAdditionalCastData() instanceof TargetEntityCastData aim && level instanceof ServerLevel sl) {
+            LivingEntity target = aim.getTarget(sl);
+            if (target != null && UmbraScene.tooVast(target)) {
+                if (entity instanceof ServerPlayer player) {
+                    player.displayClientMessage(Component.translatable("ui.arcanes_oublies.umbra.too_strong"), true);
+                }
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Whom it was aimed at, if they can be taken hold of, and no one else has them. */
+    @Nullable
+    static LivingEntity target(Level level, MagicData data) {
+        LivingEntity target = data.getAdditionalCastData() instanceof TargetEntityCastData aim && level instanceof ServerLevel sl ? aim.getTarget(sl) : null;
+        return target == null || !target.isAlive() || UmbraScene.tooVast(target) || ShadeScene.holding(target) != null ? null : target;
     }
 
     @Override

@@ -299,6 +299,12 @@ public final class ClientSmokeTest {
                 // Behind them; before them, a foe by the throat; its fist closed. The way they went, and back; all of it striking
                 case "the_other" -> new int[]{19, 40, 50};
                 case "passing_shadow" -> new int[]{4, 13, 31};
+                // Going down, running, up again; dragged, coming down, in the ground; hung, thrown about, brought down; going in, within, out
+                case "shadow_pool" -> new int[]{5, 26, 41};
+                case "harrow" -> new int[]{12, 43, 50};
+                case "marionette" -> new int[]{16, 28, 48};
+                case "possession" -> new int[]{6, 28, 44};
+                case "undying" -> new int[]{24, 40, 60};
                 // Stepping out, round their foe, falling on them
                 case "black_doppelganger" -> new int[]{8, 22, 48};
                 // The void at its barest: see hollowAgain for what is cast again on the way
@@ -591,6 +597,19 @@ public final class ClientSmokeTest {
         } else if (name.equals("total_eclipse") && since == 36) {
             aim(mc, shotYaw + 24, 12);
         }
+        if (name.equals("shadow_pool")) {
+            mc.options.keyUp.setDown(since > 5 && since < 34);
+        } else if (name.equals("undying") && since == 30) {
+            // One who creates worlds cannot be killed: as if they had been
+            java.util.UUID id = mc.player.getUUID();
+            server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayer(id);
+                var watch = player == null ? null : com.waylays.arcanes.entity.umbra.ShadeScene.of(player, com.waylays.arcanes.entity.umbra.ShadeScene.Kind.WAKE);
+                if (watch != null) {
+                    watch.refuse(player);
+                }
+            });
+        }
         boolean own = name.equals("total_eclipse") && since < 36 || name.equals("nowhere") && since < 40 || name.equals("severance") && since < 16;
         boolean front = name.equals("void_incarnate") && since < 46 || name.equals("black_halo") && since > 44 || name.equals("the_other") && since < 21 || name.equals("passing_shadow");
         if (List.of("nowhere", "severance", "void_incarnate", "black_halo", "the_other", "passing_shadow", "total_eclipse").contains(name)) {
@@ -602,6 +621,10 @@ public final class ClientSmokeTest {
             case "black_halo" -> 26;
             case "the_other" -> since > 30 ? 44 : 23;
             case "passing_shadow" -> 9;
+            case "shadow_pool" -> 37;
+            case "harrow" -> 26;
+            case "marionette" -> 37;
+            case "possession" -> 41;
             case "total_eclipse" -> 60;
             case "severance" -> 22;
             case "monolith" -> 35;

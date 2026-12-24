@@ -29,6 +29,7 @@ public final class ArcanesNetwork {
         ArmPackets.register(registrar);
         SacrificePackets.register(registrar);
         LegPackets.register(registrar);
+        ShadePackets.register(registrar);
         com.waylays.arcanes.editor.SpellEditorNet.register(registrar);
         com.waylays.arcanes.metier.MetierNet.register(registrar);
         com.waylays.arcanes.rp.RpNet.register(registrar);

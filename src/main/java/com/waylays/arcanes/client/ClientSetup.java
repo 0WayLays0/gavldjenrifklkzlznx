@@ -333,6 +333,7 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.CHRONOMANCY_SCENE.get(), com.waylays.arcanes.client.render.ChronomancySceneRenderer::new);
         event.registerEntityRenderer(ModEntities.UMBRA_SCENE.get(), com.waylays.arcanes.client.render.umbra.UmbraSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.HOLLOW_SCENE.get(), com.waylays.arcanes.client.render.umbra.HollowSceneRenderer::new);
+        event.registerEntityRenderer(ModEntities.SHADE_SCENE.get(), com.waylays.arcanes.client.render.umbra.ShadeSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.DARK_DOUBLE.get(), com.waylays.arcanes.client.render.umbra.DoubleRenderer::new);
         event.registerEntityRenderer(ModEntities.LEG_SCENE.get(), com.waylays.arcanes.client.render.steam.LegSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.STEAM_SCENE.get(), com.waylays.arcanes.client.render.steam.SteamSceneRenderer::new);

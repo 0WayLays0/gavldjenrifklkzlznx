@@ -401,7 +401,7 @@ public class HollowSceneRenderer extends EntityRenderer<HollowScene> {
     private static final ResourceLocation SHADE = VoidBodies.tex("shade");
 
     /** A shape gone by too quick to be seen, feet at {@code at}: blurred, drawn out along {@code way}, facing whoever looks. */
-    private static void shade(PoseStack ps, SceneBuffers b, WaterMesh.View view, Vector3f at, Vector3f way, float tall, float drawnOut, float k) {
+    static void shade(PoseStack ps, SceneBuffers b, WaterMesh.View view, Vector3f at, Vector3f way, float tall, float drawnOut, float k) {
         if (k < .01f) {
             return;
         }

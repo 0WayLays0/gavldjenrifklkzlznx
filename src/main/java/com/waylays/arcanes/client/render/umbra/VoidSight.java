@@ -1,5 +1,6 @@
 package com.waylays.arcanes.client.render.umbra;
 
+import com.waylays.arcanes.entity.umbra.ShadeScene;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.entity.umbra.HollowForms;
@@ -148,6 +149,27 @@ public final class VoidSight {
                 default -> {
                 }
             }
+        }
+        for (ShadeScene s : mc.level.getEntitiesOfClass(ShadeScene.class, near, ShadeScene::active)) {
+            float far = (float) s.getPosition(pt).distanceTo(cam);
+            boolean own = mc.player.getUUID().equals(s.getOwnerUUID()) || s.caster() == mc.player;
+            drain = Math.max(drain, switch (s.getKind()) {
+                case POOL -> s.state() == 0 ? .55f * within(far, 16) : 0;
+                case HARROW, PUPPET -> .55f * within(far, 22);
+                case POSSESS -> (own ? .7f : .35f) * within(far, 16);
+                case WAKE -> 0f;
+            });
+            if (!own) {
+                fear = Math.max(fear, switch (s.getKind()) {
+                    case POOL, PUPPET -> .7f * within(far, 24);
+                    case HARROW -> .8f * within(far, 32);
+                    case POSSESS -> (s.victim() == mc.player ? 1 : .5f) * within(far, 18);
+                    case WAKE -> .25f * within(far, 10);
+                });
+            }
+        }
+        for (ShadeScene s : mc.level.getEntitiesOfClass(ShadeScene.class, near, s -> s.getKind() == ShadeScene.Kind.HARROW && s.state() == 3 && s.sinceFlash(pt) < 2)) {
+            strike(s.getId(), 0, (float) s.from().distanceTo(cam), 40, now);
         }
         if (DONE.size() > 200) {
             DONE.clear();
