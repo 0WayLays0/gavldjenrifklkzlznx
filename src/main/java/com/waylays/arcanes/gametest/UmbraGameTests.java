@@ -373,8 +373,10 @@ public final class UmbraGameTests {
         double ground = g.getY();
         ShadeScene s = ShadeScene.puppet(helper.getLevel(), w, g, ModSpells.MARIONETTE.get(), 1, 60, 6);
         helper.assertTrue(ShadeScene.holding(g) == s, "no one is held");
+        double[] top = new double[1];
+        helper.onEachTick(() -> top[0] = Math.max(top[0], g.getY() - ground));
         helper.runAtTickTime(6, s::bringDown);
-        helper.runAtTickTime(12, () -> helper.assertTrue(g.getY() > ground + 2.5, "the golem was not pulled up: " + (g.getY() - ground)));
+        helper.runAtTickTime(20, () -> helper.assertTrue(top[0] > 3, "the golem was not pulled up: " + top[0]));
         helper.runAtTickTime(24, () -> helper.assertTrue(g.getHealth() < g.getMaxHealth() - 8, "the golem was not brought down: " + g.getHealth()));
         helper.runAtTickTime(66, () -> {
             helper.assertTrue(s.isRemoved() && !g.isPassenger(), "the threads do not break");

@@ -470,8 +470,8 @@ public class ShadeScene extends SpellEffectEntity {
                 path.add(at);
                 pathAt.add(tickCount);
             }
-            for (LivingEntity e : enemies(1.5, at.add(0, .6, 0))) {
-                // Gone under them: something takes them by the ankles
+            for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(.7, .4, .7), e -> e.isAlive() && !e.isSpectator() && !SpellUtil.isAlly(caster, e))) {
+                // Gone under them, however tall they are: something takes them by the ankles
                 if (fresh(e, 16)) {
                     hurt(e, power * .5f);
                     effect(e, MobEffects.MOVEMENT_SLOWDOWN, 40, 4);
