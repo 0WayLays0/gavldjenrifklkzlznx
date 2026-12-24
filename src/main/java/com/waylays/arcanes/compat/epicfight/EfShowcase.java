@@ -1,6 +1,7 @@
 package com.waylays.arcanes.compat.epicfight;
 
 import com.waylays.arcanes.entity.rings.RingScene;
+import com.waylays.arcanes.registry.ModItems;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -8,6 +9,7 @@ import net.minecraft.world.item.ItemStack;
 import yesman.epicfight.gameasset.Animations;
 import yesman.epicfight.world.capabilities.EpicFightCapabilities;
 import yesman.epicfight.world.capabilities.entitypatch.player.PlayerPatch;
+import yesman.epicfight.world.capabilities.item.CapabilityItem;
 
 /**
  * Sets the player up for the CI's client test run with Epic Fight (debug/ClientSmokeTest with
@@ -40,6 +42,11 @@ public final class EfShowcase {
         PlayerPatch<?> patch = EpicFightCapabilities.getEntityPatch(player, PlayerPatch.class);
         if (patch == null) {
             return "the player has no Epic Fight patch";
+        }
+        // The longsword of the void is a longsword to Epic Fight too (data/arcanes_oublies/capabilities/weapons)
+        var held = EpicFightCapabilities.getItemStackCapability(new ItemStack(ModItems.ABYSSAL_BLADE.get())).getWeaponCategory();
+        if (held != CapabilityItem.WeaponCategories.LONGSWORD) {
+            return "the Abyssal Longsword is fought with as a " + held;
         }
         patch.toEpicFightMode(true);
         if (PUNCH.equals(what)) {

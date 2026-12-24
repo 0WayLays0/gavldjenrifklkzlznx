@@ -1,5 +1,6 @@
 package com.waylays.arcanes.entity.umbra;
 
+import net.minecraft.world.entity.MoverType;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.entity.SpellEffectEntity;
 import com.waylays.arcanes.registry.ModEffects;
@@ -1012,7 +1013,14 @@ public class HollowScene extends SpellEffectEntity {
             // Up by the throat, and there they hang
             Vec3 from = lifted.computeIfAbsent(e.getId(), k -> e.position());
             Vec3 to = from.add(0, LIFTS + .12 * Math.sin(since * .2 + e.getId()), 0).subtract(e.position()).scale(.28);
-            e.setDeltaMovement(to.lengthSqr() > 1 ? to.normalize() : to);
+            to = to.lengthSqr() > 1 ? to.normalize() : to;
+            if (e instanceof Mob) {
+                // Stunned, it has no movement of its own: it is moved
+                e.setDeltaMovement(Vec3.ZERO);
+                e.move(MoverType.SELF, to);
+            } else {
+                e.setDeltaMovement(to);
+            }
             e.hurtMarked = true;
             e.resetFallDistance();
             effect(e, ModEffects.STUNNED, 6, 0);

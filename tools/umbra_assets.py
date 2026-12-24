@@ -827,7 +827,7 @@ def abyssal_items():
     # Drawn by the game's code, in 3D, held as any sword is
     third = {"translation": [0, 4, .5], "scale": [.85, .85, .85]}
     # Before its bearer's eyes: turned a little to show its flat, leaning in
-    first = {"translation": [-1, 3.4, -2.6], "scale": [.62, .62, .62]}
+    first = {"translation": [1.4, 1, -3.2], "scale": [.66, .66, .66]}
     g.write_json("models/item/abyssal_blade.json", {
         "parent": "minecraft:builtin/entity", "gui_light": "front", "textures": {"particle": "arcanes_oublies:item/abyssal_blade"},
         "display": {
@@ -835,7 +835,7 @@ def abyssal_items():
             "fixed": {"rotation": [0, 180, 0], "scale": [1.3, 1.3, 1.3]},
             "head": {"rotation": [0, 180, 0], "translation": [0, 13, 7]},
             "thirdperson_righthand": {"rotation": [0, -90, 55], **third}, "thirdperson_lefthand": {"rotation": [0, 90, -55], **third},
-            "firstperson_righthand": {"rotation": [27.4, -58.1, 45.4], **first}, "firstperson_lefthand": {"rotation": [27.4, -58.1, -44.6], **first}}})
+            "firstperson_righthand": {"rotation": [24, -60, 66], **first}, "firstperson_lefthand": {"rotation": [24, -60, -24], **first}}})
 
 
 def shade(size=128):
