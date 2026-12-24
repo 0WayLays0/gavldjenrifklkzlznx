@@ -32,7 +32,7 @@ public class BlackRainSpell extends UmbraSpell {
         super("black_rain", SpellRarity.RARE, 6, 30, CastType.LONG, SpellAnimations.CHARGE_RAISED_HAND);
         this.manaCostPerLevel = 12;
         this.baseSpellPower = 6;
-        this.spellPowerPerLevel = 1.5f;
+        this.spellPowerPerLevel = 2;
         this.castTime = 18;
         this.baseManaCost = 85;
     }

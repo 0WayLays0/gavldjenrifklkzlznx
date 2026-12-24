@@ -32,7 +32,7 @@ public class SeveranceSpell extends UmbraSpell {
         super("severance", SpellRarity.EPIC, 6, 24, CastType.INSTANT, SpellAnimations.ONE_HANDED_HORIZONTAL_SWING_ANIMATION);
         this.manaCostPerLevel = 10;
         this.baseSpellPower = 7;
-        this.spellPowerPerLevel = 1.5f;
+        this.spellPowerPerLevel = 2;
         this.castTime = 0;
         this.baseManaCost = 70;
     }
