@@ -310,6 +310,13 @@ public final class ClientSmokeTest {
                 case "swallowed_light" -> new int[]{8, 24, 33};
                 // The hand out of the ground, over its foe, fallen
                 case "titan_judgment" -> new int[]{34, 54, 66};
+                // The land itself (see landAgain): the mound, then out of it; held overhead, thrown, in pieces; sinking; stone; rolling; up
+                case "burrow" -> new int[]{12, 22, 33};
+                case "uproot" -> new int[]{7, 24, 36};
+                case "quicksand" -> new int[]{16, 40, 58};
+                case "petrify" -> new int[]{5, 16, 44};
+                case "rockslide" -> new int[]{8, 16, 27};
+                case "rising_pillar" -> new int[]{5, 9, 27};
                 // Its panel open over the arm as its bearer sees it, its cannon being armed, then firing
                 case "arcane_prosthesis" -> new int[]{25, 44, 59};
                 // Standing on it, kicking as it turns over, stepping as lightning
@@ -378,6 +385,9 @@ public final class ClientSmokeTest {
         }
         if (shotName != null && shotSpell instanceof com.waylays.arcanes.spells.umbra.UmbraSpell && mc.player != null) {
             hollowAgain(mc, server, ticks - shotCastTick);
+        }
+        if (shotName != null && shotSpell instanceof com.waylays.arcanes.spells.terra.TerraSpell && mc.player != null) {
+            landAgain(mc, server, ticks - shotCastTick);
         }
         if ("arcane_prosthesis".equals(shotName) && mc.player != null) {
             prosthesis(mc, server, ticks - shotCastTick);
@@ -591,14 +601,28 @@ public final class ClientSmokeTest {
             default -> -1;
         };
         if (since == again) {
-            AbstractSpell spell = shotSpell;
-            java.util.UUID id = mc.player.getUUID();
-            server.execute(() -> {
-                ServerPlayer player = server.getPlayerList().getPlayer(id);
-                if (player != null) {
-                    spell.onCast(player.serverLevel(), SPELL_LEVEL, player, CastSource.COMMAND, MagicData.getPlayerMagicData(player));
-                }
-            });
+            castAgain(mc, server);
+        }
+    }
+
+    private static void castAgain(Minecraft mc, IntegratedServer server) {
+        AbstractSpell spell = shotSpell;
+        java.util.UUID id = mc.player.getUUID();
+        server.execute(() -> {
+            ServerPlayer player = server.getPlayerList().getPlayer(id);
+            if (player != null) {
+                spell.onCast(player.serverLevel(), SPELL_LEVEL, player, CastSource.COMMAND, MagicData.getPlayerMagicData(player));
+            }
+        });
+    }
+
+    /** The land's own spells cast again: the mound runs, then bursts; the piece held is thrown. */
+    private static void landAgain(Minecraft mc, IntegratedServer server, int since) {
+        if ("burrow".equals(shotName)) {
+            mc.options.keyUp.setDown(since > 3 && since < 26);
+        }
+        if ("burrow".equals(shotName) && since == 29 || "uproot".equals(shotName) && since == 28) {
+            castAgain(mc, server);
         }
     }
 

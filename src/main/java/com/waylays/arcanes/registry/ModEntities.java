@@ -777,6 +777,10 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.terra.TerraScene>> TERRA_SCENE = register("terra_scene",
             EntityType.Builder.<com.waylays.arcanes.entity.terra.TerraScene>of(com.waylays.arcanes.entity.terra.TerraScene::new, MobCategory.MISC)
                     .sized(.5f, .5f).clientTrackingRange(16).updateInterval(1).fireImmune());
+    // The land itself at work
+    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.terra.LandScene>> LAND_SCENE = register("land_scene",
+            EntityType.Builder.<com.waylays.arcanes.entity.terra.LandScene>of(com.waylays.arcanes.entity.terra.LandScene::new, MobCategory.MISC)
+                    .sized(.5f, .5f).clientTrackingRange(16).updateInterval(1).fireImmune());
     // Alphard: Hydra's transfigurations (the scene draws each spell), its parasite limb, its aberrant beast and the garden's hearts
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.alphard.AlphardScene>> ALPHARD_SCENE = register(
             "alphard_scene", EntityType.Builder.<com.waylays.arcanes.entity.alphard.AlphardScene>of(

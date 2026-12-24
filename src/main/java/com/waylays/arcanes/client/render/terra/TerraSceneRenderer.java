@@ -75,11 +75,12 @@ public class TerraSceneRenderer extends EntityRenderer<TerraScene> {
         return r;
     }
 
-    private static final class Read extends Land {
+    /** The ground as it is round {@code place}, read as it is asked for. */
+    static final class Read extends Land {
         private record Column(float y, BlockState top) {}
 
         private final Level level;
-        private final Vec3 place;
+        final Vec3 place;
         private final BlockRenderDispatcher blocks;
         private final Map<Long, Column> columns = new HashMap<>();
 

@@ -341,6 +341,7 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.NIGHTMARE_SCENE.get(), com.waylays.arcanes.client.render.nightmare.NightmareSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.TELEPORT_SCENE.get(), com.waylays.arcanes.client.render.teleport.TeleportSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.TERRA_SCENE.get(), com.waylays.arcanes.client.render.terra.TerraSceneRenderer::new);
+        event.registerEntityRenderer(ModEntities.LAND_SCENE.get(), com.waylays.arcanes.client.render.terra.LandSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.ALPHARD_SCENE.get(), com.waylays.arcanes.client.render.AlphardSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.PARASITE_LIMB.get(), com.waylays.arcanes.client.render.ParasiteLimbRenderer::new);
         event.registerEntityRenderer(ModEntities.ABERRANT_BEAST.get(), com.waylays.arcanes.client.render.AberrantBeastRenderer::new);

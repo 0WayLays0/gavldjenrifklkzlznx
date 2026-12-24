@@ -13,7 +13,7 @@ public final class TerraLook {
     public static final ResourceLocation GRANITE = block("granite"), POLISHED_GRANITE = block("polished_granite");
     public static final ResourceLocation DEEPSLATE = block("deepslate"), COBBLED_DEEPSLATE = block("cobbled_deepslate"), TUFF = block("tuff");
     public static final ResourceLocation BASALT = block("basalt_side"), SMOOTH_BASALT = block("smooth_basalt");
-    public static final ResourceLocation STONE = block("stone"), COBBLESTONE = block("cobblestone"), MOSSY = block("mossy_cobblestone"), GOLD_ORE = block("gold_ore");
+    public static final ResourceLocation STONE = block("stone"), SAND = block("sand"), COBBLESTONE = block("cobblestone"), MOSSY = block("mossy_cobblestone"), GOLD_ORE = block("gold_ore");
     public static final ResourceLocation RAW_GOLD = block("raw_gold_block"), GLOWSTONE = block("glowstone");
     public static final ResourceLocation OBSIDIAN = block("obsidian"), CRYING_OBSIDIAN = block("crying_obsidian");
     /** The game's marks of a block about to break, the last of ten. */

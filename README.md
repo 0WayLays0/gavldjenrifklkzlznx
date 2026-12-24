@@ -702,7 +702,7 @@ Chair, os, gueule, icônes et codex dessinés pour l'addon (`tools/alphard_asset
 
 ### Terre et Roche (Earth and Stone)
 
-Sept sorts de pierre, d'après la fiche donnée. Tout ce qui sort du sol porte **les textures de Minecraft** (granit, ardoise,
+Treize sorts de pierre, d'après la fiche donnée. Tout ce qui sort du sol porte **les textures de Minecraft** (granit, ardoise,
 basalte, obsidienne, or brut, minerais…), donc celles du pack de ressources du joueur ; les blocs soulevés
 sont ceux du terrain. Livre : **Codex of Earth and Stone** ; focus : granit, boule d'argile, ardoise des abîmes, silex.
 Aucun sort ne modifie le terrain, sauf la lance, qui casse le verre, les feuilles et la glace si la casse est permise.
@@ -716,6 +716,12 @@ Aucun sort ne modifie le terrain, sauf la lance, qui casse le verre, les feuille
 | **Obsidian Dance** (épique) | **8 éclats d'obsidienne** tournent autour du lanceur, 16 à 26 s. Relancer envoie 3 éclats sur l'ennemi regardé, ou un sur chacun des ennemis proches ; accroupi, ils se fondent en une **grande lame** qui balaie devant lui (150 % des dégâts, 6,5 blocs). |
 | **Colossus Stride** (épique) | Bras et jambes de basalte, veines d'or sous la peau, 24 à 40 s : coups plus forts, armure +4, marches montées sans sauter. **Atterrir fait trembler le sol** (d'autant plus que la chute est haute). Immobile, on **s'ancre** : au bout de 3 s, plus rien ne fait reculer. Relancer pour y mettre fin. |
 | **Titan's Judgment** (ultime, légendaire) | Le sol craque et une **main de pierre géante** aux veines d'or en sort, puis **s'abat** sur les ennemis (rayon de 6 à 10 blocs). Plus il y a de roche et de terre dessous, plus elle est grande et forte (de 60 à 150 % des dégâts). Le lanceur en sort épuisé 12 s : mana, sorts et gestes ralentis. |
+| **Burrow** (rare) | Le lanceur **plonge dans le sol** (terre ou roche) et y court deux fois plus vite, hors d'atteinte, 5 à 9 s : on ne voit de lui qu'une **butte de vrais blocs** qui se soulève sur son chemin. Relancer ou frapper : il **jaillit** et projette en l'air ceux qui sont là (3,6 blocs). |
+| **Uproot** (rare) | Un **morceau du terrain** (15 blocs, ceux qui sont là) est arraché et flotte au-dessus de sa tête. Relancer le **lance** où il regarde : il se brise sur les ennemis (4,2 blocs). Le sol redevient intact. |
+| **Quicksand** (peu commun) | Le sol visé devient un **tourbillon de sable** (3,9 à 5,4 blocs, 6,7 à 10 s). Ceux qui y marchent s'y **enfoncent** peu à peu : ralentis, puis retenus, et blessés d'autant plus qu'ils sont profonds. |
+| **Petrify** (épique) | La pierre grimpe des pieds à la tête de l'ennemi visé (18 blocs) : une **statue de lui-même** en pierre de Minecraft, 3,5 à 5,5 s, qui se fissure avec le temps. Le premier coup la **brise** et compte 75 % de plus. Un boss n'est que ralenti. |
+| **Rockslide** (rare) | **6 rochers** sortent de terre côte à côte et **roulent** (18 à 28 blocs), descendent et montent les marches, et renversent tout sur leur passage. |
+| **Rising Pillar** (peu commun) | Un **pilier de blocs du terrain** jaillit sous l'ennemi regardé et l'envoie dans le ciel ; accroupi (ou sans ennemi), il jaillit **sous le lanceur** et le propulse. 3 à la suite. |
 
 Avec Epic Fight, les plaques du bastion et du colosse suivent les bras et les jambes qu'il anime. Icônes, codex, veines de la
 peau et sons : `tools/terra_assets.py`.

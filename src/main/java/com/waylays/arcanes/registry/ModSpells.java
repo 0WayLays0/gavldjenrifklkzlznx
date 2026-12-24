@@ -721,6 +721,13 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> OBSIDIAN_DANCE = register(new com.waylays.arcanes.spells.terra.ObsidianDanceSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> COLOSSUS_STRIDE = register(new com.waylays.arcanes.spells.terra.ColossusStrideSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> TITAN_JUDGMENT = register(new com.waylays.arcanes.spells.terra.TitanJudgmentSpell());
+    // The land itself: run under, torn out, turned to sand, laid over a foe, rolled, shot up
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> BURROW = register(new com.waylays.arcanes.spells.terra.BurrowSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> UPROOT = register(new com.waylays.arcanes.spells.terra.UprootSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> QUICKSAND = register(new com.waylays.arcanes.spells.terra.QuicksandSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> PETRIFY = register(new com.waylays.arcanes.spells.terra.PetrifySpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> ROCKSLIDE = register(new com.waylays.arcanes.spells.terra.RockslideSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> RISING_PILLAR = register(new com.waylays.arcanes.spells.terra.RisingPillarSpell());
 
     // Scriptomancy: letters of light written in the air and given a body; the words written in its codex change them
     public static final DeferredHolder<AbstractSpell, AbstractSpell> VERBUM = register(new com.waylays.arcanes.spells.scriptomancy.VerbumSpell());
