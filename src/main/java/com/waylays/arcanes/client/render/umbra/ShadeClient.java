@@ -1,5 +1,7 @@
 package com.waylays.arcanes.client.render.umbra;
 
+import net.minecraft.client.player.AbstractClientPlayer;
+import com.waylays.arcanes.client.ClientAnimations;
 import javax.annotation.Nullable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -238,6 +240,11 @@ public final class ShadeClient {
         for (Entity e : mc.level.entitiesForRendering()) {
             if (e instanceof ShadeScene s) {
                 s.pin();
+                boolean gone = s.active() && (s.getKind() == ShadeScene.Kind.POSSESS || s.getKind() == ShadeScene.Kind.POOL && s.state() == 0);
+                if (gone && s.caster() instanceof AbstractClientPlayer p) {
+                    // The gesture of the cast is over: their shape crawls, and while one's own goes on, no hand is drawn before one
+                    ClientAnimations.stop(p);
+                }
             }
         }
         // One sees oneself run, from behind; and sees from the eyes of whoever one is in; till one is oneself again

@@ -780,7 +780,8 @@ public class ShadeScene extends SpellEffectEntity {
             }
         }
         rubble(at, 160, 2.2, .45);
-        burst(at.add(0, .8, 0), 3.4f);
+        // (what is great there is the ground itself: see its renderer)
+        burst(at.add(0, .8, 0), 1.7f);
         sound(ModSounds.VOID_MONOLITH.get(), 3.2f, .9f);
         SpellUtil.cameraShake(level(), at, 16, 34);
     }

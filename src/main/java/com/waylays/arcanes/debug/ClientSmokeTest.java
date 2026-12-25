@@ -600,9 +600,9 @@ public final class ClientSmokeTest {
             mc.options.keyUp.setDown(since > 5 && since < 34);
         } else if (name.equals("possession") && since == 29) {
             mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-        } else if (name.equals("undying") && (since == 1 || since == 28)) {
-            // Their shadow's own eyes first, that lies the other way
-            mc.options.setCameraType(since == 1 ? CameraType.THIRD_PERSON_FRONT : CameraType.THIRD_PERSON_BACK);
+        } else if (name.equals("undying") && since == 23) {
+            // Over them, down on their shadow, that lies east of them first
+            aim(mc, -80, 48);
         } else if (name.equals("undying") && since == 52) {
             java.util.UUID id = mc.player.getUUID();
             server.execute(() -> {

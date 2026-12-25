@@ -651,7 +651,7 @@ public class UmbraSceneRenderer extends EntityRenderer<UmbraScene> {
         float out = 1 - (1 - t) * (1 - t) * (1 - t), k = 1 - t, thorns = Mth.sin(Mth.clamp(t * 1.7f, 0, 1) * Mth.PI);
         int seed = e.getId() * 19;
         // A last clot of it, gone at once; thorns flung out on every side and drawn back; its smoke blown away
-        float clot = size * .42f * (1 - ramp(t, 0, .3f));
+        float clot = Math.min(size, 1.9f) * .42f * (1 - ramp(t, 0, .3f));
         if (clot > .02f) {
             BossMesh.sphere(Dark.plain(buffer), ps.last(), v(0, 0, 0), clot, 14, 22, 0, 0, 1, Dark.look(0, .5f, 0, 1), FULL);
         }

@@ -199,8 +199,8 @@ public class ShadeSceneRenderer extends EntityRenderer<ShadeScene> {
                     BossMesh.horn(Dark.plain(b), ps.last(), new Vector3f(d).mul(r).add(at), new Vector3f(d).mul(.7f).add(0, 1, 0).normalize(), new Vector3f(d).mul(.7f), h, .08f, 5, 5, Dark.TENDRIL, Dark.BLACK, HollowArt.FULL);
                 }
             } else {
-                // A few ribbons of it up round them, that draw them down
-                Puddle.ribbons(ps, b, at, .6f * caster.getScale(), 1.8f * caster.getScale(), Math.min(1, t * 2.4f) * (1 - ramp(t, .45f, 1)), 0, age, e.getId());
+                // A few ribbons of it up round them, that draw them down, and go down with them
+                Puddle.ribbons(ps, b, new Vector3f(at).add(0, -2.2f * caster.getScale() * ramp(t, .35f, .95f), 0), .6f * caster.getScale(), 1.8f * caster.getScale(), Math.min(1, t * 2.6f), 0, age, e.getId());
             }
             HollowArt.ring(ps, lights, new Vector3f(at).add(0, .05f, 0), flat[0], flat[1], 1 + 2.4f * t, .04f, .7f * (1 - Math.min(1, t)));
         }
