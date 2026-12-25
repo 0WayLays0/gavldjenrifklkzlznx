@@ -115,6 +115,14 @@ public final class ClientSmokeTest {
     private static final int THINGS_AFTER = 130;
     /** With {@code blade} in {@code arcanes.shots}: how long after the last spell the Abyssal Blade is taken in hand and photographed. */
     private static final int BLADE_AFTER = 190;
+    /**
+     * With {@code gestures} in {@code arcanes.shots}: after all that, these are cast as a player casts them (charged, then let go),
+     * seen from before them; when the charge and the movement are photographed.
+     */
+    private static final int GESTURES_AFTER = 260, GESTURE_TICKS = 64;
+    private record Shown(String spell, int charge, int release) {}
+    private static final List<Shown> GESTURES = List.of(new Shown("air_slash", 17, 25), new Shown("bone_lance", 17, 24), new Shown("implosion", 32, 47), new Shown("severed_step", 17, 24),
+            new Shown("bone_spikes", 17, 27), new Shown("brick_rain", 17, 27), new Shown("bone_ward", 17, 27), new Shown("ring_saw", 17, 25));
     private static final int SHOT_WIDTH = 640;
     private static final int SHOT_CHUNK = 8000;
 
@@ -558,7 +566,11 @@ public final class ClientSmokeTest {
         if (SHOTS.contains("blade") && spellIndex >= spells.size()) {
             blade(mc, server, ticks - ((spells.size() - 1) * TICKS_PER_SPELL + 1 + BLADE_AFTER));
         }
-        if (spellIndex >= spells.size() && ticks > (spells.size() - 1) * TICKS_PER_SPELL + FINAL_TICKS) {
+        boolean gestures = SHOTS.contains("gestures");
+        if (gestures && spellIndex >= spells.size()) {
+            gestures(mc, server, ticks - ((spells.size() - 1) * TICKS_PER_SPELL + 1 + GESTURES_AFTER));
+        }
+        if (spellIndex >= spells.size() && ticks > (spells.size() - 1) * TICKS_PER_SPELL + Math.max(FINAL_TICKS, gestures ? GESTURES_AFTER + GESTURES.size() * GESTURE_TICKS + 10 : 0)) {
             finish(mc);
         }
     }
@@ -758,6 +770,36 @@ public final class ClientSmokeTest {
                 player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             }
         });
+    }
+
+    /** Casts charged and let go as a player's are, for what their body does. */
+    private static void gestures(Minecraft mc, IntegratedServer server, int since) {
+        if (since < 0 || since >= GESTURES.size() * GESTURE_TICKS) {
+            return;
+        }
+        Shown shown = GESTURES.get(since / GESTURE_TICKS);
+        int t = since % GESTURE_TICKS;
+        if (t == 0) {
+            java.util.UUID id = mc.player.getUUID();
+            server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayer(id);
+                if (player != null) {
+                    player.stopRiding();
+                    toPhotoFloor(player.serverLevel(), player);
+                    player.removeAllEffects();
+                    player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                    MagicData.getPlayerMagicData(player).setMana(1000);
+                }
+            });
+        } else if (t == 6) {
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            aim(mc, 38, 6);
+            mc.player.connection.sendCommand("cast @s arcanes_oublies:" + shown.spell + " 1");
+        } else if (t == 6 + shown.charge) {
+            screenshot(mc, "gesture_" + shown.spell + "_1");
+        } else if (t == 6 + shown.release) {
+            screenshot(mc, "gesture_" + shown.spell + "_2");
+        }
     }
 
     /** The Abyssal Blade in hand: as its bearer sees it, from the front, from behind, and in a slot of the inventory. */
@@ -2169,6 +2211,16 @@ public final class ClientSmokeTest {
                     ArcanesOublies.LOGGER.error("[SmokeTest] FAIL animation {} did not load", id);
                 }
             });
+        }
+        for (var gesture : com.waylays.arcanes.spells.Gesture.values()) {
+            for (var animation : List.of(gesture.charge(), gesture.release())) {
+                animation.getForPlayer().ifPresent(id -> {
+                    if (PlayerAnimationRegistry.getAnimation(id) == null) {
+                        failures.incrementAndGet();
+                        ArcanesOublies.LOGGER.error("[SmokeTest] FAIL gesture {} did not load", id);
+                    }
+                });
+            }
         }
         if (failures.get() == 0) {
             log(EPIC_FIGHT ? "PASS: every Epic Fight turn was shown and drawn without a crash"

@@ -406,6 +406,8 @@ public final class ClientSetup {
         for (PlayerSkin.Model skin : event.getSkins()) {
             if (event.getSkin(skin) instanceof LivingEntityRenderer renderer) {
                 renderer.addLayer(new GoldCoatLayer(renderer));
+                // The mana of a great attack, over the caster's palm
+                renderer.addLayer(new com.waylays.arcanes.client.render.ManaPalmLayer(renderer));
                 // The Rings' eight rings worn on the forearms while their spells are at work
                 renderer.addLayer(new com.waylays.arcanes.client.render.RingBracersLayer(renderer));
                 // Earth and Stone's granite and basalt plates
