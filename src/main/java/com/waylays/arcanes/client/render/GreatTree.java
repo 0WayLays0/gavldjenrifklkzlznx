@@ -86,20 +86,20 @@ final class GreatTree {
                 }
             }
         }
-        // Its heart, in four hollows of its foot
+        // Its heart, deep in four hollows of its foot, each under an arch of bark
         for (int k = 0; k < 4; k++) {
             int dx = DIRS[new int[]{0, 1, 4, 5}[k]][0], dz = DIRS[new int[]{0, 1, 4, 5}[k]][2];
-            for (int y = 3; y <= 5; y++) {
-                for (int side = -1; side <= 1; side++) {
-                    if (y == 5 && side != 0) {
-                        continue;
-                    }
-                    for (int d = 5; d >= 2; d--) {
+            for (int y = 2; y <= 6; y++) {
+                for (int side = -2; side <= 2; side++) {
+                    boolean open = y >= 3 && y <= 5 && Math.abs(side) <= (y == 5 ? 0 : 1), arch = !open && Math.abs(side) <= (y == 2 ? 1 : y == 6 ? 0 : y == 5 ? 1 : 2);
+                    for (int d = 5; d >= 1; d--) {
                         int i = at(dx * d + dz * side, y, dz * d + dx * side);
-                        if (d > 2) {
+                        if (open && d > 1) {
                             grid[i] = 0;
-                        } else if (grid[i] == LOG) {
+                        } else if (open && grid[i] == LOG) {
                             grid[i] = HEART;
+                        } else if (arch && (d == 2 || d == 3)) {
+                            put(dx * d + dz * side, y, dz * d + dx * side, LOG, .14f + .02f * y);
                         }
                     }
                 }
@@ -284,7 +284,8 @@ final class GreatTree {
             if (kinds[cell] != kind || sizes[cell] <= .01f || end > 0 && (kind == LEAF || kind == BLOOM) && turned(cell, end) != dry) {
                 continue;
             }
-            int tint = kind == LOG ? Blocky.shade(-1, .90f + .16f * hash(cell * 11)) : -1;
+            // (the heart is brightest in its middle)
+            int tint = kind == LOG ? Blocky.shade(-1, .90f + .16f * hash(cell * 11)) : kind == HEART && Math.min(Math.abs(cells.get(cell)[0]), Math.abs(cells.get(cell)[2])) > .5f ? Blocky.shade(-1, .74f) : -1;
             if (faded > 0) {
                 tint = mix(tint, 0xFF9A9088, faded * .7f);
             }

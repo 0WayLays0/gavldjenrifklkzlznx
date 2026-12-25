@@ -320,7 +320,7 @@ def strand_texture():
 
 def heart_texture():
     """16 x 16: the heart of the great tree, wood turned to light: greens and golds in clumps."""
-    return _foliage(96, [(92, 168, 48), (143, 224, 74), (190, 246, 116), (240, 255, 196)], 0)
+    return _foliage(96, [(44, 84, 34), (84, 146, 46), (156, 206, 74), (250, 240, 158)], 0)
 
 
 def gust_texture():
