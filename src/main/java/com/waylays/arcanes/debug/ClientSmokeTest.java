@@ -359,6 +359,14 @@ public final class ClientSmokeTest {
                 case "cast_out" -> new int[]{9, 18, 34};
                 case "reaching_hand" -> new int[]{8, 13, 18};
                 case "endless_drop" -> new int[]{32, 42, 56};
+                case "heat_debt", "intimate_rime", "preservation" -> new int[]{10, 30, 60};
+                case "blue_vault", "whiteout", "hexagonal_seed", "supercooling" -> new int[]{12, 40, 70};
+                case "arrested_tide", "silver_wake" -> new int[]{12, 26, 50};
+                case "great_silence" -> new int[]{40, 120, 200, 212};
+                case "the_knell", "pallbearers", "ivory_graft", "the_guest" -> new int[]{20, 62, 100};
+                case "last_step" -> new int[]{8, 20, 34};
+                case "perpetual_plot" -> new int[]{16, 60};
+                case "grand_procession" -> new int[]{30, 110, 220};
                 case "embrace_of_despair" -> new int[]{13, 26, 50};
                 case "sketch_of_the_impossible" -> new int[]{12, 23, 56};
                 case "oneiric_world" -> new int[]{20, 42, 60};
@@ -397,6 +405,9 @@ public final class ClientSmokeTest {
         }
         if (shotName != null && shotSpell instanceof com.waylays.arcanes.spells.nightmare.NightmareSpell && mc.player != null) {
             nightmareAgain(mc, server, ticks - shotCastTick);
+        }
+        if (shotName != null && mc.player != null) {
+            blowsAgain(mc, server, ticks - shotCastTick);
         }
         if (shotName != null && shotSpell instanceof com.waylays.arcanes.spells.umbra.UmbraSpell && mc.player != null) {
             hollowAgain(mc, server, ticks - shotCastTick);
@@ -694,6 +705,46 @@ public final class ClientSmokeTest {
         if ("burrow".equals(shotName) && since == 29 || "uproot".equals(shotName) && since == 28) {
             castAgain(mc, server);
         }
+    }
+
+    /** Ice magic and Necromancy answer to blows: the dummy strikes the player, or is struck, on the way; an ember is given. */
+    private static void blowsAgain(Minecraft mc, IntegratedServer server, int since) {
+        String name = shotName;
+        boolean struck = switch (name) {
+            case "hexagonal_seed" -> since >= 14 && since <= 54 && since % 10 == 4;
+            case "blue_vault" -> since >= 16 && since <= 66 && since % 6 == 4;
+            case "pallbearers" -> since == 58;
+            case "perpetual_plot" -> since == 26 || since == 38;
+            case "the_knell" -> since == 30;
+            case "ivory_graft" -> since == 60;
+            default -> false;
+        };
+        boolean strikes = name.equals("supercooling") && since == 34, gives = name.equals("heat_debt") && since == 57;
+        if (!struck && !strikes && !gives) {
+            return;
+        }
+        java.util.UUID id = mc.player.getUUID();
+        server.execute(() -> {
+            ServerPlayer player = server.getPlayerList().getPlayer(id);
+            if (player == null || lastDummy == null) {
+                return;
+            }
+            if (gives) {
+                var ember = com.waylays.arcanes.entity.frost.FrostScene.of(player, com.waylays.arcanes.entity.frost.FrostScene.Kind.EMBER);
+                if (ember != null) {
+                    ember.give(player);
+                }
+                return;
+            }
+            var hit = strikes ? lastDummy : player;
+            var by = strikes ? player : lastDummy;
+            hit.invulnerableTime = 0;
+            // (a creative player shrugs blows off before anything can come of them)
+            boolean was = player.getAbilities().invulnerable;
+            player.getAbilities().invulnerable = false;
+            hit.hurt(player.serverLevel().damageSources().mobAttack(by), 1);
+            player.getAbilities().invulnerable = was;
+        });
     }
 
     private static void nightmareAgain(Minecraft mc, IntegratedServer server, int since) {
@@ -1318,6 +1369,8 @@ public final class ClientSmokeTest {
                     : school.equals(ModSchools.GALE_RESOURCE) ? ModItems.VIOLET_GALE_CODEX.get()
                     : school.equals(ModSchools.RINGS_RESOURCE) ? ModItems.EIGHT_RINGS_CODEX.get()
                     : school.equals(ModSchools.TELEPORT_RESOURCE) ? ModItems.RIFT_CODEX.get()
+                    : school.equals(ModSchools.FROST_RESOURCE) ? ModItems.FROST_CODEX.get()
+                    : school.equals(ModSchools.VIGIL_RESOURCE) ? ModItems.VIGIL_CODEX.get()
                     : school.equals(ModSchools.OTHER_RESOURCE) ? ModItems.OTHER_CODEX.get()
                     : school.equals(ModSchools.SPIRIT_FISTS_RESOURCE) ? ModItems.SPIRIT_FISTS_CODEX.get()
                     : school.equals(ModSchools.POLLUTED_RESOURCE) ? ModItems.POLLUTED_CODEX.get()
@@ -1381,6 +1434,24 @@ public final class ClientSmokeTest {
                     var item = new net.minecraft.world.entity.item.ItemEntity(level, there.x, there.y + .3, there.z, new ItemStack(things[k]), 0, 0, 0);
                     item.setNoPickUpDelay();
                     level.addFreshEntity(item);
+                }
+            }
+            if (school.equals(ModSchools.VIGIL_RESOURCE)) {
+                // Someone died there not long ago: a Trace, and the way they came
+                for (var old : level.getEntitiesOfClass(com.waylays.arcanes.entity.vigil.VigilScene.class, player.getBoundingBox().inflate(64))) {
+                    old.discard();
+                }
+                var body = EntityType.PIG.create(level);
+                if (body != null) {
+                    Vec3 across = new Vec3(-forward.z, 0, forward.x), there = player.position().add(forward.scale(2.4)).add(across.scale(1.3));
+                    body.moveTo(there.x, there.y, there.z, 0, 0);
+                    List<Vec3> path = new java.util.ArrayList<>();
+                    for (int k = 0; k <= 16; k++) {
+                        path.add(there.add(across.scale((16 - k) * .5)).add(forward.scale(1.6 * Math.sin((16 - k) * .35))));
+                    }
+                    com.waylays.arcanes.entity.vigil.VigilScene.trace(body, new com.waylays.arcanes.entity.vigil.Dead(EntityType.PILLAGER, net.minecraft.network.chat.Component.literal("Smoke test"), false, 1.9f,
+                            com.waylays.arcanes.entity.vigil.Dead.Role.GUARD, com.waylays.arcanes.entity.vigil.Dead.Limbs.BIRD, dummy == null ? null : dummy.getUUID(), net.minecraft.network.chat.Component.literal("Husk"),
+                            dummy == null ? there : dummy.position(), false, path));
                 }
             }
             // What the runes of Alchemy left on the player (the Sacrifice's legs, the Stone's blindness) goes before the next cast

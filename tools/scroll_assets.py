@@ -92,6 +92,10 @@ PALETTES = {
     "magnet": ["4a1c26", "58222e", "6a2c3a", "30121a", "3c1820", "ffd2c8", "ff4a62", "7a1428", "c8ccd6", "8a90a0", "4a4e5c"],
     # Paper the blue-black of deep sleep, the writing in lilac light, tarnished silver rod ends
     "teleport": ["221644", "2e1e5c", "3c2a76", "160e2e", "1c1238", "ffe2fb", "d08cff", "5a34a8", "cabcf0", "9484c0", "56448a"],
+    # Paper white with frost, the writing in cyan, silver rod ends
+    "frost": ["c4dcec", "d8ebf6", "eef8fd", "9cbcd2", "b2cee0", "1c8cd0", "56c4f4", "0e3c6e", "eaf4fa", "b4c8d8", "6a849c"],
+    # Paper grey as ash, the writing in spectral blue, black iron rod ends
+    "vigil": ["7c7c90", "9292a6", "acacc0", "5c5c72", "6c6c80", "dcecff", "78a8ff", "2a2a6a", "7c7e94", "4e5066", "26283a"],
     "nightmare": ["1e1630", "281e40", "342852", "130d20", "191228", "e8deff", "b096ff", "4a3490", "c4bcdc", "9288b4", "544a76"],
     # Clay-brown paper, the writing in amber, granite rod ends
     "terra": ["b08a64", "c09a72", "d2b08a", "8e6c4c", "a07c58", "ffd070", "d88a28", "5a3010", "d8b8a4", "a07c6c", "5c4238"],

@@ -97,6 +97,8 @@ public final class VoidSight {
                 strike(s.getId(), 0, far, 80, now);
             }
         }
+        // The Great Silence and the memory of a dead one take the colours too
+        drain = Math.max(drain, Math.max(com.waylays.arcanes.client.render.frost.FrostClient.drain(mc, pt), com.waylays.arcanes.client.render.vigil.VigilClient.drain(mc, pt)));
         for (HollowScene s : mc.level.getEntitiesOfClass(HollowScene.class, near)) {
             float age = s.age(pt), far = (float) s.getPosition(pt).distanceTo(cam);
             if (s.caster() != mc.player) {

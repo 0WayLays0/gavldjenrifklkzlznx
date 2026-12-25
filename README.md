@@ -859,6 +859,46 @@ portails déchirés violets et bleus, les corps éjectés d'un portail, le bras 
 | **Endless Drop** (Chute sans Fin) | Un portail sous ses pieds, un autre au-dessus : l'ennemi **tombe du ciel trois fois**, puis le sol se referme. |
 | **Point of Return** (Point de Retour) | **La moitié de toi reste sur place** ; relance le sort (20 s) pour y revenir. |
 
+### Magie de glace : le Silence Blanc (White Silence)
+
+Dix sorts (ORIGINAL). *« Le froid n'existe pas : il n'y a que de la chaleur que quelqu'un a prise. »* Tout est dessiné en cubes, seize pixels par bloc :
+glace ancienne, givre, fougères de gel. Livre : *Codex of the White Silence*.
+
+Ce qui relie les sorts, ce sont les **paliers de froid** : *transi* (−10 % de vitesse), *givré* (−20 %, sorts plus lents à revenir), *cassant* (plus
+aucun ralentissement, mais le prochain coup **d'arme** fait +30 % et remet à zéro). Un palier fond toutes les 5 s, tous d'un coup près d'un feu.
+
+| Sort | Ce qu'il fait |
+| --- | --- |
+| **Heat Debt** | Tire la chaleur d'un ennemi dans une braise ; relancer la donne : elle réchauffe un allié (+15 % de vitesse d'attaque) ou frappe un ennemi déjà froid. |
+| **Hexagonal Seed** | Un cristal dans le dos d'un ennemi, une facette à chacun de ses coups ou sorts ; il éclate à six, ou quand on relance. S'il ne fait rien, il fond. |
+| **Blue Vault** | Une coupole qui durcit à chaque coup (jusqu'à −64 %), mais qu'un seul énorme coup brise. Si elle tient, elle devient un bouclier. |
+| **Whiteout** | Une brume où les ennemis ne voient pas à plus de 4 blocs, ne lisent aucun nom et ne visent personne ; les alliés y voient les corps en silhouettes. |
+| **Arrested Tide** | Une vague figée qui suit le regard pendant le lancer : un vrai relief sur lequel on marche. Deux fois plus chère loin de l'eau. |
+| **Silver Wake** | Une route de glace qui naît sous les pieds, même au-dessus du vide ; plus c'est droit, plus ça va vite. Les alliés peuvent la suivre. |
+| **Intimate Rime** | Du verglas sous les semelles d'un seul ennemi : ni ralenti ni bloqué, mais imprécis. |
+| **Preservation** | Les bons effets d'un allié ne s'usent plus, les mauvais attendent (une fois par minute pour chacun). |
+| **Supercooling** | Une zone presque invisible : au premier coup, le gel saute d'ennemi en ennemi (3 blocs au plus entre deux). |
+| **The Great Silence** *(ultime)* | Un flocon de soixante blocs : les sons meurent, les projectiles s'arrêtent, chaque action refroidit, puis tout se brise. |
+
+### Nécromancie : l'Ordre des Veilleurs (Necromancy)
+
+Huit sorts (ORIGINAL). Les morts ne sont pas relevés, ils sont écoutés : pas d'armée, pas de sang. Livre : *Codex of the Vigil*.
+
+Chaque mort laisse une **Trace**, une petite flamme bleue que seuls voient ceux qui portent le codex (équipé ou en main), pendant 5 minutes. Un sort la *lit*
+(elle reste) ou la *consume*. S'accroupir dessus une seconde et demie la prend avec soi (trois au plus). Sans Trace, certains sorts prennent 10 % de la vie. La
+Trace d'un **joueur** ne peut jamais être consumée.
+
+| Sort | Ce qu'il fait |
+| --- | --- |
+| **The Knell** | Une cloche sonne trois fois au-dessus d'un ennemi et lui rend 35 % des dégâts qu'il a faits entre-temps. |
+| **Pallbearers** | Quatre porteurs voilés autour d'un allié : chacun prend un coup, quelle que soit sa force. |
+| **The Guest** | Un mort refait ce qu'il savait faire : une bête piste, un garde alerte, un artisan répare, un mage protège, un monstre fait fuir les siens. |
+| **Last Step** | Refaire en 2 s les dix dernières secondes d'un mort, intouchable (accroupi : dans l'autre sens). |
+| **Perpetual Plot** | Une terre où l'on ne frappe pas : chaque coup fait sortir une stèle au nom de son auteur, trois l'enracinent. S'agenouiller en efface une. |
+| **Ivory Graft** | Les os d'une créature sur un allié : vitesse (loup), force (ours), vol plané et saut (oiseau), antipoison (serpent), armure (autres). |
+| **The Vigil** | Poser une question à un mort (accroupi : la choisir) : *Qui ?* son tueur, *Quoi ?* ce qui est caché autour, *Comment ?* +10 % contre son espèce. |
+| **The Grand Procession** *(ultime)* | Une porte de quinze blocs et une foule silencieuse : les ennemis traversés perdent jusqu'à 30 % de vie maximale, les alliés ne meurent pas tant qu'elle tient. |
+
 ### École Cauchemar (Nightmare)
 
 École **INSPIRÉE** du cahier des charges de l'utilisateur ; textures, effets de lumière, modèles et sons **ORIGINAUX**. Neuf

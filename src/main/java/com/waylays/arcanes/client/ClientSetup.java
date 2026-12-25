@@ -334,6 +334,8 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.MAGNET_SCENE.get(), com.waylays.arcanes.client.render.magnet.MagnetSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.NIGHTMARE_SCENE.get(), com.waylays.arcanes.client.render.nightmare.NightmareSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.TELEPORT_SCENE.get(), com.waylays.arcanes.client.render.teleport.TeleportSceneRenderer::new);
+        event.registerEntityRenderer(ModEntities.FROST_SCENE.get(), com.waylays.arcanes.client.render.frost.FrostSceneRenderer::new);
+        event.registerEntityRenderer(ModEntities.VIGIL_SCENE.get(), com.waylays.arcanes.client.render.vigil.VigilSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.TERRA_SCENE.get(), com.waylays.arcanes.client.render.terra.TerraSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.LAND_SCENE.get(), com.waylays.arcanes.client.render.terra.LandSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.ALPHARD_SCENE.get(), com.waylays.arcanes.client.render.AlphardSceneRenderer::new);
@@ -515,6 +517,8 @@ public final class ClientSetup {
             CuriosRendererRegistry.register(ModItems.MAGNET_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.NIGHTMARE_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.RIFT_CODEX.get(), SpellBookCurioRenderer::new);
+            CuriosRendererRegistry.register(ModItems.FROST_CODEX.get(), SpellBookCurioRenderer::new);
+            CuriosRendererRegistry.register(ModItems.VIGIL_CODEX.get(), SpellBookCurioRenderer::new);
         });
     }
 }

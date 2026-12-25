@@ -37,7 +37,7 @@ public interface Solid {
         }
 
         /** Each tick, by each of them: it is there. */
-        static <T extends Entity & Solid> void mark(T e) {
+        public static <T extends Entity & Solid> void mark(T e) {
             for (WeakReference<Entity> r : of(e.level())) {
                 if (r.get() == e) {
                     return;
@@ -68,19 +68,19 @@ public interface Solid {
         }
 
         /** One box of it, if it is anywhere near. */
-        static void box(double x0, double y0, double z0, double x1, double y1, double z1, AABB near, List<VoxelShape> out) {
+        public static void box(double x0, double y0, double z0, double x1, double y1, double z1, AABB near, List<VoxelShape> out) {
             if (y1 > y0 && near.intersects(x0, y0, z0, x1, y1, z1)) {
                 out.add(Shapes.create(x0, y0, z0, x1, y1, z1));
             }
         }
 
         /** Whether it is this side of the game that says where {@code e} is. */
-        static boolean moves(Entity e) {
+        public static boolean moves(Entity e) {
             return !(e instanceof ServerPlayer) && !(e instanceof SpellEffectEntity) && !e.noPhysics && !e.isPassenger() && e.isControlledByLocalInstance();
         }
 
         /** {@code e} moved by {@code way}, as far as there is room. */
-        static void push(Entity e, Vec3 way) {
+        public static void push(Entity e, Vec3 way) {
             e.move(MoverType.SHULKER_BOX, way);
         }
 

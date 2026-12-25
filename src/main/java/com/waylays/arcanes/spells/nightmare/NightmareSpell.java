@@ -99,7 +99,7 @@ public abstract class NightmareSpell extends AbstractSpell {
     }
 
     /** Which of {@code many} forms {@code caster} last chose for the spell {@code of}. */
-    static int chosen(LivingEntity caster, String of, int many) {
+    public static int chosen(LivingEntity caster, String of, int many) {
         return Math.floorMod(caster.getPersistentData().getInt("arcanes_nightmare_" + of), many);
     }
 
@@ -107,7 +107,7 @@ public abstract class NightmareSpell extends AbstractSpell {
      * Crouched, a cast chooses the next of {@code many} forms instead (nothing is spent): tells its name ({@code key} and its number)
      * and returns true.
      */
-    static boolean choose(LivingEntity caster, String of, int many, String key) {
+    public static boolean choose(LivingEntity caster, String of, int many, String key) {
         if (!(caster instanceof ServerPlayer player) || !player.isShiftKeyDown()) {
             return false;
         }

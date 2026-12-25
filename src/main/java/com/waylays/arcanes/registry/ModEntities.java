@@ -757,6 +757,13 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.teleport.TeleportScene>> TELEPORT_SCENE = register("teleport_scene",
             EntityType.Builder.<com.waylays.arcanes.entity.teleport.TeleportScene>of(com.waylays.arcanes.entity.teleport.TeleportScene::new, MobCategory.MISC)
                     .sized(.5f, .5f).clientTrackingRange(16).updateInterval(1).fireImmune());
+    // Ice magic and Necromancy: each of their spells is a kind of these scenes
+    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.frost.FrostScene>> FROST_SCENE = register("frost_scene",
+            EntityType.Builder.<com.waylays.arcanes.entity.frost.FrostScene>of(com.waylays.arcanes.entity.frost.FrostScene::new, MobCategory.MISC)
+                    .sized(.5f, .5f).clientTrackingRange(16).updateInterval(1).fireImmune());
+    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.vigil.VigilScene>> VIGIL_SCENE = register("vigil_scene",
+            EntityType.Builder.<com.waylays.arcanes.entity.vigil.VigilScene>of(com.waylays.arcanes.entity.vigil.VigilScene::new, MobCategory.MISC)
+                    .sized(.5f, .5f).clientTrackingRange(16).updateInterval(1).fireImmune());
     // Arcane Steampunk: each of its spells is a kind of this scene
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.steam.SteamScene>> STEAM_SCENE = register("steam_scene",
             EntityType.Builder.<com.waylays.arcanes.entity.steam.SteamScene>of(com.waylays.arcanes.entity.steam.SteamScene::new, MobCategory.MISC)

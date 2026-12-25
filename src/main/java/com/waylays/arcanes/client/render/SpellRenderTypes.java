@@ -26,6 +26,7 @@ public abstract class SpellRenderTypes extends RenderType {
     private static final Map<ResourceLocation, RenderType> FLOOR_VEILS = new HashMap<>();
     private static final Map<ResourceLocation, RenderType> GLOWS = new HashMap<>();
     private static final Map<ResourceLocation, RenderType> IN_ORDER = new HashMap<>();
+    private static final Map<ResourceLocation, RenderType> THROUGHS = new HashMap<>();
     private static final Map<ResourceLocation, RenderType> SMOKES = new HashMap<>();
 
     private SpellRenderTypes(String name, VertexFormat format, VertexFormat.Mode mode, int size, boolean crumbling, boolean sort, Runnable setup,
@@ -46,6 +47,20 @@ public abstract class SpellRenderTypes extends RenderType {
      */
     public static RenderType veilInOrder(ResourceLocation texture) {
         return IN_ORDER.computeIfAbsent(texture, t -> make(ArcanesOublies.MODID + "_veil_in_order", t, NO_CULL, false, false));
+    }
+
+    /** See-through, and seen through whatever is before it: what a spell shows of what is hidden. */
+    public static RenderType through(ResourceLocation texture) {
+        return THROUGHS.computeIfAbsent(texture, t -> create(ArcanesOublies.MODID + "_through", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, false, false, CompositeState.builder()
+                .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)
+                .setTextureState(new TextureStateShard(t, false, false))
+                .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                .setCullState(NO_CULL)
+                .setLightmapState(LIGHTMAP)
+                .setOverlayState(OVERLAY)
+                .setDepthTestState(NO_DEPTH_TEST)
+                .setWriteMaskState(COLOR_WRITE)
+                .createCompositeState(false)));
     }
 
     /** See-through from the side its faces turn to only (things lying on the ground, a shell seen from outside), hiding nothing behind it. */

@@ -125,6 +125,12 @@ public final class ModItems {
     /** Teleportation's spellbook: 8 slots, +10% Teleportation Spell Power, +200 max mana. */
     public static final DeferredHolder<Item, Item> RIFT_CODEX = ITEMS.register("rift_codex",
             () -> spellbook(8, ModAttributes.TELEPORT_SPELL_POWER));
+    /** The ice magic's spellbook: 8 slots, +10% White Silence Spell Power, +200 max mana. */
+    public static final DeferredHolder<Item, Item> FROST_CODEX = ITEMS.register("frost_codex",
+            () -> spellbook(8, ModAttributes.FROST_SPELL_POWER));
+    /** Necromancy's spellbook: 8 slots, +10% Necromancy Spell Power, +200 max mana. Whoever has it sees the Traces of the dead. */
+    public static final DeferredHolder<Item, Item> VIGIL_CODEX = ITEMS.register("vigil_codex",
+            () -> spellbook(8, ModAttributes.VIGIL_SPELL_POWER));
     /** Earth and Stone's spellbook: 8 slots, +10% Earth and Stone Spell Power, +200 max mana. */
     public static final DeferredHolder<Item, Item> TERRA_CODEX = ITEMS.register("terra_codex",
             () -> spellbook(8, ModAttributes.TERRA_SPELL_POWER));
