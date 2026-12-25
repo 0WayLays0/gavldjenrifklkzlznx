@@ -109,6 +109,8 @@ final class Film {
             new Take(HUSH, v(-.50f, 4.75f, 4.1f), v(-.35f, 4.7f, 4.4f), v(0, 4.05f, 6.2f), v(0, 4.08f, 6.2f), 34, 31, 0, 0),
             new Take(REACHES, v(4.6f, 3.0f, 10.6f), v(3.9f, 3.1f, 9.8f), v(0, 4.6f, 6.2f), v(0, 3.9f, 6.2f), 62, 56, 0, 0),
             new Take(DROP, v(-7.4f, 3.2f, 11.4f), v(-6.4f, 3.3f, 10.4f), v(0, 3.3f, 4.8f), v(0, 3.3f, 4.8f), 52, 48, 0, 0),
+            // Themselves, between two memories
+            new Take(95.4f, v(-.70f, 4.5f, 4.5f), v(-.30f, 4.3f, 4.9f), v(0, 3.95f, 6.2f), v(0, 4.05f, 6.2f), 40, 33, 0, 0),
             // The ground
             new Take(FALLS, v(3.0f, .6f, 10.0f), v(2.8f, .7f, 9.7f), v(0, 1.7f, 6.2f), v(0, 1.0f, 6.2f), 56, 50, 0, 0),
             new Take(103.6f, v(.95f, 1.72f, 8.3f), v(.80f, 1.70f, 8.1f), v(-.14f, 1.38f, 6.6f), v(-.14f, 1.40f, 6.6f), 42, 38, 0, 0),
@@ -334,6 +336,11 @@ final class Film {
         for (int k : new int[]{NOD, R_ARM, L_ARM, R_OUT, L_OUT, LEAN}) {
             p[k] += .045f * strains * drift(t * 19, k);
         }
+        // Each memory is a blow
+        float starts = Visions.starts(t);
+        p[NOD] -= .34f * starts;
+        p[CANT] += .16f * starts * (Mth.floor(t * 1.35f) % 2 == 0 ? 1 : -1);
+        p[LEAN] -= .10f * starts;
         float unsure = .6f * on(t, HOVERS, HOVERS + .4f) * (1 - on(t, 29.5f, 29.8f)) + 1.3f * on(t, BREATH, BREATH + .6f) * (1 - on(t, 106.6f, 107.3f));
         p[R_ARM] += .022f * unsure * Mth.sin(t * 31) * (.6f + .4f * Mth.sin(t * 3.3f));
         p[R_OUT] += .016f * unsure * Mth.sin(t * 27 + 1);

@@ -1,10 +1,7 @@
 package com.waylays.arcanes.client.render.nexus;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
-import com.waylays.arcanes.client.render.TokenRender;
 import com.waylays.arcanes.client.render.umbra.Dark;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.joml.Vector3f;
@@ -14,26 +11,17 @@ import static com.waylays.arcanes.client.render.nexus.Film.on;
 import static com.waylays.arcanes.client.render.nexus.Stage.mix;
 
 /**
- * What goes through them as the Nexus becomes theirs: fifteen glimpses in under six seconds, each shorter than the one before, cut on the beats of a heart. The Bureau, its corridor that does not end, its
- * guards, what it kept; those they have been; at last, themselves. Nothing of the place is seen meanwhile. (All of them are as dark as each other: it is quick, it does not blink.)
+ * What comes back to them as the Nexus becomes theirs: seven memories, each there at once, whole, and gone again, with themselves in between, who start at it: the Bureau's corridor that does not end, what
+ * it kept, a mirror, those they have been, one of them; its guards, with their face; at last, themselves. Each comes on a beat of a heart.
  */
 final class Visions {
-    private static final int CORRIDOR = 0, GUARDS = 1, LAB = 2, MIRROR = 3, DOUBLES = 4, FACE = 5, COIN = 6, TWO = 7;
-    static final float FROM = 95.4f, TO = Film.FALLS;
-    /** How long each lasts, what it is of, and which time round (the last lasts until the end). */
-    private static final float[] LAST = {.55f, .50f, .46f, .42f, .38f, .34f, .32f, .28f, .26f, .24f, .22f, .21f, .20f, .20f};
-    private static final int[] OF = {CORRIDOR, GUARDS, LAB, MIRROR, DOUBLES, CORRIDOR, FACE, GUARDS, COIN, LAB, DOUBLES, CORRIDOR, GUARDS, FACE, TWO}, ROUND = {0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 1, 2, 2, 1, 0};
-    private static final float[] BEGINS = new float[OF.length + 1];
+    private static final int CORRIDOR = 0, LAB = 1, MIRROR = 2, DOUBLES = 3, FACE = 4, GUARDS = 5, TWO = 6;
+    /** When each comes, and how long it stays. */
+    static final float[] COMES = {95.5f, 96.3f, 97.05f, 97.8f, 98.5f, 99.1f, 99.85f}, STAYS = {.50f, .46f, .46f, .42f, .36f, .50f, .85f};
+    /** How long it takes to be gone: half of it while it is there, half of it after. */
+    private static final float GOES = .15f;
 
-    static {
-        BEGINS[0] = FROM;
-        for (int i = 0; i < LAST.length; i++) {
-            BEGINS[i + 1] = BEGINS[i] + LAST[i];
-        }
-        BEGINS[OF.length] = TO;
-    }
-
-    private static final ResourceLocation GUARD = Stage.tex("guard"), WHITE = Stage.tex("white"), GLOW = Stage.tex("glow"), RUNE = Stage.tex("rune"), IRON = Stage.tex("iron"), FACET = Stage.tex("facet");
+    private static final ResourceLocation GUARD = Stage.tex("guard"), WHITE = Stage.tex("white"), GLOW = Stage.tex("glow"), RUNE = Stage.tex("rune"), FACET = Stage.tex("facet");
     private static final ResourceLocation STONE = game("smooth_stone"), WALL = game("white_concrete"), WOOD = game("dark_oak_planks"), ORANGE = game("orange_concrete"), COPPER = game("copper_block"), QUARTZ = game("quartz_block_top");
     private static final int BLACK = 0xFF000000, PALE = 0xFFE8ECF8, LAMP = 0xFFFFE2BC, AMBER = 0xFFFFA04C;
 
@@ -50,30 +38,53 @@ final class Visions {
 
     /** Which of them is seen at {@code t}; -1 for none. */
     static int at(float t) {
-        if (t < FROM || t >= TO) {
-            return -1;
+        for (int i = 0; i < COMES.length; i++) {
+            if (t >= COMES[i] && t < COMES[i] + STAYS[i]) {
+                return i;
+            }
         }
-        int i = 0;
-        while (t >= BEGINS[i + 1]) {
-            i++;
-        }
-        return i;
+        return -1;
     }
 
-    /** The eye in the {@code i}th. */
+    /** How they start as one comes: 1, dying away. */
+    static float starts(float t) {
+        float k = 0;
+        for (float c : COMES) {
+            k = Math.max(k, t < c + 1.5f ? Film.hit(t, c, .30f) : 0);
+        }
+        return k;
+    }
+
+    /** What lies over the picture as one comes (a breath of light, above 0) and as it goes (the dark, under 0). */
+    static float veil(float t) {
+        for (int i = 0; i < COMES.length; i++) {
+            float u = t - COMES[i], left = STAYS[i] - u;
+            if (u < 0) {
+                break;
+            }
+            if (left > 0) {
+                float dark = on(GOES - left, 0, GOES);
+                return dark > 0 ? -dark : .42f * (float) Math.exp(-u / .06f);
+            }
+            if (left > -GOES * 1.4f) {
+                return -(1 - on(-left, 0, GOES * 1.4f));
+            }
+        }
+        return 0;
+    }
+
+    /** The eye in the {@code i}th: it is upon it at once, then hardly moves. */
     static Film.Eye eye(int i, float t) {
-        float u = Mth.clamp((t - BEGINS[i]) / (BEGINS[i + 1] - BEGINS[i]), 0, 1);
-        int k = ROUND[i];
+        float u = Mth.clamp((t - COMES[i]) / STAYS[i], 0, 1), w = 1 - (1 - u) * (1 - u) * (1 - u);
         Film.Eye e = new Film.Eye();
-        switch (OF[i]) {
-            case CORRIDOR -> set(e, 0, k == 2 ? 1.7f : 2.2f, 9 - 3.5f * u, 0, k == 2 ? 1.6f : 2.0f, 0, k == 2 ? 58 : 70 - 8 * u, k == 1 ? .30f : k == 2 ? -.12f : 0);
-            case GUARDS -> set(e, k == 1 ? -1.0f : .6f, 1.5f, 4.4f - .7f * u, 0, 1.35f, 0, k == 0 ? 54 : 46, k == 2 ? .16f : 0);
-            case LAB -> set(e, -1.5f, 1.5f, 8.4f - .8f * u, 0, 2.3f, 0, 60, k == 1 ? -.20f : 0);
-            case MIRROR -> set(e, -.95f, 1.85f, 3.9f - .4f * u, .05f, 1.4f, -1, 46, 0);
-            case DOUBLES -> set(e, 0, 1.75f, 4.2f - .8f * u, 0, 1.45f, -4, 56 - 6 * u, k == 1 ? .22f : 0);
-            case FACE -> set(e, .10f, 1.66f, 1.35f - .25f * u, 0, 1.62f, 0, 40, 0);
-            case COIN -> set(e, 0, 1.6f, 1.7f - .2f * u, 0, 1.6f, 0, 50, 0);
-            default -> set(e, 2.7f - .5f * u, 1.62f, 0, 0, 1.45f, 0, 40 - 4 * u, 0);
+        switch (i) {
+            case CORRIDOR -> set(e, 0, 2.2f, 9.6f - 3.8f * w, 0, 2.0f, 0, 74 - 12 * w, .10f - .10f * w);
+            case LAB -> set(e, -1.5f, 1.5f, 8.8f - 1.2f * w, 0, 2.3f, 0, 62 - 4 * w, 0);
+            case MIRROR -> set(e, -.95f, 1.85f, 4.3f - .8f * w, .05f, 1.4f, -1, 46, -.06f + .06f * w);
+            case DOUBLES -> set(e, 0, 1.75f, 4.8f - 1.4f * w, 0, 1.45f, -4, 58 - 8 * w, 0);
+            case FACE -> set(e, .10f, 1.66f, 1.6f - .5f * w, 0, 1.62f, 0, 40, .10f - .10f * w);
+            case GUARDS -> set(e, -1.0f, 1.5f, 4.9f - 1.1f * w, 0, 1.35f, 0, 48, 0);
+            default -> set(e, 2.9f - .7f * w, 1.62f, 0, 0, 1.45f, 0, 40 - 4 * w, 0);
         }
         return e;
     }
@@ -90,29 +101,17 @@ final class Visions {
         if (i < 0) {
             return;
         }
-        float u = Mth.clamp((s.t - BEGINS[i]) / (BEGINS[i + 1] - BEGINS[i]), 0, 1);
-        int k = ROUND[i];
+        float u = Mth.clamp((s.t - COMES[i]) / STAYS[i], 0, 1);
         s.noon = .75f;
         s.fill = -.42f;
-        switch (OF[i]) {
-            case CORRIDOR -> corridor(s, skin, slim, k, u);
-            case GUARDS -> guards(s, skin, slim, k, u);
-            case LAB -> lab(s, skin, slim, k, u);
+        switch (i) {
+            case CORRIDOR -> corridor(s, slim, u);
+            case LAB -> lab(s, slim);
             case MIRROR -> mirror(s, skin, slim);
-            case DOUBLES -> doubles(s, skin, slim, k, u);
-            case FACE -> {
-                // Head down, as it came to them
-                float[] p = Film.pose(0, 1.62f + 1.62f, 0, Mth.PI, Film.TILT, Mth.PI, Film.NOD, .04f, Film.R_OUT, .1f, Film.L_OUT, .1f);
-                body(s, new Puppet(s, p, slim), skin, k == 1, 0xFFFFFFFF);
-            }
-            case COIN -> {
-                s.ps.pushPose();
-                s.ps.translate(0, 1.6f, 0);
-                s.ps.mulPose(Axis.YP.rotation(s.t * 9));
-                s.ps.mulPose(Axis.XP.rotation(Mth.HALF_PI));
-                TokenRender.token(s.ps, s.b, 1.05f, LightTexture.FULL_BRIGHT, .85f, .85f, .85f);
-                s.ps.popPose();
-            }
+            case DOUBLES -> doubles(s, skin, slim, u);
+            // Head down, as it came to them
+            case FACE -> body(s, new Puppet(s, Film.pose(0, 1.62f + 1.62f, 0, Mth.PI, Film.TILT, Mth.PI, Film.NOD, .04f, Film.R_OUT, .1f, Film.L_OUT, .1f), slim), skin, false, 0xFFFFFFFF);
+            case GUARDS -> guards(s, skin, slim);
             default -> two(s, skin, slim, u);
         }
         s.noon = 0;
@@ -171,35 +170,26 @@ final class Visions {
         }
     }
 
-    /** Someone who goes away down it, a guard; then comes, themselves; then is there, black. */
-    private static void corridor(Stage s, ResourceLocation skin, boolean slim, int k, float u) {
+    /** Someone who goes away down it. */
+    private static void corridor(Stage s, boolean slim, float u) {
         hall(s, 16);
-        float step = u * 3.2f + 1, z = k == 0 ? -1.5f - 1.2f * u : k == 1 ? -3 + 2.6f * u : 2.4f;
-        float[] p = Film.pose(0, 0, z, k == 0 ? 0 : Mth.PI, Film.R_LEG, .5f * Mth.sin(step), Film.L_LEG, -.5f * Mth.sin(step), Film.R_ARM, -.4f * Mth.sin(step), Film.L_ARM, .4f * Mth.sin(step), Film.R_OUT, .05f, Film.L_OUT, .05f);
-        body(s, new Puppet(s, p, slim), k == 0 ? GUARD : skin, k == 2, 0xFFFFEAD4);
+        float step = u * 3.2f + 1;
+        body(s, new Puppet(s, Film.pose(0, 0, -1.5f - 1.2f * u, 0, Film.R_LEG, .5f * Mth.sin(step), Film.L_LEG, -.5f * Mth.sin(step), Film.R_ARM, -.4f * Mth.sin(step), Film.L_ARM, .4f * Mth.sin(step), Film.R_OUT, .05f, Film.L_OUT, .05f),
+                slim), GUARD, false, 0xFFFFEAD4);
     }
 
-    /** Five of its guards; five with one face; five with none. */
-    private static void guards(Stage s, ResourceLocation skin, boolean slim, int k, float u) {
+    /** Five of its guards, with one face. */
+    private static void guards(Stage s, ResourceLocation skin, boolean slim) {
         hall(s, 9);
         for (int i = 0; i < 5; i++) {
-            float x = (i - 2) * 1.12f, z = -.35f * Math.abs(i - 2);
-            float[] p = Film.pose(x, 0, z, Mth.PI, Film.LOOK, k == 0 ? .5f * (hash(i + 5) - .5f) * (1 - u) : 0, Film.NOD, k == 1 ? .12f : 0, Film.CANT, k == 1 ? .20f * (hash(i + 9) - .5f) : 0, Film.R_OUT, .04f, Film.L_OUT, .04f);
-            Puppet q = new Puppet(s, p, slim).straight();
-            if (k == 2) {
-                body(s, q, GUARD, true, 0);
-                continue;
-            }
-            // Their faces, at first; then theirs
-            q.draw(s.solid(GUARD), 0xFFFFEAD4, Puppet.LIT, k == 0 ? 36 : 24, 1);
-            if (k == 1) {
-                q.draw(s.solid(skin), 0xFFFFEAD4, Puppet.LIT, 24, -1);
-            }
+            Puppet q = new Puppet(s, Film.pose((i - 2) * 1.12f, 0, -.35f * Math.abs(i - 2), Mth.PI, Film.NOD, .12f, Film.CANT, .20f * (hash(i + 9) - .5f), Film.R_OUT, .04f, Film.L_OUT, .04f), slim).straight();
+            q.draw(s.solid(GUARD), 0xFFFFEAD4, Puppet.LIT, 24, 1);
+            q.draw(s.solid(skin), 0xFFFFEAD4, Puppet.LIT, 24, -1);
         }
     }
 
-    /** What it kept, and studied; then what is left of that. */
-    private static void lab(Stage s, ResourceLocation skin, boolean slim, int k, float u) {
+    /** What it kept, and studied. */
+    private static void lab(Stage s, boolean slim) {
         // A round of pale stone in the dark, pillars about it
         for (int i = 0; i < 24; i++) {
             float a = i * Mth.TWO_PI / 24, b = a + Mth.TWO_PI / 24;
@@ -224,8 +214,8 @@ final class Visions {
         // What floats about it: panes of light with its signs
         VertexConsumer g = s.glow(WHITE), signs = s.glow(RUNE);
         for (int i = 0; i < 4; i++) {
-            float a = -1.35f + i * .9f, x = Mth.sin(a) * 2.6f, z = Mth.cos(a) * 1.4f - .6f, y = 2.3f + .25f * (i % 2), w = .55f, k0 = (k == 1 ? .35f * (hash(Mth.floor(s.t * 11) + i) > .4f ? 1 : 0) : .55f);
-            int pane = mix(BLACK, i % 2 == 0 ? AMBER : 0xFF9CC8E8, .16f * k0 / .55f), line = mix(BLACK, i % 2 == 0 ? AMBER : 0xFF9CC8E8, k0);
+            float a = -1.35f + i * .9f, x = Mth.sin(a) * 2.6f, z = Mth.cos(a) * 1.4f - .6f, y = 2.3f + .25f * (i % 2), w = .55f;
+            int pane = mix(BLACK, i % 2 == 0 ? AMBER : 0xFF9CC8E8, .16f), line = mix(BLACK, i % 2 == 0 ? AMBER : 0xFF9CC8E8, .55f);
             float cx = Mth.cos(a * .5f) * w, cz = -Mth.sin(a * .5f) * w;
             s.bare(g, v(x - cx, y - .38f, z - cz), v(x + cx, y - .38f, z + cz), v(x + cx, y + .38f, z + cz), v(x - cx, y + .38f, z - cz), 0, 0, 1, 1, pane, pane, pane, pane);
             for (int r = 0; r < 3; r++) {
@@ -233,13 +223,10 @@ final class Visions {
                 s.bare(signs, v(x - cx * .8f, h - .08f, z - cz * .8f + .01f), v(x + cx * .8f, h - .08f, z + cz * .8f + .01f), v(x + cx * .8f, h + .08f, z + cz * .8f + .01f), v(x - cx * .8f, h + .08f, z - cz * .8f + .01f), 0, 0, .75f, 1, line, line, line, line);
             }
         }
-        if (k == 0) {
-            crystal(s, 2.35f, .52f);
-        }
+        crystal(s, 2.35f, .52f);
         for (int e = -1; e <= 1; e += 2) {
-            // Two who look at it; two who do not look at anything
-            float[] p = k == 0 ? Film.pose(e * 1.15f, 0, 3.2f, e * -.25f, Film.NOD, -.18f, Film.R_OUT, .05f, Film.L_OUT, .05f) : Film.pose(e * 1.5f, .16f, 2.4f + .3f * e, .6f * e, Film.TILT, Mth.HALF_PI * e, Film.R_OUT, .4f, Film.L_LEG, .4f);
-            body(s, new Puppet(s, p, slim), GUARD, false, 0xFFFFEAD4);
+            // Two who look at it
+            body(s, new Puppet(s, Film.pose(e * 1.15f, 0, 3.2f, e * -.25f, Film.NOD, -.18f, Film.R_OUT, .05f, Film.L_OUT, .05f), slim), GUARD, false, 0xFFFFEAD4);
         }
     }
 
@@ -276,15 +263,14 @@ final class Visions {
         body(s, new Puppet(s, Film.pose(.10f, 0, -1.45f, Mth.PI, Film.R_OUT, .05f, Film.L_OUT, .05f, Film.CANT, .08f), slim), GUARD, false, 0xFFC8D0E0);
     }
 
-    /** All those they have been, in two rows; then all black but one. */
-    private static void doubles(Stage s, ResourceLocation skin, boolean slim, int k, float u) {
+    /** All those they have been, in two rows. */
+    private static void doubles(Stage s, ResourceLocation skin, boolean slim, float u) {
         for (int i = 0; i < 16; i++) {
             float e = i % 2 == 0 ? -1 : 1, z = 1.2f - 1.35f * (i / 2), x = e * (1.05f + .05f * (i / 2)), dim = (float) Math.exp((z - 1.2f) / 5.5f);
             float[] p = Film.pose(x, 0, z, Mth.PI - e * .30f, Film.LOOK, e * .9f * (1 - on(u, .1f, .6f)), Film.R_OUT, .04f, Film.L_OUT, .04f);
-            body(s, new Puppet(s, p, slim), skin, k == 1 && i != 5, mix(BLACK, 0xFFFFFFFF, dim));
+            body(s, new Puppet(s, p, slim), skin, false, mix(BLACK, 0xFFFFFFFF, dim));
         }
-        // (black on black: a little grey for them to stand on)
-        s.sprite(s.glow(GLOW), 0, 1.4f, -11, 6.5f, 0, mix(BLACK, 0xFF8A90A4, k == 1 ? .75f : .35f));
+        s.sprite(s.glow(GLOW), 0, 1.4f, -11, 6.5f, 0, mix(BLACK, 0xFF8A90A4, .35f));
     }
 
     /** The one they were, the one they are; and there is only one. */

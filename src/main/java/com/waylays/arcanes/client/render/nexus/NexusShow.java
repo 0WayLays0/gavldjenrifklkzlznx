@@ -626,6 +626,10 @@ public final class NexusShow {
             if (white > .01f) {
                 g.fill(0, bar, w, h - bar, (int) (white * 255) << 24 | 0xF2F5FF);
             }
+            float veil = Visions.veil(t);
+            if (veil != 0) {
+                g.fill(0, bar, w, h - bar, (int) (Math.min(1, Math.abs(veil)) * 255) << 24 | (veil > 0 ? 0xEDE6DA : 0));
+            }
             murmur(mc, g, t, w, bar + 7);
             line(mc, g, t, w, h - bar - 20);
             float hint = Film.on(t, 1.2f, 1.8f) * (1 - Film.on(t, 6, 6.6f));

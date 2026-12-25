@@ -881,7 +881,7 @@ l'endroit où il est**. Aucun dégât ; rien ne change dans le monde : tout est 
 | 1:18 | Le cœur du Nexus sort du cristal vide et devient la sphère au-dessus de lui. Elle avale les doubles. |
 | 1:24 | Le dernier double redescend de la sphère la tête en bas, front contre front, et entre en lui. |
 | 1:31 | Plus de musique, seulement un cœur. Il est entièrement noir, sans yeux ; le cœur du Nexus tombe dans sa poitrine. |
-| 1:35 | Quinze visions en moins de six secondes, chacune plus courte (`Visions.java`) : le couloir sans fin du Bureau, ses gardes, le laboratoire, un miroir, ses doubles, les gardes avec son visage... et lui face à lui-même. |
+| 1:35 | Sept souvenirs lui reviennent, chacun d'un coup puis effacé, avec un sursaut de lui entre deux (`Visions.java`) : le couloir sans fin du Bureau, le laboratoire, un miroir, ses doubles, son reflet, les gardes avec son visage, et lui face à lui-même. |
 | 1:41 | Le sol, la réplique (voix enregistrée), deux fins murs noirs qui se referment jusqu'à n'être qu'une ligne : plus personne, et les débris du Nexus partent dans la même fumée. La pièce tombe. |
 
 - **Tous les joueurs à moins de 50 blocs** voient le film avec sa caméra. Maintenir **Accroupi** pour en sortir.

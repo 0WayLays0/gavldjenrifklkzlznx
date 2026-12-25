@@ -572,15 +572,13 @@ def soundtrack():
     out *= _ramp(t, ((0, 1.5), (27, 1.5), (29.98, 1.5), (30.0, 1), (30.5, .5), (30.88, .9), (36, 1), (47.9, 1), (91.47, 1), (91.5, 0), (101.5, 0), (101.56, 1), (119, 1), (119.9, 0), (120, 0)))
     out = np.tanh(out / (np.percentile(np.abs(out), 99.85) + 1e-9) * 1.1)
     out = out / np.abs(out).max() * .90
-    # While there is no sound, their heart: slow, then on each thing that goes through them (Visions.BEGINS), quicker and quicker, and slow again
-    beats, at = [(92.3, 1), (93.5, 1), (94.55, 1)], 95.4
-    for last in (.55, .50, .46, .42, .38, .34, .32, .28, .26, .24, .22, .21, .20, .20):
-        beats.append((at, last / .55))
-        at += last
-    beats += [(at, 1), (at + .62, 1)]
-    for i, (when, long) in enumerate(beats):
-        x = heart(1600 + i) if long > .55 else boom(.42, 84, 40, .06, 1600 + i)
-        k, j = _ramp(i, ((0, .34), (3, .46), (len(beats) - 3, .80), (len(beats) - 1, .50))), int(when * RATE)
+    # While there is no sound, their heart; and on each memory that comes back (Visions.COMES), a beat that is nearer
+    for i, (when, k) in enumerate([(92.3, .36), (93.5, .40), (94.6, .44)] + [(c, .62 + .05 * n) for n, c in enumerate((95.5, 96.3, 97.05, 97.8, 98.5, 99.1, 99.85))] + [(100.62, .5)]):
+        x, j = heart(1600 + i), int(when * RATE)
+        if when > 95:
+            # (and a breath of air drawn in, that is all there is of a memory)
+            t = _t(.42)
+            x[:len(t)] += _band(_noise(.42, 1640 + i), 500, 3600) * np.exp(-t / .09) * .30
         out[:, j:j + len(x)] += x[:out.shape[1] - j] * k
     # Over it all, clear of it, their own voice: a breath in, a breath out, then
     said, i = voice("nexus_end"), int(104.05 * RATE)
