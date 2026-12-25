@@ -264,7 +264,7 @@ public final class NexusShow {
 
     private static final List<Hole> HOLES = new ArrayList<>();
 
-    /** Which blocks of the ground round about are to rise, by ones, twos and threes. */
+    /** Which blocks of the ground round about are to rise: a few, most of them alone. */
     private static void stones(Minecraft mc, NexusScene s, Place p) {
         HOLES.clear();
         p.stones.clear();
@@ -284,15 +284,15 @@ public final class NexusShow {
         }
         int all = from.size();
         RandomSource random = RandomSource.create(s.seed());
-        for (int i = 0; i < 24 && !from.isEmpty(); i++) {
+        for (int i = 0; i < 9 && !from.isEmpty(); i++) {
             BlockPos q = from.remove(random.nextInt(from.size()));
             List<BlockPos> cells = new ArrayList<>(List.of(q));
             for (Direction d : Direction.Plane.HORIZONTAL) {
-                if (cells.size() < 3 && random.nextFloat() < .22f && from.remove(q.relative(d))) {
+                if (cells.size() < 2 && random.nextFloat() < .12f && from.remove(q.relative(d))) {
                     cells.add(q.relative(d));
                 }
             }
-            if (random.nextFloat() < .35f && loose(mc, q.below())) {
+            if (random.nextFloat() < .20f && loose(mc, q.below())) {
                 cells.add(q.below());
             }
             Place.Stone stone = new Place.Stone();
