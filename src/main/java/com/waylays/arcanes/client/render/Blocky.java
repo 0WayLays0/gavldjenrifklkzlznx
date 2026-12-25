@@ -93,6 +93,33 @@ public final class Blocky {
         box(c, p, cx, cy, cz, X, Y, Z, hx, hy, hz, (int) (hash(seed) * 16) * PX, (int) (hash(seed + 1) * 16) * PX, true, true, light, argb);
     }
 
+    /** A box of mist: lit alike on all its sides, whichever way they turn. */
+    public static void puff(VertexConsumer c, PoseStack.Pose p, float cx, float cy, float cz, float hx, float hy, float hz, int light, int argb, int seed) {
+        float u = (int) (hash(seed) * 16) * PX, v = (int) (hash(seed + 1) * 16) * PX;
+        int side = shade(argb, .97f), under = shade(argb, .92f);
+        for (int s = -1; s <= 1; s += 2) {
+            face(c, p, cx, cy, cz + hz * s, X, hx, Y, hy, s < 0, 0, 1, 0, u, v, hx * 2, hy * 2, light, side);
+            face(c, p, cx + hx * s, cy, cz, Z, hz, Y, hy, s > 0, 0, 1, 0, u, v, hz * 2, hy * 2, light, side);
+            face(c, p, cx, cy + hy * s, cz, X, hx, Z, hz, s > 0, 0, 1, 0, u, v, hx * 2, hz * 2, light, s > 0 ? argb : under);
+        }
+    }
+
+    private static final int[][] ROUND = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
+
+    /** Cloth hanging from one level rectangle to another: {@code hx1} by {@code hz1} round (x1, y1, z1) above, {@code hx0} by {@code hz0} round (x0, y0, z0) below; its four sides only. */
+    public static void taper(VertexConsumer c, PoseStack.Pose p, float x0, float y0, float z0, float hx0, float hz0, float x1, float y1, float z1, float hx1, float hz1, int light, int argb, int seed) {
+        float u = (int) (hash(seed) * 16) * PX, high = y1 - y0;
+        for (int k = 0; k < 4; k++) {
+            int[] a = ROUND[k], b = ROUND[(k + 1) % 4];
+            float nx = (a[0] + b[0]) * .45f, nz = (a[1] + b[1]) * .45f, w = 2 * (k % 2 == 0 ? hx0 : hz0);
+            RenderHelper.vertex(c, p, x0 + a[0] * hx0, y0, z0 + a[1] * hz0, u, high, argb, light, nx, .43f, nz);
+            RenderHelper.vertex(c, p, x0 + b[0] * hx0, y0, z0 + b[1] * hz0, u + w, high, argb, light, nx, .43f, nz);
+            RenderHelper.vertex(c, p, x1 + b[0] * hx1, y1, z1 + b[1] * hz1, u + w, 0, argb, light, nx, .43f, nz);
+            RenderHelper.vertex(c, p, x1 + a[0] * hx1, y1, z1 + a[1] * hz1, u, 0, argb, light, nx, .43f, nz);
+            u += w;
+        }
+    }
+
     /** A box with one whole texture on every face (a block of leaves, of amber). */
     public static void cube(VertexConsumer c, PoseStack.Pose p, float cx, float cy, float cz, float hx, float hy, float hz, int light, int argb) {
         for (int s = -1; s <= 1; s += 2) {

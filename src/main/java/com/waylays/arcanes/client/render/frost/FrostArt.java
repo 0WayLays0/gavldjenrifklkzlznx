@@ -275,9 +275,11 @@ public final class FrostArt {
             ferns(ps, b, cos(a) * r * .62f, .004f * (i % 3 + 1), sin(a) * r * .62f, 2.6f, i, .7f * k);
         }
         VertexConsumer c = b.getBuffer(SpellRenderTypes.veilInOrder(RIME));
-        for (int i = 0; i < 84; i++) {
-            float a = hash(seed + i) * Mth.TWO_PI + age * .004f * (hash(seed + i * 3) - .5f), d = Mth.sqrt(hash(seed + i * 5)) * r * .92f, y = .25f + hash(seed + i * 7) * hash(seed + i * 9) * 3.6f, w = .9f + 1.5f * hash(seed + i * 11);
-            Blocky.box(c, ps.last(), cos(a) * d + .5f * sin(age * .02f + i), y + .15f * sin(age * .03f + i * 2), sin(a) * d, w, w * .42f, w, light, seen(0xF2FAFF, .20f * k), i);
+        for (int i = 0; i < 150; i++) {
+            // Thinner, lower and in smaller puffs to its edge
+            float a = hash(seed + i) * Mth.TWO_PI + age * .004f * (hash(seed + i * 3) - .5f), u = Mth.sqrt(hash(seed + i * 5)), d = u * r * .95f, y = .25f + hash(seed + i * 7) * hash(seed + i * 9) * 3.8f * (1 - .5f * u * u);
+            float w = (.55f + 1.15f * hash(seed + i * 11)) * (1 - .45f * u * u);
+            Blocky.puff(c, ps.last(), cos(a) * d + .5f * sin(age * .02f + i), y + .15f * sin(age * .03f + i * 2), sin(a) * d, w, w * .40f, w, light, seen(0xFFFFFF, .25f * (1 - .5f * u * u) * k), i);
         }
         snow(ps, b, r, 5, 150, .006f, age, seed, light);
     }

@@ -157,6 +157,30 @@ public final class FrostGameTests {
         });
     }
 
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "frost_tide_flat", timeoutTicks = 60)
+    public static void arrestedTideStandsOverTheGround(GameTestHelper helper) {
+        GameTestSetup.clearLeftovers(helper);
+        Witch w = caster(helper, 4.5, 1.5);
+        w.setXRot(12);
+        FrostScene s = FrostScene.tide(w, ModSpells.ARRESTED_TIDE.get(), 5, List.of());
+        helper.runAfterDelay(3, () -> {
+            float[][] p = s.path();
+            helper.assertTrue(p[1][1] < .5 && p[10][1] > .7 && p[10][1] < 2, "looking down before them, the wave is " + p[1][1] + ", then " + p[10][1] + " high");
+            s.discard();
+            done(helper);
+        });
+    }
+
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "frost_aim", timeoutTicks = 60)
+    public static void whatIsLaidLandsUnderTheOneLookedAt(GameTestHelper helper) {
+        GameTestSetup.clearLeftovers(helper);
+        Witch w = caster(helper, 4.5, 1.5);
+        IronGolem g = golem(helper, 4.5, 5.5);
+        FrostScene s = FrostScene.supercool(w, ModSpells.SUPERCOOLING.get(), 6);
+        helper.assertTrue(s.position().distanceTo(g.position()) < .5, "looking at " + g.position() + ", it was laid at " + s.position());
+        done(helper);
+    }
+
     @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "frost_wake", timeoutTicks = 60)
     public static void silverWakeLeavesARoad(GameTestHelper helper) {
         GameTestSetup.clearLeftovers(helper);

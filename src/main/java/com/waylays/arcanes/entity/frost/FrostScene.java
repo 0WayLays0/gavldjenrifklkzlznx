@@ -426,7 +426,7 @@ public class FrostScene extends KindScene<FrostScene.Kind> implements Solid {
     // ---------------------------------------------------------------- 4. Whiteout
 
     public static FrostScene whiteout(LivingEntity caster, AbstractSpell spell, float power) {
-        Vec3 at = SpellUtil.aimedGround(caster.level(), caster, 18);
+        Vec3 at = aimed(caster, 18);
         FrostScene s = spawn(caster, spell, Kind.WHITEOUT, at, MIST_LIFE, power, null);
         s.size(MIST_R);
         s.sound(at, SoundEvents.POWDER_SNOW_BREAK, 2, .5f);
@@ -511,6 +511,12 @@ public class FrostScene extends KindScene<FrostScene.Kind> implements Solid {
             Vec3 look = looks.isEmpty() ? first : looks.get(Math.min(looks.size() - 1, i * looks.size() / (TIDE_STEPS + 1)));
             double flat = Math.max(.05, look.horizontalDistance());
             float there = 2 + i * (TIDE_RISES - 4f) / TIDE_STEPS;
+            // A wave, not a puddle: over the ground it stands breast-high within a few steps (groundAt gives back what it was given where there is none)
+            Vec3 ground = SpellUtil.groundAt(caster.level(), at.add(0, .5, 0), 2, 1);
+            double low = ground.y - .1 + Math.min(1.1, i * .22);
+            if (ground.y != at.y + .5 && at.y < low) {
+                at = at.add(0, Math.min(low - at.y, STEP * .96), 0);
+            }
             points.add(new float[]{(float) (at.x - s.getX()), (float) (at.y - s.getY()), (float) (at.z - s.getZ()), there, TIDE_LIFE});
             // No steeper than one can climb
             at = at.add(look.x / flat * STEP, Mth.clamp(look.y / flat, -.95, .95) * STEP, look.z / flat * STEP);
@@ -769,7 +775,7 @@ public class FrostScene extends KindScene<FrostScene.Kind> implements Solid {
     // ---------------------------------------------------------------- 9. Supercooling
 
     public static FrostScene supercool(LivingEntity caster, AbstractSpell spell, float power) {
-        Vec3 at = SpellUtil.aimedGround(caster.level(), caster, 20);
+        Vec3 at = aimed(caster, 20);
         FrostScene s = spawn(caster, spell, Kind.SUPERCOOL, at, ARMED, power, null);
         s.size(ZONE);
         s.sound(at, SoundEvents.AMETHYST_BLOCK_RESONATE, .7f, 1.9f);

@@ -533,7 +533,7 @@ public class VigilScene extends KindScene<VigilScene.Kind> {
 
     public static VigilScene plot(LivingEntity caster, AbstractSpell spell, float power) {
         end(of(caster, Kind.PLOT));
-        Vec3 at = SpellUtil.aimedGround(caster.level(), caster, 16);
+        Vec3 at = aimed(caster, 16);
         VigilScene s = spawn(caster, spell, Kind.PLOT, at, PLOT_LIFE, power, null);
         s.size(PLOT_R);
         s.sound(at, SoundEvents.BELL_BLOCK, 1.4f, .5f);

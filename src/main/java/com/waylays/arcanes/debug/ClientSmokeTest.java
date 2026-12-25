@@ -248,7 +248,12 @@ public final class ClientSmokeTest {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
-        ticks++;
+        if (stage == Stage.CASTING && shotName != null && ticks % TICKS_PER_SPELL == 0 && ticks - shotCastTick < shotDelays[shotDelays.length - 1]) {
+            // A long spell is waited for: the tour stands still, only its own time goes on
+            shotCastTick--;
+        } else {
+            ticks++;
+        }
         switch (stage) {
             case CREATING -> {
                 if (mc.level != null && mc.player != null) {
@@ -365,7 +370,7 @@ public final class ClientSmokeTest {
                 case "great_silence" -> new int[]{40, 120, 200, 212};
                 case "the_knell", "pallbearers", "ivory_graft", "the_guest" -> new int[]{20, 62, 100};
                 case "last_step" -> new int[]{8, 20, 34};
-                case "perpetual_plot" -> new int[]{16, 60};
+                case "perpetual_plot" -> new int[]{16, 44, 66};
                 case "grand_procession" -> new int[]{30, 110, 220};
                 case "embrace_of_despair" -> new int[]{13, 26, 50};
                 case "sketch_of_the_impossible" -> new int[]{12, 23, 56};
@@ -454,7 +459,7 @@ public final class ClientSmokeTest {
                 aim(mc, shotYaw + 32, 24);
             } else if (since == shotDelays[1] - 2) {
                 aim(mc, shotYaw - 32, 12);
-            } else if (since == shotDelays[2] - 2) {
+            } else if (shotDelays.length > 2 && since == shotDelays[2] - 2) {
                 // Look a little higher for the last picture (Magnetomancy's second casts go along the ground)
                 boolean low = shotSpell instanceof com.waylays.arcanes.spells.magnet.MagnetSpell || "arcane_prosthesis".equals(shotName);
                 aim(mc, shotYaw + (low ? 28 : 0), low ? 14 : -25);
@@ -714,7 +719,7 @@ public final class ClientSmokeTest {
             case "hexagonal_seed" -> since >= 14 && since <= 54 && since % 10 == 4;
             case "blue_vault" -> since >= 16 && since <= 66 && since % 6 == 4;
             case "pallbearers" -> since == 58;
-            case "perpetual_plot" -> since == 26 || since == 38;
+            case "perpetual_plot" -> since == 26 || since == 38 || since == 54;
             case "the_knell" -> since == 30;
             case "ivory_graft" -> since == 60;
             default -> false;
@@ -742,7 +747,16 @@ public final class ClientSmokeTest {
             // (a creative player shrugs blows off before anything can come of them)
             boolean was = player.getAbilities().invulnerable;
             player.getAbilities().invulnerable = false;
+            // (and it is not driven off the picture)
+            var stands = hit.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
+            double stood = stands == null ? 0 : stands.getBaseValue();
+            if (stands != null) {
+                stands.setBaseValue(1);
+            }
             hit.hurt(player.serverLevel().damageSources().mobAttack(by), 1);
+            if (stands != null) {
+                stands.setBaseValue(stood);
+            }
             player.getAbilities().invulnerable = was;
         });
     }

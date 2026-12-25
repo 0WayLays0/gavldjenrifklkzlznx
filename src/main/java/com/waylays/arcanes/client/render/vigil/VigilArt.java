@@ -105,21 +105,22 @@ public final class VigilArt {
         ps.translate(0, .03f * Math.abs(sin(stride)), 0);
         VertexConsumer c = veil(b, SHROUD);
         int argb = seen(cloth, .74f * k), dark = seen(0x8E9CC8, .60f * k);
-        // The skirts of it, wider to the ground, swinging as they walk
-        for (int i = 0; i < 4; i++) {
-            float y = .14f + .26f * i, w = .33f - .035f * i, sway = .05f * sin(stride + i * .5f) * (3 - i) / 3;
-            Blocky.box(c, ps.last(), sway * .3f, y, sway, w, .135f, w * .72f, light, i == 0 ? seen(cloth, .42f * k) : argb, seed + i);
+        // The skirts of it in one fall of cloth, wider to the ground, swinging as they walk; mist at its hem
+        float[][] fall = {{.02f, .37f, .29f}, {.34f, .32f, .24f}, {.70f, .275f, .20f}, {1.08f, .235f, .16f}};
+        for (int i = 0; i < 3; i++) {
+            float low = .06f * sin(stride + i * .5f) * (3 - i) / 3, high = .06f * sin(stride + (i + 1) * .5f) * (2 - i) / 3;
+            Blocky.taper(c, ps.last(), low * .3f, fall[i][0], low, fall[i][1], fall[i][2], high * .3f, fall[i + 1][0], high, fall[i + 1][1], fall[i + 1][2], light, i == 0 ? seen(cloth, .56f * k) : argb, seed + i);
         }
         ps.translate(0, 1.10f, 0);
         ps.mulPose(Axis.XP.rotation(.06f + 1.0f * bow));
         ps.translate(0, -1.10f, 0);
         PoseStack.Pose p = ps.last();
-        Blocky.box(c, p, 0, 1.26f, 0, .25f, .19f, .16f, light, argb, seed + 5);
-        Blocky.box(c, p, 0, 1.47f, 0, .28f, .06f, .18f, light, argb, seed + 6);
+        Blocky.taper(c, p, 0, 1.06f, 0, .235f, .16f, 0, 1.40f, 0, .285f, .175f, light, argb, seed + 5);
+        Blocky.taper(c, p, 0, 1.40f, 0, .285f, .175f, 0, 1.53f, -.01f, .15f, .14f, light, argb, seed + 6);
         // The hood, and nothing in it
-        Blocky.box(c, p, 0, 1.66f, -.03f, .17f, .16f, .17f, light, argb, seed + 7);
-        Blocky.box(c, p, 0, 1.84f, -.04f, .12f, .04f, .13f, light, argb, seed + 8);
-        Blocky.box(solid(b, WHITE), p, 0, 1.64f, .115f, .115f, .125f, .035f, light, 0xFF12121E, 0);
+        Blocky.taper(c, p, 0, 1.49f, -.02f, .20f, .19f, 0, 1.78f, -.03f, .175f, .175f, light, argb, seed + 7);
+        Blocky.taper(c, p, 0, 1.78f, -.03f, .175f, .175f, 0, 1.93f, -.10f, .05f, .06f, light, argb, seed + 8);
+        Blocky.box(solid(b, WHITE), p, 0, 1.64f, .125f, .118f, .125f, .035f, light, 0xFF12121E, 0);
         // An arm hangs; the other holds out the light
         Blocky.box(c, p, -.31f, 1.16f, .02f + .06f * sin(stride), .07f, .30f, .085f, light, dark, seed + 9);
         Blocky.box(c, p, .31f, 1.36f, .16f, .075f, .085f, .27f, light, argb, seed + 10);
@@ -134,7 +135,7 @@ public final class VigilArt {
         VertexConsumer c = veil(b, SHROUD);
         for (int i = 0; i < n; i++) {
             float a = hash(seed + i) * Mth.TWO_PI + age * .003f * (hash(seed + i * 3) - .3f), d = Mth.sqrt(hash(seed + i * 5)) * r, w = (.16f + .26f * hash(seed + i * 7)) * Math.min(4, r);
-            Blocky.box(c, ps.last(), cos(a) * d, .10f + .14f * hash(seed + i * 9), sin(a) * d, w, .09f, w * .8f, light, seen(color, .15f * k), i);
+            Blocky.puff(c, ps.last(), cos(a) * d, .10f + .14f * hash(seed + i * 9), sin(a) * d, w, .09f, w * .8f, light, seen(color, .15f * k), i);
         }
     }
 
@@ -177,14 +178,14 @@ public final class VigilArt {
     private static final Sculpt BELL = Sculpt.of(16, 18, 16, (x, y, z) -> {
         float dx = x - 7.5f, dz = z - 7.5f, d = Mth.sqrt(dx * dx + dz * dz);
         if (y > 15) {
-            return d < 2.2f ? 0xFF3A3440 : 0;
+            return d < 2.2f ? 0xFF544A60 : 0;
         }
         float r = y > 13 ? 7.2f - (y - 12) * 1.25f : y > 4 ? 5.1f + (13 - y) * .10f : 6.1f + (4 - y) * .50f;
         if (d > r || y < 13 && d < r - 1.7f) {
             return 0;
         }
         if (y == 1 || y == 12) {
-            return 0xFF8A7240;
+            return 0xFFC09A50;
         }
         float a = (float) Mth.atan2(dz, dx);
         boolean name = y > 4 && y < 11 && y % 2 == 1 && hash((int) (a * 7 + 40) * 31 + y * 7) < .62f && d > r - 1;
@@ -192,7 +193,7 @@ public final class VigilArt {
             return 0xFEA06CF0;
         }
         float h = hash(x * 13 + y * 7 + z * 31);
-        return h < .3f ? 0xFF2C2732 : h < .8f ? 0xFF3C3546 : 0xFF544A5E;
+        return h < .3f ? 0xFF443B52 : h < .8f ? 0xFF5B5069 : 0xFF7F738C;
     });
 
     /** The bell, hung from the origin, swinging by {@code swing} (radians), {@code s} high. */
@@ -264,9 +265,10 @@ public final class VigilArt {
         VertexConsumer c = solid(b, WHITE);
         if (role == 1) {
             // A guard's halberd, planted
-            Blocky.beam(solid(b, TOMB), p, new Vector3f(-.46f, 0, .20f), new Vector3f(-.46f, 2.3f, .20f), .07f, light, -1, 0);
-            Blocky.box(c, p, -.46f, 2.18f, .32f, .02f, .16f, .11f, light, 0xFFB8C4E0, 0);
-            Blocky.spike(c, p, new Vector3f(-.46f, 2.28f, .20f), new Vector3f(-.46f, 2.66f, .20f), .08f, NONE, light, 0xFFD8E2F6, 1);
+            Blocky.beam(solid(b, TOMB), p, new Vector3f(-.40f, 0, .16f), new Vector3f(-.40f, 2.3f, .16f), .07f, light, -1, 0);
+            Blocky.box(veil(b, SHROUD), p, -.37f, 1.0f, .11f, .08f, .09f, .12f, light, seen(0xEAF2FF, .9f * k), seed);
+            Blocky.box(c, p, -.40f, 2.18f, .28f, .02f, .16f, .11f, light, 0xFFB8C4E0, 0);
+            Blocky.spike(c, p, new Vector3f(-.40f, 2.28f, .16f), new Vector3f(-.40f, 2.66f, .16f), .08f, NONE, light, 0xFFD8E2F6, 1);
             if (act < 14) {
                 toll(ps, b, act / 14, 3);
             }

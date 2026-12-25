@@ -75,8 +75,8 @@ public class VigilSceneRenderer extends EntityRenderer<VigilScene> {
                         VigilArt.toll(ps, b, since / 18, 3 + s.count());
                     }
                     // A notch lower at each toll
-                    ps.translate(0, target.getBbHeight() + 1.95f - .32f * s.count() + (1 - in) * 1.5f, 0);
-                    VigilArt.bell(ps, b, light, 1.05f + Math.min(.35f, s.size() * .006f), swing, in * gone);
+                    ps.translate(0, target.getBbHeight() + 2.5f - .34f * s.count() + (1 - in) * 1.5f, 0);
+                    VigilArt.bell(ps, b, light, 1.6f + Math.min(.4f, s.size() * .008f), swing, in * gone);
                 }
             }
             case BEARERS -> {

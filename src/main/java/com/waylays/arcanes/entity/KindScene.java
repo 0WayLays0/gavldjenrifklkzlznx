@@ -304,6 +304,21 @@ public abstract class KindScene<K extends Enum<K>> extends SpellEffectEntity {
         return best;
     }
 
+    /** Where on the ground a gaze lands, {@code range} blocks away at most: under whoever it meets first, and not far behind them. */
+    public static Vec3 aimed(LivingEntity caster, double range) {
+        Vec3 eye = caster.getEyePosition(), far = eye.add(caster.getLookAngle().scale(range));
+        LivingEntity met = null;
+        double least = Double.MAX_VALUE;
+        for (LivingEntity e : caster.level().getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(range), x -> x != caster && x.isAlive() && !x.isSpectator())) {
+            Vec3 on = e.getBoundingBox().inflate(.3).clip(eye, far).orElse(null);
+            if (on != null && on.distanceToSqr(eye) < least && caster.hasLineOfSight(e)) {
+                least = on.distanceToSqr(eye);
+                met = e;
+            }
+        }
+        return met == null ? SpellUtil.aimedGround(caster.level(), caster, range) : SpellUtil.groundAt(caster.level(), met.position().add(0, .1, 0), 4, 1);
+    }
+
     // ---------------------------------------------------------------- its life
 
     /** Server: a tick of its work ({@code age} ticks old, {@code caster} there and alive). */
