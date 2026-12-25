@@ -1982,7 +1982,8 @@ public final class ClientSmokeTest {
                             com.waylays.arcanes.metier.MetierDefs.Game.HEAT, com.waylays.arcanes.metier.MetierDefs.Game.CUT,
                             com.waylays.arcanes.metier.MetierDefs.Game.MIX, com.waylays.arcanes.metier.MetierDefs.Game.PLATE,
                             com.waylays.arcanes.metier.MetierDefs.Game.PEONY, com.waylays.arcanes.metier.MetierDefs.Game.SEW,
-                            com.waylays.arcanes.metier.MetierDefs.Game.BANDAGE};
+                            com.waylays.arcanes.metier.MetierDefs.Game.BANDAGE, com.waylays.arcanes.metier.MetierDefs.Game.MORTAR,
+                            com.waylays.arcanes.metier.MetierDefs.Game.DOSE};
                     int index = metierTrial;
                     if (index >= others.length) {
                         // Last, a station's recipe list (built here: no station block is right-clicked)
@@ -2034,10 +2035,17 @@ public final class ClientSmokeTest {
                                 new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.RABBIT_STEW),
                                 new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.PEONY),
                                 new net.minecraft.world.item.ItemStack(com.waylays.arcanes.registry.ModItems.NEEDLE.get()),
-                                new net.minecraft.world.item.ItemStack(com.waylays.arcanes.registry.ModItems.BANDAGE.get())};
+                                new net.minecraft.world.item.ItemStack(com.waylays.arcanes.registry.ModItems.BANDAGE.get()),
+                                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BLAZE_POWDER),
+                                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.POTION)};
                         // The three new dishes with ingredients of their own: a carrot and a melon to cut, a cake's to mix, a plate's to dress
                         List<net.minecraft.world.item.ItemStack> inputs = index == 10 ? List.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CARROT),
-                                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.MELON)) : index == 11 ? List.of() : index == 12 ? List.of(
+                                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.MELON)) : index == 3 ? List.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GLISTERING_MELON_SLICE)) : index == 16 ? List.of(
+                                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BLAZE_ROD),
+                                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE)) : index == 17 ? List.of(
+                                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHER_WART),
+                                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BLAZE_POWDER),
+                                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.REDSTONE)) : index == 11 ? List.of() : index == 12 ? List.of(
                                 new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COOKED_BEEF),
                                 new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BAKED_POTATO),
                                 new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CARROT)) : List.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_NUGGET, 8),

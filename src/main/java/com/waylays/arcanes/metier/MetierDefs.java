@@ -49,7 +49,7 @@ public final class MetierDefs {
         ASSEMBLY,
         /** Keep the metal at forging heat with the bellows, strike in rhythm, quench at the right colour. */
         FORGE,
-        /** Heat the still, add each ingredient at its colour, keep it steady while the drops condense. */
+        /** Mind the still's fire, and its tap: open for the heart of what comes over, shut for its head and its tails. */
         DISTILL,
         /** Press a blade on the grindstone, the pressure kept in a wandering band, without blueing it (see {@code Grindstone}). */
         GRIND,
@@ -79,7 +79,11 @@ public final class MetierDefs {
         /** Sew a wound shut: each stitch drawn from one lip to the other, along its line. */
         SEW,
         /** Wind a bandage: the roll carried round the limb, up in front and down behind, pulled neither loose nor too tight. */
-        BANDAGE
+        BANDAGE,
+        /** Work an ingredient in a mortar: pounded with the pestle, neither too softly nor too hard, then ground round and round. */
+        MORTAR,
+        /** Weigh a powder on a pair of scales: poured until the beam, which swings, comes to rest level. */
+        DOSE
     }
 
     /** How an attempt ended. */
@@ -282,7 +286,7 @@ public final class MetierDefs {
     }
 
     /** The version of the file the mod writes: trades it brought in since are added to an older file (see {@link #load}). */
-    public static final int VERSION = 5;
+    public static final int VERSION = 6;
 
     /** The whole file. */
     public static final class Config {
@@ -677,6 +681,19 @@ public final class MetierDefs {
                 }
             }
         }
+        if (c.version < 6) {
+            // The alchemist's two other minigames (a recipe each) came in version 6
+            Def still = byIdIn(c, "alchimie");
+            for (Def d : defaults().metiers) {
+                if (d.id.equals("alchimie") && still != null) {
+                    for (Recipe r : d.recipes) {
+                        if ((r.game == Game.MORTAR || r.game == Game.DOSE) && still.recipes.stream().noneMatch(k -> k.name.equals(r.name))) {
+                            still.recipes.add(r);
+                        }
+                    }
+                }
+            }
+        }
         c.version = VERSION;
         sanitize(c);
     }
@@ -795,7 +812,26 @@ public final class MetierDefs {
         antidote.inputs = new ArrayList<>(List.of(new Ingredient("minecraft:honey_bottle", 1), new Ingredient("minecraft:bucket", 1)));
         antidote.partial = new ArrayList<>(List.of(new Reward("minecraft:milk_bucket", 1, 1)));
         antidote.perfect = new ArrayList<>(List.of(new Reward("minecraft:milk_bucket", 1, 1), new Reward("minecraft:glass_bottle", 1, 1)));
-        still.recipes = new ArrayList<>(List.of(heal, antidote));
+        Recipe powders = new Recipe();
+        powders.name = "Poudres fines";
+        powders.difficulty = .9;
+        powders.game = Game.MORTAR;
+        powders.inputs = new ArrayList<>(List.of(new Ingredient("minecraft:blaze_rod", 1), new Ingredient("minecraft:bone", 1)));
+        powders.partial = new ArrayList<>(List.of(new Reward("minecraft:blaze_powder", 2, 2), new Reward("minecraft:bone_meal", 3, 3)));
+        powders.perfect = new ArrayList<>(List.of(new Reward("minecraft:blaze_powder", 4, 4), new Reward("minecraft:bone_meal", 6, 6)));
+        powders.critical = new ArrayList<>(List.of(new Reward("minecraft:blaze_powder", 1, 1)));
+        Recipe strength = new Recipe();
+        strength.name = "Potion de force";
+        strength.game = Game.DOSE;
+        strength.inputs = new ArrayList<>(List.of(new Ingredient("minecraft:glass_bottle", 1), new Ingredient("minecraft:nether_wart", 1),
+                new Ingredient("minecraft:blaze_powder", 1), new Ingredient("minecraft:redstone", 2)));
+        Reward force = new Reward("minecraft:potion", 1, 1);
+        force.components = parseObject("{\"minecraft:potion_contents\":{\"potion\":\"minecraft:strength\"}}");
+        Reward longer = new Reward("minecraft:potion", 1, 1);
+        longer.components = parseObject("{\"minecraft:potion_contents\":{\"potion\":\"minecraft:long_strength\"}}");
+        strength.partial = new ArrayList<>(List.of(force));
+        strength.perfect = new ArrayList<>(List.of(longer));
+        still.recipes = new ArrayList<>(List.of(heal, antidote, powders, strength));
         still.durability = 0;
         still.durabilityCritical = 0;
         c.metiers.add(still);

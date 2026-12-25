@@ -36,6 +36,8 @@ public final class MetierClient {
             case PEONY -> new PeonyGame(start, difficulty, seed, subject, tool, heading, sub, perfectAt, criticalBelow);
             case SEW -> new SewGame(start, difficulty, seed, subject, tool, inputs, heading, sub, perfectAt, criticalBelow);
             case BANDAGE -> new BandageGame(start, difficulty, seed, subject, tool, inputs, heading, sub, perfectAt, criticalBelow);
+            case MORTAR -> new MortarGame(start, difficulty, seed, subject, tool, inputs, heading, sub, perfectAt, criticalBelow);
+            case DOSE -> new DoseGame(start, difficulty, seed, subject, tool, inputs, heading, sub, perfectAt, criticalBelow);
         };
     }
 

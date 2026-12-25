@@ -1374,7 +1374,9 @@ d'expérience, les cases comme celles de l'inventaire.
 | Cueillette | Cueillir chaque plante (clic ou 1 à 5) quand sa barre est dans le vert. | Du blé qui pousse sur la terre labourée, doré une fois mûr, qui brunit avant de tomber ; ce qu'il donne flotte au-dessus. |
 | Artisanat | Taper les flèches dans l'ordre avant la fin du temps. | Les flèches dans des cases d'établi, puis la flèche d'artisanat et l'objet fabriqué. |
 | Forge | Frapper une fois à chaque battement, quand le métal rougit dans le vert. | Le métal qui chauffe dans la barre ; sur l'enclume, la pièce et le marteau, tenu par le manche, qui se lève puis frappe la pièce de sa tête. |
-| Alchimie | Garder la chaleur dans la bande verte (haut et bas, ou molette). | Un tube de verre dont le liquide change de couleur avec la chaleur, et le feu dessous qui grandit. |
+| Alchimie : distillation | Garder le feu dans le vert (haut et bas, ou molette), et tenir le robinet (clic ou Espace) : ouvert pour le cœur de la distillation, clair et brillant, fermé pour la tête et la queue, troubles. On les voit venir dans le serpentin. | Un alambic de cuivre sur son foyer de briques, coupé sur ce qui bout dedans, le col de cygne, le serpentin de verre dans son bac d'eau froide, le robinet à levier d'or, la fiole qui se remplit. |
+| Alchimie : mortier et pilon | Piler (lever la souris, puis abattre le pilon : ni trop mou, ni trop fort), puis moudre en tournant la souris en rond à bonne allure, un ingrédient après l'autre. | Un mortier de pierre vu en coupe, les morceaux de l'ingrédient qui se brisent et sautent, la poudre de sa couleur qui monte et s'affine, les fissures si on frappe trop fort. |
+| Alchimie : dosage | Verser la poudre (clic maintenu, de plus en plus vite ; ce qui est en l'air tombe encore), relâcher et laisser le fléau se poser dans le vert ; clic droit pour reprendre une pincée. | Une balance de cuivre, ses poids d'or et de fer, le fléau qui oscille, l'aiguille sur son cadran, la poudre qui fait un tas. |
 | Meule | Garder la pression dans la bande (clic ou Espace maintenu). | La jauge de pression, l'aiguisement qui remonte, la chaleur de la lame ; la lame posée sur la meule, pointe sur la pierre, et ses étincelles. |
 | Menuiserie | Pousser du bon côté (flèche, Q / D ou bouton de la souris) quand la barre est dans le vert. | La planche entre les deux cases, la scie qui va et vient. |
 | Médecine | Verser (clic ou Espace maintenu) et relâcher au trait vert, trois doses. | Trois fioles de verre, la bouteille qui verse un filet rouge dans celle qu'on remplit. |
@@ -1409,6 +1411,10 @@ La cuisine a aussi une recette pour chacun de ses trois autres mini-jeux : past�
 gâteau (*mélange* ; parfait : un gâteau, sinon des biscuits), assiette du chef (*dressage*). **Cueillette de la pivoine**
 (sur la **pivoine**, main nue) : une pivoine, deux ou trois si c'est parfait, et parfois des pétales ; elle repousse au
 bout de dix minutes, entière. Un serveur qui avait déjà son fichier reçoit ce métier et ces trois recettes au démarrage.
+
+L'alchimiste a aussi une recette pour chacun de ses deux autres mini-jeux : poudres fines (*mortier et pilon*) et potion de
+force (*dosage* ; parfait : elle dure plus longtemps). Un serveur qui avait déjà son fichier reçoit ces deux recettes au
+démarrage.
 
 L'**Alambic** est un petit alambic de cuivre poli sur une planche de bois : la cuve ronde sur son trépied, son brûleur
 allumé, le col, le tuyau et sa vanne de laiton, le condenseur (INSPIRÉ d'une image fournie par l'utilisateur, dessin de

@@ -76,6 +76,18 @@ public final class MetierGameTests {
         helper.assertTrue(MetierDefs.forBlock(Blocks.SMITHING_TABLE.defaultBlockState()).game == MetierDefs.Game.FORGE, "the smithing table does not forge");
         MetierDefs.Def still = MetierDefs.forBlock(ModBlocks.ALEMBIC.get().defaultBlockState());
         helper.assertTrue(still != null && still.game == MetierDefs.Game.DISTILL, "the alembic does not distill");
+        for (MetierDefs.Game work : new MetierDefs.Game[] {MetierDefs.Game.MORTAR, MetierDefs.Game.DOSE}) {
+            helper.assertTrue(still.recipes.stream().anyMatch(r -> r.game == work), "the alchemist has nothing to play " + work + " with");
+        }
+        // An alembic from before: its two new recipes added once, its own kept
+        MetierDefs.Config v5 = MetierDefs.copy(MetierDefs.defaults());
+        v5.version = 5;
+        MetierDefs.Def alchemist = v5.metiers.stream().filter(d -> d.id.equals("alchimie")).findFirst().orElseThrow();
+        alchemist.recipes.removeIf(r -> r.game == MetierDefs.Game.MORTAR || r.game == MetierDefs.Game.DOSE);
+        int brews = alchemist.recipes.size();
+        MetierDefs.upgrade(v5);
+        MetierDefs.upgrade(v5);
+        helper.assertTrue(alchemist.recipes.size() == brews + 2, "an alembic from before did not get its two recipes once: " + alchemist.recipes.size());
         MetierDefs.Def saw = MetierDefs.forBlock(Blocks.STONECUTTER.defaultBlockState());
         helper.assertTrue(saw != null && saw.isStation() && saw.game == MetierDefs.Game.CARPENTRY, "the stonecutter is not the carpenter's saw");
         MetierDefs.Def medic = MetierDefs.forBlock(ModBlocks.MEDICAL_TABLE.get().defaultBlockState());

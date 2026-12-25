@@ -53,13 +53,14 @@ public class MetierEditorScreen extends Screen {
             BLUE = 0xFF8FD4FF, CARD = 0xC01C1714, CARD_EDGE = 0x605A4630;
     private static final int SIDE = 150, ROW = 22, CHIP_H = 20;
     private static final int[] GAME_COLORS = {0xFFB09A80, 0xFF7ABA62, 0xFFC09060, 0xFFE07848, 0xFFA87AE0, 0xFF8AA0B8, 0xFFD0A060, 0xFF60C8B0,
-            0xFF9A7050, 0xFFD08A50, 0xFFE0B070, 0xFFE06A5A, 0xFFF0D8A0, 0xFFC8E07A, 0xFFF090C0, 0xFFE08080, 0xFFF0E8D8};
+            0xFF9A7050, 0xFFD08A50, 0xFFE0B070, 0xFFE06A5A, 0xFFF0D8A0, 0xFFC8E07A, 0xFFF090C0, 0xFFE08080, 0xFFF0E8D8, 0xFFB8A890, 0xFFE08858};
     private static final ItemStack[] GAME_ICONS = {new ItemStack(Items.IRON_PICKAXE), new ItemStack(Items.TORCHFLOWER),
             new ItemStack(Items.CRAFTING_TABLE), new ItemStack(Items.SMITHING_TABLE), new ItemStack(Items.BREWING_STAND),
             new ItemStack(Items.GRINDSTONE), new ItemStack(Items.STONECUTTER), new ItemStack(com.waylays.arcanes.registry.ModItems.MEDICAL_TABLE.get()),
             new ItemStack(Items.IRON_SHOVEL), new ItemStack(Items.CAULDRON), new ItemStack(Items.CAMPFIRE),
             new ItemStack(Items.MELON_SLICE), new ItemStack(Items.CAKE), new ItemStack(Items.RABBIT_STEW), new ItemStack(Items.PEONY),
-            new ItemStack(com.waylays.arcanes.registry.ModItems.NEEDLE.get()), new ItemStack(com.waylays.arcanes.registry.ModItems.BANDAGE.get())};
+            new ItemStack(com.waylays.arcanes.registry.ModItems.NEEDLE.get()), new ItemStack(com.waylays.arcanes.registry.ModItems.BANDAGE.get()),
+            new ItemStack(Items.BLAZE_POWDER), new ItemStack(Items.REDSTONE)};
 
     private enum Tab {SETTINGS, BLOCKS, REWARDS, RECIPES}
 

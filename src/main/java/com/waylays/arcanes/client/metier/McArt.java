@@ -80,6 +80,41 @@ final class McArt {
         return Minecraft.getInstance().getItemRenderer().getModel(stack, null, null, 0).getParticleIcon();
     }
 
+    /** The colour an item is, on the whole: the mean of its picture (what it is ground to, what it gives a liquid). */
+    static int mean(ItemStack stack) {
+        TextureAtlasSprite s = sprite(stack);
+        long r = 0, g = 0, b = 0, n = 0;
+        int w = s.contents().width(), h = s.contents().height();
+        for (int x = 0; x < w; x++) {
+            for (int y = 0; y < h; y++) {
+                int c = s.getPixelRGBA(0, x, y);
+                if ((c >>> 24) > 100) {
+                    r += c & 255;
+                    g += c >> 8 & 255;
+                    b += c >> 16 & 255;
+                    n++;
+                }
+            }
+        }
+        return n == 0 ? 0xC8B898 : (int) (r / n) << 16 | (int) (g / n) << 8 | (int) (b / n);
+    }
+
+    /** What an alchemist works, of {@code inputs}: neither bottle nor bowl nor bucket; {@code least} to {@code most} of them, made up with {@code others}. */
+    static java.util.List<ItemStack> worked(java.util.List<ItemStack> inputs, int least, int most, net.minecraft.world.item.Item... others) {
+        java.util.List<ItemStack> out = new java.util.ArrayList<>();
+        for (ItemStack in : inputs) {
+            if (!in.isEmpty() && !in.is(net.minecraft.world.item.Items.GLASS_BOTTLE) && !in.is(net.minecraft.world.item.Items.BOWL) && !in.is(net.minecraft.world.item.Items.BUCKET) && out.size() < most) {
+                out.add(in.copyWithCount(1));
+            }
+        }
+        for (net.minecraft.world.item.Item i : others) {
+            if (out.size() < least) {
+                out.add(new ItemStack(i));
+            }
+        }
+        return out;
+    }
+
     /**
      * Many pieces of the game's textures drawn in one go: whole textures or parts of them (u and v from 0 to 1), each
      * with its own colour. Added in the order they are to cover each other, then {@link #draw}.
