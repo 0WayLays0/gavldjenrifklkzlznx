@@ -825,8 +825,12 @@ public class FrostScene extends KindScene<FrostScene.Kind> implements Solid {
 
     private void taking() {
         int since = (int) sinceState(0);
-        for (int[] c : chain) {
-            if (c[1] == since && living(c[0]) instanceof LivingEntity e && e.isAlive()) {
+        // (the first is struck within a tick of someone else's: it is taken at the next)
+        List<int[]> now = new ArrayList<>(chain);
+        now.removeIf(c -> c[1] > since);
+        chain.removeAll(now);
+        for (int[] c : now) {
+            if (living(c[0]) instanceof LivingEntity e && e.isAlive()) {
                 e.addEffect(new MobEffectInstance(ModEffects.STUNNED, GRIPS, 0));
                 e.setDeltaMovement(Vec3.ZERO);
                 e.hurtMarked = true;
