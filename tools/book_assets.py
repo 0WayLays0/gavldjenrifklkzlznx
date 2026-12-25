@@ -819,6 +819,59 @@ def origami_paper():
     return img
 
 
+def origami_washi():
+    """64 x 64 washi, the dragon's own paper: ivory, long pale fibres, a few flecks of gold leaf, and the soft shadow of a
+    crease along its edges and its diagonal (each fold shows half of it)."""
+    S = 64
+    img = Image.new("RGBA", (S, S))
+    px = img.load()
+    for y in range(S):
+        for x in range(S):
+            n = fbm(x / 7, y / 7, 3, 611)
+            edge = min(x, y, S - 1 - x, S - 1 - y, abs(x - y) * .7)
+            crease = max(0., 1 - edge / 5)
+            c = g.lerp((255, 253, 249), (236, 230, 242), .5 + n * .55)
+            px[x, y] = g.lerp(c, (176, 158, 208), crease ** 1.7 * .55) + (255,)
+    d = ImageDraw.Draw(img, "RGBA")
+    rnd = random.Random(77)
+    for _ in range(26):
+        x, y, a = rnd.uniform(0, S), rnd.uniform(0, S), rnd.uniform(0, math.tau)
+        pts = [(x, y)]
+        for _ in range(4):
+            a += rnd.uniform(-.5, .5)
+            pts.append((pts[-1][0] + math.cos(a) * 4, pts[-1][1] + math.sin(a) * 4))
+        d.line(pts, fill=(255, 255, 255, 150) if rnd.random() < .6 else (206, 192, 226, 90), width=1)
+    for _ in range(9):
+        x, y = rnd.randint(5, S - 6), rnd.randint(5, S - 6)
+        d.rectangle((x, y, x + rnd.randint(0, 1), y + rnd.randint(0, 1)), fill=(246, 208, 118, 230))
+    return img
+
+
+def origami_pattern():
+    """64 x 64, tiling: the patterned face of the paper (the wings, the tail's fan): waves of the sea, each scale three
+    rings, violet deepening from its rim in, drawn in gold on ivory."""
+    S, K = 64, 4
+    N = S * K
+    img = Image.new("RGB", (N, N), (250, 246, 252))
+    d = ImageDraw.Draw(img)
+    r = N / 4
+    rings = ((1.0, (226, 178, 92)), (.93, (252, 248, 253)), (.80, (200, 178, 236)), (.66, (252, 248, 253)), (.55, (166, 136, 220)), (.38, (252, 248, 253)), (.29, (128, 94, 196)))
+    # From the back row to the front one: each scale covers the feet of those behind it
+    for row in range(-1, 10):
+        cy = row * r / 2
+        for col in range(-1, 4):
+            cx = col * 2 * r + (r if row % 2 else 0)
+            for k, c in rings:
+                d.ellipse((cx - r * k, cy - r * k, cx + r * k, cy + r * k), fill=c)
+    img = img.resize((S, S), Image.LANCZOS).convert("RGBA")
+    px = img.load()
+    for y in range(S):
+        for x in range(S):
+            n = fbm(x / 9, y / 9, 2, 619)
+            px[x, y] = tuple(max(0, min(255, int(c * (1 + .07 * (n - .5))))) for c in px[x, y][:3]) + (255,)
+    return img
+
+
 def origami_eye():
     """Additive glow for the dragon's eyes, centred on the upper-right half of the square (the half an eye facet uses)."""
     S = 64
@@ -1242,6 +1295,8 @@ def main():
     # Paper Tempest, Flying Stack, Origami Dragon
     g.save(origami_paper(), "textures/entity/origami_paper.png")
     g.save(origami_eye(), "textures/entity/origami_eye.png")
+    g.save(origami_washi(), "textures/entity/origami_washi.png")
+    g.save(origami_pattern(), "textures/entity/origami_pattern.png")
     for name, fn in (("paper_tempest", paper_tempest_icon), ("flying_stack", flying_stack_icon), ("origami_dragon", origami_dragon_icon)):
         g.save(fn(), f"textures/gui/spell_icons/{name}.png")
     g.save(silence_effect_icon(), "textures/mob_effect/silence.png")

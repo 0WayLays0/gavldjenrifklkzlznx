@@ -28,9 +28,9 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Origami Dragon (ultimate): the caster's pages rise in a helix and gather into one great sheet above them, which folds
- * itself into a paper dragon that hunts their enemies for a while (see {@link OrigamiDragon}). Casting the spell again
- * sends it away (see {@link SummoningSpell}).
+ * Origami Dragon (ultimate): the caster's pages rise in a helix and gather into one great sheet beside them, which folds
+ * itself into a paper dragon that two can ride, and that hunts their enemies when no one does (see {@link OrigamiDragon}).
+ * Casting the spell again sends it away (see {@link SummoningSpell}).
  */
 @AutoSpellConfig
 public class OrigamiDragonSpell extends SummoningSpell {
@@ -55,6 +55,7 @@ public class OrigamiDragonSpell extends SummoningSpell {
     public List<MutableComponent> getUniqueInfo(int spellLevel, LivingEntity caster) {
         float power = getSpellPower(spellLevel, caster);
         return List.of(
+                Component.translatable("ui.arcanes_oublies.dragon_rides", OrigamiDragon.RIDERS),
                 Component.translatable("ui.arcanes_oublies.paper_breath", Utils.stringTruncation(power * .3f, 1)),
                 Component.translatable("ui.arcanes_oublies.dive_damage", Utils.stringTruncation(power * 1.5f, 1)),
                 Component.translatable("ui.irons_spellbooks.duration", Utils.timeFromTicks(getLifetime(spellLevel), 1))
@@ -108,18 +109,17 @@ public class OrigamiDragonSpell extends SummoningSpell {
         if (level instanceof ServerLevel serverLevel) {
             dismissSummons(serverLevel, entity);
         }
-        float yaw = entity.getYRot() * Mth.DEG_TO_RAD;
-        Vec3 at = entity.position().add(-Mth.sin(yaw) * 2, 4, Mth.cos(yaw) * 2);
+        Vec3 at = OrigamiDragon.beside(level, entity);
         level.addFreshEntity(new OrigamiDragon(level, entity, at, getLifetime(spellLevel), getSpellPower(spellLevel, entity)));
-        SpellUtil.particles(level, BookFx.paper(), at.x, at.y, at.z, 40, 1.5, .3, 1.5, .1);
-        SpellUtil.particles(level, ParticleTypes.ENCHANT, at.x, at.y, at.z, 80, 1.5, .3, 1.5, 1);
+        SpellUtil.particles(level, BookFx.paper(), at.x, at.y + 1, at.z, 40, 1.5, .3, 1.5, .1);
+        SpellUtil.particles(level, ParticleTypes.ENCHANT, at.x, at.y + 1, at.z, 80, 1.5, .3, 1.5, 1);
         SpellUtil.cameraShake(level, at, 10, 16);
         return true;
     }
 
-    /** 18 s at level 1, +3 s per level. */
+    /** 50 s at level 1, +10 s per level: time to go somewhere on its back. */
     @Override
     public int getLifetime(int spellLevel) {
-        return 300 + spellLevel * 60;
+        return 800 + spellLevel * 200;
     }
 }

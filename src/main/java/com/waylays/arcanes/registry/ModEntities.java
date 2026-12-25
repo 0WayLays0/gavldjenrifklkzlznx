@@ -319,7 +319,7 @@ public final class ModEntities {
             EntityType.Builder.<FlyingStack>of(FlyingStack::new, MobCategory.MISC).sized(1.3f, .5f).clientTrackingRange(10));
 
     public static final DeferredHolder<EntityType<?>, EntityType<OrigamiDragon>> ORIGAMI_DRAGON = register("origami_dragon",
-            EntityType.Builder.<OrigamiDragon>of(OrigamiDragon::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(16).updateInterval(1).fireImmune());
+            EntityType.Builder.<OrigamiDragon>of(OrigamiDragon::new, MobCategory.MISC).sized(1.7f, 1.6f).clientTrackingRange(16).updateInterval(1).fireImmune());
 
     // Errethys school
     public static final DeferredHolder<EntityType<?>, EntityType<ManaRat>> MANA_RAT = register("mana_rat",

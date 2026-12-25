@@ -1,5 +1,11 @@
 package com.waylays.arcanes.entity.book;
 
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.network.chat.Component;
 import com.waylays.arcanes.entity.OwnedSummon;
 import com.waylays.arcanes.entity.SpellEffectEntity;
 import com.waylays.arcanes.registry.ModEntities;
@@ -36,20 +42,28 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 
 /**
- * The Origami Dragon: a single sheet of paper above the caster folds itself, crease after crease, into a dragon
- * about eight blocks long. It hunts what its summoner fights (or the monsters around them): it circles its prey,
- * breathes a cone of razor-sharp paper at it, then dives through it and climbs back up. At the end it folds back
- * into a sheet and bursts into confetti. It cannot be hurt; anti-magic or casting the spell again sends it away.
+ * The Origami Dragon: a single sheet of paper beside the caster folds itself, crease after crease, into a dragon
+ * about eight blocks long, that stands there and waits for them. Two can ride it: the first on its back flies it (where they
+ * look; jump to climb, sprint to go faster) and has it breathe; whoever it goes through at speed is struck. With no one on it,
+ * it hunts what its summoner fights (or, after a while, the monsters around them): it circles its prey, breathes a cone
+ * of razor-sharp paper at it, then dives through it and climbs back up. At the end it folds back into a sheet and bursts
+ * into confetti, and those on it come down softly. It cannot be hurt; anti-magic or casting the spell again sends it away.
  * <p>
- * The server flies it; the client keeps the path it flew so that the body and tail follow it like a kite's tail.
+ * The server flies it, or the game of whoever rides it first; the client keeps the path it flew so that the body and tail
+ * follow it like a kite's tail. Its position is where its feet are; its chest is {@link #CHEST} over that.
  */
 public class OrigamiDragon extends SpellEffectEntity implements OwnedSummon {
     public static final int UNFOLD_TICKS = 40;
     public static final int FOLD_TICKS = 25;
     public static final int TRAIL = 64;
     public static final double BREATH_RANGE = 10;
-    /** Distance from its chest (the entity's position) to the tip of its snout. */
-    public static final double HEAD_REACH = 2.3;
+    /** How high its chest is over its feet (the entity's position); from there to its jaws: how far, how high. */
+    public static final double CHEST = 1.0, HEAD_REACH = 2.7, HEAD_HIGH = .75;
+    /** How many ride it, and where they sit: how far ahead of its chest, how high over it (as client/render/OrigamiArt draws the saddles). */
+    public static final int RIDERS = 2;
+    private static final double[][] SEATS = {{-.05, .52}, {-1.02, .50}};
+    /** How long it waits beside its summoner before it goes after monsters by itself. */
+    private static final int WAITS = 160;
     /** How long its summoner can be out of sight before it counts as gone. */
     public static final int OWNER_GRACE_TICKS = 20;
 
@@ -65,6 +79,17 @@ public class OrigamiDragon extends SpellEffectEntity implements OwnedSummon {
     private LivingEntity target;
     private final Set<Integer> hitThisDive = new HashSet<>();
     private Vec3 velocity = Vec3.ZERO;
+    /** On its way back to its summoner's side. */
+    private boolean comes;
+    /** Until when it stays by its summoner, unless they fight. */
+    private int waits = UNFOLD_TICKS + WAITS;
+    /** Whoever flies it holds the button: it breathes. */
+    private boolean told;
+    /** On the side of whoever flies it: what they do with their hands. */
+    private float ahead, aside;
+    private boolean climbs, fast;
+    /** Client: how far it stands on its feet, wings away (0 to 1), and a tick ago. */
+    public float standing = 1, standingO = 1;
 
     /** Client: where it was on each of the last ticks, newest first. */
     private final Vec3[] trail = new Vec3[TRAIL];
@@ -104,6 +129,12 @@ public class OrigamiDragon extends SpellEffectEntity implements OwnedSummon {
         return new Vec3(-Mth.sin(yaw) * Mth.cos(pitch), -Mth.sin(pitch), Mth.cos(yaw) * Mth.cos(pitch));
     }
 
+    /** Which way is up for it, {@code heading} being ahead. */
+    public static Vec3 up(Vec3 heading) {
+        Vec3 right = heading.cross(new Vec3(0, 1, 0));
+        return right.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : right.normalize().cross(heading).normalize();
+    }
+
     /** Client: the {@code index}-th point of its path, newest first (null past the end). */
     @Nullable
     public Vec3 getTrailPoint(int index) {
@@ -137,12 +168,147 @@ public class OrigamiDragon extends SpellEffectEntity implements OwnedSummon {
         burst();
     }
 
+    // ---------------------------------------------------------------- those who ride it
+
+    @Override
+    public boolean isPickable() {
+        return !isRemoved();
+    }
+
+    @Override
+    public boolean canBeHitByProjectile() {
+        return false;
+    }
+
+    /** Struck by whoever rides it, it does not mind. */
+    @Override
+    public boolean skipAttackInteraction(Entity by) {
+        return true;
+    }
+
+    private boolean flies() {
+        return tickCount >= UNFOLD_TICKS && !isRemoved();
+    }
+
+    @Override
+    public InteractionResult interact(Player player, InteractionHand hand) {
+        if (!flies() || player.isSecondaryUseActive() || player.isPassenger() || !canAddPassenger(player)) {
+            return InteractionResult.PASS;
+        }
+        if (!level().isClientSide) {
+            player.startRiding(this);
+            level().playSound(null, getX(), getY(), getZ(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.4f, .7f);
+        }
+        return InteractionResult.sidedSuccess(level().isClientSide);
+    }
+
+    @Override
+    protected boolean canAddPassenger(Entity passenger) {
+        return passenger instanceof Player && getPassengers().size() < RIDERS;
+    }
+
+    /** The first on its back flies it. */
+    @Override
+    @Nullable
+    public LivingEntity getControllingPassenger() {
+        return getFirstPassenger() instanceof Player player ? player : null;
+    }
+
+    @Override
+    protected void positionRider(Entity passenger, MoveFunction move) {
+        double[] seat = SEATS[Mth.clamp(getPassengers().indexOf(passenger), 0, RIDERS - 1)];
+        Vec3 way = getHeading(1), at = position().add(0, CHEST, 0).add(way.scale(seat[0])).add(up(way).scale(seat[1]));
+        move.accept(passenger, at.x, at.y - passenger.getVehicleAttachmentPoint(this).y, at.z);
+    }
+
+    /** No one falls off a dragon: they come down as paper does. */
+    @Override
+    protected void removePassenger(Entity passenger) {
+        super.removePassenger(passenger);
+        if (!level().isClientSide) {
+            waits = tickCount + WAITS;
+            told = false;
+            setBreathing(false);
+            if (passenger instanceof LivingEntity e) {
+                e.resetFallDistance();
+                e.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 200, 0, false, false, true));
+            }
+        }
+    }
+
+    /** On the side of whoever flies it, each tick: what they do with their hands. */
+    public void steer(float ahead, float aside, boolean climbs, boolean fast) {
+        this.ahead = ahead;
+        this.aside = aside;
+        this.climbs = climbs;
+        this.fast = fast;
+    }
+
+    /** Server: whoever flies it has it breathe, or stop. */
+    public void tell(boolean breathe) {
+        told = breathe;
+    }
+
+    /** Flown: it goes where its head points, and its head turns to where they look; left alone, it sinks and lands. */
+    private void ride(LivingEntity rider) {
+        boolean goes = Math.abs(ahead) > .01f;
+        setYRot(Mth.approachDegrees(getYRot(), rider.getYRot(), 7));
+        setXRot(Mth.approach(getXRot(), goes ? Mth.clamp(rider.getXRot(), -55, 55) : 0, 4.5f));
+        Vec3 way = getHeading(1), right = way.cross(new Vec3(0, 1, 0)).normalize();
+        Vec3 want = way.scale(ahead > 0 ? (fast ? 1.05 : .68) * ahead : ahead * .22).add(right.scale(-aside * .24)).add(0, climbs ? .38 : goes ? 0 : -.09, 0);
+        velocity = velocity.add(want.subtract(velocity).scale(goes ? .10 : .14));
+        noPhysics = false;
+        move(MoverType.SELF, velocity);
+        noPhysics = true;
+        if (horizontalCollision) {
+            velocity = velocity.multiply(.4, 1, .4);
+        }
+        if (verticalCollision) {
+            velocity = velocity.multiply(1, 0, 1);
+        }
+    }
+
+    /** Server, ridden: what it does for those on it. */
+    private void carried(@Nullable LivingEntity owner) {
+        for (Entity e : getPassengers()) {
+            e.resetFallDistance();
+        }
+        Vec3 went = new Vec3(getX() - xo, getY() - yo, getZ() - zo);
+        LivingEntity by = owner != null ? owner : getControllingPassenger();
+        velocity = went;
+        target = null;
+        if (by == null) {
+            return;
+        }
+        setBreathing(told);
+        if (told && tickCount % 5 == 0) {
+            LivingEntity rider = getControllingPassenger();
+            Vec3 head = headPosition();
+            breathe(by, head.add((rider == null ? getHeading(1) : rider.getLookAngle()).scale(8)));
+        }
+        if (tickCount % 30 == 0) {
+            hitThisDive.clear();
+        }
+        if (went.lengthSqr() > .45 * .45) {
+            swoop(by);
+        }
+    }
+
     // ---------------------------------------------------------------- flight
 
     @Override
     public void tick() {
         super.tick();
+        setNoGravity(true);
         if (level().isClientSide) {
+            LivingEntity rider = getControllingPassenger();
+            if (rider != null && isControlledByLocalInstance()) {
+                ride(rider);
+            }
+            // On its feet, or not
+            boolean ground = !level().noCollision(this, getBoundingBox().move(0, -.35, 0).deflate(.1, 0, .1)) && position().distanceToSqr(xo, yo, zo) < .16 * .16;
+            standingO = standing;
+            standing = Mth.approach(standing, ground ? 1 : 0, ground ? .08f : .14f);
             trail[trailHead] = position();
             trailHead = (trailHead + 1) % TRAIL;
             trailSize = Math.min(TRAIL, trailSize + 1);
@@ -166,23 +332,76 @@ public class OrigamiDragon extends SpellEffectEntity implements OwnedSummon {
         sounds(duration);
         Vec3 goal;
         double speed;
+        if (isVehicle() && flies()) {
+            if (tickCount == duration - FOLD_TICKS - 60) {
+                for (Entity e : getPassengers()) {
+                    if (e instanceof Player player) {
+                        player.displayClientMessage(Component.translatable("ui.arcanes_oublies.dragon_folds"), true);
+                    }
+                }
+            }
+            carried(owner);
+            return;
+        }
         if (tickCount < UNFOLD_TICKS) {
-            // Unfolding: hangs in the air, rising a little
-            goal = position().add(0, .03, 0);
-            speed = .05;
+            // Unfolding, on the ground beside them
+            goal = position();
+            speed = 0;
         } else if (tickCount >= duration - FOLD_TICKS || owner == null) {
             // Folding back up: slows down above its summoner
-            goal = owner != null ? owner.position().add(0, 6, 0) : position();
-            speed = .15;
+            goal = position().add(0, 1.5, 0);
+            speed = .06;
             setBreathing(false);
         } else {
             if (target == null || !target.isAlive() || tickCount % 20 == 0 && !isHuntable(target, owner)) {
                 target = findTarget(owner);
             }
+            if (target == null) {
+                attend(owner);
+                return;
+            }
             goal = hunt(owner);
             speed = phase == Phase.DIVE ? 1.25 : phase == Phase.BREATHE ? .35 : .8;
         }
         fly(goal, speed);
+    }
+
+    /** Where it stands by {@code owner}: at their right hand, on the ground. */
+    public static Vec3 beside(Level level, LivingEntity owner) {
+        float yaw = owner.getYRot() * Mth.DEG_TO_RAD;
+        Vec3 right = new Vec3(-Mth.cos(yaw), 0, -Mth.sin(yaw));
+        for (int k = 1; k >= -1; k -= 2) {
+            Vec3 at = SpellUtil.groundAt(level, owner.position().add(right.scale(k * 3.2)), 5, 2);
+            if (level.noCollision(new AABB(at.x - .8, at.y + .1, at.z - .8, at.x + .8, at.y + 1.6, at.z + .8))) {
+                return at;
+            }
+        }
+        return owner.position();
+    }
+
+    /** With no one to hunt: it stands beside its summoner, and comes to them when they have gone. */
+    private void attend(LivingEntity owner) {
+        setPhase(Phase.CIRCLE);
+        setBreathing(false);
+        double far = position().distanceTo(owner.position());
+        if (far > 9 || comes) {
+            Vec3 to = beside(level(), owner), way = to.subtract(position());
+            comes = way.length() > .35;
+            // Over what lies between, then down
+            Vec3 aim = way.horizontalDistance() > 2.5 ? to.add(0, 2.5, 0) : to;
+            Vec3 want = aim.subtract(position());
+            double pace = Math.min(.75, want.length() * .16 + .02);
+            velocity = velocity.add((want.lengthSqr() < 1.0E-4 ? Vec3.ZERO : want.normalize().scale(pace)).subtract(velocity).scale(.2));
+        } else {
+            velocity = velocity.scale(.6);
+            Vec3 ground = SpellUtil.groundAt(level(), position(), 12, 1);
+            velocity = velocity.add(0, Mth.clamp((ground.y - getY()) * .2, -.16, .3) * .5, 0);
+        }
+        Vec3 next = position().add(velocity);
+        setPos(next.x, next.y, next.z);
+        boolean goes = velocity.horizontalDistanceSqr() > .06 * .06;
+        setYRot(Mth.approachDegrees(getYRot(), goes ? (float) (Mth.atan2(-velocity.x, velocity.z) * Mth.RAD_TO_DEG) : owner.getYRot(), goes ? 9 : 2.5f));
+        setXRot(Mth.approach(getXRot(), 0, 5));
     }
 
     /** Steers toward {@code goal}: it turns smoothly, never on the spot. */
@@ -194,7 +413,7 @@ public class OrigamiDragon extends SpellEffectEntity implements OwnedSummon {
         velocity = velocity.add(wanted.subtract(velocity).scale(turn));
         Vec3 next = position().add(velocity);
         // Skims over the ground instead of plunging into it
-        BlockPos below = BlockPos.containing(next.x, next.y - 1, next.z);
+        BlockPos below = BlockPos.containing(next.x, next.y - .25, next.z);
         if (!level().getBlockState(below).getCollisionShape(level(), below).isEmpty()) {
             velocity = new Vec3(velocity.x, Math.max(velocity.y, .25), velocity.z);
             next = position().add(velocity);
@@ -213,14 +432,9 @@ public class OrigamiDragon extends SpellEffectEntity implements OwnedSummon {
         }
     }
 
-    /** Circle the prey, breathe paper at it, dive through it, climb back up; with no prey, circle the summoner. */
+    /** Circle the prey, breathe paper at it, dive through it, climb back up. */
     private Vec3 hunt(LivingEntity owner) {
         phaseTicks++;
-        if (target == null) {
-            setPhase(Phase.CIRCLE);
-            float a = tickCount * .045f;
-            return owner.position().add(Mth.cos(a) * 7, 6, Mth.sin(a) * 7);
-        }
         Vec3 prey = target.getBoundingBox().getCenter();
         switch (phase) {
             case CIRCLE -> {
@@ -228,7 +442,7 @@ public class OrigamiDragon extends SpellEffectEntity implements OwnedSummon {
                     setPhase(Phase.BREATHE);
                 }
                 float a = tickCount * .07f;
-                return prey.add(Mth.cos(a) * 8, 6, Mth.sin(a) * 8);
+                return prey.add(Mth.cos(a) * 8, 5, Mth.sin(a) * 8);
             }
             case BREATHE -> {
                 setBreathing(phaseTicks > 8);
@@ -244,14 +458,14 @@ public class OrigamiDragon extends SpellEffectEntity implements OwnedSummon {
                 // Hangs off to one side, a little above, facing the prey
                 Vec3 away = position().subtract(prey).multiply(1, 0, 1);
                 away = away.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : away.normalize();
-                return prey.add(away.scale(6.5)).add(0, 3.5, 0);
+                return prey.add(away.scale(6.5)).add(0, 2.5, 0);
             }
             case DIVE -> {
                 swoop(owner);
                 if (phaseTicks > 28 || position().distanceToSqr(prey) < 2.5 * 2.5) {
                     setPhase(Phase.CLIMB);
                 }
-                return prey;
+                return prey.subtract(0, CHEST, 0);
             }
             default -> {
                 swoop(owner);
@@ -279,14 +493,15 @@ public class OrigamiDragon extends SpellEffectEntity implements OwnedSummon {
     }
 
     public Vec3 headPosition() {
-        return position().add(getHeading(1).scale(HEAD_REACH));
+        Vec3 way = getHeading(1);
+        return position().add(0, CHEST, 0).add(way.scale(HEAD_REACH)).add(up(way).scale(HEAD_HIGH));
     }
 
     /** A cone of paper shards: cuts and slows everything in front of its jaws. */
     private void breathe(LivingEntity owner, Vec3 prey) {
         Vec3 head = headPosition();
         Vec3 aim = prey.subtract(head).normalize();
-        for (LivingEntity e : SpellUtil.enemiesAround(level(), head, BREATH_RANGE, owner, e -> !(e instanceof ArmorStand))) {
+        for (LivingEntity e : SpellUtil.enemiesAround(level(), head, BREATH_RANGE, owner, e -> !(e instanceof ArmorStand) && e.getVehicle() != this)) {
             Vec3 to = e.getBoundingBox().getCenter().subtract(head);
             if (to.normalize().dot(aim) < .82) {
                 continue;
@@ -305,8 +520,8 @@ public class OrigamiDragon extends SpellEffectEntity implements OwnedSummon {
 
     /** Diving or climbing out of a dive, its body hits everything it passes through (once per dive). */
     private void swoop(LivingEntity owner) {
-        AABB body = getBoundingBox().inflate(1.8);
-        for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, body, e -> e.isAlive() && !SpellUtil.isAlly(owner, e) && !(e instanceof ArmorStand))) {
+        AABB body = getBoundingBox().inflate(1.4);
+        for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, body, e -> e.isAlive() && e.getVehicle() != this && !SpellUtil.isAlly(owner, e) && !(e instanceof ArmorStand))) {
             if (!hitThisDive.add(e.getId())) {
                 continue;
             }
@@ -338,11 +553,17 @@ public class OrigamiDragon extends SpellEffectEntity implements OwnedSummon {
         if (owner.tickCount - owner.getLastHurtMobTimestamp() < 200) {
             candidates.add(owner.getLastHurtMob());
         }
-        candidates.add(owner.getLastHurtByMob());
+        if (owner.tickCount - owner.getLastHurtByMobTimestamp() < 200) {
+            candidates.add(owner.getLastHurtByMob());
+        }
         for (LivingEntity candidate : candidates) {
             if (candidate != null && isHuntable(candidate, owner)) {
                 return candidate;
             }
+        }
+        if (tickCount < waits) {
+            // It is there for them to ride, first of all
+            return null;
         }
         LivingEntity nearest = null;
         double best = Double.MAX_VALUE;
@@ -357,7 +578,7 @@ public class OrigamiDragon extends SpellEffectEntity implements OwnedSummon {
     }
 
     private void sounds(int duration) {
-        Vec3 c = position();
+        Vec3 c = position().add(0, CHEST, 0);
         if (tickCount < UNFOLD_TICKS && tickCount % 3 == 0) {
             level().playSound(null, c.x, c.y, c.z, SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.8f, .6f + tickCount / (float) UNFOLD_TICKS);
         }
@@ -367,7 +588,7 @@ public class OrigamiDragon extends SpellEffectEntity implements OwnedSummon {
             SpellUtil.particles(level(), new BlastwaveParticleOptions(BookFx.VIOLET, 6), c.x, c.y, c.z, 1, 0, 0, 0, 0);
             SpellUtil.cameraShake(level(), c, 15, 18);
         }
-        if (tickCount > UNFOLD_TICKS && tickCount < duration - FOLD_TICKS && tickCount % 16 == 0) {
+        if (tickCount > UNFOLD_TICKS && tickCount < duration - FOLD_TICKS && tickCount % 16 == 0 && velocity.lengthSqr() > .1 * .1) {
             level().playSound(null, c.x, c.y, c.z, SoundEvents.ENDER_DRAGON_FLAP, SoundSource.PLAYERS, 1.4f, 1.5f);
         }
         if (tickCount == duration - FOLD_TICKS) {
@@ -377,7 +598,8 @@ public class OrigamiDragon extends SpellEffectEntity implements OwnedSummon {
 
     /** Folded back into a sheet, it bursts into a cloud of confetti and glyphs. */
     private void burst() {
-        Vec3 c = position();
+        ejectPassengers();
+        Vec3 c = position().add(0, CHEST, 0);
         SpellUtil.particles(level(), BookFx.paper(), c.x, c.y, c.z, 80, 1.2, .8, 1.2, .4);
         SpellUtil.particles(level(), ParticleTypes.ENCHANT, c.x, c.y, c.z, 120, 1, .8, 1, 2);
         SpellUtil.particles(level(), BookFx.VIOLET_DUST, c.x, c.y, c.z, 40, 1.5, 1, 1.5, 0);
@@ -392,7 +614,7 @@ public class OrigamiDragon extends SpellEffectEntity implements OwnedSummon {
         Vec3 heading = getHeading(1);
         if (isBreathing()) {
             // The breath: a stream of paper shards and glyphs out of its jaws
-            Vec3 head = position().add(heading.scale(HEAD_REACH));
+            Vec3 head = headPosition();
             for (int i = 0; i < 4; i++) {
                 Vec3 v = heading.scale(.7 + random.nextDouble() * .5).add(random.nextGaussian() * .1, random.nextGaussian() * .1, random.nextGaussian() * .1);
                 level().addParticle(i == 0 ? ParticleTypes.ENCHANT : BookFx.paper(), head.x, head.y, head.z, v.x, v.y, v.z);
@@ -401,7 +623,7 @@ public class OrigamiDragon extends SpellEffectEntity implements OwnedSummon {
         }
         if (tickCount > UNFOLD_TICKS && random.nextInt(2) == 0) {
             // Glyphs trailing off its wings and tail
-            Vec3 back = position().subtract(heading.scale(2 + random.nextDouble() * 3));
+            Vec3 back = position().add(0, CHEST, 0).subtract(heading.scale(2 + random.nextDouble() * 3));
             level().addParticle(random.nextBoolean() ? BookFx.VIOLET_DUST : BookFx.GILT_DUST, back.x + random.nextGaussian() * .8, back.y + random.nextGaussian() * .4, back.z + random.nextGaussian() * .8, 0, 0, 0);
         }
     }

@@ -121,7 +121,7 @@ public final class ClientSmokeTest {
      */
     private static final int GESTURES_AFTER = 260, GESTURE_TICKS = 64;
     private record Shown(String spell, int charge, int release) {}
-    private static final List<Shown> GESTURES = List.of(new Shown("air_slash", 17, 25), new Shown("bone_lance", 17, 24), new Shown("implosion", 32, 47), new Shown("severed_step", 17, 24),
+    private static final List<Shown> GESTURES = List.of(new Shown("air_slash", 17, 25), new Shown("bone_lance", 17, 24), new Shown("implosion", 17, 25), new Shown("severed_step", 17, 24),
             new Shown("bone_spikes", 17, 27), new Shown("brick_rain", 17, 27), new Shown("bone_ward", 17, 27), new Shown("ring_saw", 17, 25));
     private static final int SHOT_WIDTH = 640;
     private static final int SHOT_CHUNK = 8000;
@@ -311,6 +311,8 @@ public final class ClientSmokeTest {
                 case "shadow_pool" -> new int[]{5, 26, 41};
                 case "harrow" -> new int[]{12, 46, 52};
                 case "possession" -> new int[]{27, 36, 44};
+                // Folding itself, standing beside them, ridden
+                case "origami_dragon" -> new int[]{24, 52, 74};
                 case "undying" -> new int[]{24, 40, 60};
                 // Stepping out, round their foe, falling on them
                 case "black_doppelganger" -> new int[]{8, 22, 48};
@@ -414,6 +416,15 @@ public final class ClientSmokeTest {
                 var leg = player == null ? null : com.waylays.arcanes.entity.steam.LegScene.worn(player);
                 if (leg != null) {
                     log("galvanic leg: {} {}", kick ? "kick" : "step", kick ? leg.kick() : leg.dash(Vec3.directionFromRotation(0, yaw - 70)));
+                }
+            });
+        }
+        if ("origami_dragon".equals(shotName) && mc.player != null && ticks - shotCastTick == 56) {
+            java.util.UUID id = mc.player.getUUID();
+            server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayer(id);
+                if (player != null) {
+                    player.serverLevel().getEntitiesOfClass(com.waylays.arcanes.entity.book.OrigamiDragon.class, player.getBoundingBox().inflate(12)).forEach(player::startRiding);
                 }
             });
         }

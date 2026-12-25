@@ -29,7 +29,6 @@ import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.SchoolType;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -56,7 +55,6 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -408,6 +406,32 @@ public final class BookGameTests {
             dragon.dismissSummon();
             helper.assertTrue(dragon.isRemoved(), "the dragon is still there after being sent away");
             forced.forEach(chunk -> helper.getLevel().setChunkForced(chunk.x, chunk.z, false));
+        });
+    }
+
+    /** It folds itself on the ground beside its caster, waits there, and carries two, and no more. */
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "book_dragon_ride", timeoutTicks = 200)
+    public static void origamiDragonWaitsAndCarriesTwo(GameTestHelper helper) {
+        GameTestSetup.clearLeftovers(helper);
+        Witch caster = helper.spawnWithNoFreeWill(EntityType.WITCH, new Vec3(6.5, 2, 4.5));
+        caster.setYRot(0);
+        ModSpells.ORIGAMI_DRAGON.get().onCast(helper.getLevel(), 1, caster, CastSource.COMMAND, new MagicData(true));
+        List<OrigamiDragon> dragons = helper.getLevel().getEntitiesOfClass(OrigamiDragon.class, caster.getBoundingBox().inflate(6));
+        helper.assertTrue(dragons.size() == 1, "expected 1 dragon beside its caster, got " + dragons.size());
+        OrigamiDragon dragon = dragons.get(0);
+        Player first = helper.makeMockPlayer(GameType.SURVIVAL), second = helper.makeMockPlayer(GameType.SURVIVAL), third = helper.makeMockPlayer(GameType.SURVIVAL);
+        helper.runAfterDelay(10, () -> helper.assertTrue(dragon.interact(first, InteractionHand.MAIN_HAND) == InteractionResult.PASS, "a sheet of paper was ridden"));
+        helper.runAfterDelay(OrigamiDragon.UNFOLD_TICKS + 30, () -> {
+            helper.assertTrue(dragon.distanceTo(caster) < 5 && Math.abs(dragon.getY() - caster.getY()) < .6, "it does not wait beside its caster: " + helper.relativeVec(dragon.position()));
+            for (Player p : List.of(first, second, third)) {
+                p.setPos(dragon.position());
+                dragon.interact(p, InteractionHand.MAIN_HAND);
+            }
+            helper.assertTrue(dragon.getPassengers().size() == 2 && dragon.getControllingPassenger() == first && !third.isPassenger(), "it does not carry two: " + dragon.getPassengers().size());
+            dragon.dismissSummon();
+            helper.assertTrue(!first.isPassenger() && first.hasEffect(MobEffects.SLOW_FALLING), "whoever rode it falls");
+            GameTestSetup.clearLeftovers(helper);
+            helper.succeed();
         });
     }
 }
