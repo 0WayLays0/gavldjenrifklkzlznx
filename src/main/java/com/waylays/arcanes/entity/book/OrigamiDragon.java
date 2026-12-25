@@ -394,7 +394,8 @@ public class OrigamiDragon extends SpellEffectEntity implements OwnedSummon {
             velocity = velocity.add((want.lengthSqr() < 1.0E-4 ? Vec3.ZERO : want.normalize().scale(pace)).subtract(velocity).scale(.2));
         } else {
             velocity = velocity.scale(.6);
-            Vec3 ground = SpellUtil.groundAt(level(), position(), 12, 1);
+            // (looked for from a little above its feet: a hair below the floor, the floor of the room under it would be nearer)
+            Vec3 ground = SpellUtil.groundAt(level(), position().add(0, .6, 0), 12, 1);
             velocity = velocity.add(0, Mth.clamp((ground.y - getY()) * .2, -.16, .3) * .5, 0);
         }
         Vec3 next = position().add(velocity);

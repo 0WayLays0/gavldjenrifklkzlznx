@@ -58,54 +58,198 @@ def bark_texture():
 
 
 def vine_texture():
-    """32 x 32, u round the stem, v along it: a green stem, lighter stripes along it, darker knots."""
-    w = h = 32
-    u = np.arange(w)[None, :] / w
-    v = np.arange(h)[:, None] / h
-    stripes = .5 + .5 * np.sin(u * math.tau * 4 + _noise(w, h, (4, 2), 31) * 2)
-    t = .35 + .35 * stripes + .2 * (_noise(w, h, (16, 6), 32) - .5) + .25 * np.exp(-((u - .3) ** 2) / .01)
-    rgb = _ramp(t, [LEAF_DARK, (72, 140, 40), LEAF, LEAF_LIGHT])
-    knots = np.abs(((v * 4) % 1) - .5) < .04
-    rgb[np.broadcast_to(knots, rgb.shape[:2])] *= .7
-    return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    """16 x 16, u round the stem, v along it, in Minecraft's blocky style: streaks of green a pixel or two wide, a brown
+    node now and then. Drawn here."""
+    rnd = np.random.default_rng(31)
+    tones = [(38, 74, 26), (56, 104, 34), (76, 134, 44), (104, 166, 58)]
+    img = Image.new("RGBA", (16, 16))
+    for x in range(16):
+        base = [1, 2, 3, 1, 0, 2, 3, 2, 1, 2, 0, 1, 3, 2, 1, 0][x]
+        y = 0
+        while y < 16:
+            run = int(rnd.integers(2, 5))
+            k = int(np.clip(base + rnd.integers(-1, 2) * (rnd.random() < .5), 0, 3))
+            for yy in range(y, min(16, y + run)):
+                img.putpixel((x, yy), tones[k] + (255,))
+            y += run
+    for y in (4, 12):
+        for x in range(16):
+            if rnd.random() < .7:
+                img.putpixel((x, y), ((92, 74, 40) if rnd.random() < .5 else (48, 82, 28)) + (255,))
+    return img
+
+
+def _pixels(rows, palette):
+    """A picture from rows of letters, each letter a colour (a dot: nothing)."""
+    img = Image.new("RGBA", (len(rows[0]), len(rows)), (0, 0, 0, 0))
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                c = palette[ch]
+                img.putpixel((x, y), c if len(c) == 4 else c + (255,))
+    return img
 
 
 def leaf_texture():
-    """32 x 32 leaf, pale (it is tinted in game), pointed, a vein down its middle and its side veins, a darker rim."""
-    S = 256
+    """An 8 x 8 leaf as pixel art, pale (it is tinted in game): a point, a vein down its middle, a darker rim."""
+    return _pixels(["...ab...", "..accb..", ".accvcb.", ".acvccb.", ".accvcb.", "..avcb..", "...vb...", "...d...."],
+                   {"a": (226, 226, 226), "b": (150, 150, 150), "c": (198, 198, 198), "v": (244, 244, 244), "d": (120, 104, 80)})
+
+
+def blossom_texture():
+    """An 8 x 8 azalea blossom seen from the front: five pink petals, a yellow heart."""
+    return _pixels(["..lp.p..", ".lppppd.", ".ppdpppd", "lppyodp.", "ppdoyppd", ".ppppdp.", ".dpd.ppd", "..d..d.."],
+                   {"l": (255, 214, 240), "p": (244, 156, 214), "d": (206, 98, 170), "y": (255, 232, 120), "o": (240, 178, 60)})
+
+
+def _foliage(seed, tones, holes, spots=None, spot=None):
+    """A block of leaves, 16 x 16, holes in it: small clumps lit from above, as the game draws its leaves."""
+    rnd = np.random.default_rng(seed)
+    a = np.zeros((16, 16), int) + 1
+    for _ in range(26):
+        x, y = rnd.integers(0, 16, 2)
+        for dx, dy, k in ((0, 0, 3), (1, 0, 2), (-1, 0, 2), (0, 1, 1), (1, 1, 0), (-1, 1, 1), (0, -1, 3)):
+            if rnd.random() < .85:
+                a[(y + dy) % 16, (x + dx) % 16] = k
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y in range(16):
+        for x in range(16):
+            if a[y, x] == 0 and rnd.random() < holes or rnd.random() < holes * .12:
+                continue
+            c = tones[a[y, x]]
+            j = int(rnd.integers(-6, 7))
+            img.putpixel((x, y), tuple(int(np.clip(v + j, 0, 255)) for v in c) + (255,))
+    if spots:
+        for x, y in spots:
+            for dx, dy, k in ((0, 0, 3), (1, 0, 1), (-1, 0, 1), (0, 1, 0), (0, -1, 2), (1, 1, 0), (-1, -1, 2)):
+                img.putpixel(((x + dx) % 16, (y + dy) % 16), spot[k] + (255,))
+    return img
+
+
+GREENS = [(34, 62, 24), (58, 102, 34), (84, 138, 46), (122, 178, 64)]
+
+
+def leaves_texture():
+    return _foliage(61, GREENS, .8)
+
+
+def leaves_bloom_texture():
+    """The same leaves in flower: clusters of pink."""
+    return _foliage(62, GREENS, .7, [(3, 3), (11, 6), (5, 11), (13, 13)], [(196, 92, 160), (236, 138, 204), (255, 206, 236), (255, 236, 150)])
+
+
+def leaves_dry_texture():
+    """The same leaves in autumn: rust, amber and gold."""
+    return _foliage(63, [(96, 40, 14), (164, 74, 22), (214, 122, 34), (244, 180, 62)], .8)
+
+
+def moss_texture():
+    """16 x 16 moss: soft clumps of greens. Repeats."""
+    img = _foliage(64, [(58, 82, 28), (78, 106, 36), (96, 128, 44), (124, 156, 60)], 0)
+    return img
+
+
+def moss_fringe_texture():
+    """Moss hanging over an edge: 16 x 16, thick along its top, ragged below it. Repeats along u."""
+    rnd = np.random.default_rng(65)
+    img = moss_texture()
+    drop = [5, 6, 4, 3, 5, 8, 6, 4, 3, 4, 7, 9, 6, 4, 5, 3]
+    for x in range(16):
+        for y in range(16):
+            if y >= drop[x]:
+                img.putpixel((x, y), (0, 0, 0, 0))
+            elif y == drop[x] - 1:
+                img.putpixel((x, y), (48, 70, 24, 255) if rnd.random() < .7 else (110, 140, 52, 255))
+    return img
+
+
+def soil_texture():
+    """16 x 16 earth torn up: browns, a pebble, a root hair."""
+    rnd = np.random.default_rng(66)
+    tones = [(88, 60, 40), (112, 78, 52), (134, 96, 66), (150, 112, 82)]
+    img = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            img.putpixel((x, y), tones[int(rnd.choice([0, 1, 1, 2, 2, 3]))] + (255,))
+    for x, y in ((3, 4), (4, 4), (11, 10), (12, 10), (12, 11)):
+        img.putpixel((x, y), (138, 134, 128, 255))
+    return img
+
+
+def glade_texture():
+    """64 x 64 (four blocks): what grows where the magic touches the ground: a patch of moss with a ragged edge, tufts of
+    grass, clover and small flowers."""
+    rnd = np.random.default_rng(67)
+    S = 64
+    noise = _noise(S, S, (9, 9), 68) * .6 + _noise(S, S, (22, 22), 69) * .4
+    yy, xx = np.mgrid[0:S, 0:S]
+    d = np.hypot(xx - S / 2 + .5, yy - S / 2 + .5) / (S / 2)
+    body = d + (noise - .5) * .75 < .72
+    tones = [(62, 92, 30), (80, 116, 38), (98, 138, 46), (122, 162, 60), (152, 190, 80)]
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    pts = []
-    for k in range(41):
-        t = k / 40
-        y = .06 + .88 * t
-        wdt = .36 * math.sin(math.pi * t) ** .8 * (1 - .25 * t)
-        pts.append((.5 + wdt, y))
-    for k in range(40, -1, -1):
-        t = k / 40
-        y = .06 + .88 * t
-        wdt = .36 * math.sin(math.pi * t) ** .8 * (1 - .25 * t)
-        pts.append((.5 - wdt, y))
-    d.polygon([(x * S, y * S) for x, y in pts], fill=(214, 214, 214, 255), outline=(150, 150, 150, 255))
-    for k in range(5):
-        y = .25 + k * .14
-        for s in (-1, 1):
-            d.line((.5 * S, y * S, (.5 + s * .22) * S, (y - .1) * S), fill=(170, 170, 170, 255), width=5)
-    d.line((.5 * S, .08 * S, .5 * S, .97 * S), fill=(160, 160, 160, 255), width=8)
-    # A light sheen down one side
-    sheen = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    sd = ImageDraw.Draw(sheen)
-    sd.ellipse((.32 * S, .2 * S, .48 * S, .7 * S), fill=(255, 255, 255, 70))
-    img = Image.alpha_composite(img, Image.composite(sheen, Image.new("RGBA", (S, S), (0, 0, 0, 0)), img.split()[3]))
-    small = img.resize((32, 32), Image.LANCZOS)
-    a = np.array(small)
-    a[..., 3] = np.where(a[..., 3] > 110, 255, 0)
-    return Image.fromarray(a, "RGBA")
+    for y in range(S):
+        for x in range(S):
+            if body[y, x]:
+                k = int(np.clip(noise[y, x] * 6 - 1 + rnd.integers(-1, 2) * .7, 0, 4))
+                img.putpixel((x, y), tones[k] + (255,))
+            elif d[y, x] < .95 and rnd.random() < .05:
+                img.putpixel((x, y), tones[int(rnd.integers(0, 4))] + (255,))
+    # A darker rim, so that it lies on the ground
+    a = np.array(img)[..., 3] > 0
+    for y in range(1, S - 1):
+        for x in range(1, S - 1):
+            if a[y, x] and not (a[y + 1, x] and a[y, x + 1] and a[y - 1, x] and a[y, x - 1]):
+                img.putpixel((x, y), (46, 68, 24, 255))
+    for _ in range(17):
+        an, r = rnd.random() * math.tau, math.sqrt(rnd.random()) * S * .30
+        x, y = int(S / 2 + math.cos(an) * r), int(S / 2 + math.sin(an) * r)
+        kind = rnd.random()
+        c, heart = (((244, 156, 214), (255, 232, 120)) if kind < .45 else ((250, 250, 244), (250, 206, 70)) if kind < .8 else ((150, 190, 255), (255, 255, 255)))
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            img.putpixel((x + dx, y + dy), c + (255,))
+        img.putpixel((x, y), heart + (255,))
+    return img
+
+
+def sap_texture():
+    """16 x 16, on black (it is added as light): the life in the wood showing through cracks of the bark, a pixel wide."""
+    rnd = np.random.default_rng(70)
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 255))
+    for x0 in (3, 10, 14):
+        x = x0
+        for y in range(16):
+            if rnd.random() < .82:
+                img.putpixel((x % 16, y), ((214, 255, 150) if rnd.random() < .4 else (124, 206, 62)) + (255,))
+            if rnd.random() < .3:
+                x += int(rnd.choice([-1, 1]))
+                img.putpixel((x % 16, y), (84, 150, 40, 255))
+    return img
+
+
+def ring_texture():
+    """96 x 96, on black: a ring of light in pixels, small leaves standing round it."""
+    S = 96
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 255))
+    yy, xx = np.mgrid[0:S, 0:S]
+    d = np.hypot(xx - S / 2 + .5, yy - S / 2 + .5)
+    a = np.arctan2(yy - S / 2 + .5, xx - S / 2 + .5)
+    for y in range(S):
+        for x in range(S):
+            if 38.6 < d[y, x] < 40.2 or 28.6 < d[y, x] < 29.7 and int(a[y, x] / math.tau * 48) % 3:
+                img.putpixel((x, y), (150, 220, 80, 255))
+    for k in range(16):
+        an = k * math.tau / 16
+        for r in range(31, 38):
+            w = [0, 1, 2, 2, 1, 1, 0][r - 31]
+            for o in range(-w, w + 1):
+                x, y = S / 2 + math.cos(an) * r - math.sin(an) * o, S / 2 + math.sin(an) * r + math.cos(an) * o
+                img.putpixel((int(x), int(y)), ((210, 255, 150) if o == 0 else (96, 170, 50)) + (255,))
+    return img
 
 
 def log_end_texture():
     """16 x 16 cut end of a log, in Minecraft's plain blocky style (like a log's top): square rings of pale and darker
-    wood round the heart, a rim of bark. Laid on a disc in game. Drawn here, not copied."""
+    wood round the heart, a rim of bark. Drawn here, not copied."""
     rnd = np.random.default_rng(41)
     img = Image.new("RGBA", (16, 16))
     for y in range(16):
@@ -461,6 +605,9 @@ def main():
     g.save(bark_texture(), "textures/entity/wood/bark.png")
     g.save(vine_texture(), "textures/entity/wood/vine.png")
     g.save(leaf_texture(), "textures/entity/wood/leaf.png")
+    for name, art in (("blossom", blossom_texture), ("leaves", leaves_texture), ("leaves_bloom", leaves_bloom_texture), ("leaves_dry", leaves_dry_texture), ("moss", moss_texture),
+                      ("moss_fringe", moss_fringe_texture), ("soil", soil_texture), ("glade", glade_texture), ("sap", sap_texture), ("ring", ring_texture)):
+        g.save(art(), f"textures/entity/wood/{name}.png")
     g.save(log_end_texture(), "textures/entity/wood/log_end.png")
     g.save(grain_texture(), "textures/entity/wood/grain.png")
     g.save(shaving_texture(), "textures/entity/wood/shaving.png")
