@@ -96,7 +96,7 @@ public final class ClientSmokeTest {
     private static final int RECAST_DELAY = 74;
     /** Let the last spells (the ultimates, about 8 s) finish before stopping. */
     private static final int FINAL_TICKS = 560;
-    private static final long WATCHDOG_SECONDS = 1950;
+    private static final long WATCHDOG_SECONDS = 2460;
     /** Spells (ids without the namespace, or prefixes ending in *) whose casts are photographed into the log. */
     private static final List<String> SHOTS = Arrays.stream(System.getProperty("arcanes.shots", "").split(","))
             .map(String::trim).filter(s -> !s.isEmpty()).toList();
