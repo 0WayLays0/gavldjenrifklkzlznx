@@ -46,6 +46,11 @@ public class ShadeSceneRenderer extends EntityRenderer<ShadeScene> {
         return a.toVector3f();
     }
 
+    /** Where {@code at} is, from {@code here}, if what lies there is to be seen: over the snow. */
+    private static Vector3f laid(ShadeScene e, Vec3 at, Vec3 here) {
+        return v(at.subtract(here).add(0, ShadeScene.snow(e.level(), at), 0));
+    }
+
     private static float ramp(float x, float a, float b) {
         return BossMesh.ramp(x, a, b);
     }
@@ -103,7 +108,7 @@ public class ShadeSceneRenderer extends EntityRenderer<ShadeScene> {
                 if (s.shape == null) {
                     s.shape = rim(e, s);
                 }
-                Vector3f at = v(s.at.subtract(here)), up = v(s.up);
+                Vector3f up = v(s.up), at = v(s.at.subtract(here)).add(new Vector3f(up).mul((float) s.over));
                 Puddle.blot(ps, b, at, up, (float[]) s.shape, k, s.seed);
                 float h = BossMesh.hash(s.seed * 5);
                 if (e.getKind() == ShadeScene.Kind.HARROW && h > .45f && old < 40) {
@@ -161,8 +166,7 @@ public class ShadeSceneRenderer extends EntityRenderer<ShadeScene> {
         }
         float k = e.state() == 1 ? 1 - ramp(e.sinceFlash(pt), 2, ShadeScene.RISES + 3) : ramp(age, 0, ShadeScene.MELTS);
         double drop = UmbraSceneRenderer.drop(caster);
-        Vec3 foot = caster.getPosition(pt).subtract(here);
-        Vector3f at = v(foot.subtract(0, drop < 1.2 ? drop : 0, 0)), way = heading(e, caster, pt);
+        Vector3f at = laid(e, caster.getPosition(pt).subtract(0, drop < 1.2 ? drop : 0, 0), here), way = heading(e, caster, pt);
         Vector3f face = UP;
         if (Math.abs(caster.getY() - caster.yo) > .15 && drop > .25) {
             // Up a wall: it lies on that
@@ -187,14 +191,17 @@ public class ShadeSceneRenderer extends EntityRenderer<ShadeScene> {
             // Going down, or getting up: it closes about them like water
             float t = e.state() == 1 ? e.sinceFlash(pt) / ShadeScene.RISES : age / (ShadeScene.MELTS + 4);
             Vector3f[] flat = HollowArt.flat();
-            for (int i = 0; i < 20; i++) {
-                float a = i * Mth.TWO_PI / 20 + e.getId(), h = (.45f + 1.15f * BossMesh.hash(e.getId() + i * 3)) * Mth.sin(Mth.clamp(t, 0, 1) * Mth.PI), r = .50f + .45f * t;
-                Vector3f d = new Vector3f(Mth.cos(a), 0, Mth.sin(a));
-                BossMesh.horn(Dark.plain(b), ps.last(), new Vector3f(d).mul(r).add(at), new Vector3f(d).mul(.35f).add(0, 1, 0).normalize(), new Vector3f(d).mul(e.state() == 1 ? .8f : -.5f), h, .10f, 5, 5, Dark.TENDRIL, Dark.BLACK, HollowArt.FULL);
+            if (e.state() == 1) {
+                // It is thrown off as they stand, as water is
+                for (int i = 0; i < 14; i++) {
+                    float a = i * Mth.TWO_PI / 14 + e.getId(), h = (.35f + .75f * BossMesh.hash(e.getId() + i * 3)) * Mth.sin(Mth.clamp(t, 0, 1) * Mth.PI), r = .60f + .55f * t;
+                    Vector3f d = new Vector3f(Mth.cos(a), 0, Mth.sin(a));
+                    BossMesh.horn(Dark.plain(b), ps.last(), new Vector3f(d).mul(r).add(at), new Vector3f(d).mul(.7f).add(0, 1, 0).normalize(), new Vector3f(d).mul(.7f), h, .08f, 5, 5, Dark.TENDRIL, Dark.BLACK, HollowArt.FULL);
+                }
+            } else {
+                // A few ribbons of it up round them, that draw them down
+                Puddle.ribbons(ps, b, at, .6f * caster.getScale(), 1.8f * caster.getScale(), Math.min(1, t * 2.4f) * (1 - ramp(t, .45f, 1)), 0, age, e.getId());
             }
-            // Drawn up round them, then down with them; or thrown off as they stand
-            float tall = caster.getScale() * 1.8f;
-            Puddle.ribbons(ps, b, at, .6f * caster.getScale(), tall, e.state() == 1 ? 1 : Math.min(1, t * 2.2f) * (1 - .6f * ramp(t, .5f, 1)), e.state() == 1 ? ramp(t, .2f, 1.2f) : 0, age, e.getId());
             HollowArt.ring(ps, lights, new Vector3f(at).add(0, .05f, 0), flat[0], flat[1], 1 + 2.4f * t, .04f, .7f * (1 - Math.min(1, t)));
         }
     }
@@ -203,7 +210,7 @@ public class ShadeSceneRenderer extends EntityRenderer<ShadeScene> {
     private void undying(ShadeScene e, PoseStack ps, SceneBuffers b, WaterMesh.View view, Vec3 here, float age, float pt) {
         float there = ramp(age, 0, 4) * (1 - ramp(age, 26, 38));
         if (there > .02f) {
-            Vector3f at = v(e.from().subtract(here));
+            Vector3f at = laid(e, e.from(), here);
             float tall = 2.9f * ramp(age, 0, 7) * (1 - .55f * ramp(age, 24, 38));
             HollowSceneRenderer.shade(ps, b, view, at, new Vector3f(0, 0, 1), tall, 0, there);
             HollowSceneRenderer.shade(ps, b, view, at, new Vector3f(0, 0, 1), tall * .97f, 0, there);
@@ -224,7 +231,7 @@ public class ShadeSceneRenderer extends EntityRenderer<ShadeScene> {
         }
         float up = e.sinceDashed(pt);
         if (e.state() > 0 && up >= 0 && up < 60) {
-            Puddle.crown(ps, b, v(e.dashedAt().subtract(here)), up, 58, 18, 1.5f, 1.9f, e.getId() * 11);
+            Puddle.crown(ps, b, view.eye(), v(e.dashedAt().subtract(here)), up, 58, 18, 1.5f, 1.9f, e.getId() * 11);
         }
     }
 
@@ -242,7 +249,7 @@ public class ShadeSceneRenderer extends EntityRenderer<ShadeScene> {
         }
         float k = ramp(age, 0, 14) * (1 - ramp(age, e.getLife() - 30, e.getLife())), slow = age * .006f, tall = caster.getBbHeight();
         Vec3 way = new Vec3(Mth.cos(slow), 0, Mth.sin(slow));
-        Vector3f at = v(caster.getPosition(pt).subtract(here).subtract(0, drop - .012, 0));
+        Vector3f at = laid(e, caster.getPosition(pt).subtract(0, drop - .012, 0), here);
         ps.pushPose();
         ps.translate(at.x, at.y, at.z);
         // Now and then it does what they do not: its hands go up
@@ -311,24 +318,50 @@ public class ShadeSceneRenderer extends EntityRenderer<ShadeScene> {
             }
         }
         if (e.state() == 3) {
-            broken(e, ps, b, view, v(e.from().subtract(here)), since);
+            broken(e, ps, b, view, laid(e, e.from(), here), since);
+        }
+    }
+
+    /** A cloak at a pace no cloth would bear: it is told of no more than it can, or it would be drawn out for ever behind them. */
+    private static final class Worn {
+        private static final double MOST = .42;
+        final Cloak cloth;
+        Vec3 last, felt = Vec3.ZERO;
+        long now = Long.MIN_VALUE;
+
+        Worn(Cloak cloth) {
+            this.cloth = cloth;
+        }
+
+        void go(long time, Vec3 at) {
+            if (time <= now) {
+                return;
+            }
+            if (last != null) {
+                Vec3 went = at.subtract(last).scale(1.0 / Math.min(4, time - now));
+                double far = went.length();
+                felt = felt.add(far > 6 ? Vec3.ZERO : went.scale(Math.min(4, time - now) * Math.min(1, MOST / Math.max(1.0E-4, far))));
+            }
+            last = at;
+            now = time;
         }
     }
 
     /** What they wear while they are at it: a great torn cloak, that takes the wind of their way. */
     private static void cloak(ShadeScene e, LivingEntity caster, PoseStack ps, SceneBuffers b, Vec3 here, float age, float since, float size, float pt) {
-        if (!(e.cache instanceof Cloak)) {
-            e.cache = new Cloak(e.getId() * 3);
+        if (!(e.cache instanceof Worn)) {
+            e.cache = new Worn(new Cloak(e.getId() * 3));
         }
-        Cloak cloth = (Cloak) e.cache;
+        Worn worn = (Worn) e.cache;
         float turned = e.state() < 3 ? ShadeClient.leaning(e, caster, pt) : 0, yaw = Mth.rotLerp(pt, caster.yRotO, caster.getYRot()) * Mth.DEG_TO_RAD, body = Mth.rotLerp(pt, caster.yBodyRotO, caster.yBodyRot) * Mth.DEG_TO_RAD, high = caster.getBbHeight() * .5f;
         Matrix4f lean = new Matrix4f().translate(0, high, 0).rotate(turned, new Vector3f(Mth.cos(yaw), 0, Mth.sin(yaw))).translate(0, -high, 0);
         Vec3 at = caster.getPosition(pt), off = at.subtract(here);
-        cloth.advance(caster.level().getGameTime(), at.x, at.y, at.z, body, lean, size, 0, (float) Math.min(6, UmbraSceneRenderer.drop(caster)), 1.3f);
+        worn.go(caster.level().getGameTime(), at);
+        worn.cloth.advance(worn.now, worn.felt.x, worn.felt.y, worn.felt.z, body, lean, size, 0, (float) Math.min(6, UmbraSceneRenderer.drop(caster)), 1.3f);
         ps.pushPose();
         ps.translate(off.x, off.y, off.z);
         // It is let down at once; afterwards it is drawn up again, and gone
-        cloth.draw(ps, b, pt, e.state() == 3 ? 1 - ramp(since, 14, 34) : ramp(age, 0, 4), Dark.look(.14f, 0, 0, 1));
+        worn.cloth.draw(ps, b, pt, e.state() == 3 ? 1 - ramp(since, 14, 34) : ramp(age, 0, 4), Dark.look(.14f, 0, 0, 1));
         ps.popPose();
     }
 
@@ -350,7 +383,7 @@ public class ShadeSceneRenderer extends EntityRenderer<ShadeScene> {
             float a = i * Mth.TWO_PI / 20 + BossMesh.hash(seed + i) * .3f, r = (2.4f + 4 * BossMesh.hash(seed + i * 3)) * open;
             UmbraSceneRenderer.crack(ps, b, new Vector3f(Mth.cos(a) * .4f, .03f, Mth.sin(a) * .4f).add(at), new Vector3f(Mth.cos(a) * r, .03f, Mth.sin(a) * r).add(at), 10, .24f, .095f * stays, seed + i * 5);
         }
-        Puddle.crown(ps, b, at, since, ShadeScene.BROKEN, 22, 1.7f, 2.3f, seed);
+        Puddle.crown(ps, b, view.eye(), at, since, ShadeScene.BROKEN, 22, 1.7f, 2.3f, seed);
         Puddle.spill(ps, b, at, UP, new Vector3f(), 1.7f * open * stays, since, seed);
         if (since < 10) {
             Vector3f[] flat = HollowArt.flat();
@@ -384,7 +417,7 @@ public class ShadeSceneRenderer extends EntityRenderer<ShadeScene> {
         if (e.state() == 0) {
             float t = Mth.clamp(age / ShadeScene.GOES_IN, 0, 1);
             Vector3f way = heading(e, caster, pt);
-            spill(e, caster, ps, b, view, v(e.from().lerp(e.to(), t).subtract(here)), UP, way, .9f, age, 1, pt);
+            spill(e, caster, ps, b, view, laid(e, e.from().lerp(e.to(), t), here), UP, way, .9f, age, 1, pt);
             HollowSceneRenderer.shade(ps, b, view, v(e.from().subtract(here)), way, caster.getScale() * 1.8f, .4f, .8f * (1 - t));
             // Already it has them by the legs
             Puddle.ribbons(ps, b, body, w, h, .55f * ramp(t, .45f, 1), 0, age, e.getId());
@@ -409,7 +442,7 @@ public class ShadeSceneRenderer extends EntityRenderer<ShadeScene> {
                 HollowSceneRenderer.shade(ps, b, view, out, way.lengthSquared() < 1.0E-4f ? new Vector3f(0, 0, 1) : way.normalize(), caster.getScale() * 1.9f, .9f * k, .85f * k * k);
                 Puddle.ribbons(ps, b, out, .6f, 1.8f, 1, 1 - k, age, e.getId());
             }
-            Puddle.spill(ps, b, out, UP, new Vector3f(), .95f * k, age, e.getId());
+            Puddle.spill(ps, b, laid(e, caster.getPosition(pt), here), UP, new Vector3f(), .95f * k, age, e.getId());
             return;
         }
         if (!own) {
@@ -421,7 +454,7 @@ public class ShadeSceneRenderer extends EntityRenderer<ShadeScene> {
         if (drop < 3) {
             float yaw = Mth.rotLerp(pt, caster.yBodyRotO, caster.yBodyRot) * Mth.DEG_TO_RAD;
             Vec3 way = new Vec3(Mth.sin(yaw), 0, -Mth.cos(yaw)).add(Mth.cos(yaw) * .5, 0, Mth.sin(yaw) * .5).normalize();
-            Vector3f at = v(victim.getPosition(pt).subtract(here).subtract(0, drop - .014, 0));
+            Vector3f at = laid(e, victim.getPosition(pt).subtract(0, drop - .014, 0), here);
             ps.pushPose();
             ps.translate(at.x, at.y, at.z);
             Vector3f skull = VoidBodies.draw(caster, pt, ps, b, Dark.BLACK, 0, VoidBodies.cast(way, 1, 1.5f), false, null);

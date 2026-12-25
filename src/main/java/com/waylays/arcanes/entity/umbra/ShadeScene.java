@@ -80,14 +80,17 @@ public class ShadeScene extends SpellEffectEntity {
     /** What is left on the ground where it went, for the renderer: where, which way it lies, since when; its rim, worked out once. */
     public static final class Smear {
         public final Vec3 at, up;
+        /** How much higher than what one stands on it is to be drawn (snow). */
+        public final double over;
         public final long born;
         public final int seed;
         @Nullable
         public Object shape;
 
-        Smear(Vec3 at, Vec3 up, long born, int seed) {
+        Smear(Vec3 at, Vec3 up, double over, long born, int seed) {
             this.at = at;
             this.up = up;
+            this.over = over;
             this.born = born;
             this.seed = seed;
         }
@@ -243,6 +246,13 @@ public class ShadeScene extends SpellEffectEntity {
             case POSSESS -> state() < 2;
             case WAKE -> true;
         };
+    }
+
+    /** How high the snow lies at {@code feet}: one's feet sink in it, what lies on the ground would be under it. */
+    public static double snow(Level level, Vec3 feet) {
+        net.minecraft.core.BlockPos at = net.minecraft.core.BlockPos.containing(feet.x, feet.y + .01, feet.z);
+        BlockState there = level.getBlockState(at);
+        return there.is(net.minecraft.world.level.block.Blocks.SNOW) ? Math.max(0, at.getY() + there.getValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS) * .125 - feet.y) : 0;
     }
 
     /** Whether it is the pool of one who should be dead: it gives them strength as they rise. */
@@ -1037,14 +1047,14 @@ public class ShadeScene extends SpellEffectEntity {
         int seed = getId() * 31 + (int) (now * 7) + trail.size();
         BlockHitResult ground = level().clip(new ClipContext(p.add(0, .5, 0), p.subtract(0, .8, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, this));
         if (ground.getType() != HitResult.Type.MISS && !ground.isInside()) {
-            trail.add(new Smear(ground.getLocation(), new Vec3(0, 1, 0), now, seed));
+            trail.add(new Smear(ground.getLocation(), new Vec3(0, 1, 0), snow(level(), ground.getLocation()), now, seed));
         }
         // Up a wall
         for (int i = 0; i < 4; i++) {
             Vec3 way = new Vec3(i == 0 ? 1 : i == 1 ? -1 : 0, 0, i == 2 ? 1 : i == 3 ? -1 : 0), mid = p.add(0, .25, 0);
             BlockHitResult wall = level().clip(new ClipContext(mid, mid.add(way.scale(.55)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
             if (wall.getType() != HitResult.Type.MISS && !wall.isInside() && (ground.getType() == HitResult.Type.MISS || smeared != null && caster() instanceof LivingEntity e && Math.abs(e.getY() - e.yo) > .15)) {
-                trail.add(new Smear(wall.getLocation(), way.scale(-1), now, seed + 1 + i));
+                trail.add(new Smear(wall.getLocation(), way.scale(-1), 0, now, seed + 1 + i));
             }
         }
     }

@@ -135,7 +135,7 @@ public final class ShadeClient {
             there = Mth.clamp(pool.sunk(pt) * 1.8f, 0, 1);
         } else if (within != null && within.state() == 1) {
             float since = within.sinceFlash(pt);
-            there = .30f + .10f * Mth.sin(since * .13f) + .6f * (1 - Mth.clamp(since / 10, 0, 1));
+            there = .46f + .06f * Mth.sin(since * .13f) + .5f * (1 - Mth.clamp(since / 10, 0, 1));
             eyes = Mth.clamp(since / 5, 0, 1);
         } else if (drags != null) {
             // Half gone over to it themselves

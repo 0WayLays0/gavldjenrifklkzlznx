@@ -302,7 +302,7 @@ public final class ClientSmokeTest {
                 // Going down, running, up again; dragged, coming down, in the ground; with their eyes, from outside, come out
                 case "shadow_pool" -> new int[]{5, 26, 41};
                 case "harrow" -> new int[]{12, 46, 52};
-                case "possession" -> new int[]{22, 34, 44};
+                case "possession" -> new int[]{27, 36, 44};
                 case "undying" -> new int[]{24, 40, 60};
                 // Stepping out, round their foe, falling on them
                 case "black_doppelganger" -> new int[]{8, 22, 48};
@@ -598,8 +598,11 @@ public final class ClientSmokeTest {
         }
         if (name.equals("shadow_pool")) {
             mc.options.keyUp.setDown(since > 5 && since < 34);
-        } else if (name.equals("possession") && since == 27) {
+        } else if (name.equals("possession") && since == 29) {
             mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        } else if (name.equals("undying") && (since == 1 || since == 28)) {
+            // Their shadow's own eyes first, that lies the other way
+            mc.options.setCameraType(since == 1 ? CameraType.THIRD_PERSON_FRONT : CameraType.THIRD_PERSON_BACK);
         } else if (name.equals("undying") && since == 52) {
             java.util.UUID id = mc.player.getUUID();
             server.execute(() -> {

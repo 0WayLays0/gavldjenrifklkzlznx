@@ -207,7 +207,10 @@ public final class VoidBodies {
         Vector3f side = new Vector3f(face).cross(way).normalize(), to = new Vector3f(eye).sub(skull);
         to.sub(new Vector3f(face).mul(to.dot(face)));
         Vector3f out = to.lengthSquared() < 1.0E-4f ? new Vector3f(face) : to.normalize(.65f).add(face).normalize(), up = new Vector3f(side).cross(out).normalize();
-        points(ps, lights, new Vector3f(face).mul(.075f).add(new Vector3f(way).mul(.03f * size)).add(skull), side, up, .135f * size, .088f * size, open, k);
+        // Nearer to who looks, not higher: they are seen on the head from wherever it is
+        Vector3f at = new Vector3f(way).mul(.03f * size).add(new Vector3f(face).mul(.02f)).add(skull), near = new Vector3f(eye).sub(at);
+        near.mul(.17f / Math.max(.4f, near.length()));
+        points(ps, lights, at.add(near), side, up, .135f * size, .088f * size, open, k);
     }
 
     // ---------------------------------------------------------------- the eyes

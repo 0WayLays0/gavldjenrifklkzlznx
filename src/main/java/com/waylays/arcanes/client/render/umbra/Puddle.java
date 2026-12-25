@@ -146,17 +146,19 @@ final class Puddle {
 
     /**
      * A crown of great splinters driven up out of the ground round {@code at}, {@code since} it was struck: a ring of them after another, leaning
-     * out, {@code r} to {@code 2 r} from its middle and up to {@code tall}; they sink again before {@code end}.
+     * out, {@code r} to {@code 1.7 r} from its middle and up to {@code tall}; they sink again before {@code end}. Whoever looks from among
+     * them, from {@code eye}, has none before their eyes.
      */
-    static void crown(PoseStack ps, MultiBufferSource b, Vector3f at, float since, float end, int n, float r, float tall, int seed) {
+    static void crown(PoseStack ps, MultiBufferSource b, Vector3f eye, Vector3f at, float since, float end, int n, float r, float tall, int seed) {
         VertexConsumer c = Dark.plain(b);
         for (int i = 0; i < n; i++) {
-            float h = BossMesh.hash(seed + i * 7), a = i * Mth.TWO_PI / n + .35f * (BossMesh.hash(seed + i * 3) - .5f), far = r * (i % 2 == 0 ? 1 : 1.5f + .5f * h);
+            float h = BossMesh.hash(seed + i * 7), a = i * Mth.TWO_PI / n + .35f * (BossMesh.hash(seed + i * 3) - .5f), far = r * (i % 2 == 0 ? 1 : 1.35f + .35f * h);
             float out = BossMesh.ramp(since, i % 2 == 0 ? 0 : 1.5f, i % 2 == 0 ? 2.5f : 4.5f) * (1 - BossMesh.ramp(since, end - 16 - 10 * h, end - 2)), high = tall * (i % 2 == 0 ? .55f + .3f * h : .75f + .5f * h) * out;
+            Vector3f d = new Vector3f(Mth.cos(a), 0, Mth.sin(a)), up = new Vector3f(d).mul(.55f + .35f * h).add(0, 1, 0).normalize(), root = new Vector3f(d).mul(far).add(at).add(0, -.12f, 0);
+            high *= BossMesh.ramp(new Vector3f(up).mul(high * .5f).add(root).distance(eye), 1.6f, 3.4f);
             if (high < .05f) {
                 continue;
             }
-            Vector3f d = new Vector3f(Mth.cos(a), 0, Mth.sin(a)), up = new Vector3f(d).mul(.55f + .35f * h).add(0, 1, 0).normalize(), root = new Vector3f(d).mul(far).add(at).add(0, -.12f, 0);
             BossMesh.horn(c, ps.last(), root, up, new Vector3f(d).mul(-.22f), high, high * .085f + .03f, 5, 5, Dark.look(.45f, 0, 0, 1), Dark.BLACK, FULL);
             // Smaller ones at its foot
             for (int k = -1; k <= 1; k += 2) {
