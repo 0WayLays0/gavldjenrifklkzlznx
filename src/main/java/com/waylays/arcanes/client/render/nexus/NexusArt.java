@@ -1,23 +1,43 @@
 package com.waylays.arcanes.client.render.nexus;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import com.waylays.arcanes.client.render.RenderHelper;
+import com.waylays.arcanes.client.render.TokenRender;
+import com.waylays.arcanes.client.render.umbra.Dark;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.waylays.arcanes.client.render.nexus.Film.hash;
+import static com.waylays.arcanes.client.render.nexus.Film.hit;
 import static com.waylays.arcanes.client.render.nexus.Film.on;
 import static com.waylays.arcanes.client.render.nexus.Stage.mix;
 import static com.waylays.arcanes.client.render.nexus.Stage.seen;
 
-/** All that is seen in the film, at any one moment of it: what becomes of the place (see {@link Ruin}), the Nexus and its rings, chains, five others, a black sun, and whoever takes it (see {@link Puppet}). */
+/**
+ * All that is seen in the film, at any one moment of it: the Nexus and what is seen in it, its chains, the black that climbs whoever takes it, five others, a sphere, two walls, a coin (and what the
+ * place does: see {@link Ruin}; and whoever plays: see {@link Puppet}). Little at a time, and all of it black, white, or grey: what colour there is, is theirs.
+ */
 final class NexusArt {
-    private static final ResourceLocation FACET = Stage.tex("facet"), CRACK = Stage.tex("crack"), TRIM = Stage.tex("trim"), RUNE = Stage.tex("rune"), IRON = Stage.tex("iron"), GLOW = Stage.tex("glow"), INK = Stage.tex("ink"),
-            HALO = Stage.tex("halo"), WHITE = Stage.tex("white"), MARKS = Stage.tex("marks"), BROKEN = Stage.tex("marks_broken");
-    private static final int VIOLET = 0xFF9A50FF, PALE = 0xFFE6D8FF, BLACK = 0xFF000000;
+    private static final ResourceLocation FACET = Stage.tex("facet"), RUNE = Stage.tex("rune"), IRON = Stage.tex("iron"), GLOW = Stage.tex("glow"), INK = Stage.tex("ink"), HALO = Stage.tex("halo"), WHITE = Stage.tex("white"),
+            GUARD = Stage.tex("guard");
+    private static final int PALE = 0xFFE8ECF8, BLACK = 0xFF000000, SOOT = 0x050507;
+    /** The crystal's rows: how high from its middle, how wide. */
+    private static final float[][] ROWS = {{-2.35f, .02f}, {-1.5f, .88f}, {1.05f, 1.02f}, {2.65f, .02f}};
+    /** How far its front is from its middle where a hand is laid on it. */
+    private static final float FACE = .7806f;
+    /** Where a hand is laid on it, then where each chain comes out: which way round, how high from its middle. */
+    private static final float[] TOUCHED = {.42f, -1.11f};
+    private static final float[][] WOUNDS = {{.66f, .30f}, {-.66f, .30f}, {.74f, -1.05f}, {-.62f, -1.05f}, {.10f, .98f}, {1.12f, .80f}, {1.08f, -.35f}};
+    /** What the lines to them go by: round its front, not across it (someone is seen in there). */
+    private static final float[][] BY = {{.56f, -.50f}, {-.60f, -1.0f}, {.60f, -1.15f}, {-.10f, -1.30f}, {.50f, .25f}, {.80f, -.30f}, {.80f, -.80f}};
 
     private NexusArt() {}
 
@@ -28,97 +48,150 @@ final class NexusArt {
     /** The whole picture. {@code skin}: whoever plays; {@code slim}: whether their arms are three wide. */
     static void draw(Stage s, ResourceLocation skin, boolean slim) {
         Ruin.draw(s);
-        nexus(s);
-        rings(s);
         Puppet me = new Puppet(s, pose(s, s.t), slim);
-        s.fill = .20f;
+        nexus(s, skin, slim);
+        ring(s);
         body(s, me, skin);
         others(s, skin, slim);
-        s.fill = .06f;
         chains(s, me);
-        s.fill = 0;
-        sun(s, me);
-        waves(s, me);
+        sphere(s, me);
+        waves(s);
+        walls(s);
+        coin(s, slim);
         dust(s);
-        wisp(s, me);
-        leaves(s, me);
     }
 
     /** The body as it is at {@code t}, its feet on the ground of the place while they are on the ground. */
     static float[] pose(Stage s, float t) {
         float[] p = Film.body(t, s.place.start);
-        float stands = 1 - on(t, 12, 13) * (1 - on(t, Film.FALLS + .2f, Film.LANDS));
-        p[Film.Y] += s.place.ground(p[Film.X], p[Film.Z]) * stands;
+        float stands = 1 - on(t, Film.LOOSE, Film.LOOSE + 1.5f) * (1 - on(t, Film.FALLS + .2f, Film.LANDS));
+        // (the ground is as it is under the Nexus where one stands to touch it: a hand has to meet it)
+        p[Film.Y] += Mth.lerp(on(t, 19, 21) * (1 - on(t, Film.THROWN, Film.THROWN + .6f)), s.place.ground(p[Film.X], p[Film.Z]), 0) * stands;
         return p;
     }
 
     // ---------------------------------------------------------------- the Nexus
 
-    /** A crystal of six sides, taller than two people, in eighteen plates; from the first cry they stand apart, light between them. */
-    private static void nexus(Stage s) {
-        float t = s.t, broken = on(t, Film.CRACK - .02f, Film.CRACK + .12f), empty = on(t, Film.DROP - .5f, Film.STILL), quake = .05f * on(t, Film.RUMBLE, Film.RUMBLE + .3f), y = Stage.HEART_Y + .10f * Mth.sin(t * .9f) * (1 - empty);
-        float beat = Film.nexus(t), open = broken * (.10f + .05f * Film.drift(t * 3, 4)) * (1 - .4f * empty) + .25f * on(t, 56, 59);
-        float x = quake * Film.drift(t * 31, 1), z = quake * Film.drift(t * 29, 2), turn = t * .18f * (1 - broken) + .9f * broken;
-        float[][] rows = {{-2.35f, .02f}, {-1.15f, .92f}, {1.05f, 1.02f}, {2.65f, .02f}};
-        VertexConsumer glass = s.solid(FACET), light = s.glow(WHITE), veil = s.veil(CRACK);
+    /** A place on the crystal, from its middle: which way round, how high; {@code out} from its face. */
+    private static Vector3f skin(Stage s, float a, float y, float out) {
+        int r = y < ROWS[1][0] ? 0 : y < ROWS[2][0] ? 1 : 2;
+        float wide = Mth.lerp(Mth.clamp((y - ROWS[r][0]) / (ROWS[r + 1][0] - ROWS[r][0]), 0, 1), ROWS[r][1], ROWS[r + 1][1]), sixth = Mth.TWO_PI / 6, off = a - Film.turn(s.t), mid = (Mth.floor(off / sixth) + .5f) * sixth;
+        float d = wide * Mth.cos(sixth / 2) / Mth.cos(off - mid) + out;
+        return v(Mth.sin(a) * d, s.high + y, Mth.cos(a) * d);
+    }
+
+    /** How far its front is a window: it is once it has stopped before them. */
+    private static float window(float t) {
+        return on(t, 20.4f, 21.2f) * (1 - on(t, Film.DROP - .4f, Film.DROP));
+    }
+
+    /** A crystal of six sides, black, that light runs along; whoever stands before it is in it; where it was touched it breaks. In the end it is only glass, and falls. */
+    private static void nexus(Stage s, ResourceLocation skin, boolean slim) {
+        float t = s.t, beat = Film.nexus(t), empty = on(t, Film.DROP - .3f, Film.DROP + .6f), turn = Film.turn(t), window = window(t);
+        VertexConsumer glass = s.solid(FACET), veil = s.veil(FACET), light = s.glow(WHITE);
         for (int r = 0; r < 3; r++) {
             for (int k = 0; k < 6; k++) {
-                float a = turn + k * Mth.TWO_PI / 6, b = a + Mth.TWO_PI / 6, m = (a + b) / 2, h = Film.hash(r * 7 + k + 1), out = open * (.4f + 1.6f * h), up = open * 1.2f * (Film.hash(r * 5 + k + 30) - .5f);
-                float ox = x + Mth.sin(m) * out, oz = z + Mth.cos(m) * out, lit = (k % 2 == 0 ? 1 : .78f) * (r == 1 ? .92f : 1);
-                float y0 = y + rows[r][0] + up, y1 = y + rows[r + 1][0] + up, r0 = rows[r][1], r1 = rows[r + 1][1];
-                Vector3f p0 = v(ox + Mth.sin(a) * r0, y0, oz + Mth.cos(a) * r0), p1 = v(ox + Mth.sin(b) * r0, y0, oz + Mth.cos(b) * r0), p2 = v(ox + Mth.sin(b) * r1, y1, oz + Mth.cos(b) * r1), p3 = v(ox + Mth.sin(a) * r1, y1, oz + Mth.cos(a) * r1);
-                // Its own light: brightest in its middle; black glass where that dies
-                float k0 = Mth.clamp((r == 0 ? .30f : r == 1 ? .62f : .95f) * beat * lit, 0, 1.2f), k1 = Mth.clamp((r == 0 ? .62f : r == 1 ? .95f : .35f) * beat * lit, 0, 1.2f);
-                int dark = mix(0xFF241A3A, 0xFF3A3746, empty), hue = mix(mix(0xFFDCD2FF, 0xFFA05CFF, broken), 0xFF9A98AA, empty), c0 = mix(dark, hue, k0 * .85f), c1 = mix(dark, hue, k1 * .85f);
-                float u = k * .37f;
-                s.bare(glass, p0, p1, p2, p3, u, (y0 - y) * .5f + 2, u + .5f, (y1 - y) * .5f + 2, c0, c0, c1, c1);
-                // A hair of light along each edge
-                int edge = mix(BLACK, mix(0xFFE8E0FF, 0xFF8890A8, empty), (.25f + .5f * beat) * (1 - .6f * empty));
-                ribbon(s, light, p0, p3, .022f, edge, edge);
-                ribbon(s, light, p3, p2, .016f, edge, edge);
-                if (broken > 0) {
-                    int crack = seen(mix(0xFFFFFFFF, 0xFFB8B8CC, empty), broken * (.9f - .45f * empty));
-                    float w = .012f;
-                    p0.add(Mth.sin(m) * w, 0, Mth.cos(m) * w);
-                    p1.add(Mth.sin(m) * w, 0, Mth.cos(m) * w);
-                    p2.add(Mth.sin(m) * w, 0, Mth.cos(m) * w);
-                    p3.add(Mth.sin(m) * w, 0, Mth.cos(m) * w);
-                    s.bare(veil, p0, p1, p2, p3, u, (y0 - y) * .5f + 2, u + .5f, (y1 - y) * .5f + 2, crack, crack, crack, crack);
+                float a = turn + k * Mth.TWO_PI / 6, b = a + Mth.TWO_PI / 6, m = (a + b) / 2, side = k % 2 == 0 ? 1 : .72f;
+                float r0 = ROWS[r][1], r1 = ROWS[r + 1][1], y0 = s.high + ROWS[r][0], y1 = s.high + ROWS[r + 1][0];
+                Vector3f[] q = {v(Mth.sin(a) * r0, y0, Mth.cos(a) * r0), v(Mth.sin(b) * r0, y0, Mth.cos(b) * r0), v(Mth.sin(b) * r1, y1, Mth.cos(b) * r1), v(Mth.sin(a) * r1, y1, Mth.cos(a) * r1)};
+                if (t > Film.FALLS) {
+                    falls(s, q, m, r * 6 + k);
                 }
+                float k0 = Mth.clamp((r == 0 ? .25f : r == 1 ? .45f : .85f) * beat * side, 0, 1), k1 = Mth.clamp((r == 0 ? .45f : r == 1 ? .85f : .30f) * beat * side, 0, 1);
+                int dark = mix(0xFF101014, 0xFF4A4A54, empty * side), c0 = mix(dark, 0xFFC4CADC, k0 * .42f), c1 = mix(dark, 0xFFC4CADC, k1 * .42f);
+                // Its picture lies flat on each side, as wide below as above
+                float u = k * .37f + .25f, v0 = 2 - ROWS[r][0] * .5f, v1 = 2 - ROWS[r + 1][0] * .5f;
+                boolean front = r == 1 && k == 5 && window > 0;
+                if (front) {
+                    int clear = (int) (255 * Mth.lerp(window, 1, .16f)) << 24 | 0xFFFFFF;
+                    c0 &= clear;
+                    c1 &= clear;
+                }
+                s.flat(front ? veil : glass, q[0], q[1], q[2], q[3], u - r0 * .25f, v0, u + r0 * .25f, v0, u + r1 * .25f, v1, u - r1 * .25f, v1, c0, c0, c1, c1);
+                // A hair of light along each edge
+                int edge = mix(BLACK, PALE, (.16f + .60f * Math.min(1, beat)) * (1 - .75f * empty));
+                ribbon(s, light, q[0], q[3], .014f, edge, edge);
+                ribbon(s, light, q[3], q[2], .011f, edge, edge);
             }
         }
-        // What is in it, seen between its plates
-        float heart = (.35f + .65f * beat) * (1 - empty);
-        if (heart > .02f) {
-            int c = mix(PALE, 0xFFC8A0FF, broken);
-            for (int k = 0; k < 6; k++) {
-                float a = -t * .5f + k * Mth.TWO_PI / 6, b = a + Mth.TWO_PI / 6, r = .40f * heart;
-                Vector3f p0 = v(x + Mth.sin(a) * r, y - .1f, z + Mth.cos(a) * r), p1 = v(x + Mth.sin(b) * r, y - .1f, z + Mth.cos(b) * r), hi = v(x, y + 1.6f * heart, z), lo = v(x, y - 1.5f * heart, z);
-                s.bare(s.solid(WHITE), p0, p1, hi, hi, 0, 0, 1, 1, c, c, 0xFFFFFFFF, 0xFFFFFFFF);
-                s.bare(s.solid(WHITE), p0, p1, lo, lo, 0, 0, 1, 1, c, c, 0xFFFFFFFF, 0xFFFFFFFF);
+        float aura = Math.min(.42f, .34f * beat) * (1 - empty);
+        s.sprite(s.glow(GLOW), 0, s.high, 0, 3.4f, 0, mix(BLACK, PALE, aura));
+        // Whoever stands before it, in it
+        if (window > .3f && (t < Film.CRACK + .5f || t > Film.THROWN + .3f && t < Film.DOUBLES + .7f)) {
+            float[] p = Film.reflection(t, s.place.start, FACE, s.high - 2.0f);
+            Puppet you = new Puppet(s, p, slim);
+            float left = 33 * (1 - on(t, Film.DOUBLES, Film.DOUBLES + .6f));
+            s.fill = .16f + .10f * on(t, Film.THROWN, 36);
+            you.draw(s.solid(skin), 0xFFB4B8C8, Puppet.LIT, left, 1);
+            if (left > 32) {
+                you.mouth(s.solid(WHITE), smiles(t), 1);
             }
+            s.fill = 0;
         }
-        VertexConsumer g = s.glow(GLOW);
-        int aura = mix(0xFFB8A8FF, 0xFF8A3CFF, broken);
-        s.sprite(g, x, y, z, 4.2f, 0, mix(BLACK, aura, Math.min(1, .42f * beat) * (1 - empty)));
-        s.sprite(g, x, y, z, 1.9f, 0, mix(BLACK, 0xFFFFFFFF, Math.min(1, .30f * beat) * (1 - empty)));
-        // Splinters of it that never leave it
-        for (int i = 0; i < 9; i++) {
-            float a = i * 2.4f + t * (.25f + .05f * i) * (1 - empty) + empty * 3, r = 1.55f + .5f * Film.hash(i + 60) + broken * .4f, h = y - 1.8f + 3.8f * Film.hash(i + 70), l = .14f + .22f * Film.hash(i + 80);
-            float fall = 4.9f * sq(Math.max(0, t - Film.FALLS - .1f * i));
-            Vector3f at = v(Mth.sin(a) * r, Math.max(s.place.ground(Mth.sin(a) * r, Mth.cos(a) * r) + .12f, h - fall), Mth.cos(a) * r);
-            for (int k = 0; k < 4; k++) {
-                float b = k * Mth.HALF_PI + i, e = b + Mth.HALF_PI, w = l * .32f;
-                Vector3f p0 = new Vector3f(at).add(Mth.sin(b) * w, 0, Mth.cos(b) * w), p1 = new Vector3f(at).add(Mth.sin(e) * w, 0, Mth.cos(e) * w);
-                int c = mix(0xFF2C2244, mix(0xFFC8B8FF, 0xFFA05CFF, broken), .7f * beat * (k % 2 == 0 ? 1 : .7f));
-                s.bare(glass, p0, p1, new Vector3f(at).add(0, l, 0), new Vector3f(at).add(0, l, 0), 0, 0, .2f, .3f, c, c, c, c);
-                s.bare(glass, p0, p1, new Vector3f(at).add(0, -l * 1.3f, 0), new Vector3f(at).add(0, -l * 1.3f, 0), 0, 0, .2f, .3f, c, c, c, c);
-            }
+        wounds(s, beat, empty);
+    }
+
+    /** The smile of their reflection: before they have one; and as it speaks. */
+    private static float smiles(float t) {
+        float speaks = Math.max(Math.max(on(t, Film.USELESS, Film.USELESS + .1f) * (1 - on(t, 65, 65.2f)), on(t, Film.LOST, Film.LOST + .1f) * (1 - on(t, 75.2f, 75.4f))), on(t, Film.ALL_BUT, Film.ALL_BUT + .1f) * (1 - on(t, 88.6f, 88.8f)));
+        return on(t, Film.SMILES, Film.SMILES + .8f) * (.8f + .2f * Mth.sin(t * 13) * speaks);
+    }
+
+    /** One of its eighteen plates, once nothing holds them: down, out a little, flat on the ground. */
+    private static void falls(Stage s, Vector3f[] q, float m, int i) {
+        Vector3f mid = v(0, 0, 0);
+        for (Vector3f c : q) {
+            mid.add(c);
+        }
+        mid.mul(.25f);
+        float u = Math.max(0, s.t - Film.FALLS - .15f - .25f * hash(i + 1)), way = .5f + 1.1f * hash(i + 20), x = Mth.sin(m) * way, z = Mth.cos(m) * way, low = s.place.ground(mid.x + x, mid.z + z) + .03f + .05f * hash(i + 40);
+        float k = Mth.clamp(4.9f * u * u / Math.max(.1f, mid.y - low), 0, 1);
+        Quaternionf over = new Quaternionf().rotationAxis(-Mth.HALF_PI * k, Mth.cos(m), 0, -Mth.sin(m));
+        Vector3f to = v(mid.x + x * k, Mth.lerp(k, mid.y, low), mid.z + z * k);
+        // (it crumbles, little by little: in the end the ground is bare)
+        float left = 1 - on(s.t, 106 + 3 * hash(i + 60), 111 + 4.5f * hash(i + 60));
+        for (Vector3f c : q) {
+            over.transform(c.sub(mid)).mul(left).add(to);
         }
     }
 
-    private static float sq(float x) {
-        return x * x;
+    /** Where it is broken: lines of light from where it was touched to each place a chain comes out of, and there, a rift that opens before the chain does. */
+    private static void wounds(Stage s, float beat, float empty) {
+        float t = s.t, left = 1 - on(t, Film.HUSH, Film.DROP);
+        if (t < Film.CRACK || left <= 0) {
+            return;
+        }
+        VertexConsumer light = s.glow(WHITE);
+        for (int i = 0; i < WOUNDS.length; i++) {
+            float grown = on(t, Film.CRACK + .08f * i, Film.CRACK + .9f + .10f * i), sharp = .55f + .45f * Math.min(1, beat);
+            int hue = mix(BLACK, PALE, sharp * left);
+            Vector3f was = null;
+            for (int k = 0; k <= 8; k++) {
+                float u = Math.min(k / 8f, grown), h = Mth.sin(u * Mth.PI), q = u < .5f ? u * 2 : u * 2 - 1;
+                float[] p0 = u < .5f ? TOUCHED : BY[i], p1 = u < .5f ? BY[i] : WOUNDS[i];
+                Vector3f at = skin(s, Mth.lerp(q, p0[0], p1[0]) + .10f * h * (hash(i * 9 + k) - .5f), Mth.lerp(q, p0[1], p1[1]) + .26f * h * (hash(i * 9 + k + 50) - .5f), .012f);
+                if (was != null) {
+                    ribbon(s, light, was, at, .011f, hue, hue);
+                }
+                was = at;
+                if (u >= grown) {
+                    break;
+                }
+            }
+            // The rift: it lights, it opens, and stays open for as long as something comes out of it
+            float born = Film.CHAINS[i], opens = on(t, born - .75f, born - .05f) * left;
+            if (opens > .01f) {
+                Vector3f up = skin(s, WOUNDS[i][0], WOUNDS[i][1] + .30f * opens, .02f), low = skin(s, WOUNDS[i][0], WOUNDS[i][1] - .30f * opens, .02f), l = skin(s, WOUNDS[i][0] - .10f * opens, WOUNDS[i][1], .02f), r = skin(s, WOUNDS[i][0] + .10f * opens, WOUNDS[i][1], .02f);
+                s.bare(s.solid(WHITE), low, r, up, l, 0, 0, 1, 1, BLACK, BLACK, BLACK, BLACK);
+                int rim = mix(BLACK, 0xFFFFFFFF, opens);
+                ribbon(s, light, low, r, .018f, rim, rim);
+                ribbon(s, light, r, up, .018f, rim, rim);
+                ribbon(s, light, up, l, .018f, rim, rim);
+                ribbon(s, light, l, low, .018f, rim, rim);
+                Vector3f at = skin(s, WOUNDS[i][0], WOUNDS[i][1], .10f);
+                s.sprite(s.glow(GLOW), at.x, at.y, at.z, .75f, 0, mix(BLACK, PALE, (.75f * on(t, born - .75f, born - .1f) * (1 - on(t, born, born + .7f)) + .15f) * left));
+            }
+        }
     }
 
     /** A line of light from {@code a} to {@code b}, {@code w} to each side, turned to the eye. */
@@ -128,48 +201,40 @@ final class NexusArt {
             return;
         }
         o.normalize().mul(w);
-        s.bare(c, new Vector3f(a).sub(o), new Vector3f(a).add(o), new Vector3f(b).add(o), new Vector3f(b).sub(o), 0, 0, 1, 1, ca, ca, cb, cb);
+        s.bare(c, new Vector3f(a).add(o), new Vector3f(a).sub(o), new Vector3f(b).sub(o), new Vector3f(b).add(o), 0, 0, 1, 1, ca, ca, cb, cb);
     }
 
-    /** Three hoops of dark metal, one in the other, cut with signs; at the end they come off one by one, fall and roll. */
-    private static void rings(Stage s) {
-        float t = s.t, now = Math.min(t, Film.DROP + 1.2f), wild = on(t, Film.CRACK, Film.CRACK + 1) * 1.1f + on(t, Film.SPHERE, Film.SURGE) * 1.6f;
-        for (int k = 0; k < 3; k++) {
-            float r = 2.25f + .48f * k, off = Film.RINGS + k * .55f, u = Math.max(0, t - off), h = Stage.HEART_Y, turn = now * (.35f + .12f * k) + (now > Film.CRACK ? (now - Film.CRACK) * wild * .5f : 0);
-            Matrix4f m = new Matrix4f();
-            float quake = .06f * on(t, Film.RUMBLE, Film.RUMBLE + .4f) * (u > 0 ? 0 : 1);
-            if (u <= 0) {
-                m.translate(quake * Film.drift(t * 27, k), h + quake * Film.drift(t * 25, k + 4), 0).rotateY(turn * (k == 1 ? -1 : 1) + k).rotateX(1.15f - .38f * k + .25f * Mth.sin(now * .4f + k)).rotateY(turn * 1.4f);
-            } else {
-                // Down on its edge, then over on its side, rolling
-                float d = 4.9f * u * u, edge = r + .1f, y = Math.max(edge * Math.max(.05f, 1 - u * .40f) + .9f * Math.max(0, 1 - u * .5f), h - d), way = 1.0f + k * 2.2f, far = Math.max(0, u - .7f) * 2.6f;
-                m.translate(Mth.sin(way) * far, y, Mth.cos(way) * far).rotateY(way).rotateX(Mth.HALF_PI * Mth.clamp(1.15f - u * .38f, .05f, 1)).rotateY(u * 2.2f + k);
-            }
-            hoop(s, m, r, .10f + .02f * k, .20f, t < Film.CRACK ? 0xFFCBB8FF : VIOLET, Math.min(1.1f, .25f + .9f * Film.nexus(t)) * (1 - .8f * on(t, Film.DROP, Film.STILL)));
+    /** One hoop of dark metal over it, like a crown, cut with its signs; it falls when it does. */
+    private static void ring(Stage s) {
+        float t = s.t, now = Math.min(t, Film.DROP), r = 1.9f, u = Math.max(0, t - Film.FALLS - .1f), low = on(t, 15.6f, 20);
+        Matrix4f m = new Matrix4f();
+        if (u <= 0) {
+            m.translate(0, s.high + .55f + .75f * low, 0).rotateY(now * .3f).rotateX(.24f - .16f * low).rotateY(now * .25f);
+        } else {
+            // On its edge, then over on its side
+            float y = Math.max((r + .08f) * Mth.clamp(1.05f - u * .55f, .06f, 1), s.high + 1.3f - 4.9f * u * u) + s.place.ground(-1.6f, -1.2f);
+            m.translate(-1.6f * Math.min(1, u * .8f), y, -1.2f * Math.min(1, u * .8f)).rotateY(.6f).rotateX(Mth.HALF_PI * Mth.clamp(1.05f - u * .55f, .03f, 1)).rotateY(u * 1.6f * (1 - .25f * Math.min(u, 2)));
         }
-    }
-
-    private static void hoop(Stage s, Matrix4f m, float r, float thick, float high, int hue, float k) {
-        VertexConsumer c = s.solid(TRIM), g = s.glow(RUNE);
-        int n = 48, sign = mix(BLACK, hue, k);
+        VertexConsumer c = s.solid(IRON), g = s.glow(RUNE);
+        int n = 40, sign = mix(BLACK, PALE, Math.min(.9f, .15f + .8f * Film.nexus(t)) * (1 - on(t, Film.HUSH, Film.DROP)));
         Vector3f mid = m.transformPosition(v(0, 0, 0));
+        Vector3f[] q = new Vector3f[8];
         for (int i = 0; i < n; i++) {
             float a = i * Mth.TWO_PI / n, b = a + Mth.TWO_PI / n;
-            Vector3f[] q = new Vector3f[8];
             for (int j = 0; j < 8; j++) {
-                float e = (j & 1) == 0 ? a : b, w = (j & 2) == 0 ? r - thick : r + thick;
-                q[j] = m.transformPosition(v(Mth.sin(e) * w, (j & 4) == 0 ? -high : high, Mth.cos(e) * w));
+                float e = (j & 1) == 0 ? a : b, w = (j & 2) == 0 ? r - .07f : r + .07f;
+                q[j] = m.transformPosition(v(Mth.sin(e) * w, (j & 4) == 0 ? -.13f : .13f, Mth.cos(e) * w));
             }
             Vector3f out = new Vector3f(q[2]).add(q[7]).mul(.5f).sub(mid).normalize(), up = new Vector3f(q[4]).sub(q[0]).normalize();
             float u0 = i * .5f, u1 = u0 + .5f;
-            s.quad(c, q[2], q[3], q[7], q[6], u0, 1, u1, 1, u1, 0, u0, 0, 0xFFB8B0CC, out.x, out.y, out.z);
-            s.quad(c, q[1], q[0], q[4], q[5], u0, 1, u1, 1, u1, 0, u0, 0, 0xFF8E86A6, -out.x, -out.y, -out.z);
-            s.quad(c, q[4], q[5], q[7], q[6], u0, 0, u1, 0, u1, .3f, u0, .3f, 0xFFD8D0EC, up.x, up.y, up.z);
-            s.quad(c, q[0], q[1], q[3], q[2], u0, 0, u1, 0, u1, .3f, u0, .3f, 0xFF7A7290, -up.x, -up.y, -up.z);
-            if (i % 2 == 0 && k > .02f) {
-                float u = (i / 2 * 3 % 8) / 8f;
-                Vector3f o = new Vector3f(out).mul(.012f);
-                s.bare(g, new Vector3f(q[2]).lerp(q[6], .12f).add(o), new Vector3f(q[3]).lerp(q[7], .12f).add(o), new Vector3f(q[7]).lerp(q[3], .12f).add(o), new Vector3f(q[6]).lerp(q[2], .12f).add(o), u, 0, u + .125f, 1, sign, sign, sign, sign);
+            s.quad(c, q[2], q[3], q[7], q[6], u0, .25f, u1, .25f, u1, 0, u0, 0, 0xFF8A8C98, out.x, out.y, out.z);
+            s.quad(c, q[1], q[0], q[4], q[5], u0, .25f, u1, .25f, u1, 0, u0, 0, 0xFF74767F, -out.x, -out.y, -out.z);
+            s.quad(c, q[4], q[5], q[7], q[6], u0, 0, u1, 0, u1, .15f, u0, .15f, 0xFF9C9EAC, up.x, up.y, up.z);
+            s.quad(c, q[0], q[1], q[3], q[2], u0, 0, u1, 0, u1, .15f, u0, .15f, 0xFF60626C, -up.x, -up.y, -up.z);
+            if (i % 2 == 0 && sign != BLACK) {
+                float x = (i / 2 * 3 % 8) / 8f;
+                Vector3f o = new Vector3f(out).mul(.010f);
+                s.bare(g, new Vector3f(q[2]).add(o), new Vector3f(q[3]).add(o), new Vector3f(q[7]).add(o), new Vector3f(q[6]).add(o), x, 0, x + .125f, 1, sign, sign, sign, sign);
             }
         }
     }
@@ -177,72 +242,81 @@ final class NexusArt {
     // ---------------------------------------------------------------- who takes it
 
     private static void body(Stage s, Puppet me, ResourceLocation skin) {
-        float t = s.t;
-        me.draw(s.solid(skin), 0xFFFFFFFF, false);
-        // The marks on them: there from the start; alight, broken, then black
-        float lit = on(t, Film.LIT, Film.LIT + .9f), broken = on(t, Film.BREAKS, Film.BREAKS + .15f), black = on(t, Film.BLACK, Film.DROP), beat = .85f + .15f * Mth.sin(t * 17);
-        if (black < 1) {
-            float k = Mth.lerp(lit, .20f + .10f * on(t, Film.CRACK, Film.CRACK + 1), 1.0f * beat) * (1 - black);
-            me.draw(s.glow(broken > .5f ? BROKEN : MARKS), mix(BLACK, mix(VIOLET, 0xFFE0C8FF, .5f * lit), k), true);
-            if (lit > 0) {
-                Vector3f h = me.heart();
-                s.sprite(s.glow(GLOW), h.x, h.y, h.z, .9f + .5f * lit, 0, mix(BLACK, VIOLET, .55f * lit * (1 - black)));
+        float t = s.t, mask = Film.mask(t), ink = Film.ink(t);
+        if (t > Film.SHUT) {
+            return;
+        }
+        s.fill = .14f;
+        if (mask > -2.5f) {
+            // Someone of the Bureau, down to a line; over it, who they are
+            me.draw(s.solid(GUARD), 0xFFFFFFFF, Puppet.LIT, mask, 1);
+            me.draw(s.solid(skin), 0xFFFFFFFF, Puppet.LIT, mask, -1);
+            me.draw(s.glow(WHITE), 0xFF58F090, Puppet.BARE, mask, 2);
+            s.fill = 0;
+            return;
+        }
+        me.draw(s.solid(skin), 0xFFFFFFFF, Puppet.LIT, ink, -1);
+        s.fill = 0;
+        if (ink <= -2.5f) {
+            return;
+        }
+        // The Void's own black: no light on it, no eyes in it
+        me.draw(s.b.getBuffer(Dark.of(skin)), Dark.look(.42f, .60f, 0, 1), Puppet.DARK, ink, 1);
+        VertexConsumer v = s.veil(INK);
+        if (ink < 32) {
+            for (int i = 0; i < 9; i++) {
+                float q = (hash(i + 90) + t * (.5f + .3f * hash(i + 95))) % 1;
+                Vector3f p = me.round(Mth.clamp(ink - 2 + 4 * q, 0, 31), i * 2.4f, 3.4f);
+                s.sprite(v, p.x, p.y, p.z, .13f * (1 - .4f * q), i + t, seen(SOOT, .75f * Math.min(1, q * 4) * (1 - q)));
             }
-        }
-        if (black > 0) {
-            // Black: they no longer give light, they take it
-            me.draw(s.veil(BROKEN), seen(0x050308, black), true);
-            float last = black * (.30f + .25f * Film.hit(t, Film.DROP, 1.2f) + .10f * Mth.sin(t * 2.4f));
-            me.draw(s.glow(MARKS), mix(BLACK, 0xFF3A1470, last * .5f), true);
-        }
-        float close = Math.max(on(t, 26.6f, 26.9f) * (1 - on(t, 35.7f, 35.8f)), on(t, 48.9f, 49.1f) * (1 - on(t, 54, 54.2f)));
-        if (close > 0) {
-            // They smile; for one moment they do not
-            float smiles = t < 30 ? 1 - on(t, 27.25f, 27.6f) : on(t, 31.6f, 32.3f);
-            me.mouth(s.solid(WHITE), smiles, close);
+        } else {
+            // For one to see a black thing in the dark: a little grey behind it
+            Vector3f m = me.middle(), back = new Vector3f(s.on).mul(1.1f).add(m);
+            s.sprite(s.glow(GLOW), back.x, back.y + .1f, back.z, 1.7f, 0, mix(BLACK, 0xFF8A90A4, .34f * on(t, 90.6f, Film.HUSH)));
+            for (int i = 0; i < 12; i++) {
+                float q = (hash(i + 90) + t * (.22f + .15f * hash(i + 95))) % 1;
+                Vector3f p = me.round(3 + 26 * hash(i + 97), i * 2.4f, 3.6f);
+                s.sprite(v, p.x, p.y + .45f * q, p.z, .12f * (1 - .5f * q), i, seen(SOOT, .6f * Math.min(1, q * 5) * (1 - q)));
+            }
         }
     }
 
-    /** Five others, as they are, colder; pulled out of shape when all is; four gone at a blow, the last one in no hurry. */
+    /** Five others. They come from the feet up, as they will go; one of them slips. */
     private static void others(Stage s, ResourceLocation skin, boolean slim) {
         float t = s.t;
-        if (t < Film.DOUBLES || t > Film.GONE + 1.2f) {
+        if (t < Film.DOUBLES || t > Film.ENTERS + 1.3f) {
             return;
         }
-        float wild = on(t, Film.SPHERE + .3f, Film.SURGE + .4f) * (1 - on(t, Film.DROP, Film.DROP + .3f));
+        Vector3f ball = ball(s, null);
+        VertexConsumer c = s.solid(skin), v = s.veil(INK);
         for (int i = 0; i < 5; i++) {
-            float k = Film.there(i, t);
-            float[] p = Film.other(i, t, s.place.start);
-            float begins = Film.DOUBLES + .25f + i * .55f, ends = i == 0 ? Film.GONE : Film.STILL + .35f + .05f * i;
-            // They come out of black smoke, and go back to it
-            for (int e = 0; e < 2; e++) {
-                float u = t - (e == 0 ? begins : ends);
-                if (u > -.15f && u < 1.1f) {
-                    for (int j = 0; j < 16; j++) {
-                        float a = Film.hash(j + i * 20) * Mth.TWO_PI, r = (.25f + .75f * Film.hash(j + 40)) * (.3f + u * (e == 0 ? .5f : 1.1f)), h = 1.9f * Film.hash(j + 60) + u * .5f;
-                        s.sprite(s.veil(INK), p[Film.X] + Mth.sin(a) * r, p[Film.Y] + h, p[Film.Z] + Mth.cos(a) * r, .30f + .3f * u, a + u, seen(0x0A0612, .85f * (1 - u / 1.1f)));
-                    }
-                }
-            }
-            if (k <= .02f) {
+            float line = Film.there(i, t);
+            if (line <= 0) {
                 continue;
             }
-            Puppet q = new Puppet(s, p, slim).torn(wild * (.55f + .3f * Film.hash(i + 9)), i * 11 + 3);
-            int tint = mix(0xFF8E86B4, 0xFF5A4C88, wild);
-            if (k < .98f) {
-                q.draw(s.veil(skin), seen(tint, k), false);
-            } else {
-                q.draw(s.solid(skin), tint, false);
+            float[] p = Film.other(i, t, ball);
+            Puppet q = new Puppet(s, p, slim);
+            s.fill = .22f;
+            if (i == Film.FLAWED) {
+                float slips = .8f + 2.4f * Math.max(0, Film.drift(t * 2.3f, 3)) + 2.6f * on(t, 71.9f, 72.2f) * (1 - on(t, 73, 73.4f));
+                q.flawed(slips);
             }
-            // Lit from within by what makes them
-            q.draw(s.glow(MARKS), mix(BLACK, VIOLET, (.35f + .35f * wild + .15f * Film.drift(t * 5, i)) * k * (i == 0 ? 1 - .7f * on(t, Film.DROP, Film.STILL) : 1)), true);
-            if (wild > .05f) {
-                // A copy of the copy, beside where it should be
-                for (int e = -1; e <= 1; e += 2) {
-                    float[] o = p.clone();
-                    o[Film.X] += e * .22f * wild * (1 + Film.drift(t * 11, i + e));
-                    o[Film.Y] += .10f * wild * Film.drift(t * 13, i * 3 + e);
-                    new Puppet(s, o, slim).torn(wild, i * 5 + e).draw(s.glow(skin), mix(BLACK, e < 0 ? 0xFF6A2CC8 : 0xFF2C3CC8, .45f * wild), true);
+            if (t > Film.ENTERS) {
+                // Into them, the head last
+                q.draw(c, 0xFFC2C6D6, Puppet.LIT, 33 * on(t, Film.ENTERS + .15f, Film.ENTERS + 1), -1);
+                s.fill = 0;
+                continue;
+            }
+            q.draw(c, 0xFFC2C6D6, Puppet.LIT, line, 1);
+            if (i == 0 && line > 32) {
+                q.mouth(s.solid(WHITE), smiles(t), 1);
+            }
+            s.fill = 0;
+            if (line < 32 && p[Film.SIZE] > .9f) {
+                for (int j = 0; j < 7; j++) {
+                    float h = hash(j + i * 11 + 300);
+                    Vector3f o = q.round(Mth.clamp(line, 0, 31), j * 2.4f + t, 3.2f);
+                    s.sprite(v, o.x, o.y + .1f * h, o.z, .14f + .06f * h, j + t, seen(SOOT, .7f));
                 }
             }
         }
@@ -251,11 +325,81 @@ final class NexusArt {
     // ---------------------------------------------------------------- chains
 
     /** How long a link is, from one to the next. */
-    private static final float LINK = .40f;
+    private static final float LINK = .34f;
 
-    /** A chain along {@code way}, only from {@code from} to {@code to} (0 to 1) of it; {@code signs} (0 to 1): how far its signs are lit; {@code gone} (0 to 1): how far it is dust. */
-    private static void chain(Stage s, List<Vector3f> way, float from, float to, float size, float signs, float gone, int seed) {
-        if (to - from < .002f || gone >= 1) {
+    private static void chains(Stage s, Puppet me) {
+        float t = s.t;
+        if (t < Film.CHAINS[0] || t > Film.DROP + 3) {
+            return;
+        }
+        for (int i = 0; i < Film.CHAINS.length; i++) {
+            float born = Film.CHAINS[i], clasps = born + Film.REACH;
+            if (t < born) {
+                continue;
+            }
+            float gone = i == 0 ? Mth.clamp((t - Film.SNAPS) / 1.1f, 0, 1) : Mth.clamp((t - Film.DROP - 1) / 1.7f, 0, 1);
+            if (gone >= 1) {
+                continue;
+            }
+            float u = Mth.clamp((t - born) / Film.REACH, 0, 1), tip = 1 - (1 - u) * (1 - u), firm = on(t, born + .22f, clasps + .35f), held = on(t, clasps, clasps + .22f);
+            Vector3f from = skin(s, WOUNDS[i][0], WOUNDS[i][1], -.05f), to = switch (i) {
+                case 0, 5 -> me.wrist(-1);
+                case 1 -> me.wrist(1);
+                case 2 -> me.ankle(-1);
+                case 3 -> me.ankle(1);
+                case 4 -> me.round(18.5f, 0, 2.6f);
+                default -> me.elbow(-1);
+            };
+            // Out in an arc, feeling its way; caught, it hangs; once nothing weighs, it is all that holds them
+            float slack = .32f * held * (1 - on(t, Film.LOOSE, Film.HUNG)) * (1 - .9f * hit(t, clasps, .5f)), strain = .02f * on(t, Film.HUNG, 53);
+            List<Vector3f> way = new ArrayList<>(17);
+            Vector3f along = new Vector3f(to).sub(from), side = new Vector3f(along).cross(0, 1, 0).normalize();
+            for (int k = 0; k <= 16; k++) {
+                float q = k / 16f, h = Mth.sin(q * Mth.PI), sway = (.30f * (1 - held) * Mth.sin(q * 8 - t * 13 + i) + .10f * hit(t, clasps, .25f) * Mth.sin(q * 9 + t * 40) + strain * Mth.sin(t * 23 + i * 2 + q * 5)) * h;
+                way.add(new Vector3f(along).mul(q).add(from).add(side.x * sway, ((1 - held) * .55f - slack) * h, side.z * sway));
+            }
+            float writes = i > 4 ? on(t, clasps + .1f, clasps + 1.2f) : on(t, Film.WRITES + .1f * i, Film.WRITES + 1.5f + .1f * i);
+            chain(s, way, firm, writes * (1 - on(t, Film.HUSH, Film.HUSH + 1.5f)), gone, i * 31);
+            // What has not set yet: smoke, and at its end something like a head
+            if (firm < 1) {
+                smoke(s, way, firm, tip, i);
+            }
+            float shut = on(t, clasps - .05f, clasps + .15f);
+            if (shut > 0 && gone < .6f) {
+                me.cuff(s.solid(WHITE), i == 0 || i == 5 ? 0 : i == 1 ? 1 : i == 2 ? 2 : i == 3 ? 3 : i == 4 ? 4 : 5, 0xFF1C1C22, shut * (1 - gone));
+                s.sprite(s.glow(GLOW), to.x, to.y, to.z, .7f, 0, mix(BLACK, PALE, .8f * hit(t, clasps, .16f)));
+            }
+        }
+        // The one that gives
+        float b = t - Film.SNAPS;
+        if (b >= 0 && b < .7f) {
+            Vector3f at = skin(s, WOUNDS[0][0], WOUNDS[0][1], 0).lerp(me.wrist(-1), .5f);
+            s.sprite(s.glow(HALO), at.x, at.y, at.z, .3f + 2.2f * b, 0, mix(BLACK, PALE, 1 - b / .7f));
+        }
+    }
+
+    private static void smoke(Stage s, List<Vector3f> way, float from, float to, int seed) {
+        VertexConsumer v = s.veil(INK);
+        for (int k = 0; k < 46; k++) {
+            float q = (k + .5f) / 46;
+            if (q < from - .04f || q > to) {
+                continue;
+            }
+            float at = q * (way.size() - 1), end = Mth.clamp((to - q) * 6, 0, 1);
+            int i = Math.min(way.size() - 2, (int) at);
+            Vector3f p = new Vector3f(way.get(i)).lerp(way.get(i + 1), at - i);
+            float w = .05f * (1 + to - q);
+            s.sprite(v, p.x + w * Film.drift(s.t * 5, k + seed), p.y + w * Film.drift(s.t * 4, k + seed + 40) + .06f * (to - q), p.z, .17f + .06f * (1 - end), k * 1.7f + s.t * 2, seen(SOOT, .92f));
+        }
+        if (to < 1) {
+            Vector3f p = way.get(Math.min(way.size() - 1, Math.round(to * (way.size() - 1))));
+            s.sprite(s.glow(GLOW), p.x, p.y, p.z, .55f, 0, mix(BLACK, PALE, .5f));
+        }
+    }
+
+    /** A chain along {@code way}, set as far as {@code to} (0 to 1); {@code signs} (0 to 1): how far its writing is lit; {@code gone} (0 to 1): how far it is dust. */
+    private static void chain(Stage s, List<Vector3f> way, float to, float signs, float gone, int seed) {
+        if (to <= .01f) {
             return;
         }
         float len = 0;
@@ -264,66 +408,71 @@ final class NexusArt {
             len += way.get(i).distance(way.get(i - 1));
             upTo[i] = len;
         }
-        float step = LINK * size;
-        int n = (int) (len / step), i = 1;
+        int n = Math.round(len / LINK), i = 1;
+        float step = len / Math.max(1, n);
         VertexConsumer iron = s.solid(IRON), g = s.glow(RUNE), ink = s.veil(INK);
         Vector3f side = null;
         for (int k = 0; k < n; k++) {
             float d = (k + .5f) * step;
+            if (d / len > to) {
+                break;
+            }
             while (i + 1 < way.size() && upTo[i] < d) {
                 i++;
             }
-            Vector3f a = way.get(i - 1), b = way.get(i);
-            Vector3f at = new Vector3f(a).lerp(b, Mth.clamp((d - upTo[i - 1]) / Math.max(.001f, upTo[i] - upTo[i - 1]), 0, 1)), y = new Vector3f(b).sub(a);
-            if (d / len < from || d / len > to || y.lengthSquared() < 1.0E-8f) {
+            Vector3f a = way.get(i - 1), b = way.get(i), y = new Vector3f(b).sub(a);
+            if (y.lengthSquared() < 1.0E-8f) {
                 continue;
             }
+            Vector3f at = new Vector3f(a).lerp(b, Mth.clamp((d - upTo[i - 1]) / Math.max(.001f, upTo[i] - upTo[i - 1]), 0, 1));
             y.normalize();
             if (side == null || Math.abs(side.dot(y)) > .95f) {
                 side = Math.abs(y.y) > .9f ? v(1, 0, 0) : v(0, 1, 0);
             }
             Vector3f x = new Vector3f(y).cross(side).normalize(), z = new Vector3f(x).cross(y);
             side = z;
-            float h = Film.hash(seed + k * 1.7f), left = 1 - Mth.clamp((gone * 1.6f - h * .6f), 0, 1);
+            float h = hash(seed + k * 1.7f), left = 1;
             if (gone > 0) {
-                // Link by link, black dust
+                // Link by link, dust
                 float u = Mth.clamp(gone * 1.6f - h * .6f, 0, 1);
+                left = 1 - u;
                 if (u > 0) {
-                    for (int j = 0; j < 2; j++) {
-                        float e = seed + k * 3 + j * 17;
-                        s.sprite(ink, at.x + u * .9f * Film.drift(s.t * .6f, e), at.y - u * u * .8f + u * .5f * Film.hash(e + 1), at.z + u * .9f * Film.drift(s.t * .5f, e + 7), .09f * (1 - u) + .02f, e, seen(0x08040E, .95f * (1 - u)));
-                    }
+                    s.sprite(ink, at.x + u * .5f * Film.drift(s.t * .6f, k + seed), at.y + u * .35f * h, at.z + u * .5f * Film.drift(s.t * .5f, k + seed + 7), .10f * (1 - u) + .02f, k, seen(SOOT, .9f * (1 - u)));
                 }
                 if (left <= .02f) {
                     continue;
                 }
             }
-            if (at.distanceSquared(s.eye) < (t0(s) ? 3.4f : 1.2f)) {
+            // (nothing so near the eye that it hides the rest)
+            float far = at.distanceSquared(s.eye);
+            if (far < 2.2f) {
                 continue;
             }
-            link(s, iron, at, k % 2 == 0 ? x : z, y, k % 2 == 0 ? z : x, step * .70f * left, step * .27f * left, .040f * size * left);
-            if (signs > 0 && k % 5 == 2) {
-                float shows = Mth.clamp(signs * 1.3f - d / len * .9f - .1f * h, 0, .35f) / .35f;
+            link(s, iron, at, k % 2 == 0 ? x : z, y, k % 2 == 0 ? z : x, step * .69f * left, step * .29f * left, .036f * left, far < 26);
+            if (signs > 0 && k % 3 == 1) {
+                float shows = Mth.clamp((signs * 1.25f - d / len) / .25f, 0, 1);
                 if (shows > 0) {
-                    float u = ((seed + k) * 3 % 8) / 8f, w = .19f * size;
-                    Vector3f r = s.right, up = s.up, c = new Vector3f(s.eye).sub(at).normalize().mul(.10f * size).add(at);
-                    int hue = mix(BLACK, mix(VIOLET, 0xFFFFFFFF, .35f + .5f * Film.hit(shows, 0, .2f)), shows * (.85f + .15f * Film.drift(s.t * 6, k)) * left);
-                    s.bare(g, v(c.x - r.x * w - up.x * w, c.y - r.y * w - up.y * w, c.z - r.z * w - up.z * w), v(c.x + r.x * w - up.x * w, c.y + r.y * w - up.y * w, c.z + r.z * w - up.z * w),
-                            v(c.x + r.x * w + up.x * w, c.y + r.y * w + up.y * w, c.z + r.z * w + up.z * w), v(c.x - r.x * w + up.x * w, c.y - r.y * w + up.y * w, c.z - r.z * w + up.z * w), u, 0, u + .125f, 1, hue, hue, hue, hue);
-                    s.sprite(s.glow(GLOW), at.x, at.y, at.z, .42f * size, 0, mix(BLACK, VIOLET, .35f * shows * left));
+                    float u = ((seed + k) * 3 % 8) / 8f;
+                    Vector3f c = new Vector3f(s.eye).sub(at).normalize().mul(.09f).add(at);
+                    int hue = mix(BLACK, mix(PALE, 0xFFFFFFFF, 1 - shows), shows * left * .95f);
+                    sign(s, g, c, .15f, u, hue);
                 }
+            } else if (k % 4 == 0 && gone <= 0) {
+                // It never quite stops smoking
+                float q = (h + s.t * .6f) % 1;
+                s.sprite(ink, at.x, at.y + .22f * q, at.z, .10f, k, seen(SOOT, .5f * (1 - q)));
             }
         }
     }
 
-    /** While a hand or a face fills the picture, nothing passes before it. */
-    private static boolean t0(Stage s) {
-        return s.t > Film.HUSH && s.t < Film.SURGE || s.t > 30 && s.t < 32.3f || s.t > 34.2f && s.t < Film.DROP;
+    private static void sign(Stage s, VertexConsumer g, Vector3f c, float w, float u, int hue) {
+        Vector3f r = s.right, up = s.up;
+        s.bare(g, v(c.x - r.x * w - up.x * w, c.y - r.y * w - up.y * w, c.z - r.z * w - up.z * w), v(c.x + r.x * w - up.x * w, c.y + r.y * w - up.y * w, c.z + r.z * w - up.z * w),
+                v(c.x + r.x * w + up.x * w, c.y + r.y * w + up.y * w, c.z + r.z * w + up.z * w), v(c.x - r.x * w + up.x * w, c.y - r.y * w + up.y * w, c.z - r.z * w + up.z * w), u, 0, u + .125f, 1, hue, hue, hue, hue);
     }
 
     /** One link: a long hoop round {@code at}, lying along {@code y}, open along {@code z}: two bars, two ends, and near the eye its four corners cut. */
-    private static void link(Stage s, VertexConsumer c, Vector3f at, Vector3f x, Vector3f y, Vector3f z, float half, float wide, float w) {
-        boolean near = at.distanceSquared(s.eye) < 90;
+    private static void link(Stage s, VertexConsumer c, Vector3f at, Vector3f x, Vector3f y, Vector3f z, float half, float wide, float w, boolean near) {
         float cut = near ? wide * .62f : 0;
         for (int e = -1; e <= 1; e += 2) {
             bar(s, c, v(at.x + x.x * wide * e, at.y + x.y * wide * e, at.z + x.z * wide * e), y, x, z, half - cut, w);
@@ -346,262 +495,174 @@ final class NexusArt {
             }
             Vector3f p0 = v(cx - y.x * half - o.x * w, cy - y.y * half - o.y * w, cz - y.z * half - o.z * w), p1 = v(cx - y.x * half + o.x * w, cy - y.y * half + o.y * w, cz - y.z * half + o.z * w),
                     p2 = v(cx + y.x * half + o.x * w, cy + y.y * half + o.y * w, cz + y.z * half + o.z * w), p3 = v(cx + y.x * half - o.x * w, cy + y.y * half - o.y * w, cz + y.z * half - o.z * w);
-            s.quad(c, p0, p1, p2, p3, 0, half * 2, .25f, half * 2, .25f, 0, 0, 0, 0xFFA49CBC, n.x * e, n.y * e, n.z * e);
+            s.quad(c, p0, p1, p2, p3, 0, half * 2, .25f, half * 2, .25f, 0, 0, 0, k < 2 ? 0xFF6E707C : 0xFF585A64, n.x * e, n.y * e, n.z * e);
         }
     }
 
-    private static List<Vector3f> line(Vector3f a, Vector3f b, float sag, float wave, float t, int seed) {
-        List<Vector3f> way = new ArrayList<>();
-        Vector3f on = new Vector3f(b).sub(a), side = new Vector3f(on).cross(0, 1, 0);
-        if (side.lengthSquared() < 1.0E-4f) {
-            side.set(1, 0, 0);
-        }
-        side.normalize();
-        for (int i = 0; i <= 14; i++) {
-            float u = i / 14f, h = Mth.sin(u * Mth.PI);
-            way.add(new Vector3f(on).mul(u).add(a).add(0, -sag * h, 0).add(new Vector3f(side).mul(wave * h * Mth.sin(t * 11 + u * 9 + seed))));
-        }
-        return way;
+    // ---------------------------------------------------------------- the sphere
+
+    /** Where the sphere is; once it falls, into the chest of {@code me}. */
+    private static Vector3f ball(Stage s, Puppet me) {
+        Vector3f at = v(0, Mth.clamp(s.place.ceiling - 2.2f, 5.9f, 7.0f) + .08f * Mth.sin(s.t), Film.HANG_Z);
+        float falls = on(s.t, Film.FALLS_IN, Film.DROP - .1f);
+        return me == null ? at : at.lerp(me.heart(), falls * falls);
     }
 
-    private static void chains(Stage s, Puppet me) {
+    /** Over them, a ball in which there is nothing, and a thin ring of light about it; in the end it is no bigger than a fist, and theirs. */
+    private static void sphere(Stage s, Puppet me) {
         float t = s.t;
-        if (t < Film.CHAINS || t > Film.STILL + 2.2f) {
+        if (t < Film.SPHERE || t > Film.DROP + .05f) {
             return;
         }
-        float gone = Mth.clamp((t - Film.STILL - .1f) / 1.6f, 0, 1), signs = on(t, Film.GLYPHS, Film.GLYPHS + 3.4f), tight = on(t, Film.SPHERE, Film.SPHERE + 1.2f), back = on(t, Film.RETURN, Film.LIT + .3f);
-        Vector3f heart = me.heart();
-        // Out of the floor: six, that go up round them and hold them
-        for (int i = 0; i < 6; i++) {
-            float a = i * Mth.TWO_PI / 6 + .3f, born = Film.CHAINS + .06f * i, grown = on(t, born, born + .55f), r = 2.5f + .5f * (i % 2);
-            Vector3f root = v(Mth.sin(a) * r, s.place.ground(Mth.sin(a) * r, 7.2f + Mth.cos(a) * r) - .05f, 7.2f + Mth.cos(a) * r), hold = me.round(i % 3 == 0 ? .25f : i % 3 == 1 ? .50f : .72f, a - me0(s), 4.5f);
-            // They first shoot past, then are drawn in
-            Vector3f high = v(root.x * .5f, 3.4f, 7.2f + (root.z - 7.2f) * .5f);
-            float wraps = on(t, born + .35f, born + .9f);
-            List<Vector3f> way = new ArrayList<>();
-            for (int k = 0; k <= 16; k++) {
-                float u = k / 16f, q = 1 - u;
-                Vector3f knee = new Vector3f(high).lerp(new Vector3f(root).add(hold).mul(.5f).add(0, .5f - .5f * tight, 0), wraps), end = new Vector3f(high).add(0, .8f, 0).lerp(hold, wraps);
-                way.add(new Vector3f(root).mul(q * q).add(new Vector3f(knee).mul(2 * q * u)).add(new Vector3f(end).mul(u * u)));
-            }
-            chain(s, way, back, grown, 1, signs, gone, i * 31);
-            spurt(s, root, t - born);
+        float in = on(t, Film.SPHERE, Film.SPHERE + 2), falls = on(t, Film.FALLS_IN, Film.DROP - .1f), r = 1.45f * in * (1 - .90f * falls), quiet = 1 - .35f * on(t, Film.HUSH, Film.HUSH + .3f);
+        for (int i = 0; i < 5; i++) {
+            // One more in it, each time
+            r *= 1 + .05f * hit(t, Film.TAKEN + .5f * i + .9f, .25f);
         }
-        // About their body, turn upon turn
-        float winds = on(t, Film.CHAINS + .55f, Film.CHAINS + 1.3f);
-        if (winds > 0) {
-            for (int e = 0; e < 2; e++) {
-                List<Vector3f> way = new ArrayList<>();
-                for (int k = 0; k <= 60; k++) {
-                    float u = k / 60f;
-                    way.add(me.round(.22f + .62f * u, (e == 0 ? 1 : -1) * u * 3.4f * Mth.TWO_PI + e * 3, (4.0f + 1.6f * Math.abs(Mth.sin(u * 40)) * .2f) * (1 - .55f * on(t, Film.LIT, Film.DROP))));
-                }
-                chain(s, way, 0, winds, .62f, signs, Math.max(gone, on(t, Film.LIT + .4f, Film.DROP) * .9f), 400 + e * 50);
-            }
-        }
-        // To the walls and the vault: eight
-        for (int i = 0; i < 8; i++) {
-            if (i > 3 && t > Film.HUSH && t < Film.SURGE) {
-                // (nothing before their face)
-                continue;
-            }
-            float born = Film.BOLTS + .13f * i, goes = on(t, born, born + .32f), a = (i + .5f) * Mth.TWO_PI / 8 + .2f;
-            Vector3f hold = switch (i) {
-                case 0, 4 -> me.wrist(1);
-                case 1, 5 -> me.wrist(-1);
-                case 2 -> me.ankle(1);
-                case 3 -> me.ankle(-1);
-                default -> me.round(.8f, a, 3.5f);
-            };
-            Vector3f far = s.place.holds[i];
-            // They let go of the stone, and turn on their master
-            Vector3f end = new Vector3f(far).lerp(heart, sq(back)).add(new Vector3f(Mth.sin(t * 5 + i), Mth.cos(t * 4 + i), 0).mul(3.4f * back * (1 - back)));
-            float sag = (1.0f - .95f * tight) * (1 - back) * Mth.clamp((t - born - .3f) * 2, 0, 1), wave = .5f * Film.hit(t, born + .3f, .25f) + .05f * tight * (1 - back) + 1.2f * back * (1 - back);
-            chain(s, line(new Vector3f(hold).lerp(heart, back), end, sag, wave, t, i), 0, goes * (1 - .02f), 1.25f, signs, back > .97f ? 1 : 0, 100 + i * 37);
-            if (goes >= 1) {
-                spurt(s, far, t - born - .32f);
-                float hole = s.place.firm[i] ? 0 : on(t, born + .2f, born + .5f) * (1 - on(t, Film.RETURN, Film.RETURN + .5f));
-                if (hole > .02f) {
-                    // No wall there: a rift in the air, that holds as well as one
-                    s.sprite(s.glow(HALO), far.x, far.y, far.z, .95f * hole, t * .4f + i, mix(BLACK, VIOLET, .8f * hole));
-                    for (int j = 0; j < 5; j++) {
-                        s.sprite(s.veil(INK), far.x + .15f * Film.drift(t, j), far.y + .15f * Film.drift(t, j + 5), far.z, .55f * hole, j * 1.3f + t * .3f, seen(0x030106, .95f * hole));
-                    }
-                }
-            }
-        }
-    }
-
-    private static float me0(Stage s) {
-        return Film.body(s.t, s.place.start)[Film.YAW] + Mth.PI;
-    }
-
-    /** Dust and black light where a chain comes out of the stone, or goes into it, {@code u} seconds ago. */
-    private static void spurt(Stage s, Vector3f at, float u) {
-        if (u < 0 || u > 1.1f) {
-            return;
-        }
-        for (int j = 0; j < 9; j++) {
-            float a = j * 2.4f, r = (.2f + .8f * Film.hash(j + at.x * 9)) * u * 1.3f;
-            s.sprite(s.veil(INK), at.x + Mth.sin(a) * r, at.y + .1f + .9f * u * Film.hash(j + 4) - .8f * u * u, at.z + Mth.cos(a) * r, .18f + .35f * u, a, s.lit(seen(j % 2 == 0 ? 0x8C86A0 : 0x181020, .7f * (1 - u / 1.1f)), at.x, at.y, at.z, 0, 1, 0));
-        }
-        s.sprite(s.glow(GLOW), at.x, at.y + .1f, at.z, 1.2f, 0, mix(BLACK, VIOLET, .9f * (float) Math.exp(-u * 7)));
-    }
-
-    // ---------------------------------------------------------------- a black sun
-
-    /** Over them, a ball in which there is nothing, and a thin ring of what light it has not had; then all of it goes into them. */
-    private static void sun(Stage s, Puppet me) {
-        float t = s.t;
-        if (t < Film.SPHERE || t > Film.DROP + .1f) {
-            return;
-        }
-        float in = on(t, Film.SPHERE, Film.SPHERE + 1.6f), goes = on(t, Film.RETURN + .3f, Film.BLACK), r = (2.2f * in + .7f * on(t, Film.SURGE, Film.SURGE + .3f) + .06f * Film.drift(t * 6, 1)) * (1 - goes), x = 0, y = Mth.clamp(s.place.ceiling - 3.1f, 6.4f, 7.9f) + .1f * Mth.sin(t), z = Film.HANG_Z;
-        if (r > .02f) {
-            VertexConsumer c = s.solid(WHITE);
-            int n = 20, m = 12;
-            for (int i = 0; i < m; i++) {
-                for (int k = 0; k < n; k++) {
-                    float e0 = -Mth.HALF_PI + i * Mth.PI / m, e1 = e0 + Mth.PI / m, a0 = k * Mth.TWO_PI / n, a1 = a0 + Mth.TWO_PI / n;
-                    s.bare(c, ball(x, y, z, r, a0, e0), ball(x, y, z, r, a1, e0), ball(x, y, z, r, a1, e1), ball(x, y, z, r, a0, e1), 0, 0, 1, 1, BLACK, BLACK, BLACK, BLACK);
-                }
-            }
-            VertexConsumer g = s.glow(HALO);
-            float beat = 1 + .10f * Film.drift(t * 8, 2);
-            s.sprite(g, x, y, z, r * 1.62f, t * .2f, mix(BLACK, 0xFFFFFFFF, .85f * beat));
-            s.sprite(g, x, y, z, r * 1.75f, -t * .3f, mix(BLACK, VIOLET, .9f * beat));
-            s.sprite(s.glow(GLOW), x, y, z, r * 3.4f, 0, mix(BLACK, 0xFF5A1EC8, .5f * beat));
-            // What it draws to it
-            for (int i = 0; i < 60; i++) {
-                float u = (Film.hash(i + 200) + t * (.25f + .3f * Film.hash(i + 210))) % 1, q = r * (1.05f + 2.6f * (1 - u)), a = i * 2.4f + u * 5 + t * .5f, e = (Film.hash(i + 220) - .5f) * 1.6f * (1 - .6f * u);
-                Vector3f p = ball(x, y, z, q, a, e);
-                if (i % 3 == 0) {
-                    s.sprite(s.glow(WHITE), p.x, p.y, p.z, .03f + .03f * u, a, mix(BLACK, i % 2 == 0 ? VIOLET : 0xFFFFFFFF, .8f * u));
-                } else {
-                    s.sprite(s.veil(INK), p.x, p.y, p.z, (.42f - .22f * u) * Math.min(1, r), a, seen(0x06030C, .75f * Math.min(1, u * 3)));
-                }
-            }
-        }
-        // Into their chest, in one long fall
-        float falls = on(t, Film.RETURN + .1f, Film.RETURN + .7f) * (1 - on(t, Film.BLACK + .2f, Film.DROP));
-        if (falls > .01f) {
-            Vector3f to = me.heart();
-            for (int i = 0; i < 110; i++) {
-                float u = (Film.hash(i + 300) + t * (.9f + .5f * Film.hash(i + 310))) % 1, a = i * 2.4f + u * 7 - t * 2, q = (.95f * (1 - u) * (1 - u) + .10f) * (.4f + .6f * Film.hash(i + 320)), w = u * u * (3 - 2 * u);
-                float px = Mth.lerp(w, x, to.x) + Mth.sin(a) * q, py = Mth.lerp(u, y - r * .5f, to.y), pz = Mth.lerp(w, z, to.z) + Mth.cos(a) * q + .8f * Mth.sin(u * Mth.PI) * -1;
-                if (i % 4 == 0) {
-                    s.sprite(s.glow(WHITE), px, py, pz, .028f, a, mix(BLACK, i % 8 == 0 ? 0xFFFFFFFF : VIOLET, .9f * falls));
-                } else {
-                    s.sprite(s.veil(INK), px, py, pz, .30f - .16f * u, a, seen(0x05020A, .88f * falls * Math.min(1, u * 4)));
-                }
-            }
-            s.sprite(s.glow(HALO), to.x, to.y, to.z, .55f + .1f * Film.drift(t * 12, 1), t * 3, mix(BLACK, VIOLET, falls));
-        }
-    }
-
-    private static Vector3f ball(float x, float y, float z, float r, float a, float e) {
-        return v(x + Mth.sin(a) * Mth.cos(e) * r, y + Mth.sin(e) * r, z + Mth.cos(a) * Mth.cos(e) * r);
-    }
-
-    // ---------------------------------------------------------------- waves, dust, a hand
-
-    private static void waves(Stage s, Puppet me) {
-        float t = s.t;
-        // The first cry of the Nexus: black, along the ground and through the air
-        ring(s, 0, 0, t - Film.CRACK - .15f, 14, 1.5f, 3.4f, 0x07030E, VIOLET, 1);
-        ring(s, 0, 0, t - Film.CRACK - 1.0f, 11, 1.3f, 2.0f, 0x07030E, VIOLET, .6f);
-        // What answers theirs
-        ring(s, 0, Film.HANG_Z, t - Film.DROP, 26, .55f, 4.5f, 0x040208, 0xFFFFFFFF, 1);
-        ring(s, 0, Film.HANG_Z, t - Film.DROP - .22f, 20, .6f, 2.2f, 0x040208, VIOLET, .8f);
-        float u = t - Film.DROP;
-        if (u >= 0 && u < 1.2f) {
-            Vector3f h = me.middle();
-            s.sprite(s.glow(HALO), h.x, h.y, h.z, .6f + 17 * u, u, mix(BLACK, 0xFFFFFFFF, .9f * (1 - u / 1.2f)));
-            s.sprite(s.glow(GLOW), h.x, h.y, h.z, 3 + 6 * u, 0, mix(BLACK, 0xFFE0CCFF, (float) Math.exp(-u * 3)));
-        }
-        // Their weight on the floor
-        ring(s, 0, Film.HANG_Z, t - Film.LANDS, 3.4f, .8f, .5f, 0x5A5468, 0xFF000000, .5f);
-    }
-
-    /** A wave from (x, z), {@code u} seconds old, that goes {@code far} at first; {@code high}: how tall. */
-    private static void ring(Stage s, float x, float z, float u, float far, float life, float high, int ink, int hue, float k) {
-        if (u < 0 || u > life * 2) {
-            return;
-        }
-        float r = far * (1 - (float) Math.exp(-u * 1.9f / life)) * 1.15f + .3f, left = 1 - u / (life * 2);
-        int n = 44, c0 = mix(BLACK, hue, k * left * left);
-        VertexConsumer g = s.glow(WHITE), v = s.veil(INK);
-        for (int i = 0; i < n; i++) {
-            float a = i * Mth.TWO_PI / n, b = a + Mth.TWO_PI / n, w = .22f + .5f * u;
-            Vector3f p0 = v(x + Mth.sin(a) * (r - w), .06f, z + Mth.cos(a) * (r - w)), p1 = v(x + Mth.sin(b) * (r - w), .06f, z + Mth.cos(b) * (r - w)), p2 = v(x + Mth.sin(b) * r, .06f, z + Mth.cos(b) * r), p3 = v(x + Mth.sin(a) * r, .06f, z + Mth.cos(a) * r);
-            s.bare(g, p0, p1, p2, p3, 0, 0, 1, 1, BLACK, BLACK, c0, c0);
-            if (hue != BLACK) {
-                Vector3f q0 = new Vector3f(p3).add(0, high * left * (.7f + .5f * Film.hash(i + 5)), 0), q1 = new Vector3f(p2).add(0, high * left * (.7f + .5f * Film.hash((i + 1) % n + 5)), 0);
-                int half = mix(BLACK, hue, .45f * k * left);
-                s.bare(g, p3, p2, q1, q0, 0, 0, 1, 1, half, half, BLACK, BLACK);
-            }
-            for (int j = 0; j < 3; j++) {
-                float h = Film.hash(i * 3 + j + 90), o = r - .2f - 1.3f * Film.hash(i * 5 + j) * Math.min(1, u * 2);
-                float px = x + Mth.sin(a + h * .1f) * o, pz = z + Mth.cos(a + h * .1f) * o, py = .15f + high * h * left;
-                s.sprite(v, px, py, pz, (.45f + .55f * h) * (.5f + u), h * 6 + u, hue == BLACK ? s.lit(seen(ink, .55f * left * k), px, py, pz, 0, 1, 0) : seen(ink, .85f * left * k));
-            }
-        }
-    }
-
-    /** What hangs in the air of an old hall; and what comes down when it falls. */
-    private static void dust(Stage s) {
-        float t = s.t, now = t < Film.STILL ? t : Film.STILL + (Math.min(t, Film.FALLS) - Film.STILL) * .06f + Math.max(0, t - Film.FALLS);
+        Vector3f at = ball(s, me);
         VertexConsumer c = s.solid(WHITE);
-        for (int i = 0; i < 150; i++) {
-            float a = Film.hash(i + 500) * Mth.TWO_PI + now * .02f, r = 1.5f + 12 * Film.hash(i + 510), y = (Film.hash(i + 520) * 8 + now * (.10f - .16f * Film.hash(i + 530)) + 80) % 8;
-            float x = Mth.sin(a) * r + .3f * Film.drift(now * .3f, i), z = Mth.cos(a) * r + .3f * Film.drift(now * .28f, i + 9);
-            s.sprite(c, x, y, z, .012f + .012f * Film.hash(i + 540), i, s.lit(0xFFD8D0E8, x, y, z, 0, 0, 0));
+        int n = 18, m = 10;
+        for (int i = 0; i < m; i++) {
+            for (int k = 0; k < n; k++) {
+                float e0 = -Mth.HALF_PI + i * Mth.PI / m, e1 = e0 + Mth.PI / m, a0 = k * Mth.TWO_PI / n, a1 = a0 + Mth.TWO_PI / n;
+                s.bare(c, ballAt(at, r, a0, e0), ballAt(at, r, a1, e0), ballAt(at, r, a1, e1), ballAt(at, r, a0, e1), 0, 0, 1, 1, BLACK, BLACK, BLACK, BLACK);
+            }
         }
-        float falls = on(t, Film.RUMBLE, Film.RUMBLE + 1.5f);
-        if (falls > 0) {
-            VertexConsumer v = s.veil(INK);
-            for (int i = 0; i < 130; i++) {
-                float a = Film.hash(i + 600) * Mth.TWO_PI, r = 15.5f * Mth.sqrt(Film.hash(i + 610)), u = (Film.hash(i + 620) + t * .42f) % 1, x = Mth.sin(a) * r, z = Mth.cos(a) * r, y = 14 * (1 - u * u);
-                if (i < 70) {
-                    s.sprite(c, x, y, z, .03f + .05f * Film.hash(i + 630), i + t * 3, s.lit(0xFF8E88A0, x, y, z, 0, 1, 0));
-                } else {
-                    // Clouds of it along the floor, higher and higher
-                    float k = on(t, Film.TUMBLE, 58) * .55f, h = .4f + 3.6f * Film.hash(i + 640) * on(t, Film.TUMBLE + 1, 60);
-                    s.sprite(v, x, h, z, 1.3f + 1.6f * Film.hash(i + 650), a + t * .15f, s.lit(seen(0x9A94AC, k), x, h, z, 0, 1, 0));
-                }
+        s.sprite(s.glow(HALO), at.x, at.y, at.z, r * 1.66f, t * .15f, mix(BLACK, PALE, .9f * in * quiet));
+        s.sprite(s.glow(GLOW), at.x, at.y, at.z, r * 2.9f, 0, mix(BLACK, 0xFF8A90A4, .45f * in * quiet));
+        // A little of the air goes to it
+        VertexConsumer g = s.glow(WHITE);
+        for (int i = 0; i < 22 && t < Film.HUSH; i++) {
+            float u = (hash(i + 200) + t * (.25f + .2f * hash(i + 210))) % 1;
+            Vector3f p = ballAt(at, r * (1.05f + 2.2f * (1 - u)), i * 2.4f + u * 3, (hash(i + 220) - .5f) * 1.4f);
+            s.sprite(g, p.x, p.y, p.z, .014f + .012f * u, i, mix(BLACK, PALE, .8f * u * in));
+        }
+    }
+
+    private static Vector3f ballAt(Vector3f mid, float r, float a, float e) {
+        return v(mid.x + Mth.sin(a) * Mth.cos(e) * r, mid.y + Mth.sin(e) * r, mid.z + Mth.cos(a) * Mth.cos(e) * r);
+    }
+
+    // ---------------------------------------------------------------- waves, dust
+
+    private static void waves(Stage s) {
+        wave(s, 0, s.t - Film.THROWN, 13, .9f, .75f);
+        wave(s, Film.HANG_Z, s.t - Film.LOOSE, 9, 1.4f, .35f);
+        wave(s, Film.HANG_Z, s.t - Film.DROP, 24, 1.1f, 1);
+        wave(s, Film.HANG_Z, s.t - Film.LANDS, 3.2f, .5f, .30f);
+    }
+
+    /** One thin ring of light along the ground, {@code u} seconds old, that goes {@code far}. */
+    private static void wave(Stage s, float z, float u, float far, float life, float k) {
+        if (u < 0 || u > life * 1.6f) {
+            return;
+        }
+        float r = far * (1 - (float) Math.exp(-u * 2 / life)) + .3f, left = 1 - u / (life * 1.6f), w = .10f + .9f * u;
+        int n = 48, c = mix(BLACK, PALE, k * left * left);
+        VertexConsumer g = s.glow(WHITE);
+        for (int i = 0; i < n; i++) {
+            float a = i * Mth.TWO_PI / n, b = a + Mth.TWO_PI / n, y0 = s.place.ground(Mth.sin(a) * r, z + Mth.cos(a) * r) + .05f, y1 = s.place.ground(Mth.sin(b) * r, z + Mth.cos(b) * r) + .05f;
+            s.bare(g, v(Mth.sin(a) * r, y0, z + Mth.cos(a) * r), v(Mth.sin(b) * r, y1, z + Mth.cos(b) * r), v(Mth.sin(b) * (r - w), y1, z + Mth.cos(b) * (r - w)), v(Mth.sin(a) * (r - w), y0, z + Mth.cos(a) * (r - w)), 0, 0, 1, 1, c, c, BLACK, BLACK);
+        }
+    }
+
+    /** What hangs in the air; it rises when nothing weighs, and stops when all does. */
+    private static void dust(Stage s) {
+        float t = s.t, still = Math.min(t, Film.HUSH), up = .06f * still + .55f * Math.max(0, still - Film.LOOSE);
+        VertexConsumer c = s.solid(WHITE);
+        for (int i = 0; i < 46; i++) {
+            float a = hash(i + 500) * Mth.TWO_PI, r = 1.5f + 9 * hash(i + 510), y = (hash(i + 520) * 6 + up * (.5f + .7f * hash(i + 530))) % 6, x = Mth.sin(a) * r + .3f * Film.drift(still * .3f, i), z = 3 + Mth.cos(a) * r + .3f * Film.drift(still * .28f, i + 9);
+            s.sprite(c, x, y, z, .010f + .010f * hash(i + 540), i, s.lit(0xFFDCDEE8, x, y, z, 0, 0, 0));
+        }
+    }
+
+    // ---------------------------------------------------------------- the way out, a coin
+
+    /** Two walls come up beside them, close on them, and are smoke; there is no one. */
+    private static void walls(Stage s) {
+        float t = s.t;
+        if (t < Film.WALLS || t > Film.SMOKE + 2) {
+            return;
+        }
+        float up = on(t, Film.WALLS, Film.WALLS + 1.2f), shut = Mth.clamp((t - Film.WALLS - 1.5f) / (Film.SHUT - Film.WALLS - 1.5f), 0, 1), off = Mth.lerp(shut * shut, 2.05f, .60f), left = 1 - on(t, Film.SMOKE, Film.SMOKE + .7f), low = s.place.ground(0, Film.HANG_Z), h = 2.55f * up;
+        if (left > .01f) {
+            VertexConsumer c = Dark.plain(s.b), g = s.glow(WHITE);
+            int look = Dark.look(.55f, 0, 0, left), hair = mix(BLACK, PALE, .55f * up * left * (1 - .7f * on(t, Film.SHUT - .1f, Film.SHUT)));
+            for (int e = -1; e <= 1; e += 2) {
+                block(s, c, e * off, low, Film.HANG_Z, .60f, h, .62f, look);
+                float x = (off - .60f) * e, z = Film.HANG_Z + .625f;
+                ribbon(s, g, v(x, low, z), v(x, low + h, z), .008f, hair, hair);
+            }
+        }
+        VertexConsumer v = s.veil(INK);
+        // At their feet as they rise; everywhere when they are gone
+        for (int i = 0; i < 20; i++) {
+            float e = i % 2 == 0 ? -1 : 1, q = (hash(i + 900) + t * .7f) % 1, k = up * (1 - on(t, Film.SHUT, Film.SMOKE)) * Math.min(1, q * 5) * (1 - q);
+            s.sprite(v, e * off + (hash(i + 910) - .5f) * 1.3f, low + .05f + .5f * q, Film.HANG_Z + .66f * (hash(i + 920) > .4f ? 1 : -1), .20f + .10f * q, i, seen(SOOT, .7f * k));
+        }
+        float u = t - Film.SMOKE;
+        if (u > 0) {
+            for (int i = 0; i < 44; i++) {
+                float a = i * 2.4f, r = (.25f + .75f * hash(i + 930)) * (.75f + 1.1f * (1 - (float) Math.exp(-u * 2.2f))), q = Mth.clamp(u / (.9f + 1.0f * hash(i + 940)), 0, 1);
+                s.sprite(v, Mth.sin(a) * r, low + 2.4f * hash(i + 950) + .55f * u, Film.HANG_Z + Mth.cos(a) * r * .7f, .38f + .35f * u, a + u * .6f, seen(SOOT, .92f * (1 - q) * Math.min(1, u * 6)));
             }
         }
     }
 
-    /** Back on the ground: at the ends of their fingers, for a moment, a little of it. */
-    private static void wisp(Stage s, Puppet me) {
-        float u = s.t - Film.WISP, k = on(s.t, Film.WISP, Film.WISP + .35f) * (1 - on(s.t, 48.2f, 48.7f));
-        if (k <= .01f) {
-            return;
+    /** A block of the Void's black, from its middle's foot: half as wide, as high, half as deep. */
+    private static void block(Stage s, VertexConsumer c, float x, float y, float z, float w, float h, float d, int look) {
+        float x0 = x - w, x1 = x + w, y1 = y + h, z0 = z - d, z1 = z + d;
+        side(s, c, look, 0, 0, 1, x0, y, z1, x1, y, z1, x1, y1, z1, x0, y1, z1);
+        side(s, c, look, 0, 0, -1, x1, y, z0, x0, y, z0, x0, y1, z0, x1, y1, z0);
+        side(s, c, look, 1, 0, 0, x1, y, z1, x1, y, z0, x1, y1, z0, x1, y1, z1);
+        side(s, c, look, -1, 0, 0, x0, y, z0, x0, y, z1, x0, y1, z1, x0, y1, z0);
+        side(s, c, look, 0, 1, 0, x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0);
+    }
+
+    private static void side(Stage s, VertexConsumer c, int look, float nx, float ny, float nz, float... q) {
+        for (int i = 0; i < 4; i++) {
+            RenderHelper.vertex(c, s.p, q[i * 3], q[i * 3 + 1], q[i * 3 + 2], i == 1 || i == 2 ? 1 : 0, i > 1 ? 0 : 1, look, Stage.FULL, nx, ny, nz);
         }
-        Vector3f f = me.fingers(-1);
-        for (int i = 0; i < 26; i++) {
-            float q = (Film.hash(i + 700) + u * (.8f + .5f * Film.hash(i + 710))) % 1, a = i * 2.4f + u * 3 + q * 3, r = .055f * (1 - q) + .02f;
-            float x = f.x + Mth.sin(a) * r, y = f.y + .02f + .34f * q, z = f.z + Mth.cos(a) * r;
-            if (i % 5 == 0) {
-                s.sprite(s.glow(WHITE), x, y, z, .007f, a, mix(BLACK, VIOLET, k * (1 - q)));
+    }
+
+    /** The coin of Gilgoroth, that of the Tokens: tossed on the way; it is in the air when all stops, and stays there; it only falls once they are gone. */
+    private static void coin(Stage s, boolean slim) {
+        float t = s.t, now = Math.min(t, Film.TOUCH), toss = -1;
+        for (float at : Film.TOSSES) {
+            if (now >= at && now < at + Film.FLIGHT) {
+                toss = (now - at) / Film.FLIGHT;
+            }
+        }
+        Vector3f p = new Puppet(s, pose(s, now), slim).hand(1);
+        float over = 0, spin = 0;
+        p.y += .05f;
+        if (toss >= 0) {
+            p.y += 4 * .72f * toss * (1 - toss);
+            over = toss * 14;
+        }
+        if (t > Film.COIN) {
+            float low = s.place.ground(p.x, p.z) + .02f, first = Mth.sqrt((p.y - low) / 4.9f), u = t - Film.COIN;
+            if (u < first) {
+                p.y -= 4.9f * u * u;
+                over += u * 11;
             } else {
-                s.sprite(s.veil(INK), x, y, z, .075f * (1 - q * .7f), a, seen(0x05020A, .92f * k * (1 - q)));
+                // Two small bounds, then it turns on its edge, slower and slower, and lies
+                float b = u - first, up = b < .36f ? 4.9f * b * (.36f - b) : b < .56f ? 4.9f * (b - .36f) * (.56f - b) : 0, flat = on(b, .56f, 1.9f);
+                spin = 26 * (1 - (float) Math.exp(-b * 1.3f));
+                over = Mth.lerp(flat, 1.25f, 0);
+                p.y = low + up + .10f * Mth.sin(over);
             }
         }
-        s.sprite(s.glow(GLOW), f.x, f.y + .06f, f.z, .30f, 0, mix(BLACK, 0xFF5A1EC8, .45f * k));
-    }
-
-    /** They walk out of it with a little black still about them. */
-    private static void leaves(Stage s, Puppet me) {
-        float k = on(s.t, 49, 52);
-        if (k <= 0) {
-            return;
-        }
-        for (int i = 0; i < 22; i++) {
-            float q = (Film.hash(i + 800) + s.t * (.30f + .2f * Film.hash(i + 810))) % 1;
-            Vector3f p = me.round(.15f + .75f * Film.hash(i + 820), i * 2.4f, 3.2f).add(0, .5f * q, 0);
-            s.sprite(s.veil(INK), p.x, p.y, p.z, .13f * (1 - .5f * q), i, seen(0x07040C, .55f * k * Math.min(1, q * 5) * (1 - q)));
+        int lit = s.lit(0xFFFFFFFF, p.x, p.y, p.z, 0, .6f, 0);
+        float k = t > Film.TOUCH ? .34f : 0;
+        s.ps.pushPose();
+        s.ps.translate(p.x, p.y, p.z);
+        s.ps.mulPose(Axis.YP.rotation(spin));
+        s.ps.mulPose(Axis.XP.rotation(over));
+        TokenRender.token(s.ps, s.b, .21f, LightTexture.FULL_BRIGHT, Math.min(1, (lit >> 16 & 255) / 255f + k), Math.min(1, (lit >> 8 & 255) / 255f + k), Math.min(1, (lit & 255) / 255f + k));
+        s.ps.popPose();
+        if (t > Film.TOUCH && t < Film.THROWN) {
+            s.sprite(s.glow(GLOW), p.x, p.y, p.z, .30f, 0, mix(BLACK, PALE, .22f * on(t, 30.3f, 30.9f)));
         }
     }
 }

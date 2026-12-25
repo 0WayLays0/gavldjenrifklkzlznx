@@ -1,7 +1,7 @@
 #version 150
 
 // The light of a place put out, and that of the Nexus in its stead (client/render/nexus/NexusShow): each point of the picture is found again where it is (from its depth), turned as its neighbours say
-// it is, and lit from the heart of the Nexus, four blocks over the origin: the same sums as Stage.lit, so that what is drawn after is lit alike.
+// it is, and lit from the heart of the Nexus, over the origin: the same sums as Stage.lit, so that what is drawn after is lit alike.
 // Written by tools/nexus_assets.py.
 
 uniform sampler2D DiffuseSampler;
@@ -31,6 +31,7 @@ uniform float Dusk;
 uniform float Heart;
 uniform float HeartR;
 uniform float HeartG;
+uniform float High;
 uniform float Flash;
 uniform float Gain;
 uniform float Near;
@@ -67,9 +68,9 @@ void main() {
         if (dot(n, vec3(EyeX, EyeY, EyeZ) - p) < 0.0) {
             n = -n;
         }
-        vec3 to = vec3(0.0, 4.0, 0.0) - p;
+        vec3 to = vec3(0.0, High, 0.0) - p;
         float far = length(to) + 0.001, turned = max(dot(n, to) / far, 0.0) * 0.8 + 0.2, k = Heart * turned * 2.3 / (1.0 + far * far / 60.0);
-        vec3 light = Dusk * vec3(0.78, 0.72, 1.0) + k * vec3(HeartR, HeartG, 1.0);
+        vec3 light = Dusk * vec3(0.86, 0.89, 1.0) + k * vec3(HeartR, HeartG, 1.0);
         lit = seen.rgb * Gain * light + (seen.rgb * 0.75 + 0.12) * Flash * (0.5 + 0.5 * turned) / (1.0 + far / 26.0);
     }
     // Past white it rolls over

@@ -861,15 +861,27 @@ portails déchirés violets et bleus, les corps éjectés d'un portail, le bras 
 
 ### Appropriation of the Nexus (école Others)
 
-Un sort qui n'attaque pas (ORIGINAL) : une **cinématique de 60 s** jouée par le joueur qui le lance, avec son propre skin, **à l'endroit où il est**. Aucun dégât, aucun bloc
-modifié : tout est dessiné par chaque client.
+Un sort qui n'attaque pas (ORIGINAL, écrit d'après la trame « Le Reflet » du serveur) : une **cinématique de 2 minutes** jouée par le joueur qui le lance, avec son propre skin, **à
+l'endroit où il est**. Aucun dégât, aucun bloc modifié : tout est dessiné par chaque client. Tout ce qui vient du Nexus est noir, blanc ou gris.
 
-- Le Nexus apparaît devant le joueur, qui marche vers lui et tend la main. Toutes les lumières du lieu s'éteignent : le vrai décor est ensuite éclairé par le cristal (`shaders/post/nexus_dark`).
-- Il se fissure (vague noire, copies des vrais blocs autour qui se détachent), des chaînes sortent du vrai sol et vont se fixer aux vrais murs (ou à des failles noires s'il n'y en a
-  pas), cinq doubles, une sphère noire, puis la main se ferme : tout converge, les marques s'illuminent, se brisent et noircissent.
-- Silence, retour au sol, réplique, puis les anneaux tombent et une fissure noire traverse le plafond (ou le ciel).
-- **Celui qui lance** a la caméra du film. Les joueurs proches voient la scène de leurs yeux ; **lancé accroupi**, ils ont aussi la caméra (32 blocs). Maintenir **Accroupi** pour passer.
+| Temps | Ce qui se passe |
+| --- | --- |
+| 0:00 | Un garde du Bureau s'avance vers le Nexus en lançant la pièce des Tokens. L'illusion tombe : c'est le joueur. |
+| 0:15 | Le Nexus descend vers lui. Dans le cristal, son reflet sourit avant lui. |
+| 0:26 | Il tend le bras, hésite à un centimètre, touche : toutes les lumières s'éteignent, la pièce reste figée en l'air. |
+| 0:32 | Le cristal se fissure depuis sa main et le projette. De chaque fissure sort une chaîne, une par une : poignets, chevilles, torse. |
+| 0:48 | La gravité lâche. Il se débat, casse une chaîne ; deux autres le reprennent. |
+| 1:01 | Le noir du Void monte, il le repousse, le noir remonte. Son reflet lui parle. Cinq doubles, dont un défaillant ; la sphère les avale. |
+| 1:24 | Le dernier double redescend de la sphère la tête en bas, front contre front, et entre en lui. |
+| 1:31 | Silence total. Il est entièrement noir, sans yeux. La sphère tombe dans sa poitrine. |
+| 1:41 | Le sol, la réplique (voix enregistrée), deux murs noirs qui se referment : plus personne. La pièce tombe. |
+
+- **Tous les joueurs à moins de 50 blocs** voient le film avec sa caméra. Maintenir **Accroupi** pour en sortir.
+- De 0:48 à 1:41, les joueurs à moins de 50 blocs ont **Saut V** et **Chute lente**.
+- Textes à l'écran : vert = le joueur, vert-gris en italique = son reflet, gris et noir illisible = le Nexus, qui murmure sans arrêt.
 - Pendant le film, ceux qu'il tient ne peuvent ni blesser ni être blessés.
+- L'image suit la vitesse du jeu (aucune image par image fixe). Le minutage est dans `client/render/nexus/Film.java` ; la bande-son (`tools/nexus_assets.py`) est coupée sur les mêmes
+  instants. Les voix sont dans `tools/voices/` : après en avoir ajouté une, relancer `write_sounds()`.
 
 ### Magie de glace : le Silence Blanc (White Silence)
 

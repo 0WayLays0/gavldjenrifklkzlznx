@@ -25,7 +25,7 @@ import static com.waylays.arcanes.gametest.NightmareGameTests.golem;
 public final class NexusGameTests {
     private NexusGameTests() {}
 
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "nexus_film", timeoutTicks = 1400)
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "nexus_film", timeoutTicks = 2600)
     public static void theFilmHarmsNoOneAndEnds(GameTestHelper helper) {
         GameTestSetup.clearLeftovers(helper);
         Witch w = caster(helper, 4.5, 1.5);
@@ -34,9 +34,9 @@ public final class NexusGameTests {
         List<BlockState> blocks = new ArrayList<>();
         helper.forEveryBlockInStructure(p -> blocks.add(helper.getBlockState(p)));
         g.setTarget(w);
-        NexusScene s = NexusScene.begin(w, ModSpells.NEXUS_APPROPRIATION.get(), false);
+        NexusScene s = NexusScene.begin(w, ModSpells.NEXUS_APPROPRIATION.get());
         helper.assertTrue(s != null && w.isInvisible() && g.getTarget() == null, "it did not begin");
-        helper.assertTrue(NexusScene.begin(w, ModSpells.NEXUS_APPROPRIATION.get(), false) == null, "it began twice");
+        helper.assertTrue(NexusScene.begin(w, ModSpells.NEXUS_APPROPRIATION.get()) == null, "it began twice");
         helper.assertTrue(s.distanceTo(w) > 5 && s.getZ() > w.getZ(), "the Nexus is not before them (" + s.position() + ")");
         helper.runAfterDelay(100, () -> {
             float before = w.getHealth();
@@ -59,7 +59,7 @@ public final class NexusGameTests {
     public static void theFilmCanBeCutShort(GameTestHelper helper) {
         GameTestSetup.clearLeftovers(helper);
         Witch w = caster(helper, 4.5, 1.5);
-        NexusScene s = NexusScene.begin(w, ModSpells.NEXUS_APPROPRIATION.get(), true);
+        NexusScene s = NexusScene.begin(w, ModSpells.NEXUS_APPROPRIATION.get());
         helper.runAfterDelay(20, () -> {
             helper.assertTrue(s != null && NexusScene.holds(w) == s, "they are not in it");
             s.discard();

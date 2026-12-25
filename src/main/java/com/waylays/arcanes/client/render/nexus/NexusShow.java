@@ -14,6 +14,7 @@ import com.waylays.arcanes.network.NexusPackets;
 import com.waylays.arcanes.registry.ModSounds;
 import com.waylays.arcanes.rp.mixin.CameraAccessor;
 import com.waylays.arcanes.spells.SpellUtil;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -33,6 +34,8 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -233,74 +236,38 @@ public final class NexusShow {
                 p.ground[Place.cell(x, z)] = g.y == at.y || Math.abs(h) > 4.5f ? 0 : h;
             }
         }
-        Vec3 body = world(s, 0, Film.HANG_Y + 1.2f, Film.HANG_Z);
-        for (int i = 0; i < 8; i++) {
-            Vector3f way = new Vector3f(Place.WAYS[i]).normalize().mul(17), end = way.add(0, Film.HANG_Y + 1.2f, Film.HANG_Z);
-            BlockHitResult hit = clip(mc, body, world(s, end.x, end.y, end.z), ClipContext.Block.COLLIDER);
-            p.firm[i] = hit.getType() == HitResult.Type.BLOCK && hit.getLocation().distanceTo(body) > 1.5;
-            if (p.firm[i]) {
-                p.holds[i] = film(s, hit.getLocation());
-            }
-        }
         Vec3 up = world(s, 0, 4.5f, 4);
         BlockHitResult roof = clip(mc, up, up.add(0, 24, 0), ClipContext.Block.COLLIDER);
-        boolean covered = roof.getType() == HitResult.Type.BLOCK;
-        p.ceiling = covered ? Math.max(5.5f, (float) (roof.getLocation().y - s.getY())) : 15;
+        p.ceiling = roof.getType() == HitResult.Type.BLOCK ? Math.max(5.5f, (float) (roof.getLocation().y - s.getY())) : 15;
         BlockPos here = BlockPos.containing(world(s, 0, 1.5f, p.start - 1));
         int light = Math.max(level.getBrightness(LightLayer.BLOCK, here), level.getBrightness(LightLayer.SKY, here) - level.getSkyDarken());
         p.day = Mth.clamp(LightTexture.getBrightness(level.dimensionType(), light) * 1.05f + .06f, .12f, 1);
-        stones(mc, s, p, covered);
+        stones(mc, s, p);
         return p;
     }
 
-    /** Copies of blocks one can see from within: some of the ground for those that turn about the Nexus, some from everywhere, some from overhead. */
-    private static void stones(Minecraft mc, NexusScene s, Place p, boolean covered) {
-        List<BlockPos> low = new ArrayList<>(), all = new ArrayList<>(), high = new ArrayList<>();
-        BlockPos mid = BlockPos.containing(world(s, 0, 0, 4));
-        int top = Math.min(20, (int) p.ceiling + 2);
-        for (BlockPos q : BlockPos.betweenClosed(mid.offset(-15, -3, -15), mid.offset(15, top, 15))) {
+    /** Copies of a few blocks of the ground round about. */
+    private static void stones(Minecraft mc, NexusScene s, Place p) {
+        List<BlockPos> from = new ArrayList<>();
+        BlockPos mid = BlockPos.containing(world(s, 0, 0, 3));
+        for (BlockPos q : BlockPos.betweenClosed(mid.offset(-9, -3, -9), mid.offset(9, 2, 9))) {
             BlockState b = mc.level.getBlockState(q);
-            if (b.isAir() || b.getRenderShape() != RenderShape.MODEL || b.hasBlockEntity() || !b.isSolidRender(mc.level, q)) {
-                continue;
-            }
-            boolean over = open(mc, q.above()), under = open(mc, q.below()), beside = open(mc, q.north()) || open(mc, q.south()) || open(mc, q.east()) || open(mc, q.west());
-            if (!over && !under && !beside) {
+            if (b.isAir() || b.getRenderShape() != RenderShape.MODEL || b.hasBlockEntity() || !b.isSolidRender(mc.level, q) || mc.level.getBlockState(q.above()).isSolidRender(mc.level, q.above())) {
                 continue;
             }
             Vector3f at = film(s, Vec3.atCenterOf(q));
-            float r = Mth.sqrt(at.x * at.x + at.z * at.z);
-            if (over && at.y < 2 && r > 2.5f && r < 9) {
-                low.add(q.immutable());
-            }
-            if (under && at.y > p.ceiling - 3 && covered) {
-                high.add(q.immutable());
-            }
-            if (r > 3) {
-                all.add(q.immutable());
+            float r = Mth.sqrt(at.x * at.x + (at.z - 3) * (at.z - 3));
+            // (none under them, nor under the Nexus)
+            if (r < 9 && Math.abs(at.x) > 1.2f) {
+                from.add(q.immutable());
             }
         }
         RandomSource random = RandomSource.create(s.seed());
-        pick(mc, s, p, low, 38, Place.Stone.CIRCLES, random, false);
-        pick(mc, s, p, all, 120, Place.Stone.PARTS, random, false);
-        pick(mc, s, p, high.isEmpty() ? low.isEmpty() ? all : low : high, 120, Place.Stone.FALLS, random, high.isEmpty());
-    }
-
-    private static boolean open(Minecraft mc, BlockPos q) {
-        return !mc.level.getBlockState(q).isSolidRender(mc.level, q);
-    }
-
-    private static void pick(Minecraft mc, NexusScene s, Place p, List<BlockPos> from, int many, int role, RandomSource random, boolean sky) {
-        for (int i = 0; i < many && !from.isEmpty(); i++) {
-            // (one that falls may be the copy of any: there are not always enough overhead)
-            BlockPos q = role == Place.Stone.FALLS ? from.get(random.nextInt(from.size())) : from.remove(random.nextInt(from.size()));
+        for (int i = 0; i < 26 && !from.isEmpty(); i++) {
+            BlockPos q = from.remove(random.nextInt(from.size()));
             Place.Stone stone = new Place.Stone();
-            stone.role = role;
             stone.seed = random.nextFloat() * 900 + 1;
             stone.home.set(film(s, Vec3.atCenterOf(q)));
-            if (sky) {
-                float a = random.nextFloat() * Mth.TWO_PI, r = 14 * Mth.sqrt(random.nextFloat());
-                stone.home.set(Mth.sin(a) * r, p.ceiling - .5f, 4 + Mth.cos(a) * r);
-            }
             stone.picture = TextureAtlas.LOCATION_BLOCKS;
             faces(mc, s, q, stone);
             if (!stone.faces.isEmpty()) {
@@ -532,6 +499,7 @@ public final class NexusShow {
         set("Heart", s.heart);
         set("HeartR", s.hr);
         set("HeartG", s.hg);
+        set("High", s.high);
         set("Flash", s.flash);
         set("Gain", Mth.clamp(.85f / place.day, .9f, 3.4f));
         set("Near", near);
@@ -570,12 +538,13 @@ public final class NexusShow {
             int bar = Math.round(h * .115f * Film.on(t, 0, .9f));
             g.fill(0, 0, w, bar, 0xFF000000);
             g.fill(0, h - bar, w, h, 0xFF000000);
-            float white = Math.min(.92f, 1.1f * Film.hit(t, Film.DROP, .12f) + .35f * Film.hit(t, Film.CRACK, .06f)), black = Math.max(1 - Film.on(t, 0, .6f), Film.on(t, Film.NIGHT, Film.NIGHT + .22f));
+            float white = .55f * Film.hit(t, Film.DROP, .16f) + .30f * Film.hit(t, Film.THROWN, .07f), black = Math.max(1 - Film.on(t, 0, 1.2f), Film.on(t, Film.NIGHT, Film.NIGHT + .8f));
             if (white > .01f) {
-                g.fill(0, bar, w, h - bar, (int) (white * 255) << 24 | 0xF4ECFF);
+                g.fill(0, bar, w, h - bar, (int) (white * 255) << 24 | 0xF2F5FF);
             }
-            line(mc, g, t, w, h - bar - 16);
-            float hint = Film.on(t, 1.2f, 1.8f) * (1 - Film.on(t, 5, 5.6f));
+            murmur(mc, g, t, w, bar + 7);
+            line(mc, g, t, w, h - bar - 20);
+            float hint = Film.on(t, 1.2f, 1.8f) * (1 - Film.on(t, 6, 6.6f));
             if (hint > .02f || asks > 0) {
                 Component text = Component.translatable("rp.arcanes_oublies.nexus.skip", mc.options.keyShift.getTranslatedKeyMessage());
                 int x = w - 8 - mc.font.width(text), y = h - bar / 2 - 4, k = (int) (Math.max(hint, asks > 0 ? 1 : 0) * 150);
@@ -598,17 +567,61 @@ public final class NexusShow {
         }
     }
 
-    /** The one thing they say in it, written as it is said. */
+    /** Who speaks is known by the colour: green for whoever plays it, a green gone grey for their reflection. */
+    private static final int THEIRS = 0x5CF08E, REFLECTED = 0x9DB3A5;
+
+    /** What is said: from when, until when, by whom, what. */
+    private record Line(float from, float to, int who, String what) {}
+
+    private static final Line[] LINES = {
+            new Line(Film.SAYS, 17.2f, THEIRS, "uniform"), new Line(Film.NO, 55.3f, THEIRS, "no"), new Line(Film.SNAPS - .1f, 58.3f, THEIRS, "no_louder"), new Line(Film.LET_GO, 61.7f, THEIRS, "let_go"),
+            new Line(Film.USELESS, 65.6f, REFLECTED, "useless"), new Line(Film.REFUSES, 68.2f, THEIRS, "never"), new Line(Film.LOST, 76.2f, REFLECTED, "lost"), new Line(Film.ALL_BUT, 89.2f, REFLECTED, "all_but"),
+            new Line(Film.SPEAKS - .05f, 108.85f, THEIRS, "there"), new Line(108.95f, 109.95f, THEIRS, "in_the_end"), new Line(110.0f, 112.4f, THEIRS, "easy"),
+    };
+
+    /** What they say, written as it is said. */
     private static void line(Minecraft mc, GuiGraphics g, float t, int w, int y) {
-        float k = Film.on(t, Film.SPEAKS - .1f, Film.SPEAKS + .1f) * (1 - Film.on(t, 52.6f, 53.2f));
-        if (k <= .03f || scene == null || mc.player == null || scene.distanceTo(mc.player) > 32) {
+        if (scene == null || mc.player == null || scene.distanceTo(mc.player) > NexusScene.CREW) {
             return;
         }
-        String said = Component.translatable("rp.arcanes_oublies.nexus.line").getString();
-        // « Voilà... », a breath, then the rest
-        int first = said.indexOf(' '), n = first < 0 ? said.length() : t < Film.SPEAKS + .95f ? Math.min(first, (int) ((t - Film.SPEAKS) * 18)) : first + (int) ((t - Film.SPEAKS - .95f) * 24);
-        String shown = said.substring(0, Mth.clamp(n, 0, said.length()));
-        int x = (w - mc.font.width(said)) / 2;
-        g.drawString(mc.font, shown, x, y, (int) (k * 255) << 24 | 0xF2ECFF, true);
+        for (Line l : LINES) {
+            float k = Film.on(t, l.from - .05f, l.from + .1f) * (1 - Film.on(t, l.to - .25f, l.to));
+            if (k <= .03f) {
+                continue;
+            }
+            String said = Component.translatable("rp.arcanes_oublies.nexus.say." + l.what).getString(), shown = said.substring(0, Mth.clamp((int) ((t - l.from) * 24) + 1, 0, said.length()));
+            boolean them = l.who == REFLECTED;
+            Component text = them ? Component.literal(shown).withStyle(ChatFormatting.ITALIC) : Component.literal(shown);
+            int wide = mc.font.width(them ? Component.literal(said).withStyle(ChatFormatting.ITALIC) : Component.literal(said));
+            g.pose().pushPose();
+            g.pose().translate(w / 2f, y, 0);
+            g.pose().scale(1.25f, 1.25f, 1);
+            g.drawString(mc.font, text, -wide / 2, 0, (int) (k * 255) << 24 | l.who, true);
+            g.pose().popPose();
+        }
+    }
+
+    /** What the Nexus says, without end, and no one can read: grey, and black. It is quiet only when all is; and at the last one hears it again, from them. */
+    private static void murmur(Minecraft mc, GuiGraphics g, float t, int w, int y) {
+        float k = Film.on(t, 1.4f, 2.6f) * (t < Film.TOUCH ? 1 : 0) + Film.on(t, Film.CRACK, Film.CRACK + .5f) * (1 - Film.on(t, Film.HUSH - .25f, Film.HUSH)) + .8f * Film.on(t, 112.2f, 112.8f) * (1 - Film.on(t, Film.SHUT - .1f, Film.SHUT));
+        if (k <= .03f) {
+            return;
+        }
+        for (int row = 0; row < 2; row++) {
+            // One breath of it, then another; the second row between two of the first
+            float breath = 3.4f, at = t / breath + row * .5f, u = at - Mth.floor(at), seen = Film.on(u, 0, .2f) * (1 - Film.on(u, .75f, 1)) * k;
+            if (seen <= .03f) {
+                continue;
+            }
+            float seed = Mth.floor(at) * 13.7f + row * 5.1f;
+            MutableComponent text = Component.empty();
+            int words = 3 + (int) (4 * Film.hash(seed));
+            for (int i = 0; i < words; i++) {
+                int dark = Film.hash(seed + i * 3 + 1) > .55f ? 0x4A4A52 : 0x9A9AA4;
+                text.append(Component.literal("a".repeat(2 + (int) (7 * Film.hash(seed + i * 3)))).withStyle(Style.EMPTY.withObfuscated(true).withColor(dark))).append(Component.literal(" "));
+            }
+            int x = (w - mc.font.width(text)) / 2 + Math.round((Film.hash(seed + 50) - .5f) * w * .22f);
+            g.drawString(mc.font, text, x, y + row * 11, Math.max(8, (int) (seen * 200)) << 24 | 0xFFFFFF, true);
+        }
     }
 }

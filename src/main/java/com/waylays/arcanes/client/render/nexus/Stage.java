@@ -17,8 +17,6 @@ import org.joml.Vector3f;
  */
 final class Stage {
     static final int FULL = 0xF000F0;
-    /** How high the middle of the Nexus is. */
-    static final float HEART_Y = 4.0f;
 
     final PoseStack ps;
     final PoseStack.Pose p;
@@ -31,6 +29,8 @@ final class Stage {
     final Vector3f on;
     final float far;
     final float day, heart, flash, dusk;
+    /** How high the middle of the Nexus is. */
+    final float high;
     final float hr, hg, hb;
     /** A little more light, for whoever plays: one has to see them. */
     float fill;
@@ -49,12 +49,12 @@ final class Stage {
         this.day = Film.day(t);
         this.heart = Film.nexus(t);
         this.flash = Film.flash(t);
-        // Once all is dark the eye gets used to it a little
-        this.dusk = Mth.lerp(Film.on(t, Film.LIGHTS_OUT + .2f, Film.LIGHTS_OUT + 2.5f), .12f, .25f) + .22f * Film.on(t, Film.DROP + .5f, Film.STILL + 1) + .10f * Film.on(t, Film.LANDS, Film.LANDS + 2);
-        // White first; violet once it is broken; pale at the end
-        float broken = Film.on(t, Film.CRACK - .02f, Film.CRACK + .3f), after = Film.on(t, Film.DROP, Film.STILL);
-        hr = Mth.lerp(after, Mth.lerp(broken, .86f, .62f), .70f);
-        hg = Mth.lerp(after, Mth.lerp(broken, .82f, .34f), .72f);
+        this.high = Film.high(t);
+        // Once all is dark the eye gets used to it a little; and more once they are black, for them to be seen on it
+        this.dusk = Mth.lerp(Film.on(t, 30.6f, Film.CRACK), .05f, .24f) + .10f * Film.on(t, Film.THROWN, 36) + .22f * Film.on(t, 90, Film.HUSH) + .12f * Film.on(t, Film.DROP, Film.DROP + 1);
+        // A cold light, next to white: what it gives has no colour of its own
+        hr = .84f;
+        hg = .88f;
         hb = 1;
     }
 
@@ -76,9 +76,9 @@ final class Stage {
 
     /** {@code argb} as it is seen at (x, y, z) on a face turned to (nx, ny, nz). */
     int lit(int argb, float x, float y, float z, float nx, float ny, float nz) {
-        float dx = -x, dy = HEART_Y - y, dz = -z, d = Mth.sqrt(dx * dx + dy * dy + dz * dz) + .001f;
+        float dx = -x, dy = high - y, dz = -z, d = Mth.sqrt(dx * dx + dy * dy + dz * dz) + .001f;
         float turned = Math.max(0, (nx * dx + ny * dy + nz * dz) / d) * .8f + .2f, k = heart * turned * 2.3f / (1 + d * d / 60);
-        float low = dusk + fill, r = low * .78f + k * hr, g = low * .72f + k * hg, l = low + k * hb;
+        float low = dusk + fill, r = low * .86f + k * hr, g = low * .89f + k * hg, l = low + k * hb;
         float sun = day * place.day * (.72f + .28f * Math.max(0, ny) + .10f * nx * nx);
         r += sun;
         g += sun;
@@ -101,6 +101,14 @@ final class Stage {
         corner(c, b, ub, vb, lit(argb, b.x, b.y, b.z, nx, ny, nz));
         corner(c, d, ud, vd, lit(argb, d.x, d.y, d.z, nx, ny, nz));
         corner(c, e, ue, ve, lit(argb, e.x, e.y, e.z, nx, ny, nz));
+    }
+
+    /** The same, its own light, with a place in the picture for each corner. */
+    void flat(VertexConsumer c, Vector3f a, Vector3f b, Vector3f d, Vector3f e, float ua, float va, float ub, float vb, float ud, float vd, float ue, float ve, int ca, int cb, int cd, int ce) {
+        corner(c, a, ua, va, ca);
+        corner(c, b, ub, vb, cb);
+        corner(c, d, ud, vd, cd);
+        corner(c, e, ue, ve, ce);
     }
 
     /** The same, its own light: the colours as they are. */
