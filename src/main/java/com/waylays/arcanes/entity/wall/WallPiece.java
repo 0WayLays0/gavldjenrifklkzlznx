@@ -1,5 +1,8 @@
 package com.waylays.arcanes.entity.wall;
 
+import java.util.List;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.entity.projectile.Projectile;
 import com.waylays.arcanes.entity.SpellEffectEntity;
 import com.waylays.arcanes.registry.ModEntities;
 import com.waylays.arcanes.spells.SpellUtil;
@@ -42,9 +45,10 @@ import javax.annotation.Nullable;
  * <li>TOPPLE: it stands, shaking, its mortar heating, then topples forward flat onto everything before it, as long
  * as it is high, and bursts where it lands (the Great Rampart).</li>
  * </ul>
- * It never moves on its own: both sides work out where it is from its age, so it slides smoothly.
+ * It never moves on its own: both sides work out where it is from its age, so it slides smoothly. It is solid, whatever way it
+ * faces (see {@link Solid}): no one walks through, it pushes whoever is before it, and shots break on it.
  */
-public class WallPiece extends SpellEffectEntity {
+public class WallPiece extends SpellEffectEntity implements Solid {
     public enum Kind { SLAM, PUSH, BURST, HERD, TOPPLE }
 
     /** Ticks a block takes to fly into place; after the wall is built, ticks before a burst wall blows apart. */
@@ -184,11 +188,99 @@ public class WallPiece extends SpellEffectEntity {
         return built() + this.entityData.get(DATA_TRAVEL_TICKS);
     }
 
+    // ---------------------------------------------------------------- solid
+
+    /** Whether it stands, and stops whoever walks into it (one falling over crushes them instead). */
+    private boolean stands() {
+        return getShattered() < 0 && tilt(0) < .12f && !isRemoved();
+    }
+
+    /** How high column {@code c} is built. */
+    private float standing(int c) {
+        int rows = rows(), r = 0;
+        while (r < rows && tickCount >= cellDelay(c, r) + CELL_RISE) {
+            r++;
+        }
+        return r == rows ? getHeight() + (c % 2 == 0 || columns() == 1 ? .5f : 0) : r;
+    }
+
+    @Override
+    public void fills(AABB near, List<VoxelShape> out) {
+        if (!stands()) {
+            return;
+        }
+        Vec3 c = position().add(offset(0)), f = forward(), across = new Vec3(-f.z, 0, f.x);
+        double half = getWidth() * .5, far = half + 1;
+        if (!near.intersects(c.x - far, c.y, c.z - far, c.x + far, c.y + getHeight() + 1, c.z + far)) {
+            return;
+        }
+        // Small boxes side by side along it, each as thick as it is seen from the axes: turned, its faces are close to flat
+        boolean straight = Math.abs(f.x) < .02 || Math.abs(f.z) < .02;
+        int n = straight ? columns() : Math.max(columns(), Mth.ceil(getWidth() / .25f));
+        double step = getWidth() / n;
+        double thick = straight ? THICK * .5 : THICK * .5 / (Math.abs(f.x) + Math.abs(f.z));
+        for (int i = 0; i < n; i++) {
+            double s = -half + step * (i + .5);
+            // (its columns are drawn from the other hand)
+            int column = Mth.clamp((int) ((half - s) / getWidth() * columns()), 0, columns() - 1);
+            Vec3 p = c.add(across.scale(s));
+            double hx = straight ? Math.abs(f.x) * thick + Math.abs(across.x) * step * .5 : thick, hz = straight ? Math.abs(f.z) * thick + Math.abs(across.z) * step * .5 : thick;
+            Solid.All.box(p.x - hx, c.y, p.z - hz, p.x + hx, c.y + standing(column), p.z + hz, near, out);
+        }
+    }
+
+    /** Whoever it has come upon since the last tick is put back on the side they were on: it pushes them before it. */
+    private void shove() {
+        Vec3 f = forward(), c = position().add(offset(0)), was = position().add(offset(-1));
+        double half = getWidth() * .5, r = half + 2;
+        for (Entity e : level().getEntities(this, new AABB(c.x - r, c.y, c.z - r, c.x + r, c.y + getHeight(), c.z + r).minmax(new AABB(was, was)), Solid.All::moves)) {
+            Vec3 d = e.position().subtract(c);
+            double along = d.dot(f), out = THICK * .5 + Solid.All.reach(e, f), across = Math.abs(d.x * -f.z + d.z * f.x);
+            if (Math.abs(along) >= out - .02 || across > half + Solid.All.reach(e, new Vec3(-f.z, 0, f.x)) - .05 || e.getY() > c.y + getHeight() - .1 || e.getY() + e.getBbHeight() < c.y) {
+                continue;
+            }
+            double side = e.position().subtract(was).dot(f) >= 0 ? 1 : -1;
+            Solid.All.push(e, f.scale(side * out - along));
+        }
+    }
+
+    /** Shots break on it, but for its caster's own. */
+    private void stopShots(ServerLevel level) {
+        Vec3 f = forward(), c = position().add(offset(0));
+        double half = getWidth() * .5, r = half + 6;
+        for (Projectile shot : level.getEntitiesOfClass(Projectile.class, new AABB(c.x - r, c.y - 4, c.z - r, c.x + r, c.y + getHeight() + 4, c.z + r), p -> !p.isRemoved() && !p.onGround())) {
+            Entity by = shot.getOwner();
+            if (by != null && (by == getOwner() || SpellUtil.isAlly(getOwner(), by))) {
+                continue;
+            }
+            Vec3 d = shot.position().subtract(c), go = shot.getDeltaMovement();
+            double from = d.dot(f), speed = go.dot(f);
+            // Where on its way of this tick it meets the wall's middle
+            double t = Math.abs(from) < THICK * .5 + .1 ? 0 : Math.abs(speed) < 1.0E-4 ? -1 : -from / speed;
+            if (t < 0 || t > 1.1) {
+                continue;
+            }
+            Vec3 at = d.add(go.scale(t));
+            if (Math.abs(at.x * -f.z + at.z * f.x) < half + .2 && at.y > -.2 && at.y < getHeight() + .3) {
+                WallFx.dust(level, c.add(at), 6, .15);
+                WallFx.sound(level, c.add(at), SoundEvents.STONE_HIT, 1, .9f);
+                shot.discard();
+            }
+        }
+    }
+
     @Override
     public void tick() {
         super.tick();
+        if (stands()) {
+            Solid.All.mark(this);
+            shove();
+        }
         if (!(level() instanceof ServerLevel level)) {
             return;
+        }
+        if (stands() && tickCount >= CELL_RISE) {
+            stopShots(level);
         }
         int shattered = getShattered();
         if (shattered >= 0) {

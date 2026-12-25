@@ -24,7 +24,7 @@ parchemins de feu, de glace, etc. d'Iron's). La licence d'Iron's interdit de rep
 contient que les palettes de couleurs, et le jeu recolore lui-même le parchemin d'Iron's au chargement
 (`tools/scroll_assets.py`).
 
-**Invocations** (Sentinelles d'Or, Dragon d'Or, Bibliothèque Interdite, Pile Volante, Dragon d'Origami et tous les sorts
+**Invocations** (Sentinelles d'Or, Bibliothèque Interdite, Pile Volante, Dragon d'Origami et tous les sorts
 d'Errethys) : relancer le sort renvoie ses invocations (relance d'Iron's, instantanée et gratuite, visible sur
 l'écran) ; le temps de recharge démarre quand elles sont toutes parties (renvoyées, tuées ou à la fin de leur temps).
 
@@ -42,7 +42,6 @@ l'écran) ; le temps de recharge démarre quand elles sont toutes parties (renvo
 | **Armure Dorée** (Gilded Armor) | De l'or liquide monte le long du corps et durcit : armure en plus et une partie des dégâts renvoyée à l'attaquant. |
 | **Sentinelles d'Or** (Golden Sentinels) | 2 à 4 chevaliers d'or couronnés du soleil, qui sortent de l'or fondu et frappent tes ennemis. |
 | **Soleil d'Eldorado** (Sun of Eldorado, ultime) | La pierre du soleil sertie de rubis et d'émeraudes : ses rayons brûlent et changent en statues les ennemis frappés 5 fois, puis supernova d'or. |
-| **Dragon d'Or** (Golden Dragon, bonus légendaire) | Un soleil géant s'embrase dans le ciel et le Dragon d'Or d'Eldorado en sort : long dragon d'écailles d'or, cornes, crinière cramoisie, moustaches de lumière et perle de feu. Il chasse les ennemis du lanceur, crache de l'or fondu, s'enroule autour de sa proie, rugit, plonge, et finit en cascade de pièces. Relancer le sort le renvoie. |
 
 Livre : **Grimoire d'Or**. Focus de l'école : bloc d'or.
 
@@ -342,6 +341,9 @@ l'Oubliette, le Bastion et le rempart de la Forteresse sont faits de **vrais blo
 et les tirs s'y brisent. Ils ne se posent que dans l'air (ou l'herbe, la neige, l'eau...), jamais dans une
 construction ni là où le lanceur n'a pas le droit de construire, et à la fin le sol redevient exactement comme avant
 (même après un redémarrage du serveur). Un bloc cassé pendant le sort ne donne rien : il retombe en poussière.
+**Les murs qui bougent sont solides eux aussi** (Mur Éclaté, Murs Broyeurs, Charge du Rempart, Grand Rempart, Donjon qui se
+referme), de même que les tours de la Forteresse : ni joueur, ni créature, ni tir ne passe au travers, le lanceur non plus.
+Un mur qui avance **pousse** ceux qui sont devant ; on peut monter dessus.
 
 | Sort | Effet |
 |---|---|

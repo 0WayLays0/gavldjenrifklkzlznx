@@ -1,5 +1,6 @@
 package com.waylays.arcanes.gametest;
 
+import net.minecraft.world.entity.MoverType;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.entity.wall.BrickQuake;
 import com.waylays.arcanes.entity.wall.Citadel;
@@ -376,6 +377,30 @@ public final class WallGameTests {
             helper.assertTrue(hurt(husk), "no block of the siege struck the husk");
             cleanUp(helper);
             forced.forEach(chunk -> helper.getLevel().setChunkForced(chunk.x, chunk.z, false));
+        });
+    }
+
+    /** A wall that is no real block, turned askew: whoever walks into it is stopped all the same; and one that charges carries them before it. */
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "wall_solid", timeoutTicks = 90)
+    public static void movingWallsAreSolid(GameTestHelper helper) {
+        GameTestSetup.clearLeftovers(helper);
+        Witch caster = caster(helper, .5, .5);
+        Vec3 at = helper.absoluteVec(new Vec3(4.5, 2, 5.5));
+        WallPiece wall = WallPiece.raise(helper.getLevel(), caster, ModSpells.WALL_BURST.get(), WallPiece.Kind.BURST, at, 25, 5, 3, 0, 1, 0);
+        Husk husk = husk(helper, 4.5, 3);
+        Vec3 way = at.subtract(husk.position()).multiply(1, 0, 1).normalize().scale(.3);
+        for (int k = 0; k < WallPiece.BURST_DELAY - 4; k++) {
+            helper.runAfterDelay(wall.built() + 1 + k, () -> husk.move(MoverType.SELF, way));
+        }
+        helper.runAfterDelay(wall.built() + WallPiece.BURST_DELAY - 2, () -> {
+            double before = at.subtract(husk.position()).dot(wall.forward());
+            helper.assertTrue(before > .6 && before < 1.6, "the husk walked through the wall, or was stopped short of it: " + before);
+            wall.discard();
+            husk.move(MoverType.SELF, way.scale(4));
+            husk.move(MoverType.SELF, way.scale(4));
+            helper.assertTrue(at.subtract(husk.position()).dot(wall.forward()) < 0, "something stops the husk where there is no wall any more");
+            cleanUp(helper);
+            helper.succeed();
         });
     }
 }

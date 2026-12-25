@@ -12,6 +12,7 @@
   },
   "mixins": [
     "EntityRiderMixin",
+    "EntitySolidMixin",
     "LivingEntityWaterWalkMixin"
   ]
 }

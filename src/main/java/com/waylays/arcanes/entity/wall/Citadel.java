@@ -1,5 +1,7 @@
 package com.waylays.arcanes.entity.wall;
 
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.AABB;
 import com.waylays.arcanes.entity.SpellEffectEntity;
 import com.waylays.arcanes.registry.ModEntities;
 import com.waylays.arcanes.spells.SpellUtil;
@@ -32,7 +34,7 @@ import java.util.List;
  * one tower after another, while the caster stands behind them unshaken. Then the whole fortress blows apart outward,
  * its towers bursting and its wall crumbling, the blast throwing back everything around.
  */
-public class Citadel extends SpellEffectEntity {
+public class Citadel extends SpellEffectEntity implements Solid {
     public static final int TOWERS = 8;
     public static final int RADIUS = 9;
     public static final int WALL_HEIGHT = 4;
@@ -87,6 +89,21 @@ public class Citadel extends SpellEffectEntity {
         return t * (1 + .1f * Mth.sin(t * Mth.PI));
     }
 
+    /** Its towers are solid: two blocks square, whatever way they are turned. */
+    @Override
+    public void fills(AABB near, List<VoxelShape> out) {
+        if (getCollapsed() >= 0 || tickCount >= COLLAPSE) {
+            return;
+        }
+        for (int i = 0; i < TOWERS; i++) {
+            float up = Math.min(1, risen(i, 0));
+            if (up > .05f) {
+                Vec3 p = position().add(tower(i));
+                Solid.All.box(p.x - 1.05, p.y, p.z - 1.05, p.x + 1.05, p.y + up * TOWER_HEIGHT, p.z + 1.05, near, out);
+            }
+        }
+    }
+
     /** The tick it blew apart, or -1. */
     public int getCollapsed() {
         return this.entityData.get(DATA_COLLAPSED);
@@ -95,6 +112,9 @@ public class Citadel extends SpellEffectEntity {
     @Override
     public void tick() {
         super.tick();
+        if (getCollapsed() < 0) {
+            Solid.All.mark(this);
+        }
         if (!(level() instanceof ServerLevel level)) {
             return;
         }
