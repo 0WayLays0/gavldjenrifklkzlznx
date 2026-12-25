@@ -167,6 +167,28 @@ public final class PackDraws {
 
     // ---------------------------------------------------------------- the end of the world's picture
 
+    private static boolean told;
+
+    /**
+     * Before anything is drawn over the finished picture: that depth is looked at and marked, and all colours written, whatever the pack's last pass has left (its own are drawn on the whole screen, with
+     * none of that). Set the other way first: the game leaves out what it believes is so already.
+     */
+    public static void clean() {
+        if (!told && inUse()) {
+            told = true;
+            ArcanesOublies.LOGGER.info("[Pack] left by the shader pack: depth marked {}, looked at {} (by {}), blending {}", GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK), GL11.glIsEnabled(GL11.GL_DEPTH_TEST),
+                    GL11.glGetInteger(GL11.GL_DEPTH_FUNC), GL11.glIsEnabled(GL11.GL_BLEND));
+        }
+        RenderSystem.depthMask(false);
+        RenderSystem.depthMask(true);
+        RenderSystem.colorMask(false, false, false, false);
+        RenderSystem.colorMask(true, true, true, true);
+        RenderSystem.depthFunc(GL11.GL_ALWAYS);
+        RenderSystem.depthFunc(GL11.GL_LEQUAL);
+        RenderSystem.disableDepthTest();
+        RenderSystem.enableDepthTest();
+    }
+
     /** The pack's picture is made: all that was kept, in the order it came. */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void last(RenderLevelStageEvent event) {
@@ -178,7 +200,7 @@ public final class PackDraws {
         float[] colour = RenderSystem.getShaderColor().clone(), fog = RenderSystem.getShaderFogColor().clone();
         float start = RenderSystem.getShaderFogStart(), end = RenderSystem.getShaderFogEnd();
         FogShape shape = RenderSystem.getShaderFogShape();
-        RenderSystem.enableDepthTest();
+        clean();
         for (int i = 0; i < count; i++) {
             Kept k = KEPT.get(i);
             k.type.setupRenderState();

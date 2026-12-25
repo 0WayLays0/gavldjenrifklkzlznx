@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.VertexSorting;
 import com.mojang.math.Axis;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.client.render.SceneBuffers;
+import com.waylays.arcanes.client.render.pack.PackDraws;
 import com.waylays.arcanes.entity.KindScene;
 import com.waylays.arcanes.entity.nexus.NexusScene;
 import com.waylays.arcanes.network.NexusPackets;
@@ -428,7 +429,7 @@ public final class NexusShow {
         Matrix4f projection = new Matrix4f(RenderSystem.getProjectionMatrix());
         VertexSorting sorting = RenderSystem.getVertexSorting();
         RenderSystem.setProjectionMatrix(event.getProjectionMatrix(), VertexSorting.DISTANCE_TO_ORIGIN);
-        RenderSystem.enableDepthTest();
+        PackDraws.clean();
         FogRenderer.setupNoFog();
         try {
             ResourceLocation skin = DefaultPlayerSkin.getDefaultTexture();

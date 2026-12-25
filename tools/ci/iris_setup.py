@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Puts Iris, the Sodium it asks for and one shader pack into run/, for the CI job that looks at the mod under shader packs (.github/workflows/iris.yml). Nothing of theirs is kept in the repository.
 
-    python3 tools/ci/iris_setup.py <pack's name on Modrinth>
+    python3 tools/ci/iris_setup.py <pack's name on Modrinth, or none>
 """
 import json
 import os
@@ -37,11 +37,13 @@ def main():
     sodium = ask("project/sodium")["id"]
     asked = next((d["version_id"] for d in iris["dependencies"] if d["project_id"] == sodium and d["version_id"]), None)
     fetch(ask("version/" + asked) if asked else ask("project/sodium/version", loaders=["neoforge"], game_versions=[GAME])[0], "run/mods")
-    packs = ask("project/%s/version" % sys.argv[1], loaders=["iris"])
-    pack = fetch(next((v for v in packs if GAME in v["game_versions"]), packs[0]), "run/shaderpacks")
+    pack = ""
+    if sys.argv[1] != "none":
+        packs = ask("project/%s/version" % sys.argv[1], loaders=["iris"])
+        pack = fetch(next((v for v in packs if GAME in v["game_versions"]), packs[0]), "run/shaderpacks")
     os.makedirs("run/config", exist_ok=True)
     with open("run/config/iris.properties", "w") as f:
-        f.write("enableShaders=true\nshaderPack=%s\ndisableUpdateMessage=true\nmaxShadowRenderDistance=4\n" % pack)
+        f.write("enableShaders=%s\nshaderPack=%s\ndisableUpdateMessage=true\nmaxShadowRenderDistance=4\n" % ("true" if pack else "false", pack))
 
 
 main()

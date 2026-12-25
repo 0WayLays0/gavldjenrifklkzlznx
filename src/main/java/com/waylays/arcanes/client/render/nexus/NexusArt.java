@@ -455,7 +455,8 @@ final class NexusArt {
                     float u = ((seed + k) * 3 % 8) / 8f;
                     Vector3f c = new Vector3f(s.eye).sub(at).normalize().mul(.09f).add(at);
                     int hue = mix(BLACK, mix(PALE, 0xFFFFFFFF, 1 - shows), shows * left * .95f);
-                    sign(s, g, c, .15f, u, hue);
+                    // (near the eye, a hint of it: it is not to be read, nor to hide anyone)
+                    sign(s, g, c, .125f, u, far < 14 ? mix(BLACK, hue, .45f) : hue);
                 }
             } else if (k % 4 == 0 && gone <= 0) {
                 // It never quite stops smoking
