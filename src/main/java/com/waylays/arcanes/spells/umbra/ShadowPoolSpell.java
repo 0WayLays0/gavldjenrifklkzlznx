@@ -2,7 +2,6 @@ package com.waylays.arcanes.spells.umbra;
 
 import com.waylays.arcanes.entity.umbra.ShadeScene;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
-import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.api.spells.AutoSpellConfig;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.CastType;
@@ -19,9 +18,9 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Shadow Pool: the caster spills on the ground, no more than a pool of black with two points of white in it. So they run, faster
- * than anyone on foot, over the land and up walls; nothing touches them; those they go under are taken by the ankles, and what
- * they leave smeared behind them holds the feet of whoever steps in it. Cast again to get up, and throw off all those there.
+ * Shadow Pool: the caster spills on the ground, no more than a pool of black with two points of white in it. So they run, a
+ * little faster than on foot, over the land and up walls; nothing touches them; those they go under are taken by the ankles, and
+ * what they leave smeared behind them holds the feet of whoever steps in it. It harms no one. Cast again to get up.
  */
 @AutoSpellConfig
 @SuppressWarnings("unused")
@@ -45,7 +44,7 @@ public class ShadowPoolSpell extends UmbraSpell {
         if (there != null) {
             there.rise(entity);
         } else {
-            ShadeScene.pool(level, entity, this, spellLevel, duration(spellLevel), getPower(spellLevel, entity), false);
+            ShadeScene.pool(level, entity, this, spellLevel, duration(spellLevel), false);
             openRecast(this, spellLevel, entity, castSource, playerMagicData, duration(spellLevel));
         }
         super.onCast(level, spellLevel, entity, castSource, playerMagicData);
@@ -53,11 +52,10 @@ public class ShadowPoolSpell extends UmbraSpell {
 
     @Override
     protected List<MutableComponent> info(int spellLevel, LivingEntity caster) {
-        float p = getPower(spellLevel, caster);
         return List.of(Component.translatable("ui.irons_spellbooks.duration", Utils.timeFromTicks(duration(spellLevel), 1)),
                 Component.translatable("ui.arcanes_oublies.umbra.spilt"),
-                Component.translatable("ui.arcanes_oublies.umbra.under", Utils.stringTruncation(p * .5f, 1)),
-                Component.translatable("ui.arcanes_oublies.umbra.rises", Utils.stringTruncation(p, 1), Utils.stringTruncation(ShadeScene.RISEN, 1)));
+                Component.translatable("ui.arcanes_oublies.umbra.under"),
+                Component.translatable("ui.arcanes_oublies.umbra.rises", Utils.stringTruncation(ShadeScene.RISEN, 1)));
     }
 
     @Override

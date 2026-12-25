@@ -30,7 +30,7 @@ import java.util.Map;
 
 /**
  * Draws the hollow at work ({@link HollowScene}) with its shapes ({@link HollowArt}): hard, black. What it does
- * to a body is drawn in its place (UmbraClient, {@link Incarnate}); what it does to the picture, by {@link VoidSight}.
+ * to a body is drawn in its place (UmbraClient, {@link Other}); what it does to the picture, by {@link VoidSight}.
  */
 public class HollowSceneRenderer extends EntityRenderer<HollowScene> {
     /** What light there is: it goes last, over all that is black. */
@@ -56,7 +56,6 @@ public class HollowSceneRenderer extends EntityRenderer<HollowScene> {
         WaterMesh.View view = WaterViews.of(this.entityRenderDispatcher, e, pt);
         float age = e.age(pt);
         switch (e.getKind()) {
-            case INCARNATE -> incarnate(e, ps, dark, view, age, pt);
             case CUT -> cut(e, ps, dark, lights, view, age);
             case MONOLITH -> monolith(e, ps, dark, lights, view, age, pt);
             case RAIN -> rain(e, ps, dark, lights, age);
@@ -78,39 +77,6 @@ public class HollowSceneRenderer extends EntityRenderer<HollowScene> {
 
     private static Vector3f v(Vec3 a) {
         return a.toVector3f();
-    }
-
-    // ---------------------------------------------------------------- Void Incarnate
-
-    private void incarnate(HollowScene e, PoseStack ps, SceneBuffers b, WaterMesh.View view, float age, float pt) {
-        LivingEntity caster = e.caster();
-        if (caster == null) {
-            return;
-        }
-        float k = e.turned(pt), size = caster.getBbHeight() / 1.8f;
-        boolean own = UmbraSceneRenderer.own(caster);
-        if (!own) {
-            HollowArt.ink(ps, b, view, size * Incarnate.GRAND, age, k, e.getId() * 3);
-        }
-        // Flecks of what they were, going up; a gust of them as they go over, or come back
-        HollowArt.flecks(ps, b, own ? 22 : 64, (own ? 2.6f : 1.35f) * size, -.6f, 3.2f * size, .12f, age, .012f, e.getId() * 7, k);
-        float gust = 1 - Math.abs(k * 2 - 1);
-        if (gust > .02f && !own) {
-            HollowArt.flecks(ps, b, 90, .9f * size, 0, 2.4f * size, .20f, age, .06f, e.getId() * 11, gust);
-        }
-        float raised = e.sinceFlash(pt);
-        if (e.state() == 0 && raised < 10) {
-            // From the hand held out: rings of nothing, one after another, going where it points
-            Vector3f at = v(UmbraScene.palm(caster, pt).subtract(e.getPosition(pt))), way = v(e.aim());
-            Vector3f[] flat = HollowArt.plane(way);
-            for (int i = 0; i < 3; i++) {
-                float t = raised - i * 1.6f;
-                if (t > 0 && t < 7) {
-                    float r = .25f + t * .55f, w = .16f * (1 - t / 7);
-                    BossMesh.annulus(Dark.plain(b), ps.last(), new Vector3f(way).mul(.6f + t * 1.5f).add(at), flat[0], flat[1], r, r + w, 48, 1, 0, 0, Dark.BLACK, Dark.BLACK, HollowArt.FULL, true);
-                }
-            }
-        }
     }
 
     // ---------------------------------------------------------------- Severance

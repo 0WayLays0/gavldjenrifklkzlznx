@@ -77,14 +77,14 @@ public final class UmbraGameTests {
     }
 
     @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true)
-    public static void voidHasTwentySpells(GameTestHelper helper) {
+    public static void voidHasEighteenSpells(GameTestHelper helper) {
         int count = 0;
         for (DeferredHolder<AbstractSpell, ? extends AbstractSpell> entry : ModSpells.SPELLS.getEntries()) {
             if (SpellRegistry.getSpell(entry.getId()).getSchoolType() == ModSchools.UMBRA.get()) {
                 count++;
             }
         }
-        helper.assertTrue(count == 20, "expected 20 Void spells, found " + count);
+        helper.assertTrue(count == 18, "expected 18 Void spells, found " + count);
         helper.succeed();
     }
 
@@ -328,17 +328,16 @@ public final class UmbraGameTests {
         Witch w = caster(helper, 4.5, 4.5);
         IronGolem g = golem(helper, 5.4, 5.4);
         double speed = w.getAttributeValue(Attributes.MOVEMENT_SPEED);
-        ShadeScene s = ShadeScene.pool(helper.getLevel(), w, ModSpells.SHADOW_POOL.get(), 1, 30, 10, false);
+        ShadeScene s = ShadeScene.pool(helper.getLevel(), w, ModSpells.SHADOW_POOL.get(), 1, 30, false);
         helper.runAtTickTime(12, () -> {
-            helper.assertTrue(s.hides(0) && w.getAttributeValue(Attributes.MOVEMENT_SPEED) > speed * 3, "they are not a pool that runs");
+            double runs = w.getAttributeValue(Attributes.MOVEMENT_SPEED) / speed;
+            helper.assertTrue(s.hides(0) && runs > 1.3 && runs < 1.8, "they are not a pool that runs, or it runs too fast: " + runs);
             w.hurt(helper.getLevel().damageSources().mobAttack(g), 5);
             helper.assertTrue(!hurt(w), "a pool of black was struck");
-            helper.assertTrue(hurt(g) && g.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "the golem was not taken by the ankles");
+            helper.assertTrue(g.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "the golem was not taken by the ankles");
         });
-        float[] left = new float[1];
-        helper.runAtTickTime(28, () -> left[0] = g.getHealth());
-        helper.runAtTickTime(34, () -> helper.assertTrue(g.getHealth() < left[0] - 6, "getting up threw no one off: " + g.getHealth()));
         helper.runAtTickTime(34 + ShadeScene.RISES + 4, () -> {
+            helper.assertTrue(!hurt(g), "a pool of black harmed someone: " + g.getHealth());
             helper.assertTrue(ShadeScene.of(w, ShadeScene.Kind.POOL) == null, "they are a pool for ever");
             helper.assertTrue(Math.abs(w.getAttributeValue(Attributes.MOVEMENT_SPEED) - speed) < 1.0E-4, "they kept a pool's speed");
             GameTestSetup.clearLeftovers(helper);
@@ -365,26 +364,6 @@ public final class UmbraGameTests {
         });
     }
 
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "umbra_marionette", timeoutTicks = 120)
-    public static void heldByThreadsAndBroughtDown(GameTestHelper helper) {
-        GameTestSetup.clearLeftovers(helper);
-        Witch w = caster(helper, 4.5, 1.5);
-        IronGolem g = golem(helper, 4.5, 6);
-        double ground = g.getY();
-        ShadeScene s = ShadeScene.puppet(helper.getLevel(), w, g, ModSpells.MARIONETTE.get(), 1, 60, 6);
-        helper.assertTrue(ShadeScene.holding(g) == s, "no one is held");
-        double[] top = new double[1];
-        helper.onEachTick(() -> top[0] = Math.max(top[0], g.getY() - ground));
-        helper.runAtTickTime(6, s::bringDown);
-        helper.runAtTickTime(20, () -> helper.assertTrue(top[0] > 3, "the golem was not pulled up: " + top[0]));
-        helper.runAtTickTime(24, () -> helper.assertTrue(g.getHealth() < g.getMaxHealth() - 8, "the golem was not brought down: " + g.getHealth()));
-        helper.runAtTickTime(66, () -> {
-            helper.assertTrue(s.isRemoved() && !g.isPassenger(), "the threads do not break");
-            GameTestSetup.clearLeftovers(helper);
-            helper.succeed();
-        });
-    }
-
     @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "umbra_possession", timeoutTicks = 120)
     public static void theBodyStrikesAndIsStruckForThem(GameTestHelper helper) {
         GameTestSetup.clearLeftovers(helper);
@@ -405,7 +384,7 @@ public final class UmbraGameTests {
         helper.runAtTickTime(ShadeScene.GOES_IN + 16, () -> {
             float left = g.getHealth();
             s.leave(w);
-            helper.assertTrue(s.isRemoved() && !g.isPassenger(), "they do not come out");
+            helper.assertTrue(!s.active() && !g.isPassenger() && !ShadeScene.shadow(w), "they do not come out");
             helper.assertTrue(g.getHealth() < left - 4, "coming out does nothing to the golem");
             GameTestSetup.clearLeftovers(helper);
             helper.succeed();
@@ -416,7 +395,7 @@ public final class UmbraGameTests {
     public static void theirShadowWillNotLetThemDie(GameTestHelper helper) {
         GameTestSetup.clearLeftovers(helper);
         Witch w = caster(helper, 4.5, 4.5);
-        ShadeScene.wake(helper.getLevel(), w, ModSpells.UNDYING.get(), 1, 400, 4);
+        ShadeScene.wake(helper.getLevel(), w, ModSpells.UNDYING.get(), 1, 400);
         helper.runAtTickTime(5, () -> {
             w.hurt(helper.getLevel().damageSources().generic(), 1000);
             helper.assertTrue(w.isAlive() && w.getHealth() > w.getMaxHealth() * .5f, "they died: " + w.getHealth());
@@ -469,30 +448,6 @@ public final class UmbraGameTests {
         shot.setDeltaMovement(way);
         helper.getLevel().addFreshEntity(shot);
         return shot;
-    }
-
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "umbra_incarnate", timeoutTicks = 120)
-    public static void hollowTheyAreUntouchedAndErase(GameTestHelper helper) {
-        GameTestSetup.clearLeftovers(helper);
-        Witch w = caster(helper, 4.5, 1.5);
-        Pig p = pig(helper, 4.5, 5.5);
-        HollowScene s = HollowScene.incarnate(helper.getLevel(), w, ModSpells.VOID_INCARNATE.get(), 1, 4, 60);
-        Arrow[] shot = new Arrow[1];
-        helper.runAtTickTime(16, () -> {
-            helper.assertTrue(HollowScene.on(w, HollowScene.Kind.INCARNATE) == s, "the caster is not hollow");
-            shot[0] = shotAt(helper, p, w.getEyePosition().add(0, 0, 1.6), new Vec3(0, 0, -.6));
-        });
-        helper.runAtTickTime(20, () -> {
-            helper.assertTrue(shot[0].isRemoved(), "the arrow is still there");
-            helper.assertTrue(!hurt(w), "an arrow struck someone who is not there");
-            helper.assertTrue(s.gesture(w) == 1, "the hand raised took no one");
-        });
-        helper.runAtTickTime(34, () -> helper.assertTrue(hurt(p), "the gesture did not erase the pig"));
-        helper.runAtTickTime(60 + HollowScene.LEAVING + 6, () -> {
-            helper.assertTrue(s.isRemoved(), "they are hollow for ever");
-            GameTestSetup.clearLeftovers(helper);
-            helper.succeed();
-        });
     }
 
     @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "umbra_halo", timeoutTicks = 140)

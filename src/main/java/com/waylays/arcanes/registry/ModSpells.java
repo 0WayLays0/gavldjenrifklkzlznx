@@ -665,13 +665,11 @@ public final class ModSpells {
     // The Void's Reflection: the caster's black double
     public static final DeferredHolder<AbstractSpell, AbstractSpell> BLACK_DOPPELGANGER = register(new com.waylays.arcanes.spells.umbra.BlackDoppelgangerSpell());
     // The void at its barest: hard, black, without smoke
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> VOID_INCARNATE = register(new com.waylays.arcanes.spells.umbra.VoidIncarnateSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> BLACK_HALO = register(new com.waylays.arcanes.spells.umbra.BlackHaloSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> THE_OTHER = register(new com.waylays.arcanes.spells.umbra.TheOtherSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> PASSING_SHADOW = register(new com.waylays.arcanes.spells.umbra.PassingShadowSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> SHADOW_POOL = register(new com.waylays.arcanes.spells.umbra.ShadowPoolSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> HARROW = register(new com.waylays.arcanes.spells.umbra.HarrowSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> MARIONETTE = register(new com.waylays.arcanes.spells.umbra.MarionetteSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> POSSESSION = register(new com.waylays.arcanes.spells.umbra.PossessionSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> UNDYING = register(new com.waylays.arcanes.spells.umbra.UndyingSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> SEVERANCE = register(new com.waylays.arcanes.spells.umbra.SeveranceSpell());

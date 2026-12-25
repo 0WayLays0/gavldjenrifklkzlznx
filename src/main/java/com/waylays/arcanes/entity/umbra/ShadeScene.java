@@ -55,27 +55,26 @@ import java.util.Map;
  * Shadows at work: one's own, that one goes down into; another's, that one gets hold of.
  * <ul>
  * <li>{@link Kind#POOL}: the caster no more than a spill of black on the ground (Shadow Pool): nothing touches them, they run
- * over the land, up walls, through the least gap, and leave themselves smeared behind them, where feet sink.</li>
+ * over the land, up walls, through the least gap, and leave themselves smeared behind them, where feet sink. It harms no one.</li>
  * <li>{@link Kind#WAKE}: a shadow that will not let its caster die (Undying): killed, they go down into it, and get up again.</li>
  * <li>{@link Kind#HARROW}: a foe taken by the throat and dragged over the ground and up walls (Harrow), thrown at the sky, met
  * there, and driven into the earth.</li>
- * <li>{@link Kind#PUPPET}: a foe held by their shadow (Marionette): where it is pulled, they go.</li>
  * <li>{@link Kind#POSSESS}: the caster gone into a foe's shadow (Possession): the foe's body walks as they walk, and strikes whom they strike.</li>
  * </ul>
  */
 public class ShadeScene extends SpellEffectEntity {
-    public enum Kind { POOL, WAKE, HARROW, PUPPET, POSSESS }
+    public enum Kind { POOL, WAKE, HARROW, POSSESS }
 
-    /** Shadow Pool: how long to melt, to rise again; how long what they leave behind stays, how wide it is; how far rising strikes; how much faster. */
+    /** Shadow Pool: how long to melt, to rise again; how long what they leave behind stays, how wide it is; how far rising throws people off; how much faster than on foot. */
     public static final int MELTS = 6, RISES = 9, TRAIL = 110;
-    public static final float SMEAR = 1.0f, RISEN = 4.2f, RUNS = 2.7f;
+    public static final float SMEAR = 1.0f, RISEN = 4.2f, RUNS = .55f;
+    /** In place of a victim: the pool of one who should be dead. */
+    private static final int UNDYING = -2;
     /** Harrow: how fast they are dragged; how high they are thrown, for how long; how long coming down takes, how long the ground shows it; what each is worth. */
     public static final float DRAGS = 1.1f, SKYWARD = 17, SCRAPE = .22f, WALLED = .9f, DRIVEN = 3, DRIVEN_R = 5.5f;
     public static final int TOSS = 14, DOWN = 6, BROKEN = 80;
-    /** Marionette: how far at most, how fast, what being dashed against something is worth, brought down by the caster's hand. */
-    public static final float STRINGS = 18, JERK = 1.9f, DASHED = 1.1f, BROUGHT_DOWN = 2.2f;
-    /** Possession: how long to go in; what coming out does; how long between two blows. */
-    public static final int GOES_IN = 9, AGAIN = 8;
+    /** Possession: how long to go in; how long the last of it is to be seen; what coming out does; how long between two blows. */
+    public static final int GOES_IN = 9, AGAIN = 8, OUT = 14;
     public static final float OUT_OF = 1.6f, THEIR_BLOW = .6f;
 
     /** What is left on the ground where it went, for the renderer: where, which way it lies, since when; its rim, worked out once. */
@@ -101,9 +100,9 @@ public class ShadeScene extends SpellEffectEntity {
     private static final EntityDataAccessor<Integer> DATA_BORN = SynchedEntityData.defineId(ShadeScene.class, EntityDataSerializers.INT);
     /** When its state last changed. */
     private static final EntityDataAccessor<Integer> DATA_FLASH = SynchedEntityData.defineId(ShadeScene.class, EntityDataSerializers.INT);
-    /** The pool: 1 rising out of it, 2 only what it left. Harrow: 1 thrown, 2 coming down, 3 down. Marionette: 1 brought down. Possession: 1 within. */
+    /** The pool: 1 rising out of it, 2 only what it left. Harrow: 1 thrown, 2 coming down, 3 down. Possession: 1 within, 2 come out. */
     private static final EntityDataAccessor<Integer> DATA_STATE = SynchedEntityData.defineId(ShadeScene.class, EntityDataSerializers.INT);
-    /** Harrow: where the caster was, then the ground they are driven into. Possession: where the caster was. */
+    /** Where the caster was; Harrow: then the ground they are driven into; Possession: then where they came out. */
     private static final EntityDataAccessor<Vector3f> DATA_FROM = SynchedEntityData.defineId(ShadeScene.class, EntityDataSerializers.VECTOR3);
     /** Harrow: how high it goes. Possession: where the foe was. */
     private static final EntityDataAccessor<Vector3f> DATA_TO = SynchedEntityData.defineId(ShadeScene.class, EntityDataSerializers.VECTOR3);
@@ -119,21 +118,21 @@ public class ShadeScene extends SpellEffectEntity {
     private float power = 1;
     /** It has let its victim go. */
     private boolean lettingGo;
-    /** The pool of one who should be dead: it gives them strength as they rise. */
-    private boolean undying;
     /** Server: where it has been, and when. */
     private final List<Vec3> path = new ArrayList<>();
     private final List<Integer> pathAt = new ArrayList<>();
     /** Server: when each was last struck by the way. */
     private final Map<Integer, Integer> brushed = new HashMap<>();
-    /** Marionette: how fast its victim goes, how far off they are held. */
-    private Vec3 pace = Vec3.ZERO;
-    private double held;
     private int struckLast = -100;
     /** Client: what it left behind it. */
     public final List<Smear> trail = new ArrayList<>();
     @Nullable
     private Vec3 smeared;
+    /** Client: which way the shape in the spill lies (its yaw), how fast it runs (0 to 1), and a tick ago; when a click last struck; what the renderer keeps. */
+    public float heading = Float.NaN, headingO, flow, flowO;
+    public long swung = -100;
+    @Nullable
+    public Object cache;
     /** Client, Harrow: how flat on their back the one dragged is (0: against a wall), and was a tick ago. */
     public float lying = 1, lyingO = 1;
 
@@ -241,8 +240,20 @@ public class ShadeScene extends SpellEffectEntity {
         return switch (getKind()) {
             case POOL -> state() < 2;
             case HARROW -> state() < 3;
-            default -> true;
+            case POSSESS -> state() < 2;
+            case WAKE -> true;
         };
+    }
+
+    /** Whether it is the pool of one who should be dead: it gives them strength as they rise. */
+    public boolean undying() {
+        return getKind() == Kind.POOL && entityData.get(DATA_VICTIM) == UNDYING;
+    }
+
+    /** Whether {@code e} may be a shadow just now, spilt or within someone: told by what is put on their pace, at no cost, on either side. */
+    public static boolean shadow(LivingEntity e) {
+        AttributeInstance pace = e.getAttribute(Attributes.MOVEMENT_SPEED);
+        return pace != null && (pace.hasModifier(RUN) || pace.hasModifier(WITHIN));
     }
 
     /** How far down into the ground the caster of a pool is (0: standing, 1: gone). */
@@ -263,7 +274,7 @@ public class ShadeScene extends SpellEffectEntity {
     /** The scene of {@code kind} {@code caster} has at work, if any (either side). */
     @Nullable
     public static ShadeScene of(LivingEntity caster, Kind kind) {
-        for (ShadeScene s : caster.level().getEntitiesOfClass(ShadeScene.class, caster.getBoundingBox().inflate(kind == Kind.PUPPET ? 48 : 24),
+        for (ShadeScene s : caster.level().getEntitiesOfClass(ShadeScene.class, caster.getBoundingBox().inflate(24),
                 s -> !s.isRemoved() && s.active() && s.getKind() == kind && s.entityData.get(DATA_CASTER) == caster.getId())) {
             return s;
         }
@@ -399,7 +410,6 @@ public class ShadeScene extends SpellEffectEntity {
             case POOL -> pool(caster);
             case WAKE -> wake(caster);
             case HARROW -> harrow(caster);
-            case PUPPET -> puppet(caster);
             case POSSESS -> possess(caster);
         }
     }
@@ -410,7 +420,7 @@ public class ShadeScene extends SpellEffectEntity {
         if (!level().isClientSide && !isRemoved()) {
             letGo();
             LivingEntity caster = getLivingOwner();
-            if (caster != null) {
+            if (caster != null && active()) {
                 over(caster);
             }
         }
@@ -426,7 +436,6 @@ public class ShadeScene extends SpellEffectEntity {
                 UmbraSpell.closeRecast(ModSpells.SHADOW_POOL.get(), caster);
             }
             case HARROW -> UmbraSpell.closeRecast(ModSpells.HARROW.get(), caster);
-            case PUPPET -> UmbraSpell.closeRecast(ModSpells.MARIONETTE.get(), caster);
             case POSSESS -> {
                 modify(caster, Attributes.MOVEMENT_SPEED, WITHIN, 0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
                 UmbraSpell.closeRecast(ModSpells.POSSESSION.get(), caster);
@@ -438,9 +447,11 @@ public class ShadeScene extends SpellEffectEntity {
 
     // ---------------------------------------------------------------- Shadow Pool
 
-    public static ShadeScene pool(Level level, LivingEntity caster, @Nullable AbstractSpell spell, int spellLevel, int life, float power, boolean undying) {
-        ShadeScene s = spawn(level, caster, null, spell, spellLevel, Kind.POOL, caster.position(), caster.position(), caster.position(), life, power);
-        s.undying = undying;
+    public static ShadeScene pool(Level level, LivingEntity caster, @Nullable AbstractSpell spell, int spellLevel, int life, boolean undying) {
+        ShadeScene s = spawn(level, caster, null, spell, spellLevel, Kind.POOL, caster.position(), caster.position(), caster.position(), life, 0);
+        if (undying) {
+            s.entityData.set(DATA_VICTIM, UNDYING);
+        }
         if (caster.isPassenger()) {
             caster.stopRiding();
         }
@@ -471,9 +482,8 @@ public class ShadeScene extends SpellEffectEntity {
                 pathAt.add(tickCount);
             }
             for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(.7, .4, .7), e -> e.isAlive() && !e.isSpectator() && !SpellUtil.isAlly(caster, e))) {
-                // Gone under them, however tall they are: something takes them by the ankles
+                // Gone under them, however tall they are: something takes them by the ankles, and does no more
                 if (fresh(e, 16)) {
-                    hurt(e, power * .5f);
                     effect(e, MobEffects.MOVEMENT_SLOWDOWN, 40, 4);
                     soundAt(e.position(), ModSounds.VOID_CUT.get(), .9f, 1.4f);
                 }
@@ -502,9 +512,6 @@ public class ShadeScene extends SpellEffectEntity {
                 for (Vec3 p : path) {
                     if (Math.abs(p.y - e.getY()) < .9 && p.subtract(e.position()).horizontalDistanceSqr() < SMEAR * SMEAR) {
                         effect(e, MobEffects.MOVEMENT_SLOWDOWN, 14, 3);
-                        if (tickCount % 10 == 0) {
-                            hurt(e, power * .15f);
-                        }
                         break;
                     }
                 }
@@ -515,7 +522,7 @@ public class ShadeScene extends SpellEffectEntity {
         }
     }
 
-    /** Up out of the black, and all those there thrown off. */
+    /** Up out of the black, and all those there thrown off, unharmed. */
     public void rise(LivingEntity caster) {
         if (getKind() != Kind.POOL || state() != 0) {
             return;
@@ -523,14 +530,13 @@ public class ShadeScene extends SpellEffectEntity {
         setState(1);
         Vec3 at = caster.position();
         for (LivingEntity e : enemies(RISEN, at)) {
-            if (hurt(e, power)) {
-                drive(e, e.position().subtract(at), .55, .75);
-            }
+            drive(e, e.position().subtract(at), .55, .5);
         }
-        burst(at.add(0, .8, 0), 2.3f);
+        burst(at.add(0, .8, 0), undying() ? 2.3f : 1.5f);
         sound(ModSounds.VOID_INCARNATE.get(), 1.6f, 1.3f);
         SpellUtil.cameraShake(level(), at, 8, 14);
-        if (undying) {
+        if (undying()) {
+            dash(at);
             effect(caster, MobEffects.DAMAGE_BOOST, 300, 3);
             effect(caster, MobEffects.MOVEMENT_SPEED, 300, 1);
             effect(caster, MobEffects.DAMAGE_RESISTANCE, 300, 1);
@@ -540,12 +546,12 @@ public class ShadeScene extends SpellEffectEntity {
 
     // ---------------------------------------------------------------- Undying
 
-    public static ShadeScene wake(Level level, LivingEntity caster, AbstractSpell spell, int spellLevel, int life, float power) {
+    public static ShadeScene wake(Level level, LivingEntity caster, AbstractSpell spell, int spellLevel, int life) {
         ShadeScene old = of(caster, Kind.WAKE);
         if (old != null) {
             old.discard();
         }
-        ShadeScene s = spawn(level, caster, null, spell, spellLevel, Kind.WAKE, caster.position(), caster.position(), caster.position(), life, power);
+        ShadeScene s = spawn(level, caster, null, spell, spellLevel, Kind.WAKE, caster.position(), caster.position(), caster.position(), life, 0);
         s.sound(ModSounds.VOID_HUSH.get(), 1.4f, .7f);
         return s;
     }
@@ -568,7 +574,7 @@ public class ShadeScene extends SpellEffectEntity {
             }
         }
         soundAt(caster.position(), ModSounds.VOID_HUSH.get(), 3, .8f);
-        return pool(level(), caster, spell, spellLevel, 70, power, true);
+        return pool(level(), caster, spell, spellLevel, 70, true);
     }
 
     // ---------------------------------------------------------------- Harrow
@@ -769,78 +775,6 @@ public class ShadeScene extends SpellEffectEntity {
         SpellUtil.cameraShake(level(), at, 16, 34);
     }
 
-    // ---------------------------------------------------------------- Marionette
-
-    public static ShadeScene puppet(Level level, LivingEntity caster, LivingEntity victim, AbstractSpell spell, int spellLevel, int life, float power) {
-        ShadeScene s = spawn(level, caster, victim, spell, spellLevel, Kind.PUPPET, victim.position(), victim.position(), victim.position(), life, power);
-        s.held = Mth.clamp(victim.position().distanceTo(caster.position()), 4, STRINGS);
-        s.take(victim);
-        s.sound(ModSounds.VOID_DOUBLE.get(), 1.8f, .8f);
-        return s;
-    }
-
-    private void puppet(LivingEntity caster) {
-        LivingEntity victim = victim();
-        if (victim == null || !victim.isAlive() || victim.getVehicle() != this || tickCount >= getLife() || distanceToSqr(caster) > 60 * 60) {
-            discard();
-            return;
-        }
-        victim.resetFallDistance();
-        Vec3 here = position(), v;
-        float since = sinceFlash(0);
-        if (state() == 1) {
-            v = since < 6 ? new Vec3(0, .9, 0) : new Vec3(0, -2.4, 0);
-        } else {
-            Vec3 eye = caster.getEyePosition(), look = caster.getLookAngle();
-            BlockHitResult hit = level().clip(new ClipContext(eye, eye.add(look.scale(held)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
-            Vec3 want = hit.getLocation().subtract(0, victim.getBbHeight() * .5, 0).subtract(here).scale(.45);
-            v = pace.lerp(want, .6);
-            v = v.length() > JERK ? v.normalize().scale(JERK) : v;
-        }
-        AABB box = victim.getDimensions(victim.getPose()).makeBoundingBox(here).deflate(.02);
-        Vec3 went = Entity.collideBoundingBox(victim, v, box, level(), List.of());
-        setPos(here.x + went.x, here.y + went.y, here.z + went.z);
-        pace = went;
-        Vec3 mid = position().add(0, victim.getBbHeight() * .5, 0);
-        if (went.length() > .5) {
-            for (LivingEntity e : enemies(1.6, mid)) {
-                // Thrown at their own
-                if (e != victim && fresh(e, 10)) {
-                    hurt(e, power * .7f);
-                    drive(e, went, .9, .35);
-                }
-            }
-        }
-        double lost = v.subtract(went).length();
-        boolean down = state() == 1 && since >= 6 && (lost > .3 || since > 24);
-        if (down || state() == 0 && lost > .55 && tickCount - struckLast > 7) {
-            struckLast = tickCount;
-            Vec3 way = v.normalize(), on = mid.add(way.x * victim.getBbWidth() * .5, way.y * victim.getBbHeight() * .5, way.z * victim.getBbWidth() * .5);
-            dash(on);
-            hurt(victim, power * (down ? BROUGHT_DOWN : DASHED * (float) Math.min(1.4, .3 + lost)));
-            if (down) {
-                for (LivingEntity e : enemies(3.4, on)) {
-                    if (e != victim) {
-                        hurt(e, power);
-                        drive(e, e.position().subtract(on), .6, .5);
-                    }
-                }
-                rubble(on, 60, 1, .3);
-                setState(0);
-            }
-            burst(on, down ? 2.3f : 1.2f);
-            SpellUtil.cameraShake(level(), on, down ? 10 : 5, 18);
-        }
-    }
-
-    /** Its shadow struck on the ground: up, and down. */
-    public void bringDown() {
-        if (getKind() == Kind.PUPPET && state() == 0) {
-            setState(1);
-            sound(ModSounds.VOID_CUT.get(), 1.6f, .7f);
-        }
-    }
-
     // ---------------------------------------------------------------- Possession
 
     public static ShadeScene possess(Level level, LivingEntity caster, LivingEntity victim, AbstractSpell spell, int spellLevel, int life, float power) {
@@ -852,11 +786,19 @@ public class ShadeScene extends SpellEffectEntity {
             mob.setTarget(null);
         }
         effect(victim, ModEffects.STUNNED, GOES_IN, 0);
+        // (Hardly anything: they go at their own pace; but it tells all who ask that they are within someone)
+        modify(caster, Attributes.MOVEMENT_SPEED, WITHIN, .02, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         s.sound(ModSounds.VOID_NOWHERE.get(), 1.6f, 1.2f);
         return s;
     }
 
     private void possess(LivingEntity caster) {
+        if (state() == 2) {
+            if (sinceFlash(0) >= OUT) {
+                discard();
+            }
+            return;
+        }
         LivingEntity victim = victim();
         if (victim == null || !victim.isAlive() || state() == 1 && victim.getVehicle() != this) {
             burst(caster.position().add(0, .9, 0), 1.6f);
@@ -873,7 +815,6 @@ public class ShadeScene extends SpellEffectEntity {
             caster.teleportTo(at.x, at.y, at.z);
             setPos(at.x, at.y, at.z);
             take(victim);
-            modify(caster, Attributes.MOVEMENT_SPEED, WITHIN, .3, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
             setState(1);
             sound(ModSounds.VOID_DOUBLE.get(), 1.8f, .6f);
             return;
@@ -934,7 +875,7 @@ public class ShadeScene extends SpellEffectEntity {
     /** Out of them, through the back. */
     public void leave(LivingEntity caster) {
         LivingEntity victim = victim();
-        if (getKind() != Kind.POSSESS || isRemoved()) {
+        if (getKind() != Kind.POSSESS || isRemoved() || state() == 2) {
             return;
         }
         if (state() == 1 && victim != null) {
@@ -948,6 +889,10 @@ public class ShadeScene extends SpellEffectEntity {
             drive(victim, look, .7, .25);
             burst(at.add(0, 1, 0), 2.3f);
             soundAt(at, ModSounds.VOID_ERASE.get(), 2, 1);
+            over(caster);
+            entityData.set(DATA_FROM, caster.position().toVector3f());
+            setState(2);
+            return;
         }
         discard();
     }
@@ -968,6 +913,7 @@ public class ShadeScene extends SpellEffectEntity {
                 if (state() == 0 && age(0) > 2) {
                     smear(caster.position(), .42);
                 }
+                heads(caster.position().subtract(caster.xo, caster.yo, caster.zo), caster.yBodyRot);
             }
             case HARROW -> {
                 // Worked out here as on the server: what is sent each tick comes late, and they would trail behind the hand that has them
@@ -990,15 +936,16 @@ public class ShadeScene extends SpellEffectEntity {
                 }
                 lyingO = lying;
                 lying = Mth.lerp(.4f, lying, state() == 0 && walled(caster) ? 0 : 1);
-                if (victim != null) {
-                    faces(victim, caster);
-                }
             }
             case POSSESS -> {
                 if (state() == 0) {
-                    smear(from().lerp(to(), Mth.clamp(age(0) / GOES_IN, 0, 1)), .42);
-                } else if (victim != null) {
-                    body(caster, victim);
+                    float t = Mth.clamp(age(0) / GOES_IN, 0, 1);
+                    smear(from().lerp(to(), t), .42);
+                    heads(to().subtract(from()).scale(1.0 / GOES_IN), caster.yBodyRot);
+                    if (mine) {
+                        // They go there with it, their eyes on the ground
+                        caster.setDeltaMovement(from().lerp(to(), Mth.clamp(age(1) / GOES_IN, 0, 1)).subtract(caster.position()));
+                    }
                 }
             }
             default -> {
@@ -1006,13 +953,62 @@ public class ShadeScene extends SpellEffectEntity {
         }
     }
 
-    /** The body gone into turns, and walks, as the one within does; whoever it is sees it do so. */
-    private void body(LivingEntity caster, LivingEntity victim) {
+    /** Which way the shape in the spill lies: where it goes, turning to it; and how fast. */
+    private void heads(Vec3 went, float yaw) {
+        if (Float.isNaN(heading)) {
+            heading = yaw;
+        }
+        headingO = heading;
+        flowO = flow;
+        double fast = went.horizontalDistance();
+        if (fast > .02) {
+            heading = Mth.rotLerp(.4f, heading, (float) (Mth.atan2(went.z, went.x) * Mth.RAD_TO_DEG) - 90);
+        }
+        flow = Mth.lerp(.3f, flow, (float) Math.min(1, fast * 3.4));
+    }
+
+    private static void put(Entity e, Entity where) {
+        e.setPos(where.getX(), where.getY(), where.getZ());
+        e.xo = e.xOld = where.xo;
+        e.yo = e.yOld = where.yo;
+        e.zo = e.zOld = where.zo;
+    }
+
+    /**
+     * Client, once everyone has moved: whoever it has is where it has them, this very instant, and a body gone into does to the
+     * least step as the one within it does. They are not carried here, but for the one who plays: what draws bodies would have
+     * them sit (Epic Fight does).
+     */
+    public void pin() {
+        LivingEntity caster = caster(), victim = victim();
+        Kind kind = getKind();
+        if (caster == null || victim == null || !active() || kind == Kind.POSSESS && state() != 1) {
+            return;
+        }
+        boolean theirs = victim instanceof Player p && p.isLocalPlayer();
+        if (kind == Kind.POSSESS) {
+            put(this, caster);
+        }
+        if (!theirs) {
+            if (victim.getVehicle() == this) {
+                victim.stopRiding();
+            }
+            put(victim, this);
+        }
+        if (kind == Kind.HARROW) {
+            faces(victim, caster);
+            return;
+        }
         victim.yRotO = caster.yRotO;
         victim.xRotO = caster.xRotO;
         victim.yHeadRotO = caster.yHeadRotO;
         victim.yBodyRotO = caster.yBodyRotO;
         as(victim, caster);
+        victim.walkAnimation.speedOld = caster.walkAnimation.speedOld;
+        victim.walkAnimation.speed = caster.walkAnimation.speed;
+        victim.walkAnimation.position = caster.walkAnimation.position;
+        victim.setOnGround(caster.onGround());
+        victim.setDeltaMovement(caster.getDeltaMovement());
     }
 
     /** From where it was to {@code to}, black left on whatever is there, a blot every {@code every} blocks. */

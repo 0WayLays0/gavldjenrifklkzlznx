@@ -119,7 +119,7 @@ final class Other {
     }
 
     private static void pose(EntityModel<?> model, LivingEntity e, float k, float grip, float stride, float since, float age) {
-        Incarnate.pose(model, e, k, k, grip, age);
+        hang(model, k, k, grip, age);
         if (stride > .01f && model instanceof HumanoidModel<?> m) {
             // Its arm up, then down through them
             float down = BossMesh.ramp(since, 1.5f, 5);
@@ -128,6 +128,32 @@ final class Other {
             if (model instanceof PlayerModel<?> p) {
                 p.rightSleeve.copyFrom(p.rightArm);
             }
+        }
+    }
+
+    /** Legs hanging, one before the other; arms out from the sides; the hand held out where they look. */
+    private static void hang(EntityModel<?> model, float k, float air, float raised, float age) {
+        if (!(model instanceof HumanoidModel<?> m)) {
+            return;
+        }
+        float sway = Mth.sin(age * .07f) * .05f;
+        // From under their brow
+        m.head.xRot += .10f * k;
+        m.hat.copyFrom(m.head);
+        m.rightLeg.xRot = Mth.lerp(air, m.rightLeg.xRot, .10f + sway);
+        m.leftLeg.xRot = Mth.lerp(air, m.leftLeg.xRot, .42f - sway);
+        m.rightLeg.zRot = Mth.lerp(air, m.rightLeg.zRot, .04f);
+        m.leftLeg.zRot = Mth.lerp(air, m.leftLeg.zRot, -.04f);
+        m.leftArm.xRot = Mth.lerp(air, m.leftArm.xRot, .14f + sway);
+        m.leftArm.zRot = Mth.lerp(air, m.leftArm.zRot, -.30f);
+        m.rightArm.xRot = Mth.lerp(raised, Mth.lerp(air, m.rightArm.xRot, .10f - sway), -Mth.HALF_PI + m.head.xRot);
+        m.rightArm.yRot = Mth.lerp(raised, m.rightArm.yRot, m.head.yRot - .06f);
+        m.rightArm.zRot = Mth.lerp(raised, Mth.lerp(air, m.rightArm.zRot, .30f), 0);
+        if (model instanceof PlayerModel<?> p) {
+            p.rightSleeve.copyFrom(p.rightArm);
+            p.leftSleeve.copyFrom(p.leftArm);
+            p.rightPants.copyFrom(p.rightLeg);
+            p.leftPants.copyFrom(p.leftLeg);
         }
     }
 }

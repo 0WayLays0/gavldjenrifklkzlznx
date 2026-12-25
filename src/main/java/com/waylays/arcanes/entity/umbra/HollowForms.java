@@ -8,7 +8,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Who is hollow right now, on the client: marked every tick by the scene at work on them (Void Incarnate, Nowhere), read by
+ * Who is hollow right now, on the client: marked every tick by the scene at work on them (Nowhere), read by
  * what draws their body, or does not (client/render/umbra). Plain data, safe to touch from common code on the client's side.
  */
 public final class HollowForms {

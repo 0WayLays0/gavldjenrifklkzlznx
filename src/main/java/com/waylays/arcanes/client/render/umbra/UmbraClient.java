@@ -5,13 +5,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.world.level.Level;
 import org.lwjgl.opengl.GL11;
 import org.joml.Vector3f;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.PlayerModel;
-import net.minecraft.client.renderer.entity.player.PlayerRenderer;
-import net.minecraft.client.player.AbstractClientPlayer;
 import net.neoforged.neoforge.client.event.RenderArmEvent;
 import com.waylays.arcanes.entity.umbra.HollowForms;
 import com.waylays.arcanes.entity.umbra.HollowScene;
@@ -79,6 +72,7 @@ public final class UmbraClient {
         @SubscribeEvent
         public static void layers(RegisterGuiLayersEvent event) {
             event.registerBelowAll(ArcanesOublies.id("umbra_veil"), UmbraClient::veil);
+            event.registerBelowAll(ArcanesOublies.id("umbra_lids"), ShadeClient::lids);
         }
     }
 
@@ -92,7 +86,7 @@ public final class UmbraClient {
     /**
      * A body wholly the void's is not drawn as itself, armour and all: first of all the listeners, so that a mod drawing
      * bodies its own way (Epic Fight) does not draw theirs either. One erased is drawn by its scene, as its shadow; one
-     * shut in a ball of darkness, or who is nowhere, is not to be seen; one who is hollow is drawn so. And to the eyes of one
+     * shut in a ball of darkness, or who is nowhere, is not to be seen. And to the eyes of one
      * who is nowhere, all that lives is black.
      */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
@@ -101,16 +95,6 @@ public final class UmbraClient {
         float pt = event.getPartialTick();
         if (HollowForms.of(e, HollowScene.Kind.NOWHERE) != null) {
             event.setCanceled(true);
-            return;
-        }
-        HollowScene hollow = HollowForms.of(e, HollowScene.Kind.INCARNATE);
-        if (hollow != null && hollow.turned(pt) >= .995f) {
-            event.setCanceled(true);
-            if (!e.isInvisible()) {
-                SceneBuffers buffer = SceneBuffers.begin();
-                Incarnate.draw(e, hollow, pt, event.getPoseStack(), buffer, 1);
-                buffer.flush(event.getMultiBufferSource());
-            }
             return;
         }
         UmbraScene scene = VoidForms.of(e);
@@ -129,13 +113,6 @@ public final class UmbraClient {
     @SubscribeEvent
     public static void after(RenderLivingEvent.Post<?, ?> event) {
         LivingEntity e = event.getEntity();
-        HollowScene hollow = HollowForms.of(e, HollowScene.Kind.INCARNATE);
-        if (hollow != null && !e.isInvisible() && hollow.turned(event.getPartialTick()) > .02f) {
-            SceneBuffers buffer = SceneBuffers.begin();
-            Incarnate.draw(e, hollow, event.getPartialTick(), event.getPoseStack(), buffer, hollow.turned(event.getPartialTick()));
-            buffer.flush(event.getMultiBufferSource());
-            return;
-        }
         UmbraScene scene = VoidForms.of(e);
         if (scene == null || e.isInvisible()) {
             return;
@@ -148,34 +125,12 @@ public final class UmbraClient {
         }
     }
 
-    /** One's own arm, hollow: as black as the rest of one. */
+    /** One's own arm, nowhere: it is not there either. */
     @SubscribeEvent
     public static void arm(RenderArmEvent event) {
-        AbstractClientPlayer player = event.getPlayer();
-        boolean gone = HollowForms.of(player, HollowScene.Kind.NOWHERE) != null;
-        if (event.isCanceled() || !gone && HollowForms.of(player, HollowScene.Kind.INCARNATE) == null
-                || !(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer)) {
-            return;
+        if (HollowForms.of(event.getPlayer(), HollowScene.Kind.NOWHERE) != null) {
+            event.setCanceled(true);
         }
-        event.setCanceled(true);
-        if (gone) {
-            return;
-        }
-        // As PlayerRenderer poses a hand
-        PlayerModel<AbstractClientPlayer> model = renderer.getModel();
-        model.attackTime = 0;
-        model.crouching = false;
-        model.swimAmount = 0;
-        model.setupAnim(player, 0, 0, 0, 0, 0);
-        boolean right = event.getArm() == HumanoidArm.RIGHT;
-        ModelPart arm = right ? model.rightArm : model.leftArm, sleeve = right ? model.rightSleeve : model.leftSleeve;
-        arm.xRot = 0;
-        sleeve.xRot = 0;
-        SceneBuffers b = SceneBuffers.begin();
-        VertexConsumer c = b.getBuffer(Dark.of(renderer.getTextureLocation(player)));
-        arm.render(event.getPoseStack(), c, VoidBodies.FULL, OverlayTexture.NO_OVERLAY, Dark.BLACK);
-        sleeve.render(event.getPoseStack(), c, VoidBodies.FULL, OverlayTexture.NO_OVERLAY, Dark.BLACK);
-        b.flush(event.getMultiBufferSource());
     }
 
     /** For the smoke test: the one looking is afraid, now. */
@@ -294,10 +249,14 @@ public final class UmbraClient {
         if (k <= .01f) {
             return;
         }
-        float time = player.tickCount + pt;
+        shadowed(g, k * (.92f + .08f * Mth.sin((player.tickCount + pt) * .07f)));
+    }
+
+    /** Smoke at the edge of sight, {@code k} (0 to 1) of it. */
+    static void shadowed(GuiGraphics g, float k) {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        g.setColor(1, 1, 1, k * (.92f + .08f * Mth.sin(time * .07f)));
+        g.setColor(1, 1, 1, k);
         g.blit(VEIL, 0, 0, g.guiWidth(), g.guiHeight(), 0, 0, 512, 288, 512, 288);
         g.setColor(1, 1, 1, 1);
     }

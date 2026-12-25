@@ -4,7 +4,8 @@
   "package": "com.waylays.arcanes.spells.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "AbstractSpellMixin"
+    "AbstractSpellMixin",
+    "EntityPushMixin"
   ],
   "client": [
     "CastBarOverlayMixin",

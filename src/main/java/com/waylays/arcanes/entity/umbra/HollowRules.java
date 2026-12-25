@@ -37,9 +37,6 @@ public final class HollowRules {
             event.setCanceled(true);
             return;
         }
-        if (HollowScene.on(e, HollowScene.Kind.INCARNATE) != null) {
-            event.setAmount(event.getAmount() * HollowScene.SPARED);
-        }
         HollowScene disc = HollowScene.on(e, HollowScene.Kind.DISC);
         Vec3 from = event.getSource().getSourcePosition();
         if (disc != null && from != null && disc.between(e, from)) {

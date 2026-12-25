@@ -101,19 +101,13 @@ public final class VoidSight {
             float age = s.age(pt), far = (float) s.getPosition(pt).distanceTo(cam);
             if (s.caster() != mc.player) {
                 fear = Math.max(fear, switch (s.getKind()) {
-                    case INCARNATE, OTHER -> within(far, 40) * s.turned(pt);
+                    case OTHER -> within(far, 40) * s.turned(pt);
                     case HALO, MONOLITH, RAIN -> .75f * within(far, 34);
                     case NOWHERE -> .6f * within(far, 14);
                     case DISC, RAY, CUT, PASSAGE -> .5f * within(far, 20);
                 });
             }
             switch (s.getKind()) {
-                case INCARNATE -> {
-                    drain = Math.max(drain, .72f * within(far, 22) * s.turned(pt));
-                    if (s.state() == 0 && age >= HollowScene.COMING && age < HollowScene.COMING + 2) {
-                        strike(s.getId(), 0, far, 32, now);
-                    }
-                }
                 case MONOLITH -> {
                     drain = Math.max(drain, .85f * within(far, 24) * Mth.clamp(age / HollowScene.FALL, 0, 1) * (s.state() == 2 ? 1 - Mth.clamp(s.sinceFlash(pt) / HollowScene.GONE, 0, 1) : 1));
                     if (age >= HollowScene.FALL && age < HollowScene.FALL + 2) {
@@ -155,13 +149,13 @@ public final class VoidSight {
             boolean own = s.caster() == mc.player;
             drain = Math.max(drain, switch (s.getKind()) {
                 case POOL -> s.state() == 0 ? .55f * within(far, 16) : 0;
-                case HARROW, PUPPET -> .55f * within(far, 22);
-                case POSSESS -> (own ? .7f : .35f) * within(far, 16);
+                case HARROW -> .55f * within(far, 22);
+                case POSSESS -> (own ? .28f : .35f) * within(far, 16);
                 case WAKE -> 0f;
             });
             if (!own) {
                 fear = Math.max(fear, switch (s.getKind()) {
-                    case POOL, PUPPET -> .7f * within(far, 24);
+                    case POOL -> .7f * within(far, 24);
                     case HARROW -> .8f * within(far, 32);
                     case POSSESS -> (s.victim() == mc.player ? 1 : .5f) * within(far, 18);
                     case WAKE -> .25f * within(far, 10);

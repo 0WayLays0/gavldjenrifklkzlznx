@@ -748,7 +748,7 @@ staff désigne :
 **La peur.** Près de quelqu'un qui use du Vide, tous les autres joueurs ont peur : **la lumière baisse** depuis les bords, les
 couleurs partent, ils entendent **leur cœur**, plus vite à mesure qu'il approche, et de temps en temps **une ombre floue passe
 au bord de l'écran**. Le lanceur ne voit pas cela. Les ombres et les battements suivent l'option « Effets de distorsion » du jeu.
-Les créatures ordinaires (moins de 100 de vie) s'enfuient devant Void Incarnate, The Other et Total Eclipse.
+Les créatures ordinaires (moins de 100 de vie) s'enfuient devant The Other et Total Eclipse.
 
 | Sort | Effet |
 |---|---|
@@ -758,14 +758,13 @@ Les créatures ordinaires (moins de 100 de vie) s'enfuient devant Void Incarnate
 | **Devouring Tendrils** (maintenu) | **Huit gros membres noirs**, crochus, sortent d'une flaque de noir **derrière** le lanceur, passent au-dessus de ses épaules et frappent où il regarde (30 blocs), chacun à son rythme. Ils **s'enroulent** autour de 8 ennemis au plus, les promènent au gré du regard et les **fracassent au sol** quand on relâche. |
 | **Total Eclipse** (ultime) | Un **soleil noir** couvre l'autre dans le ciel, avec sa couronne ; le monde n'a plus de couleur (39 à 51 blocs, 27 à 39 s). Toutes les 2,8 s, **l'ombre de chaque ennemi se lève derrière lui et le frappe**. Puis la **totalité** : plus rien que des yeux blancs dans le noir, personne ne peut bouger, et un coup dont peu se relèvent (400 %). Relancer : la totalité tout de suite. |
 
-**Le vide pur** (9 sorts, même école, même livre). INSPIRÉ des images données (une silhouette d'un noir total, deux points
+**Le vide pur** (8 sorts, même école, même livre). INSPIRÉ des images données (une silhouette d'un noir total, deux points
 blancs pour les yeux, une cape déchirée, une main tendue, des ombres floues ; aucun nom ni emblème repris). Formes dures, noir
 absolu, et une fumée fine comme de l'encre dans l'eau.
 
 | Sort | Effet |
 |---|---|
-| **Void Incarnate** (ultime) | Le lanceur n'est plus un corps mais **un trou en forme de lui** : tout noir, plus grand, deux points blancs, **de l'encre qui s'échappe de lui**, une grande cape déchirée simulée comme un vrai tissu (elle traîne, claque, se pose). Il **vole** 21 à 33 s, ce qu'on lui tire ne rencontre rien, les coups lui font moitié moins mal. Relancer (4 fois) : il **tend la main** et jusqu'à 6 ennemis devant lui (16 blocs) sont écrasés dans leur ombre d'un seul geste. |
-| **Black Halo** (ultime) | Le même genre de puissance **sans changer d'apparence** : un **soleil noir** hérissé de pointes se tient dans le dos du lanceur, 20 à 30 s. Toutes les 0,9 s, une de ses pointes traverse l'ennemi le plus proche devant lui (18 blocs). Relancer (5 fois) le **lance** à plat : un disque de 2,7 blocs de rayon file à 24 blocs, coupe tout, et revient en coupant encore. |
+| **Black Halo** (ultime) | Un **soleil noir** hérissé de pointes se tient dans le dos du lanceur, 20 à 30 s. Toutes les 0,9 s, une de ses pointes traverse l'ennemi le plus proche devant lui (18 blocs). Relancer (5 fois) le **lance** à plat : un disque de 2,7 blocs de rayon file à 24 blocs, coupe tout, et revient en coupant encore. |
 | **The Other** (ultime) | Le lanceur **ne change pas**. Derrière lui se tient sa propre forme, noire, plus grande, en cape, deux points blancs pour les yeux (35 à 55 s). Qui il frappe, **elle le frappe aussi**. Relancer : elle passe devant lui, **tend la main**, et jusqu'à 8 ennemis regardés (22 blocs) sont soulevés par la gorge, sans pouvoir rien faire. Relancer encore : elle ferme le poing, ils sont **fracassés au sol** (180 %). |
 | **Passing Shadow** | Un pas, et le lanceur est ailleurs (15 à 23 blocs), **à travers** ceux qui étaient sur le chemin ; ses **ombres floues** y passent encore. Quatre autres pas peuvent suivre aussitôt. Quand il s'arrête, **toutes ses ombres frappent en même temps** ceux qu'il a traversés ; 50 % plus fort avec l'Abyssal Longsword en main. |
 | **Severance** | Un trait est tiré à travers le monde, sans un bruit ; puis **le monde se défait le long du trait** : l'image elle-même est coupée en deux et glisse. Tout ce que le plan traverse est coupé (18 à 28 blocs), **à travers les murs**, et le terrain en garde la cicatrice quelques secondes. Relancer : 2 coupes de plus, chacune d'un autre biais, la dernière à 150 %. |
@@ -778,15 +777,14 @@ Sur l'image (`client/render/umbra/VoidSight`, shader `void_sight`) : près du vi
 lourds, le monde entier devient pâle un instant et seul le noir reste. Ces instants sont espacés, et ils n'ont pas lieu si l'option
 du jeu « Masquer les flashs d'éclairs » est active.
 
-**L'ombre** (5 sorts, même école, même livre). ORIGINAL, d'après les idées choisies.
+**L'ombre** (4 sorts, même école, même livre). ORIGINAL, d'après les idées choisies.
 
 | Sort | Effet |
 |---|---|
-| **Shadow Pool** | Le lanceur **se répand au sol** : une flaque noire avec deux yeux blancs, vue de derrière. Il file plus vite que n'importe qui à pied, **grimpe aux murs**, passe dans les trous d'un bloc, et rien ne le touche (8 à 14 s). Ceux sous qui il passe sont pris par les chevilles ; la **traînée** noire qu'il laisse colle les pieds de qui marche dedans (5 s). Relancer, ou clic gauche : il se relève et rejette ceux qui sont là (4,2 blocs). |
-| **Harrow** | Il est sur l'ennemi visé (28 blocs) avant qu'on l'ait vu bouger, le prend **à la gorge** et vole là où il regarde (2,6 à 4,2 s) en le **traînant au sol, à travers les autres, le long des murs**. Relancer (ou à la fin) : il le **jette au ciel**, l'attend en haut, et **l'enfonce dans la terre** (300 %, la moitié à 5,5 blocs). |
-| **Marionette** | Cinq fils, et l'**ombre de l'ennemi** est dans sa main (26 blocs, 9 à 13 s) : là où le lanceur regarde, l'ennemi est tiré. Plus le geste est brusque, plus il s'**écrase** fort contre un mur, le sol ou ses propres amis. Relancer (5 fois) : tiré en l'air, puis **fracassé** (220 %). |
-| **Possession** | Le lanceur **entre dans l'ombre** d'un ennemi (22 blocs) et disparaît (9,5 à 15,5 s). Les **yeux** de l'ennemi deviennent blancs ; son corps marche, regarde et **frappe** (clic gauche) comme le lanceur, ses amis les premiers, qui voient le coup venir de lui. Ce qu'on fait au corps, c'est l'ennemi qui le subit. Seul indice : l'ombre à ses pieds est celle du lanceur. Relancer : il en ressort **par le dos** (160 %). |
-| **Undying** | Pendant 70 à 110 s, l'ombre du lanceur veille, les yeux ouverts. **S'il est tué, il ne meurt pas** : il fond dans son ombre, une flaque que rien ne touche, et se relève plus loin avec 60 % de sa vie, plus fort pendant 15 s. Une seule fois. Pas contre le vide du monde ni `/kill`. |
+| **Shadow Pool** | Le lanceur **se répand au sol** : une flaque noire d'où sort **sa propre silhouette qui rampe**, deux yeux blancs dans la tête, vue de derrière. Il va un peu plus vite qu'à pied, **grimpe aux murs**, passe dans les trous d'un bloc et sous les gens, et rien ne le touche (8 à 14 s). **Aucun dégât** : ceux sous qui il passe sont ralentis, la **traînée** noire colle les pieds (5 s), et ceux qui sont là quand il se relève sont seulement écartés (4,2 blocs). Relancer, ou clic gauche, pour se relever. |
+| **Harrow** | Il est sur l'ennemi visé (28 blocs) avant qu'on l'ait vu bouger, à moitié noir, les yeux blancs, **une cape déchirée dans le dos**. Il le prend **à la gorge** et vole là où il regarde (2,6 à 4,2 s) en le **traînant au sol, à travers les autres, le long des murs** ; le sol se hérisse derrière eux. Relancer (ou à la fin) : il le **jette au ciel**, l'attend en haut, et **l'enfonce dans la terre** au milieu d'une couronne de pointes (300 %, la moitié à 5,5 blocs). |
+| **Possession** | Le lanceur rampe dans l'**ombre** d'un ennemi (22 blocs) et entre en lui (9,5 à 15,5 s). Il **voit par ses yeux** : à sa hauteur, avec **sa main** devant lui (et sa vue à lui : une araignée, un creeper ou un enderman ne voient pas comme nous). F5 pour regarder le corps de dehors. L'ennemi a les **yeux blancs** ; son corps marche au pas du lanceur et **frappe** (clic gauche), ses amis les premiers. Ce qu'on fait au corps, c'est l'ennemi qui le subit. Seul indice : l'ombre à ses pieds est celle du lanceur. Relancer : il en ressort **par le dos** (160 %). |
+| **Undying** | Pendant 70 à 110 s, l'ombre du lanceur veille, les yeux ouverts, et lève parfois les mains toute seule. **S'il est tué, il ne meurt pas** : son ombre **se dresse à sa place** et regarde le tueur pendant qu'il fond dans le sol, une flaque que rien ne touche (et qui ne blesse personne). Il se relève plus loin avec 60 % de sa vie, plus fort pendant 15 s. Une seule fois. Pas contre le vide du monde ni `/kill`. |
 
 **Le reflet** (1 sort, même école, même livre). ORIGINAL, d'après le cahier des charges donné.
 

@@ -1,5 +1,10 @@
 package com.waylays.arcanes.entity.umbra;
 
+import java.util.WeakHashMap;
+import java.util.Set;
+import java.util.Collections;
+import javax.annotation.Nullable;
+import net.minecraft.world.entity.Entity;
 import net.neoforged.neoforge.event.entity.EntityEvent;
 import net.minecraft.world.phys.AABB;
 import com.waylays.arcanes.ArcanesOublies;
@@ -31,7 +36,9 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 @EventBusSubscriber(modid = ArcanesOublies.MODID)
 public final class ShadeRules {
     private static final HeldPose LOW = new HeldPose(Pose.SWIMMING);
-    private static final float SEES = 1.25f;
+    private static final float SEES = 1.25f, CRAWLS = .45f;
+    /** Those who have the measures of the body they are in, kept apart for each side of the game (see HeldPose). */
+    private static final Set<Player> SERVER = Collections.newSetFromMap(new WeakHashMap<>()), CLIENT = Collections.newSetFromMap(new WeakHashMap<>());
 
     private ShadeRules() {}
 
@@ -42,8 +49,26 @@ public final class ShadeRules {
 
     /** Spilt on the ground, and not yet on their way up. */
     private static ShadeScene spilt(LivingEntity e) {
-        ShadeScene s = of(e, ShadeScene.Kind.POOL);
+        ShadeScene s = ShadeScene.shadow(e) ? of(e, ShadeScene.Kind.POOL) : null;
         return s != null && s.state() == 0 ? s : null;
+    }
+
+    /** On their way, along the ground, into someone. */
+    private static boolean goingIn(LivingEntity e) {
+        ShadeScene s = ShadeScene.shadow(e) ? of(e, ShadeScene.Kind.POSSESS) : null;
+        return s != null && s.state() == 0;
+    }
+
+    /** The body they are in, if any. */
+    @Nullable
+    private static LivingEntity body(LivingEntity e) {
+        ShadeScene s = ShadeScene.shadow(e) ? of(e, ShadeScene.Kind.POSSESS) : null;
+        return s != null && s.state() == 1 ? s.victim() : null;
+    }
+
+    /** Whether {@code a} and {@code b} do not feel each other: one of them is a shadow (spells/mixin/EntityPushMixin). A body would push the one within it on at every step. */
+    public static boolean through(Entity a, Entity b) {
+        return a instanceof Player p && ShadeScene.shadow(p) || b instanceof Player q && ShadeScene.shadow(q);
     }
 
     @SubscribeEvent(priority = EventPriority.HIGH)
@@ -142,8 +167,17 @@ public final class ShadeRules {
 
     @SubscribeEvent
     public static void onSize(EntityEvent.Size event) {
-        if (event.getEntity() instanceof Player player && player.tickCount > 0 && event.getPose() == Pose.SWIMMING && spilt(player) != null) {
+        if (!(event.getEntity() instanceof Player player) || player.tickCount <= 0) {
+            return;
+        }
+        LivingEntity body = body(player);
+        if (body != null) {
+            // As tall, as wide as they are, and seeing from their eyes
+            event.setNewSize(body.getDimensions(body.getPose()));
+        } else if (event.getPose() == Pose.SWIMMING && spilt(player) != null) {
             event.setNewSize(event.getNewSize().withEyeHeight(sees(player)));
+        } else if (event.getPose() == Pose.SWIMMING && goingIn(player)) {
+            event.setNewSize(event.getNewSize().withEyeHeight(CRAWLS));
         }
     }
 
@@ -151,14 +185,19 @@ public final class ShadeRules {
     public static void onTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
         boolean flat = spilt(player) != null;
-        LOW.hold(player, flat);
+        LOW.hold(player, flat || goingIn(player));
+        LivingEntity body = body(player);
+        Set<Player> worn = player.level().isClientSide ? CLIENT : SERVER;
+        if (body != null ? worn.add(player) || Math.abs(player.getEyeHeight() - body.getEyeHeight()) > .01f : worn.remove(player)) {
+            player.refreshDimensions();
+        }
         if (flat && player.getPose() == Pose.SWIMMING && Math.abs(player.getEyeHeight() - sees(player)) > .05f) {
             player.refreshDimensions();
         }
         if (flat && player.level().isClientSide && player.horizontalCollision && (player.zza != 0 || player.xxa != 0)) {
             // Up whatever is in the way, as a shadow goes
             Vec3 go = player.getDeltaMovement();
-            player.setDeltaMovement(go.x, .42, go.z);
+            player.setDeltaMovement(go.x, .24, go.z);
         }
     }
 }

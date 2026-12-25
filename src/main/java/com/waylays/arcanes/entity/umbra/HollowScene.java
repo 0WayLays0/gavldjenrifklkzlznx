@@ -9,7 +9,6 @@ import com.waylays.arcanes.registry.ModItems;
 import com.waylays.arcanes.registry.ModSounds;
 import com.waylays.arcanes.registry.ModSpells;
 import com.waylays.arcanes.spells.SpellUtil;
-import com.waylays.arcanes.spells.umbra.ErasureSpell;
 import com.waylays.arcanes.spells.umbra.UmbraSpell;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.damage.DamageSources;
@@ -42,7 +41,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.NeoForgeMod;
 import org.joml.Vector3f;
 
 import javax.annotation.Nullable;
@@ -58,8 +56,6 @@ import java.util.Set;
  * The hollow at work: the Void at its barest (hard shapes, an absolute black, no smoke). Each spell is a kind of this
  * scene, which works it on the server; client/render/umbra/HollowSceneRenderer draws it.
  * <ul>
- * <li>{@link Kind#INCARNATE}: the caster no longer a body but a hole in the shape of one (Void Incarnate): they hang in the
- * air, what is shot at them meets nothing, and a gesture of theirs smashes all those before them into their shadows.</li>
  * <li>{@link Kind#CUT}: a line drawn through the world (Severance): all it goes through is cut, walls or not.</li>
  * <li>{@link Kind#MONOLITH}: a slab of nothing come down from the sky (Monolith): no spell is cast near it; it can be toppled.</li>
  * <li>{@link Kind#RAIN}: a hole in the sky that needles of black fall from (Black Rain).</li>
@@ -74,11 +70,11 @@ import java.util.Set;
  * </ul>
  */
 public class HollowScene extends SpellEffectEntity {
-    public enum Kind { INCARNATE, CUT, MONOLITH, RAIN, NOWHERE, DISC, RAY, HALO, OTHER, PASSAGE }
+    public enum Kind { CUT, MONOLITH, RAIN, NOWHERE, DISC, RAY, HALO, OTHER, PASSAGE }
 
-    /** Void Incarnate: how long it takes to become it, and to be oneself again; the gesture: how long, how far, how wide, how many it takes. */
-    public static final int COMING = 14, LEAVING = 14, GESTURE = 16, GESTURE_MOST = 6;
-    public static final float GESTURE_RANGE = 16, GESTURE_CONE = .72f, UNTOUCHED = 2.2f, SPARED = .5f;
+    /** How long what stands by its caster takes to come, and to go; how wide what is before them is, for a hand held out. */
+    public static final int COMING = 14, LEAVING = 14;
+    public static final float GESTURE_CONE = .72f;
     /** Severance: when the cut falls after its line is drawn, how long its mark stays, how wide it opens (each way, in radians), what the last is worth. */
     public static final int FALLS = 5, CUT_LIFE = 110;
     public static final float CUT_WIDE = 1.05f, LAST_CUT = 1.5f;
@@ -115,17 +111,17 @@ public class HollowScene extends SpellEffectEntity {
     private static final EntityDataAccessor<Float> DATA_SIZE = SynchedEntityData.defineId(HollowScene.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Vector3f> DATA_AIM = SynchedEntityData.defineId(HollowScene.class, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Integer> DATA_CASTER = SynchedEntityData.defineId(HollowScene.class, EntityDataSerializers.INT);
-    /** When its state last changed (or, incarnate, the hand was last raised; or the disc last swallowed something). */
+    /** When its state last changed (or the disc last swallowed something). */
     private static final EntityDataAccessor<Integer> DATA_FLASH = SynchedEntityData.defineId(HollowScene.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_BORN = SynchedEntityData.defineId(HollowScene.class, EntityDataSerializers.INT);
-    /** Incarnate, the halo: 1 leaving; the halo: 2 thrown. The slab: 1 toppling, 2 going. The cut: which of the three it is. */
+    /** The halo: 1 leaving, 2 thrown. The slab: 1 toppling, 2 going. The cut: which of the three it is. */
     private static final EntityDataAccessor<Integer> DATA_STATE = SynchedEntityData.defineId(HollowScene.class, EntityDataSerializers.INT);
     /** The halo: where it is thrown to. The cut: which way it faces. The slab: which way it topples. The ray: where it ends. The disc: how much it has swallowed (x). */
     private static final EntityDataAccessor<Vector3f> DATA_END = SynchedEntityData.defineId(HollowScene.class, EntityDataSerializers.VECTOR3);
     /** The cut: those it went through. The halo: whom a ray of it struck last, and when. */
     private static final EntityDataAccessor<CompoundTag> DATA_STRUCK = SynchedEntityData.defineId(HollowScene.class, EntityDataSerializers.COMPOUND_TAG);
 
-    private static final ResourceLocation FLIGHT = ArcanesOublies.id("void_incarnate"), SWIFT = ArcanesOublies.id("nowhere");
+    private static final ResourceLocation SWIFT = ArcanesOublies.id("nowhere");
 
     @Nullable
     private AbstractSpell spell;
@@ -338,12 +334,11 @@ public class HollowScene extends SpellEffectEntity {
             return;
         }
         LivingEntity caster = getLivingOwner();
-        if ((kind == Kind.INCARNATE || kind == Kind.NOWHERE || kind == Kind.DISC || kind == Kind.HALO || kind == Kind.OTHER) && (caster == null || !caster.isAlive() || caster.level() != level())) {
+        if ((kind == Kind.NOWHERE || kind == Kind.DISC || kind == Kind.HALO || kind == Kind.OTHER) && (caster == null || !caster.isAlive() || caster.level() != level())) {
             discard();
             return;
         }
         switch (kind) {
-            case INCARNATE -> incarnate(caster);
             case CUT -> cut();
             case MONOLITH -> monolith();
             case RAIN -> rain();
@@ -361,7 +356,7 @@ public class HollowScene extends SpellEffectEntity {
         if (caster == null) {
             return;
         }
-        if (kind == Kind.INCARNATE || kind == Kind.NOWHERE) {
+        if (kind == Kind.NOWHERE) {
             HollowForms.mark(caster.getId(), kind, getId(), level().getGameTime());
         } else if (kind == Kind.DISC) {
             // Kept before their eyes by the client itself (a place sent each tick trails behind the look)
@@ -380,10 +375,6 @@ public class HollowScene extends SpellEffectEntity {
             LivingEntity caster = getLivingOwner();
             if (caster != null) {
                 switch (getKind()) {
-                    case INCARNATE -> {
-                        fly(caster, false);
-                        UmbraSpell.closeRecast(ModSpells.VOID_INCARNATE.get(), caster);
-                    }
                     case NOWHERE -> {
                         modify(caster, Attributes.MOVEMENT_SPEED, SWIFT, 0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
                         modify(caster, Attributes.STEP_HEIGHT, SWIFT, 0, AttributeModifier.Operation.ADD_VALUE);
@@ -404,55 +395,6 @@ public class HollowScene extends SpellEffectEntity {
         super.remove(reason);
     }
 
-    // ---------------------------------------------------------------- Void Incarnate
-
-    public static HollowScene incarnate(Level level, LivingEntity caster, AbstractSpell spell, int spellLevel, float power, int life) {
-        HollowScene s = spawn(level, caster, spell, spellLevel, Kind.INCARNATE, caster.position(), caster.getLookAngle(), Vec3.ZERO, 1, life, power);
-        fly(caster, true);
-        caster.setDeltaMovement(caster.getDeltaMovement().multiply(1, 0, 1).add(0, .5, 0));
-        caster.hurtMarked = true;
-        s.sound(ModSounds.VOID_INCARNATE.get(), 3, 1);
-        SpellUtil.cameraShake(level, caster.position(), 16, 20);
-        return s;
-    }
-
-    /** Lets {@code e} fly (or no more: set down softly if in the air). */
-    private static void fly(LivingEntity e, boolean on) {
-        modify(e, NeoForgeMod.CREATIVE_FLIGHT, FLIGHT, on ? 1 : 0, AttributeModifier.Operation.ADD_VALUE);
-        if (e instanceof Player player) {
-            boolean flies = on || player.getAbilities().flying && player.mayFly();
-            if (player.getAbilities().flying != flies) {
-                player.getAbilities().flying = flies;
-                player.onUpdateAbilities();
-            }
-        }
-        if (!on && !e.onGround()) {
-            effect(e, MobEffects.SLOW_FALLING, 100, 0);
-        }
-        e.resetFallDistance();
-    }
-
-    private void incarnate(LivingEntity caster) {
-        follow(caster, 0);
-        caster.resetFallDistance();
-        if (state() == 1) {
-            if (sinceFlash(0) >= LEAVING) {
-                discard();
-            }
-            return;
-        }
-        if (tickCount >= getLife()) {
-            setState(1);
-            sound(ModSounds.VOID_NOWHERE.get(), 1.6f, .7f);
-            return;
-        }
-        swallowShots(caster, caster.getBoundingBox().getCenter(), UNTOUCHED);
-        dread(caster, DREAD);
-        if (tickCount % 60 == 30) {
-            sound(SoundEvents.WARDEN_HEARTBEAT, 1.2f, .5f);
-        }
-    }
-
     /** What is shot at {@code caster} within {@code r} of {@code at} is gone; how many there were. */
     private int swallowShots(LivingEntity caster, Vec3 at, double r) {
         int n = 0;
@@ -468,33 +410,6 @@ public class HollowScene extends SpellEffectEntity {
             sound(SoundEvents.SOUL_ESCAPE.value(), 1.4f, .5f);
         }
         return n;
-    }
-
-    /** Whom a gesture of {@code caster}'s would take: those before them they can see, the nearest first. */
-    public static List<LivingEntity> before(LivingEntity caster) {
-        Vec3 eye = caster.getEyePosition(), look = caster.getLookAngle();
-        List<LivingEntity> all = SpellUtil.enemiesAround(caster.level(), eye, GESTURE_RANGE, caster, e -> {
-            Vec3 to = e.getBoundingBox().getCenter().subtract(eye);
-            return !e.isSpectator() && !e.hasEffect(ModEffects.VOID_HELD) && (to.lengthSqr() < 4 || to.normalize().dot(look) > GESTURE_CONE) && caster.hasLineOfSight(e);
-        });
-        all.sort(Comparator.comparingDouble(e -> e.distanceToSqr(caster)));
-        return all.size() > GESTURE_MOST ? all.subList(0, GESTURE_MOST) : all;
-    }
-
-    /** The hand raised: all those before them are smashed into their shadows. How many there were. */
-    public int gesture(LivingEntity caster) {
-        if (getKind() != Kind.INCARNATE || state() != 0) {
-            return 0;
-        }
-        flash();
-        entityData.set(DATA_AIM, caster.getLookAngle().toVector3f());
-        List<LivingEntity> foes = before(caster);
-        for (LivingEntity e : foes) {
-            ErasureSpell.erase(level(), caster, ModSpells.ERASURE.get(), Math.max(1, spellLevel), e, power);
-        }
-        sound(ModSounds.VOID_CUT.get(), 2.4f, .6f);
-        SpellUtil.cameraShake(level(), position(), 12, 24);
-        return foes.size();
     }
 
     // ---------------------------------------------------------------- Severance

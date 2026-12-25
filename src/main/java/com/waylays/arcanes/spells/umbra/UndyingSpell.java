@@ -2,7 +2,6 @@ package com.waylays.arcanes.spells.umbra;
 
 import com.waylays.arcanes.entity.umbra.ShadeScene;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
-import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.api.spells.AutoSpellConfig;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.CastType;
@@ -40,16 +39,15 @@ public class UndyingSpell extends UmbraSpell {
 
     @Override
     public void onCast(Level level, int spellLevel, LivingEntity entity, CastSource castSource, MagicData playerMagicData) {
-        ShadeScene.wake(level, entity, this, spellLevel, duration(spellLevel), getPower(spellLevel, entity));
+        ShadeScene.wake(level, entity, this, spellLevel, duration(spellLevel));
         super.onCast(level, spellLevel, entity, castSource, playerMagicData);
     }
 
     @Override
     protected List<MutableComponent> info(int spellLevel, LivingEntity caster) {
-        float p = getPower(spellLevel, caster);
         return List.of(Component.translatable("ui.arcanes_oublies.umbra.watches", Utils.timeFromTicks(duration(spellLevel), 1)),
                 Component.translatable("ui.arcanes_oublies.umbra.gets_up"),
-                Component.translatable("ui.arcanes_oublies.umbra.rises", Utils.stringTruncation(p, 1), Utils.stringTruncation(ShadeScene.RISEN, 1)));
+                Component.translatable("ui.arcanes_oublies.umbra.rises", Utils.stringTruncation(ShadeScene.RISEN, 1)));
     }
 
     @Override

@@ -1,5 +1,10 @@
 package com.waylays.arcanes.client.render.umbra;
 
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.HumanoidModel;
+import com.waylays.arcanes.client.render.SceneBuffers;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -59,13 +64,16 @@ public final class VoidBodies {
         draw(e, pt, ps, buffer, look, eyes, morph, hands, null);
     }
 
-    /** As above; {@code pose}: has the last word on how its model stands. */
+    /** As above; {@code pose}: has the last word on how its model stands. Returns where the middle of its head is, in the pose given (null: it has none that is known). */
+    @Nullable
     @SuppressWarnings({"unchecked", "rawtypes"})
-    static void draw(LivingEntity e, float pt, PoseStack ps, MultiBufferSource buffer, int look, float eyes, @Nullable Matrix4f morph, boolean hands, @Nullable Consumer<EntityModel<?>> pose) {
+    static Vector3f draw(LivingEntity e, float pt, PoseStack ps, MultiBufferSource buffer, int look, float eyes, @Nullable Matrix4f morph, boolean hands, @Nullable Consumer<EntityModel<?>> pose) {
         EntityRenderer<?> found = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(e);
         if (!(found instanceof LivingEntityRenderer renderer)) {
-            return;
+            return null;
         }
+        Matrix4f given = new Matrix4f(ps.last().pose());
+        Vector3f skull = null;
         EntityModel model = renderer.getModel();
         LivingEntityRendererInvoker invoker = (LivingEntityRendererInvoker) renderer;
         // One it killed does not fall over: it goes down as a shadow
@@ -103,11 +111,14 @@ public final class VoidBodies {
                 pose.accept(model);
             }
             model.renderToBuffer(ps, buffer.getBuffer(Dark.of(renderer.getTextureLocation(e))), FULL, OverlayTexture.NO_OVERLAY, look);
-            if (eyes > .01f && model instanceof HeadedModel headed) {
+            if (model instanceof HeadedModel headed) {
                 ps.pushPose();
                 headed.getHead().translateAndRotate(ps);
-                ps.translate(0, -3.6f * PX, -4.72f * PX);
-                points(ps, buffer, new Vector3f(), new Vector3f(1, 0, 0), new Vector3f(0, -1, 0), 1.95f * PX, .95f * PX, eyes, 1);
+                skull = given.invert().transformPosition(ps.last().pose().transformPosition(new Vector3f(0, -4 * PX, 0)));
+                if (eyes > .01f) {
+                    ps.translate(0, -3.6f * PX, -4.72f * PX);
+                    points(ps, buffer, new Vector3f(), new Vector3f(1, 0, 0), new Vector3f(0, -1, 0), 1.95f * PX, .95f * PX, eyes, 1);
+                }
                 ps.popPose();
             }
             if (hands && model instanceof ArmedModel armed) {
@@ -119,6 +130,35 @@ public final class VoidBodies {
             ps.popPose();
             e.deathTime = deathTime;
         }
+        return skull;
+    }
+
+    /** One bare arm of {@code e}, as one sees one's own (as PlayerRenderer poses a hand), if it has any like ours; {@code dark} (0 to 1) of it gone over. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    static void arm(LivingEntity e, boolean right, PoseStack ps, MultiBufferSource buffer, int light, float dark) {
+        EntityRenderer<?> found = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(e);
+        if (!(found instanceof LivingEntityRenderer renderer) || !(renderer.getModel() instanceof HumanoidModel<?> model)) {
+            return;
+        }
+        ModelPart arm = right ? model.rightArm : model.leftArm, sleeve = !(model instanceof PlayerModel<?> p) ? null : right ? p.rightSleeve : p.leftSleeve;
+        ResourceLocation skin = renderer.getTextureLocation(e);
+        arm.resetPose();
+        arm.zRot = right ? .1f : -.1f;
+        if (sleeve != null) {
+            sleeve.copyFrom(arm);
+        }
+        VertexConsumer own = buffer.getBuffer(RenderType.entityCutoutNoCull(skin));
+        arm.render(ps, own, light, OverlayTexture.NO_OVERLAY);
+        if (sleeve != null) {
+            sleeve.render(ps, own, light, OverlayTexture.NO_OVERLAY);
+        }
+        SceneBuffers b = SceneBuffers.begin();
+        VertexConsumer black = b.getBuffer(Dark.of(skin));
+        arm.render(ps, black, FULL, OverlayTexture.NO_OVERLAY, Dark.left(Dark.BODY, dark));
+        if (sleeve != null) {
+            sleeve.render(ps, black, FULL, OverlayTexture.NO_OVERLAY, Dark.left(Dark.BODY, dark));
+        }
+        b.flush(buffer);
     }
 
     /** What is in one hand, as ItemInHandLayer puts it there. */
@@ -145,6 +185,29 @@ public final class VoidBodies {
         float k = fallen * length;
         // Sheared over by its height, then pressed down to almost nothing (not quite: its parts keep their order)
         return new Matrix4f(1, 0, 0, 0, (float) way.x * k, 1 - fallen * .985f, (float) way.z * k, 0, 0, 0, 1, 0, 0, .025f * fallen, 0, 1);
+    }
+
+    /**
+     * The way a body whose own yaw is {@code yaw} (radians) is pressed flat on what faces {@code face}, going {@code way} along
+     * it, {@code size} of itself: seen from above, as one who crawls.
+     */
+    static Matrix4f pressed(float yaw, Vector3f face, Vector3f way, float size) {
+        float n = Mth.sin(yaw), c = Mth.cos(yaw), thin = .012f;
+        Vector3f side = new Vector3f(face).cross(way);
+        // Its own axes (ahead, up, aside) laid on: the way, what it lies on, across
+        Vector3f x = new Vector3f(way).mul(-n * size).add(new Vector3f(side).mul(c * size)), y = new Vector3f(face).mul(thin), z = new Vector3f(way).mul(c * size).add(new Vector3f(side).mul(n * size));
+        return new Matrix4f(x.x, x.y, x.z, 0, y.x, y.y, y.z, 0, z.x, z.y, z.z, 0, 0, 0, 0, 1);
+    }
+
+    /**
+     * The eyes of a shape lying on what faces {@code face}: in its head (its middle {@code skull}, as {@link #draw} tells it), side by
+     * side across {@code way}, that leads from its feet to its head, and turned up a little to whoever looks, from {@code eye}.
+     */
+    static void lying(PoseStack ps, MultiBufferSource lights, Vector3f skull, Vector3f face, Vector3f way, Vector3f eye, float size, float open, float k) {
+        Vector3f side = new Vector3f(face).cross(way).normalize(), to = new Vector3f(eye).sub(skull);
+        to.sub(new Vector3f(face).mul(to.dot(face)));
+        Vector3f out = to.lengthSquared() < 1.0E-4f ? new Vector3f(face) : to.normalize(.65f).add(face).normalize(), up = new Vector3f(side).cross(out).normalize();
+        points(ps, lights, new Vector3f(face).mul(.075f).add(new Vector3f(way).mul(.03f * size)).add(skull), side, up, .135f * size, .088f * size, open, k);
     }
 
     // ---------------------------------------------------------------- the eyes
