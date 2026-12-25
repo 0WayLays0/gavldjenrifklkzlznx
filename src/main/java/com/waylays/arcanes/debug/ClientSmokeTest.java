@@ -377,7 +377,7 @@ public final class ClientSmokeTest {
                 case "arrested_tide", "silver_wake" -> new int[]{12, 26, 50};
                 case "great_silence" -> new int[]{40, 120, 200, 212};
                 // The film: one picture for each of its takes
-                case "nexus_appropriation" -> new int[]{40, 130, 208, 280, 390, 476, 572, 636, 682, 746, 759, 830, 936, 1010, 1096, 1144, 1188, 1244, 1280, 1326, 1368, 1420, 1452, 1500, 1600, 1648, 1716, 1748, 1798, 1850, 1980, 2052, 2110, 2180, 2268, 2306, 2352};
+                case "nexus_appropriation" -> new int[]{40, 208, 390, 476, 572, 682, 759, 936, 1010, 1144, 1244, 1280, 1368, 1452, 1532, 1572, 1590, 1632, 1716, 1748, 1844, 1880, 1913, 1923, 1933, 1941, 1949, 1957, 1964, 1970, 1975, 1980, 1985, 2010, 2028, 2110, 2180, 2268, 2284, 2306, 2352};
                 case "embrace_of_despair" -> new int[]{13, 26, 50};
                 case "sketch_of_the_impossible" -> new int[]{12, 23, 56};
                 case "oneiric_world" -> new int[]{20, 42, 60};

@@ -34,6 +34,8 @@ final class Stage {
     final float hr, hg, hb;
     /** A little more light, for whoever plays: one has to see them. */
     float fill;
+    /** A light of its own, from before and above, for what is seen elsewhere (see Visions). */
+    float noon;
 
     Stage(PoseStack ps, MultiBufferSource b, Place place, float t, Vector3f eye, Vector3f to) {
         this.ps = ps;
@@ -83,6 +85,12 @@ final class Stage {
         r += sun;
         g += sun;
         l += sun;
+        if (noon > 0) {
+            float key = noon * (.40f + .60f * Math.max(0, nx * .37f + ny * .74f + nz * .56f));
+            r += key;
+            g += key;
+            l += key;
+        }
         float f = flash * (.5f + .5f * turned) / (1 + d / 26);
         r += f;
         g += f * .92f;

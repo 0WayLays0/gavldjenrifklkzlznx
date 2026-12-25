@@ -544,7 +544,7 @@ def soundtrack():
     M.add(choir([D3, F3, A3, D4], 2.15, 1.9, .01, 1172), 89.35, .45, 0, .2)
     for i in range(12):
         M.add(drum(1180 + i, .8), 89.4 + .175 * i, .22 + .045 * i, 0, .1)
-    # 91.5 - 101.6: nothing at all (see below). Then the ground
+    # 91.5 - 101.6: nothing but a heart (see below). Then the ground
     M.add((boom(1.5, 120, 36, 1.0, 1200), stones(.2, 1201, 12) * .5), 101.7, .85, 0, .4)
     M.add(stones(.9, 1202, 11), 101.55, .16, 0, .5)
     for i in range(7):
@@ -567,11 +567,21 @@ def soundtrack():
         spin *= .915
     wet = np.stack([hall(M.wet[0], 1500), hall(M.wet[1], 1501)])
     out = M.dry + wet * 1.1
-    # Where it is cut: at 30 as the light is; from 91.5 to the ground there is no sound at all
+    # Where it is cut: at 30 as the light is; from 91.5 to the ground there is no music at all
     t = _t(LONG)
     out *= _ramp(t, ((0, 1.5), (27, 1.5), (29.98, 1.5), (30.0, 1), (30.5, .5), (30.88, .9), (36, 1), (47.9, 1), (91.47, 1), (91.5, 0), (101.5, 0), (101.56, 1), (119, 1), (119.9, 0), (120, 0)))
     out = np.tanh(out / (np.percentile(np.abs(out), 99.85) + 1e-9) * 1.1)
     out = out / np.abs(out).max() * .90
+    # While there is no sound, their heart: slow, then on each thing that goes through them (Visions.BEGINS), quicker and quicker, and slow again
+    beats, at = [(92.3, 1), (93.5, 1), (94.55, 1)], 95.4
+    for last in (.55, .50, .46, .42, .38, .34, .32, .28, .26, .24, .22, .21, .20, .20):
+        beats.append((at, last / .55))
+        at += last
+    beats += [(at, 1), (at + .62, 1)]
+    for i, (when, long) in enumerate(beats):
+        x = heart(1600 + i) if long > .55 else boom(.42, 84, 40, .06, 1600 + i)
+        k, j = _ramp(i, ((0, .34), (3, .46), (len(beats) - 3, .80), (len(beats) - 1, .50))), int(when * RATE)
+        out[:, j:j + len(x)] += x[:out.shape[1] - j] * k
     # Over it all, clear of it, their own voice: a breath in, a breath out, then
     said, i = voice("nexus_end"), int(104.05 * RATE)
     said = said[:out.shape[1] - i] * .82

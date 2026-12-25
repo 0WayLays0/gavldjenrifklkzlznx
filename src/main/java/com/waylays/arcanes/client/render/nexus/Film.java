@@ -15,8 +15,8 @@ final class Film {
     static final float CRACK = 32.6f, THROWN = 34.2f, WRITES = 45.4f, LOOSE = 48, HUNG = 51.5f, NO = 54, SNAPS = 57, LET_GO = 60.2f;
     /** The black that climbs them, twice; their reflection, that speaks; five of them; the sphere. */
     static final float INK = 61.5f, USELESS = 62.8f, REFUSES = 66.4f, DOUBLES = 69.4f, LOST = 73.6f, INK_AGAIN = 74.8f, SPHERE = 78.4f, TAKEN = 81.2f, NEARS = 84.4f, ALL_BUT = 86.4f, ENTERS = 89.3f;
-    /** Not a sound; it is theirs; the ground; a few words; the way out; a coin. */
-    static final float HUSH = 91.5f, REACHES = 93.2f, FALLS_IN = 94.2f, DROP = 96, FALLS = 101, LANDS = 101.7f, BREATH = 104, SPEAKS = 107.8f, WALLS = 111.8f, SHUT = 114.4f, SMOKE = 115, COIN = 116.5f, NIGHT = 119;
+    /** Not a sound but a heart; it is theirs; what goes through them (see Visions); the ground; a few words; the way out; a coin. */
+    static final float HUSH = 91.5f, REACHES = 92.5f, FALLS_IN = 93.1f, DROP = 94.9f, FALLS = 101, LANDS = 101.7f, BREATH = 104, SPEAKS = 107.8f, WALLS = 111.8f, SHUT = 114.4f, SMOKE = 115, COIN = 116.5f, NIGHT = 119;
     /** When each chain leaves the Nexus: two wrists, two ankles, the chest; and, once one is broken, two more. */
     static final float[] CHAINS = {37, 38.9f, 40.8f, 41.7f, 43.5f, 58.9f, 59.5f};
     /** How long it takes to reach them. */
@@ -126,6 +126,10 @@ final class Film {
 
     /** (kept in the open by whoever knows the place: see NexusShow) */
     static Eye eye(float t) {
+        int seen = Visions.at(t);
+        if (seen >= 0) {
+            return Visions.eye(seen, t);
+        }
         int i = 0;
         while (i + 1 < TAKES.length && t >= TAKES[i + 1].from) {
             i++;
@@ -185,6 +189,11 @@ final class Film {
                 p[(int) more[i]] = more[i + 1];
             }
         }
+    }
+
+    /** A pose, standing still but for what is said of it. */
+    static float[] pose(float x, float y, float z, float yaw, float... more) {
+        return new Key(0, x, y, z, yaw, more).p;
     }
 
     private static final float AHEAD = Mth.HALF_PI, AWAY = Mth.PI;
@@ -265,7 +274,7 @@ final class Film {
             new Key(FALLS_IN, 0, HANG_Y, HANG_Z, 0, NOD, -.45f, LEAN, -.08f, R_ARM, 2.75f, R_OUT, .06f, L_ARM, .15f, L_OUT, .30f, R_LEG, .06f, L_LEG, -.04f),
             new Key(DROP - .15f, 0, HANG_Y, HANG_Z, 0, NOD, .28f, LEAN, .06f, R_ARM, .85f, R_OUT, -.22f, L_ARM, .10f, L_OUT, .30f, R_LEG, .06f, L_LEG, 0),
             new Key(DROP + .25f, 0, HANG_Y, HANG_Z, 0, NOD, -.10f, LEAN, -.08f, R_ARM, .15f, R_OUT, .75f, L_ARM, .15f, L_OUT, .75f, R_LEG, .04f, L_LEG, -.04f),
-            new Key(98.2f, 0, HANG_Y, HANG_Z, 0, NOD, .10f, R_OUT, .14f, L_OUT, .14f, R_LEG, .04f, L_LEG, -.03f),
+            new Key(97.4f, 0, HANG_Y, HANG_Z, 0, NOD, .10f, R_OUT, .14f, L_OUT, .14f, R_LEG, .04f, L_LEG, -.03f),
             new Key(FALLS, 0, HANG_Y, HANG_Z, 0, NOD, .06f, R_OUT, .12f, L_OUT, .12f, R_LEG, .04f, L_LEG, -.03f),
             // Down, one foot before the other
             new Key(LANDS, 0, 0, HANG_Z, AWAY, NOD, .15f, LEAN, .55f, R_ARM, .15f, R_OUT, .55f, L_ARM, -.35f, L_OUT, .55f, R_LEG, .72f, L_LEG, -.66f, DROP_HIP, .17f),

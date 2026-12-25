@@ -219,7 +219,7 @@ final class NexusArt {
     }
 
     /** A line of light from {@code a} to {@code b}, {@code w} to each side, turned to the eye. */
-    private static void ribbon(Stage s, VertexConsumer c, Vector3f a, Vector3f b, float w, int ca, int cb) {
+    static void ribbon(Stage s, VertexConsumer c, Vector3f a, Vector3f b, float w, int ca, int cb) {
         Vector3f o = new Vector3f(b).sub(a).cross(new Vector3f(a).add(b).mul(.5f).sub(s.eye));
         if (o.lengthSquared() < 1.0E-9f) {
             return;

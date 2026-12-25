@@ -71,6 +71,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 import org.joml.Vector3f;
+import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -136,6 +137,10 @@ public final class NexusShow {
         // The game's own clock leads, if this one has strayed far (the sound does not follow: it is only heard so)
         if (Math.abs(clock - scene.age(0)) > 15) {
             clock = (int) scene.age(0);
+        }
+        if (HOLES.isEmpty() && place != null && now(0) > Film.LOOSE - 2 && now(0) < Film.LOOSE && clock % 10 == 0) {
+            // (only now: the ground is as it is by then, and all of it is there)
+            stones(mc, scene, place);
         }
         dig(mc, now(0), false);
         films = scene.casterId() == mc.player.getId() || scene.films(mc.player);
@@ -251,7 +256,6 @@ public final class NexusShow {
         BlockPos here = BlockPos.containing(world(s, 0, 1.5f, p.start - 1));
         int light = Math.max(level.getBrightness(LightLayer.BLOCK, here), level.getBrightness(LightLayer.SKY, here) - level.getSkyDarken());
         p.day = Mth.clamp(LightTexture.getBrightness(level.dimensionType(), light) * 1.05f + .06f, .12f, 1);
-        stones(mc, s, p);
         return p;
     }
 
@@ -263,6 +267,7 @@ public final class NexusShow {
     /** Which blocks of the ground round about are to rise, by ones, twos and threes. */
     private static void stones(Minecraft mc, NexusScene s, Place p) {
         HOLES.clear();
+        p.stones.clear();
         List<BlockPos> from = new ArrayList<>();
         BlockPos mid = BlockPos.containing(world(s, 0, 0, 3));
         List<LivingEntity> near = mc.level.getEntitiesOfClass(LivingEntity.class, new AABB(mid).inflate(12));
@@ -277,6 +282,7 @@ public final class NexusShow {
                 from.add(q.immutable());
             }
         }
+        int all = from.size();
         RandomSource random = RandomSource.create(s.seed());
         for (int i = 0; i < 24 && !from.isEmpty(); i++) {
             BlockPos q = from.remove(random.nextInt(from.size()));
@@ -303,6 +309,7 @@ public final class NexusShow {
                 HOLES.add(new Hole(stone, cells, were, new boolean[1]));
             }
         }
+        ArcanesOublies.LOGGER.info("[Nexus] {} pieces of the ground are to rise, of {} blocks that could, about {}", HOLES.size(), all, mid);
     }
 
     /** Whether the block at {@code q} can come out of the ground whole. */
@@ -369,6 +376,10 @@ public final class NexusShow {
     /** Where the eye of the film is now, kept on this side of the walls. */
     private static Vec3[] eye(Minecraft mc, float t) {
         Film.Eye e = Film.eye(t);
+        if (Visions.at(t) >= 0) {
+            // (what is seen then is nowhere: there are no walls to keep clear of)
+            return new Vec3[]{world(scene, e.at.x, e.at.y, e.at.z), world(scene, e.to.x, e.to.y, e.to.z)};
+        }
         float g = place.ground(e.at.x, e.at.z);
         // (what is taken from low is as low over the ground there)
         Vec3 at = world(scene, e.at.x, e.at.y < 2 ? e.at.y + g : Math.max(e.at.y, g + .4f), e.at.z), to = world(scene, e.to.x, e.to.y, e.to.z), from = to;
@@ -468,11 +479,20 @@ public final class NexusShow {
         Stage s = new Stage(ps, all, place, t, eye, to);
         float near = filming() ? 1 : Mth.clamp(1.6f - (float) cam.distanceTo(scene.position()) / 40, 0, 1);
         RenderTarget main = mc.getMainRenderTarget();
+        boolean elsewhere = filming() && Visions.at(t) >= 0;
         try {
-            keep(main);
-            dark(mc, event, s, near, pt);
-            main.copyDepthFrom(depth);
-            main.bindWrite(false);
+            if (elsewhere) {
+                // Nothing of the place is left to see
+                main.bindWrite(false);
+                PackDraws.clean();
+                RenderSystem.clearColor(0, 0, 0, 1);
+                RenderSystem.clear(GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+            } else {
+                keep(main);
+                dark(mc, event, s, near, pt);
+                main.copyDepthFrom(depth);
+                main.bindWrite(false);
+            }
         } catch (Exception e) {
             failed = true;
             ArcanesOublies.LOGGER.warn("The place could not be darkened for the film of the Nexus; the rest of it is not drawn either", e);
@@ -499,7 +519,11 @@ public final class NexusShow {
                 skin = worn.texture();
                 slim = worn.model() == PlayerSkin.Model.SLIM;
             }
-            NexusArt.draw(s, skin, slim);
+            if (elsewhere) {
+                Visions.draw(s, skin, slim);
+            } else {
+                NexusArt.draw(s, skin, slim);
+            }
         } finally {
             if (buffers == null) {
                 buffers = MultiBufferSource.immediate(new com.mojang.blaze3d.vertex.ByteBufferBuilder(1 << 20));

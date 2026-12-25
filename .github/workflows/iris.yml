@@ -85,7 +85,7 @@ jobs:
           LOG=run/logs/latest.log
           [ -f "$LOG" ] || LOG=client.log
           echo "client exit code: ${CLIENT_EXIT:-unknown}, log: $LOG"
-          { grep -h '\[Pack\]' "$LOG" || true; grep -hiE 'iris|shader ?pack' "$LOG" || true; } | cut -c1-300 | head -n 60
+          { grep -h '\[Pack\]\|\[Nexus\]' "$LOG" || true; grep -hiE 'iris|shader ?pack' "$LOG" || true; } | cut -c1-300 | head -n 60
           echo "--- failures ---"
           { grep -h '\[SmokeTest\]' "$LOG" || true; } | cut -c1-400 | head -n 60
           echo "::group::Exceptions through mod code"
