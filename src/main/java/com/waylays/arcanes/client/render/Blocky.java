@@ -38,20 +38,27 @@ public final class Blocky {
         return argb & 0xFF000000 | r << 16 | g << 8 | b;
     }
 
-    /** One flat face round (x, y, z): half as wide as {@code ha} along {@code a}, {@code hb} along {@code b}; turned the other way if {@code flip}. */
-    private static void face(VertexConsumer c, PoseStack.Pose p, float x, float y, float z, Vector3f a, float ha, Vector3f b, float hb, Vector3f n, boolean flip,
+    /** One flat face round (x, y, z), {@code ha} along {@code a} and {@code hb} along {@code b} from its middle to its sides, turned to a x b (the other way if {@code flip}). */
+    private static void face(VertexConsumer c, PoseStack.Pose p, float x, float y, float z, Vector3f a, float ha, Vector3f b, float hb, boolean flip, float u, float v, float du, float dv,
+                             int light, int argb) {
+        float s = flip ? -1 : 1;
+        face(c, p, x, y, z, a, ha, b, hb, flip, (a.y * b.z - a.z * b.y) * s, (a.z * b.x - a.x * b.z) * s, (a.x * b.y - a.y * b.x) * s, u, v, du, dv, light, argb);
+    }
+
+    private static void face(VertexConsumer c, PoseStack.Pose p, float x, float y, float z, Vector3f a, float ha, Vector3f b, float hb, boolean flip, float nx, float ny, float nz,
                              float u, float v, float du, float dv, int light, int argb) {
-        float ax = a.x * ha, ay = a.y * ha, az = a.z * ha, bx = b.x * hb, by = b.y * hb, bz = b.z * hb, s = flip ? -1 : 1;
-        float u1 = u + du, v1 = v + dv;
-        RenderHelper.vertex(c, p, x - ax - bx, y - ay - by, z - az - bz, u, v1, argb, light, n.x * s, n.y * s, n.z * s);
+        float ax = a.x * ha, ay = a.y * ha, az = a.z * ha, bx = b.x * hb, by = b.y * hb, bz = b.z * hb, u1 = u + du, v1 = v + dv;
+        RenderHelper.vertex(c, p, x - ax - bx, y - ay - by, z - az - bz, u, v1, argb, light, nx, ny, nz);
         if (flip) {
-            RenderHelper.vertex(c, p, x - ax + bx, y - ay + by, z - az + bz, u, v, argb, light, -n.x, -n.y, -n.z);
-            RenderHelper.vertex(c, p, x + ax + bx, y + ay + by, z + az + bz, u1, v, argb, light, -n.x, -n.y, -n.z);
-            RenderHelper.vertex(c, p, x + ax - bx, y + ay - by, z + az - bz, u1, v1, argb, light, -n.x, -n.y, -n.z);
+            RenderHelper.vertex(c, p, x - ax + bx, y - ay + by, z - az + bz, u, v, argb, light, nx, ny, nz);
         } else {
-            RenderHelper.vertex(c, p, x + ax - bx, y + ay - by, z + az - bz, u1, v1, argb, light, n.x, n.y, n.z);
-            RenderHelper.vertex(c, p, x + ax + bx, y + ay + by, z + az + bz, u1, v, argb, light, n.x, n.y, n.z);
-            RenderHelper.vertex(c, p, x - ax + bx, y - ay + by, z - az + bz, u, v, argb, light, n.x, n.y, n.z);
+            RenderHelper.vertex(c, p, x + ax - bx, y + ay - by, z + az - bz, u1, v1, argb, light, nx, ny, nz);
+        }
+        RenderHelper.vertex(c, p, x + ax + bx, y + ay + by, z + az + bz, u1, v, argb, light, nx, ny, nz);
+        if (flip) {
+            RenderHelper.vertex(c, p, x + ax - bx, y + ay - by, z + az - bz, u1, v1, argb, light, nx, ny, nz);
+        } else {
+            RenderHelper.vertex(c, p, x - ax + bx, y - ay + by, z - az + bz, u, v, argb, light, nx, ny, nz);
         }
     }
 
@@ -63,13 +70,13 @@ public final class Blocky {
                            float u, float v, boolean sides, boolean caps, int light, int argb) {
         if (sides) {
             for (int s = -1; s <= 1; s += 2) {
-                face(c, p, cx + z.x * hz * s, cy + z.y * hz * s, cz + z.z * hz * s, x, hx, y, hy, z, s < 0, u + (s < 0 ? hx * 2 : 0), v, hx * 2, hy * 2, light, argb);
-                face(c, p, cx + x.x * hx * s, cy + x.y * hx * s, cz + x.z * hx * s, z, hz, y, hy, x, s > 0, u + hx * 4 + (s < 0 ? hz * 2 : 0), v, hz * 2, hy * 2, light, argb);
+                face(c, p, cx + z.x * hz * s, cy + z.y * hz * s, cz + z.z * hz * s, x, hx, y, hy, s < 0, u + (s < 0 ? hx * 2 : 0), v, hx * 2, hy * 2, light, argb);
+                face(c, p, cx + x.x * hx * s, cy + x.y * hx * s, cz + x.z * hx * s, z, hz, y, hy, s > 0, u + hx * 4 + (s < 0 ? hz * 2 : 0), v, hz * 2, hy * 2, light, argb);
             }
         }
         if (caps) {
             for (int s = -1; s <= 1; s += 2) {
-                face(c, p, cx + y.x * hy * s, cy + y.y * hy * s, cz + y.z * hy * s, x, hx, z, hz, y, s > 0, u, v, hx * 2, hz * 2, light, argb);
+                face(c, p, cx + y.x * hy * s, cy + y.y * hy * s, cz + y.z * hy * s, x, hx, z, hz, s > 0, u, v, hx * 2, hz * 2, light, argb);
             }
         }
     }
@@ -77,7 +84,7 @@ public final class Blocky {
     /** The two ends of a box along {@code y}, one whole texture on each (a log's rings). */
     public static void ends(VertexConsumer c, PoseStack.Pose p, float cx, float cy, float cz, Vector3f x, Vector3f y, Vector3f z, float hx, float hy, float hz, int light, int argb) {
         for (int s = -1; s <= 1; s += 2) {
-            face(c, p, cx + y.x * hy * s, cy + y.y * hy * s, cz + y.z * hy * s, x, hx, z, hz, y, s > 0, 0, 0, 1, 1, light, argb);
+            face(c, p, cx + y.x * hy * s, cy + y.y * hy * s, cz + y.z * hy * s, x, hx, z, hz, s > 0, 0, 0, 1, 1, light, argb);
         }
     }
 
@@ -89,9 +96,9 @@ public final class Blocky {
     /** A box with one whole texture on every face (a block of leaves, of amber). */
     public static void cube(VertexConsumer c, PoseStack.Pose p, float cx, float cy, float cz, float hx, float hy, float hz, int light, int argb) {
         for (int s = -1; s <= 1; s += 2) {
-            face(c, p, cx, cy, cz + hz * s, X, hx, Y, hy, Z, s < 0, 0, 0, 1, 1, light, argb);
-            face(c, p, cx + hx * s, cy, cz, Z, hz, Y, hy, X, s > 0, 0, 0, 1, 1, light, argb);
-            face(c, p, cx, cy + hy * s, cz, X, hx, Z, hz, Y, s > 0, 0, 0, 1, 1, light, argb);
+            face(c, p, cx, cy, cz + hz * s, X, hx, Y, hy, s < 0, 0, 0, 1, 1, light, argb);
+            face(c, p, cx + hx * s, cy, cz, Z, hz, Y, hy, s > 0, 0, 0, 1, 1, light, argb);
+            face(c, p, cx, cy + hy * s, cz, X, hx, Z, hz, s > 0, 0, 0, 1, 1, light, argb);
         }
     }
 
@@ -271,9 +278,17 @@ public final class Blocky {
         }
     }
 
-    /** A picture lying in the plane of {@code a} (its width) and {@code b} (its height), round (x, y, z), seen from both sides: a leaf, a blossom. */
+    /**
+     * A picture lying in the plane of {@code a} (its width) and {@code b} (its height), round (x, y, z), seen from both sides: a leaf, a blossom. Lit from above
+     * whichever way it is turned, as the game lights its plants.
+     */
     public static void card(VertexConsumer c, PoseStack.Pose p, float x, float y, float z, Vector3f a, Vector3f b, float ha, float hb, int light, int argb) {
-        face(c, p, x, y, z, a, ha, b, hb, new Vector3f(a).cross(b).normalize(), false, 0, 0, 1, 1, light, argb);
+        face(c, p, x, y, z, a, ha, b, hb, false, 0, 1, 0, 0, 0, 1, 1, light, argb);
+    }
+
+    /** A flat piece of a repeating texture round (x, y, z), from (u, v), as many pixels of it as it is large. */
+    public static void sheet(VertexConsumer c, PoseStack.Pose p, float x, float y, float z, Vector3f a, float ha, Vector3f b, float hb, float u, float v, int light, int argb) {
+        face(c, p, x, y, z, a, ha, b, hb, false, u, v, ha * 2, hb * 2, light, argb);
     }
 
     /** A picture lying on the ground round (x, y, z), {@code half} from its middle to its sides, turned by {@code turn} quarter turns. */
@@ -282,6 +297,6 @@ public final class Blocky {
         if ((turn & 2) != 0) {
             a.negate();
         }
-        face(c, p, x, y, z, a, half, b, half, Y, new Vector3f(a).cross(b).y < 0, 0, 0, 1, 1, light, argb);
+        face(c, p, x, y, z, a, half, b, half, a.z * b.x - a.x * b.z < 0, 0, 0, 1, 1, light, argb);
     }
 }

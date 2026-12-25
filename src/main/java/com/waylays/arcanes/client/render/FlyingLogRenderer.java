@@ -1,5 +1,6 @@
 package com.waylays.arcanes.client.render;
 
+import org.joml.Vector3f;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -12,9 +13,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 /**
- * Log Hurl: a great oak log lying across its path (plain Minecraft oak log blocks laid end to end, their rings at its ends
- * showing), torn up out of the ground shaking, turning over as it flies, rolling along the ground; at the
- * end it bursts into short lengths of log and split planks flying apart, tumbling, and falling.
+ * Log Hurl: a trunk torn up out of the ground shaking, moss and mushrooms on it, its broken branches still in leaf, turning over as
+ * it flies, rolling along the ground; at the end it bursts into short lengths of log and splinters, its leaves slower to come down.
  */
 public class FlyingLogRenderer extends EntityRenderer<FlyingLog> {
     private static final int CHUNKS = 4;
@@ -41,7 +41,7 @@ public class FlyingLogRenderer extends EntityRenderer<FlyingLog> {
                 poseStack.mulPose(Axis.XP.rotation(.05f * Mth.sin(age * 3.1f)));
             }
             poseStack.mulPose(Axis.XP.rotation(Mth.lerp(partialTicks, log.spinO, log.spin)));
-            WoodRender.log(poseStack, buffer, light, FlyingLog.LENGTH, FlyingLog.RADIUS, seed, true);
+            WoodArt.trunk(poseStack, buffer, light, FlyingLog.LENGTH, FlyingLog.RADIUS, seed, age, true);
         }
         poseStack.popPose();
         super.render(log, entityYaw, partialTicks, poseStack, buffer, light);
@@ -65,23 +65,28 @@ public class FlyingLogRenderer extends EntityRenderer<FlyingLog> {
             poseStack.mulPose(Axis.ZP.rotation(t * (WoodFx.hash(seed + k + 3) - .5f) * .5f));
             poseStack.mulPose(Axis.XP.rotation(t * .3f * (k % 2 == 0 ? 1 : -1)));
             poseStack.scale(shrink, shrink, shrink);
-            WoodRender.log(poseStack, buffer, light, FlyingLog.LENGTH / CHUNKS * .9f, FlyingLog.RADIUS * .92f, seed + k * 13, false);
+            WoodArt.trunk(poseStack, buffer, light, FlyingLog.LENGTH / CHUNKS * .9f, FlyingLog.RADIUS * .92f, seed + k * 13, t, false);
             poseStack.popPose();
         }
-        VertexConsumer grain = WoodRender.grain(buffer);
+        // Splinters as long as an arm, then its leaves, slower to come down
+        VertexConsumer grain = WoodArt.grain(buffer);
         for (int k = 0; k < SHARDS; k++) {
-            float a = WoodFx.hash(seed + k * 5) * Mth.TWO_PI;
-            float speed = .2f + .25f * WoodFx.hash(seed + k * 5 + 1);
-            float vy = .25f + .3f * WoodFx.hash(seed + k * 5 + 2);
+            float a = WoodFx.hash(seed + k * 5) * Mth.TWO_PI, speed = .2f + .25f * WoodFx.hash(seed + k * 5 + 1), vy = .25f + .3f * WoodFx.hash(seed + k * 5 + 2);
             float y = Math.max(-FlyingLog.RADIUS + .05f, vy * t - gravity * t * t * .5f);
             poseStack.pushPose();
             poseStack.translate(Mth.cos(a) * speed * t + (WoodFx.hash(seed + k) - .5f) * FlyingLog.LENGTH, y, Mth.sin(a) * speed * t);
             poseStack.mulPose(Axis.YP.rotation(a));
             poseStack.mulPose(Axis.XP.rotation(t * (.4f + .6f * WoodFx.hash(seed + k * 7))));
             poseStack.mulPose(Axis.ZP.rotation(t * .3f));
-            float len = (.35f + .4f * WoodFx.hash(seed + k * 11)) * shrink;
-            WoodRender.box(grain, poseStack.last(), .06f * shrink, .03f * shrink, len, light, 0xFFFFFFFF);
+            Blocky.box(grain, poseStack.last(), 0, 0, 0, Blocky.PX * shrink, Blocky.PX * .5f * shrink, (.25f + .3f * WoodFx.hash(seed + k * 11)) * shrink, light, k % 3 == 0 ? 0xFFC8A070 : 0xFFEBC890, k);
             poseStack.popPose();
+        }
+        VertexConsumer leaf = WoodArt.leaf(buffer);
+        for (int k = 0; k < SHARDS * 2; k++) {
+            float a = WoodFx.hash(seed + k * 9) * Mth.TWO_PI, speed = .10f + .16f * WoodFx.hash(seed + k * 9 + 1);
+            float y = Math.max(-FlyingLog.RADIUS + .05f, .24f * t - .012f * t * t);
+            WoodArt.leafAt(leaf, poseStack.last(), new Vector3f(Mth.cos(a) * speed * t + (WoodFx.hash(seed + k * 3) - .5f) * FlyingLog.LENGTH, y * (.4f + WoodFx.hash(seed + k)), Mth.sin(a) * speed * t), .25f * shrink,
+                    seed + k, t * 6, light);
         }
     }
 

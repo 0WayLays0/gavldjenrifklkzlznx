@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bone Magic art: the bone texture the spells' bones are drawn with, the spell icons, the Ossuary Codex (icon and 3D
+"""Bone Magic art: the pixel textures the spells' bones, their marrow and the graves they break out of are drawn with, the spell icons, the Ossuary Codex (icon and 3D
 book texture) and its affinity ring.
 
 Called by gen_assets.py (run that one). Ivory bone, its marrow glowing crimson. Original art.
@@ -38,23 +38,116 @@ def _noise(w, h, cells, seed):
 
 
 def bone_texture():
-    """64 x 64, u round the bone, v along it: ivory with grain running along it, pores, and a sheen down one side."""
-    w = h = 64
-    grain = _noise(w, h, (24, 3), 5) * .6 + _noise(w, h, (48, 6), 6) * .4
-    blotch = _noise(w, h, (6, 4), 7)
-    u = np.arange(w)[None, :] / w
-    sheen = np.exp(-((u - .35) ** 2) / .01) * .5 + np.exp(-((u - .8) ** 2) / .04) * .15
-    t = .55 + .25 * (grain - .5) + .2 * (blotch - .5) + sheen
-    stops = np.array([IVORY_DARK, IVORY_SHADE, IVORY, IVORY_LIGHT], float)
-    tt = np.clip(t, 0, 1) * (len(stops) - 1)
-    i = np.minimum(tt.astype(int), len(stops) - 2)
-    f = (tt - i)[..., None]
-    rgb = stops[i] * (1 - f) + stops[i + 1] * f
-    rnd = np.random.default_rng(11)
-    for _ in range(40):
-        x, y = rnd.integers(0, w), rnd.integers(0, h)
-        rgb[y, x] = np.array(IVORY_DARK) * .9
-    img = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    """16 x 16, u round the bone, v along it, in Minecraft's blocky style (like a block of bone's side): streaks of ivory
+    running along it in runs of a few pixels, a pore here and there. Drawn here, not copied."""
+    rnd = np.random.default_rng(5)
+    tones = [(176, 164, 134), (204, 194, 164), (224, 216, 190), (240, 235, 216)]
+    base = [2, 3, 2, 1, 2, 3, 3, 2, 1, 2, 3, 2, 0, 2, 3, 1]
+    img = Image.new("RGBA", (16, 16))
+    for x in range(16):
+        y = 0
+        while y < 16:
+            run = int(rnd.integers(2, 6))
+            k = int(np.clip(base[x] + rnd.integers(-1, 2) * (rnd.random() < .45), 0, 3))
+            for yy in range(y, min(16, y + run)):
+                img.putpixel((x, yy), tones[k] + (255,))
+            y += run
+    for x, y in ((3, 5), (10, 12), (14, 2), (7, 9)):
+        img.putpixel((x, y), (138, 124, 96, 255))
+    return img
+
+
+def marrow_texture():
+    """16 x 16, see-through: the marrow burning through cracks of the bone, a pixel wide (drawn at full light)."""
+    rnd = np.random.default_rng(12)
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for x0 in (2, 8, 13):
+        x = x0
+        for y in range(16):
+            if rnd.random() < .74:
+                img.putpixel((x % 16, y), ((255, 150, 110) if rnd.random() < .3 else (222, 44, 52)) + (255,))
+            if rnd.random() < .35:
+                x += int(rnd.choice([-1, 1]))
+                img.putpixel((x % 16, y), (140, 16, 30, 255))
+    return img
+
+
+def _cracks(S, seed, arms):
+    """Cracks running out from the middle of an S x S picture, a pixel wide, forking: the pixels, with how far out each is (0 to 1)."""
+    rnd = np.random.default_rng(seed)
+    out = {}
+    for k in range(arms):
+        a = k * math.tau / arms + rnd.uniform(-.25, .25)
+        stack = [(S / 2, S / 2, a, rnd.uniform(.72, 1) * S / 2)]
+        while stack:
+            x, y, a, left = stack.pop()
+            while left > 0:
+                a += rnd.uniform(-.42, .42)
+                x, y, left = x + math.cos(a), y + math.sin(a), left - 1
+                if not (0 <= x < S and 0 <= y < S):
+                    break
+                out[int(x), int(y)] = min(1, math.hypot(x - S / 2, y - S / 2) / (S / 2))
+                if rnd.random() < .06 and left > 5:
+                    stack.append((x, y, a + rnd.choice([-1, 1]) * rnd.uniform(.5, 1.1), left * .6))
+    return out
+
+
+def grave_texture():
+    """64 x 64 (four blocks): a grave's earth broken open: dark earth with a ragged edge, cracks across it, chips of bone, a
+    small skull or two."""
+    from wood_assets import _noise as noise
+    rnd = np.random.default_rng(13)
+    S = 64
+    n = noise(S, S, (9, 9), 14) * .6 + noise(S, S, (22, 22), 15) * .4
+    yy, xx = np.mgrid[0:S, 0:S]
+    d = np.hypot(xx - S / 2 + .5, yy - S / 2 + .5) / (S / 2)
+    tones = [(44, 34, 32), (58, 46, 42), (74, 60, 54), (92, 77, 68)]
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    for y in range(S):
+        for x in range(S):
+            if d[y, x] + (n[y, x] - .5) * .7 < .72 or d[y, x] < .96 and rnd.random() < .05:
+                img.putpixel((x, y), tones[int(np.clip(n[y, x] * 6 - 1.4 + rnd.integers(-1, 2) * .6, 0, 3))] + (255,))
+    for (x, y), t in _cracks(S, 16, 9).items():
+        if img.getpixel((x, y))[3]:
+            img.putpixel((x, y), (24, 14, 16, 255))
+    ivory, shade = (228, 220, 196, 255), (176, 164, 134, 255)
+    for _ in range(13):
+        an, r = rnd.random() * math.tau, math.sqrt(rnd.random()) * S * .32
+        x, y, h = int(S / 2 + math.cos(an) * r), int(S / 2 + math.sin(an) * r), rnd.random() < .5
+        for i in range(int(rnd.integers(2, 5))):
+            img.putpixel((x + (i if h else 0), y + (0 if h else i)), ivory if i else shade)
+    skull = [".iii.", "iiiii", "i.i.i", "iiiii", ".i.i."]
+    for x0, y0 in ((17, 24), (41, 38)):
+        for j, row in enumerate(skull):
+            for i, ch in enumerate(row):
+                img.putpixel((x0 + i, y0 + j), (ivory if j < 3 else shade) if ch == "i" else (30, 18, 18, 255))
+    return img
+
+
+def rift_texture():
+    """64 x 64, see-through: the same cracks burning, hottest at their middle."""
+    S = 64
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    for (x, y), t in _cracks(S, 16, 9).items():
+        c = (255, 178, 130) if t < .22 else (240, 70, 60) if t < .5 else (186, 24, 42) if t < .8 else (96, 10, 22)
+        img.putpixel((x, y), c + (255,))
+    return img
+
+
+def ring_texture():
+    """96 x 96, see-through: a ring of crimson light in pixels, teeth standing round it."""
+    S = 96
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    yy, xx = np.mgrid[0:S, 0:S]
+    d = np.hypot(xx - S / 2 + .5, yy - S / 2 + .5)
+    a = np.arctan2(yy - S / 2 + .5, xx - S / 2 + .5)
+    for y in range(S):
+        for x in range(S):
+            t = (a[y, x] / math.tau * 28) % 1
+            if 39.4 < d[y, x] < 41.2 or 33 < d[y, x] < 34.2:
+                img.putpixel((x, y), (214, 34, 48, 255))
+            elif 34.2 <= d[y, x] < 34.2 + 4.6 * (1 - abs(t - .5) * 2):
+                img.putpixel((x, y), (255, 120, 92, 255))
     return img
 
 
@@ -331,6 +424,8 @@ def affinity_ring_bone():
 
 def main():
     g.save(bone_texture(), "textures/entity/bone/bone.png")
+    for name, art in (("marrow", marrow_texture), ("grave", grave_texture), ("rift", rift_texture), ("ring", ring_texture)):
+        g.save(art(), f"textures/entity/bone/{name}.png")
     for name, icon in ICONS:
         g.save(icon(), f"textures/gui/spell_icons/{name}.png")
     g.save(affinity_ring_bone(), "textures/item/affinity_ring_bone.png")

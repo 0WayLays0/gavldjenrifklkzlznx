@@ -112,6 +112,24 @@ public final class Sculpt {
         }
     }
 
+    /**
+     * Draws it covered with a repeating texture, sixteen pixels to the block, its cubes {@code sx} x {@code sy} x {@code sz}: a lump of amber, of ice. Its colours
+     * (white when it was carved so) and {@code argb} tint it, see-through as {@code argb} is.
+     */
+    public void clad(VertexConsumer c, PoseStack.Pose p, float sx, float sy, float sz, int light, int argb) {
+        int a = argb & 0xFF000000;
+        float tr = (argb >> 16 & 255) / 255f, tg = (argb >> 8 & 255) / 255f, tb = (argb & 255) / 255f;
+        for (int f = 0; f < sides.length; f++) {
+            int[] n = DIRS[sides[f]];
+            for (int k = 0; k < 4; k++) {
+                int i = f * 4 + k, q = colors[i];
+                float x = at[i * 3] * sx, y = at[i * 3 + 1] * sy, z = at[i * 3 + 2] * sz;
+                RenderHelper.vertex(c, p, x, y, z, n[0] != 0 ? z : x, n[1] != 0 ? z : -y, a | (int) ((q >> 16 & 255) * tr) << 16 | (int) ((q >> 8 & 255) * tg) << 8 | (int) ((q & 255) * tb),
+                        light, n[0], n[1], n[2]);
+            }
+        }
+    }
+
     public int faces() {
         return sides.length;
     }

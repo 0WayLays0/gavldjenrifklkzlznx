@@ -1,10 +1,7 @@
 package com.waylays.arcanes.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 import com.waylays.arcanes.entity.wood.VineLash;
-import com.waylays.arcanes.spells.wood.WoodFx;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -17,9 +14,9 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 /**
- * Vine Lash: a thorny green vine from the caster's hand, whipping in waves as it shoots out and straightening once it
- * holds, leaves along it; wound three times round the enemy it caught, or ending in a claw of three roots dug into the
- * block it hooked; drawn back into the hand at the end.
+ * Vine Lash: two thorny vines twisted together from the caster's hand, whipping in waves as they shoot out and straightening once they
+ * hold, leaves and blossoms along them; wound three times round the enemy they caught, or ending in a claw of roots dug into the block
+ * they hooked; drawn back into the hand at the end.
  */
 public class VineLashRenderer extends EntityRenderer<VineLash> {
     private static final int POINTS = 22;
@@ -69,45 +66,29 @@ public class VineLashRenderer extends EntityRenderer<VineLash> {
             Vec3 at = hand.add(span.scale(u)).add(side.scale(s)).add(up.scale(s * .4 + sag));
             pts[i] = new Vector3f((float) at.x, (float) at.y, (float) at.z);
         }
-        VertexConsumer vine = WoodRender.vine(buffer);
-        PoseStack.Pose p = poseStack.last();
-        WoodRender.thornyVine(vine, p, pts, .07f, light, seed);
         Vector3f tip = pts[POINTS - 1];
+        Vector3f[] coil = null;
+        Vector3f[][] hooks = null;
         if (out >= .98f && lash.getMode() == VineLash.Mode.ENEMY && target != null) {
             // Wound round the body
-            float r = target.getBbWidth() * .62f + .08f;
-            float h = target.getBbHeight();
+            float r = target.getBbWidth() * .62f + .08f, h = target.getBbHeight();
             Vec3 base = target.getPosition(partialTicks).subtract(origin);
-            Vector3f[] coil = new Vector3f[30];
+            coil = new Vector3f[30];
             for (int i = 0; i < coil.length; i++) {
-                float u = (float) i / (coil.length - 1);
-                float a = u * Mth.TWO_PI * 3 + seed;
+                float u = (float) i / (coil.length - 1), a = u * Mth.TWO_PI * 3 + seed;
                 coil[i] = new Vector3f((float) base.x + Mth.cos(a) * r, (float) base.y + h * (.25f + .5f * u), (float) base.z + Mth.sin(a) * r);
             }
-            WoodRender.thornyVine(vine, p, coil, .06f, light, seed + 5);
         } else if (out >= .98f && lash.getMode() == VineLash.Mode.GRAPPLE) {
-            // A claw of three roots dug in
-            for (int k = 0; k < 3; k++) {
-                float a = k * Mth.TWO_PI / 3 + seed;
+            // A claw of roots dug in
+            hooks = new Vector3f[4][];
+            for (int k = 0; k < hooks.length; k++) {
+                float a = k * Mth.TWO_PI / hooks.length + seed;
                 Vec3 o = side.scale(Mth.cos(a) * .4).add(up.scale(Mth.sin(a) * .4));
-                Vector3f mid = new Vector3f(tip).add((float) (o.x + dir.x * .2), (float) (o.y + dir.y * .2), (float) (o.z + dir.z * .2));
-                Vector3f point = new Vector3f(tip).add((float) (o.x * .5 + dir.x * .55), (float) (o.y * .5 + dir.y * .55), (float) (o.z * .5 + dir.z * .55));
-                BoneRender.curve(WoodRender.bark(buffer), poseStack.last(), new Vector3f[]{tip, mid, point}, .09f, .02f, 5, light, BoneRender.WHITE);
+                hooks[k] = new Vector3f[]{tip, new Vector3f(tip).add((float) (o.x + dir.x * .2), (float) (o.y + dir.y * .2), (float) (o.z + dir.z * .2)),
+                        new Vector3f(tip).add((float) (o.x * .5 + dir.x * .55), (float) (o.y * .5 + dir.y * .55), (float) (o.z * .5 + dir.z * .55))};
             }
-            vine = null;
         }
-        // Leaves along it
-        VertexConsumer leaf = WoodRender.leafBuffer(buffer);
-        for (int i = 2; i < POINTS - 1; i += 3) {
-            Vector3f at = pts[i];
-            poseStack.pushPose();
-            poseStack.translate(at.x, at.y, at.z);
-            poseStack.mulPose(Axis.YP.rotation(WoodFx.hash(seed + i) * Mth.TWO_PI));
-            poseStack.mulPose(Axis.XP.rotation(.8f + .2f * Mth.sin(age * .3f + i)));
-            poseStack.translate(0, .1f, 0);
-            WoodRender.leaf(leaf, poseStack.last(), .24f, WoodRender.leafColour(seed + i), light);
-            poseStack.popPose();
-        }
+        WoodArt.lash(poseStack, buffer, light, pts, coil, hooks, age, seed);
         super.render(lash, entityYaw, partialTicks, poseStack, buffer, light);
     }
 

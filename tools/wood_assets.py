@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Wood Magic art: the bark, vine, leaf, cut log end, split wood, shaving and amber textures the spells are drawn with
-(and a streak of wind and a puff of dust), the spell icons, the Sylvan Codex
+"""Wood Magic art: the bark, vine, leaf, cut log end, split wood, leaves, moss, earth and amber textures the spells
+are drawn with (16 pixels to the block, as the game's own), the spell icons, the Sylvan Codex
 (icon and 3D book texture) and its affinity ring.
 
 Called by gen_assets.py (run that one). Oak bark, spring-green leaves, the life in the wood glowing green. The bark, the cut end and the split wood are in
@@ -212,9 +212,9 @@ def glade_texture():
 
 
 def sap_texture():
-    """16 x 16, on black (it is added as light): the life in the wood showing through cracks of the bark, a pixel wide."""
+    """16 x 16, see-through: the life in the wood showing through cracks of the bark, a pixel wide (drawn at full light)."""
     rnd = np.random.default_rng(70)
-    img = Image.new("RGBA", (16, 16), (0, 0, 0, 255))
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     for x0 in (3, 10, 14):
         x = x0
         for y in range(16):
@@ -227,9 +227,9 @@ def sap_texture():
 
 
 def ring_texture():
-    """96 x 96, on black: a ring of light in pixels, small leaves standing round it."""
+    """96 x 96, see-through: a ring of light in pixels, small leaves standing round it."""
     S = 96
-    img = Image.new("RGBA", (S, S), (0, 0, 0, 255))
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     yy, xx = np.mgrid[0:S, 0:S]
     d = np.hypot(xx - S / 2 + .5, yy - S / 2 + .5)
     a = np.arctan2(yy - S / 2 + .5, xx - S / 2 + .5)
@@ -281,55 +281,64 @@ def grain_texture():
     return img
 
 
-def shaving_texture():
-    """32 x 16 shaving, u along the strip: pale wood with its grain along it, darker thin edges, ragged."""
-    W, H = 32, 16
-    ys, xs = np.mgrid[0:H, 0:W]
-    v = (ys + .5) / H
-    lines = .5 + .5 * np.sin(v * math.tau * 3 + _noise(W, H, (4, 2), 61) * 2)
-    t = .75 + .15 * lines + .1 * (_noise(W, H, (16, 4), 62) - .5) - .35 * (np.abs(v - .5) > .38)
-    rgb = _ramp(t, [(150, 118, 80), (210, 190, 156), (238, 226, 200), (250, 244, 228)])
-    alpha = np.where((np.abs(v - .5) < .44 + .06 * (_noise(W, H, (12, 2), 63) - .5)), 255, 0)
-    out = np.dstack([np.clip(rgb, 0, 255), alpha]).astype(np.uint8)
-    return Image.fromarray(out, "RGBA")
-
-
-def wind_texture():
-    """32 x 32 soft streak of wind: white, see-through at its edges (u across it), a little streaky along it."""
-    S = 32
-    ys, xs = np.mgrid[0:S, 0:S]
-    u = (xs + .5) / S
-    streak = .7 + .3 * _noise(S, S, (3, 6), 71)
-    alpha = np.exp(-((u - .5) ** 2) / .03) * streak * 230
-    out = np.dstack([np.full((S, S), 255), np.full((S, S), 255), np.full((S, S), 255), alpha]).astype(np.uint8)
-    return Image.fromarray(out, "RGBA")
-
-
-def dust_texture():
-    """64 x 64 ring of stirred dust: white, cloudy, see-through at its middle and its rim."""
-    S = 64
-    ys, xs = np.mgrid[0:S, 0:S]
-    r = np.hypot((xs + .5) / S - .5, (ys + .5) / S - .5) * 2
-    cloud = .55 + .45 * _noise(S, S, (8, 8), 81)
-    alpha = np.clip(np.exp(-((r - .62) ** 2) / .06), 0, 1) * cloud * 220 * (r < 1)
-    out = np.dstack([np.full((S, S), 255), np.full((S, S), 255), np.full((S, S), 255), alpha]).astype(np.uint8)
-    return Image.fromarray(out, "RGBA")
-
-
 def amber_texture():
-    """32 x 32 amber (its colour and see-through set in game): warm gold, flowing darker streaks, little bubbles."""
-    S = 32
-    ys, xs = np.mgrid[0:S, 0:S]
-    u, v = (xs + .5) / S, (ys + .5) / S
-    flow = .5 + .5 * np.sin((v * 3 + _noise(S, S, (3, 3), 91) * 1.5) * math.tau)
-    t = .62 + .2 * flow + .12 * (_noise(S, S, (8, 8), 92) - .5)
-    rgb = _ramp(t, [(200, 120, 40), (235, 170, 70), (255, 214, 120), (255, 240, 190)])
-    rnd = np.random.default_rng(93)
-    for _ in range(9):
-        x, y = rnd.integers(1, S - 1), rnd.integers(1, S - 1)
-        rgb[y, x] = (255, 250, 225)
-        rgb[y, x + 1] = (255, 236, 180)
-    return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    """16 x 16 amber as pixel art (see-through in game): warm golds in slanting bands, little bubbles. Repeats."""
+    rnd = np.random.default_rng(91)
+    tones = [(196, 112, 30), (224, 146, 44), (244, 178, 66), (255, 208, 104)]
+    img = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            band = ((x + 2 * y) // 4) % 4
+            k = [1, 2, 3, 2][band] - (1 if rnd.random() < .18 else 0)
+            img.putpixel((x, y), tones[k] + (255,))
+    for x, y in ((3, 5), (11, 2), (8, 11), (13, 13)):
+        img.putpixel((x, y), (255, 248, 214, 255))
+        img.putpixel((x + 1, y), (255, 232, 160, 255))
+        img.putpixel((x, y + 1), (206, 126, 40, 255))
+    return img
+
+
+def strand_texture():
+    """16 x 16, two strands of vine hanging, small leaves on either side of each, a pink bud. Repeats along v."""
+    rnd = np.random.default_rng(95)
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for x0, o in ((4, 0), (11, 2)):
+        for y in range(16):
+            x = x0 + (1 if (y // 4) % 2 else 0)
+            img.putpixel((x, y), (56, 92, 32, 255))
+            if (y + o) % 4 < 2:
+                side = -1 if ((y + o) // 4) % 2 else 1
+                for i in (1, 2):
+                    img.putpixel((x + side * i, y), GREENS[3 if (y + o) % 4 == 0 else 2] + (255,))
+                if (y + o) % 4 == 0:
+                    img.putpixel((x + side * 3, y), GREENS[1] + (255,))
+    for x, y in ((3, 14), (13, 7)):
+        img.putpixel((x, y), (244, 156, 214, 255))
+        img.putpixel((x, (y + 1) % 16), (206, 98, 170, 255))
+    return img
+
+
+def heart_texture():
+    """16 x 16: the heart of the great tree, wood turned to light: greens and golds in clumps."""
+    return _foliage(96, [(92, 168, 48), (143, 224, 74), (190, 246, 116), (240, 255, 196)], 0)
+
+
+def gust_texture():
+    """64 x 64 (four blocks): wind as pixel art, white and see-through (tinted in game): dashes a pixel or two high, long
+    and short, running round; thicker in bands. Repeats."""
+    rnd = np.random.default_rng(94)
+    S = 64
+    a = np.zeros((S, S))
+    for _ in range(150):
+        y, x, n = int(rnd.integers(0, S)), int(rnd.integers(0, S)), int(rnd.integers(5, 26))
+        k = rnd.uniform(.25, .8) * (.5 + .5 * math.sin(y / S * math.tau * 3) ** 2)
+        for i in range(n):
+            fade = min(1, i / 3 + .3, (n - i) / 3)
+            a[y, (x + i) % S] = max(a[y, (x + i) % S], round(k * fade * 5) / 5)
+    img = np.zeros((S, S, 4), np.uint8)
+    img[..., :3] = 255
+    img[..., 3] = (a * 255).astype(np.uint8)
+    return Image.fromarray(img, "RGBA")
 
 
 # ------------------------------------------------------------------------------------------------------- the icons
@@ -606,13 +615,10 @@ def main():
     g.save(vine_texture(), "textures/entity/wood/vine.png")
     g.save(leaf_texture(), "textures/entity/wood/leaf.png")
     for name, art in (("blossom", blossom_texture), ("leaves", leaves_texture), ("leaves_bloom", leaves_bloom_texture), ("leaves_dry", leaves_dry_texture), ("moss", moss_texture),
-                      ("moss_fringe", moss_fringe_texture), ("soil", soil_texture), ("glade", glade_texture), ("sap", sap_texture), ("ring", ring_texture)):
+                      ("moss_fringe", moss_fringe_texture), ("soil", soil_texture), ("glade", glade_texture), ("sap", sap_texture), ("ring", ring_texture), ("gust", gust_texture), ("strand", strand_texture), ("heart", heart_texture)):
         g.save(art(), f"textures/entity/wood/{name}.png")
     g.save(log_end_texture(), "textures/entity/wood/log_end.png")
     g.save(grain_texture(), "textures/entity/wood/grain.png")
-    g.save(shaving_texture(), "textures/entity/wood/shaving.png")
-    g.save(wind_texture(), "textures/entity/wood/wind.png")
-    g.save(dust_texture(), "textures/entity/wood/dust.png")
     g.save(amber_texture(), "textures/entity/wood/amber.png")
     for name, icon in ICONS:
         g.save(icon(), f"textures/gui/spell_icons/{name}.png")

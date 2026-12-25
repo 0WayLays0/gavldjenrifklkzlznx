@@ -1,10 +1,9 @@
 package com.waylays.arcanes.client.render;
 
+import java.util.ArrayList;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.waylays.arcanes.entity.wood.BrambleHedge;
-import com.waylays.arcanes.spells.wood.WoodFx;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -16,8 +15,8 @@ import org.joml.Vector3f;
 import java.util.List;
 
 /**
- * Brambles: thorny green stems springing out of the ground and arching over one another (some curling up into the
- * air), thorns all along them, leaves and azalea blossoms on them, the ground glowing green where they broke out.
+ * Brambles: thorny stems springing out of the ground and arching over one another (some curling up into the air), in leaf, wild roses on
+ * them, low bushes among them, the ground green at their feet.
  */
 public class BrambleHedgeRenderer extends EntityRenderer<BrambleHedge> {
     private static final int POINTS = 9;
@@ -32,60 +31,29 @@ public class BrambleHedgeRenderer extends EntityRenderer<BrambleHedge> {
         List<BrambleHedge.Stem> stems = hedge.stems();
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(-hedge.getYRot()));
-        Vector3f[][] shapes = new Vector3f[stems.size()][];
-        float[] grown = new float[stems.size()];
-        for (int k = 0; k < stems.size(); k++) {
-            BrambleHedge.Stem s = stems.get(k);
-            grown[k] = hedge.grown(s, age);
-            if (grown[k] > .02f) {
-                shapes[k] = shape(s, grown[k], age);
+        List<WoodArt.Stem> shown = new ArrayList<>(stems.size());
+        for (BrambleHedge.Stem s : stems) {
+            float grown = hedge.grown(s, age);
+            if (grown > .02f) {
+                shown.add(new WoodArt.Stem(shape(s, grown, age), .085f * (.5f + .5f * grown), s.seed()));
             }
         }
-        // The stems and their thorns
-        VertexConsumer vine = WoodRender.vine(buffer);
-        PoseStack.Pose p = poseStack.last();
-        for (int k = 0; k < stems.size(); k++) {
-            if (shapes[k] != null) {
-                WoodRender.thornyVine(vine, p, shapes[k], .085f * (.5f + .5f * grown[k]), packedLight, stems.get(k).seed());
-            }
-        }
-        // Leaves along them, a blossom here and there
-        VertexConsumer leaf = WoodRender.leafBuffer(buffer);
-        for (int k = 0; k < stems.size(); k++) {
-            if (shapes[k] == null) {
-                continue;
-            }
-            int seed = stems.get(k).seed();
-            for (int i = 2; i < shapes[k].length; i += 2) {
-                Vector3f at = shapes[k][i];
-                poseStack.pushPose();
-                poseStack.translate(at.x, at.y, at.z);
-                poseStack.mulPose(Axis.YP.rotation(WoodFx.hash(seed + i) * Mth.TWO_PI));
-                poseStack.mulPose(Axis.XP.rotation(.5f + WoodFx.hash(seed + i * 5) + .1f * Mth.sin(age * .1f + i)));
-                poseStack.translate(0, .12f, 0);
-                WoodRender.leaf(leaf, poseStack.last(), .32f * grown[k], WoodRender.leafColour(seed + i), packedLight);
-                poseStack.popPose();
-            }
-        }
-        // The ground glowing where they broke out, fading as they settle
-        float glow = Mth.clamp(1 - (age - 4) / 30, 0, 1) * .6f + .15f;
-        float withered = Mth.clamp(1 - (age - hedge.getDuration()) / BrambleHedge.WITHER, 0, 1);
-        VertexConsumer light = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.GLOW));
+        // The ground in flower under them, as long as they stand
+        float ground = Math.min(Mth.clamp(age / 8, 0, 1), Mth.clamp(1 - (age - hedge.getDuration()) / BrambleHedge.WITHER, 0, 1));
+        List<float[]> feet = new ArrayList<>();
         if (hedge.getMode() == BrambleHedge.Mode.LINE) {
             int spots = Math.max(2, (int) (hedge.getSize() / 2));
             for (int i = 0; i < spots; i++) {
-                float x = -hedge.getSize() * .5f + hedge.getSize() * (i + .5f) / spots;
-                poseStack.pushPose();
-                poseStack.translate(x, .04f, 0);
-                RenderHelper.groundQuad(light, poseStack.last(), 1.6f, RuneRender.additive(WoodFx.LIFE, glow * withered * .7f), GlyphRender.FULL);
-                poseStack.popPose();
+                feet.add(new float[]{-hedge.getSize() * .5f + hedge.getSize() * (i + .5f) / spots, .2f * (i % 2 == 0 ? 1 : -1), 1.7f * ground});
             }
         } else {
-            poseStack.pushPose();
-            poseStack.translate(0, .04f, 0);
-            RenderHelper.groundQuad(light, poseStack.last(), hedge.getSize() + .8f, RuneRender.additive(WoodFx.LIFE, glow * withered * .7f), GlyphRender.FULL);
-            poseStack.popPose();
+            feet.add(new float[]{0, 0, 2 * ground});
+            for (int i = 0; i < 6; i++) {
+                float a = i * Mth.TWO_PI / 6, r = hedge.getSize() * .72f;
+                feet.add(new float[]{Mth.cos(a) * r, Mth.sin(a) * r, 1.7f * ground});
+            }
         }
+        WoodArt.brambles(poseStack, buffer, packedLight, shown, feet, age);
         poseStack.popPose();
         super.render(hedge, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }

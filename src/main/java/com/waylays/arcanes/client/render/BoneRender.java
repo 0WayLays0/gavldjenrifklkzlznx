@@ -3,32 +3,21 @@ package com.waylays.arcanes.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.waylays.arcanes.ArcanesOublies;
-import com.waylays.arcanes.spells.bone.BoneFx;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * Drawing shared by the Bone Magic renderers: real rounded bones (a shaft swelling into a double knob at each end),
- * spikes curving like horns, tubes along curves (ribs, a whip), vertebrae, a skull with its jaw and glowing eye
- * sockets, and a skeletal hand that can close. All lit like any entity, with one ivory texture (u round, v along).
- * Positions are in the pose's units (blocks).
+ * Rounded shapes shared by several schools: tubes, tubes along a curve closed at their ends, blobs. Lit like any entity, u round and v along. Positions are in the
+ * pose's units (blocks). (Bone Magic's own bones are square: see {@link Blocky} and {@link BoneArt}.)
  */
 public final class BoneRender {
     public static final ResourceLocation BONE = ArcanesOublies.id("textures/entity/bone/bone.png");
     public static final int WHITE = 0xFFFFFFFF;
-    /** The dark of eye sockets and the nose. */
-    public static final int HOLLOW = 0xFF2A1612;
     private static final Vector3f UP = new Vector3f(0, 1, 0);
 
     private BoneRender() {}
-
-    public static VertexConsumer buffer(MultiBufferSource buffer) {
-        return buffer.getBuffer(RenderType.entityCutoutNoCull(BONE));
-    }
 
     private static void vertex(VertexConsumer c, PoseStack.Pose p, Vector3f pos, float u, float v, Vector3f n, int light, int argb) {
         RenderHelper.vertex(c, p, pos.x, pos.y, pos.z, u, v, argb, light, n.x, n.y, n.z);
@@ -102,42 +91,6 @@ public final class BoneRender {
     /** A round blob {@code r} wide. */
     public static void ball(VertexConsumer c, PoseStack.Pose p, Vector3f center, float r, int light, int argb) {
         blob(c, p, center, new Vector3f(r, 0, 0), new Vector3f(0, r, 0), new Vector3f(0, 0, r), 8, 5, light, argb);
-    }
-
-    /** A bone from {@code a} to {@code b}, {@code r} thick: a shaft narrowing in the middle, a double knob at each end. */
-    public static void bone(VertexConsumer c, PoseStack.Pose p, Vector3f a, Vector3f b, float r, int light, int argb) {
-        Vector3f d = new Vector3f(b).sub(a);
-        float len = d.length();
-        if (len < 1.0E-4f) {
-            return;
-        }
-        d.div(len);
-        Vector3f[] e = basis(d);
-        Vector3f a1 = add(a, d, r * .5f), b1 = add(b, d, -r * .5f), mid = new Vector3f(a).add(b).mul(.5f);
-        tube(c, p, a1, mid, r * .66f, r * .5f, 7, light, argb);
-        tube(c, p, mid, b1, r * .5f, r * .66f, 7, light, argb);
-        for (Vector3f end : new Vector3f[]{a, b}) {
-            for (int side = -1; side <= 1; side += 2) {
-                Vector3f k = add(end, e[0], side * r * .42f);
-                blob(c, p, k, new Vector3f(e[0]).mul(r * .6f), new Vector3f(d).mul(r * .66f), new Vector3f(e[1]).mul(r * .6f), 7, 4, light, argb);
-            }
-        }
-    }
-
-    /** A spike from {@code base} to {@code tip}, {@code r} thick at its foot, bowed by {@code bend} at its middle. */
-    public static void spike(VertexConsumer c, PoseStack.Pose p, Vector3f base, Vector3f tip, float r, Vector3f bend, int light, int argb) {
-        // One skin from its foot to its point (bent stretches used to part at each bend)
-        int segs = 5;
-        Vector3f[] pts = new Vector3f[segs + 1];
-        float[] radii = new float[segs + 1];
-        for (int k = 0; k <= segs; k++) {
-            float t = (float) k / segs;
-            pts[k] = new Vector3f(tip).sub(base).mul(t).add(base).add(new Vector3f(bend).mul(4 * t * (1 - t)));
-            radii[k] = r * (float) Math.pow(1 - t, .85);
-        }
-        sweep(c, p, pts, radii, 6, light, argb);
-        // A rounded foot so it sits on the ground
-        ball(c, p, base, r * 1.05f, light, argb);
     }
 
     /**
@@ -244,116 +197,6 @@ public final class BoneRender {
             ringVertex(c, p, ring, k + 1, u1, v, light, argb);
             RenderHelper.vertex(c, p, tip.x, tip.y, tip.z, (u0 + u1) * .5f, v + .05f, argb, light, out.x, out.y, out.z);
             RenderHelper.vertex(c, p, tip.x, tip.y, tip.z, (u0 + u1) * .5f, v + .05f, argb, light, out.x, out.y, out.z);
-        }
-    }
-
-    /**
-     * A vertebra at {@code center}: a rounded body across the spine (which runs along {@code along}), a spine sticking
-     * out towards {@code up} and back, and two side processes. {@code s} is its width.
-     */
-    public static void vertebra(VertexConsumer c, PoseStack.Pose p, Vector3f center, Vector3f along, Vector3f up, float s, int light, int argb) {
-        Vector3f right = new Vector3f(along).cross(up).normalize();
-        blob(c, p, center, new Vector3f(right).mul(s * .48f), new Vector3f(along).mul(s * .3f), new Vector3f(up).mul(s * .42f), 9, 5, light, argb);
-        Vector3f top = add(center, up, s * .3f);
-        spike(c, p, top, add(add(center, up, s * 1.05f), along, -s * .35f), s * .16f, new Vector3f(), light, argb);
-        for (int side = -1; side <= 1; side += 2) {
-            spike(c, p, add(center, right, side * s * .3f), add(add(center, right, side * s * .9f), up, s * .12f), s * .12f, new Vector3f(), light, argb);
-        }
-    }
-
-    /**
-     * A skull standing on the origin, facing +Z, {@code s} high: the cranium, brow and cheekbones, the upper jaw and its
-     * teeth, the lower jaw dropped by {@code jaw} radians, dark sockets with eyes glowing crimson ({@code glow} 0 to 1).
-     */
-    public static void skull(PoseStack poseStack, MultiBufferSource buffer, float s, float jaw, int light, float glow) {
-        VertexConsumer c = buffer(buffer);
-        PoseStack.Pose p = poseStack.last();
-        blob(c, p, new Vector3f(0, .62f * s, -.08f * s), new Vector3f(.5f * s, 0, 0), new Vector3f(0, .47f * s, 0), new Vector3f(0, 0, .58f * s), 14, 9, light, WHITE);
-        blob(c, p, new Vector3f(0, .5f * s, .37f * s), new Vector3f(.43f * s, 0, 0), new Vector3f(0, .1f * s, 0), new Vector3f(0, 0, .12f * s), 10, 5, light, WHITE);
-        for (int side = -1; side <= 1; side += 2) {
-            blob(c, p, new Vector3f(side * .31f * s, .3f * s, .3f * s), new Vector3f(.13f * s, 0, 0), new Vector3f(0, .12f * s, 0), new Vector3f(0, 0, .14f * s), 7, 4, light, WHITE);
-            bone(c, p, new Vector3f(side * .33f * s, .3f * s, .25f * s), new Vector3f(side * .42f * s, .35f * s, -.15f * s), .07f * s, light, WHITE);
-        }
-        blob(c, p, new Vector3f(0, .19f * s, .33f * s), new Vector3f(.3f * s, 0, 0), new Vector3f(0, .15f * s, 0), new Vector3f(0, 0, .2f * s), 10, 5, light, WHITE);
-        for (int k = -3; k <= 3; k++) {
-            blob(c, p, new Vector3f(k * .075f * s, .05f * s, (.47f - Math.abs(k) * .025f) * s), new Vector3f(.034f * s, 0, 0),
-                    new Vector3f(0, .06f * s, 0), new Vector3f(0, 0, .034f * s), 5, 3, light, WHITE);
-        }
-        // The lower jaw, hinged under the ears
-        poseStack.pushPose();
-        poseStack.translate(0, .2f * s, .02f * s);
-        poseStack.mulPose(com.mojang.math.Axis.XP.rotation(jaw));
-        PoseStack.Pose pj = poseStack.last();
-        blob(c, pj, new Vector3f(0, -.13f * s, .22f * s), new Vector3f(.29f * s, 0, 0), new Vector3f(0, .08f * s, 0), new Vector3f(0, 0, .24f * s), 10, 5, light, WHITE);
-        for (int k = -3; k <= 3; k++) {
-            blob(c, pj, new Vector3f(k * .07f * s, -.07f * s, (.42f - Math.abs(k) * .025f) * s), new Vector3f(.03f * s, 0, 0),
-                    new Vector3f(0, .05f * s, 0), new Vector3f(0, 0, .03f * s), 5, 3, light, WHITE);
-        }
-        for (int side = -1; side <= 1; side += 2) {
-            bone(c, pj, new Vector3f(side * .27f * s, -.13f * s, .06f * s), new Vector3f(side * .31f * s, .02f * s, -.08f * s), .06f * s, light, WHITE);
-        }
-        poseStack.popPose();
-        // Sockets and nose, hollow
-        for (int side = -1; side <= 1; side += 2) {
-            blob(c, p, new Vector3f(side * .19f * s, .42f * s, .39f * s), new Vector3f(.13f * s, 0, 0), new Vector3f(0, .12f * s, 0),
-                    new Vector3f(0, 0, .09f * s), 8, 4, light, HOLLOW);
-        }
-        blob(c, p, new Vector3f(0, .28f * s, .45f * s), new Vector3f(.055f * s, 0, 0), new Vector3f(0, .08f * s, 0), new Vector3f(0, 0, .05f * s), 6, 3, light, HOLLOW);
-        // The eyes, glowing (after the bone: a buffer is not written to again once another has been asked for)
-        if (glow > .01f) {
-            VertexConsumer eyes = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.GLOW));
-            for (int side = -1; side <= 1; side += 2) {
-                poseStack.pushPose();
-                poseStack.translate(side * .19f * s, .42f * s, .49f * s);
-                RenderHelper.billboard(eyes, poseStack.last(), .2f * s, RuneRender.additive(BoneFx.MARROW_CORE, glow), GlyphRender.FULL);
-                RenderHelper.billboard(eyes, poseStack.last(), .38f * s, RuneRender.additive(BoneFx.MARROW, glow * .6f), GlyphRender.FULL);
-                poseStack.popPose();
-            }
-        }
-    }
-
-    /**
-     * A skeletal hand with its wrist on the origin, fingers reaching up +Y, the palm facing +Z, {@code s} long from wrist
-     * to knuckles; {@code curl} (0 open to 1 closed into a fist) bends the fingers towards +Z. The last bone of each
-     * finger is a claw.
-     */
-    public static void hand(VertexConsumer c, PoseStack.Pose p, float s, float curl, int light, int argb) {
-        float[] spread = {-.42f, -.14f, .14f, .42f};
-        float[] lengths = {.92f, 1f, .96f, .8f};
-        bone(c, p, new Vector3f(-.18f * s, -.55f * s, 0), new Vector3f(-.15f * s, .05f * s, 0), .11f * s, light, argb);
-        bone(c, p, new Vector3f(.18f * s, -.55f * s, 0), new Vector3f(.15f * s, .05f * s, 0), .11f * s, light, argb);
-        ball(c, p, new Vector3f(0, .08f * s, 0), .2f * s, light, argb);
-        for (int f = 0; f < 4; f++) {
-            Vector3f knuckle = new Vector3f(spread[f] * s, .95f * s * lengths[f], 0);
-            bone(c, p, new Vector3f(spread[f] * .45f * s, .1f * s, 0), knuckle, .085f * s, light, argb);
-            Vector3f dir = new Vector3f(spread[f] * .25f, 1, 0).normalize();
-            Vector3f at = knuckle;
-            float[] seg = {.5f, .36f, .3f};
-            for (int k = 0; k < 3; k++) {
-                // Each joint bends towards the palm
-                float bend = curl * (k == 0 ? 1.25f : 1.1f);
-                dir.rotateAxis(bend, 1, 0, 0);
-                Vector3f next = add(at, dir, seg[k] * s * lengths[f]);
-                if (k < 2) {
-                    bone(c, p, at, next, (.075f - .01f * k) * s, light, argb);
-                } else {
-                    spike(c, p, at, add(next, dir, .1f * s), .06f * s, new Vector3f(0, 0, .05f * s), light, argb);
-                }
-                at = next;
-            }
-        }
-        // The thumb, from the side of the palm
-        Vector3f dir = new Vector3f(.8f, .6f, .2f).normalize();
-        Vector3f at = new Vector3f(.3f * s, .15f * s, .05f * s);
-        for (int k = 0; k < 3; k++) {
-            dir.rotateAxis(curl * .9f, 0, 0, 1).rotateAxis(curl * .5f, 1, 0, 0);
-            Vector3f next = add(at, dir, (.42f - .08f * k) * s);
-            if (k < 2) {
-                bone(c, p, at, next, (.085f - .012f * k) * s, light, argb);
-            } else {
-                spike(c, p, at, add(next, dir, .08f * s), .06f * s, new Vector3f(), light, argb);
-            }
-            at = next;
         }
     }
 

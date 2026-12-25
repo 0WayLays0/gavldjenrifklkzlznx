@@ -13,7 +13,9 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-/** The Howling Skull: a great skull flying jaws first, snapping, wreathed in crimson, a streak of it behind. */
+/**
+ * The Howling Skull: a great horned skull carved in cubes, flying jaws first, snapping, its sockets on fire, embers streaming behind it.
+ */
 public class HowlingSkullRenderer extends EntityRenderer<HowlingSkull> {
     private static final float SIZE = 1.15f;
 
@@ -27,25 +29,18 @@ public class HowlingSkullRenderer extends EntityRenderer<HowlingSkull> {
         Vec3 motion = skull.getDeltaMovement();
         Vector3f dir = motion.lengthSqr() < 1.0E-6 ? new Vector3f(0, 0, 1) : new Vector3f((float) motion.x, (float) motion.y, (float) motion.z).normalize();
         float mid = skull.getBbHeight() * .5f;
-        // The streak of crimson behind (first: the skull asks for its own buffers after)
-        VertexConsumer stroke = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE));
-        Vec3 c = new Vec3(0, mid, 0);
-        Vec3 back = new Vec3(-dir.x, -dir.y, -dir.z);
-        GlyphRender.beam(stroke, poseStack.last(), c, c.add(back.scale(3.2)), 1.1f, RuneRender.additive(BoneFx.MARROW, .6f));
-        GlyphRender.beam(stroke, poseStack.last(), c, c.add(back.scale(1.8)), .5f, RuneRender.additive(BoneFx.MARROW_CORE, .8f));
         poseStack.pushPose();
         poseStack.translate(0, mid, 0);
         poseStack.mulPose(new Quaternionf().rotationTo(new Vector3f(0, 0, 1), dir));
+        // The fire it leaves behind, cube after cube going out
+        VertexConsumer embers = WoodArt.white(buffer);
+        for (int i = 0; i < 26; i++) {
+            float t = (i + age * 1.3f % 1) / 26, a = i * 2.4f + age * .12f, r = (.42f - .30f * t) * (.4f + .6f * BoneFx.hash(i * 7)), h = Blocky.PX * (3.4f - 3 * t) * (.6f + .4f * BoneFx.hash(i));
+            Blocky.box(embers, poseStack.last(), Mth.cos(a) * r, Mth.sin(a) * r + .1f, -.45f - 3.2f * t, h, h, h * 1.5f, GlyphRender.FULL, BoneArt.ember(t), 0);
+        }
         poseStack.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(Mth.sin(age * .2f) * 12));
         poseStack.translate(0, -SIZE * .55f, 0);
-        BoneRender.skull(poseStack, buffer, SIZE, .2f + .55f * Math.abs(Mth.sin(age * .45f)), packedLight, 1);
-        poseStack.popPose();
-        // A crimson wreath round it, facing the camera
-        VertexConsumer glow = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.GLOW));
-        poseStack.pushPose();
-        poseStack.translate(0, mid, 0);
-        poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-        RenderHelper.billboard(glow, poseStack.last(), 1.3f + .1f * Mth.sin(age * .7f), RuneRender.additive(BoneFx.MARROW, .55f), GlyphRender.FULL);
+        BoneArt.skull(poseStack, buffer, packedLight, SIZE, .15f + .55f * Math.abs(Mth.sin(age * .45f)), 1, true, age, skull.getId());
         poseStack.popPose();
         super.render(skull, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }
