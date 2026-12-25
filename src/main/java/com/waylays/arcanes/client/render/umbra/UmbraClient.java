@@ -18,6 +18,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.client.render.SceneBuffers;
+import com.waylays.arcanes.client.render.pack.PackDraws;
 import com.waylays.arcanes.entity.umbra.DarkDouble;
 import com.waylays.arcanes.entity.umbra.UmbraScene;
 import com.waylays.arcanes.entity.umbra.VoidForms;
@@ -190,9 +191,10 @@ public final class UmbraClient {
     }
 
     /** The land goes dark, its colours gone out: a veil over what is drawn of it so far, before the creatures; and the sun is black. */
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void darken(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS) {
+        // (under a shader pack it goes over the pack's picture, before what the mod draws over it: see PackDraws)
+        if (event.getStage() != PackDraws.when(RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS)) {
             return;
         }
         float pt = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false), k = night(pt);

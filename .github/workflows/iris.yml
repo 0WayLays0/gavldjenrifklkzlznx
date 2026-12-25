@@ -16,8 +16,14 @@ jobs:
       fail-fast: false
       matrix:
         pack: [complementary-reimagined, bsl-shaders, makeup-ultra-fast-shaders]
+        what: [spells]
+        include:
+          - pack: complementary-reimagined
+            what: film
+          - pack: bsl-shaders
+            what: film
     concurrency:
-      group: iris-${{ matrix.pack }}-${{ github.ref }}
+      group: iris-${{ matrix.pack }}-${{ matrix.what }}-${{ github.ref }}
       cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -58,6 +64,7 @@ jobs:
           printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\nnarrator:0\nsoundCategory_master:0.0\nrenderDistance:4\nsimulationDistance:5\npauseOnLostFocus:false\n' > run/options.txt
           export LIBGL_ALWAYS_SOFTWARE=1
           set +e
+          [ "${{ matrix.what }}" = film ] && SHOTS="nexus_appropriation" || \
           SHOTS="monolith,the_other,devouring_tendrils,passing_shadow,great_machine,abyss_of_a_thousand_shadows,all_seeing_gaze,twin_rifts,guardian_fists,hexagonal_seed,polar_halo,blade,holo"
           timeout --kill-after=30s 1860 xvfb-run -a -s "-screen 0 854x480x24" ./gradlew runClient -Parcanes.autotest=true -Parcanes.only=true "-Parcanes.shots=$SHOTS" --console=plain > client.log 2>&1
           code=$?

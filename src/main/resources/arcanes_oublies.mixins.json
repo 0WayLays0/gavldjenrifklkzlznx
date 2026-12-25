@@ -4,10 +4,13 @@
   "package": "com.waylays.arcanes.rp.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "BufferUploaderPackMixin",
     "CameraAccessor",
     "CameraFilmMixin",
     "EntityRenderDispatcherMixin",
-    "HumanoidModelMixin"
+    "HumanoidModelMixin",
+    "LevelRendererPackMixin",
+    "RenderStateShardPackMixin"
   ],
   "injectors": {
     "defaultRequire": 1
