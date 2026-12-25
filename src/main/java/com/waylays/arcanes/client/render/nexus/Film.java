@@ -9,8 +9,8 @@ import org.joml.Vector3f;
  */
 final class Film {
     static final float LONG = 120;
-    /** Someone of the Bureau comes; is not; says so; goes to it; sees themselves in it; puts a hand on it. */
-    static final float WALKS = 3, UNMASKS = 9.4f, SAYS = 12.6f, COMES = 17.8f, MEETS = 21.2f, SMILES = 22.9f, INHALES = 25, LIFTS = 26, HOVERS = 27.4f, TOUCH = 30;
+    /** Someone of the Bureau comes; is not; says so; goes to it; sees themselves in it, who stirs first; puts a hand on it. */
+    static final float WALKS = 3, UNMASKS = 9.4f, SAYS = 12.6f, COMES = 17.8f, MEETS = 21.2f, STIRS = 22.9f, INHALES = 25, LIFTS = 26, HOVERS = 27.4f, TOUCH = 30;
     /** It breaks from where they touch it; throws them; its chains; what they weigh; what they do about it. */
     static final float CRACK = 32.6f, THROWN = 34.2f, WRITES = 45.4f, LOOSE = 48, HUNG = 51.5f, NO = 54, SNAPS = 57, LET_GO = 60.2f;
     /** The black that climbs them, twice; their reflection, that speaks; five of them; the sphere. */
@@ -67,7 +67,7 @@ final class Film {
             // It comes down to them
             new Take(15.2f, v(-1.4f, 1.2f, 7.4f), v(-1.2f, 1.3f, 7.0f), v(0, 2.9f, 0), v(0, 2.4f, 0), 58, 56, 0, 0),
             new Take(17.8f, v(6.4f, 1.6f, 3.2f), v(5.0f, 1.6f, 2.0f), v(0, 1.9f, 2.0f), v(0, 1.75f, .9f), 50, 46, 0, 0),
-            // Someone in the crystal, who smiles first
+            // Someone in the crystal, who stirs first
             new Take(21.0f, v(-1.25f, 2.05f, 3.3f), v(-1.02f, 1.95f, 2.8f), v(.10f, 1.52f, .4f), v(-.02f, 1.60f, .3f), 42, 32, 0, 0),
             new Take(24.7f, v(1.02f, 1.64f, .92f), v(.96f, 1.64f, 1.0f), v(0, 1.62f, 1.8f), v(0, 1.62f, 1.7f), 46, 42, 0, 0),
             // A hand, a finger's breadth away
@@ -98,8 +98,8 @@ final class Film {
             new Take(71.9f, v(.55f, 4.3f, 6.5f), v(.75f, 4.3f, 6.6f), v(3.14f, 3.65f, 7.22f), v(3.14f, 3.7f, 7.22f), 46, 42, 0, 0),
             new Take(73.4f, v(.20f, 4.55f, 8.6f), v(.05f, 4.5f, 8.2f), v(-1.2f, 3.9f, 4.6f), v(-1.3f, 3.95f, 4.4f), 42, 37, 0, 0),
             new Take(76.0f, v(3.0f, 4.6f, 4.0f), v(2.6f, 4.5f, 4.3f), v(0, 3.5f, 6.1f), v(0, 3.6f, 6.1f), 50, 46, 0, 0),
-            // Over them, a ball in which there is nothing
-            new Take(78.3f, v(-2.2f, 1.7f, 13.6f), v(-1.6f, 1.6f, 12.8f), v(0, 4.5f, 6.2f), v(0, 4.8f, 6.2f), 58, 60, 0, 0),
+            // Its heart comes out of it, and over them
+            new Take(77.9f, v(-6.4f, 6.1f, 5.4f), v(-5.9f, 6.3f, 5.0f), v(0, 3.9f, 1.8f), v(0, 5.0f, 3.2f), 60, 62, 0, 0),
             new Take(81.0f, v(7.2f, 4.0f, 10.2f), v(6.5f, 4.2f, 9.7f), v(0, 4.8f, 6.2f), v(0, 4.9f, 6.2f), 62, 60, 0, 0),
             // Forehead to forehead
             new Take(84.1f, v(4.6f, 4.3f, 7.4f), v(3.9f, 4.3f, 6.9f), v(0, 5.4f, 6.1f), v(0, 4.7f, 6.0f), 56, 48, 0, 0),
@@ -167,7 +167,7 @@ final class Film {
     // ---------------------------------------------------------------- the body
 
     static final int X = 0, Y = 1, Z = 2, YAW = 3, LEAN = 4, TWIST = 5, TILT = 6, NOD = 7, LOOK = 8, CANT = 9, R_ARM = 10, R_OUT = 11, L_ARM = 12, L_OUT = 13, R_LEG = 14, R_WIDE = 15, L_LEG = 16, L_WIDE = 17,
-            DROP_HIP = 18, SIZE = 19, PARTS = 20;
+            DROP_HIP = 18, SIZE = 19, WIDE = 20, PARTS = 21;
 
     /** A moment of the body: when, then what differs from standing still at the place named. */
     private static final class Key {
@@ -180,7 +180,7 @@ final class Film {
             p[Y] = y;
             p[Z] = z;
             p[YAW] = yaw;
-            p[SIZE] = 1;
+            p[SIZE] = p[WIDE] = 1;
             for (int i = 0; i + 1 < more.length; i += 2) {
                 p[(int) more[i]] = more[i + 1];
             }
@@ -312,6 +312,8 @@ final class Film {
             p[R_ARM] -= .45f * Mth.sin(step) * walks;
             p[Y] += .03f * Math.abs(Mth.sin(step + .7f)) * walks;
         }
+        // Between two walls that close there is less and less room for them
+        p[WIDE] = Mth.clamp((walls(t) - WALL) / .60f, .02f, 1);
         // Breath; in the chains, a slow swing; a hand not quite sure
         float hangs = on(t, 48.5f, 51) * (1 - on(t, FALLS - .1f, FALLS)), still = on(t, HUSH - .4f, HUSH + .4f);
         p[LEAN] += .010f * Mth.sin(t * 2.0f) * (1 - still);
@@ -329,7 +331,7 @@ final class Film {
         return p;
     }
 
-    /** Their reflection in the crystal's front (which is {@code face} from its middle): it does as they do, but for its mouth; its feet at {@code foot}. Later it stands there and does as it likes. */
+    /** Their reflection in the crystal's front (which is {@code face} from its middle): it does as they do, but sooner; its feet at {@code foot}. Later it stands there and does as it likes. */
     static float[] reflection(float t, float start, float face, float foot) {
         float[] p = body(Math.min(t, CRACK), start), q = p.clone();
         q[Z] = 2 * face - p[Z];
@@ -341,7 +343,9 @@ final class Film {
         q[R_LEG] = p[L_LEG];
         q[L_LEG] = p[R_LEG];
         q[LOOK] = -p[LOOK];
-        q[CANT] = -p[CANT];
+        // It tilts its head when they do not, and holds out its hand a little before they do
+        q[CANT] = -p[CANT] + .20f * on(t, STIRS, STIRS + .7f) * (1 - on(t, 24.8f, 25.6f));
+        q[L_ARM] = Math.max(p[R_ARM], body(Math.min(t + .5f, TOUCH), start)[R_ARM]);
         if (t > THROWN) {
             q = new Key(t, 0, foot, face - .42f, AWAY, NOD, -.06f, CANT, .10f * on(t, USELESS + 1.2f, USELESS + 2.2f), R_OUT, .05f, L_OUT, .05f).p;
         }
@@ -398,6 +402,24 @@ final class Film {
         return t < INK ? -3 : k;
     }
 
+    /** The two walls: half as thick as; how far from the middle each is. */
+    static final float WALL = .065f;
+
+    static float walls(float t) {
+        float shut = Mth.clamp((t - WALLS - 1.4f) / (SHUT - WALLS - 1.4f), 0, 1);
+        return Mth.lerp(shut * shut, 1.75f, WALL);
+    }
+
+    /** How far the Nexus is emptied, 0 to 1: what is in it goes down its chains, into them, by beats; then its heart itself leaves it. */
+    static float emptied(float t) {
+        return .30f * on(t, INK, 66.1f) + .30f * on(t, INK_AGAIN, 78) + .40f * on(t, SPHERE, 81);
+    }
+
+    /** How strongly it goes down the chains. */
+    static float flows(float t) {
+        return on(t, INK - .4f, INK + .3f) * (1 - on(t, REFUSES - .1f, REFUSES + .2f)) + on(t, INK_AGAIN - .4f, INK_AGAIN + .3f) * (1 - on(t, HUSH - .5f, HUSH));
+    }
+
     /** How far down the one they pretended to be is still there: 35 all of it, below 0 none. */
     static float mask(float t) {
         return 35 - 38 * on(t, UNMASKS, UNMASKS + 2.3f);
@@ -441,7 +463,7 @@ final class Film {
             for (float c : CHAINS) {
                 k += .35f * hit(t, c, .35f);
             }
-            return k * (1 - .35f * on(t, HUSH - .3f, HUSH)) * (1 - .6f * on(t, FALLS_IN, DROP));
+            return k * (1 - .45f * emptied(t)) * (1 - .6f * on(t, FALLS_IN, DROP));
         }
         return .04f;
     }

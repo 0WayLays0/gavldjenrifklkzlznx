@@ -45,8 +45,11 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -134,6 +137,7 @@ public final class NexusShow {
         if (Math.abs(clock - scene.age(0)) > 15) {
             clock = (int) scene.age(0);
         }
+        dig(mc, now(0), false);
         films = scene.casterId() == mc.player.getId() || scene.films(mc.player);
         if (filming()) {
             if (before == null) {
@@ -187,6 +191,10 @@ public final class NexusShow {
         if (filming() || left) {
             over = 0;
         }
+        if (mc.level != null && mc.level == scene.level()) {
+            dig(mc, 0, true);
+        }
+        HOLES.clear();
         if (track != null && clock < Film.LONG * 20 - 20) {
             mc.getSoundManager().stop(track);
         }
@@ -247,33 +255,83 @@ public final class NexusShow {
         return p;
     }
 
-    /** Copies of a few blocks of the ground round about. */
+    /** Blocks of the ground that leave it together: what is drawn of them, and where they are missing from meanwhile. */
+    private record Hole(Place.Stone stone, List<BlockPos> cells, List<BlockState> were, boolean[] open) {}
+
+    private static final List<Hole> HOLES = new ArrayList<>();
+
+    /** Which blocks of the ground round about are to rise, by ones, twos and threes. */
     private static void stones(Minecraft mc, NexusScene s, Place p) {
+        HOLES.clear();
         List<BlockPos> from = new ArrayList<>();
         BlockPos mid = BlockPos.containing(world(s, 0, 0, 3));
+        List<LivingEntity> near = mc.level.getEntitiesOfClass(LivingEntity.class, new AABB(mid).inflate(12));
         for (BlockPos q : BlockPos.betweenClosed(mid.offset(-9, -3, -9), mid.offset(9, 2, 9))) {
-            BlockState b = mc.level.getBlockState(q);
-            if (b.isAir() || b.getRenderShape() != RenderShape.MODEL || b.hasBlockEntity() || !b.isSolidRender(mc.level, q) || mc.level.getBlockState(q.above()).isSolidRender(mc.level, q.above())) {
+            if (!loose(mc, q) || !mc.level.getBlockState(q.above()).isAir()) {
                 continue;
             }
             Vector3f at = film(s, Vec3.atCenterOf(q));
             float r = Mth.sqrt(at.x * at.x + (at.z - 3) * (at.z - 3));
-            // (none under them, nor under the Nexus)
-            if (r < 9 && Math.abs(at.x) > 1.2f) {
+            // (none under anyone, nor under the Nexus, nor where they are to stand)
+            if (r < 9 && (Math.abs(at.x) > 1.4f || at.z > 8.5f) && near.stream().noneMatch(e -> e.distanceToSqr(Vec3.atCenterOf(q)) < 5)) {
                 from.add(q.immutable());
             }
         }
         RandomSource random = RandomSource.create(s.seed());
-        for (int i = 0; i < 26 && !from.isEmpty(); i++) {
+        for (int i = 0; i < 24 && !from.isEmpty(); i++) {
             BlockPos q = from.remove(random.nextInt(from.size()));
+            List<BlockPos> cells = new ArrayList<>(List.of(q));
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                if (cells.size() < 3 && random.nextFloat() < .22f && from.remove(q.relative(d))) {
+                    cells.add(q.relative(d));
+                }
+            }
+            if (random.nextFloat() < .35f && loose(mc, q.below())) {
+                cells.add(q.below());
+            }
             Place.Stone stone = new Place.Stone();
             stone.seed = random.nextFloat() * 900 + 1;
             stone.home.set(film(s, Vec3.atCenterOf(q)));
             stone.picture = TextureAtlas.LOCATION_BLOCKS;
-            faces(mc, s, q, stone);
+            List<BlockState> were = new ArrayList<>();
+            for (BlockPos c : cells) {
+                faces(mc, s, c, stone);
+                were.add(mc.level.getBlockState(c));
+            }
             if (!stone.faces.isEmpty()) {
                 p.stones.add(stone);
+                HOLES.add(new Hole(stone, cells, were, new boolean[1]));
             }
+        }
+    }
+
+    /** Whether the block at {@code q} can come out of the ground whole. */
+    private static boolean loose(Minecraft mc, BlockPos q) {
+        BlockState b = mc.level.getBlockState(q);
+        return !b.isAir() && b.getRenderShape() == RenderShape.MODEL && !b.hasBlockEntity() && b.isSolidRender(mc.level, q);
+    }
+
+    /**
+     * Where they are out of the ground there is a hole, and when they are home there is none. Only as this client sees it: nothing is taken from the world itself, and whatever happens to the server
+     * or to the film, all is as it was.
+     */
+    private static void dig(Minecraft mc, float t, boolean over) {
+        for (Hole h : HOLES) {
+            boolean open = !over && t >= Ruin.leaves(h.stone.seed) && t < Ruin.home(h.stone.seed);
+            if (open == h.open[0]) {
+                continue;
+            }
+            h.open[0] = open;
+            for (int i = 0; i < h.cells.size(); i++) {
+                BlockPos q = h.cells.get(i);
+                // (whoever builds there meanwhile keeps what they have built)
+                if (open ? mc.level.getBlockState(q) == h.were.get(i) : mc.level.getBlockState(q).isAir()) {
+                    mc.level.setBlock(q, open ? Blocks.AIR.defaultBlockState() : h.were.get(i), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                }
+            }
+        }
+        if (over) {
+            HOLES.clear();
         }
     }
 
@@ -282,6 +340,7 @@ public final class NexusShow {
         BlockState b = mc.level.getBlockState(q);
         BakedModel model = mc.getBlockRenderer().getBlockModel(b);
         float a = turn(s), c = Mth.cos(a), n = Mth.sin(a);
+        Vector3f off = film(s, Vec3.atCenterOf(q)).sub(stone.home);
         for (int d = 0; d <= 6; d++) {
             Direction side = d == 6 ? null : Direction.from3DDataValue(d);
             for (BakedQuad quad : model.getQuads(b, side, RandomSource.create(42), ModelData.EMPTY, null)) {
@@ -289,9 +348,9 @@ public final class NexusShow {
                 float[] f = new float[23];
                 for (int i = 0; i < 4; i++) {
                     float x = Float.intBitsToFloat(v[i * 8]) - .5f, y = Float.intBitsToFloat(v[i * 8 + 1]) - .5f, z = Float.intBitsToFloat(v[i * 8 + 2]) - .5f;
-                    f[i * 5] = x * c - z * n;
-                    f[i * 5 + 1] = y;
-                    f[i * 5 + 2] = x * n + z * c;
+                    f[i * 5] = x * c - z * n + off.x;
+                    f[i * 5 + 1] = y + off.y;
+                    f[i * 5 + 2] = x * n + z * c + off.z;
                     f[i * 5 + 3] = Float.intBitsToFloat(v[i * 8 + 4]);
                     f[i * 5 + 4] = Float.intBitsToFloat(v[i * 8 + 5]);
                 }
@@ -577,7 +636,7 @@ public final class NexusShow {
     private static final Line[] LINES = {
             new Line(Film.SAYS, 17.2f, THEIRS, "uniform"), new Line(Film.NO, 55.3f, THEIRS, "no"), new Line(Film.SNAPS - .1f, 58.3f, THEIRS, "no_louder"), new Line(Film.LET_GO, 61.7f, THEIRS, "let_go"),
             new Line(Film.USELESS, 65.6f, REFLECTED, "useless"), new Line(Film.REFUSES, 68.2f, THEIRS, "never"), new Line(Film.LOST, 76.2f, REFLECTED, "lost"), new Line(Film.ALL_BUT, 89.2f, REFLECTED, "all_but"),
-            new Line(Film.SPEAKS - .05f, 108.85f, THEIRS, "there"), new Line(108.95f, 109.95f, THEIRS, "in_the_end"), new Line(110.0f, 112.4f, THEIRS, "easy"),
+            new Line(Film.SPEAKS - .05f, 108.85f, THEIRS, "there"), new Line(108.95f, 109.95f, THEIRS, "in_the_end"), new Line(110.0f, 112.2f, THEIRS, "easy"),
     };
 
     /** What they say, written as it is said. */

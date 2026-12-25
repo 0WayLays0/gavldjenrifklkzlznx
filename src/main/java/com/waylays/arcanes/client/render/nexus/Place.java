@@ -19,7 +19,7 @@ final class Place {
     float start = 10.6f, ceiling = 14, day = 1;
     final List<Stone> stones = new ArrayList<>();
 
-    /** A copy of a block: its faces round its middle (four corners, four places in the picture, which way they look), their colours, where it is. */
+    /** A copy of a block, or of a few that hold together: its faces round its middle (four corners, four places in the picture, which way they look), their colours, where it is. */
     static final class Stone {
         final Vector3f home = new Vector3f();
         final List<float[]> faces = new ArrayList<>();

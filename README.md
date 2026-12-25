@@ -859,25 +859,33 @@ portails déchirés violets et bleus, les corps éjectés d'un portail, le bras 
 | **Endless Drop** (Chute sans Fin) | Un portail sous ses pieds, un autre au-dessus : l'ennemi **tombe du ciel trois fois**, puis le sol se referme. |
 | **Point of Return** (Point de Retour) | **La moitié de toi reste sur place** ; relance le sort (20 s) pour y revenir. |
 
+### Shader packs (Iris)
+
+Avec un shader pack, tout le mod se voit comme sans (`client/render/pack/PackDraws`). Iris n'affiche pas ce qu'un mod dessine avec ses propres shaders, et chaque pack range les
+effets transparents où il veut : ces dessins-là attendent donc que l'image du pack soit finie, puis sont posés dessus avec les mêmes textures. Les objets pleins restent éclairés et
+ombrés par le pack. Limite : un effet derrière de l'eau ou une vitre peut être caché. Photos sous plusieurs packs : workflow « Shader packs » (`.github/workflows/iris.yml`).
+
 ### Appropriation of the Nexus (école Others)
 
 Un sort qui n'attaque pas (ORIGINAL, écrit d'après la trame « Le Reflet » du serveur) : une **cinématique de 2 minutes** jouée par le joueur qui le lance, avec son propre skin, **à
-l'endroit où il est**. Aucun dégât, aucun bloc modifié : tout est dessiné par chaque client. Tout ce qui vient du Nexus est noir, blanc ou gris.
+l'endroit où il est**. Aucun dégât ; rien ne change dans le monde : tout est dessiné par chaque client. Tout ce qui vient du Nexus est noir, blanc ou gris.
 
 | Temps | Ce qui se passe |
 | --- | --- |
 | 0:00 | Un garde du Bureau s'avance vers le Nexus en lançant la pièce des Tokens. L'illusion tombe : c'est le joueur. |
-| 0:15 | Le Nexus descend vers lui. Dans le cristal, son reflet sourit avant lui. |
+| 0:15 | Le Nexus descend vers lui. Dans le cristal, son reflet bouge avant lui. |
 | 0:26 | Il tend le bras, hésite à un centimètre, touche : toutes les lumières s'éteignent, la pièce reste figée en l'air. |
 | 0:32 | Le cristal se fissure depuis sa main et le projette. De chaque fissure sort une chaîne, une par une : poignets, chevilles, torse. |
 | 0:48 | La gravité lâche. Il se débat, casse une chaîne ; deux autres le reprennent. |
-| 1:01 | Le noir du Void monte, il le repousse, le noir remonte. Son reflet lui parle. Cinq doubles, dont un défaillant ; la sphère les avale. |
+| 1:01 | Le noir passe du cristal vers lui par les chaînes : il baisse dans le Nexus et monte sur son corps. Il le repousse, le noir remonte. Son reflet lui parle ; cinq doubles, dont un défaillant. |
+| 1:18 | Le cœur du Nexus sort du cristal vide et devient la sphère au-dessus de lui. Elle avale les doubles. |
 | 1:24 | Le dernier double redescend de la sphère la tête en bas, front contre front, et entre en lui. |
 | 1:31 | Silence total. Il est entièrement noir, sans yeux. La sphère tombe dans sa poitrine. |
-| 1:41 | Le sol, la réplique (voix enregistrée), deux murs noirs qui se referment : plus personne. La pièce tombe. |
+| 1:41 | Le sol, la réplique (voix enregistrée), deux fins murs noirs qui se referment jusqu'à n'être qu'une ligne : plus personne, et les débris du Nexus partent dans la même fumée. La pièce tombe. |
 
 - **Tous les joueurs à moins de 50 blocs** voient le film avec sa caméra. Maintenir **Accroupi** pour en sortir.
 - De 0:48 à 1:41, les joueurs à moins de 50 blocs ont **Saut V** et **Chute lente**.
+- De vrais blocs du sol se lèvent en laissant leur trou, et reviennent chacun à sa place quand il retombe. C'est seulement ce que voit chaque client : le serveur n'enlève aucun bloc.
 - Textes à l'écran : vert = le joueur, vert-gris en italique = son reflet, gris et noir illisible = le Nexus, qui murmure sans arrêt.
 - Pendant le film, ceux qu'il tient ne peuvent ni blesser ni être blessés.
 - L'image suit la vitesse du jeu (aucune image par image fixe). Le minutage est dans `client/render/nexus/Film.java` ; la bande-son (`tools/nexus_assets.py`) est coupée sur les mêmes

@@ -24,6 +24,8 @@ final class Puppet {
     private float line;
     private int side;
     private float glitch;
+    /** How far its edge wanders, in pixels. */
+    private float ragged = 1.5f;
     private final Vector3f a = new Vector3f(), u = new Vector3f(), w = new Vector3f(), n = new Vector3f(), k0 = new Vector3f(), k1 = new Vector3f(), k2 = new Vector3f(), k3 = new Vector3f();
 
     Puppet(Stage s, float[] pose, boolean slim) {
@@ -31,12 +33,18 @@ final class Puppet {
         this.p = pose;
         this.slim = slim;
         float size = p[Film.SIZE] * PX;
-        root.translate(p[Film.X], p[Film.Y] - p[Film.DROP_HIP], p[Film.Z]).rotateY(Mth.PI - p[Film.YAW]).rotateZ(p[Film.TILT]).scale(size);
+        root.translate(p[Film.X], p[Film.Y] - p[Film.DROP_HIP], p[Film.Z]).rotateY(Mth.PI - p[Film.YAW]).rotateZ(p[Film.TILT]).scale(size * p[Film.WIDE], size, size);
     }
 
     /** Its rows of pixels slip sideways, each its own way: how much, in pixels. */
     Puppet flawed(float glitch) {
         this.glitch = glitch;
+        return this;
+    }
+
+    /** Where it is cut, it is cut straight. */
+    Puppet straight() {
+        this.ragged = 0;
         return this;
     }
 
@@ -205,7 +213,7 @@ final class Puppet {
                 continue;
             }
             for (int i = 0; i < nw; i++) {
-                float o = h - line + 1.5f * Film.drift(s.t * 1.3f, i * 1.9f + id * 5.3f);
+                float o = h - line + ragged * Film.drift(s.t * 1.3f, i * 1.9f + id * 5.3f);
                 if (side == 2 ? Math.abs(o) < .55f : (o < 0) == (side == 1)) {
                     piece(tu, tv, nw, nh, i, j, i + 1, j + 1, 0);
                 }
@@ -241,18 +249,5 @@ final class Puppet {
 
     private void dark(Vector3f at, float u, float v) {
         RenderHelper.vertex(c, s.p, at.x, at.y, at.z, u, v, tint, Stage.FULL, n.x, n.y, n.z);
-    }
-
-    /** A mouth drawn on their face: a line (0) that becomes a smile (1). Only their reflection has one. */
-    void mouth(VertexConsumer c, float smiles, float seen) {
-        this.c = c;
-        this.mode = LIT;
-        this.tint = Stage.seen(0x2A1216, seen);
-        Matrix4f m = head();
-        m.transformDirection(n.set(0, 0, 1)).normalize();
-        for (int i = -2; i < 2; i++) {
-            float y = 1.5f + (i == -2 || i == 1 ? .75f : 0) * smiles;
-            s.quad(c, of(m, i, y, 4.53f), of(m, i + 1.01f, y, 4.53f), of(m, i + 1.01f, y + .5f, 4.53f), of(m, i, y + .5f, 4.53f), 0, 1, 1, 1, 1, 0, 0, 0, tint, n.x, n.y, n.z);
-        }
     }
 }
