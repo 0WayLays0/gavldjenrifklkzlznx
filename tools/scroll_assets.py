@@ -95,7 +95,6 @@ PALETTES = {
     # Paper white with frost, the writing in cyan, silver rod ends
     "frost": ["c4dcec", "d8ebf6", "eef8fd", "9cbcd2", "b2cee0", "1c8cd0", "56c4f4", "0e3c6e", "eaf4fa", "b4c8d8", "6a849c"],
     # Paper grey as ash, the writing in spectral blue, black iron rod ends
-    "vigil": ["7c7c90", "9292a6", "acacc0", "5c5c72", "6c6c80", "dcecff", "78a8ff", "2a2a6a", "7c7e94", "4e5066", "26283a"],
     "nightmare": ["1e1630", "281e40", "342852", "130d20", "191228", "e8deff", "b096ff", "4a3490", "c4bcdc", "9288b4", "544a76"],
     # Clay-brown paper, the writing in amber, granite rod ends
     "terra": ["b08a64", "c09a72", "d2b08a", "8e6c4c", "a07c58", "ffd070", "d88a28", "5a3010", "d8b8a4", "a07c6c", "5c4238"],

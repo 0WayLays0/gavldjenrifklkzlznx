@@ -702,7 +702,7 @@ public final class ModSchools {
             TELEPORT_MAGIC
     ));
 
-    /** Ice magic, the White Silence: it does not freeze, it takes warmth away. Ten spells ("frost" in the code). */
+    /** Ice magic, the White Silence: it does not freeze, it takes warmth away. Nine spells ("frost" in the code). */
     public static final ResourceLocation FROST_RESOURCE = ArcanesOublies.id("frost");
     public static final TagKey<Item> FROST_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("frost_focus"));
     public static final ResourceKey<DamageType> FROST_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("frost_magic"));
@@ -716,22 +716,6 @@ public final class ModSchools {
             ModAttributes.FROST_MAGIC_RESIST,
             sound(SoundEvents.AMETHYST_BLOCK_RESONATE),
             FROST_MAGIC
-    ));
-
-    /** Necromancy, the Order of the Vigil: the dead are not raised, they are listened to. Eight spells ("vigil" in the code). */
-    public static final ResourceLocation VIGIL_RESOURCE = ArcanesOublies.id("vigil");
-    public static final TagKey<Item> VIGIL_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("vigil_focus"));
-    public static final ResourceKey<DamageType> VIGIL_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("vigil_magic"));
-    public static final int VIGIL_COLOR = 0x8FA6F0;
-
-    public static final DeferredHolder<SchoolType, SchoolType> VIGIL = SCHOOLS.register(VIGIL_RESOURCE.getPath(), () -> new SchoolType(
-            VIGIL_RESOURCE,
-            VIGIL_FOCUS,
-            Component.translatable("school." + ArcanesOublies.MODID + ".vigil").withStyle(Style.EMPTY.withColor(VIGIL_COLOR)),
-            ModAttributes.VIGIL_SPELL_POWER,
-            ModAttributes.VIGIL_MAGIC_RESIST,
-            sound(SoundEvents.BELL_RESONATE),
-            VIGIL_MAGIC
     ));
 
     /**

@@ -17,7 +17,7 @@ import net.minecraft.world.level.Level;
 
 import java.util.List;
 
-/** Hexagonal Seed: a crystal on a foe that grows at each of their blows and spells, and bursts. */
+/** Hexagonal Seed: a crystal on a foe that shows them, lays them open, grows, and is harvested. */
 @AutoSpellConfig
 @SuppressWarnings("unused")
 public class HexagonalSeedSpell extends NightmareSpell {
@@ -47,8 +47,10 @@ public class HexagonalSeedSpell extends NightmareSpell {
     protected List<MutableComponent> info(int spellLevel, LivingEntity caster) {
         float p = getPower(spellLevel, caster);
         return List.of(Component.translatable("ui.arcanes_oublies.frost.facets", Utils.stringTruncation(p * .42f, 1), FrostScene.FACETS),
-                Component.translatable("ui.arcanes_oublies.frost.feeds"),
-                Component.translatable("ui.arcanes_oublies.frost.starves", Utils.timeFromTicks(FrostScene.SEED_IDLE, 1)),
-                Component.translatable("ui.arcanes_oublies.frost.again_burst"));
+                Component.translatable("ui.arcanes_oublies.frost.feeds", Utils.timeFromTicks(FrostScene.SEED_GROWS, 1)),
+                Component.translatable("ui.arcanes_oublies.frost.bares", Math.round(FrostScene.SEED_BARES * 100)),
+                Component.translatable("ui.arcanes_oublies.frost.again_burst", FrostScene.SEED_MANA),
+                Component.translatable("ui.arcanes_oublies.frost.blooms", FrostScene.FACETS, Utils.timeFromTicks(FrostScene.SEED_HOLDS, 1)),
+                Component.translatable("ui.arcanes_oublies.frost.leaps"));
     }
 }

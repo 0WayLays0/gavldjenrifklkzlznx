@@ -65,17 +65,7 @@ public class FrostSceneRenderer extends EntityRenderer<FrostScene> {
                 }
             }
             case EMBER -> ember(s, ps, b, caster, target, here, pt, age, seed);
-            case SEED -> {
-                if (target != null) {
-                    float yaw = yaw(target, pt), gone = s.state() == 0 ? 0 : Mth.clamp(s.sinceState(pt) / 14, 0, 1);
-                    ps.translate(0, target.getBbHeight() * .68f, 0);
-                    ps.mulPose(com.mojang.math.Axis.YP.rotation(-yaw));
-                    ps.translate(0, 0, -target.getBbWidth() * .5f - .14f);
-                    float in = Mth.clamp(age / 8, 0, 1) * (s.state() == 2 ? 1 - gone : 1);
-                    ps.scale(in, in, in);
-                    FrostArt.seed(ps, b, light, .42f + .15f * target.getBbWidth(), s.count(), s.sinceAct(pt), s.state() == 1 ? gone : 0, age);
-                }
-            }
+            case SEED -> seed(s, ps, b, light, here, pt, age, seed);
             case VAULT -> FrostArt.vault(ps, b, light, FrostScene.VAULT_R, s.shown(pt, 8, 10), s.count() / (float) FrostScene.VAULT_MOST, s.end().subtract(s.position()).toVector3f().add(0, .01f, 0), s.sinceAct(pt),
                     s.state() == 1 ? Mth.clamp(s.sinceState(pt) / 14, .01f, 1) : 0, age, seed);
             case WHITEOUT -> {
@@ -113,11 +103,6 @@ public class FrostSceneRenderer extends EntityRenderer<FrostScene> {
                     FrostArt.soles(ps, b, light, yaw(target, pt), s.shown(pt, 5, 10), trail, age, seed);
                 }
             }
-            case KEEP -> {
-                if (target != null && !oneself(target)) {
-                    FrostArt.keep(ps, b, light, target.getBbWidth(), target.getBbHeight(), s.shown(pt, 8, 8), age, seed);
-                }
-            }
             case SUPERCOOL -> supercool(s, ps, b, light, here, pt, age, seed);
             case SILENCE -> silence(s, ps, b, light, pt, age, seed);
         }
@@ -147,6 +132,62 @@ public class FrostSceneRenderer extends EntityRenderer<FrostScene> {
             ps.translate(palm.x, palm.y + .02f * Mth.sin(age * .2f), palm.z);
             FrostArt.ember(ps, b, heat, age);
         }
+    }
+
+    /** Where the seed sits: between the shoulders of {@code e}, from the scene. */
+    private static Vec3 back(LivingEntity e, Vec3 here, float pt) {
+        float yaw = yaw(e, pt), out = e.getBbWidth() * .5f + .12f;
+        return e.getPosition(pt).subtract(here).add(Mth.sin(yaw) * out, e.getBbHeight() * .68, -Mth.cos(yaw) * out);
+    }
+
+    private static void seed(FrostScene s, PoseStack ps, SceneBuffers b, int light, Vec3 here, float pt, float age, int seed) {
+        LivingEntity target = s.target(), caster = s.caster();
+        if (target == null) {
+            return;
+        }
+        Vec3 at = back(target, here, pt);
+        CompoundTag tag = s.more();
+        float r = .40f + .20f * target.getBbWidth();
+        if (s.state() == 1) {
+            // Harvested: its needles to those around, what it took back to the caster
+            float t = s.sinceState(pt) / FrostScene.SEED_FLIES;
+            int[] foes = tag.getIntArray("foes");
+            for (int i = 0; i < foes.length; i++) {
+                if (s.level().getEntity(foes[i]) instanceof LivingEntity e) {
+                    FrostArt.needle(ps, b, at.toVector3f(), e.getPosition(pt).add(0, e.getBbHeight() * .55, 0).subtract(here).toVector3f(), .5f, t * 1.9f - .02f * i, false, i);
+                }
+            }
+            for (int i = 0; i < s.count() * 2 && caster != null; i++) {
+                FrostArt.needle(ps, b, at.toVector3f(), caster.getPosition(pt).add(0, caster.getBbHeight() * .6, 0).subtract(here).toVector3f(), 1.0f + .5f * (i % 3), t * 1.35f - .03f * i, true, seed + i);
+            }
+        }
+        float k = Mth.clamp(age / 8, 0, 1) * (s.state() == 0 ? 1 : 1 - Mth.clamp(s.sinceState(pt) / 4, 0, 1));
+        if (k <= 0) {
+            return;
+        }
+        float yaw = yaw(target, pt), leapt = tag.contains("leapt") ? age - tag.getInt("leapt") : 99;
+        if (leapt < 9) {
+            // On its way from the one who died to the next
+            Vec3 from = new Vec3(tag.getFloat("x"), tag.getFloat("y"), tag.getFloat("z")).subtract(here);
+            at = from.lerp(at, leapt / 9).add(0, 1.4 * Mth.sin(leapt / 9 * Mth.PI), 0);
+            yaw += (1 - leapt / 9) * 9;
+        }
+        ps.pushPose();
+        ps.translate(at.x, at.y, at.z);
+        ps.pushPose();
+        ps.mulPose(com.mojang.math.Axis.YP.rotation(-yaw));
+        FrostArt.seed(ps, b, light, r, s.count(), s.sinceAct(pt), k, age);
+        ps.popPose();
+        Minecraft mc = Minecraft.getInstance();
+        if (s.state() == 0 && mc.player != null && target != mc.player && (mc.player == caster || s.friend(mc.player))) {
+            // For those who sowed it: seen through walls, and as large to the eye however far
+            Vec3 to = here.add(at).subtract(mc.gameRenderer.getMainCamera().getPosition());
+            float far = (float) to.length(), size = Mth.clamp(far * .028f, .16f, 1.6f);
+            ps.translate(0, target.getBbHeight() * .32f + .55f + size, 0);
+            ps.mulPose(mc.gameRenderer.getMainCamera().rotation());
+            FrostArt.mark(ps, b.getBuffer(com.waylays.arcanes.client.render.SpellRenderTypes.through(VoidBody.WHITE)), size, s.count(), k * Mth.clamp(far / 4 - .3f, .25f, 1), age);
+        }
+        ps.popPose();
     }
 
     private static void supercool(FrostScene s, PoseStack ps, SceneBuffers b, int light, Vec3 here, float pt, float age, int seed) {
@@ -192,9 +233,9 @@ public class FrostSceneRenderer extends EntityRenderer<FrostScene> {
         ps.pushPose();
         ps.translate(0, 34 * (1 - down * down * (3 - 2 * down)) + .4f, 0);
         ps.mulPose(com.mojang.math.Axis.YP.rotation(age * .004f));
-        FrostArt.flake(ps, b, FrostScene.SILENCE_R + 2, grown, gone, age);
+        FrostArt.sky(ps, b, FrostScene.SILENCE_R + 2, grown, gone, age);
         ps.popPose();
-        FrostArt.aurora(ps, b, FrostScene.SILENCE_R, 30, grown * k, age, seed);
+        FrostArt.aurora(ps, b, FrostScene.SILENCE_R, 26, grown * k, age, seed);
         // The snow goes back up; then it hangs still
         float moved = age < FrostScene.HUSH ? age : FrostScene.HUSH + (age - FrostScene.HUSH) * .06f;
         FrostArt.snow(ps, b, FrostScene.SILENCE_R, 24, (int) (420 * grown * k), .010f, moved, seed, light);
@@ -204,7 +245,9 @@ public class FrostSceneRenderer extends EntityRenderer<FrostScene> {
             FrostArt.ferns(ps, b, Mth.cos(a) * d, .004f * (i % 4), Mth.sin(a) * d, 5.2f * Mth.clamp(frost * 2 - d / FrostScene.SILENCE_R, 0, 1), i, .8f * k);
         }
         if (age >= FrostScene.LANDS && !broken) {
-            // All of it breaks at once
+            // All of it breaks at once: out of the ground too
+            float since = age - FrostScene.LANDS;
+            FrostArt.spires(ps, b, light, FrostScene.SILENCE_R, Mth.clamp(since / 4, 0, 1) * Mth.clamp((FrostScene.SILENCE_LIFE - age) / 8, 0, 1), seed);
             FrostArt.snow(ps, b, FrostScene.SILENCE_R, 9, (int) (700 * k), .05f, age, seed + 3, light);
         }
     }

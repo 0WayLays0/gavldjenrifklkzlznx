@@ -713,19 +713,8 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> ARRESTED_TIDE = register(new com.waylays.arcanes.spells.frost.ArrestedTideSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> SILVER_WAKE = register(new com.waylays.arcanes.spells.frost.SilverWakeSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> INTIMATE_RIME = register(new com.waylays.arcanes.spells.frost.IntimateRimeSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> PRESERVATION = register(new com.waylays.arcanes.spells.frost.PreservationSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> SUPERCOOLING = register(new com.waylays.arcanes.spells.frost.SupercoolingSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> GREAT_SILENCE = register(new com.waylays.arcanes.spells.frost.GreatSilenceSpell());
-
-    // Necromancy: the dead, listened to
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> THE_KNELL = register(new com.waylays.arcanes.spells.vigil.TheKnellSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> PALLBEARERS = register(new com.waylays.arcanes.spells.vigil.PallbearersSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> THE_GUEST = register(new com.waylays.arcanes.spells.vigil.TheGuestSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> LAST_STEP = register(new com.waylays.arcanes.spells.vigil.LastStepSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> PERPETUAL_PLOT = register(new com.waylays.arcanes.spells.vigil.PerpetualPlotSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> IVORY_GRAFT = register(new com.waylays.arcanes.spells.vigil.IvoryGraftSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> THE_VIGIL = register(new com.waylays.arcanes.spells.vigil.TheVigilSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> GRAND_PROCESSION = register(new com.waylays.arcanes.spells.vigil.GrandProcessionSpell());
 
     // Magnetomancy: metal drawn, thrown, turned about, worn, chained with, walled with, flown by
     public static final DeferredHolder<AbstractSpell, AbstractSpell> MAGNETIC_PULL = register(new com.waylays.arcanes.spells.magnet.MagneticPullSpell());

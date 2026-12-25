@@ -94,8 +94,6 @@ public final class ModAttributes {
     public static final DeferredHolder<Attribute, Attribute> TELEPORT_MAGIC_RESIST = resistanceAttribute("teleport");
     public static final DeferredHolder<Attribute, Attribute> FROST_SPELL_POWER = powerAttribute("frost");
     public static final DeferredHolder<Attribute, Attribute> FROST_MAGIC_RESIST = resistanceAttribute("frost");
-    public static final DeferredHolder<Attribute, Attribute> VIGIL_SPELL_POWER = powerAttribute("vigil");
-    public static final DeferredHolder<Attribute, Attribute> VIGIL_MAGIC_RESIST = resistanceAttribute("vigil");
     public static final DeferredHolder<Attribute, Attribute> TERRA_SPELL_POWER = powerAttribute("terra");
     public static final DeferredHolder<Attribute, Attribute> TERRA_MAGIC_RESIST = resistanceAttribute("terra");
 

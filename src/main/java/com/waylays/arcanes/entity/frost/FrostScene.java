@@ -6,9 +6,9 @@ import com.waylays.arcanes.entity.SpellEffectEntity;
 import com.waylays.arcanes.entity.wall.Solid;
 import com.waylays.arcanes.registry.ModEffects;
 import com.waylays.arcanes.registry.ModEntities;
-import com.waylays.arcanes.registry.ModSpells;
 import com.waylays.arcanes.spells.SpellUtil;
 import com.waylays.arcanes.spells.nightmare.NightmareSpell;
+import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.registry.AttributeRegistry;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import net.minecraft.core.BlockPos;
@@ -16,7 +16,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,8 +23,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
-import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -49,10 +46,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * The White Silence at work. It does not freeze: it takes warmth away, step by step. Whoever is touched goes through three steps of cold ({@link Kind#COLD}): chilled
@@ -60,26 +55,27 @@ import java.util.Set;
  * this scene.
  * <ul>
  * <li>{@link Kind#EMBER}: warmth drawn out of someone into the caster's palm, then given: to an ally, or back to one gone cold, all at once.</li>
- * <li>{@link Kind#SEED}: a crystal on a foe's back that grows a facet at each blow and spell of theirs, and bursts at six.</li>
+ * <li>{@link Kind#SEED}: a crystal on a foe's back: it shows them through walls, lays them open, grows by itself and at every blow, and is harvested.</li>
  * <li>{@link Kind#VAULT}: a dome of old ice, harder at each blow it takes, that one great blow breaks.</li>
  * <li>{@link Kind#WHITEOUT}: a mist that takes the world from the eyes of foes.</li>
  * <li>{@link Kind#TIDE}: a wave lifted along the caster's gaze and stopped: ground to walk on.</li>
  * <li>{@link Kind#WAKE}: a road of ice under the caster's feet, that others may take after them.</li>
  * <li>{@link Kind#RIME}: ice under one foe's soles, and theirs alone.</li>
- * <li>{@link Kind#KEEP}: time stopped for what an ally bears, not for them.</li>
  * <li>{@link Kind#SUPERCOOL}: water too cold to stay water, that takes at the first blow, from body to body.</li>
  * <li>{@link Kind#SILENCE}: a snowflake as wide as a field, that comes down.</li>
  * </ul>
  */
 public class FrostScene extends KindScene<FrostScene.Kind> implements Solid {
-    public enum Kind { COLD, EMBER, SEED, VAULT, WHITEOUT, TIDE, WAKE, RIME, KEEP, SUPERCOOL, SILENCE }
+    public enum Kind { COLD, EMBER, SEED, VAULT, WHITEOUT, TIDE, WAKE, RIME, SUPERCOOL, SILENCE }
 
     /** Ticks a step of cold takes to melt. */
     public static final int MELTS = 100;
     public static final float BRITTLE = 1.3f;
     public static final int EMBER_DRAWS = 80, EMBER_KEEPS = 200;
     public static final double EMBER_FAR = 14;
-    public static final int FACETS = 6, SEED_LIFE = 300, SEED_IDLE = 120;
+    public static final int FACETS = 6, SEED_LIFE = 320, SEED_GROWS = 30, SEED_HOLDS = 30, SEED_MANA = 8, SEED_FLIES = 14;
+    /** What each facet adds to the harm its bearer takes from the caster's side; how far it leaps when they die, how far its needles fly. */
+    public static final float SEED_BARES = .03f, SEED_LEAPS = 10, SEED_NEEDLES = 6;
     public static final float VAULT_R = 4, HARDER = .08f, SHATTERS = .25f;
     public static final int VAULT_LIFE = 160, VAULT_MOST = 8;
     public static final float MIST_R = 9, MIST_SEES = 4;
@@ -89,7 +85,6 @@ public class FrostScene extends KindScene<FrostScene.Kind> implements Solid {
     public static final int WAKE_RUNS = 100, WAKE_LASTS = 160;
     public static final float WAKE_WIDE = 1.05f;
     public static final int RIME_LIFE = 120;
-    public static final int KEEP_LIFE = 160, KEEP_AGAIN = 1200;
     public static final float ZONE = 7, HOP = 3;
     public static final int ARMED = 240, GRIPS = 30, HOP_TICKS = 3;
     public static final float SILENCE_R = 28;
@@ -97,12 +92,7 @@ public class FrostScene extends KindScene<FrostScene.Kind> implements Solid {
     public static final int HUSH = 60, STILL = 160, LANDS = 205, SILENCE_LIFE = 224;
 
     private static final ResourceLocation COLD_ID = ArcanesOublies.id("cold");
-    /** Server: when each may be kept again (game time), by number. */
-    private static final Map<Integer, Long> KEPT = new HashMap<>();
 
-    /** What is kept of an ally (KEEP): their effects as they were. */
-    private final List<MobEffectInstance> good = new ArrayList<>(), ill = new ArrayList<>();
-    private int burning;
     /** Who the cold takes, and when (SUPERCOOL): number, tick. */
     private final List<int[]> chain = new ArrayList<>();
     /** What was in the air when all stopped (SILENCE). */
@@ -339,52 +329,137 @@ public class FrostScene extends KindScene<FrostScene.Kind> implements Solid {
         return s;
     }
 
+    /** A facet more, if the last is not too fresh. */
+    private void grows(boolean fed) {
+        if (state() != 0 || count() >= FACETS || fed && count() > 0 && sinceAct(0) < 8) {
+            return;
+        }
+        count(count() + 1);
+        act();
+        Vec3 at = position().add(0, 1, 0);
+        sound(at, SoundEvents.AMETHYST_BLOCK_CHIME, fed ? 1.6f : 1, (float) Math.pow(2, (count() * 2 - 7) / 12f));
+        if (count() == FACETS) {
+            sound(at, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.6f, 1.2f);
+        }
+    }
+
     /** {@code e} struck, or cast: what grows on their back feeds on it. */
     static void spent(LivingEntity e) {
         FrostScene s = on(e, Kind.SEED);
-        if (s == null || s.state() != 0 || s.count() > 0 && s.sinceAct(0) < 8) {
-            return;
-        }
-        s.count(s.count() + 1);
-        s.act();
-        s.sound(middle(e), SoundEvents.AMETHYST_BLOCK_CHIME, 1.6f, (float) Math.pow(2, (s.count() * 2 - 7) / 12f));
-        if (s.count() >= FACETS) {
-            s.burst();
+        if (s != null) {
+            s.grows(true);
         }
     }
 
-    /** It bursts: the more it grew, the worse. */
+    /** {@code e} was struck by {@code by}: what those who sowed it do to them feeds it too. */
+    static void reaped(LivingEntity e, LivingEntity by) {
+        FrostScene s = on(e, Kind.SEED);
+        if (s != null && s.sowers(by)) {
+            s.grows(true);
+        }
+    }
+
+    private boolean sowers(Entity by) {
+        return by == getOwner() || ally(by);
+    }
+
+    /** How much worse the crystal makes what {@code by} does to {@code e}: 1 with none there. */
+    static float bared(LivingEntity e, Entity by) {
+        FrostScene s = on(e, Kind.SEED);
+        return s == null || s.state() != 0 || !s.sowers(by) ? 1 : 1 + SEED_BARES * s.count();
+    }
+
+    /** It is harvested: the more it grew, the worse for its bearer and the better for the caster; whole, it blooms. */
     public void burst() {
-        LivingEntity t = target();
+        LivingEntity t = target(), by = getLivingOwner();
         if (state() != 0 || t == null) {
             return;
         }
+        int n = count();
+        CompoundTag tag = more().copy();
+        List<LivingEntity> near = n < 3 ? List.of() : enemies(SEED_NEEDLES, middle(t));
+        tag.putIntArray("foes", near.stream().filter(e -> e != t).mapToInt(Entity::getId).toArray());
+        more(tag);
         state(1);
-        endIn(14);
-        NightmareSpell.closeRecast("hexagonal_seed", getLivingOwner());
+        endIn(SEED_FLIES + 4);
+        NightmareSpell.closeRecast("hexagonal_seed", by);
         sound(middle(t), SoundEvents.GLASS_BREAK, 1.6f, .8f);
         sound(middle(t), SoundEvents.AMETHYST_CLUSTER_BREAK, 1.6f, .7f);
-        puff(middle(t), 10 + 6 * count(), .5);
-        if (count() > 0) {
-            hurt(t, power * .42f * count());
-            chill(t, count() >= 4 ? 2 : 1, getLivingOwner());
+        puff(middle(t), 10 + 6 * n, .5);
+        if (n <= 0) {
+            return;
+        }
+        if (n >= FACETS) {
+            t.addEffect(new MobEffectInstance(ModEffects.STUNNED, SEED_HOLDS, 0));
+            sound(middle(t), SoundEvents.AMETHYST_BLOCK_RESONATE, 2, .6f);
+        }
+        hurt(t, power * .42f * n);
+        chill(t, n >= FACETS ? 3 : n >= 3 ? 2 : 1, by);
+        for (LivingEntity e : near) {
+            if (e != t) {
+                hurt(e, power * .15f * n);
+                chill(e, 1, by);
+            }
+        }
+        returns(n);
+    }
+
+    /** What it took comes back to the caster: mana, and a little life. */
+    private void returns(int n) {
+        LivingEntity by = getLivingOwner();
+        if (by == null || !by.isAlive() || n <= 0) {
+            return;
+        }
+        by.heal(n);
+        if (by instanceof ServerPlayer player) {
+            MagicData magic = MagicData.getPlayerMagicData(player);
+            float most = (float) player.getAttributeValue(AttributeRegistry.MAX_MANA);
+            magic.addMana(Math.max(0, Math.min(n * SEED_MANA, most - magic.getMana())));
         }
     }
 
-    private void seedGrows() {
+    private void seedGrows(int age) {
         LivingEntity t = target();
+        if (state() != 0) {
+            if (t != null && t.isAlive()) {
+                follow(t, 0);
+            }
+            return;
+        }
         if (t == null || !t.isAlive()) {
-            discard();
+            leaps();
             return;
         }
         follow(t, 0);
-        if (state() == 0 && sinceAct(0) > SEED_IDLE) {
-            // It had nothing to feed on
-            sound(middle(t), SoundEvents.AMETHYST_BLOCK_RESONATE, .8f, 1.8f);
-            NightmareSpell.closeRecast("hexagonal_seed", getLivingOwner());
-            state(2);
-            endIn(14);
+        if (sinceAct(0) >= SEED_GROWS) {
+            grows(false);
         }
+        if (age >= getLife() - 1) {
+            burst();
+        }
+    }
+
+    /** Its bearer is dead: it goes to the next foe with half of what it was, or back to the caster. */
+    private void leaps() {
+        LivingEntity next = enemies(SEED_LEAPS, position()).stream().filter(e -> on(e, Kind.SEED) == null).min(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(this))).orElse(null);
+        if (next == null) {
+            returns(count());
+            NightmareSpell.closeRecast("hexagonal_seed", getLivingOwner());
+            sound(position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1, 1.6f);
+            state(2);
+            endIn(SEED_FLIES);
+            return;
+        }
+        CompoundTag tag = more().copy();
+        tag.putFloat("x", (float) getX());
+        tag.putFloat("y", (float) getY() + 1);
+        tag.putFloat("z", (float) getZ());
+        tag.putInt("leapt", (int) age(0));
+        more(tag);
+        count((count() + 1) / 2);
+        act();
+        retarget(next);
+        sound(middle(next), SoundEvents.AMETHYST_BLOCK_CHIME, 1.6f, 1.5f);
     }
 
     // ---------------------------------------------------------------- 3. Blue Vault
@@ -707,72 +782,7 @@ public class FrostScene extends KindScene<FrostScene.Kind> implements Solid {
         e.setDeltaMovement(now.x, v.y, now.z);
     }
 
-    // ---------------------------------------------------------------- 8. Preservation
-
-    /** Keeps {@code target} as they are; null if they were kept not long ago. */
-    @Nullable
-    public static FrostScene keep(LivingEntity caster, AbstractSpell spell, float power, LivingEntity target) {
-        long now = caster.level().getGameTime();
-        if (KEPT.getOrDefault(target.getId(), -1L) > now && KEPT.get(target.getId()) - now <= KEEP_AGAIN) {
-            return null;
-        }
-        KEPT.put(target.getId(), now + KEEP_AGAIN);
-        FrostScene s = spawn(caster, spell, Kind.KEEP, target.position(), KEEP_LIFE, power, target);
-        for (MobEffectInstance i : new ArrayList<>(target.getActiveEffects())) {
-            if (i.getEffect().value().getCategory() == MobEffectCategory.HARMFUL) {
-                s.ill.add(new MobEffectInstance(i));
-                target.removeEffect(i.getEffect());
-            } else {
-                s.good.add(new MobEffectInstance(i));
-            }
-        }
-        s.burning = Math.max(0, target.getRemainingFireTicks());
-        target.clearFire();
-        s.sound(middle(target), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.4f, .8f);
-        s.sound(middle(target), SoundEvents.GLASS_PLACE, 1, 1.5f);
-        return s;
-    }
-
-    private void keeping(int age) {
-        LivingEntity t = target();
-        if (t == null || !t.isAlive()) {
-            discard();
-            return;
-        }
-        follow(t, 0);
-        if (age % 10 == 0) {
-            keepGoing(t);
-        }
-    }
-
-    /** What does them good is as it was when it was stopped. */
-    private void keepGoing(LivingEntity t) {
-        for (MobEffectInstance i : good) {
-            MobEffectInstance has = t.getEffect(i.getEffect());
-            if (has != null && has.getAmplifier() == i.getAmplifier() && !has.isInfiniteDuration() && has.getDuration() < i.getDuration()) {
-                t.forceAddEffect(new MobEffectInstance(i), null);
-            }
-        }
-    }
-
-    private void release() {
-        LivingEntity t = target();
-        if (t == null || !t.isAlive()) {
-            return;
-        }
-        keepGoing(t);
-        for (MobEffectInstance i : ill) {
-            t.addEffect(new MobEffectInstance(i));
-        }
-        if (burning > 0) {
-            t.setRemainingFireTicks(Math.max(burning, t.getRemainingFireTicks()));
-        }
-        ill.clear();
-        good.clear();
-        sound(middle(t), SoundEvents.GLASS_BREAK, .8f, 1.6f);
-    }
-
-    // ---------------------------------------------------------------- 9. Supercooling
+    // ---------------------------------------------------------------- 8. Supercooling
 
     public static FrostScene supercool(LivingEntity caster, AbstractSpell spell, float power) {
         Vec3 at = aimed(caster, 20);
@@ -848,7 +858,7 @@ public class FrostScene extends KindScene<FrostScene.Kind> implements Solid {
         }
     }
 
-    // ---------------------------------------------------------------- 10. The Great Silence
+    // ---------------------------------------------------------------- 9. The Great Silence
 
     public static FrostScene silence(LivingEntity caster, AbstractSpell spell, float power) {
         FrostScene s = spawn(caster, spell, Kind.SILENCE, caster.position(), SILENCE_LIFE, power, caster);
@@ -896,7 +906,7 @@ public class FrostScene extends KindScene<FrostScene.Kind> implements Solid {
             sound(position(), SoundEvents.GLASS_PLACE, 3, .5f);
             freezeWater();
             for (SpellEffectEntity other : level().getEntitiesOfClass(SpellEffectEntity.class, new AABB(position(), position()).inflate(SILENCE_R),
-                    e -> e != this && e.getOwner() instanceof LivingEntity o && !ally(o) && !(e instanceof FrostScene) && !(e instanceof com.waylays.arcanes.entity.vigil.VigilScene))) {
+                    e -> e != this && e.getOwner() instanceof LivingEntity o && !ally(o) && !(e instanceof FrostScene))) {
                 other.discard();
             }
         }
@@ -990,7 +1000,7 @@ public class FrostScene extends KindScene<FrostScene.Kind> implements Solid {
     @Override
     protected boolean alone() {
         return switch (getKind()) {
-            case TIDE, COLD, KEEP -> true;
+            case TIDE, COLD -> true;
             default -> false;
         };
     }
@@ -1000,7 +1010,7 @@ public class FrostScene extends KindScene<FrostScene.Kind> implements Solid {
         switch (getKind()) {
             case COLD -> coldWorks(age);
             case EMBER -> drawing(caster, age);
-            case SEED -> seedGrows();
+            case SEED -> seedGrows(age);
             case VAULT -> {
                 follow(caster, 0);
                 caster.setSprinting(false);
@@ -1026,7 +1036,6 @@ public class FrostScene extends KindScene<FrostScene.Kind> implements Solid {
                     follow(t, 0);
                 }
             }
-            case KEEP -> keeping(age);
             case SUPERCOOL -> {
                 if (state() == 1) {
                     taking();
@@ -1062,7 +1071,6 @@ public class FrostScene extends KindScene<FrostScene.Kind> implements Solid {
                     slow(target());
                 }
             }
-            case KEEP -> release();
             case SILENCE -> letGo();
             case EMBER -> {
                 if (getLivingOwner() != null) {

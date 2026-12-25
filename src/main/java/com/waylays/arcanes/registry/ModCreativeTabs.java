@@ -111,7 +111,6 @@ public final class ModCreativeTabs {
             new Section(ModSchools.NIGHTMARE, () -> new ItemStack(ModItems.NIGHTMARE_CODEX.get()), List.of(ModItems.NIGHTMARE_CODEX)),
             new Section(ModSchools.TELEPORT, () -> new ItemStack(ModItems.RIFT_CODEX.get()), List.of(ModItems.RIFT_CODEX)),
             new Section(ModSchools.FROST, () -> new ItemStack(ModItems.FROST_CODEX.get()), List.of(ModItems.FROST_CODEX)),
-            new Section(ModSchools.VIGIL, () -> new ItemStack(ModItems.VIGIL_CODEX.get()), List.of(ModItems.VIGIL_CODEX)),
             new Section(ModSchools.TERRA, () -> new ItemStack(ModItems.TERRA_CODEX.get()), List.of(ModItems.TERRA_CODEX)));
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN = TABS.register("main", () -> CreativeModeTab.builder()

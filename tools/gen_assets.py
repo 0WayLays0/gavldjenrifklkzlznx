@@ -572,8 +572,6 @@ def main():
     teleport_assets.main()
     import frost_assets
     frost_assets.main()
-    import vigil_assets
-    vigil_assets.main()
     import bracer_assets
     bracer_assets.main()
     import terra_assets

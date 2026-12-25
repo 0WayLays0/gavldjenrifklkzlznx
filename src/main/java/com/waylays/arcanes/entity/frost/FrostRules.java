@@ -40,6 +40,9 @@ public final class FrostRules {
             FrostScene.warm(e);
             e.level().playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.GLASS_BREAK, e.getSoundSource(), 1.3f, 1.2f);
         }
+        if (by != null) {
+            event.setAmount(event.getAmount() * FrostScene.bared(e, by));
+        }
         Vec3 from = event.getSource().getSourcePosition();
         event.setAmount(FrostScene.through(e, event.getAmount(), from));
     }
@@ -54,6 +57,7 @@ public final class FrostRules {
         if (by != null) {
             FrostScene.spent(by);
             FrostScene.dared(by);
+            FrostScene.reaped(e, by);
             FrostScene.blow(e, by);
         }
         FrostScene road = FrostScene.skating(e);

@@ -30,7 +30,7 @@ import static com.waylays.arcanes.gametest.NightmareGameTests.done;
 import static com.waylays.arcanes.gametest.NightmareGameTests.golem;
 import static com.waylays.arcanes.gametest.NightmareGameTests.hurt;
 
-/** The White Silence: its steps of cold and its ten spells. */
+/** The White Silence: its steps of cold and its nine spells. */
 @GameTestHolder(ArcanesOublies.MODID)
 @PrefixGameTestTemplate(false)
 public final class FrostGameTests {
@@ -45,14 +45,14 @@ public final class FrostGameTests {
     }
 
     @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true)
-    public static void iceMagicHasTenSpells(GameTestHelper helper) {
+    public static void iceMagicHasNineSpells(GameTestHelper helper) {
         int count = 0;
         for (DeferredHolder<AbstractSpell, ? extends AbstractSpell> entry : ModSpells.SPELLS.getEntries()) {
             if (SpellRegistry.getSpell(entry.getId()).getSchoolType() == ModSchools.FROST.get()) {
                 count++;
             }
         }
-        helper.assertTrue(count == 10, "expected 10 spells of the White Silence, found " + count);
+        helper.assertTrue(count == 9, "expected 9 spells of the White Silence, found " + count);
         helper.succeed();
     }
 
@@ -90,18 +90,49 @@ public final class FrostGameTests {
         });
     }
 
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "frost_seed", timeoutTicks = 160)
-    public static void seedFeedsOnBlowsAndBursts(GameTestHelper helper) {
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "frost_seed", timeoutTicks = 200)
+    public static void seedGrowsLaysOpenAndIsHarvested(GameTestHelper helper) {
         GameTestSetup.clearLeftovers(helper);
         Witch w = caster(helper, 4.5, 1.5);
-        IronGolem g = golem(helper, 4.5, 6);
+        IronGolem g = golem(helper, 4.5, 5.5), other = golem(helper, 7.2, 5.5);
+        float plain = struck(w, g, 10);
         FrostScene s = FrostScene.seed(w, ModSpells.HEXAGONAL_SEED.get(), 8);
         helper.assertTrue(s != null, "no one to sow it on");
-        for (int i = 0; i < 6; i++) {
+        helper.runAfterDelay(FrostScene.SEED_GROWS + 3, () -> helper.assertTrue(s.count() == 1, "left alone it grew " + s.count() + " facets"));
+        for (int i = 0; i < 5; i++) {
+            helper.runAfterDelay(FrostScene.SEED_GROWS + 8 + i * 10, () -> struck(w, g, 1));
+        }
+        helper.runAfterDelay(FrostScene.SEED_GROWS + 70, () -> {
+            helper.assertTrue(s.state() == 0 && s.count() == FrostScene.FACETS, "after five blows of the caster's it has " + s.count() + " facets");
+            float open = struck(w, g, 10);
+            helper.assertTrue(open > plain * 1.12f, "with six facets a blow takes " + open + ", it took " + plain);
+            w.setHealth(4);
+            float before = g.getHealth();
+            g.invulnerableTime = 0;
+            s.burst();
+            helper.assertTrue(before - g.getHealth() > 6 && g.hasEffect(ModEffects.STUNNED) && FrostScene.cold(g) == 3, "harvested whole, it took " + (before - g.getHealth()) + ", cold " + FrostScene.cold(g));
+            helper.assertTrue(hurt(other) && FrostScene.cold(other) == 1, "its needles did not reach the one beside");
+            helper.assertTrue(w.getHealth() >= 9, "the caster got nothing back (" + w.getHealth() + ")");
+            done(helper);
+        });
+    }
+
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "frost_seed_leaps", timeoutTicks = 120)
+    public static void seedLeapsFromTheDead(GameTestHelper helper) {
+        GameTestSetup.clearLeftovers(helper);
+        Witch w = caster(helper, 4.5, 1.5);
+        IronGolem g = golem(helper, 4.5, 5.5), other = golem(helper, 7.2, 5.5);
+        FrostScene s = FrostScene.seed(w, ModSpells.HEXAGONAL_SEED.get(), 8);
+        helper.assertTrue(s != null && s.targetId() == g.getId(), "no one to sow it on");
+        for (int i = 0; i < 4; i++) {
             helper.runAfterDelay(2 + i * 10, () -> struck(g, w, 1));
         }
-        helper.runAfterDelay(60, () -> {
-            helper.assertTrue(s.state() == 1 && hurt(g), "after six blows it has not burst (" + s.count() + " facets)");
+        helper.runAfterDelay(40, () -> {
+            helper.assertTrue(s.count() >= 4, "four blows of theirs grew " + s.count() + " facets");
+            g.kill();
+        });
+        helper.runAfterDelay(46, () -> {
+            helper.assertTrue(s.state() == 0 && s.targetId() == other.getId() && s.count() >= 2 && s.count() <= 3, "it did not go to the next one (state " + s.state() + ", " + s.count() + " facets)");
             done(helper);
         });
     }
@@ -192,22 +223,6 @@ public final class FrostGameTests {
             helper.assertTrue(FrostScene.skating(w) == s && s.path().length >= 1, "the caster does not skate");
             helper.assertTrue(w.position().distanceTo(from) > 1.5 && s.path().length > 3, "gone " + w.position().distanceTo(from) + " blocks, a road of " + s.path().length);
             s.discard();
-            done(helper);
-        });
-    }
-
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "frost_keep", timeoutTicks = 260)
-    public static void preservationStopsEffects(GameTestHelper helper) {
-        GameTestSetup.clearLeftovers(helper);
-        Witch w = caster(helper, 4.5, 4.5);
-        w.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 100, 0));
-        w.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 90, 0));
-        FrostScene s = FrostScene.keep(w, ModSpells.PRESERVATION.get(), 5, w);
-        helper.assertTrue(s != null && !w.hasEffect(MobEffects.WEAKNESS), "what harms them goes on");
-        helper.assertTrue(FrostScene.keep(w, ModSpells.PRESERVATION.get(), 5, w) == null, "kept twice in a row");
-        helper.runAfterDelay(FrostScene.KEEP_LIFE + 4, () -> {
-            helper.assertTrue(w.hasEffect(MobEffects.DAMAGE_BOOST) && w.getEffect(MobEffects.DAMAGE_BOOST).getDuration() > 70, "what did them good wore off");
-            helper.assertTrue(w.hasEffect(MobEffects.WEAKNESS), "what harmed them did not come back");
             done(helper);
         });
     }

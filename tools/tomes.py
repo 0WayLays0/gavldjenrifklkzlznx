@@ -376,17 +376,6 @@ def frost(s):
     s.gem((CX, CY), .50, .50, 6, lift=.30)
 
 
-@book("vigil_codex", ((12, 12, 20), (34, 34, 50), (60, 60, 82), (108, 110, 140)), IRON, AZURE, second=((58, 50, 38), (132, 120, 94), (200, 190, 160), (240, 234, 212)),
-      glow=((20, 60, 180), (110, 170, 255), (232, 242, 255)))
-def vigil(s):
-    # A lantern under an arch
-    s.ring((CX, CY + .15), 1.62, .20, .30, segs=28)
-    s.plate([(CX - .62, CY - 1.05), (CX + .62, CY - 1.05), (CX + .62, CY + .85), (CX - .62, CY + .85)], .30, .10)
-    s.plate([(CX - .40, CY - .78), (CX + .40, CY - .78), (CX + .40, CY + .58), (CX - .40, CY + .58)], .14, .03, .30, "glow", shines=True)
-    for y in (-1.22, 1.02):
-        s.plate([(CX - .80, CY + y - .14), (CX + .80, CY + y - .14), (CX + .80, CY + y + .14), (CX - .80, CY + y + .14)], .42, .08, 0, "B")
-
-
 @book("terra_codex", ((34, 24, 18), (84, 62, 44), (130, 100, 72), (188, 156, 116)), STONE, TEAL, worked="stone", work=rocky)
 def terra(s):
     s.plate([V(CX, CY) + polar(1.80, TAU * i / 6) for i in range(6)], .30, .20)

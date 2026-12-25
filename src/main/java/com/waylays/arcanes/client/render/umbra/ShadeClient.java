@@ -226,6 +226,9 @@ public final class ShadeClient {
         }
     }
 
+    @Nullable
+    private static Entity carried;
+
     @SubscribeEvent
     public static void tick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
@@ -236,6 +239,14 @@ public final class ShadeClient {
             before = null;
             eyes = null;
             return;
+        }
+        Entity by = mc.player.getVehicle();
+        if (by != carried) {
+            // A spell that carries someone is not a saddle: the game does not tell them how to dismount
+            carried = by;
+            if (by instanceof ShadeScene || by instanceof com.waylays.arcanes.entity.umbra.UmbraScene) {
+                mc.gui.setOverlayMessage(net.minecraft.network.chat.Component.empty(), false);
+            }
         }
         for (Entity e : mc.level.entitiesForRendering()) {
             if (e instanceof ShadeScene s) {

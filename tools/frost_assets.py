@@ -10,7 +10,6 @@ from PIL import Image, ImageDraw
 
 import codex_kit as ck
 import gen_assets as g
-from bone_assets import _noise
 
 WHITE, SILVER, CYAN, DEEP, NIGHT = (248, 253, 255, 255), (186, 204, 220, 255), (112, 220, 255, 255), (28, 92, 168, 255), (10, 28, 58, 255)
 EMBER, HOT = (255, 122, 72, 255), (255, 214, 140, 255)
@@ -18,99 +17,222 @@ LIGHT, DARK = (92, 150, 196), (18, 44, 86)
 
 
 # ---------------------------------------------------------------- textures
+#
+# The jeweller of the cold: all is built on six; a sapphire heart, a glacier's body, white rime on the edges that catch the light, and one accent, lilac, seldom.
 
-def ice_texture():
-    """16 x 16 old ice, clear and deep (see-through in game): blues in long facets, white scratches, a few bubbles. Repeats."""
-    rnd = np.random.default_rng(201)
-    tones = [(120, 178, 232), (150, 202, 244), (182, 222, 250), (214, 240, 255)]
-    img = Image.new("RGBA", (16, 16))
-    for y in range(16):
-        for x in range(16):
-            k = [1, 1, 2, 2, 1, 0, 0, 1][((x + y) // 2) % 8] + (1 if rnd.random() < .10 else 0)
-            img.putpixel((x, y), tones[k] + (255,))
-    for x0, y0, n in ((2, 11, 5), (9, 5, 4), (12, 14, 3)):
+SNOW_C, PALE, AQUA, GLACIER, SAPPHIRE, ABYSS, LILAC = (255, 255, 255), (226, 243, 255), (168, 222, 248), (104, 178, 232), (48, 110, 204), (24, 62, 142), (222, 208, 255)
+
+
+def _tones(k, stops):
+    """The colour at each of {@code k} (0 to 1) along {@code stops}, in as many flat tones as there are stops (pixel art, no gradients)."""
+    k = np.clip((np.asarray(k) * len(stops)).astype(int), 0, len(stops) - 1)
+    return np.asarray(stops, np.float64)[k]
+
+
+def _cells(S, n, seed):
+    """Broken ice that repeats: for each pixel, which of {@code n} plates it is of and how far from the nearest crack."""
+    rnd = np.random.default_rng(seed)
+    pts = rnd.uniform(0, S, (n, 2))
+    y, x = np.mgrid[0:S, 0:S] + .5
+    d = np.full((n, S, S), 1e9)
+    for i, (px, py) in enumerate(pts):
+        dx, dy = np.abs(x - px), np.abs(y - py)
+        d[i] = np.hypot(np.minimum(dx, S - dx), np.minimum(dy, S - dy) * .8)
+    o, i = np.sort(d, 0), np.argsort(d, 0)
+    # (how far from the crack itself: the nearer two plates' middles, the faster their distances part)
+    a, b = pts[i[0]], pts[i[1]]
+    gx, gy = np.abs(a[..., 0] - b[..., 0]), np.abs(a[..., 1] - b[..., 1])
+    return i[0], (o[1] ** 2 - o[0] ** 2) / (2 * np.maximum(1, np.hypot(np.minimum(gx, S - gx), np.minimum(gy, S - gy) * .8)))
+
+
+def glacier_texture():
+    """32 x 32 (two blocks): the ice of an old lake: dark plates parted by white cracks, a paler vein beside each, strings of bubbles rising. Repeats."""
+    S = 32
+    rnd = np.random.default_rng(211)
+    which, far = _cells(S, 9, 212)
+    fine, thin = _cells(S, 26, 213)
+    y, x = np.mgrid[0:S, 0:S]
+    k = .46 + .16 * np.sin(which * 2.4) + .10 * np.sin((x + y * 2) / S * math.tau * 2) + rnd.uniform(-.05, .05, (S, S))
+    img = _tones(k, [(70, 134, 212), (92, 158, 226), (114, 178, 236), (138, 198, 244), (164, 216, 250)])
+    img[(thin < .45) & (rnd.random((S, S)) < .5)] = (176, 222, 252)
+    img[far < 1.5] = (186, 226, 253)
+    img[far < .62] = (255, 255, 255)
+    for x0, y0, n in ((5, 28, 5), (19, 15, 4), (27, 25, 3)):
         for i in range(n):
-            img.putpixel(((x0 + i) % 16, (y0 - i) % 16), (244, 252, 255, 255))
-    for x, y in ((5, 3), (13, 9), (7, 13)):
-        img.putpixel((x, y), (255, 255, 255, 255))
-    return img
+            img[(y0 - i * 3) % S, (x0 + (i % 2)) % S] = (250, 254, 255)
+    return Image.fromarray(np.dstack([img, np.full((S, S), 255)]).astype(np.uint8), "RGBA")
+
+
+def facet_texture():
+    """32 x 32 (two blocks): one face of a cut crystal, next to white (its colour is given in game): long planes going up aslant, hair-thin lights, a lilac glint. Repeats."""
+    S = 32
+    rnd = np.random.default_rng(221)
+    y, x = np.mgrid[0:S, 0:S]
+    planes = ((x * 3 + y) % 32) / 32
+    k = np.select([planes < .22, planes < .30, planes < .62, planes < .70], [.55, .95, .30, .72], .12) + rnd.uniform(-.06, .06, (S, S))
+    img = _tones(k, [(196, 216, 236), (212, 230, 246), (228, 242, 253), (242, 250, 255), (255, 255, 255)])
+    for x0, y0, n in ((3, 6, 7), (14, 20, 9), (24, 10, 6)):
+        for i in range(n):
+            img[(y0 + i) % S, (x0 - i // 3) % S] = (255, 255, 255)
+    for x0, y0 in ((9, 3), (10, 3), (21, 26), (28, 17)):
+        img[y0, x0] = LILAC
+    return Image.fromarray(np.dstack([img, np.full((S, S), 255)]).astype(np.uint8), "RGBA")
 
 
 def rime_texture():
-    """16 x 16 rime: white frost in clumps, silver in its hollows. Repeats."""
+    """16 x 16: rime, white, in little shelves that catch the light above and are lilac grey beneath. Repeats."""
     rnd = np.random.default_rng(202)
-    tones = [(196, 214, 230), (222, 236, 246), (240, 249, 255), (255, 255, 255)]
+    img = np.full((16, 16, 3), (240, 248, 255), np.float64)
+    for _ in range(26):
+        x, y, n = int(rnd.integers(0, 16)), int(rnd.integers(0, 16)), int(rnd.integers(2, 6))
+        for i in range(n):
+            img[y, (x + i) % 16] = (255, 255, 255)
+            img[(y + 1) % 16, (x + i) % 16] = (214, 224, 244) if i % 3 else (222, 214, 246)
+    return Image.fromarray(np.dstack([img, np.full((16, 16), 255)]).astype(np.uint8), "RGBA")
+
+
+def silver_texture():
+    """16 x 16: a band of engraved silver: a row of lozenges between two threads. Repeats along both ways."""
+    rows = ["################", "hhhhhhhhhhhhhhhh", "ssssssssssssssss", "mmmmwmmmmmmmwmmm", "mmmwbwmmmmmwbwmm", "mmwbcbwmmmwbcbwm", "mwbccccwmwbccccw", "wbccccccwbcccccc",
+            "mwbccccwmwbccccw", "mmwbcbwmmmwbcbwm", "mmmwbwmmmmmwbwmm", "mmmmwmmmmmmmwmmm", "hhhhhhhhhhhhhhhh", "ssssssssssssssss", "################", "################"]
+    tone = {"#": (150, 172, 202), "h": (255, 255, 255), "s": (178, 198, 224), "m": (214, 228, 244), "w": (250, 253, 255), "b": (126, 178, 226), "c": (176, 232, 255)}
     img = Image.new("RGBA", (16, 16))
-    for y in range(16):
-        for x in range(16):
-            img.putpixel((x, y), tones[int(rnd.choice([0, 1, 1, 2, 2, 2, 3]))] + (255,))
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            img.putpixel((x, y), tone[ch] + (255,))
     return img
 
 
-def _flake(S, seed, arms=6):
-    """A snowflake's pixels: how bright each is (0 to 1), alike in its six arms."""
-    rnd = np.random.default_rng(seed)
-    big = Image.new("L", (S * 4, S * 4), 0)
+def _six(S, draw, over=4):
+    """How bright each pixel is (0 to 1) of what {@code draw(line, plate)} draws on one arm, its mirror and five turns of them. Lengths go from 0 (the middle) to 1 (the edge)."""
+    big = Image.new("L", (S * over, S * over), 0)
     d = ImageDraw.Draw(big)
-    c = S * 2
-    barbs = [(r, rnd.uniform(.16, .30) * (1.15 - r)) for r in (.26, .42, .58, .74, .88)]
-    for k in range(arms):
-        a = k * math.tau / arms
-        p = lambda r, o=0: (c + (math.cos(a) * r - math.sin(a) * o) * c * .97, c + (math.sin(a) * r + math.cos(a) * o) * c * .97)
-        d.line((p(0), p(1)), fill=255, width=6)
-        for r, w in barbs:
-            for s in (-1, 1):
-                d.line((p(r), p(r + w * .9, s * w)), fill=230, width=5)
-        d.line((p(.20), (c + math.cos(a + math.tau / arms) * .20 * c * .97, c + math.sin(a + math.tau / arms) * .20 * c * .97)), fill=230, width=5)
+    c = S * over / 2
+    for k in range(6):
+        a = k * math.tau / 6 + math.tau / 12
+        for m in (-1, 1):
+            at = lambda r, o=0: (c + (math.cos(a) * r - math.sin(a) * o * m) * c * .98, c + (math.sin(a) * r + math.cos(a) * o * m) * c * .98)
+            draw(lambda r0, o0, r1, o1, w, f=255: d.line((at(r0, o0), at(r1, o1)), fill=f, width=max(1, int(w * over))), lambda pts, f: d.polygon([at(*q) for q in pts], fill=f))
     return np.asarray(big.resize((S, S), Image.BOX)) / 255
 
 
-def flake_texture(S=64):
-    """64 x 64: a snowflake in pixels, see-through round it."""
-    k = _flake(S, 203)
-    img = np.zeros((S, S, 4), np.uint8)
-    img[..., :3] = np.where(k[..., None] > .62, (255, 255, 255), np.where(k[..., None] > .4, (190, 238, 255), (112, 208, 250)))
-    img[..., 3] = np.where(k > .22, 255, 0)
+def _dendrite(line, plate):
+    line(0, 0, .99, 0, 1.7)
+    for r, w, barbs in ((.27, .13, ()), (.45, .27, (.5,)), (.66, .22, (.55,)), (.83, .11, ())):
+        line(r, 0, r + w * .5, w * .866, 1.3, 240)
+        for q in barbs:
+            line(r + w * .5 * q, w * .866 * q, r + w * .5 * q + w * .36, w * .866 * q, 1.1, 215)
+    plate([(0, 0), (.13, 0), (.113, .065)], 255)
+    plate([(.95, 0), (.98, .022), (1.02, 0)], 255)
+
+
+def _plated(line, plate):
+    # A sectored plate: six leaves of clear ice with a rib in each
+    plate([(0, 0), (.40, 0), (.56, .14), (.62, .30), (.42, .243)], 120)
+    line(0, 0, .97, 0, 2.0)
+    line(.56, .14, .62, .30, 1.4)
+    line(.40, 0, .56, .14, 1.3, 230)
+    line(.62, .30, .42, .243, 1.3, 230)
+    line(.20, 0, .34, .15, 1.2, 215)
+    line(.72, 0, .82, .10, 1.4, 235)
+    line(.84, 0, .92, .08, 1.4, 235)
+    plate([(.93, 0), (1.0, .035), (1.06, 0)], 255)
+
+
+def _starry(line, plate):
+    # Jewels strung on six threads round a hexagon
+    line(0, 0, .99, 0, 1.3)
+    line(.34, 0, .2944, .17, 1.6)
+    plate([(0, 0), (.34, 0), (.2944, .17)], 105)
+    for r, w in ((.50, .055), (.70, .075), (.90, .05)):
+        plate([(r - w * 1.5, 0), (r, w), (r + w * 1.5, 0)], 255)
+    line(.50, 0, .59, .156, 1.2, 230)
+    plate([(.57, .125), (.592, .162), (.632, .196), (.622, .15)], 235)
+    plate([(0, 0), (.11, 0), (.095, .055)], 255)
+
+
+def _inked(k, low=.20):
+    """A snowflake's pixels: white at its thickest, aqua, then glacier blue; clear round it."""
+    img = np.zeros(k.shape + (4,), np.uint8)
+    img[..., :3] = _tones((k - low) / (1 - low), [(126, 196, 240), (170, 224, 250), (214, 242, 255), (255, 255, 255)])
+    img[..., 3] = np.where(k > low, np.clip(120 + 200 * k, 0, 255), 0)
     return Image.fromarray(img, "RGBA")
 
 
 def fern_texture():
-    """64 x 64 (four blocks): frost grown over the ground as it grows on a pane: ferns out from the middle, thinner to the edge."""
-    S = 64
+    """96 x 96: the frost a spell leaves on the ground: a great snowflake laid flat, ferns between its arms, thinner to the edge."""
+    S = 96
     rnd = np.random.default_rng(204)
-    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    k = _six(S, _dendrite)
+    y, x = np.mgrid[0:S, 0:S] + .5
+    d = np.hypot(x - S / 2, y - S / 2) / (S / 2)
+    a = (np.arctan2(y - S / 2, x - S / 2) % (math.tau / 6)) / (math.tau / 6)
+    between = (np.abs(a - .5) < .30 - .16 * d) & (d > .16) & (d < .62) & (rnd.random((S, S)) < .62 - .8 * d)
+    k = np.maximum(k, np.where(between, .42, 0))
+    k = np.where(rnd.random((S, S)) < np.clip(d - .70, 0, 1), 0, k)
+    return _inked(k, .17)
 
-    def put(x, y, t):
-        x, y = int(x), int(y)
-        if 0 <= x < S and 0 <= y < S:
-            img.putpixel((x, y), (255, 255, 255, 255) if t < .35 else (206, 236, 252, 255) if t < .7 else (146, 206, 240, 255))
 
-    for k in range(11):
-        a, x, y = k * math.tau / 11 + rnd.uniform(-.2, .2), S / 2, S / 2
-        long = rnd.uniform(.66, .98) * S / 2
-        for i in range(int(long)):
-            a += rnd.uniform(-.10, .10)
-            x, y = x + math.cos(a), y + math.sin(a)
-            t = i / long
-            put(x, y, t * .6)
-            if i % 3 == 0 and i > 2:
-                for s in (-1, 1):
-                    b, w = a + s * 1.0, (1 - t) * 7 + 1.5
-                    for j in range(1, int(w)):
-                        put(x + math.cos(b) * j, y + math.sin(b) * j, t * .5 + j / w * .5)
-    return img
+def pane_texture():
+    """48 x 48: a pane of the vault, whole in its hexagon: clear in the middle, frost growing in ferns from its lead to the light."""
+    S = 48
+    rnd = np.random.default_rng(231)
+    y, x = (np.mgrid[0:S, 0:S] + .5 - S / 2) / (S / 2)
+    far = 1 - np.max([np.abs(x * math.cos(a) + y * math.sin(a)) for a in (0, math.tau / 6, math.tau / 3)], 0) / .866
+    a = np.full((S, S), .16) + .10 * (((x * 3 + y) * 4 % 1) < .16)
+    img = np.full((S, S, 3), (206, 236, 255), np.float64)
+    for _ in range(64):
+        t, r = rnd.uniform(0, math.tau), .96
+        px, py, w = math.cos(t) * r, math.sin(t) * r, t + math.pi + rnd.uniform(-.5, .5)
+        n = int(rnd.uniform(5, 15))
+        for i in range(n):
+            w += rnd.uniform(-.16, .16)
+            px, py = px + math.cos(w) * .042, py + math.sin(w) * .042
+            for side in ((0,) if i % 2 else (0, -1, 1, -2, 2)):
+                q = side * (1 - i / n) * .045
+                ix, iy = int((px - math.sin(w) * q + 1) * S / 2), int((py + math.cos(w) * q + 1) * S / 2)
+                if 0 <= ix < S and 0 <= iy < S:
+                    a[iy, ix] = max(a[iy, ix], .92 - .55 * i / n)
+                    img[iy, ix] = (255, 255, 255) if side == 0 else (232, 246, 255)
+    a = np.maximum(a, np.where(far < .045, .85, np.where(far < .11, .4, 0)))
+    img[far < .045] = (246, 252, 255)
+    a = np.where(far < -.12, 0, a)
+    return Image.fromarray(np.dstack([img, np.round(a * 8) / 8 * 255]).astype(np.uint8), "RGBA")
+
+
+def curtain_texture():
+    """64 x 32: the northern lights, hung: rays side by side, bright at the hem, aqua then lilac as they go up into nothing. Repeats sideways."""
+    rnd = np.random.default_rng(241)
+    ray = np.convolve(np.tile(rnd.uniform(.45, 1.25, 64), 3), [.25, .5, .25], "same")[64:128]
+    tall = np.convolve(np.tile(rnd.uniform(.55, 1, 64), 3), [.2, .2, .2, .2, .2], "same")[64:128]
+    img = np.zeros((32, 64, 4), np.uint8)
+    for x in range(64):
+        for y in range(32):
+            up = (31 - y) / 31
+            k = min(1, ray[x]) * (min(1, up * 9 + .2) * max(0, 1 - up / tall[x]) ** 1.3)
+            img[y, x, :3] = _tones(up * 1.15, [(214, 255, 250), (150, 246, 240), (130, 216, 252), (168, 190, 255), (208, 178, 255)])
+            img[y, x, 3] = int(round(k * 10) / 10 * 255)
+    return Image.fromarray(img, "RGBA")
 
 
 def crack_texture():
-    """16 x 16, see-through: cracks alight, cyan and white, a pixel wide."""
-    rnd = np.random.default_rng(205)
-    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    for x0, y0, a in ((2, 0, 1.2), (12, 0, 1.9), (0, 9, .3), (15, 14, 3.4)):
-        x, y = x0, y0
-        for i in range(13):
-            img.putpixel((int(x) % 16, int(y) % 16), (236, 255, 255, 255) if rnd.random() < .4 else (96, 226, 255, 255))
-            a += rnd.uniform(-.6, .6)
-            x, y = x + math.cos(a), y + math.sin(a)
+    """32 x 32, see-through: a body about to break: cracks alight, white at the heart, aqua at the end. Repeats."""
+    S = 32
+    which, far = _cells(S, 8, 251)
+    img = np.zeros((S, S, 4), np.uint8)
+    img[far < 1.3] = (120, 214, 255, 120)
+    img[far < .6] = (240, 253, 255, 255)
+    return Image.fromarray(img, "RGBA")
+
+
+def mote_texture():
+    """9 x 9: one flake of falling snow."""
+    rows = ["....#....", ".#..#..#.", "..#.#.#..", "...###...", "####w####", "...###...", "..#.#.#..", ".#..#..#.", "....#...."]
+    img = Image.new("RGBA", (9, 9), (0, 0, 0, 0))
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                img.putpixel((x, y), (255, 255, 255, 255) if ch == "w" else (232, 247, 255, 255))
     return img
 
 
@@ -209,20 +331,6 @@ def rime_icon():
     return ck.icon(draw, LIGHT, DARK)
 
 
-def keep_icon():
-    def draw(d, img, S):
-        d.ellipse((.12 * S, .12 * S, .88 * S, .88 * S), fill=(60, 120, 190, 255), outline=NIGHT, width=int(.04 * S))
-        for k in range(12):
-            a = k * math.tau / 12
-            x, y = .5 + .31 * math.cos(a), .5 + .31 * math.sin(a)
-            r = .035 if k % 3 == 0 else .02
-            d.rectangle(((x - r) * S, (y - r) * S, (x + r) * S, (y + r) * S), fill=WHITE)
-        d.line((.5 * S, .5 * S, .5 * S, .26 * S), fill=WHITE, width=int(.06 * S))
-        d.line((.5 * S, .5 * S, .66 * S, .60 * S), fill=CYAN, width=int(.06 * S))
-        _snow(d, S, .5, .5, .10, WHITE, .03, ())
-    return ck.icon(draw, LIGHT, DARK)
-
-
 def cool_icon():
     def draw(d, img, S):
         pts = [(.22, .30), (.62, .20), (.80, .54), (.42, .64), (.24, .84)]
@@ -243,7 +351,7 @@ def silence_icon():
 
 
 ICONS = [("heat_debt", debt_icon), ("hexagonal_seed", seed_icon), ("blue_vault", vault_icon), ("whiteout", mist_icon), ("arrested_tide", tide_icon), ("silver_wake", wake_icon),
-         ("intimate_rime", rime_icon), ("preservation", keep_icon), ("supercooling", cool_icon), ("great_silence", silence_icon)]
+         ("intimate_rime", rime_icon), ("supercooling", cool_icon), ("great_silence", silence_icon)]
 
 
 def warmed_icon():
@@ -261,8 +369,11 @@ def warmed_icon():
 
 
 def main():
-    for name, art in (("ice", ice_texture), ("rime", rime_texture), ("flake", flake_texture), ("fern", fern_texture), ("crack", crack_texture)):
+    for name, art in (("glacier", glacier_texture), ("facet", facet_texture), ("rime", rime_texture), ("silver", silver_texture), ("fern", fern_texture), ("pane", pane_texture),
+                      ("curtain", curtain_texture), ("crack", crack_texture), ("mote", mote_texture)):
         g.save(art(), f"textures/entity/frost/{name}.png")
+    for name, arm in (("dendrite", _dendrite), ("plated", _plated), ("starry", _starry)):
+        g.save(_inked(_six(64, arm)), f"textures/entity/frost/{name}.png")
     for name, fn in ICONS:
         g.save(fn(), f"textures/gui/spell_icons/{name}.png")
     g.save(warmed_icon(), "textures/mob_effect/warmed.png")
