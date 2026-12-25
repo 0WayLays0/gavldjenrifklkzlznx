@@ -369,6 +369,8 @@ public final class ClientSmokeTest {
                 case "hexagonal_seed" -> new int[]{40, 66, 77};
                 case "arrested_tide", "silver_wake" -> new int[]{12, 26, 50};
                 case "great_silence" -> new int[]{40, 120, 200, 212};
+                // The film: one picture for each of its takes
+                case "nexus_appropriation" -> new int[]{30, 88, 107, 132, 194, 240, 292, 328, 380, 420, 460, 510, 556, 582, 620, 638, 664, 690, 708, 720, 770, 836, 904, 948, 1010, 1068, 1112, 1150, 1176};
                 case "embrace_of_despair" -> new int[]{13, 26, 50};
                 case "sketch_of_the_impossible" -> new int[]{12, 23, 56};
                 case "oneiric_world" -> new int[]{20, 42, 60};
@@ -1447,6 +1449,10 @@ public final class ClientSmokeTest {
                     item.setNoPickUpDelay();
                     level.addFreshEntity(item);
                 }
+            }
+            if (spell == ModSpells.NEXUS_APPROPRIATION.get() && dummy != null) {
+                // No one stands between them and the Nexus
+                dummy.moveTo(dummy.getX() - forward.z * 18, dummy.getY(), dummy.getZ() + forward.x * 18, 0, 0);
             }
             // What the runes of Alchemy left on the player (the Sacrifice's legs, the Stone's blindness) goes before the next cast
             for (com.waylays.arcanes.entity.rune.AlchemyRite rite : level.getEntitiesOfClass(com.waylays.arcanes.entity.rune.AlchemyRite.class,

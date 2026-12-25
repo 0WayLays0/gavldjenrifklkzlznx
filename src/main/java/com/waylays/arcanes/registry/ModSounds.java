@@ -129,6 +129,8 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> TERRA_SHARDS = register("terra.shards");
     public static final DeferredHolder<SoundEvent, SoundEvent> TERRA_TITAN = register("terra.titan");
     public static final DeferredHolder<SoundEvent, SoundEvent> TERRA_IMPACT = register("terra.impact");
+    /** The sixty seconds of the Appropriation of the Nexus, in one piece. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> NEXUS_FILM = register("nexus.film");
 
     private ModSounds() {}
 

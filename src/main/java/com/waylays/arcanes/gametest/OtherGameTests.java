@@ -40,7 +40,7 @@ public final class OtherGameTests {
         helper.assertTrue(school != null, "no Others school");
         List<DeferredHolder<AbstractSpell, AbstractSpell>> expected = List.of(ModSpells.THORN_BLOOM, ModSpells.POLLEN_CLOUD, ModSpells.SEED_VOLLEY,
                 ModSpells.PHOTOSYNTHESIS, ModSpells.WISP_SHOT, ModSpells.SMOKE_STEP, ModSpells.SMOKE_NOVA, ModSpells.SMOKE_CYCLONE,
-                ModSpells.DISPERSAL_FORM, ModSpells.LIGHT_CORRIDOR);
+                ModSpells.DISPERSAL_FORM, ModSpells.LIGHT_CORRIDOR, ModSpells.NEXUS_APPROPRIATION);
         for (DeferredHolder<AbstractSpell, AbstractSpell> spell : expected) {
             helper.assertTrue(spell.get().getSchoolType() == school, spell.getId() + " is not in the Others school");
         }

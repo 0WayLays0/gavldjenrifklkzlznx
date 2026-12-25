@@ -761,6 +761,10 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.frost.FrostScene>> FROST_SCENE = register("frost_scene",
             EntityType.Builder.<com.waylays.arcanes.entity.frost.FrostScene>of(com.waylays.arcanes.entity.frost.FrostScene::new, MobCategory.MISC)
                     .sized(.5f, .5f).clientTrackingRange(16).updateInterval(1).fireImmune());
+    // The Appropriation of the Nexus (Others): a film
+    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.nexus.NexusScene>> NEXUS_SCENE = register("nexus_scene",
+            EntityType.Builder.<com.waylays.arcanes.entity.nexus.NexusScene>of(com.waylays.arcanes.entity.nexus.NexusScene::new, MobCategory.MISC)
+                    .sized(.5f, .5f).clientTrackingRange(16).updateInterval(1).fireImmune());
     // Arcane Steampunk: each of its spells is a kind of this scene
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.steam.SteamScene>> STEAM_SCENE = register("steam_scene",
             EntityType.Builder.<com.waylays.arcanes.entity.steam.SteamScene>of(com.waylays.arcanes.entity.steam.SteamScene::new, MobCategory.MISC)

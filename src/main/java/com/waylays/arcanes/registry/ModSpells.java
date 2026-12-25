@@ -603,6 +603,8 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> DISPERSAL_FORM = register(new com.waylays.arcanes.spells.smoke.DispersalFormSpell());
     // Others: Light Corridor (the plant and smoke spells above are in the Others school too)
     public static final DeferredHolder<AbstractSpell, AbstractSpell> LIGHT_CORRIDOR = register(new com.waylays.arcanes.spells.aberration.LightCorridorSpell());
+    // Others: a film played by whoever casts it; it harms no one
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> NEXUS_APPROPRIATION = register(new com.waylays.arcanes.spells.nexus.NexusAppropriationSpell());
     // The Spirit Fists
     public static final DeferredHolder<AbstractSpell, AbstractSpell> SPIRIT_JAB = register(new com.waylays.arcanes.spells.fists.SpiritJabSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> PORTAL_BARRAGE = register(new com.waylays.arcanes.spells.fists.PortalBarrageSpell());

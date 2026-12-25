@@ -1019,5 +1019,14 @@
         "name": "arcanes_oublies:umbra/ray"
       }
     ]
+  },
+  "nexus.film": {
+    "subtitle": "subtitles.arcanes_oublies.nexus.film",
+    "sounds": [
+      {
+        "name": "arcanes_oublies:nexus/film",
+        "stream": true
+      }
+    ]
   }
 }

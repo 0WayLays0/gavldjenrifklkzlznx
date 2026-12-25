@@ -859,6 +859,18 @@ portails déchirés violets et bleus, les corps éjectés d'un portail, le bras 
 | **Endless Drop** (Chute sans Fin) | Un portail sous ses pieds, un autre au-dessus : l'ennemi **tombe du ciel trois fois**, puis le sol se referme. |
 | **Point of Return** (Point de Retour) | **La moitié de toi reste sur place** ; relance le sort (20 s) pour y revenir. |
 
+### Appropriation of the Nexus (école Others)
+
+Un sort qui n'attaque pas (ORIGINAL) : une **cinématique de 60 s** jouée par le joueur qui le lance, avec son propre skin, **à l'endroit où il est**. Aucun dégât, aucun bloc
+modifié : tout est dessiné par chaque client.
+
+- Le Nexus apparaît devant le joueur, qui marche vers lui et tend la main. Toutes les lumières du lieu s'éteignent : le vrai décor est ensuite éclairé par le cristal (`shaders/post/nexus_dark`).
+- Il se fissure (vague noire, copies des vrais blocs autour qui se détachent), des chaînes sortent du vrai sol et vont se fixer aux vrais murs (ou à des failles noires s'il n'y en a
+  pas), cinq doubles, une sphère noire, puis la main se ferme : tout converge, les marques s'illuminent, se brisent et noircissent.
+- Silence, retour au sol, réplique, puis les anneaux tombent et une fissure noire traverse le plafond (ou le ciel).
+- **Celui qui lance** a la caméra du film. Les joueurs proches voient la scène de leurs yeux ; **lancé accroupi**, ils ont aussi la caméra (32 blocs). Maintenir **Accroupi** pour passer.
+- Pendant le film, ceux qu'il tient ne peuvent ni blesser ni être blessés.
+
 ### Magie de glace : le Silence Blanc (White Silence)
 
 Neuf sorts (ORIGINAL). *« Le froid n'existe pas : il n'y a que de la chaleur que quelqu'un a prise. »* Direction artistique : **l'orfèvre du froid**. Tout est

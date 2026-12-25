@@ -64,7 +64,7 @@ public enum Gesture {
     WRITE("fire_glyph frost_glyph gale_glyph stone_glyph storm_glyph tide_glyph elemental_seal elemental_script glyph_resonance word_of_power rewrite euclid_theorem "
             + "sketch_of_the_impossible sigils_of_ruin hex_glyph searing_brand"),
     /** The air torn open with both hands. */
-    TEAR("black_rift twin_rifts endless_drop judgement_portal light_corridor portal_barrage upheaval_gate"),
+    TEAR("black_rift twin_rifts endless_drop judgement_portal light_corridor nexus_appropriation portal_barrage upheaval_gate"),
     /** Both hands out, for as long as it pours. */
     BEAM("molten_torrent pressure_jet devouring_tendrils ruby_ray stellar_breath"),
     /** Round on themselves, arms out: it goes from them on every side. */

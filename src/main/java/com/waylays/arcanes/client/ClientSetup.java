@@ -221,6 +221,8 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.WALL_SIGIL.get(), WallSigilRenderer::new);
         event.registerEntityRenderer(ModEntities.WALL_IMPACT.get(), WallImpactRenderer::new);
         event.registerEntityRenderer(ModEntities.KEEP.get(), NoopRenderer::new);
+        // (drawn over the picture: see NexusShow)
+        event.registerEntityRenderer(ModEntities.NEXUS_SCENE.get(), NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.BRICK_QUAKE.get(), com.waylays.arcanes.client.render.BrickQuakeRenderer::new);
         event.registerEntityRenderer(ModEntities.SIEGE.get(), NoopRenderer::new);
         // Bone Magic
