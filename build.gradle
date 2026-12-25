@@ -39,6 +39,11 @@ neoForge {
             if (project.hasProperty('arcanes.jfr')) {
                 systemProperty 'arcanes.jfr', project.property('arcanes.jfr').toString()
             }
+            // Only the spells it photographs are cast (the CI job with a shader pack, which is slow)
+            if (project.hasProperty('arcanes.only')) {
+                systemProperty 'arcanes.only', 'true'
+                programArguments.addAll '--width', '640', '--height', '360'
+            }
             // What the addon does with Epic Fight shown and photographed instead of the spells (with -Parcanes.epicnpc=true for Epic Fight)
             if (project.hasProperty('arcanes.epicfight')) {
                 systemProperty 'arcanes.epicfight', 'true'

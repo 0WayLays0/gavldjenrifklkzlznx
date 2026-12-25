@@ -1,0 +1,99 @@
+name: Shader packs
+
+# The real client with Iris and a shader pack: spells of each way the mod has of drawing, photographed (debug/ClientSmokeTest with -Darcanes.only=true). Run by hand, or when how the mod lives with
+# shader packs changes.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/iris.yml'
+      - 'tools/ci/iris_setup.py'
+      - 'src/main/java/com/waylays/arcanes/client/render/pack/**'
+
+jobs:
+  iris:
+    strategy:
+      fail-fast: false
+      matrix:
+        pack: [complementary-reimagined, bsl-shaders, makeup-ultra-fast-shaders]
+    concurrency:
+      group: iris-${{ matrix.pack }}-${{ github.ref }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Cache Gradle (client)
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle121-iris-${{ runner.os }}-${{ hashFiles('build.gradle', 'settings.gradle', 'gradle.properties', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle121-iris-${{ runner.os }}-
+            gradle121-client-${{ runner.os }}-
+            gradle121-${{ runner.os }}-
+
+      - name: Install virtual display
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils > /dev/null
+
+      - name: Iris, Sodium and ${{ matrix.pack }}
+        run: python3 tools/ci/iris_setup.py ${{ matrix.pack }}
+
+      - name: Run the client under the shader pack
+        timeout-minutes: 32
+        run: |
+          chmod +x gradlew
+          printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\nnarrator:0\nsoundCategory_master:0.0\nrenderDistance:4\nsimulationDistance:5\npauseOnLostFocus:false\n' > run/options.txt
+          export LIBGL_ALWAYS_SOFTWARE=1
+          set +e
+          SHOTS="monolith,the_other,devouring_tendrils,passing_shadow,great_machine,abyss_of_a_thousand_shadows,all_seeing_gaze,twin_rifts,guardian_fists,hexagonal_seed,polar_halo,blade,holo"
+          timeout --kill-after=30s 1860 xvfb-run -a -s "-screen 0 854x480x24" ./gradlew runClient -Parcanes.autotest=true -Parcanes.only=true "-Parcanes.shots=$SHOTS" --console=plain > client.log 2>&1
+          code=$?
+          set -e
+          echo "CLIENT_EXIT=$code" >> "$GITHUB_ENV"
+          echo "client exit code: $code"
+
+      - name: Report
+        if: always()
+        run: |
+          LOG=run/logs/latest.log
+          [ -f "$LOG" ] || LOG=client.log
+          echo "client exit code: ${CLIENT_EXIT:-unknown}, log: $LOG"
+          { grep -hiE 'iris|shader ?pack|\[Pack\]' "$LOG" || true; } | cut -c1-300 | head -n 60
+          echo "--- failures ---"
+          { grep -h '\[SmokeTest\]' "$LOG" || true; } | cut -c1-400 | head -n 60
+          echo "::group::Exceptions through mod code"
+          { grep -nE -B8 -A12 '^[[:space:]]+at com\.waylays\.' "$LOG" || true; } | cut -c1-300 | head -n 160
+          echo "::endgroup::"
+          for f in run/crash-reports/*.txt run/hs_err_pid*.log; do
+            [ -f "$f" ] || continue
+            echo "::group::$f"
+            head -n 150 "$f" | cut -c1-300
+            echo "::endgroup::"
+          done
+          echo "::group::Screenshots (base64 JPEG)"
+          { grep -h '\[SmokeShot\]' "$LOG" || true; } | sed 's/.*\[SmokeShot\] /SHOT /'
+          echo "::endgroup::"
+          echo "--- tail of client.log ---"
+          tail -n 40 client.log | cut -c1-300 || true
+
+      - name: Verdict
+        if: always()
+        run: |
+          LOG=run/logs/latest.log
+          [ -f "$LOG" ] || LOG=client.log
+          if ls run/crash-reports/*.txt > /dev/null 2>&1; then echo "::error::The client crashed (see crash report above)"; exit 1; fi
+          if grep -q '\[SmokeTest\] FAIL' "$LOG"; then echo "::error::Smoke test reported a failure"; exit 1; fi
+          if ! grep -q '\[SmokeTest\] PASS' "$LOG"; then echo "::error::No PASS line (exit code ${CLIENT_EXIT:-unknown})"; exit 1; fi

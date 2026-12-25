@@ -100,6 +100,8 @@ public final class ClientSmokeTest {
     /** Spells (ids without the namespace, or prefixes ending in *) whose casts are photographed into the log. */
     private static final List<String> SHOTS = Arrays.stream(System.getProperty("arcanes.shots", "").split(","))
             .map(String::trim).filter(s -> !s.isEmpty()).toList();
+    /** With {@code -Darcanes.only=true}: only the spells that are photographed are cast. */
+    private static final boolean ONLY = Boolean.getBoolean("arcanes.only");
     /** Ticks after the cast each picture is taken. */
     private static final int[] SHOT_DELAYS = {10, 25, 45};
     /** The delays of the spell being photographed. */
@@ -283,11 +285,18 @@ public final class ClientSmokeTest {
         }
     }
 
+    /** Whether the casts of {@code spell} are photographed. */
+    private static boolean pictured(AbstractSpell spell) {
+        String name = spell.getSpellId().substring(spell.getSpellId().indexOf(':') + 1), school = "school:" + spell.getSchoolType().getId().getPath();
+        return SHOTS.stream().anyMatch(s -> s.endsWith("*") ? name.startsWith(s.substring(0, s.length() - 1)) : s.equals(name) || s.equals(school));
+    }
+
     private static void cast(Minecraft mc) {
         // Stellar Fire's spells come in seven colours sharing their code: its first (red) and its last (green) are cast
         List<DeferredHolder<AbstractSpell, ? extends AbstractSpell>> spells = ModSpells.SPELLS.getEntries().stream()
                 .filter(e -> !(e.get() instanceof com.waylays.arcanes.spells.fire.StarfireSpell fire) || fire.tier() == 0
                         || fire.tier() == com.waylays.arcanes.spells.fire.HeatColors.TIERS - 1)
+                .filter(e -> !ONLY || pictured(e.get()))
                 .toList();
         IntegratedServer server = mc.getSingleplayerServer();
         if (server == null || mc.player == null) {
@@ -300,9 +309,7 @@ public final class ClientSmokeTest {
             AbstractSpell spell = spells.get(spellIndex++).get();
             String name = spell.getSpellId().substring(spell.getSpellId().indexOf(':') + 1);
             JerkMeter.spell(name);
-            String school = "school:" + spell.getSchoolType().getId().getPath();
-            shotName = SHOTS.stream().anyMatch(s -> s.endsWith("*") ? name.startsWith(s.substring(0, s.length() - 1)) : s.equals(name) || s.equals(school))
-                    ? name : null;
+            shotName = pictured(spell) ? name : null;
             shotCastTick = ticks;
             shotDelays = switch (name) {
                 // The sun half covered, the shadows standing up, then nothing but eyes
