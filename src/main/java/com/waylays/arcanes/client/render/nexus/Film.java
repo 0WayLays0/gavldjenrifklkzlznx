@@ -8,15 +8,15 @@ import org.joml.Vector3f;
  * blocks (the Nexus stands on the origin, one comes to it from +Z), radians. The soundtrack (tools/nexus_assets.py) is cut on the same instants.
  */
 final class Film {
-    static final float LONG = 120;
+    static final float LONG = 122.5f;
     /** Someone of the Bureau comes; is not; says so; goes to it; sees themselves in it, who stirs first; puts a hand on it. */
     static final float WALKS = 3, UNMASKS = 9.4f, SAYS = 12.6f, COMES = 17.8f, MEETS = 21.2f, STIRS = 22.9f, INHALES = 25, LIFTS = 26, HOVERS = 27.4f, TOUCH = 30;
     /** It breaks from where they touch it; throws them; its chains; what they weigh; what they do about it. */
     static final float CRACK = 32.6f, THROWN = 34.2f, WRITES = 45.4f, LOOSE = 48, HUNG = 51.5f, NO = 54, SNAPS = 57, LET_GO = 60.2f;
     /** The black that climbs them, twice; their reflection, that speaks; five of them; the sphere. */
     static final float INK = 61.5f, USELESS = 62.8f, REFUSES = 66.4f, DOUBLES = 69.4f, LOST = 73.6f, INK_AGAIN = 74.8f, SPHERE = 78.4f, TAKEN = 81.2f, NEARS = 84.4f, ALL_BUT = 86.4f, ENTERS = 89.3f;
-    /** Not a sound but a heart; it is theirs; what goes through them (see Visions); the ground; a few words; the way out; a coin. */
-    static final float HUSH = 91.5f, REACHES = 92.5f, FALLS_IN = 93.1f, DROP = 94.9f, FALLS = 101, LANDS = 101.7f, BREATH = 104, SPEAKS = 107.8f, WALLS = 111.8f, SHUT = 114.4f, SMOKE = 115, COIN = 116.5f, NIGHT = 119;
+    /** Not a sound but a heart; it is theirs; what goes through them (see Visions); the ground; a few words; the way out; a coin; all begins to shake; what they forgot they take back. */
+    static final float HUSH = 91.5f, REACHES = 92.5f, FALLS_IN = 93.1f, DROP = 94.9f, FALLS = 101, LANDS = 101.7f, BREATH = 104, SPEAKS = 107.8f, WALLS = 111.8f, SHUT = 114.4f, SMOKE = 115, COIN = 116.5f, QUAKES = 118, OPENS = 118.9f, SINKS = 119.45f, SHUTS = 120.2f, NIGHT = 120.8f;
     /** When each chain leaves the Nexus: two wrists, two ankles, the chest; and, once one is broken, two more. */
     static final float[] CHAINS = {37, 38.9f, 40.8f, 41.7f, 43.5f, 58.9f, 59.5f};
     /** How long it takes to reach them. */
@@ -24,7 +24,34 @@ final class Film {
     /** Where they hang in their chains; where they stand to touch it, their arm straight. */
     static final float HANG_Y = 2.5f, HANG_Z = 6.2f, TOUCH_Z = 1.3665f;
 
+    /** From when to when it is seen by their own eyes. */
+    static final float EYES = 29.05f, NO_EYES = 30.25f;
+
     private Film() {}
+
+    static boolean own(float t) {
+        return t >= EYES && t < NO_EYES;
+    }
+
+    /** What moment is seen at {@code t}: that one; but as the chain gives, time drags, then catches up (what is heard does not). */
+    static float seen(float t) {
+        return t - .48f * on(t, 56.96f, 57.8f) * (1 - on(t, 57.95f, 58.7f));
+    }
+
+    /** How many times it has beaten: from when they step towards it, quicker and quicker, until they touch it. */
+    private static float beats(float t) {
+        float x = Mth.clamp(t - 12, 0, TOUCH - 12);
+        return .55f * x + 1.75f * x * x * x / (3 * 324);
+    }
+
+    /** Each beat, dying away: from 1. */
+    static float beat(float t) {
+        if (t < 12 || t >= TOUCH) {
+            return 0;
+        }
+        float x = t - 12, often = .55f + 1.75f * x * x / 324, b = beats(t);
+        return (float) Math.exp(-(b - Mth.floor(b)) / often * 5.5f);
+    }
 
     /** From 0 at {@code a} to 1 at {@code b}, without a jolt. */
     static float on(float t, float a, float b) {
@@ -72,8 +99,10 @@ final class Film {
             new Take(24.7f, v(1.02f, 1.64f, .92f), v(.96f, 1.64f, 1.0f), v(0, 1.62f, 1.8f), v(0, 1.62f, 1.7f), 46, 42, 0, 0),
             // A hand, a finger's breadth away
             new Take(26.6f, v(1.85f, 1.62f, 2.15f), v(1.45f, 1.50f, 1.85f), v(.28f, 1.29f, .95f), v(.34f, 1.29f, .84f), 40, 28, 0, 0),
+            // By their own eyes: a hand, a hand that meets it; then nothing
+            new Take(EYES, v(.02f, 1.66f, 1.44f), v(.02f, 1.655f, 1.40f), v(.20f, 1.42f, .2f), v(.22f, 1.40f, .2f), 74, 70, 0, 0),
             // All goes out
-            new Take(TOUCH, v(-2.7f, 1.6f, 4.7f), v(-2.4f, 1.6f, 4.3f), v(0, 1.9f, .8f), v(0, 1.8f, .8f), 52, 50, 0, 0),
+            new Take(NO_EYES, v(-2.7f, 1.6f, 4.7f), v(-2.4f, 1.6f, 4.3f), v(0, 1.9f, .8f), v(0, 1.8f, .8f), 52, 50, 0, 0),
             new Take(31.1f, v(-1.6f, 1.80f, 1.9f), v(-1.4f, 1.76f, 1.8f), v(-.30f, 1.56f, .95f), v(-.30f, 1.56f, .95f), 38, 34, 0, 0),
             // It breaks, from there
             new Take(32.4f, v(1.7f, 2.0f, 2.7f), v(2.1f, 2.1f, 3.2f), v(.10f, 1.7f, .7f), v(.05f, 2.2f, .5f), 50, 58, 0, 2),
@@ -97,10 +126,14 @@ final class Film {
             new Take(69.2f, null, null, null, null, 60, 58, 0, 0),
             new Take(71.9f, v(.55f, 4.3f, 6.5f), v(.75f, 4.3f, 6.6f), v(3.14f, 3.65f, 7.22f), v(3.14f, 3.7f, 7.22f), 46, 42, 0, 0),
             new Take(73.4f, v(.20f, 4.55f, 8.6f), v(.05f, 4.5f, 8.2f), v(-1.2f, 3.9f, 4.6f), v(-1.3f, 3.95f, 4.4f), 42, 37, 0, 0),
-            new Take(76.0f, v(3.0f, 4.6f, 4.0f), v(2.6f, 4.5f, 4.3f), v(0, 3.5f, 6.1f), v(0, 3.6f, 6.1f), 50, 46, 0, 0),
+            // They all say it
+            new Take(74.7f, v(2.9f, 6.3f, 12.4f), v(2.3f, 6.1f, 12.0f), v(0, 3.5f, 5.8f), v(0, 3.5f, 5.8f), 52, 48, 0, 0),
+            new Take(76.4f, v(3.0f, 4.6f, 4.0f), v(2.6f, 4.5f, 4.3f), v(0, 3.5f, 6.1f), v(0, 3.6f, 6.1f), 50, 46, 0, 0),
             // Its heart comes out of it, and over them
             new Take(77.9f, v(-6.4f, 6.1f, 5.4f), v(-5.9f, 6.3f, 5.0f), v(0, 3.9f, 1.8f), v(0, 5.0f, 3.2f), 60, 62, 0, 0),
-            new Take(81.0f, v(7.2f, 4.0f, 10.2f), v(6.5f, 4.2f, 9.7f), v(0, 4.8f, 6.2f), v(0, 4.9f, 6.2f), 62, 60, 0, 0),
+            // One of them is not like the others
+            new Take(80.5f, v(-1.9f, 4.7f, 8.7f), v(-1.6f, 4.6f, 8.4f), v(.55f, 3.75f, 6.3f), v(.55f, 3.8f, 6.3f), 50, 45, 0, 0),
+            new Take(82.25f, v(7.2f, 4.0f, 10.2f), v(6.6f, 4.2f, 9.8f), v(0, 4.8f, 6.2f), v(0, 4.9f, 6.2f), 62, 60, 0, 0),
             // Forehead to forehead
             new Take(84.1f, v(4.6f, 4.3f, 7.4f), v(3.9f, 4.3f, 6.9f), v(0, 5.4f, 6.1f), v(0, 4.7f, 6.0f), 56, 48, 0, 0),
             new Take(86.2f, v(1.55f, 4.80f, 7.35f), v(1.30f, 4.70f, 7.15f), v(.04f, 4.18f, 5.8f), v(.03f, 4.16f, 5.8f), 40, 34, 0, 0),
@@ -117,7 +150,7 @@ final class Film {
             new Take(107.3f, v(.35f, 1.60f, 9.1f), v(.25f, 1.60f, 8.7f), v(0, 1.45f, 6.2f), v(0, 1.48f, 6.2f), 38, 35, 0, 0),
             // And they are gone
             new Take(111.6f, v(0, 1.5f, 13.0f), v(0, 1.45f, 12.0f), v(0, 1.35f, 6.2f), v(0, 1.35f, 6.2f), 46, 44, 0, 0),
-            new Take(116.2f, v(-1.35f, 1.10f, 2.75f), v(-1.15f, .85f, 2.35f), v(-.34f, .75f, 1.1f), v(-.34f, .04f, 1.1f), 42, 34, 0, 0),
+            new Take(116.2f, v(-1.35f, 1.10f, 2.75f), v(-1.05f, .72f, 2.15f), v(-.34f, .75f, 1.1f), v(-.34f, .02f, 1.1f), 42, 34, 0, 0),
     };
 
     /** The eye at {@code t}: where it is, where it looks, how wide, how it leans. */
@@ -163,7 +196,7 @@ final class Film {
     /** How hard all shakes: only when something strikes. */
     static float shakes(float t) {
         float s = 1.0f * hit(t, CRACK, .3f) + 2.4f * hit(t, THROWN, .35f) + 1.0f * hit(t, LOOSE, .5f) + 1.5f * hit(t, SNAPS, .25f) + .35f * on(t, SPHERE, 81) * (1 - on(t, HUSH - .1f, HUSH)) + 1.8f * hit(t, DROP, .3f)
-                + 1.0f * hit(t, LANDS, .18f);
+                + 1.0f * hit(t, LANDS, .18f) + .30f * on(t, QUAKES, QUAKES + 1.2f) + .12f * beat(t) * on(t, 20, 29);
         for (float c : CHAINS) {
             s += .8f * hit(t, c + REACH, .16f);
         }
@@ -265,7 +298,11 @@ final class Film {
             new Key(72.4f, 0, HANG_Y, HANG_Z, 0, NOD, .05f, LOOK, -.85f, R_ARM, 1.05f, R_OUT, .42f, L_ARM, 1.05f, L_OUT, .42f, R_LEG, .20f, L_LEG, .06f),
             new Key(74.0f, 0, HANG_Y, HANG_Z, 0, NOD, .02f, LOOK, .60f, R_ARM, 1.05f, R_OUT, .42f, L_ARM, 1.05f, L_OUT, .42f, R_LEG, .20f, L_LEG, .06f),
             new Key(76.4f, 0, HANG_Y, HANG_Z, 0, NOD, .30f, LEAN, -.05f, R_ARM, 1.00f, R_OUT, .55f, L_ARM, 1.00f, L_OUT, .55f, R_LEG, .16f, L_LEG, .02f),
-            new Key(79.6f, 0, HANG_Y, HANG_Z, 0, NOD, -.50f, LEAN, -.16f, R_ARM, .95f, R_OUT, .60f, L_ARM, .95f, L_OUT, .60f, R_LEG, .10f, L_LEG, -.05f),
+            new Key(79.4f, 0, HANG_Y, HANG_Z, 0, NOD, -.50f, LEAN, -.16f, R_ARM, .95f, R_OUT, .60f, L_ARM, .95f, L_OUT, .60f, R_LEG, .10f, L_LEG, -.05f),
+            // Someone beside them
+            new Key(80.7f, 0, HANG_Y, HANG_Z, 0, NOD, .06f, LOOK, -.95f, LEAN, -.05f, TWIST, -.10f, R_ARM, 1.05f, R_OUT, .55f, L_ARM, .95f, L_OUT, .55f, R_LEG, .14f, L_LEG, 0),
+            new Key(81.9f, 0, HANG_Y, HANG_Z, 0, NOD, .02f, LOOK, -.90f, LEAN, -.05f, TWIST, -.10f, R_ARM, 1.05f, R_OUT, .55f, L_ARM, .95f, L_OUT, .55f, R_LEG, .14f, L_LEG, 0),
+            new Key(82.6f, 0, HANG_Y, HANG_Z, 0, NOD, -.55f, LOOK, -.35f, LEAN, -.12f, R_ARM, 1.15f, R_OUT, .80f, L_ARM, .95f, L_OUT, .55f, R_LEG, .10f, L_LEG, -.02f),
             new Key(84.6f, 0, HANG_Y, HANG_Z, 0, NOD, -.55f, LEAN, -.12f, R_ARM, .95f, R_OUT, .55f, L_ARM, .95f, L_OUT, .55f, R_LEG, .10f, L_LEG, -.02f),
             new Key(86.2f, 0, HANG_Y, HANG_Z, 0, NOD, 0, R_ARM, .95f, R_OUT, .50f, L_ARM, .95f, L_OUT, .50f, R_LEG, .14f, L_LEG, .02f),
             new Key(ENTERS, 0, HANG_Y, HANG_Z, 0, NOD, .02f, R_ARM, .95f, R_OUT, .50f, L_ARM, .95f, L_OUT, .50f, R_LEG, .14f, L_LEG, .02f),
@@ -375,8 +412,18 @@ final class Film {
     static float[] other(int i, float t, Vector3f ball) {
         float a = (i + .5f) * Mth.TWO_PI / 5 + Mth.PI, r = 3.3f;
         float[] p = new Key(t, Mth.sin(a) * r, HANG_Y + .08f * Mth.sin(t * 1.1f + i * 1.7f), HANG_Z + Mth.cos(a) * r, -a, R_OUT, .06f, L_OUT, .06f, NOD, .03f, CANT, .06f * Mth.sin(i * 2.3f)).p;
-        if (i == 0) {
-            p[CANT] = .14f * on(t, LOST + .4f, LOST + 1.4f);
+        // One tilts its head as it says it; then all do, as one
+        p[CANT] += (i == 0 ? .16f : .22f) * on(t, i == 0 ? LOST + .3f : 74.9f, i == 0 ? LOST + 1.1f : 75.3f) * (1 - on(t, 78, 79));
+        if (i == FLAWED) {
+            // This one goes to them, and pulls at what holds them
+            float u = helps(t), pulls = on(t, 80.5f, 80.9f);
+            p[X] = Mth.lerp(u, p[X], .98f);
+            p[Z] = Mth.lerp(u, p[Z], 6.45f);
+            p[Y] = Mth.lerp(u, p[Y], HANG_Y);
+            p[YAW] = Mth.lerp(u, p[YAW], -1.75f);
+            p[R_ARM] = p[L_ARM] = 1.35f * on(t, 79.9f, 80.6f) + .10f * pulls * Mth.sin(t * 21);
+            p[LEAN] = -.18f * pulls;
+            p[CANT] *= 1 - u;
         }
         if (i == 0 && t > NEARS - .1f) {
             // (it hangs from its feet: they are up there)
@@ -396,10 +443,16 @@ final class Film {
         return p;
     }
 
-    /** How far the sphere has taken one of them. */
+    /** When the sphere takes each of them: first the one who should not have moved. */
+    private static final float[] TAKES_AT = {83.55f, 82.6f, 82.92f, 81.9f, 83.24f};
+
     private static float taken(int i, float t) {
-        float from = TAKEN + .5f * ((i + 4) % 5);
-        return on(t, from, from + 1);
+        return on(t, TAKES_AT[i], TAKES_AT[i] + .8f);
+    }
+
+    /** How near the one who is not like the others has come, to help. */
+    static float helps(float t) {
+        return on(t, 79.3f, 80.8f);
     }
 
     /** Which of the five is not quite right. */
@@ -469,7 +522,7 @@ final class Film {
     /** How bright the Nexus is: calm; out; beating; broken; empty. */
     static float nexus(float t) {
         if (t < TOUCH) {
-            return .55f + .07f * Mth.sin(t * 2.0f);
+            return .50f + .85f * beat(t) * Mth.clamp((t - 11) / 8, .35f, 1);
         }
         if (t < CRACK) {
             return .02f + .9f * (hit(t, 30.9f, .22f) + hit(t, 31.55f, .22f) + hit(t, 32.1f, .22f));

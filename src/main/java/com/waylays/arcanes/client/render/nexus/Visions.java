@@ -11,15 +11,15 @@ import static com.waylays.arcanes.client.render.nexus.Film.on;
 import static com.waylays.arcanes.client.render.nexus.Stage.mix;
 
 /**
- * What comes back to them as the Nexus becomes theirs: seven memories, each there at once, whole, and gone again, with themselves in between, who start at it: the Bureau's corridor that does not end, what
+ * What comes back to them as the Nexus becomes theirs: seven memories, each a flash: it strikes, bright, rushing at them, and is gone before one is sure of it, with themselves in between, who start at it: the Bureau's corridor that does not end, what
  * it kept, a mirror, those they have been, one of them; its guards, with their face; at last, themselves. Each comes on a beat of a heart.
  */
 final class Visions {
     private static final int CORRIDOR = 0, LAB = 1, MIRROR = 2, DOUBLES = 3, FACE = 4, GUARDS = 5, TWO = 6;
     /** When each comes, and how long it stays. */
-    static final float[] COMES = {95.5f, 96.3f, 97.05f, 97.8f, 98.5f, 99.1f, 99.85f}, STAYS = {.50f, .46f, .46f, .42f, .36f, .50f, .85f};
+    static final float[] COMES = {95.9f, 96.62f, 97.32f, 98.0f, 98.64f, 99.26f, 99.88f}, STAYS = {.26f, .24f, .24f, .22f, .20f, .26f, .60f};
     /** How long it takes to be gone: half of it while it is there, half of it after. */
-    private static final float GOES = .15f;
+    private static final float GOES = .06f;
 
     private static final ResourceLocation GUARD = Stage.tex("guard"), WHITE = Stage.tex("white"), GLOW = Stage.tex("glow"), RUNE = Stage.tex("rune"), FACET = Stage.tex("facet");
     private static final ResourceLocation STONE = game("smooth_stone"), WALL = game("white_concrete"), WOOD = game("dark_oak_planks"), ORANGE = game("orange_concrete"), COPPER = game("copper_block"), QUARTZ = game("quartz_block_top");
@@ -64,27 +64,33 @@ final class Visions {
             }
             if (left > 0) {
                 float dark = on(GOES - left, 0, GOES);
-                return dark > 0 ? -dark : .42f * (float) Math.exp(-u / .06f);
+                return dark > 0 ? -dark : .62f * (float) Math.exp(-u / .045f);
             }
-            if (left > -GOES * 1.4f) {
-                return -(1 - on(-left, 0, GOES * 1.4f));
+            if (left > -GOES * 3) {
+                return -(1 - on(-left, 0, GOES * 3));
             }
         }
         return 0;
     }
 
-    /** The eye in the {@code i}th: it is upon it at once, then hardly moves. */
+    /** How burnt the edges of the picture are: a memory has no edges. */
+    static float burnt(float t) {
+        int i = at(t);
+        return i < 0 ? 0 : .20f + .55f * (float) Math.exp(-(t - COMES[i]) / .10f);
+    }
+
+    /** The eye in the {@code i}th: thrown at it. */
     static Film.Eye eye(int i, float t) {
         float u = Mth.clamp((t - COMES[i]) / STAYS[i], 0, 1), w = 1 - (1 - u) * (1 - u) * (1 - u);
         Film.Eye e = new Film.Eye();
         switch (i) {
-            case CORRIDOR -> set(e, 0, 2.2f, 9.6f - 3.8f * w, 0, 2.0f, 0, 74 - 12 * w, .10f - .10f * w);
-            case LAB -> set(e, -1.5f, 1.5f, 8.8f - 1.2f * w, 0, 2.3f, 0, 62 - 4 * w, 0);
-            case MIRROR -> set(e, -.95f, 1.85f, 4.3f - .8f * w, .05f, 1.4f, -1, 46, -.06f + .06f * w);
-            case DOUBLES -> set(e, 0, 1.75f, 4.8f - 1.4f * w, 0, 1.45f, -4, 58 - 8 * w, 0);
-            case FACE -> set(e, .10f, 1.66f, 1.6f - .5f * w, 0, 1.62f, 0, 40, .10f - .10f * w);
-            case GUARDS -> set(e, -1.0f, 1.5f, 4.9f - 1.1f * w, 0, 1.35f, 0, 48, 0);
-            default -> set(e, 2.9f - .7f * w, 1.62f, 0, 0, 1.45f, 0, 40 - 4 * w, 0);
+            case CORRIDOR -> set(e, 0, 2.2f, 12 - 7 * w, 0, 2.0f, 0, 92 - 34 * w, .22f - .22f * w);
+            case LAB -> set(e, -1.5f, 1.5f, 10.6f - 3.4f * w, 0, 2.3f, 0, 80 - 24 * w, 0);
+            case MIRROR -> set(e, -.95f, 1.85f, 5.6f - 2.2f * w, .05f, 1.4f, -1, 64 - 20 * w, -.20f + .20f * w);
+            case DOUBLES -> set(e, 0, 1.75f, 7 - 3.8f * w, 0, 1.45f, -4, 78 - 30 * w, 0);
+            case FACE -> set(e, .10f, 1.66f, 2.6f - 1.55f * w, 0, 1.62f, 0, 58 - 20 * w, .24f - .24f * w);
+            case GUARDS -> set(e, -1.0f, 1.5f, 6.4f - 2.7f * w, 0, 1.35f, 0, 68 - 22 * w, 0);
+            default -> set(e, 4.0f - 1.9f * w, 1.62f, 0, 0, 1.45f, 0, 56 - 20 * w, 0);
         }
         return e;
     }

@@ -401,7 +401,7 @@ public final class NexusShow {
         if (!filming() || place == null || mc.level == null) {
             return;
         }
-        Vec3[] e = eye(mc, now(pt));
+        Vec3[] e = eye(mc, Film.seen(now(pt)));
         Vec3 on = e[1].subtract(e[0]);
         CameraAccessor set = (CameraAccessor) camera;
         set.arcanes$setRotation((float) Math.toDegrees(Mth.atan2(-on.x, on.z)), Mth.clamp((float) Math.toDegrees(-Mth.atan2(on.y, on.horizontalDistance())), -89, 89));
@@ -411,14 +411,14 @@ public final class NexusShow {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void leans(ViewportEvent.ComputeCameraAngles event) {
         if (filming()) {
-            event.setRoll((float) Math.toDegrees(Film.eye(now((float) event.getPartialTick())).roll));
+            event.setRoll((float) Math.toDegrees(Film.eye(Film.seen(now((float) event.getPartialTick()))).roll));
         }
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void widens(ViewportEvent.ComputeFov event) {
         if (filming()) {
-            event.setFOV(Film.eye(now((float) event.getPartialTick())).fov);
+            event.setFOV(Film.eye(Film.seen(now((float) event.getPartialTick()))).fov);
         }
     }
 
@@ -464,7 +464,7 @@ public final class NexusShow {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL || scene == null || place == null || failed || mc.level == null || mc.player == null) {
             return;
         }
-        float pt = mc.getTimer().getGameTimeDeltaPartialTick(false), t = now(pt);
+        float pt = mc.getTimer().getGameTimeDeltaPartialTick(false), t = Film.seen(now(pt));
         Vec3 cam = event.getCamera().getPosition();
         Vector3f eye = film(scene, cam), look = event.getCamera().getLookVector(), to = film(scene, cam.add(look.x * 6, look.y * 6, look.z * 6));
         if (filming()) {
@@ -622,9 +622,15 @@ public final class NexusShow {
             int bar = Math.round(h * .115f * Film.on(t, 0, .9f));
             g.fill(0, 0, w, bar, 0xFF000000);
             g.fill(0, h - bar, w, h, 0xFF000000);
-            float white = .55f * Film.hit(t, Film.DROP, .16f) + .30f * Film.hit(t, Film.THROWN, .07f), black = Math.max(1 - Film.on(t, 0, 1.2f), Film.on(t, Film.NIGHT, Film.NIGHT + .8f));
+            float white = .55f * Film.hit(t, Film.DROP, .16f) + .30f * Film.hit(t, Film.THROWN, .07f), black = Math.max(1 - Film.on(t, 0, 1.2f), Film.on(t, Film.NIGHT, Film.NIGHT + .35f));
             if (white > .01f) {
                 g.fill(0, bar, w, h - bar, (int) (white * 255) << 24 | 0xF2F5FF);
+            }
+            float burnt = Visions.burnt(t);
+            if (burnt > 0) {
+                int edge = (int) (burnt * 255) << 24 | 0xF2E6D2, none = 0xF2E6D2, deep = (h - 2 * bar) / 3;
+                g.fillGradient(0, bar, w, bar + deep, edge, none);
+                g.fillGradient(0, h - bar - deep, w, h - bar, none, edge);
             }
             float veil = Visions.veil(t);
             if (veil != 0) {
@@ -632,6 +638,7 @@ public final class NexusShow {
             }
             murmur(mc, g, t, w, bar + 7);
             line(mc, g, t, w, h - bar - 20);
+            chorus(mc, g, t, w, h - 2 * bar, h - bar - 20);
             float hint = Film.on(t, 1.2f, 1.8f) * (1 - Film.on(t, 6, 6.6f));
             if (hint > .02f || asks > 0) {
                 Component text = Component.translatable("rp.arcanes_oublies.nexus.skip", mc.options.keyShift.getTranslatedKeyMessage());
@@ -666,6 +673,19 @@ public final class NexusShow {
             new Line(Film.USELESS, 65.6f, REFLECTED, "useless"), new Line(Film.REFUSES, 68.2f, THEIRS, "never"), new Line(Film.LOST, 76.2f, REFLECTED, "lost"), new Line(Film.ALL_BUT, 89.2f, REFLECTED, "all_but"),
             new Line(Film.SPEAKS - .05f, 108.85f, THEIRS, "there"), new Line(108.95f, 109.95f, THEIRS, "in_the_end"), new Line(110.0f, 112.2f, THEIRS, "easy"),
     };
+
+    /** And four more say it after the first, each from its own side: where on the screen, how late. */
+    private static final float[][] CHORUS = {{-.27f, -.42f, 1.10f}, {.29f, -.50f, 1.22f}, {-.33f, -.20f, 1.36f}, {.31f, -.26f, 1.30f}};
+
+    private static void chorus(Minecraft mc, GuiGraphics g, float t, int w, int h, int y) {
+        Component said = Component.translatable("rp.arcanes_oublies.nexus.say.lost").withStyle(ChatFormatting.ITALIC);
+        for (float[] c : CHORUS) {
+            float from = Film.LOST + c[2], k = Film.on(t, from, from + .12f) * (1 - Film.on(t, 76, 76.5f));
+            if (k > .03f) {
+                g.drawString(mc.font, said, Math.round(w / 2f + c[0] * w) - mc.font.width(said) / 2, Math.round(y + c[1] * h), (int) (k * 150) << 24 | REFLECTED, true);
+            }
+        }
+    }
 
     /** What they say, written as it is said. */
     private static void line(Minecraft mc, GuiGraphics g, float t, int w, int y) {

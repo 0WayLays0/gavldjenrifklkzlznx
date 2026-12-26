@@ -133,8 +133,12 @@ final class NexusArt {
                 ribbon(s, light, q[3], q[2], .011f, edge, edge);
             }
         }
-        float aura = Math.min(.42f, .34f * beat) * (1 - empty);
-        s.sprite(s.glow(GLOW), 0, s.high, 0, 3.4f, 0, mix(BLACK, PALE, aura));
+        float aura = Math.min(.50f, .34f * beat) * (1 - empty), pulse = Film.beat(t);
+        s.sprite(s.glow(GLOW), 0, s.high, 0, 3.4f + .9f * pulse, 0, mix(BLACK, PALE, aura));
+        if (pulse > .02f && !Film.own(t)) {
+            // It beats: a ring goes out of it each time
+            s.sprite(s.glow(HALO), 0, s.high, 0, 1.6f + 1.9f * (1 - pulse), 0, mix(BLACK, PALE, .34f * pulse * on(t, 12, 20)));
+        }
         // Whoever stands before it, in it
         if (window > .3f && (t < Film.CRACK + .5f || t > Film.THROWN + .3f && t < Film.DOUBLES + .7f)) {
             float[] p = Film.reflection(t, s.place.start, FACE, s.high - 2.0f);
@@ -278,6 +282,11 @@ final class NexusArt {
             return;
         }
         s.fill = .14f;
+        if (Film.own(t)) {
+            me.arms(s.solid(skin), 0xFFFFFFFF);
+            s.fill = 0;
+            return;
+        }
         if (mask > -2.5f) {
             // Someone of the Bureau, down to a line; over it, who they are
             me.draw(s.solid(GUARD), 0xFFFFFFFF, Puppet.LIT, mask, 1);
@@ -329,7 +338,7 @@ final class NexusArt {
             Puppet q = new Puppet(s, p, slim);
             s.fill = .22f;
             if (i == Film.FLAWED) {
-                float slips = .8f + 2.4f * Math.max(0, Film.drift(t * 2.3f, 3)) + 2.6f * on(t, 71.9f, 72.2f) * (1 - on(t, 73, 73.4f));
+                float slips = 1.6f * Film.helps(t) + .8f + 2.4f * Math.max(0, Film.drift(t * 2.3f, 3)) + 2.6f * on(t, 71.9f, 72.2f) * (1 - on(t, 73, 73.4f));
                 q.flawed(slips);
             }
             if (t > Film.ENTERS) {
@@ -412,6 +421,12 @@ final class NexusArt {
                 me.cuff(s.solid(WHITE), i == 0 || i == 5 ? 0 : i == 1 ? 1 : i == 2 ? 2 : i == 3 ? 3 : i == 4 ? 4 : 5, 0xFF1C1C22, shut * (1 - gone));
                 s.sprite(s.glow(GLOW), to.x, to.y, to.z, .7f, 0, mix(BLACK, PALE, .8f * hit(t, clasps, .16f)));
             }
+        }
+        // Someone pulls at them; they hold
+        float helped = on(t, 80.7f, 81) * (1 - on(t, 81.9f, 82.1f));
+        if (helped > 0) {
+            Vector3f at = me.wrist(-1);
+            s.sprite(s.glow(HALO), at.x, at.y, at.z, .34f + .10f * Mth.sin(t * 21), 0, mix(BLACK, PALE, .75f * helped));
         }
         // The one that gives
         float b = t - Film.SNAPS;
@@ -691,7 +706,39 @@ final class NexusArt {
         }
     }
 
-    /** The coin of Gilgoroth, that of the Tokens: tossed on the way; it is in the air when all stops, and stays there; it only falls once they are gone. */
+    /** They had forgotten something: a void opens under it, just wide enough, and shuts over it. All begins to shake meanwhile; dust comes down. */
+    private static void forgotten(Stage s, float x, float y, float z) {
+        float t = s.t, wide = .40f * on(t, Film.OPENS, Film.OPENS + .5f) * (1 - on(t, Film.SHUTS, Film.SHUTS + .4f));
+        if (wide > .004f) {
+            VertexConsumer c = Dark.plain(s.b), g = s.glow(WHITE);
+            int look = Dark.look(0, 0, 0, 1), rim = mix(BLACK, PALE, .55f);
+            Vector3f was = null;
+            for (int i = 0; i <= 28; i++) {
+                float a = i * Mth.TWO_PI / 28, r = wide * (1 + .10f * Mth.sin(a * 3 + t * 5) + .06f * Mth.sin(a * 5 - t * 7));
+                Vector3f p = v(x + Mth.sin(a) * r, y - .008f, z + Mth.cos(a) * r);
+                if (was != null) {
+                    side(s, c, look, 0, 1, 0, x, y - .008f, z, was.x, was.y, was.z, p.x, p.y, p.z, x, y - .008f, z);
+                    ribbon(s, g, was, p, .006f, rim, rim);
+                }
+                was = p;
+            }
+            for (int i = 0; i < 14; i++) {
+                float a = i * 2.4f, q = (hash(i + 980) + t * .8f) % 1;
+                s.sprite(s.veil(INK), x + Mth.sin(a) * wide * 1.05f, y + .02f + .16f * q, z + Mth.cos(a) * wide * 1.05f, .06f + .05f * q, a + t, seen(SOOT, .8f * Math.min(1, q * 5) * (1 - q)));
+            }
+        }
+        float falls = on(t, Film.QUAKES + .1f, Film.QUAKES + .9f);
+        for (int i = 0; i < 40 && falls > 0; i++) {
+            float q = (hash(i + 1000) + t * (.55f + .3f * hash(i + 1010))) % 1, a = hash(i + 1020) * Mth.TWO_PI, r = .15f + 2.4f * Mth.sqrt(hash(i + 1030)), px = x + Mth.sin(a) * r, pz = z + Mth.cos(a) * r, py = y + 2.4f * (1 - q * q);
+            if (i % 4 != 0) {
+                s.sprite(s.solid(WHITE), px, py, pz, .006f + .012f * hash(i + 1040), i + t * 4, s.lit(0xFF9A948C, px, py, pz, 0, 1, 0));
+            } else {
+                s.sprite(s.veil(INK), px, y + .10f + .25f * q, pz, .22f + .30f * q, a, s.lit(seen(0xB4AEA6, .30f * falls * Math.min(1, q * 4) * (1 - q)), px, y + .2f, pz, 0, 1, 0));
+            }
+        }
+    }
+
+    /** The coin of Gilgoroth, that of the Tokens: tossed on the way; it is in the air when all stops, and stays there; it only falls once they are gone; and they come back for it. */
     private static void coin(Stage s, boolean slim) {
         float t = s.t, now = Math.min(t, Film.TOUCH), toss = -1;
         for (float at : Film.TOSSES) {
@@ -713,10 +760,19 @@ final class NexusArt {
                 over += u * 11;
             } else {
                 // Two small bounds, then it turns on its edge, slower and slower, and lies
-                float b = u - first, up = b < .36f ? 4.9f * b * (.36f - b) : b < .56f ? 4.9f * (b - .36f) * (.56f - b) : 0, flat = on(b, .56f, 1.9f);
-                spin = 26 * (1 - (float) Math.exp(-b * 1.3f));
+                float b = u - first, up = b < .36f ? 4.9f * b * (.36f - b) : b < .56f ? 4.9f * (b - .36f) * (.56f - b) : 0, flat = on(b, .5f, 1.5f), shakes = on(t, Film.QUAKES + .2f, Film.QUAKES + .8f) * (1 - on(t, Film.SINKS, Film.SINKS + .2f));
+                spin = 26 * (1 - (float) Math.exp(-b * 1.6f));
+                up += .012f * shakes * Math.abs(Mth.sin(t * 43));
                 over = Mth.lerp(flat, 1.25f, 0);
                 p.y = low + up + .10f * Mth.sin(over);
+                forgotten(s, p.x, low, p.z);
+                // It tips, and goes into it as into water
+                float sinks = on(t, Film.SINKS, Film.SINKS + .6f);
+                over = Mth.lerp(on(t, Film.SINKS - .1f, Film.SINKS + .3f), over, 1.15f);
+                p.y -= .42f * sinks * sinks;
+                if (sinks >= 1) {
+                    return;
+                }
             }
         }
         int lit = s.lit(0xFFFFFFFF, p.x, p.y, p.z, 0, .6f, 0);

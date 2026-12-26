@@ -25,7 +25,7 @@ import static com.waylays.arcanes.gametest.NightmareGameTests.golem;
 public final class NexusGameTests {
     private NexusGameTests() {}
 
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "nexus_film", timeoutTicks = 2600)
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "nexus_film", timeoutTicks = 2700)
     public static void theFilmHarmsNoOneAndEnds(GameTestHelper helper) {
         GameTestSetup.clearLeftovers(helper);
         Witch w = caster(helper, 4.5, 1.5);

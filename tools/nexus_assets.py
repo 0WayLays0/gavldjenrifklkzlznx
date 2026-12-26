@@ -210,7 +210,7 @@ def icon():
 # ---------------------------------------------------------------- the soundtrack
 
 RATE = 44100
-LONG = 120.0
+LONG = 122.5
 
 
 def _t(sec):
@@ -460,8 +460,13 @@ def soundtrack():
     # 27.4: a finger's breadth; all of it draws in, then is cut
     t = _t(2.6)
     M.add(sum(saw(f, 2.6, 1500, 875 + i) for i, f in enumerate((D3, D3 * 1.0595, A3))) * (t / 2.6) ** 2 * (.7 + .3 * np.sin(2 * np.pi * 11 * t)), 27.4, .13, 0, .15)
-    for i, at in enumerate((27.5, 28.35, 29.1, 29.6)):
-        M.add(heart(880 + i), at, .40 + .10 * i, 0, .15)
+    # The Nexus beats, from when they step towards it, quicker and quicker (Film.beats)
+    n, x = 0, 0.0
+    while x < 17.9:
+        x += .002
+        if .55 * x + 1.75 * x ** 3 / 972 >= n:
+            M.add(heart(880 + n), 12 + x, _ramp(x, ((0, .12), (8, .30), (17.9, .72))), 0, .20)
+            n += 1
     M.add(ting(3150, .55, 9, .16), 29.45, .06, -.25, .1)
     # 30: all goes out
     M.add((boom(1.1, 90, 26, .5, 890), clank(891, 160, .8, .10) * .5), 30.0, .85, 0, .05)
@@ -510,6 +515,9 @@ def soundtrack():
         M.add(_band(_noise(.7, int(at * 10)), 260, 900) * np.sin(np.pi * _t(.7) / .7) * (.5 + .5 * np.sign(np.sin(2 * np.pi * 37 * _t(.7)))), at, .16, .2, .4)
     M.add((crack(1070, 1.2), clank(1071, 520, 1.6, .3), boom(1.6, 160, 40, 1.0, 1072)), 57.0, .75, .2, .5)
     M.add(choir([D4, F4, A4], 1.9, .05, 1.6, 1073, 1.1), 57.0, .30, 0, .8)
+    # (time drags: all of it slides down, then catches up)
+    t = _t(1.7)
+    M.add(np.sin(2 * np.pi * np.cumsum(_ramp(t, ((0, 150), (.8, 46), (1.05, 46), (1.7, 170)))) / RATE) * np.sin(np.pi * t / 1.7), 57.0, .42, 0, .4)
     # 61.5: a black climbs them; they push it back; it comes again
     def climbs(sec, seed):
         t = _t(sec)
@@ -524,14 +532,21 @@ def soundtrack():
     t = _t(1.4)
     M.add(np.sign(np.sin(2 * np.pi * 880 * t)) * (np.sin(2 * np.pi * 17 * t + 3 * np.sin(2 * np.pi * 5 * t)) > .55) * np.sin(np.pi * t / 1.4), 71.95, .028, .7, .3)
     M.add(boom(2.6, 60, 28, 0, 1115), 73.6, .55, 0, .5)
+    # They all say it
+    for i in range(4):
+        M.add(boom(1.6, 66 + 4 * i, 30, 0, 1116 + i), 74.7 + .11 * i, .26, (-.8, .8, -.6, .6)[i], .6)
+    M.add(choir([D3, D3 * 1.0595, A3], 2.0, .15, 1.2, 1125, .75), 74.7, .26, 0, .8)
+    # One of them comes to help: the only thing in it that is gentle
+    M.add(choir([D4, A4], 2.9, 1.3, .05, 1126, 1.2), 79.2, .20, .3, .8)
+    M.add(rattle(1.0, 1127, 20, 1.1), 80.8, .16, .3, .4)
     M.add(climbs(6.0, 1120), 74.8, .22, 0, .35)
     # 78.4: a ball in which there is nothing; it takes them
     M.add(boom(3.6, 66, 22, .2, 1130), 78.4, 1.05, 0, .35)
     M.add(rumble(6.2, 1131, 62) * _ramp(_t(6.2), ((0, 0), (1.5, 1), (4.8, .9), (6.2, 0))), 78.4, .60, 0, .2)
-    for i in range(5):
-        t = _t(1.1)
-        M.add(_band(_noise(1.1, 1140 + i), 200, 2600) * (t / 1.1) ** 2.2, 81.1 + .5 * i, .30, (.7, 0, .6, -.6, -.5)[i], .4)
-        M.add(boom(.8, 84 - 6 * i, 30, .1, 1150 + i), 82.15 + .5 * i, .60, 0, .3)
+    for i, at in enumerate((81.9, 82.6, 82.92, 83.24, 83.55)):
+        t = _t(.8)
+        M.add(_band(_noise(.8, 1140 + i), 200, 2600) * (t / .8) ** 2.2, at, .44 if i == 0 else .30, (.6, .7, 0, -.6, -.5)[i], .4)
+        M.add(boom(.8, 84 - 6 * i, 30, .1, 1150 + i), at + .75, .60, 0, .3)
     # 84.4: the last one, head down
     t = _t(2.2)
     M.add(sum(np.sin(2 * np.pi * np.cumsum(f * 2 ** (-t / 2.2 * .5)) / RATE) for f in (1244.5, 1318.5)) * np.sin(np.pi * t / 2.2) ** 1.5, 84.3, .05, 0, .9)
@@ -560,25 +575,37 @@ def soundtrack():
     # 116.5: a coin
     for at, k in ((117.06, 1), (117.42, .6), (117.62, .4)):
         M.add(ting(3150, 1.4, 5, .22), at, .10 * k, -.1, .6)
-    spin, at = .115, 117.8
+    spin, at = .10, 117.72
     while spin > .014:
-        M.add(ting(2900, .2, 6, .035), at, .045 * (spin / .115) ** .35, -.1, .5)
+        M.add(ting(2900, .2, 6, .035), at, .045 * (spin / .10) ** .35, -.1, .5)
         at += spin
-        spin *= .915
+        spin *= .885
+    # 118: all begins to give way; something opens, takes back what was forgotten, and shuts
+    M.add(rumble(3.1, 1250, 90) * _ramp(_t(3.1), ((0, 0), (1.0, .7), (2.8, 1.2), (3.1, 1.2))), 117.8, .85, 0, .25)
+    M.add(stones(2.2, 1251, 6, 1.2), 118.3, .16, .3, .5)
+    t = _t(1.1)
+    M.add(np.sin(2 * np.pi * np.cumsum(40 + 34 * (1 - t / 1.1)) / RATE) * np.sin(np.pi * t / 1.1) + _band(_noise(1.1, 1252), 160, 900) * np.sin(np.pi * t / 1.1) ** 2 * .5, 118.85, .60, 0, .4)
+    t = _t(.5)
+    M.add(np.sin(2 * np.pi * np.cumsum(330 * np.exp(-t / .16) + 60) / RATE) * np.exp(-t / .12), 119.55, .30, 0, .5)
+    M.add(boom(.7, 74, 34, .05, 1253), 120.35, .55, 0, .3)
     wet = np.stack([hall(M.wet[0], 1500), hall(M.wet[1], 1501)])
     out = M.dry + wet * 1.1
     # Where it is cut: at 30 as the light is; from 91.5 to the ground there is no music at all
     t = _t(LONG)
-    out *= _ramp(t, ((0, 1.5), (27, 1.5), (29.98, 1.5), (30.0, 1), (30.5, .5), (30.88, .9), (36, 1), (47.9, 1), (91.47, 1), (91.5, 0), (101.5, 0), (101.56, 1), (119, 1), (119.9, 0), (120, 0)))
+    out *= _ramp(t, ((0, 1.5), (27, 1.5), (29.98, 1.5), (30.0, 1), (30.5, .5), (30.88, .9), (36, 1), (47.9, 1), (91.47, 1), (91.5, 0), (101.5, 0), (101.56, 1), (120.72, 1), (120.95, 0), (122.5, 0)))
     out = np.tanh(out / (np.percentile(np.abs(out), 99.85) + 1e-9) * 1.1)
     out = out / np.abs(out).max() * .90
     # While there is no sound, their heart; and on each memory that comes back (Visions.COMES), a beat that is nearer
-    for i, (when, k) in enumerate([(92.3, .36), (93.5, .40), (94.6, .44)] + [(c, .62 + .05 * n) for n, c in enumerate((95.5, 96.3, 97.05, 97.8, 98.5, 99.1, 99.85))] + [(100.62, .5)]):
+    for i, (when, k) in enumerate([(92.3, .36), (93.5, .40), (94.6, .44)] + [(c, .62 + .05 * n) for n, c in enumerate((95.9, 96.62, 97.32, 98.0, 98.64, 99.26, 99.88))] + [(100.62, .5)]):
         x, j = heart(1600 + i), int(when * RATE)
         if when > 95:
-            # (and a breath of air drawn in, that is all there is of a memory)
-            t = _t(.42)
-            x[:len(t)] += _band(_noise(.42, 1640 + i), 500, 3600) * np.exp(-t / .09) * .30
+            # (it strikes: air torn, and torn away)
+            t = _t(.30)
+            x[:len(t)] += _band(_noise(.30, 1640 + i), 700, 6500) * (np.exp(-t / .035) + .5 * np.exp(-((t - .24) / .02) ** 2)) * .55
+        out[:, j:j + len(x)] += x[:out.shape[1] - j] * k
+    # In the dark, at the very end: a coin tossed, and caught
+    for x, when, k in ((ting(3150, .85, 2, .16), 121.15, .10), (_band(_noise(.05, 1660), 500, 3500) * np.exp(-_t(.05) / .010), 122.0, .30)):
+        j = int(when * RATE)
         out[:, j:j + len(x)] += x[:out.shape[1] - j] * k
     # Over it all, clear of it, their own voice: a breath in, a breath out, then
     said, i = voice("nexus_end"), int(104.05 * RATE)

@@ -33,7 +33,7 @@ public class NexusScene extends KindScene<NexusScene.Kind> {
     public enum Kind { FILM }
 
     /** Two minutes, and a breath. */
-    public static final int LIFE = 2404;
+    public static final int LIFE = 2454;
     /** How far those are who see it from where they stand; who are given its camera; whom nothing holds down while it holds nothing down. */
     public static final double SEEN = 72, CREW = 50, LIGHT = 50;
     /** From when to when nothing weighs (the instants of client/render/nexus/Film: LOOSE, LANDS). */

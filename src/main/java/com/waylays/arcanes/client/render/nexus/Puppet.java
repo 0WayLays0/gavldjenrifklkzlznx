@@ -138,6 +138,20 @@ final class Puppet {
         }
     }
 
+    /** Only their arms: what they see of themselves. */
+    void arms(VertexConsumer c, int tint) {
+        this.c = c;
+        this.tint = tint;
+        this.mode = LIT;
+        this.side = 0;
+        for (int e = -1; e <= 1; e += 2) {
+            Matrix4f m = arm(e);
+            float x = slim ? -1.5f : -2;
+            part(m, x, -10, -2, slim ? 3 : 4, 12, 4, e < 0 ? 40 : 32, e < 0 ? 16 : 48, .01f, 12);
+            part(m, x, -10, -2, slim ? 3 : 4, 12, 4, e < 0 ? 40 : 48, e < 0 ? 32 : 48, .26f, 12);
+        }
+    }
+
     /** A band of dark round a wrist (0 right, 1 left), an ankle (2, 3), the chest (4), a forearm (5): what a chain ends in. */
     void cuff(VertexConsumer c, int which, int tint, float grown) {
         this.c = c;

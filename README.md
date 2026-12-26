@@ -873,16 +873,17 @@ l'endroit où il est**. Aucun dégât ; rien ne change dans le monde : tout est 
 | Temps | Ce qui se passe |
 | --- | --- |
 | 0:00 | Un garde du Bureau s'avance vers le Nexus en lançant la pièce des Tokens. L'illusion tombe : c'est le joueur. |
-| 0:15 | Le Nexus descend vers lui. Dans le cristal, son reflet bouge avant lui. |
-| 0:26 | Il tend le bras, hésite à un centimètre, touche : toutes les lumières s'éteignent, la pièce reste figée en l'air. |
+| 0:15 | Le Nexus descend vers lui et bat de plus en plus vite. Dans le cristal, son reflet bouge avant lui. |
+| 0:26 | Il tend le bras, hésite à un centimètre, touche (vu par ses yeux) : toutes les lumières s'éteignent, la pièce reste figée en l'air. |
 | 0:32 | Le cristal se fissure depuis sa main et le projette. De chaque fissure sort une chaîne, une par une : poignets, chevilles, torse. |
-| 0:48 | La gravité lâche. Il se débat, casse une chaîne ; deux autres le reprennent. |
+| 0:48 | La gravité lâche. Il se débat, casse une chaîne (au ralenti) ; deux autres le reprennent. |
 | 1:01 | Le noir passe du cristal vers lui par les chaînes : il baisse dans le Nexus et monte sur son corps. Il le repousse, le noir remonte. Son reflet lui parle ; cinq doubles, dont un défaillant. |
-| 1:18 | Le cœur du Nexus sort du cristal vide et devient la sphère au-dessus de lui. Elle avale les doubles. |
+| 1:18 | Le cœur du Nexus sort du cristal vide et devient la sphère au-dessus de lui. Le double défaillant vient l'aider ; la sphère l'avale en premier, puis les autres. |
 | 1:24 | Le dernier double redescend de la sphère la tête en bas, front contre front, et entre en lui. |
 | 1:31 | Plus de musique, seulement un cœur. Il est entièrement noir, sans yeux ; le cœur du Nexus tombe dans sa poitrine. |
-| 1:35 | Sept souvenirs lui reviennent, chacun d'un coup puis effacé, avec un sursaut de lui entre deux (`Visions.java`) : le couloir sans fin du Bureau, le laboratoire, un miroir, ses doubles, son reflet, les gardes avec son visage, et lui face à lui-même. |
-| 1:41 | Le sol, la réplique (voix enregistrée), deux fins murs noirs qui se referment jusqu'à n'être qu'une ligne : plus personne, et les débris du Nexus partent dans la même fumée. La pièce tombe. |
+| 1:35 | Sept souvenirs le frappent, un quart de seconde chacun, avec un sursaut de lui entre deux (`Visions.java`) : le couloir sans fin du Bureau, le laboratoire, un miroir, ses doubles, son reflet, les gardes avec son visage, et lui face à lui-même. |
+| 1:41 | Le sol, la réplique (voix enregistrée), deux fins murs noirs qui se referment jusqu'à n'être qu'une ligne : plus personne, et les débris du Nexus partent dans la même fumée. |
+| 1:56 | La pièce tombe. Tout se met à trembler ; un vide s'ouvre sous elle, l'avale et se referme. Dans le noir, on l'entend lancée et rattrapée. |
 
 - **Tous les joueurs à moins de 50 blocs** voient le film avec sa caméra. Maintenir **Accroupi** pour en sortir.
 - De 0:48 à 1:41, les joueurs à moins de 50 blocs ont **Saut V** et **Chute lente**.

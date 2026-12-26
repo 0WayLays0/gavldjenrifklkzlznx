@@ -36,7 +36,7 @@ public class NexusAppropriationSpell extends NightmareSpell {
 
     @Override
     protected List<MutableComponent> info(int spellLevel, LivingEntity caster) {
-        return List.of(Component.translatable("ui.arcanes_oublies.nexus.film", 120), Component.translatable("ui.arcanes_oublies.nexus.harmless"), Component.translatable("ui.arcanes_oublies.nexus.shared", Math.round(NexusScene.CREW)),
+        return List.of(Component.translatable("ui.arcanes_oublies.nexus.film", 122), Component.translatable("ui.arcanes_oublies.nexus.harmless"), Component.translatable("ui.arcanes_oublies.nexus.shared", Math.round(NexusScene.CREW)),
                 Component.translatable("ui.arcanes_oublies.nexus.light", Math.round(NexusScene.LIGHT)),
                 Component.translatable("ui.arcanes_oublies.nexus.leave"));
     }
