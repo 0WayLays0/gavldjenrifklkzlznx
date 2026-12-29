@@ -51,7 +51,7 @@ public final class PetalStormModel {
                 float t = j / 12f, a = a0 - t * 2.4f;
                 Vector3f at = new Vector3f(Mth.cos(a) * r, (.5f + (s % 3) * .5f) + (1 - t) * 1.6f, Mth.sin(a) * r);
                 if (last != null) {
-                    LotusMesh.ray(p, buffer, last, at, .075f * (1 - t) + .015f, s % 2 == 0 ? LotusMesh.PINK : LotusMesh.GOLD, .8f * k * (1 - t), light);
+                    LotusMesh.ray(p, buffer, last, at, .045f * (1 - t) + .012f, s % 2 == 0 ? LotusMesh.PINK : LotusMesh.GOLD, .8f * k * (1 - t), light);
                 } else {
                     LotusMesh.star(poseStack, buffer, view, at, .7f, 0xFFF4C8, k, light);
                 }

@@ -620,7 +620,9 @@ public final class LotusMesh {
     /** A square beam of light from {@code a} to {@code b}. */
     public static void ray(PoseStack.Pose p, MultiBufferSource buffer, Vector3f a, Vector3f b, float w, int rgb, float k, int light) {
         if (k > .01f) {
-            Blocky.beam(BossMesh.see(buffer, SHINE), p, a, b, w, light, BossMesh.argb(rgb, Math.min(1, k)), 3);
+            // A bright core, solid, thinner as it fades; round it the light it gives
+            Blocky.beam(BossMesh.solid(buffer, SHINE), p, a, b, w * .6f * Math.min(1, k * 1.2f), light, BossMesh.argb(BossMesh.mix(rgb, 0xFFFFFF, .45f), 1), 3);
+            Blocky.beam(BossMesh.light(buffer, SHINE), p, a, b, w * 1.5f, light, BossMesh.glow(rgb, .4f * Math.min(1, k)), 3);
         }
     }
 
