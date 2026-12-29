@@ -12,8 +12,6 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -22,8 +20,6 @@ import net.minecraft.world.phys.Vec3;
  */
 public class PetrifyBindRenderer extends EntityRenderer<PetrifyBind> {
     private static final int FULL = LightTexture.FULL_BRIGHT;
-    private static final BlockState[] CRUST = {Blocks.COBBLED_DEEPSLATE.defaultBlockState(), Blocks.DEEPSLATE.defaultBlockState(),
-            Blocks.TUFF.defaultBlockState()};
     private static final int PIECES = 7;
 
     public PetrifyBindRenderer(EntityRendererProvider.Context context) {
@@ -69,10 +65,10 @@ public class PetrifyBindRenderer extends EntityRenderer<PetrifyBind> {
                 poseStack.translate(Mth.cos(a) * d, lift, Mth.sin(a) * d);
                 poseStack.mulPose(Axis.YP.rotationDegrees(90 - a * Mth.RAD_TO_DEG));
                 poseStack.mulPose(Axis.XP.rotationDegrees(-10 + scatter * 80));
-                RuneRender.block(CRUST[i % CRUST.length], poseStack, buffer, packedLight, 0, 0, 0, .42f * size, h * size, .26f * size, 0, 0);
+                Menhir.slab(poseStack, buffer, 0, 0, 0, .42f * size, h * size, .24f * size, packedLight, bind.getId() + i * 5);
                 if (i % 2 == 0 && shatter < 0) {
                     // A crack of light running up the slab
-                    poseStack.translate(0, h * .5f, .14f);
+                    poseStack.translate(0, h * .5f, .185f);
                     RuneRender.glyph(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.GLYPHS)), poseStack.last(), bind.getId() + i, Math.min(.36f, h * .7f),
                             RuneRender.additive(RuneFx.GLOW, .85f * grow), FULL);
                 }

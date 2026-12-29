@@ -1038,10 +1038,7 @@ def art_main():
 
 
 def main():
-    g.save(glyph_sheet(), "textures/entity/rune/glyphs.png")
-    g.save(ring_glow(), "textures/entity/rune/ring_glow.png")
-    g.save(ring_carved(), "textures/entity/rune/ring_carved.png")
-    g.save(tile_carved(), "textures/entity/rune/tile_carved.png")
+    # (the letters, the circle and the flagstone are rune_stones.py's now)
     g.save(pulse(), "textures/entity/rune/pulse.png")
     g.save(glow(), "textures/entity/rune/glow.png")
     g.save(arc(), "textures/entity/rune/arc.png")

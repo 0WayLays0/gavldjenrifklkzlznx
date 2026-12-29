@@ -309,7 +309,7 @@ def arithmancy(s):
     s.dome((CX, CY), .52, h=.42)
 
 
-@book("chronomancy_codex", ((34, 18, 8), (84, 52, 24), (132, 90, 46), (190, 146, 88)), BRONZE, AZURE, second=GOLD)
+@book("chronomancy_codex", ((34, 18, 8), (84, 52, 24), (132, 90, 46), (190, 146, 88)), BRONZE, AMBER, second=GOLD)
 def chronos(s):
     s.ring((CX, CY), 1.95, .16, .28, segs=34)
     for e in (1, -1):

@@ -484,6 +484,8 @@ def main():
     boss_assets.main()
     import rune_assets
     rune_assets.main()
+    import rune_stones
+    rune_stones.main()
     import glyph_assets
     glyph_assets.main()
     import token_assets

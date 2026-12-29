@@ -80,7 +80,7 @@ PALETTES = {
     # Black paper, the writing in gold, gold rod ends
     "arithmancy": ["1c1812", "26201a", "302a20", "12100c", "18140e", "fff1c8", "f2c75c", "96682a", "f2c75c", "c8963c", "7a5820"],
     # Pale parchment, the writing in pale blue and gold, bronze rod ends
-    "chronomancy": ["e8dcc0", "f0e6cc", "f8f0dc", "cfc0a0", "dccfb0", "9fd8f0", "5aa8d0", "2a5878", "c88a48", "b0703a", "603a1c"],
+    "chronomancy": ["e8dcc0", "f0e6cc", "f8f0dc", "cfc0a0", "dccfb0", "ffb347", "ff8a1e", "8a4408", "c88a48", "b0703a", "603a1c"],
     # Ivory paper, the writing in violet and electric blue, gold rod ends
     # Dark flesh-coloured paper veined in red, the writing in blood red and bone, bone rod ends
     "alphard": ["5c2a30", "6a3238", "7a3c42", "441c22", "50242a", "ff4a5a", "c82838", "5a0a14", "e2d4b8", "b0a080", "6e5a40"],

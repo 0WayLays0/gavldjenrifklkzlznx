@@ -113,7 +113,7 @@ public class TrapScene extends SpellEffectEntity {
     /** The wire and the dart, until they spring, are only sent to the player who laid them: no one else's game knows of them. */
     @Override
     public boolean broadcastToPlayer(ServerPlayer player) {
-        return !getKind().hidden || isSprung() || player == getOwner();
+        return !getKind().hidden || isSprung() || player.getUUID().equals(getOwnerUUID());
     }
 
     @Override

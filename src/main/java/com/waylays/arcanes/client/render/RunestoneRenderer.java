@@ -11,21 +11,14 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Standing stones carved with runes, built from deepslate: the smooth Mending Runestone, its orchid runes pulsing
+ * Old standing stones cut with runes ({@link Menhir}): the banded Mending Runestone, its orchid runes pulsing
  * with every heal and a crown of glyphs turning over it, and the rough menhirs of the Menhir Surge, their runes
  * flaring as they burst out.
  */
 public class RunestoneRenderer extends EntityRenderer<Runestone> {
     private static final int FULL = LightTexture.FULL_BRIGHT;
-    private static final BlockState POLISHED = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
-    private static final BlockState TILES = Blocks.DEEPSLATE_TILES.defaultBlockState();
-    private static final BlockState CHISELED = Blocks.CHISELED_DEEPSLATE.defaultBlockState();
-    private static final BlockState COBBLED = Blocks.COBBLED_DEEPSLATE.defaultBlockState();
-    private static final BlockState ROUGH = Blocks.DEEPSLATE.defaultBlockState();
 
     public RunestoneRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -45,55 +38,27 @@ public class RunestoneRenderer extends EntityRenderer<Runestone> {
         // Shudders as it crumbles back into the ground
         float shake = sinking > 0 ? .04f * Mth.sin((stone.tickCount + partialTicks) * 3.1f) : 0;
 
+        SceneBuffers out = SceneBuffers.begin();
         poseStack.pushPose();
         poseStack.translate(shake, -(1 - risen) * height, shake * .6f);
         poseStack.mulPose(Axis.YP.rotationDegrees(-stone.getYRot()));
-        int glyphColor;
-        float glow;
         if (mending) {
-            RuneRender.block(POLISHED, poseStack, buffer, packedLight, 0, 0, 0, 1.0f * s, .9f * s, .78f * s, 0, 0);
-            RuneRender.block(TILES, poseStack, buffer, packedLight, 0, .9f * s, 0, .86f * s, .9f * s, .68f * s, 0, 0);
-            RuneRender.block(CHISELED, poseStack, buffer, packedLight, 0, 1.8f * s, 0, .7f * s, .6f * s, .56f * s, 1.5f, -2);
             float flash = Math.max(0, 1 - stone.sincePulse(partialTicks) / 14f);
-            glow = (.5f + .5f * flash) * Mth.clamp(1 - sinking / 6, 0, 1);
-            glyphColor = RuneFx.MEND;
-            faceGlyphs(poseStack, buffer, seed, s, .78f * s, .68f * s, glyphColor, glow);
+            Menhir.draw(poseStack, out, Menhir.Shape.MENDING, s * 1.02f, packedLight, RuneFx.MEND, (.55f + .45f * flash) * Mth.clamp(1 - sinking / 6, 0, 1), seed);
         } else {
-            float lean = (RuneRender.hash(seed) - .5f) * 12;
-            float lean2 = (RuneRender.hash(seed * 7) - .5f) * 12;
-            RuneRender.block(COBBLED, poseStack, buffer, packedLight, 0, 0, 0, .95f * s, 1.0f * s, .85f * s, lean * .3f, lean2 * .3f);
-            RuneRender.block(ROUGH, poseStack, buffer, packedLight, .04f * s, .95f * s, 0, .74f * s, .85f * s, .66f * s, lean * .6f, lean2 * .6f);
-            RuneRender.block(COBBLED, poseStack, buffer, packedLight, .02f * s, 1.75f * s, .04f * s, .5f * s, .42f * s, .48f * s, lean, lean2);
+            poseStack.mulPose(Axis.ZP.rotationDegrees((RuneRender.hash(seed) - .5f) * 14));
+            poseStack.mulPose(Axis.XP.rotationDegrees((RuneRender.hash(seed * 7) - .5f) * 12));
             float since = (int) stone.level().getGameTime() + partialTicks - stone.getStart();
-            glow = (.35f + .65f * Math.max(0, 1 - since / 16f)) * Mth.clamp(1 - sinking / 6, 0, 1);
-            glyphColor = RuneFx.GLOW;
-            faceGlyphs(poseStack, buffer, seed, s, .85f * s, .66f * s, glyphColor, glow);
+            Menhir.draw(poseStack, out, Menhir.Shape.ROUGH, s * 1.05f, packedLight, RuneFx.GLOW, (.4f + .6f * Math.max(0, 1 - since / 16f)) * Mth.clamp(1 - sinking / 6, 0, 1), seed);
         }
         poseStack.popPose();
+        Menhir.rubble(poseStack, out, .62f * s, mending ? 12 : 9, Math.min(1, risen * 1.5f) * Mth.clamp(1 - sinking / 10, 0, 1), packedLight, seed);
+        out.flush(buffer);
 
         if (mending) {
             mendingCrown(stone, partialTicks, poseStack, buffer, height, risen);
         }
         super.render(stone, entityYaw, partialTicks, poseStack, buffer, packedLight);
-    }
-
-    /** Glowing runes carved down the front and back of the stone, and one on each side. */
-    private static void faceGlyphs(PoseStack poseStack, MultiBufferSource buffer, int seed, float s, float depth, float width, int color, float glow) {
-        int c = RuneRender.additive(color, glow);
-        for (int side = 0; side < 4; side++) {
-            poseStack.pushPose();
-            poseStack.mulPose(Axis.YP.rotationDegrees(side * 90));
-            float face = (side % 2 == 0 ? depth : width) * .5f + .012f;
-            int count = side % 2 == 0 ? 3 : 1;
-            for (int k = 0; k < count; k++) {
-                poseStack.pushPose();
-                poseStack.translate(0, (count == 1 ? 1.05f : .42f + k * .62f) * s, face);
-                float size = (count == 1 ? .42f : .5f - k * .07f) * s;
-                RuneRender.glyph(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.GLYPHS)), poseStack.last(), seed * 3 + side * 5 + k, size, c, FULL);
-                poseStack.popPose();
-            }
-            poseStack.popPose();
-        }
     }
 
     /** The healing stone's crown of glyphs, its glowing foot and the ring that spreads with every pulse. */

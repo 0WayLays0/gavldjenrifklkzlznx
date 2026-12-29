@@ -13,8 +13,6 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -24,9 +22,6 @@ import net.minecraft.world.phys.Vec3;
  */
 public class ElderCircleRenderer extends EntityRenderer<ElderCircle> {
     private static final int FULL = LightTexture.FULL_BRIGHT;
-    private static final BlockState POLISHED = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
-    private static final BlockState TILES = Blocks.DEEPSLATE_TILES.defaultBlockState();
-    private static final BlockState CHISELED = Blocks.CHISELED_DEEPSLATE.defaultBlockState();
     private static final float HEIGHT = 3.8f;
 
     public ElderCircleRenderer(EntityRendererProvider.Context context) {
@@ -68,6 +63,7 @@ public class ElderCircleRenderer extends EntityRenderer<ElderCircle> {
         // The stones
         Vec3 origin = circle.position();
         Vec3[] tops = new Vec3[ElderCircle.STONES];
+        SceneBuffers stones = SceneBuffers.begin();
         for (int i = 0; i < ElderCircle.STONES; i++) {
             Vec3 at = circle.stone(i).subtract(origin);
             float risen = circle.risen(i, partialTicks);
@@ -81,24 +77,16 @@ public class ElderCircleRenderer extends EntityRenderer<ElderCircle> {
             float toCentre = (float) (Mth.atan2(-at.x, -at.z) * Mth.RAD_TO_DEG);
             poseStack.mulPose(Axis.YP.rotationDegrees(toCentre));
             float lean = (RuneRender.hash(circle.getId() + i) - .5f) * 5;
-            RuneRender.block(POLISHED, poseStack, buffer, packedLight, 0, 0, 0, 1.5f, 1.4f, 1.15f, 0, 0);
-            RuneRender.block(TILES, poseStack, buffer, packedLight, 0, 1.4f, 0, 1.3f, 1.45f, 1.0f, lean * .4f, 0);
-            RuneRender.block(CHISELED, poseStack, buffer, packedLight, 0, 2.85f, 0, 1.0f, .95f, .8f, lean, lean * .5f);
-            int color = RuneRender.additive(RuneFx.GLOW, (.6f + .4f * flash) * fade);
-            for (int side = 0; side < 2; side++) {
-                poseStack.pushPose();
-                poseStack.mulPose(Axis.YP.rotationDegrees(side * 180));
-                for (int k = 0; k < 3; k++) {
-                    poseStack.pushPose();
-                    poseStack.translate(0, .7f + k * 1.05f, (k == 2 ? .4f : k == 1 ? .5f : .575f) + .012f);
-                    RuneRender.glyph(buffer.getBuffer(SpellRenderTypes.glow(RuneRender.GLYPHS)), poseStack.last(), circle.getId() + i * 3 + k + side * 9,
-                            .78f - k * .1f, color, FULL);
-                    poseStack.popPose();
-                }
-                poseStack.popPose();
-            }
+            poseStack.mulPose(Axis.XP.rotationDegrees(lean));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(lean * .5f));
+            Menhir.draw(poseStack, stones, Menhir.Shape.ELDER, .98f, packedLight, RuneFx.GLOW, (.6f + .4f * flash) * fade, circle.getId() + i);
+            poseStack.popPose();
+            poseStack.pushPose();
+            poseStack.translate(at.x, 0, at.z);
+            Menhir.rubble(poseStack, stones, .95f, 14, Math.min(1, risen * 1.4f), packedLight, circle.getId() * 5 + i);
             poseStack.popPose();
         }
+        stones.flush(buffer);
 
         // Bands of light from stone top to stone top
         float band = lit * (.3f + .5f * flash);

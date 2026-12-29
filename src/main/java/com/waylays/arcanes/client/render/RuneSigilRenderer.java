@@ -15,12 +15,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.PointedDripstoneBlock;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.DripstoneThickness;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.joml.Vector3f;
 
 /**
  * Runes carved into the ground: the ward's circle under a curtain of light with glyphs standing around it, the path's
@@ -28,10 +25,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class RuneSigilRenderer extends EntityRenderer<RuneSigil> {
     private static final int FULL = LightTexture.FULL_BRIGHT;
-    private static final BlockState SPIKE = Blocks.POINTED_DRIPSTONE.defaultBlockState()
-            .setValue(PointedDripstoneBlock.TIP_DIRECTION, Direction.UP).setValue(PointedDripstoneBlock.THICKNESS, DripstoneThickness.TIP);
-    private static final BlockState SPIKE_BASE = Blocks.POINTED_DRIPSTONE.defaultBlockState()
-            .setValue(PointedDripstoneBlock.TIP_DIRECTION, Direction.UP).setValue(PointedDripstoneBlock.THICKNESS, DripstoneThickness.FRUSTUM);
 
     public RuneSigilRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -209,6 +202,7 @@ public class RuneSigilRenderer extends EntityRenderer<RuneSigil> {
         if (grow <= 0) {
             return;
         }
+        SceneBuffers stones = SceneBuffers.begin();
         for (int i = 0; i < 9; i++) {
             float a = i * Mth.TWO_PI / 9 + RuneRender.hash(sigil.getId() + i) * .6f;
             float d = i == 0 ? 0 : .45f + RuneRender.hash(sigil.getId() * 3 + i) * (RuneSigil.BURST_RADIUS - 1.1f);
@@ -219,10 +213,10 @@ public class RuneSigilRenderer extends EntityRenderer<RuneSigil> {
             // Leaning outwards
             poseStack.mulPose(Axis.YP.rotationDegrees(90 - a * Mth.RAD_TO_DEG));
             poseStack.mulPose(Axis.XP.rotationDegrees(lean));
-            RuneRender.block(SPIKE_BASE, poseStack, buffer, light, 0, -.2f, 0, .9f, h * .55f, .9f, 0, 0);
-            RuneRender.block(SPIKE, poseStack, buffer, light, 0, -.2f + h * .55f, 0, .9f, h * .55f, .9f, 0, 0);
+            Menhir.splinter(poseStack, stones, new Vector3f(0, -.2f, 0), new Vector3f(0, 1, 0), h * 1.1f, i == 0 ? .30f : .20f, light, RuneFx.GLOW, 1 - down, sigil.getId() + i);
             poseStack.popPose();
         }
+        stones.flush(buffer);
     }
 
     @Override

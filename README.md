@@ -208,7 +208,7 @@ couleurs du Feu Stellaire) et une ligne « Catégorie » dans l'infobulle du sor
 | **Éruption de Menhirs** (Menhir Surge) | Une ligne de menhirs gravés jaillit du sol l'un après l'autre droit devant le lanceur, projetant et blessant ce qui se trouve dessus. Un mur ou une falaise arrête la ligne. |
 | **Corbeaux Runiques** (Rune Crows, peu commun) | Une volée de corbeaux de lumière runique sombre jaillit de la main du lanceur et file droit devant (14 blocs), traînées magenta derrière eux : tout ce qui est sur leur ligne est entaillé (dégâts, Faiblesse, Lenteur). |
 | **Chaînes Spectrales** (Spectral Chains, rare) | Un cercle de runes s'ouvre là où l'on vise et des chaînes violettes en jaillissent : chaque ennemi dedans (4,5 blocs) est enchaîné sur place (ni pas, ni saut) et mordu chaque seconde, 3,5 à 5,5 s. |
-| **Rupture Runique** (Rune Rupture, peu commun) | Le sol se fend en étoile de runes là où l'on vise, et des pics de deepslate jaillissent en anneau qui s'élargit : chaque ennemi atteint est blessé et projeté en l'air. |
+| **Rupture Runique** (Rune Rupture, peu commun) | Le sol se fend en étoile de runes là où l'on vise, et des éclats de granit gravé jaillissent en anneau qui s'élargit : chaque ennemi atteint est blessé et projeté en l'air. |
 
 **Soutien**
 
@@ -219,7 +219,7 @@ couleurs du Feu Stellaire) et une ligne « Catégorie » dans l'infobulle du sor
 | **Sentier Runique** (Runic Path, soutien) | Un chemin de dalles runiques qui s'allument en vague devant le lanceur (10 à 16 blocs) : Vitesse II (III au niveau 5) et Saut pour les alliés dessus. |
 | **Lien d'Âme** (Soul Link, rare) | Une chaîne de lumière lie le lanceur à l'allié regardé (18 à 30 s, jusqu'à 32 blocs) : la moitié de chaque coup que reçoit l'allié passe sur le lanceur, et l'allié est soigné chaque seconde. |
 | **Rune de Célérité** (Haste Rune, peu commun) | Des runes de vitesse s'allument aux pieds et aux mains du lanceur et de ses alliés proches (6 blocs) : Vitesse et Célérité (II à partir du niveau 3), 12 à 20 s. |
-| **Phare Runique** (Rune Beacon, rare) | Une pierre levée de deepslate sculptée sort du sol là où l'on vise, entourée de pierres plus petites et cerclée de runes (18 à 30 s) : les alliés autour (7 blocs) régénèrent (Régénération II au niveau 5), les ennemis autour brillent et se voient à travers les murs. |
+| **Phare Runique** (Rune Beacon, rare) | Une vieille pierre levée, gravée, sort du sol là où l'on vise, entourée de pierres plus petites et cerclée de runes (18 à 30 s) : les alliés autour (7 blocs) régénèrent (Régénération II au niveau 5), les ennemis autour brillent et se voient à travers les murs. |
 
 **Alchimie** : les runes écrites en rouge. Violettes et noires comme toutes les runes, leur écriture est rouge ; elles
 sont très puissantes, et chacune **se paie**. Les quatre sont **INSPIRÉES** d'œuvres connues (le dôme d'une « extension
@@ -653,21 +653,21 @@ Traits, bandes de symboles, icônes et codex dessinés pour l'addon (`tools/arit
 
 ### Chronomancie (Chronomancy)
 
-La magie du **temps** : **or, blanc, bronze et bleu pâle** ; horloges flottantes, aiguilles, engrenages, sabliers et
-cercles temporels ; mystérieuse, élégante, précise (d'après la planche donnée : formes et couleurs originales). Symbole :
+La magie du **temps**, toute dessinée comme **Time Loop** : **anneaux dorés de soixante graduations** balayés de lumière orange,
+aiguilles crème, horloges flottantes, perles d'ambre, et ce que le temps retient qui scintille (formes et couleurs originales). Symbole :
 un cadran entouré de cercles concentriques. Livre : **Codex of Chronomancy** (couvertures de bronze, un cadran doré en
-cercles concentriques, une gemme bleu pâle ; 8 emplacements) ; focus : horloge, lingot de cuivre, pépite d'or, fiole
+cercles concentriques, une gemme d'ambre ; 8 emplacements) ; focus : horloge, lingot de cuivre, pépite d'or, fiole
 vide. Aucune invocation.
 
 | Sort | Effet |
 |---|---|
-| **Chronos** (ralentissement, peu commun) | Un **cadran temporel** se dessine au sol sous la cible (24 blocs ; rayon 4,4 à 6,4 blocs, 7 à 12 s) : chiffres romains, aiguilles qui se traînent, engrenages au bord, un sablier qui flotte au-dessus. Dedans, le temps s'écoule bien plus lentement : les ennemis ont **Lenteur IV** et **Fatigue III** (réactions lentes), leur élan est freiné, les **projectiles** ennemis qui le traversent **ralentissent**. |
+| **Chronos** (ralentissement, peu commun) | Un **cadran temporel** se dessine au sol sous la cible (24 blocs ; rayon 4,4 à 6,4 blocs, 7 à 12 s) : un grand anneau doré, un plus petit qui tourne à l'envers, une horloge presque arrêtée au-dessus. Dedans, le temps s'écoule bien plus lentement : les ennemis ont **Lenteur IV** et **Fatigue III** (réactions lentes), leur élan est freiné, les **projectiles** ennemis qui le traversent **ralentissent**. |
 | **Tempus** (accélération, rare) | Le lanceur **accélère son propre temps** (8 à 16 s) : **Vitesse** II à IV, **Célérité II**, saut, **coups plus rapides** (+60 % de vitesse d'attaque) ; un cadran rapide sous ses pieds, des engrenages qui tournent autour de lui. **À ses yeux, le monde semble presque immobile** : son écran se teinte de bleu pâle, assombri aux bords, les chiffres d'une grande horloge tournent lentement autour. |
 | **Ruptura** (faille chronologique, rare) | Une **faille temporelle** se déchire devant le lanceur (0,7 s, des éclats d'horloges en jaillissent), puis libère une **vague** d'énergie et de chiffres qui file droit devant (20 à 28 blocs). Les ennemis touchés subissent des dégâts et sont pris dans une **boucle temporelle** : pendant 3 s, ils sont **ramenés là où la vague les a frappés**, encore et encore (toutes les 0,75 s). |
 | **Vestigium** (rémanence, épique) | Le lanceur laisse derrière lui des **rémanences temporelles** (3 à 5, 7,5 à 12 s) : des **silhouettes pâles** de lui-même qui **rejouent ses gestes** avec un temps de retard (sa démarche, ses coups). Les monstres qui le visaient **perdent sa trace** et partent vers l'endroit où il était (toutes les 1,5 s). |
 | **Time Loop** (boucle, rare) | L'ennemi visé (24 blocs) est pris dans une **boucle de 3 secondes** : à chaque tour (3 à 5), il est ramené là où il était, et 60 % des coups reçus le frappent à nouveau. (Vient du Cosmos.) |
 
-Cadran en chiffres romains, engrenage, sablier, icônes et codex dessinés pour l'addon (`tools/chronomancy_assets.py`).
+Icônes et codex dessinés pour l'addon (`tools/chronomancy_assets.py`).
 
 **`/arcanes marchesurleau`** (staff) : l'eau porte le joueur comme un sol (comme la lave pour un arpenteur) ; accroupi, il y entre
 normalement. Seul : bascule pour soi ; `/arcanes marchesurleau <joueurs> [oui|non]` pour d'autres.

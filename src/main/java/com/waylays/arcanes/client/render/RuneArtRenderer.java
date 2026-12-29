@@ -15,8 +15,6 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -27,7 +25,7 @@ import static com.waylays.arcanes.client.render.ElementFx.FULL;
 
 /**
  * The newer Rune Magic spells, drawn (see {@link RuneArt}): crows of dark rune-light with magenta trails, chains of
- * interlocked rings of light, spikes and standing stones of real deepslate (never crystal), a sphere and a dome of rune lattice, sigils and circles of
+ * interlocked rings of light, splinters and standing stones of old carved granite, never crystal ({@link Menhir}), a sphere and a dome of rune lattice, sigils and circles of
  * transmutation laid flat (whole textures on flat squares, never wrapped round a ring), slashes. Violet and magenta.
  */
 public class RuneArtRenderer extends EntityRenderer<RuneArt> {
@@ -35,12 +33,6 @@ public class RuneArtRenderer extends EntityRenderer<RuneArt> {
             MARK = tex("mark"), DOME = tex("dome"), BAND = tex("band"), FILL = tex("fill");
     private static final int VIOLET = 0x9A4DFF, MAGENTA = 0xFF3FB0, PINK = 0xFF9BE0, DEEP = 0x2A0840, WHITE = 0xFFFFFF, MINT = 0x8CF0C0;
     private static final Vector3f UP = new Vector3f(0, 1, 0);
-    /** The stone of the spikes and the beacon: deepslate in its kinds; the Blood Price's, blackstone. */
-    private static final BlockState[] DEEPSLATE = {Blocks.DEEPSLATE.defaultBlockState(), Blocks.COBBLED_DEEPSLATE.defaultBlockState(),
-            Blocks.POLISHED_DEEPSLATE.defaultBlockState(), Blocks.DEEPSLATE_BRICKS.defaultBlockState(), Blocks.DEEPSLATE_TILES.defaultBlockState(),
-            Blocks.CHISELED_DEEPSLATE.defaultBlockState()};
-    private static final BlockState[] BLACKSTONE = {Blocks.BLACKSTONE.defaultBlockState(), Blocks.POLISHED_BLACKSTONE.defaultBlockState(),
-            Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState()};
 
     public RuneArtRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -121,27 +113,6 @@ public class RuneArtRenderer extends EntityRenderer<RuneArt> {
             pts.add(new Vector3f(a).lerp(b, t).add(0, -sag * 4 * t * (1 - t), 0));
         }
         return pts;
-    }
-
-    /**
-     * A spike of real stone from {@code base} along {@code dir}, {@code len} long and {@code r} thick at its root: three
-     * blocks of one of {@code kinds} stacked and narrowing to a point, turned by {@code seed}.
-     */
-    private static void stone(PoseStack poseStack, MultiBufferSource buffer, int light, BlockState[] kinds, Vector3f base, Vector3f dir, float len, float r,
-                              int seed) {
-        if (len <= .02f) {
-            return;
-        }
-        BlockState state = kinds[Math.min(kinds.length - 1, (int) (RuneArt.hash(seed * 7 + 3) * kinds.length))];
-        poseStack.pushPose();
-        poseStack.translate(base.x, base.y, base.z);
-        poseStack.mulPose(new Quaternionf().rotationTo(0, 1, 0, dir.x, dir.y, dir.z));
-        poseStack.mulPose(Axis.YP.rotationDegrees(RuneArt.hash(seed) * 90));
-        float w = 2 * r;
-        RuneRender.block(state, poseStack, buffer, light, 0, 0, 0, w, len * .5f, w, 0, 0);
-        RuneRender.block(state, poseStack, buffer, light, 0, len * .5f, 0, w * .66f, len * .3f, w * .66f, 0, 0);
-        RuneRender.block(state, poseStack, buffer, light, 0, len * .8f, 0, w * .33f, len * .2f, w * .33f, 0, 0);
-        poseStack.popPose();
     }
 
     /** A slash: a crescent at {@code at} in the plane of {@code u} and {@code v}, {@code w} by {@code h}. */
@@ -266,10 +237,7 @@ public class RuneArtRenderer extends EntityRenderer<RuneArt> {
             float len = (1f + 1.5f * RuneArt.hash(seed + k * 7)) * Math.min(1.3f, .6f + r / 8);
             if (hidden < .98f) {
                 Vector3f base = new Vector3f((float) at.x, -.2f, (float) at.z).sub(new Vector3f(dir).mul(len * hidden));
-                stone(poseStack, buffer, light, blood ? BLACKSTONE : DEEPSLATE, base, dir, len, .22f + .14f * RuneArt.hash(seed + k * 11), seed + k);
-                // A rune glowing on the stone where it broke out
-                RitualMesh.billboard(BossMesh.light(buffer, RuneRender.GLYPHS), poseStack, view, new Vector3f((float) at.x, .45f, (float) at.z), .5f, 0,
-                        (seed + k) & 15, BossMesh.glow(tip, .7f * end * (1 - hidden)), FULL);
+                Menhir.splinter(poseStack, buffer, base, dir, len, .20f + .12f * RuneArt.hash(seed + k * 11), light, tip, .9f * end * (1 - hidden), seed + k);
             }
             if (since < 4) {
                 // A puff of dust where it broke out
@@ -399,14 +367,18 @@ public class RuneArtRenderer extends EntityRenderer<RuneArt> {
         // A standing stone of carved deepslate pushed up out of the ground, lesser stones leaning round it (drawn back in at its end)
         float hidden = Math.min(1, (1 - rise) + (1 - fade));
         float bob = 0;
-        stone(poseStack, buffer, light, new BlockState[]{Blocks.CHISELED_DEEPSLATE.defaultBlockState()}, new Vector3f(0, -.1f - 2.4f * hidden, 0), UP,
-                2.4f, .42f, e.getId());
+        poseStack.pushPose();
+        poseStack.translate(0, -.05f - 2.6f * hidden, 0);
+        poseStack.mulPose(Axis.YP.rotationDegrees(e.getId() * 47 % 360));
+        Menhir.draw(poseStack, buffer, Menhir.Shape.MENDING, 1.02f, light, PINK, fade * (.75f + .25f * Mth.sin(age * .2f)), e.getId());
+        poseStack.popPose();
+        Menhir.rubble(poseStack, buffer, 1.1f, 14, 1 - hidden, light, e.getId());
         for (int k = 0; k < 6; k++) {
             float a = k * Mth.TWO_PI / 6 + .3f;
             Vector3f dir = new Vector3f(Mth.cos(a) * .45f, 1, Mth.sin(a) * .45f).normalize();
             float len = 1 + .4f * RuneArt.hash(k + e.getId());
             Vector3f base = new Vector3f(Mth.cos(a) * .6f, -.1f, Mth.sin(a) * .6f).sub(new Vector3f(dir).mul(len * hidden));
-            stone(poseStack, buffer, light, DEEPSLATE, base, dir, len, .26f, e.getId() * 13 + k);
+            Menhir.splinter(poseStack, buffer, base, dir, len, .17f, light, PINK, .8f * fade, e.getId() * 13 + k);
         }
         bloom(poseStack, buffer, view, new Vector3f(0, 1.6f + bob, 0), 3.5f, PINK, .35f * fade * (.8f + .2f * Mth.sin(age * .2f)));
         // Its runes turning round it

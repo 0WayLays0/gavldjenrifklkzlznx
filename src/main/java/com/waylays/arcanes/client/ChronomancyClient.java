@@ -61,8 +61,8 @@ public final class ChronomancyClient {
         }
         Minecraft mc = Minecraft.getInstance();
         int w = g.guiWidth(), h = g.guiHeight();
-        g.fill(0, 0, w, h, (int) (60 * k) << 24 | 0x2A5A78);
-        Cinema.vignette(g, w, h, 0x0A1A28, .7f * k);
+        g.fill(0, 0, w, h, (int) (60 * k) << 24 | 0x7A4410);
+        Cinema.vignette(g, w, h, 0x1E0F02, .7f * k);
         // A great clock's numerals turning slowly round the picture's edge
         Font font = mc.font;
         float time = (mc.level == null ? 0 : mc.level.getGameTime()) + delta.getGameTimeDeltaPartialTick(false);
@@ -71,7 +71,7 @@ public final class ChronomancyClient {
         for (int i = 0; i < 12; i++) {
             float a = i * Mth.TWO_PI / 12 - Mth.HALF_PI + time * .002f;
             int x = (int) (w / 2f + Mth.cos(a) * r), y = (int) (h / 2f + Mth.sin(a) * r);
-            g.drawString(font, ROMAN[i], x - font.width(ROMAN[i]) / 2, y - 4, Math.max(8, alpha) << 24 | 0xFFF8E6, false);
+            g.drawString(font, ROMAN[i], x - font.width(ROMAN[i]) / 2, y - 4, Math.max(8, alpha) << 24 | 0xFFE7C2, false);
         }
     }
 }

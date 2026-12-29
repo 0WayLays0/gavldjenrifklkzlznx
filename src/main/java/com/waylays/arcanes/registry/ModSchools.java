@@ -578,7 +578,7 @@ public final class ModSchools {
     public static final ResourceLocation CHRONOMANCY_RESOURCE = ArcanesOublies.id("chronomancy");
     public static final TagKey<Item> CHRONOMANCY_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("chronomancy_focus"));
     public static final ResourceKey<DamageType> CHRONOMANCY_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("chronomancy_magic"));
-    public static final int CHRONOMANCY_COLOR = 0x9FD8F0;
+    public static final int CHRONOMANCY_COLOR = 0xFFC05A;
 
     public static final DeferredHolder<SchoolType, SchoolType> CHRONOMANCY = SCHOOLS.register(CHRONOMANCY_RESOURCE.getPath(), () -> new SchoolType(
             CHRONOMANCY_RESOURCE,

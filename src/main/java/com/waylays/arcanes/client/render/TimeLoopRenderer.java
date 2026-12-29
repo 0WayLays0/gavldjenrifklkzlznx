@@ -1,7 +1,6 @@
 package com.waylays.arcanes.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.waylays.arcanes.entity.cosmos.TimeLoop;
 import com.waylays.arcanes.spells.cosmos.Cosmos;
@@ -54,30 +53,7 @@ public class TimeLoopRenderer extends EntityRenderer<TimeLoop> {
         poseStack.translate(0, target.getBbHeight() * .55f, 0);
         poseStack.mulPose(Axis.YP.rotationDegrees(age * 1.2f));
         poseStack.mulPose(Axis.XP.rotationDegrees(8 * Mth.sin(age * .05f)));
-        VertexConsumer stroke = buffer.getBuffer(SpellRenderTypes.glow(GlyphRender.STROKE));
-        int gold = RuneRender.additive(Cosmos.GOLD, .9f * appear);
-        int dim = RuneRender.additive(Cosmos.GOLD, .4f * appear);
-        int n = 60;
-        for (int k = 0; k < n; k++) {
-            float a0 = k * Mth.TWO_PI / n, a1 = (k + 1) * Mth.TWO_PI / n;
-            Vec3 p0 = new Vec3(Mth.cos(a0) * radius, 0, Mth.sin(a0) * radius);
-            Vec3 p1 = new Vec3(Mth.cos(a1) * radius, 0, Mth.sin(a1) * radius);
-            GlyphRender.beam(stroke, poseStack.last(), p0, p1, .07f, gold);
-            boolean hour = k % 5 == 0;
-            float in = hour ? .2f : .09f;
-            GlyphRender.beam(stroke, poseStack.last(), p0, p0.scale(1 - in / radius), hour ? .06f : .025f, hour ? gold : dim);
-            // The sweep of the loop: an arc of orange behind its hand
-            float t = (float) k / n;
-            if (t <= sweep) {
-                float trail = 1 - (sweep - t) * 2.5f;
-                if (trail > 0) {
-                    GlyphRender.beam(stroke, poseStack.last(), p0.scale(1.06), p1.scale(1.06), .22f * trail, RuneRender.additive(Cosmos.ORANGE, .8f * trail * appear));
-                }
-            }
-        }
-        float ha = sweep * Mth.TWO_PI;
-        Vec3 hand = new Vec3(Mth.cos(ha) * radius * 1.12f, 0, Mth.sin(ha) * radius * 1.12f);
-        GlyphRender.beam(stroke, poseStack.last(), hand.scale(.7), hand, .09f, RuneRender.additive(Cosmos.CREAM, appear));
+        TimeArt.ring(poseStack, buffer, radius, sweep, false, appear);
         // A bead for each loop still to come
         int left = Math.max(0, loop.getLoops() - done);
         for (int k = 0; k < left; k++) {
