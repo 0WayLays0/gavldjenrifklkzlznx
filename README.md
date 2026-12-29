@@ -399,8 +399,9 @@ lapis-lazuli.
 ### Magie du Lotus
 
 Le lotus qui sort pur de la vase : pétales tranchants, étang sacré, racines et graines, la lumière de son cœur. Les
-fleurs sont de vrais lotus en 3D (anneaux de pétales galbés, blancs à la base et rosissant vers la pointe, veinés, autour
-d'un cœur d'étamines dorées et d'une tête à graines), avec leurs grandes feuilles rondes. Livre : **Codex du Lotus**
+fleurs sont des lotus en **blocs et en pixels**, comme le jeu : pétales pliés en deux, blancs à la base et roses à la pointe,
+**bordés d'or**, un reflet qui les parcourt, étamines en cubes dorés, grandes feuilles rondes à encoche ; autour, mandalas roses
+et or au sol, étoiles qui scintillent, colonnes de lumière carrées (`tools/lotus_assets.py`, `client/render/lotus/`). Livre : **Codex du Lotus**
 (soie rose, un lotus sur une feuille de jade) ; focus : nénuphar, pétales roses, tulipe rose, pousse de cerisier.
 
 | Sort | Effet |

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Lotus Magic art: the lotus petal (white at its root blushing pink to its tip, veined), the round lotus leaf, the top of
-the seed head with its seeds, plain fibre for stems and stamens, the knotted root's skin, black mud, the mandala of
-lotus petals (a glow mask), the spell icons, the Lotus Codex (icon and 3D book texture) and its affinity ring.
+"""Lotus Magic art, all of it in square pixels: the petal and the gold that trims it, the round leaf, the top of the seed
+head, fibre for stems and stamens, the knotted root's skin, mud and the mire, the pond and the light on it, the mandalas,
+the halo, the star a jewel throws, flames and pillars of light, the spell icons, the Lotus Codex (icon and 3D book texture) and its affinity ring.
 
 Called by gen_assets.py (run that one). Original art, drawn here from noise and strokes.
 """
@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 import gen_assets as g
-from water_assets import _tnoise, _quant, _rgba, _ramp
+import pixel_kit as pk
 
 #: Petal white, blush, the school's pink, deep rose, the gold of the heart, leaf greens, mud.
 WHITE = (255, 248, 250)
@@ -28,204 +28,311 @@ NIGHT = (46, 18, 38)
 MUD = (52, 38, 26)
 
 
-def _lerp3(a, b, t):
-    t = np.clip(t, 0, 1)[..., None]
-    return np.array(a, dtype=np.float32) * (1 - t) + np.array(b, dtype=np.float32) * t
-
-
 # ------------------------------------------------------------------------------------------------------ textures
+# Drawn pixel by pixel from short ramps, as the game draws its own: hard edges, no blur.
+
+PETAL_RAMP = pk.ramp("a3275f", "c83c7a", "e35a97", "f283b4", "f9a9cd", "fdcbe1", "ffe4ef", "fff6f2", "fdf3d6")
+GOLD_RAMP = pk.ramp("7a4312", "a9671c", "d0922c", "f0bd4a", "ffe07c", "fff6c4")
+LEAF_RAMP = pk.ramp("12352b", "1b4a34", "27633d", "378048", "52a058", "86c46e", "c6e69a")
+WATER_RAMP = pk.ramp("155a66", "1d7680", "2b959a", "46b4b0", "7fd6cb", "c4f4e6")
+MUD_RAMP = pk.ramp("1c130d", "2b1d13", "3b291a", "4c3622", "62472d", "80613f")
+ROOT_RAMP = pk.ramp("6b4a34", "8c6547", "ae8560", "cda67c", "e6c89c", "f6e4c0")
+LILAC_RAMP = pk.ramp("7d2a63", "b84488", "e36bae", "f79dcb", "ffcde4", "fff2f8")
+
+
+def _put(img, x, y, c, a=255):
+    img.putpixel((x, y), tuple(int(k) for k in c[:3]) + (a,))
+
 
 def petal_texture():
-    """64 x 128: a lotus petal, its root along the top (V = 0) and its tip at the bottom. Creamy white at the root,
-    white, then blushing pink and deep rose at the tip, the pink creeping down its edges; fine veins running from the
-    root and meeting at the tip; a faint sheen down its middle."""
-    W, H = 64, 128
-    ys, xs = np.mgrid[0:H, 0:W].astype(np.float32)
-    u, v = (xs + .5) / W, (ys + .5) / H
-    across = np.abs(u * 2 - 1)
-    n = _tnoise(W, H, (8, 16), 1501)
-    t = v + .28 * across ** 2 + .06 * (n - .5)
-    col = _lerp3((236, 240, 214), WHITE, t / .22)
-    col = np.where((t > .22)[..., None], _lerp3(WHITE, BLUSH, (t - .22) / .28), col)
-    col = np.where((t > .5)[..., None], _lerp3(BLUSH, PINK, (t - .5) / .3), col)
-    col = np.where((t > .8)[..., None], _lerp3(PINK, ROSE, (t - .8) / .25), col)
-    # Veins: from the root, fanning, meeting again at the tip
-    veins = np.zeros((H, W), np.float32)
-    for k in range(-5, 6):
-        x = .5 + k / 11 * np.sin(np.pi * np.clip(v, 0, 1) ** .8) * .95
-        veins = np.maximum(veins, np.exp(-((u - x) / .012) ** 2) * (.5 + .5 * np.sin(np.pi * v)))
-    col = col * (1 - .16 * veins[..., None]) + np.array(ROSE, np.float32) * (.1 * veins[..., None])
-    sheen = np.exp(-((u - .5) / .08) ** 2) * (1 - v) * .12
-    col = np.clip(col + 255 * sheen[..., None], 0, 255)
-    return _rgba(col, np.full((H, W), 255.0))
+    """32 x 32. The left half is a petal, its root at the top: cream, white, then pink deepening by steps to its tip, a pale
+    keel down its middle and a vein on either side. The right half is the gold its edge is trimmed with."""
+    img = Image.new("RGBA", (32, 32))
+    rng = random.Random(1501)
+    # Which colour of the ramp each row is
+    rows = [8, 8, 7, 7, 7, 7, 6, 7, 6, 6, 6, 5, 6, 5, 5, 5, 4, 5, 4, 4, 4, 3, 4, 3, 3, 3, 2, 3, 2, 2, 1, 1]
+    for y in range(32):
+        for x in range(16):
+            far = abs(x - 7.5)
+            k = rows[min(31, y + (1 if far > 5 else 0) + (1 if far > 6.5 else 0))]
+            if far < 1:
+                k += 1
+            elif int(far) == 3 and y > 5 and (y + x) % 7 != 0:
+                k -= 1
+            elif rng.random() < .10:
+                k += rng.choice((-1, 1))
+            _put(img, x, y, PETAL_RAMP[max(0, min(7 if y > 4 else 8, k))])
+        for x in range(16, 32):
+            k = 3 + (1 if (x + y) % 5 == 0 else 0) + (1 if (x * 3 + y) % 16 == 0 else 0) - (1 if rng.random() < .16 else 0)
+            _put(img, x, y, GOLD_RAMP[k])
+    return img
 
 
 def leaf_texture():
-    """128 x 128: a round lotus leaf seen from above, blue-green, a pale spot at its heart where the stalk meets it,
-    veins running out from there and forking toward its rim, a darker rim, beads of wax shining here and there. Clear
-    outside its circle."""
-    S = 128
-    ys, xs = np.mgrid[0:S, 0:S].astype(np.float32)
-    x, y = (xs + .5) / S * 2 - 1, (ys + .5) / S * 2 - 1
-    r = np.hypot(x, y)
-    a = np.arctan2(y, x)
-    n = _tnoise(S, S, (8, 8), 1511)
-    fine = _tnoise(S, S, (32, 32), 1512)
-    base = _lerp3(LEAF_DARK, LEAF, .55 + .35 * n)
-    base = base * (.92 + .16 * fine[..., None])
-    # Veins: 19 out from the heart, each forking half way
-    vein = np.zeros_like(r)
-    for k in range(19):
-        ak = k / 19 * 2 * math.pi
-        for fork in (-.09, 0, .09):
-            start = 0 if fork == 0 else .45
-            d = np.angle(np.exp(1j * (a - ak - fork * np.clip((r - start) / (1 - start), 0, 1))))
-            w = .022 * (1.2 - r)
-            vein = np.maximum(vein, np.exp(-(d * r / np.maximum(w, .005)) ** 2) * (r > start) * (1 if fork == 0 else .7))
-    col = base + (np.array(LEAF_LIGHT, np.float32) - base) * (.75 * vein[..., None])
-    # The pale heart, the darker rim
-    heart = np.exp(-(r / .1) ** 2)
-    col = col + (np.array((206, 220, 170), np.float32) - col) * heart[..., None]
-    rim = np.clip((r - .86) / .12, 0, 1)
-    col = col * (1 - .35 * rim[..., None])
-    # Beads of wax catching the light
-    rnd = np.random.default_rng(1513)
-    for _ in range(36):
-        bx, by = rnd.random() * 1.6 - .8, rnd.random() * 1.6 - .8
-        if math.hypot(bx, by) > .85:
-            continue
-        d = np.hypot(x - bx, y - by)
-        col = col + 90 * np.exp(-(d / .018) ** 2)[..., None]
-    alpha = np.where(r < .99, 255, 0).astype(np.float32)
-    return _rgba(np.clip(col, 0, 255), alpha)
-
-
-#: The pits of the seed head (in pairs, fractions of its radius): as LotusMesh.PITS.
-PITS = [(0.0, 0.0)] + [(math.cos(i * math.tau / 6) * .38, math.sin(i * math.tau / 6) * .38) for i in range(6)] + \
-       [(math.cos((i + .5) * math.tau / 10) * .74, math.sin((i + .5) * math.tau / 10) * .74) for i in range(10)]
+    """32 x 32: a round lotus leaf from above, a notch cut to its heart, veins of paler green forking to its lifted rim."""
+    n = 32
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    grain = pk.face([(i, 0, 0) for i in range(7)], 1511, 32, 6, .5, 1.0, .42)
+    for y in range(n):
+        for x in range(n):
+            u, v = x - 15.5, y - 15.5
+            r, a = math.hypot(u, v), math.atan2(v, u)
+            edge = 15.4 + .5 * math.sin(a * 9)
+            if r > edge or (abs(a) < .16 and r > 2.5):
+                continue
+            k = max(1, min(4, grain.getpixel((x, y))[0]))
+            spoke = (a / math.tau * 14) % 1
+            if min(spoke, 1 - spoke) * r * math.tau / 14 < .52 and r > 2:
+                k = 5 if r < 11 else 4
+            if r > edge - 1.4:
+                k = 5 if (v < 0) == (u < 4) else 2
+            elif r > edge - 2.6:
+                k = 1
+            if r < 2.4:
+                k = 6
+            _put(img, x, y, LEAF_RAMP[k])
+    return img
 
 
 def pod_texture():
-    """64 x 64: the flat top of a lotus seed head: spongy yellow-green, seventeen pits, a green seed sitting in each,
-    a darker ring at its edge. Clear outside its circle."""
-    S = 64
-    ys, xs = np.mgrid[0:S, 0:S].astype(np.float32)
-    x, y = (xs + .5) / S * 2 - 1, (ys + .5) / S * 2 - 1
-    r = np.hypot(x, y)
-    n = _tnoise(S, S, (16, 16), 1521)
-    col = _lerp3((176, 186, 96), (222, 226, 132), .4 + .5 * n)
-    col = col * (1 - .3 * np.clip((r - .82) / .16, 0, 1))[..., None]
-    for px, py in PITS:
-        d = np.hypot(x - px, y - py)
-        pit = np.clip(1 - (d - .11) / .03, 0, 1)
-        col = col * (1 - .55 * pit[..., None])
-        seed = np.clip(1 - (d - .085) / .02, 0, 1)
-        shade = np.clip(.65 + .5 * ((px - x) + (py - y)) / .1, .3, 1.3)
-        col = col * (1 - seed[..., None]) + (np.array((126, 156, 64), np.float32) * shade[..., None]) * seed[..., None]
-    alpha = np.where(r < .995, 255, 0).astype(np.float32)
-    return _rgba(np.clip(col, 0, 255), alpha)
+    """16 x 16: the flat top of a seed head, yellow-green, its seeds in their dark pits."""
+    r = pk.ramp("3f4a1c", "6d7d2c", "9aab42", "c2cd62", "e2e78e", "f7f6c0")
+    img = pk.face(r[2:5], 1521, 16, 4, .4)
+    for x, y in ((7, 7), (3, 3), (11, 3), (3, 11), (11, 11), (7, 2), (7, 12), (2, 7), (12, 7)):
+        for j in range(3):
+            for i in range(3):
+                corner = i != 1 and j != 1
+                _put(img, x + i, y + j, r[0] if not corner and (i, j) != (1, 1) else r[4] if (i, j) == (1, 1) else r[1])
+    for k in range(16):
+        for q in ((k, 0), (0, k)):
+            _put(img, *q, r[5])
+        for q in ((k, 15), (15, k)):
+            _put(img, *q, r[1])
+    return img
 
 
 def fibre_texture():
-    """32 x 64, tiling: plain near-white fibres running down it (V), for stems, stamens and seeds, tinted in game."""
-    W, H = 32, 64
-    streak = _tnoise(W, H, (16, 2), 1531)
-    fine = _tnoise(W, H, (32, 8), 1532)
-    t = np.clip(.84 + .12 * streak + .06 * (fine - .5), 0, 1)
-    return _rgba(np.dstack([t * 255] * 3), np.full((H, W), 255.0))
+    """16 x 16: near-white fibres running down it, for stems, stamens and seeds, tinted in game."""
+    img = Image.new("RGBA", (16, 16))
+    rng = random.Random(1531)
+    cols = [rng.choice((206, 224, 240, 252)) for _ in range(16)]
+    for y in range(16):
+        for x in range(16):
+            v = cols[x] - (22 if rng.random() < .16 else 0)
+            _put(img, x, y, (v, v, v))
+    return img
 
 
 def root_texture():
-    """64 x 64, tiling: the skin of the lotus root, pale tan, faint streaks running along it, brown speckles and
-    darker scars."""
-    S = 64
-    streak = _tnoise(S, S, (16, 4), 1541)
-    n = _tnoise(S, S, (8, 8), 1542)
-    col = _lerp3((206, 176, 134), (244, 226, 196), .4 + .4 * streak + .2 * n)
-    rnd = np.random.default_rng(1543)
-    ys, xs = np.mgrid[0:S, 0:S].astype(np.float32)
-    for _ in range(40):
-        cx, cy, rr = rnd.random() * S, rnd.random() * S, .6 + rnd.random() * 1.6
-        d = np.hypot((xs - cx + S / 2) % S - S / 2, ((ys - cy + S / 2) % S - S / 2) * .6)
-        col = col * (1 - .16 * np.exp(-(d / rr) ** 2))[..., None]
-    return _rgba(np.clip(col, 0, 255), np.full((S, S), 255.0))
+    """16 x 16: the skin of the lotus root, pale, ringed with brown scars, a hair root's mark here and there."""
+    img = pk.face(ROOT_RAMP[2:6], 1541, 16, 5, .4, 1.1, .55)
+    rng = random.Random(1542)
+    for x in range(16):
+        for y, k in ((0, 0), (1, 1), (8, 2)):
+            if y != 8 or x % 5 != 0:
+                _put(img, x, y, ROOT_RAMP[k + (1 if rng.random() < .25 else 0)])
+    for _ in range(5):
+        x, y = rng.randrange(16), rng.randrange(3, 15)
+        _put(img, x, y, ROOT_RAMP[0])
+    return img
 
 
 def mud_texture():
-    """64 x 64, tiling: black mud, wet and glistening in patches, a few pale pebbles sunk in it."""
-    S = 64
-    n = _tnoise(S, S, (6, 6), 1551)
-    fine = _tnoise(S, S, (24, 24), 1552)
-    col = _lerp3((30, 22, 16), (78, 60, 42), .3 + .5 * n + .2 * fine)
-    wet = np.clip((n - .55) / .2, 0, 1) * np.clip((fine - .5) / .3, 0, 1)
-    col = col + 70 * wet[..., None]
-    rnd = np.random.default_rng(1553)
-    ys, xs = np.mgrid[0:S, 0:S].astype(np.float32)
-    for _ in range(9):
-        cx, cy, rr = rnd.random() * S, rnd.random() * S, 1 + rnd.random() * 1.5
-        d = np.hypot((xs - cx + S / 2) % S - S / 2, (ys - cy + S / 2) % S - S / 2)
-        peb = np.clip(1 - (d - rr) / .8, 0, 1)
-        col = col * (1 - peb[..., None]) + np.array((128, 116, 98), np.float32) * peb[..., None]
-    return _rgba(np.clip(col, 0, 255), np.full((S, S), 255.0))
+    """16 x 16: wet black mud."""
+    return pk.face(MUD_RAMP[:5], 1551, 16, 4, .45, 1.1, .45)
 
 
-def _petal_outline(cx, cy, r0, r1, theta, half):
-    """A pointed lotus petal in a mandala, from radius r0 to r1 at angle theta, half as wide as {half} (radians)."""
+def _blob(n, seed, ragged, colour):
+    """A pool seen from above, n x n, its rim ragged by whole pixels: ``colour(x, y, r)`` with r from 0 at its middle to 1 at
+    its rim, or None."""
+    rng = random.Random(seed)
+    waves = [(k, rng.random() * math.tau, ragged / k ** .5) for k in (3, 5, 8, 13)]
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    c = n / 2 - .5
+    for y in range(n):
+        for x in range(n):
+            u, v = (x - c) / c, (y - c) / c
+            a = math.atan2(v, u)
+            edge = 1 - 2 * ragged + sum(w * math.sin(k * a + q) for k, q, w in waves) * .55
+            r = math.hypot(u, v) / edge
+            if r <= 1:
+                got = colour(x, y, r)
+                if got:
+                    img.putpixel((x, y), tuple(got[0]) + (got[1],))
+    return img
+
+
+def mire_texture():
+    """96 x 96: the pool of mud, darker and wetter to its middle, its rim crusted paler."""
+    n = 96
+    grain = np.kron(np.ones((3, 3)), pk._smooth(32, 8, np.random.default_rng(1552)))
+    rng = random.Random(1553)
+
+    def colour(x, y, r):
+        k = 1 + int(grain[y, x] * 3.2 + (rng.random() - .5) * .9)
+        if r > .94:
+            return MUD_RAMP[5 if rng.random() < .5 else 4], 255
+        if r > .88:
+            return MUD_RAMP[1], 255
+        if r < .7 and grain[y, x] > .72:
+            return ((92, 104, 92), 255) if rng.random() < .16 else (MUD_RAMP[0], 255)
+        return MUD_RAMP[max(0, min(4, k))], 255
+    return _blob(n, 1554, .05, colour)
+
+
+def pond_texture():
+    """128 x 128: still water from above: deep jade at its middle, stepping paler to its rim, a line of foam at the edge."""
+    n = 128
+    grain = np.kron(np.ones((4, 4)), pk._smooth(32, 8, np.random.default_rng(1561)))
+
+    def colour(x, y, r):
+        if r > .965:
+            return WATER_RAMP[5], 235
+        if r > .93:
+            return WATER_RAMP[4], 215
+        k = int(max(0, min(3, r * 3.4 + (grain[y, x] - .5) * 2.0)))
+        return WATER_RAMP[k], 205 - 12 * k
+    return _blob(n, 1562, .028, colour)
+
+
+def ripples_texture(seed):
+    """128 x 128, near-white on nothing: the net of light that lies on still water, in short stepped lines."""
+    n = 128
+    a, b = pk._smooth(n, 11, np.random.default_rng(seed)), pk._smooth(n, 11, np.random.default_rng(seed + 9))
+    d = np.abs(a - b)
+
+    def colour(x, y, r):
+        if r > .92 or d[y, x] > .035:
+            return None
+        return (255, 255, 255), 230 if d[y, x] < .016 else 120
+    return _blob(n, 1562, .028, colour)
+
+
+def _petal_points(m, r0, r1, a, half):
+    """The outline of a petal of a mandala: from r0 out to r1 (fractions), at angle a, half as wide as ``half`` radians."""
     left, right = [], []
-    for i in range(17):
-        t = i / 16
+    for i in range(13):
+        t = i / 12
+        w = half * math.sin(math.pi * t ** .8) ** .8
         r = r0 + (r1 - r0) * t
-        w = half * math.sin(math.pi * t ** .8) ** .7
-        left.append((cx + math.cos(theta - w) * r, cy + math.sin(theta - w) * r))
-        right.append((cx + math.cos(theta + w) * r, cy + math.sin(theta + w) * r))
+        left.append(m.at(r, a - w))
+        right.append(m.at(r, a + w))
     return left + right[::-1]
 
 
 def mandala_texture():
-    """256 x 256 glow mask (white on black): a mandala of lotus petals: a seed head at the middle, a ring of eight
-    petals, then sixteen, then twenty-four, each veined down its middle, circles and rings of beads between them."""
-    S = 1024
-    img = Image.new("L", (S, S), 0)
-    d = ImageDraw.Draw(img)
-    c = S / 2
-    R = S / 2 * .98
-    lw = 7
+    """160 x 160: the mandala of the lotus: three crowns of petals one outside the other, rings of beads between them."""
+    m = pk.Mark(160)
+    for count, r0, r1, half, turn, fill in ((16, .70, .97, .17, 0, 90), (16, .62, .86, .15, .5, 60), (12, .40, .64, .22, 0, 90), (8, .14, .40, .34, 0, 110)):
+        for k in range(count):
+            pts = _petal_points(m, r0, r1, (k + turn) * math.tau / count, half)
+            m.fill(pts, fill)
+            m.line(pts, 1, 255, closed=True)
+            a = (k + turn) * math.tau / count
+            m.line([m.at(r0 + (r1 - r0) * .25, a), m.at(r0 + (r1 - r0) * .7, a)], 1, 200)
+    for r, beads in ((.655, 48), (.40, 32)):
+        m.ring(r, 1, 230)
+        for k in range(beads):
+            m.dot(*m.at(r + .022, (k + .5) * math.tau / beads), 2, 255)
+    m.ring(.985, 1, 255)
+    return m.done(LILAC_RAMP)
 
-    def circle(r, w=lw, fill=None):
-        d.ellipse((c - r, c - r, c + r, c + r), outline=255, width=w, fill=fill)
 
-    circle(R * .07, fill=200)
-    for k in range(7):
-        a = k * math.tau / 7
-        d.ellipse((c + math.cos(a) * R * .04 - 7, c + math.sin(a) * R * .04 - 7, c + math.cos(a) * R * .04 + 7, c + math.sin(a) * R * .04 + 7), fill=0)
-    circle(R * .1)
-    for ring, (n, r0, r1, off) in enumerate(((8, .1, .34, 0), (16, .3, .55, .5), (24, .58, .8, 0))):
-        for k in range(n):
-            theta = (k + off) * math.tau / n
-            half = math.tau / n * .55
-            pts = _petal_outline(c, c, R * r0, R * r1, theta, half)
-            d.line(pts + [pts[0]], fill=255, width=lw)
-            d.line([(c + math.cos(theta) * R * (r0 + .03), c + math.sin(theta) * R * (r0 + .03)),
-                    (c + math.cos(theta) * R * (r1 - .04), c + math.sin(theta) * R * (r1 - .04))], fill=150, width=lw - 3)
-            tip = (c + math.cos(theta) * R * (r1 + .02), c + math.sin(theta) * R * (r1 + .02))
-            d.ellipse((tip[0] - 5, tip[1] - 5, tip[0] + 5, tip[1] + 5), fill=255)
-    circle(R * .57, lw - 2)
-    circle(R * .84)
-    for k in range(64):
-        a = k * math.tau / 64
-        x, y = c + math.cos(a) * R * .9, c + math.sin(a) * R * .9
-        rr = 9 if k % 2 == 0 else 5
-        d.ellipse((x - rr, y - rr, x + rr, y + rr), fill=255)
-    circle(R * .96, lw + 2)
-    circle(R * .99, lw - 3)
-    glow = img.filter(ImageFilter.GaussianBlur(10))
-    arr = np.maximum(np.asarray(img, np.float32), np.asarray(glow, np.float32) * 1.6)
-    arr = np.clip(arr, 0, 255).astype(np.uint8)
-    small = Image.fromarray(arr, "L").resize((256, 256), Image.LANCZOS)
-    rgb = Image.merge("RGB", [small, small, small])
-    rgba = rgb.convert("RGBA")
-    rgba.putalpha(255)
-    return rgba
+def heart_mandala_texture():
+    """96 x 96: the golden mandala that turns the other way at its heart: a flower of eight, a star, a ring of beads."""
+    m = pk.Mark(96)
+    for k in range(8):
+        pts = _petal_points(m, .34, .94, k * math.tau / 8, .30)
+        m.line(pts, 1, 255, closed=True)
+        m.line(_petal_points(m, .44, .78, k * math.tau / 8, .14), 1, 190, closed=True)
+        m.dot(*m.at(.86, (k + .5) * math.tau / 8), 3, 255)
+    m.ring(.32, 1, 255)
+    m.ring(.97, 1, 255)
+    m.poly(4, .29, 0, 1, 230)
+    m.poly(4, .29, math.pi / 4, 1, 230)
+    return m.done(GOLD_RAMP)
+
+
+def halo_texture():
+    """64 x 64: the halo: a ring of gold, twelve long rays and twelve small petals round it, beads between."""
+    m = pk.Mark(64)
+    m.ring(.52, 2, 255)
+    m.ring(.42, 1, 190)
+    for k in range(12):
+        a = k * math.tau / 12
+        pts = _petal_points(m, .58, .98 if k % 2 == 0 else .82, a, .13)
+        m.fill(pts, 150)
+        m.line(pts, 1, 255, closed=True)
+        m.dot(*m.at(.66, a + math.pi / 12), 2, 255)
+    return m.done(GOLD_RAMP)
+
+
+def ring_texture():
+    """96 x 96, white: a ring one pixel thick, a fainter one inside it, for ripples and shocks."""
+    n = 96
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    for y in range(n):
+        for x in range(n):
+            r = math.hypot(x - 47.5, y - 47.5)
+            a = 255 if 46.2 < r <= 47.5 else 110 if 45 < r <= 46.2 else 90 if 41.5 < r <= 42.6 else 0
+            if a:
+                img.putpixel((x, y), (255, 255, 255, a))
+    return img
+
+
+def glint_texture():
+    """11 x 11, white: a star of four points, as a jewel throws one."""
+    img = Image.new("RGBA", (11, 11), (0, 0, 0, 0))
+    for y in range(11):
+        for x in range(11):
+            u, v = abs(x - 5), abs(y - 5)
+            if u == 0 or v == 0:
+                a = (255, 255, 255, 220, 150, 70)[max(u, v)]
+            elif u + v == 2:
+                a = 200
+            elif u + v == 3:
+                a = 70
+            else:
+                continue
+            img.putpixel((x, y), (255, 255, 255, a))
+    return img
+
+
+def shine_texture():
+    """16 x 16: near white, for beams of light."""
+    return pk.face(pk.ramp("e4e4e4", "f2f2f2", "ffffff"), 1571, 16, 5, .5)
+
+
+def pillar_texture():
+    """16 x 32, white: a side of a pillar of light, whole at its foot (the bottom) and thinning by steps toward its top."""
+    img = Image.new("RGBA", (16, 32), (0, 0, 0, 0))
+    rng = random.Random(1572)
+    tall = [rng.random() for _ in range(16)]
+    for y in range(32):
+        for x in range(16):
+            up = 1 - y / 31
+            a = 1 - max(0, up - .15 * tall[x]) * (1.02 + .35 * tall[x])
+            a = round(max(0, min(1, a)) * 7) / 7
+            if a > 0:
+                img.putpixel((x, y), (255, 255, 255, int(255 * a)))
+    return img
+
+
+def flame_texture():
+    """16 x 32: a small flame, two frames of it one over the other: rose at its edge, gold, white at its heart."""
+    ramp = pk.ramp("c83c7a", "ff7a4a", "ffb03c", "ffe07c", "fffbe0")
+    img = Image.new("RGBA", (16, 32), (0, 0, 0, 0))
+    shapes = ([(1, 1), (1, 1), (0, 2), (0, 2), (-1, 3), (-1, 4), (0, 4), (0, 5), (1, 5), (0, 5), (0, 4), (0, 3)],
+              [(-1, 1), (-1, 2), (0, 2), (1, 3), (1, 3), (0, 4), (0, 5), (0, 5), (-1, 5), (0, 5), (0, 4), (0, 3)])
+    for f, rows in enumerate(shapes):
+        for j, (shift, half) in enumerate(rows):
+            y = f * 16 + 3 + j
+            for x in range(16):
+                d = abs(x - 7.5 - shift)
+                if d < half:
+                    inner = (half - d) * 1.1 + (j - 5) * .16
+                    _put(img, x, y, ramp[max(0, min(4, int(inner)))])
+    return img
 
 
 # ------------------------------------------------------------------------------------------------------- icons
@@ -314,6 +421,11 @@ def mire_roots_icon():
         _lotus(d, img, S, .5, .52, .22, .7)
         g.glow_spot(img, .5 * S, .4 * S, .14 * S, GOLD, .5)
     return _icon(draw, .5, .5, (50, 40, 50))
+
+
+#: The pits of the seed head (in pairs, fractions of its radius).
+PITS = [(0.0, 0.0)] + [(math.cos(i * math.tau / 6) * .38, math.sin(i * math.tau / 6) * .38) for i in range(6)] + \
+       [(math.cos((i + .5) * math.tau / 10) * .74, math.sin((i + .5) * math.tau / 10) * .74) for i in range(10)]
 
 
 def seed_pod_icon():
@@ -417,6 +529,13 @@ def affinity_ring_lotus():
     ], {"o": NIGHT, "h": (255, 244, 220), "l": GOLD, "b": (210, 150, 60), "s": (130, 80, 30), "v": PINK, "P": ROSE, "W": PINK, "Y": GOLD})
 
 
+def _lit(img):
+    """The same picture for light, which is added to what lies behind it: what was faint is made dark."""
+    a = np.asarray(img).astype(float)
+    out = np.dstack([a[..., :3] * a[..., 3:] / 255, np.where(a[..., 3] > 0, 255, 0)])
+    return Image.fromarray(out.astype(np.uint8), "RGBA")
+
+
 def main():
     g.save(petal_texture(), "textures/entity/lotus/petal.png")
     g.save(leaf_texture(), "textures/entity/lotus/leaf.png")
@@ -425,6 +544,17 @@ def main():
     g.save(root_texture(), "textures/entity/lotus/root.png")
     g.save(mud_texture(), "textures/entity/lotus/mud.png")
     g.save(mandala_texture(), "textures/entity/lotus/mandala.png")
+    g.save(heart_mandala_texture(), "textures/entity/lotus/heart_mandala.png")
+    g.save(mire_texture(), "textures/entity/lotus/mire.png")
+    g.save(pond_texture(), "textures/entity/lotus/pond.png")
+    g.save(_lit(ripples_texture(1563)), "textures/entity/lotus/ripples_0.png")
+    g.save(_lit(ripples_texture(1583)), "textures/entity/lotus/ripples_1.png")
+    g.save(halo_texture(), "textures/entity/lotus/halo.png")
+    g.save(_lit(ring_texture()), "textures/entity/lotus/ring.png")
+    g.save(_lit(glint_texture()), "textures/entity/lotus/glint.png")
+    g.save(shine_texture(), "textures/entity/lotus/shine.png")
+    g.save(pillar_texture(), "textures/entity/lotus/pillar.png")
+    g.save(flame_texture(), "textures/entity/lotus/flame.png")
     for name, icon in ICONS:
         g.save(icon(), f"textures/gui/spell_icons/{name}.png")
     g.save(affinity_ring_lotus(), "textures/item/affinity_ring_lotus.png")

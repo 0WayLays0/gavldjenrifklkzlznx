@@ -252,9 +252,12 @@ public class TrapScene extends SpellEffectEntity {
                 return;
             }
         }
-        List<LivingEntity> near = enemies(level, kind == Kind.WIRE ? WIRE_HALF + .8 : kind == Kind.DART ? .9 : REACH, caster);
+        List<LivingEntity> near = enemies(level, kind == Kind.WIRE ? WIRE_HALF + 1.2 : kind == Kind.DART ? 1.8 : REACH, caster);
+        // (measured to the middle of their body, a block up: who treads on these two is told by their feet)
         if (kind == Kind.WIRE) {
             near = near.stream().filter(this::onWire).toList();
+        } else if (kind == Kind.DART) {
+            near = near.stream().filter(this::onDart).toList();
         }
         if (near.isEmpty()) {
             return;
@@ -336,6 +339,12 @@ public class TrapScene extends SpellEffectEntity {
         double along = x * Mth.cos(yaw) + z * Mth.sin(yaw), off = Math.abs(-x * Mth.sin(yaw) + z * Mth.cos(yaw));
         double wide = e.getBbWidth() / 2;
         return Math.abs(along) <= WIRE_HALF + wide && off <= WIRE_NEAR + wide * .5 && e.getY() - getY() < .6;
+    }
+
+    /** Whether they stand on the dart: their feet within a small step of it. */
+    private boolean onDart(LivingEntity e) {
+        double x = e.getX() - getX(), z = e.getZ() - getZ(), reach = .55 + e.getBbWidth() / 2;
+        return x * x + z * z <= reach * reach && Math.abs(e.getY() - getY()) < .6;
     }
 
     /** The two nobody saw: a little hurt, a short curse; and now everyone sees what it was. */
