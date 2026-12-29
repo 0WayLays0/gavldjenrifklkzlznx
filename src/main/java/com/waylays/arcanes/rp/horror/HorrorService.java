@@ -46,9 +46,18 @@ public final class HorrorService {
 
     static {
         List<Step> steps = new ArrayList<>();
-        // Steps coming up from behind, closer each time, then stopping right there
-        for (int i = 0; i < 7; i++) {
-            steps.add(new Step(i * 8, "block.wood.step", .9f, .8f + (i % 2) * .08f, 8 - i * 1.1f, i % 2 == 0 ? .35f : -.35f, -1.5f));
+        // Someone heavy on an old floor, coming up from behind: slow, never quite even, hardly heard at first. Each step is a boot on hollow
+        // boards and the weight that follows it; a board creaks under two of them. They stop. Then one more, right there.
+        int[] when = {0, 14, 27, 42, 55, 70, 83, 122};
+        float[] high = {.86f, .80f, .88f, .79f, .85f, .82f, .87f, .74f};
+        for (int i = 0; i < when.length; i++) {
+            boolean last = i == when.length - 1;
+            float near = i / (float) (when.length - 1), behind = last ? 1.1f : 9.5f - 7.2f * near, side = i % 2 == 0 ? .28f : -.28f;
+            steps.add(new Step(when[i], "block.nether_wood.step", .30f + .60f * near, high[i], behind, side, -1.5f));
+            steps.add(new Step(when[i] + 1, "block.deepslate.step", .16f + .34f * near, .52f + .04f * (i % 3), behind, side, -1.5f));
+            if (i == 3 || last) {
+                steps.add(new Step(when[i] + 3, "block.barrel.open", .10f + .10f * near, .52f, behind, side, -1.5f));
+            }
         }
         SOUNDS.put("pas", List.copyOf(steps));
         SOUNDS.put("toc", List.of(new Step(0, "entity.zombie.attack_wooden_door", .35f, 1.7f, 3.5f, 0, -.3f),
