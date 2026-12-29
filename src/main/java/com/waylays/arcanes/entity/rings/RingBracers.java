@@ -13,7 +13,35 @@ public final class RingBracers {
     public static final int LINGER = 100;
     private static final Map<Integer, Long> LAST = new HashMap<>();
 
+    /** How many rings the spells of each body have taken from its forearms, and at which game time that was counted. */
+    private static final Map<Integer, long[]> TAKEN = new HashMap<>();
+
     private RingBracers() {}
+
+    /** A spell of {@code entityId}'s has {@code rings} of its rings, this game time (several spells at once add up). */
+    public static void taken(int entityId, long gameTime, int rings) {
+        long[] had = TAKEN.computeIfAbsent(entityId, k -> new long[3]);
+        if (had[0] != gameTime) {
+            // {when, how many so far this time, how many the time before}: a count still being made is not shown low
+            had[2] = had[0] == gameTime - 1 ? had[1] : 0;
+            had[0] = gameTime;
+            had[1] = 0;
+        }
+        had[1] += rings;
+        if (TAKEN.size() > 256) {
+            TAKEN.entrySet().removeIf(e -> gameTime - e.getValue()[0] > LINGER);
+        }
+    }
+
+    /** How many rings are missing from one forearm (0 the right, 1 the left), of its four: taken in turn, right first. */
+    public static int gone(int entityId, long gameTime, int arm) {
+        long[] had = TAKEN.get(entityId);
+        if (had == null || gameTime - had[0] > 2 || gameTime < had[0]) {
+            return 0;
+        }
+        long n = Math.max(had[1], had[2]);
+        return (int) Math.min(4, (n + 1 - arm) / 2);
+    }
 
     public static void seen(int entityId, long gameTime) {
         LAST.put(entityId, gameTime);

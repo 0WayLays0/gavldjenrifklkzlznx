@@ -778,20 +778,6 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.terra.LandScene>> LAND_SCENE = register("land_scene",
             EntityType.Builder.<com.waylays.arcanes.entity.terra.LandScene>of(com.waylays.arcanes.entity.terra.LandScene::new, MobCategory.MISC)
                     .sized(.5f, .5f).clientTrackingRange(16).updateInterval(1).fireImmune());
-    // Alphard: Hydra's transfigurations (the scene draws each spell), its parasite limb, its aberrant beast and the garden's hearts
-    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.alphard.AlphardScene>> ALPHARD_SCENE = register(
-            "alphard_scene", EntityType.Builder.<com.waylays.arcanes.entity.alphard.AlphardScene>of(
-                    com.waylays.arcanes.entity.alphard.AlphardScene::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(16).updateInterval(1)
-                    .fireImmune());
-    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.alphard.ParasiteLimb>> PARASITE_LIMB = register("parasite_limb",
-            EntityType.Builder.<com.waylays.arcanes.entity.alphard.ParasiteLimb>of(com.waylays.arcanes.entity.alphard.ParasiteLimb::new, MobCategory.MISC)
-                    .sized(.9f, 2.8f).clientTrackingRange(10));
-    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.alphard.AberrantBeast>> ABERRANT_BEAST = register("aberrant_beast",
-            EntityType.Builder.<com.waylays.arcanes.entity.alphard.AberrantBeast>of(com.waylays.arcanes.entity.alphard.AberrantBeast::new, MobCategory.MISC)
-                    .sized(1.6f, 1.6f).clientTrackingRange(10));
-    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.alphard.AlphardHeart>> ALPHARD_HEART = register("alphard_heart",
-            EntityType.Builder.<com.waylays.arcanes.entity.alphard.AlphardHeart>of(com.waylays.arcanes.entity.alphard.AlphardHeart::new, MobCategory.MISC)
-                    .sized(.9f, 1.5f).clientTrackingRange(10).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.rune.AlchemyRite>> ALCHEMY_RITE = register(
             "alchemy_rite", EntityType.Builder.<com.waylays.arcanes.entity.rune.AlchemyRite>of(
                     com.waylays.arcanes.entity.rune.AlchemyRite::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(16).updateInterval(1)
@@ -864,8 +850,5 @@ public final class ModEntities {
         event.put(STAR_LION.get(), StarLion.createAttributes().build());
         event.put(WOOD_GUARDIAN.get(), WoodGuardian.createAttributes().build());
         event.put(DARK_DOUBLE.get(), com.waylays.arcanes.entity.umbra.DarkDouble.createAttributes().build());
-        event.put(PARASITE_LIMB.get(), com.waylays.arcanes.entity.alphard.ParasiteLimb.createAttributes().build());
-        event.put(ABERRANT_BEAST.get(), com.waylays.arcanes.entity.alphard.AberrantBeast.createAttributes().build());
-        event.put(ALPHARD_HEART.get(), com.waylays.arcanes.entity.alphard.AlphardHeart.createAttributes().build());
     }
 }

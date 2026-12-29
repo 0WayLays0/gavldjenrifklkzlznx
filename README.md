@@ -505,19 +505,21 @@ focus : plume, membrane de phantom, bâton de breeze, charge de vent. Aucune inv
 
 Sept sorts d'arts martiaux autour de **huit anneaux** de bronze sombre incrustés d'or, portés en bracelets sur les
 avant-bras (on les voit apparaître sur les bras du lanceur quand il utilise ces sorts, puis disparaître), où court une
-**lumière cramoisi-or**. Inspiré du combat aux anneaux des films d'arts martiaux, avec un design original (pas de
+**ligne de feu**. **Chaque sort prend autant d'anneaux que sa place dans le livre** (le premier 1, le deuxième 2 … le septième 7),
+et ils manquent aux avant-bras tant que le sort dure. Anneaux, chaînes, étincelles et cercles sont en **blocs et en pixels**
+(`client/render/RingArt.java`, `tools/ring_assets.py`). Inspiré du combat aux anneaux des films d'arts martiaux, avec un design original (pas de
 « Dix Anneaux », ni personnage, ni couleurs reprises). Livre : **Codex of the Eight Rings** ; focus : chaîne, pépite de
 fer, pépite d'or. Aucune invocation.
 
 | Sort | Effet |
 |---|---|
-| **Ring Throw** (lancer d'anneau, commun) | Un anneau part en tournoyant (16 blocs), frappe tout ce qu'il traverse, puis **revient dans la main** en frappant encore au retour. |
-| **Ring Volley** (salve d'anneaux, peu commun) | Les 8 anneaux partent l'un après l'autre, des deux avant-bras, là où l'on regarde ; chacun **s'incurve vers l'ennemi le plus proche** de sa route, frappe et revient. |
-| **Ring Lash** (fouet d'anneaux, peu commun) | Les anneaux s'enchaînent en une **chaîne de lumière** fouettée en arc devant soi (7,5 blocs) : ceux qu'elle attrape sont frappés et **tirés vers le lanceur**. |
-| **Ring Bulwark** (rempart d'anneaux, rare) | Les anneaux tournent autour du lanceur sur trois orbites croisées (comme un gyroscope) pendant 6 à 9 s : les **projectiles** qui approchent sont abattus, les coups reçus sont réduits (Résistance II), et ceux qui s'approchent sont repoussés. |
-| **Ring Strike** (frappe des anneaux, rare) | Les anneaux s'empilent sur le poing ; le coup envoie des **ondes de choc en cône** (9 blocs) qui frappent et projettent tout ce qu'elles touchent. |
-| **Ring Ascent** (envol des anneaux, peu commun) | Les anneaux tournent sous les pieds comme un réacteur et **projettent le lanceur en l'air et vers l'avant** (pas de dégâts de chute) ; à l'atterrissage, une onde de choc (4,5 blocs). Comme le dash, c'est le jeu du joueur qui le lance (hauteur toujours la même). |
-| **Ring Maelstrom** (maelström d'anneaux, légendaire) | Les anneaux deviennent **géants** et tournent en colonne au-dessus de l'endroit visé (6 blocs de rayon, 8 à 11 s) : ils aspirent tout ce qui est autour vers le centre et le broient, puis **s'écrasent ensemble au sol** dans une grande onde de choc. |
+| **Ring Throw** (lancer d'anneau, commun) | **1 anneau**, cerclé d'une lame de feu, part en tournoyant (16 blocs), frappe tout ce qu'il traverse, puis **revient dans la main** en frappant encore au retour. |
+| **Ring Volley** (salve d'anneaux, peu commun) | **2 anneaux** partent ensemble, un de chaque bras, en se croisant, là où l'on regarde ; chacun **s'incurve vers l'ennemi le plus proche** de sa route, frappe et revient. |
+| **Ring Lash** (fouet d'anneaux, peu commun) | **3 anneaux** sur une **chaîne ardente** fouettée en arc devant soi (7,5 blocs) : ceux qu'elle attrape sont frappés et **tirés vers le lanceur**. |
+| **Ring Bulwark** (rempart d'anneaux, rare) | **4 anneaux** devenus de grands cerceaux tournent autour du lanceur (comme une sphère armillaire) pendant 6 à 9 s : les **projectiles** qui approchent sont abattus, les coups reçus sont réduits (Résistance II), et ceux qui s'approchent sont repoussés. |
+| **Ring Strike** (frappe des anneaux, rare) | **5 anneaux** se dressent l'un derrière l'autre comme un canon ; le coup les traverse et envoie des **ondes de choc en cône** (9 blocs) qui frappent et projettent tout ce qu'elles touchent. |
+| **Ring Ascent** (envol des anneaux, peu commun) | **6 anneaux** tournent sous les pieds comme un réacteur et **projettent le lanceur en l'air et vers l'avant** (pas de dégâts de chute) ; à l'atterrissage, une onde de choc (4,5 blocs). Comme le dash, c'est le jeu du joueur qui le lance (hauteur toujours la même). |
+| **Ring Maelstrom** (maelström d'anneaux, légendaire) | **7 anneaux** deviennent **géants** et tournent en entonnoir au-dessus de l'endroit visé (6 blocs de rayon, 8 à 11 s) : ils aspirent tout ce qui est autour vers le centre et le broient, puis **s'écrasent ensemble au sol** dans une grande onde de choc. |
 
 ### Autres (Others)
 
@@ -677,28 +679,6 @@ normalement. Seul : bascule pour soi ; `/arcanes marchesurleau <joueurs> [oui|no
 cécité de la Pierre Philosophale, le vide du Portail du Jugement). Seul : pour soi.
 
 **Meule** : la lame est maintenant posée sur la meule, le long de sa jante, et va et vient pendant qu'on appuie.
-
-### Alphard (Arsenal de Transfiguration d'Hydra)
-
-INSPIRÉ de la description donnée (Hydra et l'Autorité d'Alphard) : **mutations organiques, excroissances osseuses, chair
-sombre, textures vivantes, transformations brutales**, le monde qui se déforme au contact d'Hydra (formes, couleurs et
-textures originales). Livre : **Codex of Alphard** (cuir sombre envahi d'os, un œil rouge ; 8 emplacements) ; focus : os,
-chair putréfiée, œil d'araignée (fermenté ou non). Deux invocations (le membre parasite, la bête aberrante).
-
-| Sort | Effet |
-|---|---|
-| **Membre parasite** (invocation, peu commun) | Un appendice de chair et d'os **surgit du sol** là où l'on vise (sous l'ennemi visé). Enraciné, il **frappe**, **agrippe** (attire et retient) ou **projette** ce qui passe à sa portée (5,5 blocs). 1 membre, 2 au niveau 3, 3 au niveau 5 (18 à 30 s) ; relancer le sort les renvoie sous terre. |
-| **Épine dénaturée** (commun) | Deux formes. **Accroupi** : une épine d'os jaillit du sol sous la cible (après un craquement de chair) et la projette en l'air. **Debout** : on lance l'épine comme une **lance organique** qui transperce les ennemis sur sa trajectoire (2, puis 3 au niveau 3, 4 au niveau 6) et se plante dans le mur. |
-| **Chair malléable** (rare) | Une masse de chair **enveloppe** la cible et tord ses membres : ni marche, ni saut, ni coup, ni sort tant qu'elle tient (4 à 8 s), et elle serre. **QTE** : un joueur pris s'en arrache en appuyant **gauche et droite en alternance** (les touches s'affichent à l'écran avec une jauge ; 10 à 18 fois selon le niveau). |
-| **Sol carnassier** (peu commun) | Le sol visé devient **chair vivante** (rayon 3,5 à 5,5 blocs, 10 à 18 s) : les ennemis qui le traversent sont ralentis, et ses excroissances **les agrippent** (enracinés un moment, mordus) toutes les 2,5 s. |
-| **Réinterprétation** (rare) | Pointé sur un **mur** : le mur devient chair et s'ouvre en **deux gueules reliées**, une de chaque côté (murs jusqu'à 5 à 9 blocs d'épaisseur, 12 à 20 s) : **qui entre dans l'une ressort par l'autre** (Hydra, un allié, un ennemi). Pointé sur un **ennemi** : son **arme se tord** (Faiblesse II et coups maladroits un moment). Les blocs ne sont pas modifiés : la chair n'est qu'un rendu. |
-| **Mutation forcée** (rare) | La cible est enfermée 3 s dans une **coque de chair** (tenue, serrée) ; quand elle éclate, la victime en sort **mutée** pour 12 à 20 s : **enflée** (plus grande, lourde, lente), **rabougrie** (petite, faible) ou **tordue** (coups lents, pas maladroits). |
-| **Carapace aberrante** (rare) | Plaques, os et excroissances recouvrent Hydra (18 à 30 s) : elle **absorbe 35 à 55 % de chaque coup** et, toutes les 2 s, **projette des épines** sur les ennemis trop proches (5 blocs) en les repoussant. |
-| **Jardin des Aberrations** (sort supérieur, épique) | **Extension de territoire** : un **dôme de racines et de chair** se referme autour d'Hydra (rayon 9 à 13 blocs, 23 à 35 s). Aucun ennemi n'en sort (la paroi les renvoie dedans) ; des tentacules et des épines jaillissent du sol sur eux toutes les 2 s. **Trois cœurs** battent à l'intérieur : quand les trois sont brisés, **le jardin se détruit instantanément**. |
-| **Floraison monstrueuse** (sort supérieur, épique) | Une immense excroissance de chair gonfle devant Hydra en battant, 3 s, puis **éclate** : une **bête aberrante** (quadrupède de chair, épines d'os sur le dos, mâchoires trop larges) en sort et combat à ses côtés (36 à 60 s), avec des bonds sur les ennemis éloignés. Relancer le sort la renvoie. |
-| **Monde incohérent** (ultime, légendaire) | Hydra libère l'**Autorité d'Alphard** : **à ciel ouvert**, une portion du monde autour de lui devient vivante, **de pire en pire à chaque niveau** : **9×9 blocs au niveau 1, puis 12×12, 15×15, 18×18, 21×21**. Niv. 1 : le sol vivant ralentit et ronge ; niv. 2 : + épines d'os qui jaillissent ; niv. 3 : + excroissances qui agrippent tout le monde ; niv. 4 : + membres aberrants qui sortent du sol ; niv. 5 : + pourriture (Wither, Ténèbres). Pas de paroi : **chaque coup reçu par Hydra raccourcit le sort** (0,5 s par point de dégât) : il faut viser Hydra. Les blocs ne sont pas modifiés : le monde vivant n'est qu'un rendu. |
-
-Chair, os, gueule, icônes et codex dessinés pour l'addon (`tools/alphard_assets.py`).
 
 ### Terre et Roche (Earth and Stone)
 

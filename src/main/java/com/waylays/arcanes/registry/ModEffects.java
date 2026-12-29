@@ -79,14 +79,6 @@ public final class ModEffects {
     public static final DeferredHolder<MobEffect, MobEffect> ANCHORED = EFFECTS.register("anchored", com.waylays.arcanes.effect.AnchoredEffect::new);
     public static final DeferredHolder<MobEffect, MobEffect> TELLURIC_FATIGUE = EFFECTS.register("telluric_fatigue",
             com.waylays.arcanes.effect.TelluricFatigueEffect::new);
-    /** Alphard: Malleable Flesh's hold, and the three mutations Forced Mutation leaves. */
-    public static final DeferredHolder<MobEffect, MobEffect> ENGULFED = EFFECTS.register("engulfed", com.waylays.arcanes.effect.EngulfedEffect::new);
-    public static final DeferredHolder<MobEffect, MobEffect> MUTATION_BLOAT = EFFECTS.register("mutation_bloat",
-            () -> new com.waylays.arcanes.effect.MutationEffect(com.waylays.arcanes.effect.MutationEffect.Kind.BLOAT));
-    public static final DeferredHolder<MobEffect, MobEffect> MUTATION_SHRINK = EFFECTS.register("mutation_shrink",
-            () -> new com.waylays.arcanes.effect.MutationEffect(com.waylays.arcanes.effect.MutationEffect.Kind.SHRINK));
-    public static final DeferredHolder<MobEffect, MobEffect> MUTATION_TWIST = EFFECTS.register("mutation_twist",
-            () -> new com.waylays.arcanes.effect.MutationEffect(com.waylays.arcanes.effect.MutationEffect.Kind.TWIST));
     /** Glyph Magic: an element's glyph inscribed on a creature, one effect per element (in {@link GlyphElement} order). */
     public static final List<DeferredHolder<MobEffect, MobEffect>> GLYPH_MARKS = Arrays.stream(GlyphElement.values())
             .map(element -> EFFECTS.register("glyph_" + element.id, () -> (MobEffect) new GlyphMarkEffect(element))).toList();

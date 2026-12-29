@@ -591,25 +591,6 @@ public final class ModSchools {
     ));
 
     /**
-     * Alphard, Hydra's arsenal of transfiguration: flesh that grows, bone that bursts out, the world twisting where it is
-     * touched; dark flesh, pale bone, red veins. Ten spells; two of them summon (a parasite limb, an aberrant beast).
-     */
-    public static final ResourceLocation ALPHARD_RESOURCE = ArcanesOublies.id("alphard");
-    public static final TagKey<Item> ALPHARD_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("alphard_focus"));
-    public static final ResourceKey<DamageType> ALPHARD_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("alphard_magic"));
-    public static final int ALPHARD_COLOR = 0xC0485A;
-
-    public static final DeferredHolder<SchoolType, SchoolType> ALPHARD = SCHOOLS.register(ALPHARD_RESOURCE.getPath(), () -> new SchoolType(
-            ALPHARD_RESOURCE,
-            ALPHARD_FOCUS,
-            Component.translatable("school." + ArcanesOublies.MODID + ".alphard").withStyle(Style.EMPTY.withColor(ALPHARD_COLOR)),
-            ModAttributes.ALPHARD_SPELL_POWER,
-            ModAttributes.ALPHARD_MAGIC_RESIST,
-            sound(SoundEvents.SCULK_BLOCK_SPREAD),
-            ALPHARD_MAGIC
-    ));
-
-    /**
      * The Void, the school of the Eclipse: a darkness with nothing in it; the world torn open, foes smashed into their shadows
      * or shut in a ball of it, a torrent of black tendrils, the sun put out; and their own reflection, black, given a body.
      * Twelve spells. ("void" is a word of Java's: the school is "umbra" in the code.)

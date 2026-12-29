@@ -1397,7 +1397,6 @@ public final class ClientSmokeTest {
                     : school.equals(ModSchools.OBSIDIAN_RESOURCE) ? ModItems.DISASTER_OBSIDIAN_CODEX.get()
                     : school.equals(ModSchools.ARITHMANCY_RESOURCE) ? ModItems.ARITHMANCY_CODEX.get()
                     : school.equals(ModSchools.CHRONOMANCY_RESOURCE) ? ModItems.CHRONOMANCY_CODEX.get()
-                    : school.equals(ModSchools.ALPHARD_RESOURCE) ? ModItems.ALPHARD_CODEX.get()
                     : school.equals(ModSchools.UMBRA_RESOURCE) ? ModItems.ECLIPSE_CODEX.get()
                     : school.equals(ModSchools.STEAM_RESOURCE) ? ModItems.STEAM_CODEX.get()
                     : school.equals(ModSchools.MAGNET_RESOURCE) ? ModItems.MAGNET_CODEX.get()

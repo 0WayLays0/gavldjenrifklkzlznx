@@ -33,7 +33,7 @@ public class RingVolleySpell extends ElementSpell {
 
     @Override
     public List<MutableComponent> getUniqueInfo(int spellLevel, LivingEntity caster) {
-        return List.of(Component.translatable("ui.irons_spellbooks.damage", Utils.stringTruncation(getPower(spellLevel, caster) * .5f, 1)),
+        return List.of(Component.translatable("ui.irons_spellbooks.damage", Utils.stringTruncation(getPower(spellLevel, caster) * RingScene.VOLLEY_FORCE, 1)),
                 Component.translatable("ui.arcanes_oublies.rings.ring_volley", RingScene.VOLLEY_RINGS));
     }
 
@@ -41,7 +41,7 @@ public class RingVolleySpell extends ElementSpell {
     public void onCast(Level level, int spellLevel, LivingEntity entity, CastSource castSource, MagicData playerMagicData) {
         if (level instanceof ServerLevel server) {
             RingScene.spawn(server, entity, this, RingScene.Kind.VOLLEY, entity.getEyePosition(), entity.getLookAngle(), 0,
-                    RingScene.VOLLEY_RINGS * RingScene.VOLLEY_EVERY + 4, getPower(spellLevel, entity) * .5f);
+                    RingScene.VOLLEY_RINGS * RingScene.VOLLEY_EVERY + 4, getPower(spellLevel, entity) * RingScene.VOLLEY_FORCE);
         }
         super.onCast(level, spellLevel, entity, castSource, playerMagicData);
     }

@@ -170,7 +170,7 @@ jobs:
           export LIBGL_ALWAYS_SOFTWARE=1
           set +e
           # Spells photographed into the log (see ClientSmokeTest), for a look at how they render
-          SHOTS="mending_runestone menhir_surge circle_of_elders runic_bulwark rune_rupture rune_beacon chronos tempus ruptura vestigium time_loop bramble_snare rust_jaw cursed_web unseen_wire tangent perimeter"
+          SHOTS="mending_runestone menhir_surge circle_of_elders runic_bulwark rune_rupture chronos tempus ruptura vestigium time_loop bramble_snare rust_jaw cursed_web tangent perimeter razor_petals lotus_bud sacred_pond lotus_throne mire_roots seed_pod lotus_mandala lotus_lanterns petal_storm thousand_petal_lotus ring_throw ring_volley ring_lash ring_bulwark ring_strike ring_ascent ring_maelstrom"
           timeout --kill-after=30s 2700 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient -Parcanes.autotest=true "-Parcanes.shots=$SHOTS" "-Parcanes.jfr=$GITHUB_WORKSPACE/casts.jfr" --console=plain > client.log 2>&1
           code=$?
           set -e

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The Rings' art: the metal of the eight rings (dark bronze, gold inlaid bands, fine incised lines and the wear of
-use), the crimson-gold light that runs in them, the band of a shockwave, the spell icons, the Codex of the Eight Rings
+"""The Rings' art, in square pixels: the bronze, the gold and the fire the eight rings are made of, the blade of fire round
+one that spins, a shockwave, the seven circles (one for each spell, with as many rings in it as the spell takes), the spell icons, the Codex of the Eight Rings
 (red lacquered leather, gold fittings, eight rings round a flame on its covers, a carnelian at its heart) and its
 affinity ring.
 
@@ -13,6 +13,7 @@ from PIL import Image
 
 import codex_kit as ck
 import gen_assets as g
+import pixel_kit as pk
 
 BRONZE = (176, 118, 58)
 BRONZE_DARK = (86, 52, 24)
@@ -24,71 +25,102 @@ NIGHT = (20, 8, 6)
 BG = (64, 20, 16)
 
 
-def metal_texture():
-    """64 x 16: a ring's metal, U round the ring (tiling), V round its tube. Dark bronze, a band of inlaid gold round
-    the middle of the tube with a fine incised line each side of it, short notches all round at even steps, and the
-    wear of use: brighter where it rubs, darker in its grooves."""
-    w, h = 64, 16
-    rng = np.random.default_rng(5201)
-    out = np.zeros((h, w, 4), np.float32)
-    grain = rng.uniform(-1, 1, size=(h, w))
-    for y in range(h):
-        v = y / h
-        for x in range(w):
-            c = np.array(BRONZE, np.float32) * (.92 + .1 * grain[y, x])
-            band = abs(v - .5) < .12
-            if band:
-                c = np.array(GOLD, np.float32) * (.88 + .12 * grain[y, x])
-                # The inlay's pattern: small lozenges along it
-                if (x + (y * 2)) % 8 in (0, 1) and abs(v - .5) < .06:
-                    c = np.array(BRONZE_DARK, np.float32) * 1.2
-            if abs(abs(v - .5) - .18) < .035:
-                c = np.array(BRONZE_DARK, np.float32)
-            # Notches all round, on the outer side of the tube
-            if x % 8 == 0 and (v < .22 or v > .78):
-                c = np.array(BRONZE_DARK, np.float32) * .9
-            # Worn bright along the ridges
-            if v < .08 or v > .92:
-                c = c * .8
-            out[y, x, :3] = c
-            out[y, x, 3] = 255
-    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGBA")
+BRONZE_RAMP = pk.ramp("24120c", "3d1f12", "5c321a", "7d4a24", "a06834", "c48f4e")
+GOLD_RAMP = pk.ramp("6e3c10", "a3661c", "d3962e", "f2c04e", "ffe48a", "fffad2")
+EMBER_RAMP = pk.ramp("7a1410", "b82a18", "ec4a26", "ff7c34", "ffb354", "ffe6a4", "fffbe6")
 
 
-def energy_texture():
-    """64 x 8, drawn as light (black adds nothing): the crimson-gold light running in a ring, U round it (tiling), V
-    across: hottest in its middle, pulses travelling along it."""
-    w, h = 64, 8
-    out = np.zeros((h, w, 4), np.float32)
-    for y in range(h):
-        v = (y + .5) / h
-        across = math.exp(-((v - .5) ** 2) / .03)
-        for x in range(w):
-            pulse = .55 + .45 * math.sin(2 * math.pi * x / w * 4) ** 2
-            k = across * pulse
-            c = np.array(CRIMSON, np.float32) * k + (np.array(HOT, np.float32) - np.array(CRIMSON, np.float32)) * k ** 3
-            out[y, x, :3] = c
-            out[y, x, 3] = 255
-    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGBA")
+def bronze_texture():
+    """16 x 16: dark bronze, hammered, engraved with a broken key pattern in its darkest colour, worn bright along it."""
+    img = pk.face(BRONZE_RAMP[1:5], 5201, 16, 4, .35, 1.0, .5)
+    for x, y in ((2, 4), (3, 4), (4, 4), (5, 4), (5, 5), (5, 6), (4, 6), (3, 6), (10, 9), (11, 9), (12, 9), (13, 9), (10, 10), (10, 11), (11, 11), (12, 11), (2, 12), (3, 12), (3, 13), (12, 2), (13, 2), (12, 3)):
+        img.putpixel((x, y), BRONZE_RAMP[0] + (255,))
+        if y + 1 < 16 and img.getpixel((x, y + 1))[:3] != BRONZE_RAMP[0]:
+            img.putpixel((x, y + 1), BRONZE_RAMP[5] + (255,))
+    return img
 
 
-def wave_texture():
-    """64 x 16, drawn as light: the band of a shockwave of rings, U round it (tiling), V from its leading edge (top) to
-    its tail: a hot edge, then streaks fading behind."""
-    w, h = 64, 16
-    rng = np.random.default_rng(5202)
-    streak = rng.uniform(.5, 1, size=w)
-    out = np.zeros((h, w, 4), np.float32)
-    for y in range(h):
-        v = y / (h - 1)
-        edge = math.exp(-((v - .12) ** 2) / .004)
-        tail = max(0.0, 1 - v) ** 2 * .7
-        for x in range(w):
-            k = min(1.0, edge + tail * streak[x] * (.6 + .4 * math.sin(x * .7) ** 2))
-            c = np.array(EMBER, np.float32) * k + (np.array(HOT, np.float32) - np.array(EMBER, np.float32)) * edge
-            out[y, x, :3] = c
-            out[y, x, 3] = 255
-    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGBA")
+def gold_texture():
+    """16 x 16: beaten gold."""
+    return pk.face(GOLD_RAMP[1:5], 5202, 16, 5, .5, 1.0, .55)
+
+
+def ember_texture():
+    """16 x 16: the fire that runs in the rings, in patches from crimson to white gold."""
+    return pk.face(EMBER_RAMP[1:7], 5203, 16, 4, .3, 1.25, .5)
+
+
+def _lit(img, colours):
+    """A mask (0 to 255) as light: black where there is nothing, through the colours to the last where it is strongest."""
+    a = np.asarray(img).astype(float) / 255
+    out = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    for y in range(img.size[1]):
+        for x in range(img.size[0]):
+            if a[y, x] > .02:
+                t = a[y, x] * (len(colours) - 1)
+                c = colours[min(len(colours) - 1, int(t + .5))]
+                out.putpixel((x, y), tuple(int(k * min(1, a[y, x] * 1.4)) for k in c) + (255,))
+    return out
+
+
+def disc_texture():
+    """48 x 48, light: the blade of fire round a spinning ring: twelve teeth raked back, fading inward."""
+    m = pk.Mark(48)
+    for k in range(12):
+        for i in range(9):
+            t = i / 8
+            a = (k + .55 * t) * math.tau / 12
+            m.line([m.at(.72, a), m.at(.99 - .22 * t, a)], 1, int(255 - 190 * t))
+    m.ring(.70, 1, 220)
+    m.ring(.62, 1, 90)
+    return _lit(m.img, EMBER_RAMP)
+
+
+def shock_texture():
+    """96 x 96, light: a shockwave on the ground: a hot edge, short streaks left behind it."""
+    n = 96
+    m = pk.Mark(n)
+    rng = np.random.default_rng(5204)
+    for k in range(72):
+        a = k * math.tau / 72
+        m.line([m.at(.96, a), m.at(.96 - .10 - .24 * rng.random(), a)], 1, int(50 + 90 * rng.random()))
+    m.ring(.985, 2, 255)
+    m.ring(.93, 1, 150)
+    return _lit(m.img, EMBER_RAMP)
+
+
+def seal_texture(n):
+    """96 x 96: the circle of the spell that takes n rings: n small rings set round it, joined by lines, two round bands, marks
+    between them; one ring alone stands in the middle."""
+    m = pk.Mark(96)
+    m.ring(.985, 1, 255)
+    m.ring(.90, 1, 255)
+    for k in range(28):
+        a = k * math.tau / 28
+        m.line([m.at(.915, a), m.at(.965, a)], 1 + (k % 7 == 0), 200)
+    spots = [(m.c, m.c)] if n == 1 else [m.at(.56, k * math.tau / n) for k in range(n)]
+    if n > 1:
+        for k in range(n):
+            m.line([spots[k], spots[(k + (2 if n > 4 else 1)) % n]], 1, 150)
+        m.ring(.24, 1, 220)
+        m.ring(.17, 1, 130)
+    r = 26 if n == 1 else 11 - (n > 4) - (n > 6)
+    for x, y in spots:
+        for yy in range(-r - 1, r + 2):
+            for xx in range(-r - 1, r + 2):
+                d = math.hypot(xx, yy)
+                px, py = int(math.floor(x + .5)) + xx, int(math.floor(y + .5)) + yy
+                if 0 <= px < 96 and 0 <= py < 96:
+                    if d < r - 3:
+                        m.img.putpixel((px, py), 0)
+                    elif d <= r + .3:
+                        m.img.putpixel((px, py), 255 if d > r - .8 or d < r - 2.2 else 140)
+        m.dot(x, y, 3, 255)
+    if n == 1:
+        m.ring(.36, 1, 200)
+        for k in range(4):
+            m.line([m.at(.62, k * math.tau / 4), m.at(.88, k * math.tau / 4)], 2, 220)
+    return m.done(EMBER_RAMP[:1] + EMBER_RAMP[2:6])
 
 
 # ---------------------------------------------------------------- icons
@@ -117,9 +149,10 @@ def ring_throw_icon():
 
 def ring_volley_icon():
     def draw(d, img, S):
-        for k, (x, y, r) in enumerate(((.78, .24, .12), (.58, .42, .1), (.4, .58, .08), (.24, .74, .06))):
-            g.glow_spot(img, x * S, y * S, r * 2 * S, CRIMSON, .6)
-            _ring(d, S, x, y, r, r * .55, GOLD, max(1, S // 18), CRIMSON)
+        # Two rings, crossing
+        for x, y, r in ((.34, .62, .19), (.66, .36, .19)):
+            g.glow_spot(img, x * S, y * S, r * 1.8 * S, CRIMSON, .6)
+            _ring(d, S, x, y, r, r * .72, GOLD, max(1, S // 14), CRIMSON)
     return _icon(draw)
 
 
@@ -200,9 +233,13 @@ def _cover(d, img, W, H):
 
 
 def main():
-    g.save(metal_texture(), "textures/entity/rings/metal.png")
-    g.save(energy_texture(), "textures/entity/rings/energy.png")
-    g.save(wave_texture(), "textures/entity/rings/wave.png")
+    g.save(bronze_texture(), "textures/entity/rings/bronze.png")
+    g.save(gold_texture(), "textures/entity/rings/gold.png")
+    g.save(ember_texture(), "textures/entity/rings/ember.png")
+    g.save(disc_texture(), "textures/entity/rings/disc.png")
+    g.save(shock_texture(), "textures/entity/rings/shock.png")
+    for n in range(1, 8):
+        g.save(seal_texture(n), f"textures/entity/rings/seal_{n}.png")
     for name, fn in ICONS:
         g.save(fn(), f"textures/gui/spell_icons/{name}.png")
     hide = [(46, 10, 10), (86, 20, 18), (138, 34, 26), (186, 58, 40)]

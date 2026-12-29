@@ -38,18 +38,18 @@ import java.util.Set;
  * A spell of the Rings at work: the caster's eight rings of dark bronze, worn on the forearms, sent out, linked, spun
  * and struck with, the crimson-gold light running in them (drawn by {@code RingSceneRenderer}). None summons anything.
  * <ul>
- * <li>{@link Kind#THROW}, Ring Throw: a ring flies out spinning, cutting all it passes, and comes back to the hand,
+ * <li>{@link Kind#THROW}, Ring Throw: one ring flies out spinning, cutting all it passes, and comes back to the hand,
  * cutting them again.</li>
- * <li>{@link Kind#VOLLEY}, Ring Volley: the rings are thrown one after another where the caster looks, each a
- * {@link Kind#THROW} that bends towards the nearest foe near its way.</li>
- * <li>{@link Kind#LASH}, Ring Lash: the rings link into a chain of light swung round in front, striking and dragging
+ * <li>{@link Kind#VOLLEY}, Ring Volley: two rings thrown together, one from each arm, crossing; each a {@link Kind#THROW}
+ * that bends towards the nearest foe near its way.</li>
+ * <li>{@link Kind#LASH}, Ring Lash: three rings on a burning chain are swung round in front, striking and dragging
  * those it catches to the caster.</li>
- * <li>{@link Kind#BULWARK}, Ring Bulwark: the rings spin round the caster in three crossing orbits; shots that come
+ * <li>{@link Kind#BULWARK}, Ring Bulwark: the rings spin round the caster as four great hoops, wheeling; shots that come
  * near are struck down, blows are softened, and whoever comes close is thrown back.</li>
- * <li>{@link Kind#STRIKE}, Ring Strike: the rings stacked on the fist, a blow that sends a cone of shockwaves ahead.</li>
- * <li>{@link Kind#ASCENT}, Ring Ascent: the rings spin under the feet and hurl the caster up and ahead; where they
+ * <li>{@link Kind#STRIKE}, Ring Strike: five rings drawn up ahead, a blow that sends a cone of shockwaves ahead.</li>
+ * <li>{@link Kind#ASCENT}, Ring Ascent: six rings spin under the feet and hurl the caster up and ahead; where they
  * land, a shockwave.</li>
- * <li>{@link Kind#MAELSTROM}, Ring Maelstrom: the rings grow huge and spin in a column over a spot, dragging all round it
+ * <li>{@link Kind#MAELSTROM}, Ring Maelstrom: seven rings grow huge and spin in a column over a spot, dragging all round it
  * into the middle and grinding them, then slam down together.</li>
  * </ul>
  */
@@ -59,8 +59,9 @@ public class RingScene extends SpellEffectEntity {
     /** Ring Throw: how fast out and back, how far, how near its way one is struck, how long at most. */
     public static final float THROW_SPEED = 1.4f, THROW_BACK = 1.8f, THROW_REACH = 16, THROW_R = 1.1f;
     public static final int THROW_TIME = 70;
-    /** Ring Volley: how many rings, one every so many ticks, how far they go. */
-    public static final int VOLLEY_RINGS = 8, VOLLEY_EVERY = 3;
+    /** Ring Volley: how many rings, one every so many ticks, how far they go, how hard each strikes (of the spell's power). */
+    public static final int VOLLEY_RINGS = 2, VOLLEY_EVERY = 2;
+    public static final float VOLLEY_FORCE = 1.6f;
     public static final float VOLLEY_REACH = 13;
     /** Ring Lash: how far the chain reaches, the arc it sweeps (radians), in how long, how long it is seen after. */
     public static final float LASH_REACH = 7.5f, LASH_SWEEP = 2.8f;
@@ -236,6 +237,19 @@ public class RingScene extends SpellEffectEntity {
         return caster.position().add(0, caster.getBbHeight() * .6, 0);
     }
 
+    /** How many rings it has of its caster's: as many as the spell's place in the book (the volley's two are each a throw of their own). */
+    public int rings() {
+        return switch (getKind()) {
+            case THROW -> 1;
+            case VOLLEY -> 0;
+            case LASH -> 3;
+            case BULWARK -> 4;
+            case STRIKE -> 5;
+            case ASCENT -> 6;
+            case MAELSTROM -> 7;
+        };
+    }
+
     @Override
     public void tick() {
         super.tick();
@@ -243,6 +257,7 @@ public class RingScene extends SpellEffectEntity {
             Entity caster = caster();
             if (caster != null) {
                 RingBracers.seen(caster.getId(), level().getGameTime());
+                RingBracers.taken(caster.getId(), level().getGameTime(), rings());
             }
             return;
         }
@@ -346,7 +361,7 @@ public class RingScene extends SpellEffectEntity {
         if ((tickCount - 1) % VOLLEY_EVERY == 0 && shot < VOLLEY_RINGS) {
             // From one forearm then the other, slanted their own way
             Vec3 side = new Vec3(-look.z, 0, look.x).normalize().scale(shot % 2 == 0 ? .35 : -.35);
-            float tilt = (shot % 2 == 0 ? 1 : -1) * (.3f + .4f * random.nextFloat());
+            float tilt = shot % 2 == 0 ? .7f : -.7f;
             thrown(level(), thrower, spell, from.add(side), look, tilt, VOLLEY_REACH, true, power);
         }
         if (shot >= VOLLEY_RINGS) {

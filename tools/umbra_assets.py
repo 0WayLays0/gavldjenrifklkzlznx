@@ -19,7 +19,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 import codex_kit as ck
 import gen_assets as g
-from alphard_assets import _tile_noise, _ridged, _ramp, _shade, _blend
+from tile_noise import _tile_noise, _ridged, _ramp, _shade, _blend
 
 # A pale, empty world, and black on it
 BG = (206, 216, 222)

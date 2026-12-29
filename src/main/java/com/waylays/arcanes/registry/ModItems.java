@@ -130,9 +130,6 @@ public final class ModItems {
     /** Earth and Stone's spellbook: 8 slots, +10% Earth and Stone Spell Power, +200 max mana. */
     public static final DeferredHolder<Item, Item> TERRA_CODEX = ITEMS.register("terra_codex",
             () -> spellbook(8, ModAttributes.TERRA_SPELL_POWER));
-    /** Alphard's spellbook, Hydra's arsenal: 8 slots, +10% Alphard Spell Power, +200 max mana. */
-    public static final DeferredHolder<Item, Item> ALPHARD_CODEX = ITEMS.register("alphard_codex",
-            () -> spellbook(8, ModAttributes.ALPHARD_SPELL_POWER));
 
     /** A white cane (see CaneItem): its tap, right click, lights a blind player's surroundings (/arcanes ecran ... aveugle). */
     /** Worn on the forearm by the staff only: a right click with an empty hand unfolds its hologram (see Bracer). */

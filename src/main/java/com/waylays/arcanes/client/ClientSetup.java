@@ -338,10 +338,6 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.FROST_SCENE.get(), com.waylays.arcanes.client.render.frost.FrostSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.TERRA_SCENE.get(), com.waylays.arcanes.client.render.terra.TerraSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.LAND_SCENE.get(), com.waylays.arcanes.client.render.terra.LandSceneRenderer::new);
-        event.registerEntityRenderer(ModEntities.ALPHARD_SCENE.get(), com.waylays.arcanes.client.render.AlphardSceneRenderer::new);
-        event.registerEntityRenderer(ModEntities.PARASITE_LIMB.get(), com.waylays.arcanes.client.render.ParasiteLimbRenderer::new);
-        event.registerEntityRenderer(ModEntities.ABERRANT_BEAST.get(), com.waylays.arcanes.client.render.AberrantBeastRenderer::new);
-        event.registerEntityRenderer(ModEntities.ALPHARD_HEART.get(), com.waylays.arcanes.client.render.AlphardHeartRenderer::new);
         event.registerEntityRenderer(ModEntities.FIST_SCENE.get(), com.waylays.arcanes.client.render.FistSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.AMETHYST_BRIDGE.get(), com.waylays.arcanes.client.render.AmethystBridgeRenderer::new);
 
@@ -508,7 +504,6 @@ public final class ClientSetup {
             CuriosRendererRegistry.register(ModItems.DISASTER_OBSIDIAN_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.ARITHMANCY_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.CHRONOMANCY_CODEX.get(), SpellBookCurioRenderer::new);
-            CuriosRendererRegistry.register(ModItems.ALPHARD_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.ECLIPSE_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.TERRA_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.STEAM_CODEX.get(), SpellBookCurioRenderer::new);

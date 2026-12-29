@@ -78,8 +78,6 @@ public final class ModAttributes {
     public static final DeferredHolder<Attribute, Attribute> ARITHMANCY_MAGIC_RESIST = resistanceAttribute("arithmancy");
     public static final DeferredHolder<Attribute, Attribute> CHRONOMANCY_SPELL_POWER = powerAttribute("chronomancy");
     public static final DeferredHolder<Attribute, Attribute> CHRONOMANCY_MAGIC_RESIST = resistanceAttribute("chronomancy");
-    public static final DeferredHolder<Attribute, Attribute> ALPHARD_SPELL_POWER = powerAttribute("alphard");
-    public static final DeferredHolder<Attribute, Attribute> ALPHARD_MAGIC_RESIST = resistanceAttribute("alphard");
     public static final DeferredHolder<Attribute, Attribute> UMBRA_SPELL_POWER = powerAttribute("umbra");
     public static final DeferredHolder<Attribute, Attribute> UMBRA_MAGIC_RESIST = resistanceAttribute("umbra");
     public static final DeferredHolder<Attribute, Attribute> STEAM_SPELL_POWER = powerAttribute("steam");

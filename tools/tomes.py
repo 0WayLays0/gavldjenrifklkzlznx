@@ -373,18 +373,6 @@ def terra(s):
     s.gem((CX, CY), 1.05, .60, 6, lift=.28)
 
 
-@book("alphard_codex", ((30, 8, 12), (78, 24, 30), (124, 50, 52), (178, 100, 92)), BONE, RUBY, second=((14, 30, 22), (46, 84, 58), (92, 138, 92), (170, 206, 142)), worked="bone", work=scales)
-def alphard(s):
-    # A serpent about its stone
-    way = [(*(V(CX, CY) + polar(1.62, a)), .20) for a in np.linspace(math.pi * .62, math.pi * 2.42, 30)]
-    s.tube(way, [.06, .20, .26, .26, .24], "B", 8)
-    p, d = V(*way[-1][:2]), unit(V(*way[-1][:2]) - V(*way[-3][:2]))
-    n = V(-d[1], d[0])
-    s.plate(soft([p - d * .2 - n * .24, p + d * .2 - n * .34, p + d * .8 - n * .10, p + d * .8 + n * .10, p + d * .2 + n * .34, p - d * .2 + n * .24], .14), .42, .14, 0, "B")
-    s.ring((CX, CY), .90, .16, .34, segs=22)
-    s.dome((CX, CY), .76, h=.50)
-
-
 @book("eight_rings_codex", ((40, 6, 8), (100, 18, 20), (156, 44, 38), (212, 104, 82)), GOLD, RUBY)
 def rings(s):
     for i in range(8):

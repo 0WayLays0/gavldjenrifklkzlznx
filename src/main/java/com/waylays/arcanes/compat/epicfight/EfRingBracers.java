@@ -64,7 +64,8 @@ public final class EfRingBracers extends PatchedLayer<LivingEntity, LivingEntity
             return;
         }
         float age = entity.tickCount + partialTicks;
-        for (String name : FOREARMS) {
+        for (int arm = 0; arm < FOREARMS.length; arm++) {
+            String name = FOREARMS[arm];
             Joint joint = armature.searchJointByName(name);
             int id = joint == null ? -1 : joint.getId();
             if (id < 0 || id >= poses.length || poses[id] == null) {
@@ -72,7 +73,7 @@ public final class EfRingBracers extends PatchedLayer<LivingEntity, LivingEntity
             }
             poseStack.pushPose();
             MathUtils.mulStack(poseStack, poses[id]);
-            RingBracersLayer.forearm(poseStack, buffer, packedLight, shown, age, 0, FIRST, STEP, RADIUS);
+            RingBracersLayer.forearm(poseStack, buffer, packedLight, shown, RingBracers.gone(entity.getId(), entity.level().getGameTime(), arm), age, 0, FIRST, STEP, RADIUS);
             poseStack.popPose();
         }
     }

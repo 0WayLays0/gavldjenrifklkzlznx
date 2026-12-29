@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 import codex_kit as ck
 import gen_assets as g
-from alphard_assets import _tile_noise
+from tile_noise import _tile_noise
 from umbra_assets import RATE, _band, _done, _hall, _high, _img, _low, _noise, _t, write_ogg
 
 DIR = "textures/entity/magnet/"
