@@ -29,7 +29,9 @@ public class LotusSceneRenderer extends EntityRenderer<LotusScene> {
     }
 
     @Override
-    public void render(LotusScene e, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+    public void render(LotusScene e, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource out, int packedLight) {
+        // Flowers are drawn with several textures at once: each records on its own, and all are written out at the end
+        SceneBuffers buffer = SceneBuffers.begin();
         float age = e.tickCount + partialTicks;
         WaterMesh.View view = WaterViews.of(this.entityRenderDispatcher, e, partialTicks);
         int light = LightTexture.FULL_BRIGHT;
@@ -43,8 +45,9 @@ public class LotusSceneRenderer extends EntityRenderer<LotusScene> {
             draw(e, poseStack, buffer, view, age, size, since, target, partialTicks, seed, light);
         } finally {
             LotusMesh.closeScene();
+            buffer.flush(out);
         }
-        super.render(e, entityYaw, partialTicks, poseStack, buffer, packedLight);
+        super.render(e, entityYaw, partialTicks, poseStack, out, packedLight);
     }
 
     private static void draw(LotusScene e, PoseStack poseStack, MultiBufferSource buffer, WaterMesh.View view, float age, float size, float since,

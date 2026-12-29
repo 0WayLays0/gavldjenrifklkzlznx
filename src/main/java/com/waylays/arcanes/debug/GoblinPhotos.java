@@ -59,6 +59,11 @@ final class GoblinPhotos {
         }
         lastTick = ticks;
         step++;
+        // How far the server went while the client counted its ticks: the two should keep the same slow pace
+        IntegratedServer clock = mc.getSingleplayerServer();
+        if (clock != null) {
+            ArcanesOublies.LOGGER.info("[GoblinPace] step {}: client tick {}, server tick {}, rate {}", step - 1, ticks, clock.getTickCount(), clock.tickRateManager().tickrate());
+        }
         try {
             next.action().accept(mc);
         } catch (Throwable t) {

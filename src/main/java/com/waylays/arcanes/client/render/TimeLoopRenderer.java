@@ -53,7 +53,9 @@ public class TimeLoopRenderer extends EntityRenderer<TimeLoop> {
         poseStack.translate(0, target.getBbHeight() * .55f, 0);
         poseStack.mulPose(Axis.YP.rotationDegrees(age * 1.2f));
         poseStack.mulPose(Axis.XP.rotationDegrees(8 * Mth.sin(age * .05f)));
-        TimeArt.ring(poseStack, buffer, radius, sweep, false, appear);
+        SceneBuffers dial = SceneBuffers.begin();
+        TimeArt.ring(poseStack, dial, radius, sweep, false, appear);
+        dial.flush(buffer);
         // A bead for each loop still to come
         int left = Math.max(0, loop.getLoops() - done);
         for (int k = 0; k < left; k++) {

@@ -27,7 +27,8 @@ public class PetrifyBindRenderer extends EntityRenderer<PetrifyBind> {
     }
 
     @Override
-    public void render(PetrifyBind bind, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+    public void render(PetrifyBind bind, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource out, int packedLight) {
+        SceneBuffers buffer = SceneBuffers.begin();
         LivingEntity target = bind.getTarget();
         float age = bind.tickCount + partialTicks;
         float shatter = bind.shatterAge(partialTicks);
@@ -76,7 +77,8 @@ public class PetrifyBindRenderer extends EntityRenderer<PetrifyBind> {
             }
         }
         poseStack.popPose();
-        super.render(bind, entityYaw, partialTicks, poseStack, buffer, packedLight);
+        buffer.flush(out);
+        super.render(bind, entityYaw, partialTicks, poseStack, out, packedLight);
     }
 
     @Override
