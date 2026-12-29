@@ -6,6 +6,8 @@ import com.waylays.arcanes.entity.arithmancy.ArithmancyScene;
 import com.waylays.arcanes.registry.ModItems;
 import com.waylays.arcanes.registry.ModSchools;
 import com.waylays.arcanes.registry.ModSpells;
+import com.waylays.arcanes.spells.arithmancy.TangentSpell;
+import com.waylays.arcanes.spells.arithmancy.ArithmancyEvents;
 import com.waylays.arcanes.spells.arithmancy.ArithmancySpell;
 import com.waylays.arcanes.spells.arithmancy.EuclidSpell;
 import com.waylays.arcanes.spells.arithmancy.InfinitySpell;
@@ -70,7 +72,7 @@ public final class ArithmancyGameTests {
     }
 
     @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true)
-    public static void arithmancyHasThreeSpells(GameTestHelper helper) {
+    public static void arithmancyHasSevenSpells(GameTestHelper helper) {
         int count = 0;
         for (DeferredHolder<AbstractSpell, ? extends AbstractSpell> entry : ModSpells.SPELLS.getEntries()) {
             AbstractSpell s = SpellRegistry.getSpell(entry.getId());
@@ -79,7 +81,7 @@ public final class ArithmancyGameTests {
                 count++;
             }
         }
-        helper.assertTrue(count == 3, "expected 3 Arithmancy spells, found " + count);
+        helper.assertTrue(count == 7, "expected 7 Arithmancy spells, found " + count);
         helper.succeed();
     }
 
@@ -97,6 +99,55 @@ public final class ArithmancyGameTests {
         Operator.choose(p, Operator.MUL);
         p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         helper.succeed();
+    }
+
+    /** The codex's gift: a blow from before them foreseen, less likely the more foes there are; none from behind, nor without the codex. */
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "arithmancy_foresight")
+    public static void arithmancyForeseesBlows(GameTestHelper helper) {
+        GameTestSetup.clearLeftovers(helper);
+        helper.assertTrue(ArithmancyEvents.foresight(1) > ArithmancyEvents.foresight(2) && ArithmancyEvents.foresight(2) > ArithmancyEvents.foresight(5), "more foes are not harder to foresee");
+        ServerPlayer p = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "foresight_tester"));
+        Vec3 at = helper.absoluteVec(new Vec3(4.5, 2, 4.5));
+        p.moveTo(at.x, at.y, at.z, 0, 0);
+        p.setYHeadRot(0);
+        Pig before = pig(helper, 4.5, 7), behind = pig(helper, 4.5, 1.5);
+        Vec3 front = at.add(0, 0, 2.5), back = at.add(0, 0, -3);
+        before.setPos(front);
+        behind.setPos(back);
+        io.redspace.ironsspellbooks.api.magic.MagicData.getPlayerMagicData(p).setMana(100);
+        var blow = helper.getLevel().damageSources().mobAttack(before);
+        helper.assertTrue(!ArithmancyEvents.foresees(p, blow, 0), "a blow was foreseen without the codex");
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.ARITHMANCY_CODEX.get()));
+        helper.assertTrue(!ArithmancyEvents.foresees(p, helper.getLevel().damageSources().mobAttack(behind), 0), "a blow from behind was foreseen");
+        helper.assertTrue(!ArithmancyEvents.foresees(p, blow, .9f), "an unlikely roll foresaw a blow");
+        helper.assertTrue(ArithmancyEvents.foresees(p, blow, 0), "a blow from in front was not foreseen");
+        helper.assertTrue(!ArithmancyEvents.foresees(p, blow, 0), "two blows were foreseen at once");
+        p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        done(helper);
+    }
+
+    /** The small sums: a tangent strikes, a perimeter closes on who is inside, prime blows land harder, the remainder comes back. */
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "arithmancy_sums", timeoutTicks = 60)
+    public static void arithmancySmallSums(GameTestHelper helper) {
+        GameTestSetup.clearLeftovers(helper);
+        Witch w = caster(helper, 1.5, 4.5);
+        Pig a = pig(helper, 6.5, 4.5), b = pig(helper, 4.5, 1.5), c = pig(helper, 4.5, 7.5);
+        helper.assertTrue(TangentSpell.cast(helper.getLevel(), w, spell(ModSpells.TANGENT), w.position().add(0, .5, 0), new Vec3(1, 0, 0), 2) == a && hurt(a), "the tangent struck nothing");
+        ArithmancyScene.perimeter(helper.getLevel(), w, spell(ModSpells.PERIMETER), b.position(), 1, 2);
+        ArithmancyScene.prime(helper.getLevel(), w, spell(ModSpells.PRIME_NUMBERS), c, 3, 100);
+        float[] more = new float[7];
+        for (int i = 0; i < 7; i++) {
+            more[i] = ArithmancyScene.counted(c, w);
+        }
+        helper.assertTrue(java.util.Arrays.equals(more, new float[] {0, 3, 3, 0, 3, 0, 3}), "the blows counted: " + java.util.Arrays.toString(more));
+        w.setHealth(10);
+        ArithmancyScene.remainder(helper.getLevel(), w, spell(ModSpells.REMAINDER), 10, 30);
+        ArithmancyScene.lost(w, 10);
+        helper.runAfterDelay(24, () -> {
+            helper.assertTrue(hurt(b), "the perimeter did not close on the pig inside");
+            helper.assertTrue(w.getHealth() > 13 && w.getHealth() < 14.5, "what remained was not given back: " + w.getHealth());
+            done(helper);
+        });
     }
 
     @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "arithmancy_singularity", timeoutTicks = 60)

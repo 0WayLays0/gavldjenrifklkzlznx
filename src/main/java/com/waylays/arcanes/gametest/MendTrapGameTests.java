@@ -74,7 +74,7 @@ public final class MendTrapGameTests {
         SchoolType mend = SchoolRegistry.getSchool(ModSchools.MEND_RESOURCE), trap = SchoolRegistry.getSchool(ModSchools.TRAP_RESOURCE);
         helper.assertTrue(mend != null && trap != null, "a school is missing");
         helper.assertTrue(count(mend, MendSpell.class, helper) == 10, "expected 10 Mending spells");
-        helper.assertTrue(count(trap, TrapSpell.class, helper) == 10, "expected 10 Trap spells");
+        helper.assertTrue(count(trap, TrapSpell.class, helper) == 12, "expected 12 Trap spells");
         helper.assertTrue(new ItemStack(ModItems.CODEX_OF_MENDING.get()).getItem() instanceof SpellBook, "the Codex of Mending is not a spellbook");
         helper.assertTrue(new ItemStack(ModItems.TRAPPERS_CODEX.get()).getItem() instanceof SpellBook, "the Trapper's Codex is not a spellbook");
         helper.assertTrue(new ItemStack(Items.GOLDEN_APPLE).is(ModSchools.MEND_FOCUS) && new ItemStack(Items.TRIPWIRE_HOOK).is(ModSchools.TRAP_FOCUS), "focus tags");
@@ -169,6 +169,28 @@ public final class MendTrapGameTests {
                 helper.assertTrue(slow == null || slow.getAmplifier() < 3, "a trap all but stopped its enemy");
             }
             done(helper);
+        });
+    }
+
+    /** The wire and the dart: only their caster's game is told of them, and they catch the first enemy to step there. */
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "trap_unseen", timeoutTicks = 60)
+    public static void unseenTrapsSurprise(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var owner = net.neoforged.neoforge.common.util.FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "trap_owner"));
+        var other = net.neoforged.neoforge.common.util.FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "trap_other"));
+        Vec3 a = helper.absoluteVec(new Vec3(2.5, 2, 4.5)), b = helper.absoluteVec(new Vec3(6.5, 2, 4.5));
+        TrapScene wire = TrapScene.spawn(level, owner, TrapScene.Kind.WIRE, a, 1, 600, 1, 0);
+        TrapScene dart = TrapScene.spawn(level, owner, TrapScene.Kind.DART, b, 1, 600, 1, 0);
+        helper.assertTrue(wire.broadcastToPlayer(owner) && dart.broadcastToPlayer(owner), "their caster does not see them");
+        helper.assertTrue(!wire.broadcastToPlayer(other) && !dart.broadcastToPlayer(other), "another player is told of them");
+        var tripped = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.PILLAGER, new Vec3(3.6, 2, 4.5));
+        var struck = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.PILLAGER, new Vec3(6.5, 2, 4.5));
+        helper.runAfterDelay(TrapScene.ARM + 4, () -> {
+            helper.assertTrue(tripped.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN) && tripped.getHealth() < tripped.getMaxHealth(), "the wire tripped nobody");
+            helper.assertTrue(struck.hasEffect(net.minecraft.world.effect.MobEffects.POISON) && struck.getHealth() < struck.getMaxHealth(), "the dart struck nobody");
+            helper.assertTrue(wire.isRemoved() && dart.isRemoved(), "they are still set after springing");
+            GameTestSetup.clearLeftovers(helper);
+            helper.succeed();
         });
     }
 

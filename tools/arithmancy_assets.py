@@ -112,7 +112,53 @@ def infinity_icon():
     return _icon(draw)
 
 
-ICONS = (("singularity", singularity_icon), ("euclid_theorem", euclid_icon), ("infinity", infinity_icon))
+def tangent_icon():
+    def draw(d, img, S):
+        d.line((.08 * S, .92 * S, .08 * S, .08 * S), fill=ck.a(DEEP), width=max(1, S // 20))
+        pts = [(.92 * S, .14 * S), (.10 * S, .52 * S), (.86 * S, .90 * S)]
+        d.line(pts, fill=ck.a(GOLD, 120), width=max(2, S // 9))
+        d.line(pts, fill=ck.a(PALE), width=max(1, S // 22))
+        g.glow_spot(img, .10 * S, .52 * S, .16 * S, PALE, .9)
+        d.arc((-.12 * S, .30 * S, .32 * S, .74 * S), -28, 28, fill=ck.a(GOLD), width=max(1, S // 26))
+    return _icon(draw)
+
+
+def perimeter_icon():
+    def draw(d, img, S):
+        w = max(1, S // 20)
+        d.rectangle((.14 * S, .14 * S, .86 * S, .86 * S), outline=ck.a(GOLD), width=w)
+        d.rectangle((.34 * S, .34 * S, .66 * S, .66 * S), outline=ck.a(PALE), width=w)
+        for x, y in ((.14, .14), (.86, .14), (.14, .86), (.86, .86)):
+            d.line((x * S, y * S, (.5 + (x - .5) * .45) * S, (.5 + (y - .5) * .45) * S), fill=ck.a(DEEP), width=w)
+            d.rectangle(((x - .05) * S, (y - .05) * S, (x + .05) * S, (y + .05) * S), fill=ck.a(PALE))
+        g.glow_spot(img, .5 * S, .5 * S, .2 * S, PALE, .7)
+    return _icon(draw)
+
+
+def prime_numbers_icon():
+    def draw(d, img, S):
+        _circle(d, S, .5, .5, .36, GOLD, 1)
+        for k in range(7):
+            a = -math.pi / 2 + k * math.tau / 7
+            big = k + 1 in (2, 3, 5, 7)
+            _polygon(d, S, .5 + math.cos(a) * .36, .5 + math.sin(a) * .36, .12 if big else .06, 3 if big else 4, a, PALE if big else DEEP)
+        g.glow_spot(img, .5 * S, .5 * S, .18 * S, PALE, 1)
+    return _icon(draw)
+
+
+def remainder_icon():
+    def draw(d, img, S):
+        w = max(1, S // 14)
+        d.arc((.14 * S, .14 * S, .86 * S, .86 * S), -90, 200, fill=ck.a(GOLD), width=w)
+        d.arc((.14 * S, .14 * S, .86 * S, .86 * S), 215, 255, fill=ck.a((150, 240, 150)), width=w)
+        d.rectangle((.44 * S, .28 * S, .56 * S, .72 * S), fill=ck.a((150, 240, 150)))
+        d.rectangle((.28 * S, .44 * S, .72 * S, .56 * S), fill=ck.a((150, 240, 150)))
+        g.glow_spot(img, .5 * S, .5 * S, .22 * S, (150, 240, 150), .6)
+    return _icon(draw)
+
+
+ICONS = (("tangent", tangent_icon), ("perimeter", perimeter_icon), ("prime_numbers", prime_numbers_icon), ("remainder", remainder_icon),
+         ("singularity", singularity_icon), ("euclid_theorem", euclid_icon), ("infinity", infinity_icon))
 
 
 def _cover(d, img, W, H):

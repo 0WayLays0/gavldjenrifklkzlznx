@@ -3,7 +3,10 @@ package com.waylays.arcanes.entity.trap;
 import com.waylays.arcanes.entity.SpellEffectEntity;
 import com.waylays.arcanes.registry.ModEffects;
 import com.waylays.arcanes.registry.ModEntities;
+import com.waylays.arcanes.registry.ModSpells;
 import com.waylays.arcanes.spells.SpellUtil;
+import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
+import io.redspace.ironsspellbooks.damage.DamageSources;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -11,6 +14,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -35,10 +39,24 @@ import java.util.Map;
  * to step in and lays its curses on them. No trap stuns, roots or holds: they only weaken (poison, slowness, weakness,
  * rust, withering, blindness...). Some act longer: the echo trap springs again and again, each time harder;
  * the plague carrier passes its sickness on; the leech feeds its caster; the cursed web lays a new curse every two
- * seconds on all inside it.
+ * seconds on all inside it. The wire and the dart are weak, and surprises: only who laid them sees them.
  */
 public class TrapScene extends SpellEffectEntity {
-    public enum Kind { SNARE, HEX, BLEED, SOOT, RUST, ECHO, PLAGUE, LEECH, MINE, WEB }
+    public enum Kind {
+        SNARE, HEX, BLEED, SOOT, RUST, ECHO, PLAGUE, LEECH, MINE, WEB,
+        /** A wire at the ankle, and a dart in the ground: weaker than the others, but nobody sees them except who laid them. */
+        WIRE(true), DART(true);
+
+        public final boolean hidden;
+
+        Kind() {
+            this(false);
+        }
+
+        Kind(boolean hidden) {
+            this.hidden = hidden;
+        }
+    }
 
     /** How long a trap takes to arm, how near an enemy must step, how long the trap waits. */
     public static final int ARM = 10;
@@ -54,6 +72,8 @@ public class TrapScene extends SpellEffectEntity {
     public static final int LEECH_TIME = 120;
     /** Cursed web: how often it lays a curse. */
     public static final int WEB_EVERY = 40;
+    /** The wire: from its middle to each peg, and how near its line an ankle must come. */
+    public static final double WIRE_HALF = 1.6, WIRE_NEAR = .55;
     /** The curses of the minefield's mines and the web, in turn. */
     public static final int CURSES = 7;
     public static final int[] COLORS = {0x96FF5A, 0x8CA0FF, 0xA05AFF, 0x5A4050, 0xE0E0F0, 0xC81E28, 0xBE6428};
@@ -88,6 +108,12 @@ public class TrapScene extends SpellEffectEntity {
         s.moveTo(at.x, at.y, at.z, 0, 0);
         level.addFreshEntity(s);
         return s;
+    }
+
+    /** The wire and the dart, until they spring, are only sent to the player who laid them: no one else's game knows of them. */
+    @Override
+    public boolean broadcastToPlayer(ServerPlayer player) {
+        return !getKind().hidden || isSprung() || player == getOwner();
     }
 
     @Override
@@ -146,6 +172,8 @@ public class TrapScene extends SpellEffectEntity {
             case LEECH -> 0xE0283C;
             case MINE -> COLORS[Math.floorMod(getVariant(), CURSES)];
             case WEB -> 0xC8A0FF;
+            case WIRE -> 0xE8D8A0;
+            case DART -> 0x70E0A8;
         };
     }
 
@@ -224,7 +252,10 @@ public class TrapScene extends SpellEffectEntity {
                 return;
             }
         }
-        List<LivingEntity> near = enemies(level, REACH, caster);
+        List<LivingEntity> near = enemies(level, kind == Kind.WIRE ? WIRE_HALF + .8 : kind == Kind.DART ? .9 : REACH, caster);
+        if (kind == Kind.WIRE) {
+            near = near.stream().filter(this::onWire).toList();
+        }
         if (near.isEmpty()) {
             return;
         }
@@ -292,9 +323,43 @@ public class TrapScene extends SpellEffectEntity {
                 sound(SoundEvents.FIREWORK_ROCKET_BLAST, .5f, 1.6f);
                 end(30);
             }
+            case WIRE, DART -> surprise(level, caster, e, kind);
             default -> {
             }
         }
+    }
+
+    /** Whether {@code e}'s feet are on the wire (it runs across the way the caster faced: {@link #getVariant} degrees). */
+    private boolean onWire(LivingEntity e) {
+        float yaw = getVariant() * Mth.DEG_TO_RAD;
+        double x = e.getX() - getX(), z = e.getZ() - getZ();
+        double along = x * Mth.cos(yaw) + z * Mth.sin(yaw), off = Math.abs(-x * Mth.sin(yaw) + z * Mth.cos(yaw));
+        double wide = e.getBbWidth() / 2;
+        return Math.abs(along) <= WIRE_HALF + wide && off <= WIRE_NEAR + wide * .5 && e.getY() - getY() < .6;
+    }
+
+    /** The two nobody saw: a little hurt, a short curse; and now everyone sees what it was. */
+    private void surprise(ServerLevel level, @Nullable LivingEntity caster, LivingEntity e, Kind kind) {
+        TrapScene seen = spawn(level, caster, kind, position(), getSize(), 30, power, getVariant());
+        AbstractSpell spell = (kind == Kind.WIRE ? ModSpells.UNSEEN_WIRE : ModSpells.SILENT_DART).get();
+        DamageSources.applyDamage(e, (kind == Kind.WIRE ? 1 : 2) * power, SpellUtil.damageSource(spell, seen, caster));
+        if (kind == Kind.WIRE) {
+            // Tripped: their run broken, a moment to find their feet
+            e.setDeltaMovement(e.getDeltaMovement().multiply(.1, 1, .1));
+            e.hurtMarked = true;
+            seen.power = 1;
+            seen.curse(e, MobEffects.MOVEMENT_SLOWDOWN, 2, 1);
+            seen.curse(e, MobEffects.GLOWING, 3, 0);
+            seen.spring(e);
+            seen.sound(SoundEvents.TRIPWIRE_DETACH, 1, .8f);
+            seen.sound(SoundEvents.NOTE_BLOCK_BELL.value(), .7f, 1.5f);
+        } else {
+            seen.power = 1;
+            seen.curse(e, MobEffects.POISON, 3, 0);
+            seen.spring(e);
+            seen.sound(SoundEvents.DISPENSER_LAUNCH, .8f, 1.5f);
+        }
+        discard();
     }
 
     private void end(int linger) {

@@ -574,6 +574,8 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> LEECH_TRAP = register(new LeechTrapSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> MINEFIELD = register(new MinefieldSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> CURSED_WEB = register(new CursedWebSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> UNSEEN_WIRE = register(new com.waylays.arcanes.spells.trap.UnseenWireSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> SILENT_DART = register(new com.waylays.arcanes.spells.trap.SilentDartSpell());
 
     // The Gale
     public static final DeferredHolder<AbstractSpell, AbstractSpell> AIR_SLASH = register(new com.waylays.arcanes.spells.gale.AirSlashSpell());
@@ -635,6 +637,10 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> SINGULARITY = register(new com.waylays.arcanes.spells.arithmancy.SingularitySpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> EUCLID_THEOREM = register(new com.waylays.arcanes.spells.arithmancy.EuclidSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> INFINITY = register(new com.waylays.arcanes.spells.arithmancy.InfinitySpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> TANGENT = register(new com.waylays.arcanes.spells.arithmancy.TangentSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> PERIMETER = register(new com.waylays.arcanes.spells.arithmancy.PerimeterSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> PRIME_NUMBERS = register(new com.waylays.arcanes.spells.arithmancy.PrimeNumbersSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> REMAINDER = register(new com.waylays.arcanes.spells.arithmancy.RemainderSpell());
 
     // Chronomancy: clocks, hands, gears, hourglasses and circles of time, gold, bronze and pale blue
     public static final DeferredHolder<AbstractSpell, AbstractSpell> CHRONOS = register(new com.waylays.arcanes.spells.chronomancy.ChronosSpell());

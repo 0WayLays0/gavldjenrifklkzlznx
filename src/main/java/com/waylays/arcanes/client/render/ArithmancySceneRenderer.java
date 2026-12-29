@@ -60,9 +60,15 @@ public class ArithmancySceneRenderer extends EntityRenderer<ArithmancyScene> {
             case SINGULARITY -> singularity(e, poseStack, buffer, age);
             case BARRIER -> barrier(e, poseStack, buffer, age, partialTicks);
             case INFINITY -> infinity(e, poseStack, buffer, age);
+            case TANGENT -> tangent(e, poseStack, buffer, age);
+            case PERIMETER -> perimeter(e, poseStack, buffer, age);
+            case PRIME -> prime(e, poseStack, buffer, age, partialTicks);
+            case REMAINDER -> remainder(e, poseStack, buffer, age, partialTicks);
+            case PREDICTION -> prediction(e, poseStack, buffer, age);
         }
         buffer.flush(out);
         symbol(e, poseStack, out, age);
+        numbers(e, poseStack, out, age, partialTicks);
         super.render(e, entityYaw, partialTicks, poseStack, out, packedLight);
     }
 
@@ -185,9 +191,12 @@ public class ArithmancySceneRenderer extends EntityRenderer<ArithmancyScene> {
                 fade = BossMesh.ramp(age, 8, 20) * (1 - BossMesh.ramp(age, e.dischargeTime(), e.dischargeTime() + 10));
                 y = ArithmancyScene.INF_HEIGHT;
             }
-            default -> {
+            case BARRIER -> {
                 fade = BossMesh.ramp(age, 2, 10) * (1 - BossMesh.ramp(age, e.getLife() - 10, e.getLife())) * .8f;
                 y = 1 + e.getSize() + .6f;
+            }
+            default -> {
+                return;
             }
         }
         if (fade <= .02f) {
@@ -203,6 +212,148 @@ public class ArithmancySceneRenderer extends EntityRenderer<ArithmancyScene> {
         int alpha = Math.max(8, (int) (255 * fade));
         font.drawInBatch(op.symbol, -font.width(op.symbol) / 2f, -4, alpha << 24 | PALE, false, m, out, Font.DisplayMode.NORMAL, 0, FULL);
         poseStack.popPose();
+    }
+
+    // ---------------------------------------------------------------- the small sums
+
+    /** Words over the scene, facing the camera, {@code y} up, {@code s} the size of a pixel. */
+    private void write(String text, PoseStack poseStack, MultiBufferSource out, float y, float s, float fade, int colour) {
+        if (fade <= .03f) {
+            return;
+        }
+        Font font = getFont();
+        poseStack.pushPose();
+        poseStack.translate(0, y, 0);
+        poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
+        poseStack.scale(s, -s, s);
+        font.drawInBatch(text, -font.width(text) / 2f, -4, Math.max(8, (int) (255 * fade)) << 24 | colour, false, poseStack.last().pose(), out, Font.DisplayMode.NORMAL, 0, FULL);
+        poseStack.popPose();
+    }
+
+    private void numbers(ArithmancyScene e, PoseStack poseStack, MultiBufferSource out, float age, float partialTicks) {
+        float ends = BossMesh.ramp(age, 0, 5) * (1 - BossMesh.ramp(age, e.getLife() - 8, e.getLife()));
+        float flash = Math.max(0, 1 - Math.max(0, e.sinceFlash(partialTicks)) / 12);
+        switch (e.getKind()) {
+            // The count so far over the foe's head, large and white on a prime
+            case PRIME -> write(String.valueOf(e.count()), poseStack, out, e.getSize() + .75f, .04f + .022f * flash, ends, flash > .05f ? 0xFFFFFF : GOLD);
+            case REMAINDER -> write((age > e.getLife() - 12 ? "+" : "") + String.format(java.util.Locale.ROOT, "%.1f", age > e.getLife() - 12 ? e.discharge() * ArithmancyScene.REMAINDER_SHARE
+                    : e.discharge()), poseStack, out, 2.45f, .026f + .012f * flash, ends * (e.discharge() > 0 ? 1 : .35f), age > e.getLife() - 12 ? 0x9CFF9C : PALE);
+            case PREDICTION -> write(e.count() + "%", poseStack, out, 2.3f + age * .02f, .026f, ends, PALE);
+            default -> {
+            }
+        }
+    }
+
+    /** A line with a tick every block, drawn from its start; where it leaves a wall, the angle it makes with it. */
+    private void tangent(ArithmancyScene e, PoseStack poseStack, MultiBufferSource buffer, float age) {
+        PoseStack.Pose p = poseStack.last();
+        VertexConsumer c = BossMesh.light(buffer, LINE);
+        float t = age - e.count() * 2, k = BossMesh.ramp(t, 0, 1) * (1 - BossMesh.ramp(t, 5, 15)), len = e.getSize() * BossMesh.ramp(t, 0, 2);
+        if (k <= .01f) {
+            return;
+        }
+        Vec3 look = Vec3.directionFromRotation(e.getXRot(), e.getYRot());
+        Vector3f d = look.toVector3f(), side = BossMesh.across(d), up = new Vector3f(side).cross(d).normalize(), end = new Vector3f(d).mul(len);
+        for (Vector3f n : new Vector3f[] {side, up}) {
+            stroke(c, p, new Vector3f(), end, n, .035f, glow(0xFFFFFF, k));
+            stroke(c, p, new Vector3f(), end, n, .11f, glow(GOLD, k * .55f));
+        }
+        for (int i = 1; i < len; i++) {
+            Vector3f at = new Vector3f(d).mul(i);
+            float h = i % 5 == 0 ? .16f : .08f;
+            stroke(c, p, new Vector3f(up).mul(-h).add(at), new Vector3f(up).mul(h).add(at), side, .018f, glow(PALE, k * .8f));
+        }
+        if (e.count() > 0) {
+            arc(c, p, new Vector3f(), d, up, .55f, .025f, -1.2f, 1.2f, glow(PALE, k));
+        } else {
+            polygon(c, p, new Vector3f(d).mul(.5f), side, up, .32f, 3, age * .1f, .02f, 1, glow(GOLD, k));
+            arc(c, p, new Vector3f(d).mul(.5f), side, up, .32f, .02f, 0, Mth.TWO_PI, glow(PALE, k));
+        }
+        glowAt(buffer, p, end, .7f, glow(PALE, k));
+    }
+
+    /** A square of light, its corners marked, walls of thin lines rising on it; it closes to its middle in a flash. */
+    private void perimeter(ArithmancyScene e, PoseStack poseStack, MultiBufferSource buffer, float age) {
+        PoseStack.Pose p = poseStack.last();
+        VertexConsumer c = BossMesh.light(buffer, LINE);
+        float close = BossMesh.ramp(age, ArithmancyScene.PER_CLOSE - 3, ArithmancyScene.PER_CLOSE + 3), k = 1 - BossMesh.ramp(age, ArithmancyScene.PER_CLOSE + 3, ArithmancyScene.PER_TIME);
+        float drawn = BossMesh.ramp(age, 0, 9), half = e.getSize() * (1 - .8f * close), r = half * Mth.SQRT_OF_TWO;
+        polygon(c, p, new Vector3f(0, .06f, 0), X, Z, r, 4, Mth.PI / 4, .05f, drawn, glow(PALE, k));
+        polygon(c, p, new Vector3f(0, .06f, 0), X, Z, r * .9f, 4, Mth.PI / 4, .02f, drawn, glow(GOLD, k));
+        float high = 1.6f * BossMesh.ramp(age, 5, 12);
+        for (int s = 0; s < 4; s++) {
+            Vector3f a = on(new Vector3f(0, .06f, 0), X, Z, r, Mth.PI / 4 + s * Mth.HALF_PI), b = on(new Vector3f(0, .06f, 0), X, Z, r, Mth.PI / 4 + (s + 1) * Mth.HALF_PI);
+            Vector3f out = new Vector3f(a).add(b).setComponent(1, 0).normalize();
+            stroke(c, p, a, new Vector3f(a).add(0, high, 0), out, .035f, glow(PALE, k));
+            for (int i = 1; i < 8; i++) {
+                Vector3f foot = new Vector3f(a).lerp(b, i / 8f);
+                stroke(c, p, foot, new Vector3f(foot).add(0, high * (i % 2 == 0 ? .5f : .3f), 0), out, .015f, glow(GOLD, k * .6f));
+            }
+            if (high > .1f) {
+                stroke(c, p, new Vector3f(a).add(0, high, 0), new Vector3f(b).add(0, high, 0), out, .025f, glow(GOLD, k * .8f));
+            }
+        }
+        // Its diagonals, that say where it closes
+        stroke(c, p, on(new Vector3f(0, .05f, 0), X, Z, r * drawn, Mth.PI / 4), on(new Vector3f(0, .05f, 0), X, Z, r * drawn, Mth.PI * 1.25f), Y, .015f, glow(DEEP, k * .7f));
+        stroke(c, p, on(new Vector3f(0, .05f, 0), X, Z, r * drawn, Mth.PI * .75f), on(new Vector3f(0, .05f, 0), X, Z, r * drawn, Mth.PI * 1.75f), Y, .015f, glow(DEEP, k * .7f));
+        glowAt(buffer, p, new Vector3f(0, .8f, 0), 3, glow(PALE, close * k * .8f));
+    }
+
+    /** A ring of seven marks over the foe's head, one lit for each blow counted, the primes larger. */
+    private void prime(ArithmancyScene e, PoseStack poseStack, MultiBufferSource buffer, float age, float partialTicks) {
+        PoseStack.Pose p = poseStack.last();
+        VertexConsumer c = BossMesh.light(buffer, LINE);
+        float k = BossMesh.ramp(age, 0, 6) * (1 - BossMesh.ramp(age, e.getLife() - 10, e.getLife())), flash = Math.max(0, 1 - Math.max(0, e.sinceFlash(partialTicks)) / 12);
+        Vector3f mid = new Vector3f(0, e.getSize() + .35f, 0);
+        arc(c, p, mid, X, Z, .62f, .015f, 0, Mth.TWO_PI, glow(GOLD, k * .8f));
+        for (int i = 1; i <= ArithmancyScene.PRIME_LAST; i++) {
+            boolean big = i == 2 || i == 3 || i == 5 || i == 7, done = i <= e.count();
+            polygon(c, p, on(mid, X, Z, .62f, age * .03f + i * Mth.TWO_PI / 7), X, Z, big ? .15f : .08f, big ? 3 : 4, age * .05f, done ? .03f : .012f, 1, glow(done ? 0xFFFFFF : GOLD, k * (done ? 1 : .6f)));
+        }
+        if (flash > .02f) {
+            arc(c, p, new Vector3f(0, e.getSize() * .5f, 0), X, Z, .5f + 1.2f * (1 - flash), .04f, 0, Mth.TWO_PI, glow(PALE, flash));
+            glowAt(buffer, p, new Vector3f(0, e.getSize() * .5f, 0), 2.4f, glow(PALE, flash * .7f));
+        }
+    }
+
+    /** A ring at the caster's feet that fills as the time goes, and gathers up into them at the end. */
+    private void remainder(ArithmancyScene e, PoseStack poseStack, MultiBufferSource buffer, float age, float partialTicks) {
+        PoseStack.Pose p = poseStack.last();
+        VertexConsumer c = BossMesh.light(buffer, LINE);
+        float done = e.getLife() - 12, end = BossMesh.ramp(age, done, done + 12), k = BossMesh.ramp(age, 0, 6) * (1 - end), flash = Math.max(0, 1 - Math.max(0, e.sinceFlash(partialTicks)) / 10);
+        Vector3f foot = new Vector3f(0, .06f + 1.6f * end, 0);
+        float r = .95f - .5f * end;
+        arc(c, p, foot, X, Z, r, .02f, 0, Mth.TWO_PI, glow(DEEP, k * .8f));
+        arc(c, p, foot, X, Z, r, .05f, -Mth.HALF_PI, -Mth.HALF_PI + Mth.TWO_PI * Math.min(1, age / done), glow(PALE, k + end * .6f * (1 - end)));
+        band(buffer, p, SYMBOLS, foot, X, Z, r * .72f, r * .92f, age * .02f, 1, glow(GOLD, k * (.45f + .5f * flash)));
+        for (int i = 0; i < 12; i++) {
+            float a = -Mth.HALF_PI + i * Mth.TWO_PI / 12;
+            stroke(c, p, on(foot, X, Z, r * 1.04f, a), on(foot, X, Z, r * 1.14f, a), Y, .015f, glow(GOLD, k));
+        }
+        if (end > 0 && e.discharge() > 0) {
+            glowAt(buffer, p, new Vector3f(0, 1, 0), 2.4f, glow(0xBFFFB0, (1 - end) * .8f));
+        }
+    }
+
+    /** Where the blow was to come from, drawn before it came: its path in dashes to where they stood, a cross there, the step aside in an arc. */
+    private void prediction(ArithmancyScene e, PoseStack poseStack, MultiBufferSource buffer, float age) {
+        PoseStack.Pose p = poseStack.last();
+        VertexConsumer c = BossMesh.light(buffer, LINE);
+        float k = BossMesh.ramp(age, 0, 2) * (1 - BossMesh.ramp(age, 8, 18));
+        float yaw = e.getYRot() * Mth.DEG_TO_RAD;
+        Vector3f d = new Vector3f(-Mth.sin(yaw), 0, Mth.cos(yaw)), side = new Vector3f(d.z, 0, -d.x), mid = new Vector3f(0, 1.15f, 0);
+        float len = e.getSize();
+        for (int i = 0; i < len * 3; i++) {
+            Vector3f a = new Vector3f(d).mul(i / 3f + .1f).add(mid), b = new Vector3f(d).mul(i / 3f + .28f).add(mid);
+            stroke(c, p, a, b, Y, .02f, glow(PALE, k));
+            stroke(c, p, a, b, side, .02f, glow(PALE, k));
+        }
+        arc(c, p, mid, side, Y, .42f, .02f, age * .15f, age * .15f + Mth.TWO_PI, glow(GOLD, k));
+        polygon(c, p, mid, side, Y, .42f, 4, age * .15f, .015f, 1, glow(GOLD, k * .8f));
+        for (int s = -1; s <= 1; s += 2) {
+            stroke(c, p, new Vector3f(side).mul(.2f).add(mid).add(0, .2f * s, 0), new Vector3f(side).mul(-.2f).add(mid).add(0, -.2f * s, 0), d, .025f, glow(0xFFFFFF, k));
+        }
+        arc(c, p, new Vector3f(0, .06f, 0), X, Z, .5f + age * .04f, .025f, 0, Mth.TWO_PI, glow(GOLD, k));
     }
 
     // ---------------------------------------------------------------- Singularity

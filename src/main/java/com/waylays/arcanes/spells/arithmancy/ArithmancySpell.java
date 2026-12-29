@@ -112,16 +112,25 @@ public abstract class ArithmancySpell extends AbstractSpell {
     protected abstract List<MutableComponent> info(int spellLevel, LivingEntity caster);
 
     /** What each operator changes in it. */
-    protected abstract List<MutableComponent> operators(int spellLevel, LivingEntity caster);
+    protected List<MutableComponent> operators(int spellLevel, LivingEntity caster) {
+        return List.of();
+    }
+
+    /** Whether an operator changes it (the great theorems; the small sums are the same whatever it is). */
+    protected boolean operated() {
+        return true;
+    }
 
     @Override
     public List<MutableComponent> getUniqueInfo(int spellLevel, LivingEntity caster) {
         List<MutableComponent> out = new ArrayList<>(info(spellLevel, caster));
         Operator op = caster == null ? Operator.NONE : Operator.active(caster);
-        if (op != Operator.NONE) {
+        if (op != Operator.NONE && operated()) {
             out.add(Component.translatable("ui.arcanes_oublies.arithmancy.operator", op.symbol));
         }
         out.addAll(operators(spellLevel, caster));
+        out.add(Component.translatable("ui.arcanes_oublies.arithmancy.foresight", Math.round(ArithmancyEvents.foresight(1) * 100),
+                Math.round(ArithmancyEvents.foresight(3) * 100)));
         return out;
     }
 }

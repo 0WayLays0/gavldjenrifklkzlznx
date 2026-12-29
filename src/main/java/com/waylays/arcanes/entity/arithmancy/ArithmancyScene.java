@@ -34,10 +34,21 @@ import java.util.Map;
  * triangles, circles and polygons round whoever it shelters, which takes the blows for them and hardens against the kind
  * of blow it has already taken ({@link Kind#BARRIER}); a vast circle in the sky, symbols turning round it, points of
  * energy striking one after another closer and closer to one place, then a great discharge there ({@link Kind#INFINITY}).
- * Their operator (multiplied, divided, rooted) is drawn with them.
+ * Their operator (multiplied, divided, rooted) is drawn with them. The smaller spells have theirs too: a tangent's path, a
+ * perimeter closing, blows counted on a foe or added up on oneself; and the blow an arithmancer saw coming.
  */
 public class ArithmancyScene extends SpellEffectEntity {
-    public enum Kind { SINGULARITY, BARRIER, INFINITY }
+    public enum Kind {
+        SINGULARITY, BARRIER, INFINITY,
+        /** One straight stretch of a tangent's path ({@code count}: which); a square closing; a foe whose blows are counted; blows added up; a blow seen coming. */
+        TANGENT, PERIMETER, PRIME, REMAINDER, PREDICTION
+    }
+
+    /** Perimeter: when its sides close, when it is gone. */
+    public static final int PER_CLOSE = 16, PER_TIME = 30;
+    /** Prime Numbers: the last blow counted. Remainder: the share of what was lost that comes back. */
+    public static final int PRIME_LAST = 7;
+    public static final float REMAINDER_SHARE = .35f;
 
     /** Singularity: its circle drawn, the release, the end of its wave. */
     public static final int SING_DRAW = 12, SING_RELEASE = 24, SING_TIME = 42;
@@ -63,6 +74,8 @@ public class ArithmancyScene extends SpellEffectEntity {
 
     /** The barriers up now, by the id of whom they shelter (server). */
     private static final Map<Integer, ArithmancyScene> SHELTERS = new HashMap<>();
+    /** The foes whose blows are counted, and the casters adding up theirs, by id (server). */
+    private static final Map<Integer, ArithmancyScene> COUNTED = new HashMap<>(), ADDED = new HashMap<>();
 
     @Nullable
     private AbstractSpell spell;
@@ -124,6 +137,83 @@ public class ArithmancyScene extends SpellEffectEntity {
         s.entityData.set(DATA_LIFE, s.dischargeTime() + INF_AFTER);
         level.addFreshEntity(s);
         return s;
+    }
+
+    /** One stretch of a tangent, {@code index} its place in the path, from {@code from} to {@code to}. */
+    public static void tangent(Level level, LivingEntity caster, AbstractSpell spell, Vec3 from, Vec3 to, int index) {
+        Vec3 d = to.subtract(from);
+        ArithmancyScene s = make(level, caster, spell, Kind.TANGENT, from, (float) d.length(), 16 + index * 2, 0, Operator.NONE);
+        s.entityData.set(DATA_COUNT, index);
+        s.moveTo(from.x, from.y, from.z, (float) (Mth.atan2(-d.x, d.z) * Mth.RAD_TO_DEG), (float) (-Mth.atan2(d.y, d.horizontalDistance()) * Mth.RAD_TO_DEG));
+        level.addFreshEntity(s);
+    }
+
+    /** A square round {@code at}, {@code half} from its middle to its sides, that closes on who stands in it. */
+    public static ArithmancyScene perimeter(Level level, @Nullable LivingEntity caster, @Nullable AbstractSpell spell, Vec3 at, float half, float power) {
+        ArithmancyScene s = make(level, caster, spell, Kind.PERIMETER, at, half, PER_TIME, power, Operator.NONE);
+        level.addFreshEntity(s);
+        return s;
+    }
+
+    /** The caster's blows on {@code foe} counted for {@code life} ticks: the 2nd, 3rd, 5th and 7th do {@code power} more. */
+    public static ArithmancyScene prime(Level level, LivingEntity caster, @Nullable AbstractSpell spell, LivingEntity foe, float power, int life) {
+        ArithmancyScene s = make(level, caster, spell, Kind.PRIME, foe.position(), foe.getBbHeight(), life, power, Operator.NONE);
+        s.entityData.set(DATA_GUARD, foe.getId());
+        level.addFreshEntity(s);
+        COUNTED.put(foe.getId(), s);
+        return s;
+    }
+
+    /** What {@code caster} loses for {@code life} ticks added up: a share of it comes back at the end, {@code power} at most. */
+    public static ArithmancyScene remainder(Level level, LivingEntity caster, @Nullable AbstractSpell spell, float power, int life) {
+        ArithmancyScene s = make(level, caster, spell, Kind.REMAINDER, caster.position(), 1, life, power, Operator.NONE);
+        s.entityData.set(DATA_GUARD, caster.getId());
+        level.addFreshEntity(s);
+        ADDED.put(caster.getId(), s);
+        return s;
+    }
+
+    /** A blow {@code who} saw coming from {@code from} and was not there for ({@code percent}: how likely that was). */
+    public static void prediction(Level level, LivingEntity who, Vec3 from, int percent) {
+        Vec3 d = from.subtract(who.position());
+        ArithmancyScene s = make(level, who, null, Kind.PREDICTION, who.position(), (float) Math.min(6, Math.max(1, d.horizontalDistance())), 18, 0, Operator.NONE);
+        s.entityData.set(DATA_COUNT, percent);
+        s.moveTo(who.getX(), who.getY(), who.getZ(), (float) (Mth.atan2(-d.x, d.z) * Mth.RAD_TO_DEG), 0);
+        level.addFreshEntity(s);
+    }
+
+    /** {@code caster} strikes {@code foe}: what the count adds to the blow (0 if it is not a prime one, or nothing is counted). */
+    public static float counted(LivingEntity foe, @Nullable Entity caster) {
+        ArithmancyScene s = COUNTED.get(foe.getId());
+        if (s == null || s.isRemoved() || caster == null || s.getOwner() != caster || s.level() != foe.level()) {
+            return 0;
+        }
+        int n = s.count() + 1;
+        s.entityData.set(DATA_COUNT, n);
+        boolean prime = n == 2 || n == 3 || n == 5 || n == 7;
+        if (prime) {
+            s.flash();
+            s.sound(SoundEvents.AMETHYST_BLOCK_CHIME, 1.6f, .8f + .12f * n);
+        }
+        if (n >= PRIME_LAST) {
+            s.entityData.set(DATA_LIFE, s.tickCount + 12);
+            COUNTED.remove(foe.getId());
+        }
+        return prime ? s.power : 0;
+    }
+
+    /** {@code e} has lost {@code amount}: added up, if they are adding. */
+    public static void lost(LivingEntity e, float amount) {
+        ArithmancyScene s = ADDED.get(e.getId());
+        if (s != null && !s.isRemoved() && s.level() == e.level() && amount > 0) {
+            s.entityData.set(DATA_FINAL, s.discharge() + amount);
+            s.flash();
+        }
+    }
+
+    /** Remainder: what will come back, as it stands. */
+    public float remains() {
+        return Math.min(power, discharge() * REMAINDER_SHARE);
     }
 
     @Override
@@ -230,7 +320,7 @@ public class ArithmancyScene extends SpellEffectEntity {
     @Override
     public void tick() {
         super.tick();
-        if (getKind() == Kind.BARRIER) {
+        if (guardId() >= 0) {
             Entity guard = level().getEntity(guardId());
             if (guard != null && guard.isAlive()) {
                 follow(guard, 0);
@@ -247,11 +337,64 @@ public class ArithmancyScene extends SpellEffectEntity {
             case SINGULARITY -> singularity();
             case BARRIER -> barrier();
             case INFINITY -> infinity();
+            case PERIMETER -> perimeter();
+            case PRIME -> {
+                if (!(level().getEntity(guardId()) instanceof LivingEntity foe) || !foe.isAlive()) {
+                    discard();
+                }
+            }
+            case REMAINDER -> remainder();
+            default -> {
+            }
+        }
+    }
+
+    /** Perimeter: its four sides drawn, then closed on who stands inside: a small blow, and slowed. */
+    private void perimeter() {
+        if (tickCount == 1) {
+            sound(SoundEvents.AMETHYST_BLOCK_CHIME, 1.4f, 1.3f);
+        }
+        if (tickCount == PER_CLOSE) {
+            sound(SoundEvents.AMETHYST_BLOCK_RESONATE, 1.6f, 1.2f);
+            sound(SoundEvents.IRON_TRAPDOOR_CLOSE, .8f, 1.5f);
+            for (LivingEntity e : enemies(position().add(0, 1, 0), getSize() * 1.6)) {
+                if (Math.abs(e.getX() - getX()) <= getSize() + .3 && Math.abs(e.getZ() - getZ()) <= getSize() + .3 && Math.abs(e.getY() - getY()) < 2.5) {
+                    hurt(e, power);
+                    e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 40, 1, false, true, true));
+                }
+            }
+            flash();
+        }
+    }
+
+    /** Remainder: at its end (or its caster's), what remains is given back. */
+    private void remainder() {
+        if (!(level().getEntity(guardId()) instanceof LivingEntity who) || !who.isAlive()) {
+            discard();
+            return;
+        }
+        if (tickCount == 1) {
+            sound(SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f, .9f);
+        }
+        if (tickCount == getLife() - 12) {
+            ADDED.remove(guardId());
+            float back = remains();
+            if (back > .05f) {
+                who.heal(back);
+                sound(SoundEvents.PLAYER_LEVELUP, .5f, 1.8f);
+                flash();
+            }
         }
     }
 
     @Override
     public void remove(RemovalReason reason) {
+        if (COUNTED.get(guardId()) == this) {
+            COUNTED.remove(guardId());
+        }
+        if (ADDED.get(guardId()) == this) {
+            ADDED.remove(guardId());
+        }
         if (getKind() == Kind.BARRIER && SHELTERS.get(guardId()) == this) {
             SHELTERS.remove(guardId());
         }

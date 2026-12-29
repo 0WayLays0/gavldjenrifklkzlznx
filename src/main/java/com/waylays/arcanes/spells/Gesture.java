@@ -26,7 +26,7 @@ public enum Gesture {
     /** Both hands over the head, then down with the whole back. */
     CLEAVE("giga_air_slash aurum_blade judgment_claw toppling_wall great_rampart crushing_palm colossal_spike"),
     /** Something small sent straight: the hand out before them. */
-    SHOT("hexagonal_seed gold_bolt blast_orb living_ink paper_cranes quill_of_fate rune_shards petrifying_rune token_ricochet rust_bolt brick_bolt bone_lance bone_volley splinter_storm tide_lance "
+    SHOT("hexagonal_seed tangent gold_bolt blast_orb living_ink paper_cranes quill_of_fate rune_shards petrifying_rune token_ricochet rust_bolt brick_bolt bone_lance bone_volley splinter_storm tide_lance "
             + "jellyfish_swarm aurora_lance air_pellets air_sphere wisp_shot spirit_jab schist_lance seed_volley ruby_heart ruby_shards diamond_lance singularity erasure ember_bolt"),
     /** Something thrown by hand. */
     THROW("token_throw ring_throw ring_volley coin_flip bramble_snare bloodletter soot_mine rust_jaw echo_trap plague_carrier leech_trap seed_pod seed_pods mortar bookmark volatile_brand "
@@ -38,7 +38,7 @@ public enum Gesture {
     BLINK("blast_leap smoke_step cutting_dash passing_shadow harrow severed_step exchange point_of_return possession nowhere comet_ride time_loop rewind vestigium colossus_stride"),
     /** Down on one knee, the palm driven into the ground. */
     GROUND("intimate_rime supercooling golden_spikes ward_rune mending_runestone runic_path snare_rune menhir_surge rune_rupture rune_beacon arcane_dome moss_spores token_mines copper_spikes brick_quake "
-            + "bone_spikes ossuary grasping_roots bramble_hedge amber_prison geyser mire_roots minefield obsidian_eruption chronos quicksand telluric_prison burrow shadow_pool "
+            + "bone_spikes ossuary grasping_roots perimeter unseen_wire silent_dart bramble_hedge amber_prison geyser mire_roots minefield obsidian_eruption chronos quicksand telluric_prison burrow shadow_pool "
             + "carnivorous_ground thorn_bloom amethyst_spikes emerald_thorns amethyst_resonance ancient_lightning_rod reinterpretation fire_pillars"),
     /** Something lifted out of the ground, or off it. */
     RAISE("arrested_tide rising_wall runic_bulwark ancient_pillar colonnade sunken_temple rising_pillar uproot world_tree emerald_tree amethyst_geode budding_amethyst wind_wall iron_wall "
@@ -47,12 +47,12 @@ public enum Gesture {
     SKY("great_silence goldfall brick_rain siege token_rain skyfall typhoon hurricane crimson_storm scarlet_collapse monolith black_rain ruby_meteor total_eclipse boreal_night titan_judgment "
             + "celestial_spiral cleansing_rain lotus_mandala polar_halo thousand_petal_lotus ancient_bell cataclysm_lance requiem_of_the_departed thousand_gazes living_constellation"),
     /** Something put on, or round, themselves. */
-    WARD("blue_vault gilded_armor reactive_shield parchment_aegis rune_aegis chain_ward counter_rune token_aegis bone_ward lotus_throne aurora_mantle guardian_wisp cocoon ring_bulwark "
+    WARD("blue_vault remainder gilded_armor reactive_shield parchment_aegis rune_aegis chain_ward counter_rune token_aegis bone_ward lotus_throne aurora_mantle guardian_wisp cocoon ring_bulwark "
             + "dispersal_form aberrant_carapace black_halo undying the_other clockwork_aegis diamond_shell emerald_aegis magnetic_flight pocket_moon asteroid_belt iron_orbit fallen_citadel "
             + "edge_rune haste_rune tailwind arcane_prosthesis galvanic_leg cogwalk gearwrights_harness tempus abyssal_dome embrace_of_despair sacrifice corona"),
     /** An open hand that closes on someone, and pulls. */
     SEIZE("heat_debt gilded_chains spectral_chains strangling_vines crushing_walls closing_keep skeletal_grasp bubble_prison vacuum_sphere crushing_gravity jade_grasp ring_strike magnetic_pull "
-            + "magnetic_chains petrify captive_orbit cursed_web torment_circle seal_of_silence midas_curse forced_mutation malleable_flesh twisted_spine soul_link soul_tribute "
+            + "magnetic_chains prime_numbers petrify captive_orbit cursed_web torment_circle seal_of_silence midas_curse forced_mutation malleable_flesh twisted_spine soul_link soul_tribute "
             + "blood_pact reaching_hand cast_out abyss_of_a_thousand_shadows devouring_nothingness diamond_prism"),
     /** A circle drawn in the air, and the arms opened to whoever comes through. */
     SUMMON("golden_sentinels forbidden_library flying_stack origami_dragon rune_crows wood_guardian polar_wisps aurora_serpent black_doppelganger runic_circuit great_machine token_hand "

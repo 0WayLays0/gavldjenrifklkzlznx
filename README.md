@@ -464,7 +464,8 @@ focus : pomme d'or, tranche de pastèque scintillante, larme de ghast, baies suc
 Des pièges cachés au sol, à peine visibles, qui ne paralysent jamais : aucun étourdissement, aucun enracinement, seulement
 des affaiblissements. Livre : **Codex du Trappeur** (cuir sombre cousu, une mâchoire de fer et un œil vert poison sur
 chaque plat, fermoirs de laiton) ; focus : crochet, ficelle, œil d'araignée, œil d'araignée fermenté. La puissance des sorts
-allonge les malédictions.
+allonge les malédictions. Chaque piège a son **cercle magique**, rond, avec une figure à lui dedans : couronne de ronces, triangle de
+faiblesse, étoile de lames, œil barré, mâchoire, carrés emboîtés, trois lobes gonflés, sangsue enroulée, croix, araignée.
 
 | Sort | Effet |
 |---|---|
@@ -477,6 +478,8 @@ allonge les malédictions.
 | **Porteur de peste** (Plague Carrier, rare) | Poison et faim ; pendant 8 s la victime transmet la peste aux ennemis proches. |
 | **Piège sangsue** (Leech Trap, épique) | Flétrissement ; tant qu'il dure, le lanceur se soigne chaque seconde. |
 | **Champ de mines** (Minefield, épique) | Sept mines autour du point visé, chacune une malédiction différente. |
+| **Fil invisible** (Unseen Wire, commun) | Un fil tendu à la cheville (3,2 blocs) : le premier ennemi trébuche, ralenti et marqué un court moment. **Personne ne le voit, sauf celui qui l'a posé.** |
+| **Dard silencieux** (Silent Dart, commun) | Un dard caché dans le sol : petits dégâts et 3 s de poison. **Personne ne le voit, sauf celui qui l'a posé.** |
 | **Toile maudite** (Cursed Web, ultime) | Une toile de 10 blocs : toutes les 2 s, chaque ennemi dedans subit une nouvelle malédiction, à tour de rôle. |
 
 ### Magie de la Bourrasque (Gale)
@@ -631,6 +634,20 @@ plus (s'il manque du mana pour l'opérateur, le sort part sans lui). Gardé avec
 | **Singularity** (singularité, peu commun) | Un **cercle mathématique** se dessine dans les airs autour de la cible (24 blocs) ; une **singularité** lumineuse se comprime en son centre et **attire** les ennemis (0,6 s), puis se **libère** en une onde : dégâts et projection tout autour (rayon 3,3 à 4,8 blocs). | **3 singularités** côte à côte (80 % des dégâts chacune) | **7 petites** dispersées (40 %, rayon moitié) | **une seule**, petite (rayon 60 %) mais **×2,2** dégâts, attraction plus forte |
 | **Euclid's Theorem** (théorème d'Euclide, rare) | Une immense **figure géométrique** (dôme de triangles, anneaux, polygones au sol) forme une **barrière** qui **suit** le lanceur (8 à 15,5 s) : elle **encaisse les coups** à sa place et arrête les projectiles ennemis ; elle **s'adapte** : chaque coup d'un type déjà reçu lui coûte moins (−18 % par coup, jusqu'à −65 %). Elle se brise quand elle est usée. | **2 couches**, deux fois plus solide | une **petite barrière** sur le lanceur et sur **chaque allié** à 10 blocs (6 au plus), 45 % chacune | **serrée** autour du lanceur, **×2,2** plus solide, **renvoie** les projectiles |
 | **Infinity** (infini, épique ; 1,5 s d'incantation) | Un **gigantesque cercle** se déploie dans le ciel au-dessus de la cible (40 blocs), symboles et équations tournant autour ; des **points d'énergie** frappent l'un après l'autre (14 à 22), de plus en plus près d'un même point, puis une **grande décharge** lumineuse tombe là (rayon 6 à 8). | **2× plus d'impacts**, plus rapides, décharge plus forte | impacts **2× plus étalés**, plus faibles, **sans décharge** | **aucun impact** : toute l'énergie en **une décharge colossale** (×7,5) sur un petit point |
+
+Quatre sorts **plus légers** (peu de mana, petits dégâts ; l'opérateur ne les change pas) :
+
+| Sort | Effet |
+|---|---|
+| **Tangent** (commun) | Une **ligne droite** depuis la main (22 blocs) ; sur un mur elle **repart à l'angle où elle est arrivée** (2 fois au plus). Le premier ennemi touché prend un petit coup, +25 % par mur touché. |
+| **Perimeter** (commun) | Un **carré** au sol (4,2 à 5 blocs) dont les côtés se **referment** (0,8 s) : petit coup et Lenteur II (2 s) pour qui est resté dedans. |
+| **Prime Numbers** (peu commun) | Les coups du lanceur sur la cible sont **comptés** : le 2e, le 3e, le 5e et le 7e font plus mal. |
+| **Remainder** (peu commun) | Pendant 5 à 7 s, la vie perdue est **additionnée** ; à la fin, 35 % en revient (plafonné). |
+
+**La prédiction** (trait unique de l'école) : avec le **Codex d'Arithmancie** équipé ou en main, l'arithmancien **calcule les coups** avant
+qu'ils n'arrivent et s'écarte. Seulement les coups venus **de devant**, et plus il y a de monde en face, plus le calcul est dur :
+**40 %** face à un ennemi, 16 % face à deux, 10 % face à trois, 7 % face à quatre. Un coup prédit prend 6 de mana, et il faut une seconde
+pour calculer le suivant.
 
 Traits, bandes de symboles, icônes et codex dessinés pour l'addon (`tools/arithmancy_assets.py`).
 
