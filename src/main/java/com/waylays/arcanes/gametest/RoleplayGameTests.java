@@ -235,7 +235,7 @@ public final class RoleplayGameTests {
         // A test's fake player is not among the players on line (and that list cannot be changed): the commands' work is
         // done here for this reader alone, once the commands have picked their readers
         for (String command : new String[] {"narration", "narrationalone", "narrationchat", "narrationchatalone"}) {
-            helper.assertTrue(server.getCommands().getDispatcher().getRoot().getChild(command) != null, "/" + command + " is missing");
+            helper.assertTrue(server.getCommands().getDispatcher().getRoot().getChild("arcanes").getChild(command) != null, "/arcanes " + command + " is missing");
         }
         java.util.List<net.minecraft.server.level.ServerPlayer> readers = java.util.List.of(reader);
         com.waylays.arcanes.rp.horror.HorrorCommands.narrateOnScreens(gm, readers, "La pluie tombe.");
