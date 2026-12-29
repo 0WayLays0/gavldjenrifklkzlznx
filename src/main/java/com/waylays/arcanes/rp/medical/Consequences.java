@@ -1,5 +1,6 @@
 package com.waylays.arcanes.rp.medical;
 
+import com.waylays.arcanes.rp.OpCommands;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
@@ -50,19 +51,19 @@ import java.util.UUID;
  * The medical system: the consequences a character carries after a fight or an accident (a burn, a fracture, a
  * bleeding...), each with a note, and the items that heal each kind.
  * <ul>
- * <li>{@code /setconséquence <joueur>} (game masters): a screen of the character's consequences, to add one (its kind,
+ * <li>{@code /arcanes setconséquence <joueur>} (game masters): a screen of the character's consequences, to add one (its kind,
  * then a note) or take one away, or change a note.</li>
- * <li>{@code /setitemconséquence} (game masters): a screen of the items that heal each kind of consequence; the item
- * held is added exactly as it is made (its name, lore and stats too, from /arme or ItemEdit), its count and wear left
+ * <li>{@code /arcanes setitemconséquence} (game masters): a screen of the items that heal each kind of consequence; the item
+ * held is added exactly as it is made (its name, lore and stats too, from /arcanes arme or ItemEdit), its count and wear left
  * aside.</li>
- * <li>{@code /seteffetconséquence} (game masters): a screen of the effects each kind of consequence puts on the player
+ * <li>{@code /arcanes seteffetconséquence} (game masters): a screen of the effects each kind of consequence puts on the player
  * who carries it (see {@link ConsequenceEffects}): an effect, its level, and its seconds (0: as long as it is carried).</li>
  * <li>{@code /conséquence} (everyone): one's own consequences, and no one else's.</li>
  * </ul>
  * A healing item heals one consequence of its kind: drunk or eaten (a potion, a food), used with a right click (any
  * other item), or used with a right click on another player (healing them). It is used up (one of the stack). The
  * needle and the bandage are worked with first, in a minigame (see {@link Care}).
- * Each command also answers without its accent ({@code /setconsequence}...).
+ * Each command also answers without its accent ({@code /arcanes setconsequence}...).
  */
 @EventBusSubscriber(modid = ArcanesOublies.MODID)
 public final class Consequences {
@@ -180,7 +181,14 @@ public final class Consequences {
             if (settings >= SETTINGS) {
                 return;
             }
+            int had = settings;
             settings = SETTINGS;
+            // The scalpel came later: a world that has the rest is given it alone
+            addCure(Kind.DOMMAGES_INTERNES, new ItemStack(com.waylays.arcanes.registry.ModItems.SCALPEL.get()));
+            if (had >= 1) {
+                setDirty();
+                return;
+            }
             for (Kind kind : Kind.values()) {
                 List<Effect> before = List.copyOf(effects.get(kind.ordinal()));
                 effects.get(kind.ordinal()).clear();
@@ -445,9 +453,9 @@ public final class Consequences {
     }
 
     /** The version of the settings the mod brings to a world ({@link Data#bringSettings}). */
-    static final int SETTINGS = 1;
+    static final int SETTINGS = 2;
 
-    /** The effects each kind puts on its carrier, as the mod brings them (changed with {@code /seteffetconséquence}). */
+    /** The effects each kind puts on its carrier, as the mod brings them (changed with {@code /arcanes seteffetconséquence}). */
     static List<Effect> ownEffects(Kind kind) {
         return switch (kind) {
             case BRULURE -> List.of(new Effect("minecraft:weakness", 1, 0));
@@ -559,6 +567,11 @@ public final class Consequences {
                     com.waylays.arcanes.rp.RpService.name(target)).withStyle(ChatFormatting.GREEN));
         }
         target.level().playSound(null, target.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1, 1.2f);
+        if (Kind.of(e.kind()) == Kind.DOMMAGES_INTERNES && item.is(com.waylays.arcanes.registry.ModItems.SCALPEL.get())) {
+            // Opened to be healed: the cut is still to be sewn
+            String cut = Component.translatable("rp.arcanes_oublies.consequence.scalpel_cut").getString();
+            give(target.server, target.getUUID(), Kind.PLAIES_SUPERFICIELLES, cut, healer == target ? "" : healer.getGameProfile().getName());
+        }
         refresh(target.server, target.getUUID());
         return true;
     }
@@ -620,9 +633,22 @@ public final class Consequences {
         }
     }
 
+    /** One use of {@code held}: used up, or worn by one if it serves several times. */
     static void use(Player p, ItemStack held) {
-        if (!p.getAbilities().instabuild) {
+        if (p.getAbilities().instabuild) {
+            return;
+        }
+        if (!held.isDamageableItem()) {
             held.shrink(1);
+        } else if (held.getDamageValue() + 1 < held.getMaxDamage()) {
+            held.setDamageValue(held.getDamageValue() + 1);
+        } else {
+            // Worn out (a pile from before it could wear: the next one of it)
+            held.shrink(1);
+            if (!held.isEmpty()) {
+                held.setDamageValue(0);
+            }
+            p.level().playSound(null, p.blockPosition(), SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, .8f, 1.3f);
         }
     }
 
@@ -630,18 +656,18 @@ public final class Consequences {
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
         for (String name : new String[] {"setconséquence", "setconsequence"}) {
-            d.register(Commands.literal(name).requires(s -> s.hasPermission(2))
+            OpCommands.op(d, Commands.literal(name).requires(s -> s.hasPermission(2))
                     .then(Commands.argument("joueur", GameProfileArgument.gameProfile()).executes(Consequences::openFor)));
         }
         for (String name : new String[] {"setitemconséquence", "setitemconsequence"}) {
-            d.register(Commands.literal(name).requires(s -> s.hasPermission(2)).executes(c -> {
+            OpCommands.op(d, Commands.literal(name).requires(s -> s.hasPermission(2)).executes(c -> {
                 ServerPlayer p = c.getSource().getPlayerOrException();
                 PacketDistributor.sendToPlayer(p, cures(p.server, false));
                 return 1;
             }));
         }
         for (String name : new String[] {"seteffetconséquence", "seteffetconsequence"}) {
-            d.register(Commands.literal(name).requires(s -> s.hasPermission(2)).executes(c -> {
+            OpCommands.op(d, Commands.literal(name).requires(s -> s.hasPermission(2)).executes(c -> {
                 ServerPlayer p = c.getSource().getPlayerOrException();
                 PacketDistributor.sendToPlayer(p, effects(p.server, false));
                 return 1;

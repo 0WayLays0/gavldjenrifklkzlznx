@@ -67,7 +67,7 @@ public final class ModEffects {
             () -> new com.waylays.arcanes.effect.ScreenFxEffect(0x9AC8F0));
     public static final DeferredHolder<MobEffect, MobEffect> STAINS = EFFECTS.register("stains",
             () -> new com.waylays.arcanes.effect.ScreenFxEffect(0x6A3018));
-    /** The dread of the Void (see client/render/umbra/Dread): less light, one's own heart, someone at the edge of sight. Given by /void peur too. */
+    /** The dread of the Void (see client/render/umbra/Dread): less light, one's own heart, someone at the edge of sight. Given by /arcanes void peur too. */
     public static final DeferredHolder<MobEffect, MobEffect> DREAD = EFFECTS.register("dread",
             () -> new com.waylays.arcanes.effect.ScreenFxEffect(0x101014));
     /** The Void: its hold on those it takes out of the world. */
@@ -111,7 +111,7 @@ public final class ModEffects {
     public static final DeferredHolder<MobEffect, MobEffect> IRON_BOUND = EFFECTS.register("iron_bound", com.waylays.arcanes.effect.IronBoundEffect::new);
     /** A broken bone, when no other mod brings that effect (see rp/medical/ConsequenceEffects). */
     public static final DeferredHolder<MobEffect, MobEffect> BONE_FRACTURE = EFFECTS.register("bone_fracture", com.waylays.arcanes.effect.BoneFractureEffect::new);
-    /** Walking on water (/marchesurleau, for the staff). */
+    /** Walking on water (/arcanes marchesurleau, for the staff). */
     public static final DeferredHolder<MobEffect, MobEffect> WATER_WALKING = EFFECTS.register("water_walking",
             com.waylays.arcanes.effect.WaterWalkingEffect::new);
 

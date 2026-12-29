@@ -41,7 +41,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Seeing body heat (/ecran ... chaleur, and chaleur_aveugle): every living creature around glows with its warmth, from a
+ * Seeing body heat (/arcanes ecran ... chaleur, and chaleur_aveugle): every living creature around glows with its warmth, from a
  * dull purple through red and orange to white, its body hotter than its limbs, as on a thermal camera; the undead are
  * cold (barely a shadow), the creatures of fire burn white. With "chaleur" the rest of the world turns to cold blues
  * (the colour filter's own shader, with the look's numbers, before the bodies are drawn over it); with "chaleur_aveugle"
@@ -151,7 +151,7 @@ public final class ThermalScreen {
             chain.process(mc.getTimer().getGameTimeDeltaPartialTick(false));
         } catch (Exception e) {
             failed = true;
-            ArcanesOublies.LOGGER.warn("Seeing heat (/ecran chaleur) could not turn the world cold; the game goes on without it", e);
+            ArcanesOublies.LOGGER.warn("Seeing heat (/arcanes ecran chaleur) could not turn the world cold; the game goes on without it", e);
             if (chain != null) {
                 chain.close();
                 chain = null;
@@ -186,7 +186,7 @@ public final class ThermalScreen {
             kept = true;
         } catch (RuntimeException e) {
             failed = true;
-            ArcanesOublies.LOGGER.warn("Seeing heat (/ecran chaleur) could not keep the world's depth; the game goes on without it", e);
+            ArcanesOublies.LOGGER.warn("Seeing heat (/arcanes ecran chaleur) could not keep the world's depth; the game goes on without it", e);
         }
         main.bindWrite(false);
     }
@@ -260,7 +260,7 @@ public final class ThermalScreen {
             drawn = true;
         } catch (RuntimeException ex) {
             failed = true;
-            ArcanesOublies.LOGGER.warn("Seeing heat (/ecran chaleur) could not draw the warm bodies; the game goes on without it", ex);
+            ArcanesOublies.LOGGER.warn("Seeing heat (/arcanes ecran chaleur) could not draw the warm bodies; the game goes on without it", ex);
         } finally {
             RenderSystem.polygonOffset(0, 0);
             RenderSystem.disablePolygonOffset();

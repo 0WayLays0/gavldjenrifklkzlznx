@@ -26,6 +26,7 @@ public final class RpNet {
         com.waylays.arcanes.rp.triggers.Triggers.payloads(r);
         com.waylays.arcanes.rp.sheet.Fiches.payloads(r);
         com.waylays.arcanes.rp.medical.Consequences.payloads(r);
+        com.waylays.arcanes.rp.attributes.PlayerAttributes.payloads(r);
     }
 
     private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> payload(String name) {

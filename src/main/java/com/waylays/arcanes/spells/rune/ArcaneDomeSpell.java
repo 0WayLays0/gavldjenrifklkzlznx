@@ -32,7 +32,7 @@ import java.util.Optional;
  * offensive runes are cast again and again at everyone but the caster and their allies, and no foe walks out.
  * <p>
  * Its price: once the dome stands, its caster can use no magic at all for ten minutes (real time, kept with the world;
- * ArcanesConfig, rune_alchemy). Not in creative; the staff can lift it (/pardonrunes). INSPIRED by the "domain expansion"
+ * ArcanesConfig, rune_alchemy). Not in creative; the staff can lift it (/arcanes pardonrunes). INSPIRED by the "domain expansion"
  * of a manga (Jujutsu Kaisen): an original rune, its look and its rules our own.
  */
 @AutoSpellConfig

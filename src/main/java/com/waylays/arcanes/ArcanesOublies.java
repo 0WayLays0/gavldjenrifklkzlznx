@@ -40,7 +40,7 @@ public class ArcanesOublies {
         ModEffects.EFFECTS.register(modBus);
         ModSounds.SOUNDS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
-        // The traps (/piege)
+        // The traps (/arcanes piege)
         com.waylays.arcanes.piege.Pieges.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, ArcanesConfig.SPEC);
         // The role play and the game masters' tools (once part of Époque RP)

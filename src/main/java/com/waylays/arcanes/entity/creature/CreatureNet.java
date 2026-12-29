@@ -1,5 +1,6 @@
 package com.waylays.arcanes.entity.creature;
 
+import com.waylays.arcanes.rp.OpCommands;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -28,7 +29,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * /creature (game masters): opens the creature editor, with every creature that can be changed (the addon's, the game's,
+ * /arcanes creature (game masters): opens the creature editor, with every creature that can be changed (the addon's, the game's,
  * every mod's) and the profiles set; the editor sends back one creature's new profile (an empty one gives it back its own design), which the
  * server saves and applies to every creature of that kind at once.
  */
@@ -94,12 +95,12 @@ public final class CreatureNet {
         return new CustomPacketPayload.Type<>(ArcanesOublies.id("creature_" + name));
     }
 
-    // ---------------------------------------------------------------- /creature
+    // ---------------------------------------------------------------- /arcanes creature
 
     @SubscribeEvent
     public static void onCommands(RegisterCommandsEvent event) {
-        event.getDispatcher().register(Commands.literal("creature").requires(s -> s.hasPermission(2)).executes(CreatureNet::open));
-        event.getDispatcher().register(Commands.literal("créature").requires(s -> s.hasPermission(2)).executes(CreatureNet::open));
+        OpCommands.op(event.getDispatcher(), Commands.literal("creature").requires(s -> s.hasPermission(2)).executes(CreatureNet::open));
+        OpCommands.op(event.getDispatcher(), Commands.literal("créature").requires(s -> s.hasPermission(2)).executes(CreatureNet::open));
     }
 
     private static int open(CommandContext<CommandSourceStack> c) {

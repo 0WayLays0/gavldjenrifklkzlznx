@@ -34,7 +34,7 @@ import java.util.List;
  * its own cooldown. The blows are the physical skills players use (dagger stabs, knife throw, fan of knives, pinning
  * knife, flank, evade), cast by the goblin itself at the first tick of the blow; the plain strike is its own. A blow
  * landing during a wind-up breaks it off (not the evade's). It is one of the addon's creatures (CreatureMob): the
- * common fight goal chooses its moves, and its profile, set with /creature, can change everything about it.
+ * common fight goal chooses its moves, and its profile, set with /arcanes creature, can change everything about it.
  *
  * <p>The client is told the move and its phase (synced) and plays the matching keyframe clip (GoblinModel): the idle
  * always (its moves were made to lie over it), a blow's clip on into the recovery, the hurt flinch when hit, the fall

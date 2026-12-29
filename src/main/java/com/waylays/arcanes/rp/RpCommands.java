@@ -17,7 +17,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * The role-play commands: /setname, /me, /roll (and /rollmetier, /rollcompetence, /rollmagie), /helpop, /try, /chuchoter, /crier, /hrp, /local, /global, /voir, and /rp (the
+ * The role-play commands: /setname, /me, /roll (and /rollmetier, /rollcompetence, /rollmagie), /helpop, /try, /chuchoter, /crier, /hrp, /local, /global, /arcanes voir, and /rp (the
  * list, and for game masters who plays whom and naming someone else's character).
  * /me, /try, /chuchoter, /crier and /hrp take a range in blocks before their text ("/me 40 lève la main"),
  * /roll before its dice. The plain chat is out of character: to everyone, or around after /local (/global goes back).
@@ -71,7 +71,7 @@ public final class RpCommands {
         // A call for help to the staff on line
         d.register(Commands.literal("helpop").then(Commands.argument("message", StringArgumentType.greedyString())
                 .executes(c -> HelpOp.send(c.getSource().getPlayerOrException(), text(c, "message")))));
-        d.register(Commands.literal("voir").requires(s -> s.hasPermission(RpConfig.get(RpConfig.HIDE_PERMISSION, 2)))
+        OpCommands.op(d, Commands.literal("voir").requires(s -> s.hasPermission(RpConfig.get(RpConfig.HIDE_PERMISSION, 2)))
                 .then(Commands.literal("tous").executes(RpCommands::showAll))
                 .then(Commands.literal("personne").executes(c -> hide(c, Set.of())))
                 .then(Commands.argument("joueurs", EntityArgument.players()).executes(c -> {
@@ -81,13 +81,13 @@ public final class RpCommands {
                     }
                     return hide(c, ids);
                 })));
-        d.register(Commands.literal("pseudos").requires(s -> s.hasPermission(2))
+        OpCommands.op(d, Commands.literal("pseudos").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("cacher").executes(c -> nameplates(c, true)))
                 .then(Commands.literal("afficher").executes(c -> nameplates(c, false))));
-        d.register(Commands.literal("rp").executes(RpCommands::help)
-                .then(Commands.literal("qui").requires(s -> s.hasPermission(2)).executes(RpCommands::who))
-                .then(Commands.literal("nom").requires(s -> s.hasPermission(2)).then(Commands.argument("cible", EntityArgument.player())
-                        .then(Commands.argument("nom", StringArgumentType.greedyString()).executes(RpCommands::nameOther)))));
+        d.register(Commands.literal("rp").executes(RpCommands::help));
+        OpCommands.op(d, Commands.literal("qui").requires(s -> s.hasPermission(2)).executes(RpCommands::who));
+        OpCommands.op(d, Commands.literal("nom").requires(s -> s.hasPermission(2)).then(Commands.argument("cible", EntityArgument.player())
+                .then(Commands.argument("nom", StringArgumentType.greedyString()).executes(RpCommands::nameOther))));
     }
 
     /** "/name [100 | 1d20 | 2d6]" and "/name <range> <dice>", a plain roll or one on {@code theme}. */

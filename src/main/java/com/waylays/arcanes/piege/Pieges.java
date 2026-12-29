@@ -1,5 +1,6 @@
 package com.waylays.arcanes.piege;
 
+import com.waylays.arcanes.rp.OpCommands;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -69,7 +70,7 @@ import java.util.Random;
 
 /**
  * The traps: twelve blocks (see {@link TrapKind}) that hurt whoever steps in them (or passes in front of them), and
- * /piege, with which a game master sets, on the trap they hold, its damage and the effects it may give, each with
+ * /arcanes piege, with which a game master sets, on the trap they hold, its damage and the effects it may give, each with
  * its chance (any harmful effect of the game or of a mod, or setting alight, freezing, lightning, throwing back).
  * The setup stays on the trap once placed, and comes back with it when it is broken.
  */
@@ -80,7 +81,7 @@ public final class Pieges {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ArcanesOublies.MODID);
     public static final DeferredRegister<DataComponentType<?>> COMPONENTS = DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, ArcanesOublies.MODID);
 
-    /** What /piege set on a trap (on the item, and on the trap once placed). */
+    /** What /arcanes piege set on a trap (on the item, and on the trap once placed). */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<TrapSetup>> SETUP = COMPONENTS.register("piege",
             () -> DataComponentType.<TrapSetup>builder().persistent(TrapSetup.CODEC).networkSynchronized(TrapSetup.STREAM).build());
 
@@ -219,7 +220,7 @@ public final class Pieges {
         return TrapSetup.CODEC.encodeStart(NbtOps.INSTANCE, setup).result().orElseGet(CompoundTag::new);
     }
 
-    // ---------------------------------------------------------------- /piege
+    // ---------------------------------------------------------------- /arcanes piege
 
     @SubscribeEvent
     public static void onCommands(RegisterCommandsEvent event) {
@@ -253,9 +254,9 @@ public final class Pieges {
                                                 .executes(c -> add(c, "*" + StringArgumentType.getString(c, "action"), FloatArgumentType.getFloat(c, "chance"),
                                                         IntegerArgumentType.getInteger(c, "puissance"), IntegerArgumentType.getInteger(c, "secondes"))))))))
                 .then(Commands.literal("vider").executes(Pieges::clear));
-        LiteralCommandNode<CommandSourceStack> node = d.register(root);
+        LiteralCommandNode<CommandSourceStack> node = OpCommands.op(d, root);
         // The same with its accent
-        d.register(Commands.literal("piège").requires(s -> s.hasPermission(2)).executes(Pieges::open).redirect(node));
+        OpCommands.op(d, Commands.literal("piège").requires(s -> s.hasPermission(2)).executes(Pieges::open).redirect(node));
     }
 
     /** The trap the command's player holds, or null (and a message). */

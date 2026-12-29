@@ -296,6 +296,66 @@ public final class MetierGameTests {
         helper.succeed();
     }
 
+    /** The whetstone in the off hand: what is held in the other is whetted anywhere, the stone wears, the weapon then rests. */
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true)
+    public static void whetstoneRepairsInTheHand(GameTestHelper helper) {
+        ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+        sword.setDamageValue(1000);
+        ServerPlayer p = player(helper, sword);
+        helper.assertTrue(!MetierService.whetForTest(p), "a sword was whetted without a whetstone");
+        p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(com.waylays.arcanes.registry.ModItems.WHETSTONE.get()));
+        helper.assertTrue(MetierService.whetForTest(p), "the whetstone did not start its minigame");
+        MetierService.finishForTest(p, .95f, false);
+        int back = com.waylays.arcanes.metier.MetierDefs.get().whetstone.repairCritical;
+        helper.assertTrue(p.getMainHandItem().getDamageValue() == 1000 - back, "the whetstone left " + p.getMainHandItem().getDamageValue());
+        helper.assertTrue(p.getOffhandItem().getDamageValue() == 1, "the whetstone did not wear");
+        helper.assertTrue(!MetierService.whetForTest(p), "the same sword was whetted again at once");
+        p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+        helper.succeed();
+    }
+
+    /** A campfire: no flame, nothing set down; a flame, and it stands there, lit; a heart by it every 12 seconds. */
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true)
+    public static void campfireIsLitThenWarms(GameTestHelper helper) {
+        ServerPlayer p = player(helper, new ItemStack(Items.CAMPFIRE, 2));
+        BlockPos at = new BlockPos(4, 2, 4), pos = helper.absolutePos(at);
+        helper.setBlock(at.below(), Blocks.STONE);
+        helper.setBlock(at, Blocks.AIR);
+        var state = Blocks.CAMPFIRE.defaultBlockState();
+        helper.assertTrue(com.waylays.arcanes.metier.Campfires.begin(p, helper.getLevel(), pos, state), "the campfire's minigame did not start");
+        MetierService.finishForTest(p, .1f, false);
+        helper.assertTrue(helper.getBlockState(at).isAir() && p.getMainHandItem().getCount() == 2, "a campfire was set down with no flame");
+        helper.assertTrue(com.waylays.arcanes.metier.Campfires.begin(p, helper.getLevel(), pos, state), "the campfire's minigame did not start again");
+        MetierService.finishForTest(p, .9f, false);
+        helper.assertTrue(helper.getBlockState(at).is(Blocks.CAMPFIRE) && p.getMainHandItem().getCount() == 1, "the campfire lit was not set down");
+        p.setHealth(10);
+        com.waylays.arcanes.metier.Campfires.rest(p, 11);
+        helper.assertTrue(p.getHealth() == 10, "the fire healed before 12 seconds");
+        com.waylays.arcanes.metier.Campfires.rest(p, 1);
+        helper.assertTrue(p.getHealth() == 12, "12 seconds by the fire left " + p.getHealth() + " health");
+        helper.setBlock(at, Blocks.AIR);
+        com.waylays.arcanes.metier.Campfires.rest(p, 24);
+        helper.assertTrue(p.getHealth() == 12, "the player was healed with no fire near");
+        helper.succeed();
+    }
+
+    /** An ingredient made in its own way (a name, a lore): only that item serves; a plain one takes plain items first. */
+    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true)
+    public static void madeIngredientsAreTold(GameTestHelper helper) {
+        var registries = helper.getLevel().registryAccess();
+        ItemStack made = new ItemStack(Items.PAPER, 3);
+        made.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Parchemin ancien"));
+        var in = new com.waylays.arcanes.metier.MetierDefs.Ingredient("minecraft:paper", 2);
+        in.components = com.waylays.arcanes.metier.MetierDefs.made(made, registries);
+        ItemStack asked = com.waylays.arcanes.metier.MetierDefs.stack(in, registries);
+        helper.assertTrue(asked.getCount() == 2 && asked.getHoverName().getString().equals("Parchemin ancien"), "the ingredient is shown as " + asked);
+        helper.assertTrue(com.waylays.arcanes.metier.MetierDefs.serves(made, in, asked), "the made item does not serve");
+        helper.assertTrue(!com.waylays.arcanes.metier.MetierDefs.serves(new ItemStack(Items.PAPER, 9), in, asked), "a plain one serves as the made one");
+        var any = new com.waylays.arcanes.metier.MetierDefs.Ingredient("minecraft:paper", 2);
+        helper.assertTrue(com.waylays.arcanes.metier.MetierDefs.serves(made, any, com.waylays.arcanes.metier.MetierDefs.stack(any, registries)), "any paper should serve");
+        helper.succeed();
+    }
+
     /**
      * The grindstone: a critical success gives back 200 durability and keeps the weapon away for 12 hours; a failure
      * takes 50 without breaking it; a weapon kept from the grindstone, and an unworn one, do not start it; what the game

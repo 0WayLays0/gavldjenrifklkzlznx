@@ -30,7 +30,7 @@ public class RpData extends SavedData {
     final Map<UUID, Identity> identities = new HashMap<>();
     /** Players seen only by these (an empty set: by no one). */
     final Map<UUID, Set<UUID>> seenOnlyBy = new HashMap<>();
-    /** Whether the names over the heads are hidden for everyone: hidden unless a game master shows them (/pseudos afficher). */
+    /** Whether the names over the heads are hidden for everyone: hidden unless a game master shows them (/arcanes pseudos afficher). */
     boolean hideNames = true;
 
     public static RpData get(MinecraftServer server) {

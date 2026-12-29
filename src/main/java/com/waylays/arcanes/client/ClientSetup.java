@@ -293,7 +293,6 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.ZERO_GRAVITY_FIELD.get(), com.waylays.arcanes.client.render.ZeroGravityFieldRenderer::new);
         event.registerEntityRenderer(ModEntities.STAR_LION.get(), com.waylays.arcanes.client.render.StarLionRenderer::new);
         event.registerEntityRenderer(ModEntities.BLACK_HOLE.get(), com.waylays.arcanes.client.render.BlackHoleRenderer::new);
-        event.registerEntityRenderer(ModEntities.RESET_CHARGE.get(), com.waylays.arcanes.client.render.ResetChargeRenderer::new);
         event.registerEntityRenderer(ModEntities.RITUAL_CIRCLE.get(), RitualCircleRenderer::new);
         event.registerEntityRenderer(ModEntities.METEOR.get(), MeteorRenderer::new);
         event.registerEntityRenderer(ModEntities.RITUAL_DOME.get(), RitualDomeRenderer::new);
@@ -343,7 +342,6 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.PARASITE_LIMB.get(), com.waylays.arcanes.client.render.ParasiteLimbRenderer::new);
         event.registerEntityRenderer(ModEntities.ABERRANT_BEAST.get(), com.waylays.arcanes.client.render.AberrantBeastRenderer::new);
         event.registerEntityRenderer(ModEntities.ALPHARD_HEART.get(), com.waylays.arcanes.client.render.AlphardHeartRenderer::new);
-        event.registerEntityRenderer(ModEntities.SCRIPT_SCENE.get(), com.waylays.arcanes.client.render.ScriptSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.FIST_SCENE.get(), com.waylays.arcanes.client.render.FistSceneRenderer::new);
         event.registerEntityRenderer(ModEntities.AMETHYST_BRIDGE.get(), com.waylays.arcanes.client.render.AmethystBridgeRenderer::new);
 
@@ -510,7 +508,6 @@ public final class ClientSetup {
             CuriosRendererRegistry.register(ModItems.DISASTER_OBSIDIAN_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.ARITHMANCY_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.CHRONOMANCY_CODEX.get(), SpellBookCurioRenderer::new);
-            CuriosRendererRegistry.register(ModItems.SCRIPTOMANCY_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.ALPHARD_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.ECLIPSE_CODEX.get(), SpellBookCurioRenderer::new);
             CuriosRendererRegistry.register(ModItems.TERRA_CODEX.get(), SpellBookCurioRenderer::new);

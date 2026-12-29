@@ -13,7 +13,7 @@ import java.util.UUID;
 
 /**
  * A character's sheet, "Avantages des Rolls": the common line on top, then three columns, the rolls of crafts, of
- * skills and of magic, each line with its points. Opened by /ficheedit, each line has a +1 and a -1 for the game
+ * skills and of magic, each line with its points. Opened by /arcanes ficheedit, each line has a +1 and a -1 for the game
  * master (each press is kept by the server at once, and the sheet shows what it kept); opened by /fiche, it only shows.
  */
 public class FicheScreen extends Screen {

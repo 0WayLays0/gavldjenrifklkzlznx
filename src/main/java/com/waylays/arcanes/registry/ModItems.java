@@ -109,7 +109,6 @@ public final class ModItems {
     /** Chronomancy's spellbook: 8 slots, +10% Chronomancy Spell Power, +200 max mana. */
     public static final DeferredHolder<Item, Item> CHRONOMANCY_CODEX = ITEMS.register("chronomancy_codex",
             () -> spellbook(8, ModAttributes.CHRONOMANCY_SPELL_POWER));
-    /** Scriptomancy's spellbook: 8 slots, +10% Scriptomancy Spell Power, +200 max mana; written in with a right-click. */
     /** The Void's spellbook: 8 slots, +10% Void Spell Power, +200 max mana. */
     public static final DeferredHolder<Item, Item> ECLIPSE_CODEX = ITEMS.register("eclipse_codex",
             () -> spellbook(8, ModAttributes.UMBRA_SPELL_POWER));
@@ -134,12 +133,8 @@ public final class ModItems {
     /** Alphard's spellbook, Hydra's arsenal: 8 slots, +10% Alphard Spell Power, +200 max mana. */
     public static final DeferredHolder<Item, Item> ALPHARD_CODEX = ITEMS.register("alphard_codex",
             () -> spellbook(8, ModAttributes.ALPHARD_SPELL_POWER));
-    public static final DeferredHolder<Item, Item> SCRIPTOMANCY_CODEX = ITEMS.register("scriptomancy_codex",
-            () -> new com.waylays.arcanes.spells.scriptomancy.ScriptCodexItem(8, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant())
-                    .withSpellbookAttributes(new AttributeContainer(ModAttributes.SCRIPTOMANCY_SPELL_POWER, .10, AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
-                            new AttributeContainer(AttributeRegistry.MAX_MANA, 200, AttributeModifier.Operation.ADD_VALUE)));
 
-    /** A white cane (see CaneItem): its tap, right click, lights a blind player's surroundings (/ecran ... aveugle). */
+    /** A white cane (see CaneItem): its tap, right click, lights a blind player's surroundings (/arcanes ecran ... aveugle). */
     /** Worn on the forearm by the staff only: a right click with an empty hand unfolds its hologram (see Bracer). */
     public static final DeferredHolder<Item, Item> OVERSEER_BRACER = ITEMS.register("overseer_bracer",
             () -> new com.waylays.arcanes.rp.bracer.BracerItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC).fireResistant()));
@@ -169,11 +164,19 @@ public final class ModItems {
             () -> new net.minecraft.world.item.BlockItem(ModBlocks.MEDICAL_TABLE.get(), new Item.Properties()));
 
     /** The healers' things: the needle sews a wound shut, the bandage stops a bleeding, each in its minigame (see rp/medical/Care). */
-    public static final DeferredHolder<Item, Item> NEEDLE = medical("needle", 16);
+    public static final DeferredHolder<Item, Item> NEEDLE = tool("needle", 5);
     public static final DeferredHolder<Item, Item> BANDAGE = medical("bandage", 16);
-    public static final DeferredHolder<Item, Item> SCALPEL = medical("scalpel", 1);
+    public static final DeferredHolder<Item, Item> SCALPEL = tool("scalpel", 15);
     public static final DeferredHolder<Item, Item> CRUTCH = medical("crutch", 1);
     public static final DeferredHolder<Item, Item> SYRINGE = medical("syringe", 16);
+
+    /** Whets the worn weapon or tool held in the other hand, as the grindstone does (see metier/Grindstone). */
+    public static final DeferredHolder<Item, Item> WHETSTONE = tool("whetstone", 20);
+
+    /** One that serves {@code uses} times. */
+    private static DeferredHolder<Item, Item> tool(String name, int uses) {
+        return ITEMS.register(name, () -> new com.waylays.arcanes.item.MedicalItem(name, new Item.Properties().durability(uses)));
+    }
 
     private static DeferredHolder<Item, Item> medical(String name, int stack) {
         return ITEMS.register(name, () -> new com.waylays.arcanes.item.MedicalItem(name, new Item.Properties().stacksTo(stack)));

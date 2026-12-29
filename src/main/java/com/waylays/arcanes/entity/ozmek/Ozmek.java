@@ -32,7 +32,7 @@ import java.util.List;
  * breaks it off (not the back flip's: it is getting away). Some blows are the physical skills players use (a flurry of
  * punches, a heavy punch, a back flip that is the evade, a dash); the jab, the pirouette kick (all round it) and the
  * somersault that comes down heel first on its prey are its own. It is one of the addon's creatures (CreatureMob): its
- * profile, set with /creature, can change its stats, its moves and everything else.
+ * profile, set with /arcanes creature, can change its stats, its moves and everything else.
  */
 public class Ozmek extends CreatureMob {
     /** How long a dead Ozmek lies before it goes: its fall lasts 1.6 s. */

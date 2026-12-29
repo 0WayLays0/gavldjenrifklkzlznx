@@ -9,7 +9,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 
 /**
- * Words on a wall, a floor or a ceiling, put there by a game master (/ecrire): in blood, chalk, spray paint or soot.
+ * Words on a wall, a floor or a ceiling, put there by a game master (/arcanes ecrire): in blood, chalk, spray paint or soot.
  * The letters come one after another as if written then and there; blood keeps running down for a while. Rubbed out,
  * they fade and are gone.
  */

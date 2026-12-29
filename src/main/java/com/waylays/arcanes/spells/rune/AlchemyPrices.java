@@ -1,5 +1,6 @@
 package com.waylays.arcanes.spells.rune;
 
+import com.waylays.arcanes.rp.OpCommands;
 import com.mojang.brigadier.context.CommandContext;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.entity.rune.AlchemyRite;
@@ -40,7 +41,7 @@ import java.util.List;
  * suffocating, then put back where they stood. Kept on them (with the world), so a restart or a log-out never leaves
  * anyone up there.</li>
  * <li>The Philosopher's Stone's hold breaks when its caster has taken enough blows.</li>
- * <li>/pardonrunes (staff): takes away the prices of the runes of Alchemy (the Arcane Dome's ten minutes without magic,
+ * <li>/arcanes pardonrunes (staff): takes away the prices of the runes of Alchemy (the Arcane Dome's ten minutes without magic,
  * the Philosopher's Stone's blindness, the void).</li>
  * </ul>
  * The Arcane Dome's price itself (no magic at all for a while, in real time, saved) is kept by {@link RuneDebts}.
@@ -198,7 +199,7 @@ public final class AlchemyPrices {
 
     @SubscribeEvent
     public static void onCommands(RegisterCommandsEvent event) {
-        event.getDispatcher().register(Commands.literal("pardonrunes").requires(s -> s.hasPermission(2))
+        OpCommands.op(event.getDispatcher(), Commands.literal("pardonrunes").requires(s -> s.hasPermission(2))
                 .executes(c -> pardon(c, List.of(c.getSource().getPlayerOrException())))
                 .then(Commands.argument("joueurs", EntityArgument.players())
                         .executes(c -> pardon(c, EntityArgument.getPlayers(c, "joueurs")))));

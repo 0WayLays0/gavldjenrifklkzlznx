@@ -7,7 +7,7 @@ import net.minecraft.client.Minecraft;
 
 import java.util.List;
 
-/** The client's side of /creature: opens the editor, tells it what became of a save. */
+/** The client's side of /arcanes creature: opens the editor, tells it what became of a save. */
 public final class CreatureClient {
     private CreatureClient() {}
 

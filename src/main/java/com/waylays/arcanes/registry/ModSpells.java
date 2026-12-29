@@ -172,8 +172,6 @@ import com.waylays.arcanes.spells.cosmos.CaptiveOrbitSpell;
 import com.waylays.arcanes.spells.cosmos.CometRideSpell;
 import com.waylays.arcanes.spells.cosmos.LivingConstellationSpell;
 import com.waylays.arcanes.spells.cosmos.PocketMoonSpell;
-import com.waylays.arcanes.spells.cosmos.ResetChargeSpell;
-import com.waylays.arcanes.spells.cosmos.TimeLoopSpell;
 import com.waylays.arcanes.spells.cosmos.ZeroGravitySpell;
 import com.waylays.arcanes.spells.wall.BastionSpell;
 import com.waylays.arcanes.spells.wall.BrickBoltSpell;
@@ -643,6 +641,7 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> TEMPUS = register(new com.waylays.arcanes.spells.chronomancy.TempusSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> RUPTURA = register(new com.waylays.arcanes.spells.chronomancy.RupturaSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> VESTIGIUM = register(new com.waylays.arcanes.spells.chronomancy.VestigiumSpell());
+    public static final DeferredHolder<AbstractSpell, AbstractSpell> TIME_LOOP = register(new com.waylays.arcanes.spells.chronomancy.TimeLoopSpell());
 
     // Alphard, Hydra's arsenal of transfiguration: flesh, bone and a world that twists where it is touched
     public static final DeferredHolder<AbstractSpell, AbstractSpell> PARASITE_LIMB = register(new com.waylays.arcanes.spells.alphard.ParasiteLimbSpell());
@@ -744,12 +743,6 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> ROCKSLIDE = register(new com.waylays.arcanes.spells.terra.RockslideSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> RISING_PILLAR = register(new com.waylays.arcanes.spells.terra.RisingPillarSpell());
 
-    // Scriptomancy: letters of light written in the air and given a body; the words written in its codex change them
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> VERBUM = register(new com.waylays.arcanes.spells.scriptomancy.VerbumSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> VINCULUM = register(new com.waylays.arcanes.spells.scriptomancy.VinculumSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> DETONATIO = register(new com.waylays.arcanes.spells.scriptomancy.DetonatioSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> PENETRATIO = register(new com.waylays.arcanes.spells.scriptomancy.PenetratioSpell());
-
 
     // Plant Magic
     public static final DeferredHolder<AbstractSpell, AbstractSpell> THORN_BLOOM = register(new com.waylays.arcanes.spells.plant.ThornBloomSpell());
@@ -781,9 +774,6 @@ public final class ModSpells {
     public static final DeferredHolder<AbstractSpell, AbstractSpell> EMERALD_TREE = register(new EmeraldTreeSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> EMERALD_THORNS = register(new EmeraldThornsSpell());
 
-    // Cosmos: time
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> TIME_LOOP = register(new TimeLoopSpell());
-
     // Cosmos: space
     public static final DeferredHolder<AbstractSpell, AbstractSpell> CAPTIVE_ORBIT = register(new CaptiveOrbitSpell());
     public static final DeferredHolder<AbstractSpell, AbstractSpell> COMET_RIDE = register(new CometRideSpell());
@@ -794,7 +784,6 @@ public final class ModSpells {
 
     // Cosmos: ultimates
     public static final DeferredHolder<AbstractSpell, AbstractSpell> BLACK_HOLE = register(new BlackHoleSpell());
-    public static final DeferredHolder<AbstractSpell, AbstractSpell> RESET_CHARGE = register(new ResetChargeSpell());
 
     private ModSpells() {}
 

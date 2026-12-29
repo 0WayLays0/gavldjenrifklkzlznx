@@ -31,7 +31,7 @@ import java.util.List;
  * Server-side checks run by CI for the Umbrelins: two slow, tough monsters, the Protector stronger than the Fighter and
  * both quick to dodge; each of their moves, forced with {@link CreatureMob#startMove}, goes through its wind-up, its
  * blow and its recovery and back to rest on time, and does what it is for; Umbrelins never hurt one another; a dead one
- * lies a moment, for its fall to play, then goes; and a profile set as /creature sets one (its stats, a move turned off)
+ * lies a moment, for its fall to play, then goes; and a profile set as /arcanes creature sets one (its stats, a move turned off)
  * changes the creatures of that kind, and clearing it gives them back their own design. Umbrelins and their targets
  * without free will; tests where something may leave the platform, or that change a profile, run apart.
  */
@@ -236,7 +236,7 @@ public final class UmbrelinGameTests {
         });
     }
 
-    /** A profile (as /creature saves it) sets the Fighters' health and turns their thrust off; cleared, they are themselves again. */
+    /** A profile (as /arcanes creature saves it) sets the Fighters' health and turns their thrust off; cleared, they are themselves again. */
     @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "creature_profile", timeoutTicks = 60)
     public static void profileChangesTheCreature(GameTestHelper helper) {
         ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(ModEntities.UMBRELIN_FIGHTER.get());

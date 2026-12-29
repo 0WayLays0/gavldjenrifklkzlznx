@@ -53,14 +53,17 @@ public class MetierEditorScreen extends Screen {
             BLUE = 0xFF8FD4FF, CARD = 0xC01C1714, CARD_EDGE = 0x605A4630;
     private static final int SIDE = 150, ROW = 22, CHIP_H = 20;
     private static final int[] GAME_COLORS = {0xFFB09A80, 0xFF7ABA62, 0xFFC09060, 0xFFE07848, 0xFFA87AE0, 0xFF8AA0B8, 0xFFD0A060, 0xFF60C8B0,
-            0xFF9A7050, 0xFFD08A50, 0xFFE0B070, 0xFFE06A5A, 0xFFF0D8A0, 0xFFC8E07A, 0xFFF090C0, 0xFFE08080, 0xFFF0E8D8, 0xFFB8A890, 0xFFE08858};
+            0xFF9A7050, 0xFFD08A50, 0xFFE0B070, 0xFFE06A5A, 0xFFF0D8A0, 0xFFC8E07A, 0xFFF090C0, 0xFFE08080, 0xFFF0E8D8, 0xFFB8A890, 0xFFE08858, 0xFFFF9A40};
     private static final ItemStack[] GAME_ICONS = {new ItemStack(Items.IRON_PICKAXE), new ItemStack(Items.TORCHFLOWER),
             new ItemStack(Items.CRAFTING_TABLE), new ItemStack(Items.SMITHING_TABLE), new ItemStack(Items.BREWING_STAND),
             new ItemStack(Items.GRINDSTONE), new ItemStack(Items.STONECUTTER), new ItemStack(com.waylays.arcanes.registry.ModItems.MEDICAL_TABLE.get()),
             new ItemStack(Items.IRON_SHOVEL), new ItemStack(Items.CAULDRON), new ItemStack(Items.CAMPFIRE),
             new ItemStack(Items.MELON_SLICE), new ItemStack(Items.CAKE), new ItemStack(Items.RABBIT_STEW), new ItemStack(Items.PEONY),
             new ItemStack(com.waylays.arcanes.registry.ModItems.NEEDLE.get()), new ItemStack(com.waylays.arcanes.registry.ModItems.BANDAGE.get()),
-            new ItemStack(Items.BLAZE_POWDER), new ItemStack(Items.REDSTONE)};
+            new ItemStack(Items.BLAZE_POWDER), new ItemStack(Items.REDSTONE), new ItemStack(Items.STICK)};
+    /** The pages that are no trade: the grindstone, the whetstone, the campfire. */
+    private static final String[] PAGES = {"grind_page", "stone_page", "fire_page"};
+    private static final int[] PAGE_COLORS = {0xFF8AA0B8, 0xFFA8B0A0, 0xFFFF9A40};
 
     private enum Tab {SETTINGS, BLOCKS, REWARDS, RECIPES}
 
@@ -79,6 +82,8 @@ public class MetierEditorScreen extends Screen {
     private int selected, recipe;
     /** The grindstone's page is shown (its blacklist) instead of a trade. */
     private boolean grindPage;
+    /** Which of {@link #PAGES} it is. */
+    private int page;
     private Tab tab = Tab.SETTINGS;
     private int scroll, listScroll, contentBottom, listBottom;
     private int left, top, w, h;
@@ -368,21 +373,26 @@ public class MetierEditorScreen extends Screen {
             labels.add(new Label(x + 2, y + 5, tr("group.grindstone"), GOLD_LIGHT, 1));
         }
         y += 20;
-        if (inList(y)) {
-            add(new Btn(x, y, SIDE, 19, () -> tr("grind_page"), () -> {
-                grindPage = true;
-                scroll = 0;
-                rebuildWidgets();
-            }, tr("grind_page.tip"), 0xFF8AA0B8, () -> grindPage, () -> new ItemStack(Items.GRINDSTONE), 1));
+        for (int i = 0; i < PAGES.length; i++) {
+            int p = i;
+            if (inList(y)) {
+                add(new Btn(x, y, SIDE, 19, () -> tr(PAGES[p]), () -> {
+                    grindPage = true;
+                    page = p;
+                    scroll = 0;
+                    rebuildWidgets();
+                }, tr(PAGES[p] + ".tip"), PAGE_COLORS[p], () -> grindPage && page == p, () -> pageIcon(p), 1));
+            }
+            y += 21;
         }
-        y += 29;
+        y += 8;
         listBottom = y + listScroll - (top + 34);
     }
 
     private void buildTrade() {
         if (grindPage) {
-            labels.add(new Label(mx0 + 10, top + 40, tr("grind_page"), GOLD_LIGHT, 1));
-            labels.add(new Label(mx0 + 10, top + 58, tr("grind_page.sub"), DIM, 1));
+            labels.add(new Label(mx0 + 10, top + 40, tr(PAGES[page]), GOLD_LIGHT, 1));
+            labels.add(new Label(mx0 + 10, top + 58, tr(PAGES[page] + ".sub"), DIM, 1));
             return;
         }
         Def d = def();
@@ -488,7 +498,8 @@ public class MetierEditorScreen extends Screen {
         Def d = def();
         contentBottom = 0;
         if (grindPage) {
-            contentBottom = grindstone(cy0 + 6 - scroll) + scroll - cy0;
+            int from = cy0 + 6 - scroll;
+            contentBottom = (page == 0 ? grindstone(from) : page == 1 ? whetstone(from) : campfire(from)) + scroll - cy0;
             return;
         }
         if (d == null) {
@@ -509,11 +520,48 @@ public class MetierEditorScreen extends Screen {
      * waits), then the kinds of item kept from its repair, as chips (a click removes one), and single items.
      */
     private int grindstone(int y) {
-        MetierDefs.GrindSettings set = config.grindstone;
-        y = card(mx0, mx1, y, tr("card.grind_game"), GAME_COLORS[Game.GRIND.ordinal()]);
+        y = grindCard(y, config.grindstone, "card.grind_game", 0);
+        return grindBans(y);
+    }
+
+    /** The whetstone's page: the same minigame, set apart; what the grindstone refuses, it refuses too. */
+    private int whetstone(int y) {
+        return grindCard(y, config.whetstone, "card.stone_game", 1);
+    }
+
+    /** The campfire's page: what lighting one takes, and the rest found by one. */
+    private int campfire(int y) {
+        MetierDefs.FireSettings set = config.campfire;
+        y = card(mx0, mx1, y, tr("card.fire_game"), PAGE_COLORS[2]);
         if (visible(y, 20)) {
-            add(new Btn(cardX0 + 10, y, 120, 20, () -> tr("grind_try"), this::grindTrial, tr("grind_try.tip"), BLUE, () -> false,
-                    () -> new ItemStack(Items.GRINDSTONE), 2));
+            add(new Btn(cardX0 + 10, y, 120, 20, () -> tr("grind_try"), this::fireTrial, tr("fire_try.tip"), BLUE, () -> false, () -> pageIcon(2), 2));
+        }
+        y += 26;
+        if (visible(y, 18)) {
+            toggle(cardX0 + 10, y, 280, tr("fire_minigame"), () -> set.minigame, v -> set.minigame = v, tr("fire_minigame.tip"));
+        }
+        y += ROW;
+        y = numberRow(y, tr("grind_difficulty"), () -> set.difficulty, v -> set.difficulty = v, .05, .2, 5, false, tr("fire_difficulty.tip"));
+        y = numberRow(y, tr("grind_perfect_at"), () -> set.perfectAt * 100, v -> set.perfectAt = v / 100, 1, 5, 100, true, tr("grind_perfect_at.tip"));
+        y = numberRow(y, tr("grind_critical_below"), () -> set.criticalBelow * 100, v -> set.criticalBelow = v / 100, 1, 0, 100, true,
+                tr("fire_critical_below.tip"));
+        y = endCard(y);
+        y = card(mx0, mx1, y, tr("card.fire_rest"), GREEN);
+        y = numberRow(y, tr("fire_hearts"), () -> set.hearts, v -> set.hearts = v, .5, 0, 100, false, tr("fire_hearts.tip"));
+        y = numberRow(y, tr("fire_seconds"), () -> (double) set.seconds, v -> set.seconds = (int) v, 1, 1, 3600, true, tr("fire_seconds.tip"));
+        y = numberRow(y, tr("fire_radius"), () -> set.radius, v -> set.radius = v, 1, 1, 16, false, tr("fire_radius.tip"));
+        return endCard(y);
+    }
+
+    private static ItemStack pageIcon(int page) {
+        return new ItemStack(page == 0 ? Items.GRINDSTONE : page == 1 ? com.waylays.arcanes.registry.ModItems.WHETSTONE.get() : Items.CAMPFIRE);
+    }
+
+    private int grindCard(int y, MetierDefs.GrindSettings set, String title, int page) {
+        y = card(mx0, mx1, y, tr(title), PAGE_COLORS[page]);
+        if (visible(y, 20)) {
+            add(new Btn(cardX0 + 10, y, 120, 20, () -> tr("grind_try"), () -> grindTrial(set, page == 1), tr("grind_try.tip"), BLUE, () -> false,
+                    () -> pageIcon(page), 2));
         }
         y += 26;
         y = numberRow(y, tr("grind_difficulty"), () -> set.difficulty, v -> set.difficulty = v, .05, .2, 5, false, tr("grind_difficulty.tip"));
@@ -527,7 +575,14 @@ public class MetierEditorScreen extends Screen {
         y = numberRow(y, tr("grind_wear_failure"), () -> (double) set.wearFailure, v -> set.wearFailure = (int) v, 10, 0, 100000, true,
                 tr("grind_wear_failure.tip"));
         y = numberRow(y, tr("grind_rest"), () -> set.restHours, v -> set.restHours = v, .5, 0, 720, false, tr("grind_rest.tip"));
-        y = endCard(y);
+        if (page == 1) {
+            y = numberRow(y, tr("stone_wear"), () -> (double) set.stoneWear, v -> set.stoneWear = (int) v, 1, 0, 1000, true, tr("stone_wear.tip"));
+        }
+        return endCard(y);
+    }
+
+    /** What the grindstone (and the whetstone) refuses to repair. */
+    private int grindBans(int y) {
         List<String> banned = config.grindstoneBanned;
         y = card(mx0, mx1, y, tr("card.grind_banned"), RED);
         List<Object[]> list = new ArrayList<>();
@@ -614,6 +669,7 @@ public class MetierEditorScreen extends Screen {
     /** The held item, as the server read it, put on the grindstone's list of exact items (replacing one made the same). */
     public void addGrindItem(MetierDefs.GrindItem g) {
         grindPage = true;
+        page = 0;
         change(() -> {
             config.grindstoneExact.removeIf(x -> x.same(g));
             config.grindstoneExact.add(g);
@@ -732,8 +788,9 @@ public class MetierEditorScreen extends Screen {
                 n += " ✦";
             }
             Component text = Component.literal(n);
-            out.add(chip(() -> r.components != null ? MetierDefs.stack(r, 1, registries()) : icon(r.item), text,
-                    () -> open(tr("popup.reward"), p -> rewardPopup(p, list, r)), icon(r.item).getHoverName(), color));
+            ItemStack shown = r.components != null ? MetierDefs.stack(r, 1, registries()) : icon(r.item);
+            out.add(chip(() -> shown, text, () -> open(tr("popup.reward"), p -> rewardPopup(p, list, r)),
+                    r.components != null ? described(shown) : shown.getHoverName(), color));
         }
         return out;
     }
@@ -886,13 +943,16 @@ public class MetierEditorScreen extends Screen {
             ry = card(split, mx1, ry, tr("card.ingredients"), 0xFFC0A070);
             List<Object[]> ins = new ArrayList<>();
             for (Ingredient in : r.inputs) {
-                ins.add(chip(() -> icon(in.item), Component.literal("×" + in.count), () -> open(tr("popup.ingredient"), p -> ingredientPopup(p, r, in)),
-                        icon(in.item).getHoverName(), 0xFFC0A070));
+                boolean made = in.components != null;
+                ItemStack shown = made ? MetierDefs.stack(in, registries()) : icon(in.item);
+                ins.add(chip(() -> shown, Component.literal("×" + in.count + (made ? " ✦" : "")), () -> open(tr("popup.ingredient"), p -> ingredientPopup(p, r, in)),
+                        made ? described(shown) : shown.getHoverName(), made ? 0xFFD8A0FF : 0xFFC0A070));
             }
             ry = chips(ry, ins, () -> {
                 ItemStack held = held();
                 Ingredient in = new Ingredient(held.isEmpty() ? "minecraft:iron_ingot" : BuiltInRegistries.ITEM.getKey(held.getItem()).toString(),
                         held.isEmpty() ? 1 : held.getCount());
+                in.components = held.isEmpty() ? null : MetierDefs.made(held, registries());
                 r.inputs.add(in);
                 open(tr("popup.ingredient"), p -> ingredientPopup(p, r, in));
             }, tr("nothing"));
@@ -970,7 +1030,18 @@ public class MetierEditorScreen extends Screen {
 
     private static ItemStack resultIcon(Recipe r) {
         List<Reward> shown = !r.perfect.isEmpty() ? r.perfect : r.partial;
-        return shown.isEmpty() ? new ItemStack(Items.PAPER) : icon(shown.get(0).item);
+        return shown.isEmpty() ? new ItemStack(Items.PAPER) : shown.get(0).components != null ? MetierDefs.stack(shown.get(0), 1, registries())
+                : icon(shown.get(0).item);
+    }
+
+    /** An item made in its own way, described as its tooltip does: name, lore, enchantments, stats. */
+    private static Component described(ItemStack stack) {
+        net.minecraft.network.chat.MutableComponent out = Component.empty();
+        List<Component> lines = Screen.getTooltipFromItem(Minecraft.getInstance(), stack);
+        for (int i = 0; i < lines.size(); i++) {
+            out.append(i == 0 ? "" : "\n").append(lines.get(i));
+        }
+        return out;
     }
 
     // ---------------------------------------------------------------- the small windows
@@ -1053,9 +1124,18 @@ public class MetierEditorScreen extends Screen {
             if (!held.isEmpty()) {
                 in.item = BuiltInRegistries.ITEM.getKey(held.getItem()).toString();
                 in.count = held.getCount();
+                in.components = MetierDefs.made(held, registries());
                 rebuildWidgets();
             }
-        }, tr("held.tip"), GOLD);
+        }, tr("held_made.tip"), GOLD);
+        if (in.components != null) {
+            btn(x + 186, y, 74, tr("popup.any"), () -> {
+                in.components = null;
+                rebuildWidgets();
+            }, tr("popup.any.tip"), 0xFFD8A0FF);
+            y += 26;
+            label(x, y, tr("popup.made", MetierDefs.stack(in, registries()).getHoverName()), 0xFFD8A0FF);
+        }
         popupActions(x, y, () -> r.inputs.remove(in));
     }
 
@@ -1187,12 +1267,19 @@ public class MetierEditorScreen extends Screen {
      * Plays the grindstone's minigame as it is set here, as a trial: nothing is sent, nothing repaired. The worn weapon
      * held goes on the wheel, or an iron sword.
      */
-    private void grindTrial() {
-        MetierDefs.GrindSettings set = config.grindstone;
+    private void grindTrial(MetierDefs.GrindSettings set, boolean stone) {
         ItemStack held = held();
         ItemStack blade = !held.isEmpty() && held.isDamageableItem() ? held.copyWithCount(1) : new ItemStack(Items.IRON_SWORD);
-        Minecraft.getInstance().setScreen(MetierClient.create(Game.GRIND, null, set.difficulty, new java.util.Random().nextLong(), blade, ItemStack.EMPTY,
-                List.of(), Component.translatable("metier.arcanes_oublies.grind.title"), tr("trial_sub"), (float) set.perfectAt,
+        Minecraft.getInstance().setScreen(MetierClient.create(Game.GRIND, null, set.difficulty, new java.util.Random().nextLong(), blade,
+                stone ? pageIcon(1) : ItemStack.EMPTY, List.of(), Component.translatable(stone ? "metier.arcanes_oublies.grind.title_stone"
+                : "metier.arcanes_oublies.grind.title"), tr("trial_sub"), (float) set.perfectAt, (float) set.criticalBelow).returnTo(this));
+    }
+
+    /** Plays the campfire's minigame as it is set here, as a trial: nothing is set down. */
+    private void fireTrial() {
+        MetierDefs.FireSettings set = config.campfire;
+        Minecraft.getInstance().setScreen(MetierClient.create(Game.FIRE, null, set.difficulty, new java.util.Random().nextLong(), pageIcon(2), ItemStack.EMPTY,
+                List.of(), Component.translatable("metier.arcanes_oublies.fire.title"), tr("trial_sub"), (float) set.perfectAt,
                 (float) set.criticalBelow).returnTo(this));
     }
 
@@ -1211,7 +1298,7 @@ public class MetierEditorScreen extends Screen {
         ItemStack subject;
         if (r != null) {
             for (Ingredient in : r.inputs) {
-                inputs.add(new ItemStack(MetierDefs.item(in.item), in.count));
+                inputs.add(MetierDefs.stack(in, registries()));
             }
             List<Reward> shown = !r.perfect.isEmpty() ? r.perfect : r.partial;
             subject = shown.isEmpty() ? ItemStack.EMPTY : MetierDefs.stack(shown.get(0), 1, registries());

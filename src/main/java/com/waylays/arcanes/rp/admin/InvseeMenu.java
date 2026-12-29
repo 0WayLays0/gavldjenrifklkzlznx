@@ -12,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * /invsee's chest: another player's inventory, live, in five rows (the game's own five-row chest, so nothing is needed
+ * /arcanes invsee's chest: another player's inventory, live, in five rows (the game's own five-row chest, so nothing is needed
  * on the players' side). Rows 1 to 3: their bag; row 4: their hotbar; row 5: helmet, chestplate, leggings, boots,
  * off hand, then four locked panes. Whatever is taken or put in changes their inventory at once.
  */

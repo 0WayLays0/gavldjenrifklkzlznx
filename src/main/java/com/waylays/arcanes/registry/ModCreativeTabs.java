@@ -103,7 +103,6 @@ public final class ModCreativeTabs {
             new Section(ModSchools.OBSIDIAN, () -> new ItemStack(ModItems.DISASTER_OBSIDIAN_CODEX.get()), List.of(ModItems.DISASTER_OBSIDIAN_CODEX)),
             new Section(ModSchools.ARITHMANCY, () -> new ItemStack(ModItems.ARITHMANCY_CODEX.get()), List.of(ModItems.ARITHMANCY_CODEX)),
             new Section(ModSchools.CHRONOMANCY, () -> new ItemStack(ModItems.CHRONOMANCY_CODEX.get()), List.of(ModItems.CHRONOMANCY_CODEX)),
-            new Section(ModSchools.SCRIPTOMANCY, () -> new ItemStack(ModItems.SCRIPTOMANCY_CODEX.get()), List.of(ModItems.SCRIPTOMANCY_CODEX)),
             new Section(ModSchools.ALPHARD, () -> new ItemStack(ModItems.ALPHARD_CODEX.get()), List.of(ModItems.ALPHARD_CODEX)),
             new Section(ModSchools.UMBRA, () -> new ItemStack(ModItems.ECLIPSE_CODEX.get()), List.of(ModItems.ECLIPSE_CODEX, ModItems.ABYSSAL_BLADE)),
             new Section(ModSchools.STEAM, () -> new ItemStack(ModItems.STEAM_CODEX.get()), List.of(ModItems.STEAM_CODEX)),
@@ -128,6 +127,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.SCALPEL.get());
                 output.accept(ModItems.SYRINGE.get());
                 output.accept(ModItems.CRUTCH.get());
+                output.accept(ModItems.WHETSTONE.get());
                 output.accept(ModItems.CANE.get());
                 output.accept(ModItems.OVERSEER_BRACER.get());
                 output.accept(ModItems.GOBLIN_SPAWN_EGG.get());

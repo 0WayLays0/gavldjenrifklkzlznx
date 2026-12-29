@@ -1,5 +1,6 @@
 package com.waylays.arcanes.rp.admin;
 
+import com.waylays.arcanes.rp.OpCommands;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -20,24 +21,24 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * Game masters' tools: /invsee (a player's inventory, to look into, take from and put into), /repair (the item in
- * hand's durability, back to full or to a given value), /ec (one's ender chest anywhere, or another player's) and
- * /vitessefly (how fast one flies, oneself or other players).
+ * Game masters' tools: /arcanes invsee (a player's inventory, to look into, take from and put into), /arcanes repair (the item in
+ * hand's durability, back to full or to a given value), /arcanes ec (one's ender chest anywhere, or another player's) and
+ * /arcanes vitessefly (how fast one flies, oneself or other players).
  */
 public final class AdminCommands {
     private AdminCommands() {}
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
-        d.register(Commands.literal("invsee").requires(s -> s.hasPermission(RpConfig.get(RpConfig.INVSEE_PERMISSION, 2)))
+        OpCommands.op(d, Commands.literal("invsee").requires(s -> s.hasPermission(RpConfig.get(RpConfig.INVSEE_PERMISSION, 2)))
                 .then(Commands.argument("joueur", EntityArgument.player()).executes(AdminCommands::invsee)));
-        d.register(Commands.literal("repair").requires(s -> s.hasPermission(RpConfig.get(RpConfig.REPAIR_PERMISSION, 2)))
+        OpCommands.op(d, Commands.literal("repair").requires(s -> s.hasPermission(RpConfig.get(RpConfig.REPAIR_PERMISSION, 2)))
                 .then(Commands.literal("full").executes(c -> repair(c, -1)))
                 .then(Commands.argument("durabilite", IntegerArgumentType.integer(1)).executes(c -> repair(c, IntegerArgumentType.getInteger(c, "durabilite")))));
-        d.register(Commands.literal("ec").requires(s -> s.hasPermission(RpConfig.get(RpConfig.EC_PERMISSION, 2)))
+        OpCommands.op(d, Commands.literal("ec").requires(s -> s.hasPermission(RpConfig.get(RpConfig.EC_PERMISSION, 2)))
                 .executes(c -> enderChest(c, c.getSource().getPlayerOrException()))
                 .then(Commands.argument("joueur", EntityArgument.player()).requires(s -> s.hasPermission(RpConfig.get(RpConfig.EC_OTHERS_PERMISSION, 2)))
                         .executes(c -> enderChest(c, EntityArgument.getPlayer(c, "joueur")))));
-        d.register(Commands.literal("vitessefly").requires(s -> s.hasPermission(RpConfig.get(RpConfig.FLY_SPEED_PERMISSION, 2)))
+        OpCommands.op(d, Commands.literal("vitessefly").requires(s -> s.hasPermission(RpConfig.get(RpConfig.FLY_SPEED_PERMISSION, 2)))
                 .then(Commands.literal("normale").executes(c -> flySpeed(c, List.of(c.getSource().getPlayerOrException()), 1)))
                 .then(Commands.argument("fois", FloatArgumentType.floatArg(0, 10))
                         .executes(c -> flySpeed(c, List.of(c.getSource().getPlayerOrException()), FloatArgumentType.getFloat(c, "fois"))))

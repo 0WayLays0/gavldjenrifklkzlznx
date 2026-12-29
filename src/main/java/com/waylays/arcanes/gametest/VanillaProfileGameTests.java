@@ -23,7 +23,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import java.util.List;
 
 /**
- * Server-side checks run by CI for /creature on the game's own creatures: they are listed; a profile gives a
+ * Server-side checks run by CI for /arcanes creature on the game's own creatures: they are listed; a profile gives a
  * mooshroom its health and its name, and its loot is replaced by an item taken whole (its custom name kept), as many as
  * set; a vindicator that never fights does not set upon anyone. The profiles are cleared again after.
  */

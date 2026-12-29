@@ -19,7 +19,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * The effects the consequences put on the players who carry them (set with {@code /seteffetconséquence}).
+ * The effects the consequences put on the players who carry them (set with {@code /arcanes seteffetconséquence}).
  * <ul>
  * <li>An effect of 0 seconds lasts as long as the consequence is carried: checked every second, it comes back if it is
  * taken away (milk, death) and goes when the last consequence giving it is healed or taken away. Kept up a few seconds

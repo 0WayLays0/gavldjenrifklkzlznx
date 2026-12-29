@@ -107,7 +107,6 @@ import com.waylays.arcanes.entity.cosmos.CaptivePlanet;
 import com.waylays.arcanes.entity.cosmos.CometCrater;
 import com.waylays.arcanes.entity.cosmos.PocketMoon;
 import com.waylays.arcanes.entity.cosmos.PrunedRemains;
-import com.waylays.arcanes.entity.cosmos.ResetCharge;
 import com.waylays.arcanes.entity.cosmos.RiddenComet;
 import com.waylays.arcanes.entity.cosmos.StarLion;
 import com.waylays.arcanes.entity.cosmos.TemporalEcho;
@@ -615,8 +614,6 @@ public final class ModEntities {
             EntityType.Builder.<StarLion>of(StarLion::new, MobCategory.MISC).sized(1.4f, 1.7f).clientTrackingRange(10).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<BlackHole>> BLACK_HOLE = register("black_hole",
             EntityType.Builder.<BlackHole>of(BlackHole::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(16).updateInterval(20).fireImmune());
-    public static final DeferredHolder<EntityType<?>, EntityType<ResetCharge>> RESET_CHARGE = register("reset_charge",
-            EntityType.Builder.<ResetCharge>of(ResetCharge::new, MobCategory.MISC).sized(.8f, .9f).clientTrackingRange(12).updateInterval(20).fireImmune());
 
     // Rituals: the chalk circle and what the rituals leave in the world
     public static final DeferredHolder<EntityType<?>, EntityType<RitualCircle>> RITUAL_CIRCLE = register("ritual_circle",
@@ -798,10 +795,6 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.rune.AlchemyRite>> ALCHEMY_RITE = register(
             "alchemy_rite", EntityType.Builder.<com.waylays.arcanes.entity.rune.AlchemyRite>of(
                     com.waylays.arcanes.entity.rune.AlchemyRite::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(16).updateInterval(1)
-                    .fireImmune());
-    public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.scriptomancy.ScriptScene>> SCRIPT_SCENE = register(
-            "script_scene", EntityType.Builder.<com.waylays.arcanes.entity.scriptomancy.ScriptScene>of(
-                    com.waylays.arcanes.entity.scriptomancy.ScriptScene::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(16).updateInterval(1)
                     .fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<com.waylays.arcanes.entity.claws.ClawScene>> CLAW_SCENE = register(
             "claw_scene", EntityType.Builder.<com.waylays.arcanes.entity.claws.ClawScene>of(

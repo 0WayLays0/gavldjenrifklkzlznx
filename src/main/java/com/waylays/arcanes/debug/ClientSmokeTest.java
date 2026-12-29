@@ -504,7 +504,7 @@ public final class ClientSmokeTest {
                 mc.options.hideGui = since <= 60;
                 aim(mc, 0, 2);
                 if (since == 62) {
-                    mc.player.connection.sendCommand("hologramme modifier photo_texte");
+                    mc.player.connection.sendCommand("arcanes hologramme modifier photo_texte");
                 }
                 if (since == 58 || since == 75) {
                     screenshot(mc, "holo_" + (since == 58 ? 1 : 2));
@@ -1397,7 +1397,6 @@ public final class ClientSmokeTest {
                     : school.equals(ModSchools.OBSIDIAN_RESOURCE) ? ModItems.DISASTER_OBSIDIAN_CODEX.get()
                     : school.equals(ModSchools.ARITHMANCY_RESOURCE) ? ModItems.ARITHMANCY_CODEX.get()
                     : school.equals(ModSchools.CHRONOMANCY_RESOURCE) ? ModItems.CHRONOMANCY_CODEX.get()
-                    : school.equals(ModSchools.SCRIPTOMANCY_RESOURCE) ? ModItems.SCRIPTOMANCY_CODEX.get()
                     : school.equals(ModSchools.ALPHARD_RESOURCE) ? ModItems.ALPHARD_CODEX.get()
                     : school.equals(ModSchools.UMBRA_RESOURCE) ? ModItems.ECLIPSE_CODEX.get()
                     : school.equals(ModSchools.STEAM_RESOURCE) ? ModItems.STEAM_CODEX.get()
@@ -1833,7 +1832,7 @@ public final class ClientSmokeTest {
     private static int creatureTick;
 
     /**
-     * The creature editor: {@code /creature} opens it with every creature listed and the animations of the first; then
+     * The creature editor: {@code /arcanes creature} opens it with every creature listed and the animations of the first; then
      * each creature, each tab and a move's clip are shown in turn (photographed with {@code creature} in
      * {@code arcanes.shots}), so every part of it is drawn once with the creature turning in its viewer. Returns whether
      * it is done.
@@ -1844,7 +1843,7 @@ public final class ClientSmokeTest {
         }
         try {
             if (creatureStep == 0) {
-                mc.player.connection.sendCommand("creature");
+                mc.player.connection.sendCommand("arcanes creature");
                 creatureTick = ticks;
                 creatureStep = 1;
                 return false;
@@ -1852,7 +1851,7 @@ public final class ClientSmokeTest {
             if (!(mc.screen instanceof com.waylays.arcanes.client.creature.CreatureScreen screen)) {
                 if (ticks - creatureTick > 100) {
                     failures.incrementAndGet();
-                    ArcanesOublies.LOGGER.error("[SmokeTest] FAIL /creature did not open the creature editor");
+                    ArcanesOublies.LOGGER.error("[SmokeTest] FAIL /arcanes creature did not open the creature editor");
                     creatureStep = 21;
                 }
                 return false;
@@ -2061,7 +2060,7 @@ public final class ClientSmokeTest {
                             com.waylays.arcanes.metier.MetierDefs.Game.MIX, com.waylays.arcanes.metier.MetierDefs.Game.PLATE,
                             com.waylays.arcanes.metier.MetierDefs.Game.PEONY, com.waylays.arcanes.metier.MetierDefs.Game.SEW,
                             com.waylays.arcanes.metier.MetierDefs.Game.BANDAGE, com.waylays.arcanes.metier.MetierDefs.Game.MORTAR,
-                            com.waylays.arcanes.metier.MetierDefs.Game.DOSE};
+                            com.waylays.arcanes.metier.MetierDefs.Game.DOSE, com.waylays.arcanes.metier.MetierDefs.Game.FIRE};
                     int index = metierTrial;
                     if (index >= others.length) {
                         // Last, a station's recipe list (built here: no station block is right-clicked)
@@ -2115,7 +2114,8 @@ public final class ClientSmokeTest {
                                 new net.minecraft.world.item.ItemStack(com.waylays.arcanes.registry.ModItems.NEEDLE.get()),
                                 new net.minecraft.world.item.ItemStack(com.waylays.arcanes.registry.ModItems.BANDAGE.get()),
                                 new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BLAZE_POWDER),
-                                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.POTION)};
+                                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.POTION),
+                                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CAMPFIRE)};
                         // The three new dishes with ingredients of their own: a carrot and a melon to cut, a cake's to mix, a plate's to dress
                         List<net.minecraft.world.item.ItemStack> inputs = index == 10 ? List.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CARROT),
                                 new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.MELON)) : index == 3 ? List.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GLISTERING_MELON_SLICE)) : index == 16 ? List.of(

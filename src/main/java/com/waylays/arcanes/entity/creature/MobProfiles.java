@@ -40,7 +40,7 @@ import java.util.Set;
 import java.util.WeakHashMap;
 
 /**
- * The /creature profiles on every other creature, the game's and every mod's (the addon's own apply theirs themselves,
+ * The /arcanes creature profiles on every other creature, the game's and every mod's (the addon's own apply theirs themselves,
  * see CreatureMob): their stats, what they hold and wear, their name, the effects they always carry and those their
  * blows leave, what they drop, whether they attack on sight, only fight back or never fight. And on every creature,
  * the addon's too: the players it spares are never attacked by it.

@@ -45,7 +45,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * /creature: everything about any creature, the addon's own and every other of the game and of the mods, kind by kind
+ * /arcanes creature: everything about any creature, the addon's own and every other of the game and of the mods, kind by kind
  * (the moves, the spells, the dodge and the way of fighting are the addon's creatures' alone). On the left, the
  * creatures (searched, scrolled) and every animation of
  * the one chosen; in the middle, the creature itself playing the animation chosen (drag to turn it, scroll to bring it

@@ -1,5 +1,6 @@
 package com.waylays.arcanes.rp.warp;
 
+import com.waylays.arcanes.rp.OpCommands;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -33,8 +34,8 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * Warps: named places of the world one goes back to. /setwarp and /delwarp for game masters, /warp and /warplist for
- * everyone (both levels in the server's role-play settings); game masters also send players there (/warp name players). A warp's name is written as one likes and looked up
+ * Warps: named places of the world one goes back to. /arcanes setwarp and /arcanes delwarp for game masters, /arcanes warp and /arcanes warplist for
+ * everyone (both levels in the server's role-play settings); game masters also send players there (/arcanes warp name players). A warp's name is written as one likes and looked up
  * whatever its capitals ("Taverne", "taverne" and "TAVERNE" are the same warp).
  */
 public final class Warps extends SavedData {
@@ -125,21 +126,21 @@ public final class Warps extends SavedData {
     };
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
-        d.register(Commands.literal("warp").requires(s -> s.hasPermission(RpConfig.get(RpConfig.WARP_PERMISSION, 2)))
+        OpCommands.op(d, Commands.literal("warp").requires(s -> s.hasPermission(RpConfig.get(RpConfig.WARP_PERMISSION, 2)))
                 .then(Commands.argument("nom", StringArgumentType.word()).suggests(NAMES).executes(Warps::warp)
-                        // Game masters send others there: /warp <name> <players>
+                        // Game masters send others there: /arcanes warp <name> <players>
                         .then(Commands.argument("joueurs", net.minecraft.commands.arguments.EntityArgument.players())
                                 .requires(s -> s.hasPermission(RpConfig.get(RpConfig.SETWARP_PERMISSION, 2)))
                                 .executes(Warps::warpOthers))));
         // A whole group at once: everyone within the range of where it is run (game masters)
-        d.register(Commands.literal("warpgrp").requires(s -> s.hasPermission(RpConfig.get(RpConfig.SETWARP_PERMISSION, 2)))
+        OpCommands.op(d, Commands.literal("warpgrp").requires(s -> s.hasPermission(RpConfig.get(RpConfig.SETWARP_PERMISSION, 2)))
                 .then(Commands.argument("portee", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 100000))
                         .then(Commands.argument("nom", StringArgumentType.word()).suggests(NAMES).executes(Warps::warpGroup))));
-        d.register(Commands.literal("warplist").requires(s -> s.hasPermission(RpConfig.get(RpConfig.WARP_PERMISSION, 2)))
+        OpCommands.op(d, Commands.literal("warplist").requires(s -> s.hasPermission(RpConfig.get(RpConfig.WARP_PERMISSION, 2)))
                 .executes(Warps::list));
-        d.register(Commands.literal("setwarp").requires(s -> s.hasPermission(RpConfig.get(RpConfig.SETWARP_PERMISSION, 2)))
+        OpCommands.op(d, Commands.literal("setwarp").requires(s -> s.hasPermission(RpConfig.get(RpConfig.SETWARP_PERMISSION, 2)))
                 .then(Commands.argument("nom", StringArgumentType.word()).suggests(NAMES).executes(Warps::set)));
-        d.register(Commands.literal("delwarp").requires(s -> s.hasPermission(RpConfig.get(RpConfig.SETWARP_PERMISSION, 2)))
+        OpCommands.op(d, Commands.literal("delwarp").requires(s -> s.hasPermission(RpConfig.get(RpConfig.SETWARP_PERMISSION, 2)))
                 .then(Commands.argument("nom", StringArgumentType.word()).suggests(NAMES).executes(Warps::delete)));
     }
 
@@ -235,7 +236,7 @@ public final class Warps extends SavedData {
             first = false;
             // Each name can be clicked to go there
             line.append(gold(w.name()).withStyle(s -> s.withUnderlined(true)
-                    .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/warp " + w.name()))
+                    .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/arcanes warp " + w.name()))
                     .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("rp.arcanes_oublies.warp.hover")))));
         }
         c.getSource().sendSuccess(() -> line, false);

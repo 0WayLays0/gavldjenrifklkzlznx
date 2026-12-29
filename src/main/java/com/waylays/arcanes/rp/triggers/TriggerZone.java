@@ -125,7 +125,7 @@ public final class TriggerZone {
     }
 
     /**
-     * A name as the commands can type it (/declencheur info &lt;nom&gt; takes one word): spaces become "_", accents are
+     * A name as the commands can type it (/arcanes declencheur info &lt;nom&gt; takes one word): spaces become "_", accents are
      * dropped from their letters, anything else that a word cannot hold is left out.
      */
     public static String cleanName(String raw) {

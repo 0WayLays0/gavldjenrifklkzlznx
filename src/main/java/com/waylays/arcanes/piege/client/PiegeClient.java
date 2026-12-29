@@ -27,7 +27,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import org.joml.Matrix4f;
 
-/** The traps on the client: the saw trap's blade turning, and what /piege set on a trap, under its name. */
+/** The traps on the client: the saw trap's blade turning, and what /arcanes piege set on a trap, under its name. */
 public final class PiegeClient {
     private PiegeClient() {}
 

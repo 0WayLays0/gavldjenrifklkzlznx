@@ -14,7 +14,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 
 /**
- * The colour filter a game master put on this player's screen (/ecran), drawn through the screen's own shader
+ * The colour filter a game master put on this player's screen (/arcanes ecran), drawn through the screen's own shader
  * ({@code shaders/post/screen_filter.json}) under the hotbar and the chat, which stay as they are. Being blind is drawn
  * by BlindScreen, seeing body heat by ThermalScreen (both, for chaleur_aveugle). It fades in and
  * out over about a second, and from one look into the next. If the shader cannot be loaded, the game goes on without
@@ -147,7 +147,7 @@ public final class ScreenFilterClient {
             drawn = true;
         } catch (Exception e) {
             failed = true;
-            ArcanesOublies.LOGGER.warn("The screen's colour filter (/ecran) could not be used; the game goes on without it", e);
+            ArcanesOublies.LOGGER.warn("The screen's colour filter (/arcanes ecran) could not be used; the game goes on without it", e);
             if (chain != null) {
                 chain.close();
                 chain = null;

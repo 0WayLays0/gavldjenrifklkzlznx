@@ -1,5 +1,6 @@
 package com.waylays.arcanes.rp.screen;
 
+import com.waylays.arcanes.rp.OpCommands;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -36,13 +37,13 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * A game master's colour filter over players' screens (/ecran): black and white, sepia, a tint, night, a negative,
+ * A game master's colour filter over players' screens (/arcanes ecran): black and white, sepia, a tint, night, a negative,
  * darker, washed out, more vivid, or a colour of one's own; or blind ({@link Look#AVEUGLE}): all black, but every sound
  * sends out a wave that lights up the outlines of what is around a moment (rp/screen/client/BlindScreen), a cane
  * (item/CaneItem) tapping to sound out the place ({@link #tap}); or seeing body heat ({@link Look#CHALEUR}): the world in
  * cold blues, every living creature glowing with its warmth as on a thermal camera (rp/screen/client/ThermalScreen), and
  * the same warmth seen by the blind ({@link Look#CHALEUR_AVEUGLE}). As strong as asked, for a while or until it is taken off
- * ("aucun" or "stop"; "/ecran stop" for oneself). The server remembers it with the player (it comes back after a
+ * ("aucun" or "stop"; "/arcanes ecran stop" for oneself). The server remembers it with the player (it comes back after a
  * reconnection or a death) and sends it to their game, which draws it through the screen's own shader under the
  * hotbar and the chat (rp/screen/client/ScreenFilterClient).
  */
@@ -56,7 +57,7 @@ public final class ScreenFilter {
     private ScreenFilter() {}
 
     /**
-     * The looks, by the word typed after {@code /ecran <joueurs>}, each a few numbers of the screen's shader: how much
+     * The looks, by the word typed after {@code /arcanes ecran <joueurs>}, each a few numbers of the screen's shader: how much
      * colour is left (0 black and white, above 1 more vivid), how much the picture takes the look's colour by its own
      * light, a colour it is multiplied by, negative or not, brightness, contrast, and how dark its edges.
      */
@@ -203,7 +204,7 @@ public final class ScreenFilter {
             }
             return set(c, Look.COULEUR, rgb, force, seconds);
         })));
-        d.register(Commands.literal("ecran").requires(s -> s.hasPermission(RpConfig.get(RpConfig.SCREEN_PERMISSION, 2)))
+        OpCommands.op(d, Commands.literal("ecran").requires(s -> s.hasPermission(RpConfig.get(RpConfig.SCREEN_PERMISSION, 2)))
                 .executes(ScreenFilter::help)
                 .then(Commands.literal(STOP).executes(ScreenFilter::clearSelf))
                 .then(who));
@@ -239,7 +240,7 @@ public final class ScreenFilter {
         return targets.size();
     }
 
-    /** "/ecran stop": one's own screen back as it was. */
+    /** "/arcanes ecran stop": one's own screen back as it was. */
     private static int clearSelf(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         ServerPlayer p = c.getSource().getPlayerOrException();
         clear(List.of(p));
@@ -248,15 +249,15 @@ public final class ScreenFilter {
     }
 
     private static int help(CommandContext<CommandSourceStack> c) {
-        c.getSource().sendSuccess(() -> Component.literal("/ecran <joueurs> <filtre> [force] [secondes] ").withStyle(ChatFormatting.DARK_AQUA)
+        c.getSource().sendSuccess(() -> Component.literal("/arcanes ecran <joueurs> <filtre> [force] [secondes] ").withStyle(ChatFormatting.DARK_AQUA)
                 .append(Component.translatable("rp.arcanes_oublies.screen.help").withStyle(ChatFormatting.GRAY)), false);
-        c.getSource().sendSuccess(() -> Component.literal("/ecran <joueurs> couleur RRGGBB [force] [secondes] ").withStyle(ChatFormatting.DARK_AQUA)
+        c.getSource().sendSuccess(() -> Component.literal("/arcanes ecran <joueurs> couleur RRGGBB [force] [secondes] ").withStyle(ChatFormatting.DARK_AQUA)
                 .append(Component.translatable("rp.arcanes_oublies.screen.help_color").withStyle(ChatFormatting.GRAY)), false);
-        c.getSource().sendSuccess(() -> Component.literal("/ecran <joueurs> aveugle [force] [secondes] ").withStyle(ChatFormatting.DARK_AQUA)
+        c.getSource().sendSuccess(() -> Component.literal("/arcanes ecran <joueurs> aveugle [force] [secondes] ").withStyle(ChatFormatting.DARK_AQUA)
                 .append(Component.translatable("rp.arcanes_oublies.screen.help_blind").withStyle(ChatFormatting.GRAY)), false);
-        c.getSource().sendSuccess(() -> Component.literal("/ecran <joueurs> chaleur|chaleur_aveugle [force] [secondes] ").withStyle(ChatFormatting.DARK_AQUA)
+        c.getSource().sendSuccess(() -> Component.literal("/arcanes ecran <joueurs> chaleur|chaleur_aveugle [force] [secondes] ").withStyle(ChatFormatting.DARK_AQUA)
                 .append(Component.translatable("rp.arcanes_oublies.screen.help_heat").withStyle(ChatFormatting.GRAY)), false);
-        c.getSource().sendSuccess(() -> Component.literal("/ecran <joueurs> " + STOP + " ").withStyle(ChatFormatting.DARK_AQUA)
+        c.getSource().sendSuccess(() -> Component.literal("/arcanes ecran <joueurs> " + STOP + " ").withStyle(ChatFormatting.DARK_AQUA)
                 .append(Component.translatable("rp.arcanes_oublies.screen.help_none").withStyle(ChatFormatting.GRAY)), false);
         String looks = String.join(", ", Arrays.stream(Look.values()).filter(l -> l != Look.COULEUR).map(l -> l.id).toList());
         c.getSource().sendSuccess(() -> Component.translatable("rp.arcanes_oublies.screen.looks", looks).withStyle(ChatFormatting.GRAY), false);

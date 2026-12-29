@@ -19,7 +19,7 @@ import java.util.UUID;
 
 /**
  * A character's consequences, as a table: each line its kind (in its colour), its note, when and by whom it was given.
- * Opened by /setconséquence, it has the game masters' tools: a pencil to change a line's note and a cross to take it
+ * Opened by /arcanes setconséquence, it has the game masters' tools: a pencil to change a line's note and a cross to take it
  * away, then, below, the ten kinds to choose from, the note to write, and "Ajouter". Opened by /conséquence, it only
  * shows the player's own.
  */
@@ -70,7 +70,7 @@ public class ConsequenceScreen extends Screen {
         return false;
     }
 
-    /** Whether it has the game masters' tools (/setconséquence), and how many consequences it shows. */
+    /** Whether it has the game masters' tools (/arcanes setconséquence), and how many consequences it shows. */
     public boolean editing() {
         return edit;
     }

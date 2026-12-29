@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * /piege: what the trap in hand does to whoever it catches. Its damage (empty: the trap's own), and up to eight
+ * /arcanes piege: what the trap in hand does to whoever it catches. Its damage (empty: the trap's own), and up to eight
  * effects, each with its chance, its level and how long it lasts: setting alight, freezing, lightning, throwing back,
  * and every harmful (or neutral) effect of the game and of the mods, chosen in a list one scrolls or searches; the
  * good ones too if one asks for them.

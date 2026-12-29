@@ -1,5 +1,6 @@
 package com.waylays.arcanes.metier;
 
+import com.waylays.arcanes.rp.OpCommands;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -44,9 +45,9 @@ import java.util.UUID;
  * kitchen...; set for each trade in the editor) is worked only by the players given it; the others are told so. Kept with
  * the world.
  * <ul>
- * <li>{@code /metier <métier|tous> <joueurs> <true|false>} (staff): gives or takes away a trade, by its id (suggested)
+ * <li>{@code /arcanes metier <métier|tous> <joueurs> <true|false>} (staff): gives or takes away a trade, by its id (suggested)
  * or its name in quotes, accents or not.</li>
- * <li>{@code /metier list} (staff): every player given a trade, with their trades.</li>
+ * <li>{@code /arcanes metier list} (staff): every player given a trade, with their trades.</li>
  * </ul>
  * A game master in creative works every trade.
  */
@@ -172,12 +173,14 @@ public final class MetierAccess extends SavedData {
         return Component.literal(String.join(", ", out));
     }
 
-    // ---------------------------------------------------------------- /metier
+    // ---------------------------------------------------------------- /arcanes metier
 
     @SubscribeEvent
     public static void onCommands(RegisterCommandsEvent event) {
-        event.getDispatcher().register(Commands.literal("metier")
+        OpCommands.op(event.getDispatcher(), Commands.literal("metier")
                 .requires(s -> s.hasPermission(MetierService.PERMISSION))
+                // Alone: the trades' editor
+                .executes(MetierService::openEditor)
                 .then(Commands.literal("list").executes(MetierAccess::list))
                 .then(Commands.argument("metier", StringArgumentType.string())
                         .suggests((ctx, b) -> {

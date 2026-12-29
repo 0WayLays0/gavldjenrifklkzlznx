@@ -1,5 +1,6 @@
 package com.waylays.arcanes.rp;
 
+import com.waylays.arcanes.rp.OpCommands;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.waylays.arcanes.ArcanesOublies;
@@ -18,7 +19,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * /marchesurleau (staff only): water bears the player up like ground, until it is taken back (crouching, they go into
+ * /arcanes marchesurleau (staff only): water bears the player up like ground, until it is taken back (crouching, they go into
  * the water as usual). Alone, it switches the staff member's own; with players, theirs ("oui" or "non" to set rather
  * than switch).
  */
@@ -28,7 +29,7 @@ public final class WaterWalkCommand {
 
     @SubscribeEvent
     public static void onCommands(RegisterCommandsEvent event) {
-        event.getDispatcher().register(Commands.literal("marchesurleau").requires(s -> s.hasPermission(2))
+        OpCommands.op(event.getDispatcher(), Commands.literal("marchesurleau").requires(s -> s.hasPermission(2))
                 .executes(c -> run(c, List.of(c.getSource().getPlayerOrException()), null))
                 .then(Commands.argument("joueurs", EntityArgument.players())
                         .executes(c -> run(c, EntityArgument.getPlayers(c, "joueurs"), null))

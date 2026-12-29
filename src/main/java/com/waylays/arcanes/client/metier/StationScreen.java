@@ -239,6 +239,11 @@ public class StationScreen extends Screen {
                 Draw.rect(g, ix - 1, iy - 1, ix + 17, iy + 17, have ? 0x5040C050 : 0x70D04030);
                 Draw.rect(g, ix - 1, iy + 16, ix + 17, iy + 17, have ? 0xFF60D060 : 0xFFE05040);
                 Draw.itemAt(g, in, ix + 8, iy + 8, 14);
+                if (!in.getComponentsPatch().isEmpty()) {
+                    // Not any item of its kind: one made this way (its name, its lore on hover)
+                    Draw.rect(g, ix - 1, iy - 1, ix + 17, iy, 0xFFD8A0FF);
+                    Draw.star(g, ix + 1, iy + 1, 3.5f, 0xFFE8B8FF);
+                }
                 g.pose().pushPose();
                 g.pose().translate(0, 0, 250);
                 Component n = Component.literal(String.valueOf(in.getCount()));

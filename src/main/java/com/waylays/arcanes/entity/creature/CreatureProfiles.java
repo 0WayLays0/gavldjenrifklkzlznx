@@ -23,7 +23,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * The creature profiles a game master set with /creature, one per kind of creature, kept on the server in
+ * The creature profiles a game master set with /arcanes creature, one per kind of creature, kept on the server in
  * {@code config/arcanes_oublies/creatures.json} (readable and editable by hand) and read again when the server starts.
  * Creatures look theirs up every tick through {@link #get}, cheaply: each remembers the {@link #version} it applied.
  */

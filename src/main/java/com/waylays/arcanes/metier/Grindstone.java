@@ -1,9 +1,11 @@
 package com.waylays.arcanes.metier;
 
+import com.waylays.arcanes.rp.OpCommands;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.waylays.arcanes.ArcanesOublies;
+import com.waylays.arcanes.registry.ModItems;
 import com.waylays.arcanes.rp.RpConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
@@ -29,8 +31,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
@@ -41,6 +47,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import javax.annotation.Nullable;
@@ -54,15 +61,17 @@ import java.util.TreeSet;
  * minigame ({@code GrindGame}). A critical success gives back 200 durability, a success 100, a failure takes 50.
  * Each weapon may go back to the grindstone only 12 hours (real time) later. All of that is the usual: game masters
  * set it in /arcanes metiers, "Meule" (the minigame's difficulty and thresholds too, see MetierDefs.GrindSettings).
+ * The whetstone, held in the off hand, does the same anywhere, with its own settings ("Pierre à polir"); a weapon's rest
+ * and what is kept from the grindstone hold for both.
  * Game masters also keep some weapons from it
- * altogether: the kind of item (in /arcanes metiers, "Meule", or /meule interdire [id]: every iron dagger), or an item
- * as it is made (the editor's "exact items", or /meule interdire objet: this dagger of 8 damage and every one made the
+ * altogether: the kind of item (in /arcanes metiers, "Meule", or /arcanes meule interdire [id]: every iron dagger), or an item
+ * as it is made (the editor's "exact items", or /arcanes meule interdire objet: this dagger of 8 damage and every one made the
  * same, but not the other daggers).
  */
 @EventBusSubscriber(modid = ArcanesOublies.MODID)
 public final class Grindstone extends SavedData {
     /** The minigame sessions' trade id. */
-    static final String ID = "arcanes:meule";
+    static final String ID = "arcanes:meule", STONE_ID = "arcanes:pierre_a_polir";
     private static final String NAME = ArcanesOublies.MODID + "_meule";
     /** On the item: when it may go back to the grindstone (ms since 1970), and whether it is kept from it. */
     private static final String NEXT = "arcanes_meule_suivante", BANNED = "arcanes_meule_interdite";
@@ -218,7 +227,7 @@ public final class Grindstone extends SavedData {
 
     /**
      * The kinds of item kept from the grindstone: the list in the trades' file (edited in /arcanes metiers or with
-     * /meule), and any an older version kept in the world.
+     * /arcanes meule), and any an older version kept in the world.
      */
     public static Set<String> bannedKinds(MinecraftServer server) {
         Set<String> all = new TreeSet<>(MetierDefs.get().grindstoneBanned);
@@ -241,7 +250,40 @@ public final class Grindstone extends SavedData {
         MetierDefs.save();
     }
 
-    static void start(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state) {
+    /**
+     * Whether {@code player} whets what they hold with the whetstone in their other hand. What is not worn, or (a bow, a
+     * shield) is used by itself and has been whetted too lately, is used as usual.
+     */
+    private static boolean whets(Player player) {
+        ItemStack held = player.getMainHandItem();
+        return player.getOffhandItem().is(ModItems.WHETSTONE.get()) && !held.is(ModItems.WHETSTONE.get()) && held.isDamageableItem()
+                && held.getDamageValue() > 0 && (held.getUseDuration(player) <= 0 || data(held).getLong(NEXT) <= System.currentTimeMillis());
+    }
+
+    /** The whetstone in the off hand, a worn weapon or tool in the main one, a right click: the grindstone's minigame, anywhere. */
+    @SubscribeEvent
+    public static void onUse(PlayerInteractEvent.RightClickItem event) {
+        if (event.getHand() != InteractionHand.MAIN_HAND || !whets(event.getEntity())) {
+            return;
+        }
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.SUCCESS);
+        if (event.getEntity() instanceof ServerPlayer player) {
+            whet(player);
+        }
+    }
+
+    static boolean whet(ServerPlayer player) {
+        if (!whets(player) || MetierService.sessionOf(player) >= 0) {
+            return false;
+        }
+        BlockPos pos = player.blockPosition();
+        start(player, player.serverLevel(), pos, player.serverLevel().getBlockState(pos), true);
+        return true;
+    }
+
+    /** {@code stone}: with the whetstone, not at a grindstone. */
+    static void start(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state, boolean stone) {
         ItemStack held = player.getMainHandItem();
         if (banned(level.getServer(), held)) {
             rp(player, Component.translatable("metier.arcanes_oublies.grind.banned"));
@@ -256,27 +298,32 @@ public final class Grindstone extends SavedData {
             rp(player, Component.translatable("metier.arcanes_oublies.grind.rest", MetierService.time(left / 1000)));
             return;
         }
-        MetierDefs.GrindSettings set = MetierDefs.get().grindstone;
-        MetierService.begin(player, level, pos, state, ID, MetierDefs.Game.GRIND, -1, held.getItem(), set.difficulty, held.copyWithCount(1),
-                ItemStack.EMPTY, List.of(), Component.translatable("metier.arcanes_oublies.grind.title").getString(), held.getHoverName().getString(),
+        MetierDefs.GrindSettings set = stone ? MetierDefs.get().whetstone : MetierDefs.get().grindstone;
+        MetierService.begin(player, level, pos, state, stone ? STONE_ID : ID, MetierDefs.Game.GRIND, -1, held.getItem(), set.difficulty, held.copyWithCount(1),
+                stone ? player.getOffhandItem().copyWithCount(1) : ItemStack.EMPTY, List.of(),
+                Component.translatable(stone ? "metier.arcanes_oublies.grind.title_stone" : "metier.arcanes_oublies.grind.title").getString(),
+                held.getHoverName().getString(),
                 (float) set.perfectAt, (float) set.criticalBelow);
     }
 
     /** The minigame's end: the weapon's durability, its next turn at the grindstone, a line in character. */
     static void settle(ServerPlayer player, int session, ServerLevel level, BlockPos pos, BlockState state, @Nullable Item weapon, float score,
-                       boolean critical, boolean tooFast) {
-        ItemStack held = player.getMainHandItem();
+                       boolean critical, boolean tooFast, boolean stone) {
+        ItemStack held = player.getMainHandItem(), whetstone = player.getOffhandItem();
         if (player.level() != level || player.distanceToSqr(pos.getCenter()) > MetierService.MAX_DISTANCE * MetierService.MAX_DISTANCE
-                || !level.getBlockState(pos).is(state.getBlock())) {
+                || !stone && !level.getBlockState(pos).is(state.getBlock())) {
             PacketDistributor.sendToPlayer(player, new MetierNet.Stop(session, "metier.arcanes_oublies.stop.gone"));
             return;
         }
-        if (weapon == null || !held.is(weapon) || !held.isDamageableItem()) {
+        if (weapon == null || !held.is(weapon) || !held.isDamageableItem() || stone && !whetstone.is(ModItems.WHETSTONE.get())) {
             PacketDistributor.sendToPlayer(player, new MetierNet.Stop(session, "metier.arcanes_oublies.stop.tool"));
             return;
         }
         score = Math.max(0, Math.min(1, score));
-        MetierDefs.GrindSettings set = MetierDefs.get().grindstone;
+        MetierDefs.GrindSettings set = stone ? MetierDefs.get().whetstone : MetierDefs.get().grindstone;
+        if (stone && set.stoneWear > 0) {
+            whetstone.hurtAndBreak(set.stoneWear, player, EquipmentSlot.OFFHAND);
+        }
         MetierDefs.Outcome outcome = critical || tooFast || score < set.criticalBelow ? MetierDefs.Outcome.CRITICAL
                 : score >= set.perfectAt ? MetierDefs.Outcome.PERFECT : MetierDefs.Outcome.PARTIAL;
         int change = switch (outcome) {
@@ -317,7 +364,7 @@ public final class Grindstone extends SavedData {
     }
 
     private static void register(CommandDispatcher<CommandSourceStack> d, CommandBuildContext context) {
-        d.register(Commands.literal("meule").requires(s -> s.hasPermission(RpConfig.get(RpConfig.REPAIR_PERMISSION, 2)))
+        OpCommands.op(d, Commands.literal("meule").requires(s -> s.hasPermission(RpConfig.get(RpConfig.REPAIR_PERMISSION, 2)))
                 .then(Commands.literal("interdire").executes(c -> kind(c, true))
                         .then(Commands.literal("objet").executes(c -> one(c, true)))
                         .then(Commands.argument("id", ItemArgument.item(context)).executes(c -> kind(c, ItemArgument.getItem(c, "id").getItem(), true))))

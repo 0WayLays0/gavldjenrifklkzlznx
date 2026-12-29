@@ -27,7 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The blind screen a game master put on this player (/ecran ... aveugle): the world all black, but every sound heard
+ * The blind screen a game master put on this player (/arcanes ecran ... aveugle): the world all black, but every sound heard
  * sends out a wave from where it rang, and where the wave passes the outlines of what is there light up a moment (the
  * edges of the blocks, the silhouettes of creatures), then fade into the dark again. One's own steps light a little
  * round one's feet; a cane (the item, right click) taps the ground for a wave that goes far; a creature that makes no
@@ -267,7 +267,7 @@ public final class BlindScreen {
             drawn = true;
         } catch (Exception e) {
             failed = true;
-            ArcanesOublies.LOGGER.warn("The blind screen (/ecran aveugle) could not be used; the game goes on without it", e);
+            ArcanesOublies.LOGGER.warn("The blind screen (/arcanes ecran aveugle) could not be used; the game goes on without it", e);
             if (chain != null) {
                 chain.close();
                 chain = null;

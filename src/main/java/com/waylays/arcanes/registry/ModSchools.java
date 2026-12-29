@@ -591,25 +591,6 @@ public final class ModSchools {
     ));
 
     /**
-     * Scriptomancy: the magic of writing, letters and words given a body; luminous white, gold, violet and electric blue:
-     * floating letters, parchments, glyphs and luminous inscriptions. Four spells. Nothing summoned.
-     */
-    public static final ResourceLocation SCRIPTOMANCY_RESOURCE = ArcanesOublies.id("scriptomancy");
-    public static final TagKey<Item> SCRIPTOMANCY_FOCUS = TagKey.create(Registries.ITEM, ArcanesOublies.id("scriptomancy_focus"));
-    public static final ResourceKey<DamageType> SCRIPTOMANCY_MAGIC = ResourceKey.create(Registries.DAMAGE_TYPE, ArcanesOublies.id("scriptomancy_magic"));
-    public static final int SCRIPTOMANCY_COLOR = 0xB89CFF;
-
-    public static final DeferredHolder<SchoolType, SchoolType> SCRIPTOMANCY = SCHOOLS.register(SCRIPTOMANCY_RESOURCE.getPath(), () -> new SchoolType(
-            SCRIPTOMANCY_RESOURCE,
-            SCRIPTOMANCY_FOCUS,
-            Component.translatable("school." + ArcanesOublies.MODID + ".scriptomancy").withStyle(Style.EMPTY.withColor(SCRIPTOMANCY_COLOR)),
-            ModAttributes.SCRIPTOMANCY_SPELL_POWER,
-            ModAttributes.SCRIPTOMANCY_MAGIC_RESIST,
-            sound(SoundEvents.BOOK_PAGE_TURN),
-            SCRIPTOMANCY_MAGIC
-    ));
-
-    /**
      * Alphard, Hydra's arsenal of transfiguration: flesh that grows, bone that bursts out, the world twisting where it is
      * touched; dark flesh, pale bone, red veins. Ten spells; two of them summon (a parasite limb, an aberrant beast).
      */

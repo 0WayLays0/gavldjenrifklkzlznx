@@ -12,7 +12,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * What a game master changed about one kind of creature through /creature, the addon's or any other (the game's, a
+ * What a game master changed about one kind of creature through /arcanes creature, the addon's or any other (the game's, a
  * mod's; everything left out keeps the creature's own design): whether it attacks on sight, defends itself or never
  * fights, and the players it never attacks; whether it fights with its own
  * moves or as a plain mob with whatever it holds (Epic Fight's movesets then, where Epic Fight drives it); its stats;

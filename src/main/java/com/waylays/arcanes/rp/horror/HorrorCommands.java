@@ -1,5 +1,6 @@
 package com.waylays.arcanes.rp.horror;
 
+import com.waylays.arcanes.rp.OpCommands;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -21,8 +22,8 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * The game masters' commands of fear: /horreur (sounds, a whisper in the head, fog, the lights going out, blood,
- * floating, dizziness, the ground shaking, and stop) and /voix (a changed voice, with Simple Voice Chat).
+ * The game masters' commands of fear: /arcanes horreur (sounds, a whisper in the head, fog, the lights going out, blood,
+ * floating, dizziness, the ground shaking, and stop) and /arcanes voix (a changed voice, with Simple Voice Chat).
  */
 public final class HorrorCommands {
     private static final String[] TOOLS = {"son", "murmure", "brouillard", "coupure", "sang", "flotter", "vertige", "tremblement", "stop"};
@@ -34,7 +35,7 @@ public final class HorrorCommands {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
-        d.register(Commands.literal("horreur").requires(s -> s.hasPermission(RpConfig.get(RpConfig.HORROR_PERMISSION, 2)))
+        OpCommands.op(d, Commands.literal("horreur").requires(s -> s.hasPermission(RpConfig.get(RpConfig.HORROR_PERMISSION, 2)))
                 .executes(HorrorCommands::help)
                 .then(Commands.literal("son").then(Commands.argument("joueurs", EntityArgument.players())
                         .then(Commands.argument("son", StringArgumentType.word())
@@ -66,22 +67,22 @@ public final class HorrorCommands {
                     return t.size();
                 })))));
 
-        // The narrator: words over everyone's screen, not in the chat ("/narration 30 text": only within 30 blocks), or one player's alone
-        d.register(Commands.literal("narration").requires(s -> s.hasPermission(RpConfig.get(RpConfig.HORROR_PERMISSION, 2)))
+        // The narrator: words over everyone's screen, not in the chat ("/arcanes narration 30 text": only within 30 blocks), or one player's alone
+        OpCommands.op(d, Commands.literal("narration").requires(s -> s.hasPermission(RpConfig.get(RpConfig.HORROR_PERMISSION, 2)))
                 .then(Commands.argument("texte", StringArgumentType.greedyString())
                         .executes(c -> narrate(c, null))));
-        d.register(Commands.literal("narrationalone").requires(s -> s.hasPermission(RpConfig.get(RpConfig.HORROR_PERMISSION, 2)))
+        OpCommands.op(d, Commands.literal("narrationalone").requires(s -> s.hasPermission(RpConfig.get(RpConfig.HORROR_PERMISSION, 2)))
                 .then(Commands.argument("joueurs", EntityArgument.players()).then(Commands.argument("texte", StringArgumentType.greedyString())
                         .executes(c -> narrate(c, EntityArgument.getPlayers(c, "joueurs"))))));
 
         // Fear: blurred sight, a pounding heart, for as long as the game master says
-        d.register(Commands.literal("peur").requires(s -> s.hasPermission(RpConfig.get(RpConfig.HORROR_PERMISSION, 2)))
+        OpCommands.op(d, Commands.literal("peur").requires(s -> s.hasPermission(RpConfig.get(RpConfig.HORROR_PERMISSION, 2)))
                 .then(Commands.argument("joueurs", EntityArgument.players())
                         .executes(c -> show(c, EntityArgument.getPlayers(c, "joueurs"), "peur", 30))
                         .then(Commands.argument("secondes", IntegerArgumentType.integer(1, 600))
                                 .executes(c -> show(c, EntityArgument.getPlayers(c, "joueurs"), "peur", IntegerArgumentType.getInteger(c, "secondes"))))));
 
-        // Words written on what the game master looks at: /ecrire <style> [petit|moyen|grand] <texte> ("|" starts a line)
+        // Words written on what the game master looks at: /arcanes ecrire <style> [petit|moyen|grand] <texte> ("|" starts a line)
         com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> write = Commands.literal("ecrire")
                 .requires(s -> s.hasPermission(RpConfig.get(RpConfig.HORROR_PERMISSION, 2)));
         for (String style : new String[] {"sang", "craie", "peinture", "noir"}) {
@@ -96,17 +97,17 @@ public final class HorrorCommands {
         write.then(Commands.literal("effacer").executes(c -> rubOut(c, 4)));
         write.then(Commands.literal("effacertout").executes(c -> rubOutAll(c, 48))
                 .then(Commands.argument("rayon", IntegerArgumentType.integer(1, 256)).executes(c -> rubOutAll(c, IntegerArgumentType.getInteger(c, "rayon")))));
-        d.register(write);
+        OpCommands.op(d, write);
 
         // The narrator in the chat alone: words, nothing on the screen
-        d.register(Commands.literal("narrationchat").requires(s -> s.hasPermission(RpConfig.get(RpConfig.HORROR_PERMISSION, 2)))
+        OpCommands.op(d, Commands.literal("narrationchat").requires(s -> s.hasPermission(RpConfig.get(RpConfig.HORROR_PERMISSION, 2)))
                 .then(Commands.argument("texte", StringArgumentType.greedyString())
                         .executes(c -> narrateChat(c, null))));
-        d.register(Commands.literal("narrationchatalone").requires(s -> s.hasPermission(RpConfig.get(RpConfig.HORROR_PERMISSION, 2)))
+        OpCommands.op(d, Commands.literal("narrationchatalone").requires(s -> s.hasPermission(RpConfig.get(RpConfig.HORROR_PERMISSION, 2)))
                 .then(Commands.argument("joueurs", EntityArgument.players()).then(Commands.argument("texte", StringArgumentType.greedyString())
                         .executes(c -> narrateChat(c, EntityArgument.getPlayers(c, "joueurs"))))));
 
-        d.register(Commands.literal("voix").requires(s -> s.hasPermission(RpConfig.get(RpConfig.VOICE_PERMISSION, 2)))
+        OpCommands.op(d, Commands.literal("voix").requires(s -> s.hasPermission(RpConfig.get(RpConfig.VOICE_PERMISSION, 2)))
                 .executes(HorrorCommands::voices)
                 .then(Commands.literal("ecoute").executes(HorrorCommands::listen))
                 .then(Commands.literal("dose").then(Commands.argument("pourcent", IntegerArgumentType.integer(10, 100))
@@ -162,7 +163,7 @@ public final class HorrorCommands {
 
     /**
      * The narration on the screens only (black bands, the words written out), nothing in the chat: that is
-     * /narrationchat's. A game master who reads it on their own screen is told nothing more; one who does not (it went
+     * /arcanes narrationchat's. A game master who reads it on their own screen is told nothing more; one who does not (it went
      * to others alone, or to nobody) is told how many saw it above the hotbar, not in the chat.
      */
     private static int narrate(CommandContext<CommandSourceStack> c, Collection<ServerPlayer> given) {
@@ -170,7 +171,7 @@ public final class HorrorCommands {
         return narrateOnScreens(c.getSource(), n.targets(), n.text());
     }
 
-    /** /narration's work, once its readers are known: {@code text} over the screens of {@code targets}. */
+    /** /arcanes narration's work, once its readers are known: {@code text} over the screens of {@code targets}. */
     public static int narrateOnScreens(CommandSourceStack source, Collection<ServerPlayer> targets, String text) {
         HorrorService.show(targets, "narration", 80 + Math.min(500, text.length() * 4), text, null);
         int count = targets.size();
@@ -190,7 +191,7 @@ public final class HorrorCommands {
         return narrateInChat(c.getSource(), n.targets(), n.text());
     }
 
-    /** /narrationchat's work, once its readers are known: "[NARRATION] : text" in the chat of {@code targets}. */
+    /** /arcanes narrationchat's work, once its readers are known: "[NARRATION] : text" in the chat of {@code targets}. */
     public static int narrateInChat(CommandSourceStack source, Collection<ServerPlayer> targets, String text) {
         Component line = narrationLine(text);
         for (ServerPlayer p : targets) {
@@ -257,7 +258,7 @@ public final class HorrorCommands {
         int run(CommandContext<CommandSourceStack> c, Collection<ServerPlayer> targets, int seconds) throws CommandSyntaxException;
     }
 
-    /** /horreur {@code name} players [seconds]. */
+    /** /arcanes horreur {@code name} players [seconds]. */
     private static ArgumentBuilder<CommandSourceStack, ?> timed(String name, int seconds, Timed act) {
         return Commands.literal(name).then(Commands.argument("joueurs", EntityArgument.players())
                 .executes(c -> act.run(c, EntityArgument.getPlayers(c, "joueurs"), seconds))
@@ -291,17 +292,17 @@ public final class HorrorCommands {
 
     private static int help(CommandContext<CommandSourceStack> c) {
         for (String tool : TOOLS) {
-            c.getSource().sendSuccess(() -> Component.literal("/horreur " + tool + " ").withStyle(ChatFormatting.DARK_RED)
+            c.getSource().sendSuccess(() -> Component.literal("/arcanes horreur " + tool + " ").withStyle(ChatFormatting.DARK_RED)
                     .append(Component.translatable("rp.arcanes_oublies.horror.help." + tool).withStyle(ChatFormatting.GRAY)), false);
         }
         c.getSource().sendSuccess(() -> Component.translatable("rp.arcanes_oublies.horror.sounds", String.join(", ", HorrorService.sounds()))
                 .withStyle(ChatFormatting.DARK_GRAY), false);
-        c.getSource().sendSuccess(() -> Component.literal("/voix ").withStyle(ChatFormatting.DARK_RED)
+        c.getSource().sendSuccess(() -> Component.literal("/arcanes voix ").withStyle(ChatFormatting.DARK_RED)
                 .append(Component.translatable("rp.arcanes_oublies.horror.help.voix").withStyle(ChatFormatting.GRAY)), false);
         return TOOLS.length;
     }
 
-    // ---------------------------------------------------------------- /voix
+    // ---------------------------------------------------------------- /arcanes voix
 
     private static Component voiceName(String id) {
         return Component.translatable("rp.arcanes_oublies.voice.name." + (id == null ? "normale" : id));

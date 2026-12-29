@@ -1,5 +1,6 @@
 package com.waylays.arcanes.rp.warp;
 
+import com.waylays.arcanes.rp.OpCommands;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -28,8 +29,8 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * /back: a player taken back to where they stood before their last teleport (/tp, a warp, /warpgrp, /back itself, so
- * /back twice goes back and forth). The place is kept with the player, through deaths and disconnections.
+ * /arcanes back: a player taken back to where they stood before their last teleport (/tp, a warp, /arcanes warpgrp, /arcanes back itself, so
+ * /arcanes back twice goes back and forth). The place is kept with the player, through deaths and disconnections.
  */
 @EventBusSubscriber(modid = ArcanesOublies.MODID)
 public final class Back {
@@ -73,7 +74,7 @@ public final class Back {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
-        d.register(Commands.literal("back").requires(s -> s.hasPermission(RpConfig.get(RpConfig.BACK_PERMISSION, 2)))
+        OpCommands.op(d, Commands.literal("back").requires(s -> s.hasPermission(RpConfig.get(RpConfig.BACK_PERMISSION, 2)))
                 .executes(c -> back(c, List.of(c.getSource().getPlayerOrException())))
                 .then(Commands.argument("joueurs", EntityArgument.players()).executes(c -> back(c, EntityArgument.getPlayers(c, "joueurs")))));
     }

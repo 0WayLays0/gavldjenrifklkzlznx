@@ -326,12 +326,34 @@ final class PixelScene {
                     "kM..................aV",
                     "kkH.................aV",
                     "PPPPPPPPPPPPPPPPPPPPPP",
-                    "PPPPPPPPPPPPPPPPPPPPPP"}, List.of(new Prop(Items.CAULDRON, 18.5f, 7, 22)), false)
+                    "PPPPPPPPPPPPPPPPPPPPPP"}, List.of(new Prop(Items.CAULDRON, 18.5f, 7, 22)), false),
+            // Making fire: a clearing under the trees, logs cut and piled, bare earth where the fire will be
+            new Scene(new String[] {
+                    "......................",
+                    "......................",
+                    "vvv................vvv",
+                    "vvvv..............vvvv",
+                    "vvvvv............vvvvv",
+                    "vvlvv...vvv.......lvvv",
+                    "..l....vvvvv......l...",
+                    "mmmmmmmmmmmmmmmmmmmmmm",
+                    "hhhhhhhhhhhhhhhhhhhhhh",
+                    "hhhhhhhhhhhhhhhhhhhhhh"}, new String[] {
+                    "......................",
+                    "......................",
+                    "......................",
+                    "......................",
+                    "......................",
+                    "......................",
+                    "3.LL.............1..L.",
+                    "mmmmmxxxxxxxxxxxxmmmmm",
+                    "hhhhhhxxxxhhxxxxhhhhhh",
+                    "hshhhhhhhhhhhhhhhhshhh"}, List.of(), true)
     };
 
     /** The material the frame of each trade's window is made of. */
     private static final String[] FRAME = {"block/deepslate_bricks", "block/spruce_planks", "block/oak_planks", "block/polished_blackstone_bricks",
-            "block/deepslate_tiles", "block/cobblestone", "block/stripped_oak_log", "block/birch_planks", "block/coarse_dirt", "block/bricks"};
+            "block/deepslate_tiles", "block/cobblestone", "block/stripped_oak_log", "block/birch_planks", "block/coarse_dirt", "block/bricks", "block/spruce_log"};
 
     private PixelScene() {}
 

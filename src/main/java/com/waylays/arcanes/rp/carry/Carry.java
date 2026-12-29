@@ -1,5 +1,6 @@
 package com.waylays.arcanes.rp.carry;
 
+import com.waylays.arcanes.rp.OpCommands;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.rp.RpConfig;
 import com.waylays.arcanes.rp.RpService;
@@ -167,8 +168,9 @@ public final class Carry {
                 .then(Commands.literal("lacher").executes(c -> {
                     setDown(c.getSource().getPlayerOrException());
                     return 1;
-                }))
-                .then(Commands.argument("porteur", EntityArgument.player()).requires(s -> s.hasPermission(level))
+                })));
+        OpCommands.op(event.getDispatcher(), Commands.literal("porter").requires(s -> s.hasPermission(level))
+                .then(Commands.argument("porteur", EntityArgument.player())
                         .then(Commands.argument("porte", EntityArgument.player()).executes(c -> {
                             lift(EntityArgument.getPlayer(c, "porteur"), EntityArgument.getPlayer(c, "porte"));
                             return 1;

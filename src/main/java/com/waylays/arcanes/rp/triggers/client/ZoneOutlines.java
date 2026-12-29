@@ -17,7 +17,7 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import java.util.List;
 
 /**
- * The zone triggers a game master asked to see (/declencheur montrer): their boxes drawn as lines, red for a zone
+ * The zone triggers a game master asked to see (/arcanes declencheur montrer): their boxes drawn as lines, red for a zone
  * that is on, yellow for one that is off. The server sends the list once a second; without news for
  * {@link #KEEP_MS} ms, or on an empty list, nothing is drawn any more.
  */

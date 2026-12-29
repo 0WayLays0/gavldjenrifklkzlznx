@@ -1,5 +1,6 @@
 package com.waylays.arcanes.rp.holo;
 
+import com.waylays.arcanes.rp.OpCommands;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -43,7 +44,7 @@ import java.util.TreeMap;
 import java.util.UUID;
 
 /**
- * The world's holograms (/hologramme): words, things, creatures and players that hang in the air. They are no entities: the world keeps them, each player is told of
+ * The world's holograms (/arcanes hologramme): words, things, creatures and players that hang in the air. They are no entities: the world keeps them, each player is told of
  * those of the dimension they are in, and their own game draws them ({@link com.waylays.arcanes.rp.holo.client.HoloClient}).
  */
 @EventBusSubscriber(modid = ArcanesOublies.MODID)
@@ -281,10 +282,11 @@ public final class Holograms extends SavedData {
             return;
         }
         CLICKED.put(p.getUUID(), now);
-        p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(2).withSuppressedOutput(), h.command.replace("{joueur}", p.getGameProfile().getName()));
+        p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(2).withSuppressedOutput(), 
+                OpCommands.current(p.server, h.command).replace("{joueur}", p.getGameProfile().getName()));
     }
 
-    // ---------------------------------------------------------------- /hologramme
+    // ---------------------------------------------------------------- /arcanes hologramme
 
     /** A new one, before {@code p}, turned to them. */
     private static Holo fresh(ServerPlayer p, String name) {
@@ -343,7 +345,7 @@ public final class Holograms extends SavedData {
 
     @SubscribeEvent
     public static void commands(RegisterCommandsEvent event) {
-        event.getDispatcher().register(Commands.literal("hologramme").requires(s -> s.hasPermission(RpConfig.get(RpConfig.HORROR_PERMISSION, 2)))
+        OpCommands.op(event.getDispatcher(), Commands.literal("hologramme").requires(s -> s.hasPermission(RpConfig.get(RpConfig.HORROR_PERMISSION, 2)))
                 .executes(c -> {
                     menu(c.getSource().getPlayerOrException(), "");
                     return 1;

@@ -26,7 +26,7 @@ import java.util.List;
 
 /**
  * Server-side checks run by CI for the traps: there are twelve; the jaws snap shut on whoever steps in and stay shut,
- * then open; the spikes rise under whoever stands on them and wound them; what /piege set on a trap rides with it from
+ * then open; the spikes rise under whoever stands on them and wound them; what /arcanes piege set on a trap rides with it from
  * the item to the placed trap and back, and its effect is given (a sure one here). Each test runs in a batch of its own.
  */
 @GameTestHolder(ArcanesOublies.MODID)

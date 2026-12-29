@@ -83,7 +83,9 @@ public final class MetierDefs {
         /** Work an ingredient in a mortar: pounded with the pestle, neither too softly nor too hard, then ground round and round. */
         MORTAR,
         /** Weigh a powder on a pair of scales: poured until the beam, which swings, comes to rest level. */
-        DOSE
+        DOSE,
+        /** Make fire: a stick spun on a board, neither too slowly nor too fast, until it smokes; then its ember blown on. */
+        FIRE
     }
 
     /** How an attempt ended. */
@@ -119,9 +121,12 @@ public final class MetierDefs {
         }
     }
 
+    /** What a recipe takes; {@code components}: made exactly so (its name, lore, stats...), or null for any item of its kind. */
     public static final class Ingredient {
         public String item = "minecraft:iron_ingot";
         public int count = 1;
+        @Nullable
+        public JsonObject components;
 
         public Ingredient() {}
 
@@ -180,7 +185,7 @@ public final class MetierDefs {
         /** Whether players in survival may not simply break it (nor the worked-out block). */
         public boolean protectBlocks = true;
         /**
-         * Whether only the players given this trade (/metier) may work it; null: as by default, the stations reserved and
+         * Whether only the players given this trade (/arcanes metier) may work it; null: as by default, the stations reserved and
          * the deposits open to all.
          */
         @Nullable
@@ -301,6 +306,10 @@ public final class MetierDefs {
         public List<GrindItem> grindstoneExact = new ArrayList<>();
         /** The grindstone's minigame as the game masters set it (see {@link GrindSettings}). */
         public GrindSettings grindstone = new GrindSettings();
+        /** The whetstone's: the same minigame, away from any grindstone. */
+        public GrindSettings whetstone = whetstoneDefaults();
+        /** Campfires: what lighting one takes, and the rest found by them (see {@code Campfires}). */
+        public FireSettings campfire = new FireSettings();
     }
 
     /** The grindstone's minigame, as set in /arcanes metiers ("Meule"): how hard it is, what it gives back and takes. */
@@ -313,6 +322,28 @@ public final class MetierDefs {
         public int repairCritical = 200, repairSuccess = 100, wearFailure = 50;
         /** The hours before the same weapon may go back to the grindstone (0: at once). */
         public double restHours = 12;
+        /** The whetstone's only: how much it wears each time. */
+        public int stoneWear = 1;
+    }
+
+    static GrindSettings whetstoneDefaults() {
+        GrindSettings s = new GrindSettings();
+        s.repairCritical = 100;
+        s.repairSuccess = 50;
+        s.wearFailure = 25;
+        return s;
+    }
+
+    /** Campfires, as set in /arcanes metiers ("Feu de camp"). */
+    public static final class FireSettings {
+        /** Whether a player in survival has to make the flame (a minigame) for a campfire to be set down. */
+        public boolean minigame = true;
+        public double difficulty = 1;
+        /** The score (0 to 1) under which no flame comes, and from which it is perfect. */
+        public double perfectAt = .8, criticalBelow = .3;
+        /** Near a lit campfire ({@code radius} blocks), {@code hearts} given back every {@code seconds} (0 hearts: none). */
+        public double hearts = 1, radius = 5;
+        public int seconds = 12;
     }
 
     /** An item kept from the grindstone as it is made (see {@link Config#grindstoneExact}). */
@@ -457,14 +488,29 @@ public final class MetierDefs {
         if (c.grindstone == null) {
             c.grindstone = new GrindSettings();
         }
-        GrindSettings gs = c.grindstone;
-        gs.difficulty = within(gs.difficulty, .2, 5, 1);
-        gs.perfectAt = within(gs.perfectAt, .05, 1, .82);
-        gs.criticalBelow = within(gs.criticalBelow, 0, gs.perfectAt, Math.min(.3, gs.perfectAt));
-        gs.repairCritical = Math.max(0, Math.min(100000, gs.repairCritical));
-        gs.repairSuccess = Math.max(0, Math.min(100000, gs.repairSuccess));
-        gs.wearFailure = Math.max(0, Math.min(100000, gs.wearFailure));
-        gs.restHours = within(gs.restHours, 0, 720, 12);
+        if (c.whetstone == null) {
+            c.whetstone = whetstoneDefaults();
+        }
+        for (GrindSettings gs : List.of(c.grindstone, c.whetstone)) {
+            gs.difficulty = within(gs.difficulty, .2, 5, 1);
+            gs.perfectAt = within(gs.perfectAt, .05, 1, .82);
+            gs.criticalBelow = within(gs.criticalBelow, 0, gs.perfectAt, Math.min(.3, gs.perfectAt));
+            gs.repairCritical = Math.max(0, Math.min(100000, gs.repairCritical));
+            gs.repairSuccess = Math.max(0, Math.min(100000, gs.repairSuccess));
+            gs.wearFailure = Math.max(0, Math.min(100000, gs.wearFailure));
+            gs.restHours = within(gs.restHours, 0, 720, 12);
+            gs.stoneWear = Math.max(0, Math.min(1000, gs.stoneWear));
+        }
+        if (c.campfire == null) {
+            c.campfire = new FireSettings();
+        }
+        FireSettings fs = c.campfire;
+        fs.difficulty = within(fs.difficulty, .2, 5, 1);
+        fs.perfectAt = within(fs.perfectAt, .05, 1, .8);
+        fs.criticalBelow = within(fs.criticalBelow, 0, fs.perfectAt, Math.min(.3, fs.perfectAt));
+        fs.hearts = within(fs.hearts, 0, 100, 1);
+        fs.radius = within(fs.radius, 1, 16, 5);
+        fs.seconds = Math.max(1, Math.min(3600, fs.seconds));
         for (GrindItem g : c.grindstoneExact) {
             if (g.components == null || g.components.isBlank()) g.components = "{}";
             if (g.name == null) g.name = "";
@@ -574,6 +620,29 @@ public final class MetierDefs {
         }
         Block b = BuiltInRegistries.BLOCK.get(rl);
         return b.defaultBlockState();
+    }
+
+    /** What {@code in} asks for, as an item to show: its count, made as it is asked for. */
+    public static ItemStack stack(Ingredient in, HolderLookup.Provider registries) {
+        Reward r = new Reward(in.item, in.count, in.count);
+        r.components = in.components;
+        return stack(r, in.count, registries);
+    }
+
+    /** {@code stack}'s data as an ingredient's (see {@link #components}), its wear left out: a worn one serves as well. */
+    @Nullable
+    public static JsonObject made(ItemStack stack, HolderLookup.Provider registries) {
+        ItemStack bare = stack.copyWithCount(1);
+        bare.set(net.minecraft.core.component.DataComponents.DAMAGE, bare.getItem().components().get(net.minecraft.core.component.DataComponents.DAMAGE));
+        bare.set(net.minecraft.core.component.DataComponents.REPAIR_COST,
+                bare.getItem().components().get(net.minecraft.core.component.DataComponents.REPAIR_COST));
+        return components(bare, registries);
+    }
+
+    /** Whether {@code stack} serves as {@code in} ({@code asked}: {@link #stack(Ingredient, HolderLookup.Provider)} of it). */
+    public static boolean serves(ItemStack stack, Ingredient in, ItemStack asked) {
+        return !stack.isEmpty() && (in.components == null || in.components.isEmpty() ? stack.is(asked.getItem())
+                : com.waylays.arcanes.rp.medical.Consequences.same(stack, asked));
     }
 
     /** One stack of {@code r}'s item, {@code count} of it, with its data. */

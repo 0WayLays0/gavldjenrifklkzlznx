@@ -228,7 +228,7 @@ For One dans My Hero Academia) : l'idée seulement ; les runes, leur dessin et l
 
 | Sort | Effet | Prix |
 |---|---|---|
-| **Dôme Arcanique** (Arcane Dome, légendaire, l'ultime) | On lance le sort **6 fois, chaque fois ailleurs** (pas à moins de 3 blocs d'une autre marque) : une marque écrite en rouge se pose **là où l'on se tient** (sous ses pieds) ; on parcourt donc l'endroit à enfermer (les marques restent 5 minutes). À la sixième, les marques se lèvent en un **dôme** violet et noir au-dessus d'elles, **d'autant plus grand qu'elles étaient écartées** (rayon de 6 à **96 blocs**, 40 à 60 s) : rangées d'écriture runique rouge sur sa structure et flottant dedans, runes qui montent (décor). À l'intérieur, **les runes offensives** (Corbeaux, Chaînes, Rupture, Piège, Éclats, Menhirs, Pétrification) sont lancées encore et encore sur **tous sauf le lanceur et ses alliés**, et aucun ennemi n'en sort (la paroi le renvoie dedans). Il tombe si son lanceur meurt ou s'en va. | **Aucune magie du tout pendant 10 minutes** (temps réel, même hors ligne ; les techniques de combat restent). Jamais en créatif. Le staff le lève avec **`/pardonrunes [joueurs]`** ; réglable (`rune_alchemy` dans la config serveur). |
+| **Dôme Arcanique** (Arcane Dome, légendaire, l'ultime) | On lance le sort **6 fois, chaque fois ailleurs** (pas à moins de 3 blocs d'une autre marque) : une marque écrite en rouge se pose **là où l'on se tient** (sous ses pieds) ; on parcourt donc l'endroit à enfermer (les marques restent 5 minutes). À la sixième, les marques se lèvent en un **dôme** violet et noir au-dessus d'elles, **d'autant plus grand qu'elles étaient écartées** (rayon de 6 à **96 blocs**, 40 à 60 s) : rangées d'écriture runique rouge sur sa structure et flottant dedans, runes qui montent (décor). À l'intérieur, **les runes offensives** (Corbeaux, Chaînes, Rupture, Piège, Éclats, Menhirs, Pétrification) sont lancées encore et encore sur **tous sauf le lanceur et ses alliés**, et aucun ennemi n'en sort (la paroi le renvoie dedans). Il tombe si son lanceur meurt ou s'en va. | **Aucune magie du tout pendant 10 minutes** (temps réel, même hors ligne ; les techniques de combat restent). Jamais en créatif. Le staff le lève avec **`/arcanes pardonrunes [joueurs]`** ; réglable (`rune_alchemy` dans la config serveur). |
 | **Sacrifice** (épique, s'active et se coupe) | Le lanceur **sacrifie un sens au hasard** : la vue (cécité), la vitesse (lenteur), l'équilibre (nausée) ou 3 cœurs de vie maximum. En échange, **8 pattes d'araignée** en chitine runique (sombre, violette, fendue de runes rouges) sortent **de son dos** : arquées par-dessus ses épaules, **pointes tenues vers l'avant** comme prêtes à frapper, elles frappent **au clic droit** (maintenu : elles continuent) l'ennemi le plus proche (4,5 blocs), le **repoussent** et lui laissent **Wither ou Obscurité** au hasard ; elles frappent aussi **plus loin** (7,5 blocs) celui que le lanceur regarde (portée des pattes seulement, pas de la main). Fumée violette des pattes et du corps, petits éclairs rouges, écriture runique qui flotte autour. **Relancer le sort le coupe** et rend le sens : pour un joueur, ce second lancer est une **relance d'Iron's Spells** (gratuite, immédiate, même sans mana), ouverte tant que les pattes sont là. Sans clic droit, elles ne frappent personne ; sur le dos d'une créature, elles frappent toutes seules. | **Pas de durée**, mais plus on le garde, plus les éclairs rouges grossissent ; **après 2 minutes** ils frappent le lanceur, de plus en plus fort chaque minute (puis Faiblesse, puis Wither). |
 | **Portail du Jugement** (épique) | Un portail s'ouvre là où l'on vise : **au sol ou sur un mur** (debout contre le mur, comme une porte). Qui marche dessus ou entre dedans (sauf les alliés) est **aspiré dans le vide** : 4 s hors du monde, écran noir et violet, il **suffoque** (barre d'air qui se vide, dégâts chaque seconde), puis il est **remis à sa place**, au bord du portail. Si le **lanceur** y entre : **purifié** de toutes ses altérations néfastes ; **accroupi**, le portail **explose** à la place (5 blocs, plusieurs ennemis, **aucun bloc cassé**). Dans les deux cas il se referme. Un portail à la fois (30 à 50 s). Écriture runique autour, fumée qui en sort, petits éclairs violets. | **Lenteur et Fatigue de minage** tant qu'un portail est ouvert. |
 | **Pierre Philosophale** (légendaire, se charge 2 s) | Une **sphère violette pleine de pierres runiques** se forme dans la main ; des éclairs rouges y naissent et deviennent de plus en plus violents jusqu'au lancer. Qui est touché reçoit des **éclairs rouges** qui restent sur lui : **paralysé 5 s toutes les 10 s** (ni marcher, ni sauter, ni frapper, ni lancer de sort), **empoisonné pendant la paralysie**. Ils tiennent **jusqu'à ce que le lanceur ait pris assez de coups** (4 à 6 selon le niveau ; au plus 3 minutes). | Pendant **3 minutes**, le lanceur devient **aveugle 10 s de temps en temps**, au hasard. |
@@ -648,34 +648,14 @@ vide. Aucune invocation.
 | **Tempus** (accélération, rare) | Le lanceur **accélère son propre temps** (8 à 16 s) : **Vitesse** II à IV, **Célérité II**, saut, **coups plus rapides** (+60 % de vitesse d'attaque) ; un cadran rapide sous ses pieds, des engrenages qui tournent autour de lui. **À ses yeux, le monde semble presque immobile** : son écran se teinte de bleu pâle, assombri aux bords, les chiffres d'une grande horloge tournent lentement autour. |
 | **Ruptura** (faille chronologique, rare) | Une **faille temporelle** se déchire devant le lanceur (0,7 s, des éclats d'horloges en jaillissent), puis libère une **vague** d'énergie et de chiffres qui file droit devant (20 à 28 blocs). Les ennemis touchés subissent des dégâts et sont pris dans une **boucle temporelle** : pendant 3 s, ils sont **ramenés là où la vague les a frappés**, encore et encore (toutes les 0,75 s). |
 | **Vestigium** (rémanence, épique) | Le lanceur laisse derrière lui des **rémanences temporelles** (3 à 5, 7,5 à 12 s) : des **silhouettes pâles** de lui-même qui **rejouent ses gestes** avec un temps de retard (sa démarche, ses coups). Les monstres qui le visaient **perdent sa trace** et partent vers l'endroit où il était (toutes les 1,5 s). |
+| **Time Loop** (boucle, rare) | L'ennemi visé (24 blocs) est pris dans une **boucle de 3 secondes** : à chaque tour (3 à 5), il est ramené là où il était, et 60 % des coups reçus le frappent à nouveau. (Vient du Cosmos.) |
 
 Cadran en chiffres romains, engrenage, sablier, icônes et codex dessinés pour l'addon (`tools/chronomancy_assets.py`).
 
-### Scriptomancie (Scriptomancy)
+**`/arcanes marchesurleau`** (staff) : l'eau porte le joueur comme un sol (comme la lave pour un arpenteur) ; accroupi, il y entre
+normalement. Seul : bascule pour soi ; `/arcanes marchesurleau <joueurs> [oui|non]` pour d'autres.
 
-La magie de l'**écriture** : lettres, symboles et mots prennent une existence magique ; **tout ce qui peut être écrit peut
-être matérialisé**. Couleurs : **blanc lumineux, or, violet et bleu électrique** ; lettres flottantes, inscriptions
-lumineuses (mystique, ancienne, intellectuelle). Symbole : une plume traversant un cercle de caractères anciens. Livre :
-**Codex of Scriptomancy** (couvertures ivoire, ferrures dorées, la plume et le cercle de caractères, une gemme violette ;
-8 emplacements) ; focus : plume, poche d'encre, poche d'encre luisante, papier. Aucune invocation.
-
-Le codex **ne s'écrit plus** : les quatre sorts se lancent tels quels, comme ceux des autres écoles (clic droit sur le
-codex : l'équiper).
-
-| Sort | Effet |
-|---|---|
-| **Verbum** (verbe créateur, peu commun ; CREARE) | Le lanceur écrit un mot dans les airs et lui donne une forme : une **lame de caractères lumineux** qui **tranche trois fois** devant lui (4,5 blocs). |
-| **Vinculum** (sentence éternelle, rare ; NON MOVERE) | Une phrase devient des **chaînes de lettres** qui s'enroulent autour de l'ennemi visé (24 blocs) : petits dégâts, puis **immobilisé** sur place (3 à 5 s). |
-| **Detonatio** (explosion lexicale, rare ; RUPTURA) | Un mot s'écrit en grand au-dessus de la cible, **tremble**, puis **explose** en une multitude de **caractères tranchants** projetés dans tous les sens (rayon 3,8 à 5 blocs) : dégâts et projection. |
-| **Penetratio** (phrase perforante, épique ; TRANSFIGERE) | Une phrase se **condense** en une immense **pointe de caractères** (0,6 s), puis est **projetée** droit devant (36 à 48 blocs) : elle **transperce tous les ennemis** sur son passage jusqu'à ce qu'un mur l'arrête. |
-
-Icônes et codex dessinés pour l'addon (`tools/scriptomancy_assets.py`) ; les lettres en jeu sont la police du jeu, en
-lumière.
-
-**`/marchesurleau`** (staff) : l'eau porte le joueur comme un sol (comme la lave pour un arpenteur) ; accroupi, il y entre
-normalement. Seul : bascule pour soi ; `/marchesurleau <joueurs> [oui|non]` pour d'autres.
-
-**`/pardonrunes [joueurs]`** (staff) : lève les prix des runes d'Alchimie (les 10 minutes sans magie du Dôme Arcanique, la
+**`/arcanes pardonrunes [joueurs]`** (staff) : lève les prix des runes d'Alchimie (les 10 minutes sans magie du Dôme Arcanique, la
 cécité de la Pierre Philosophale, le vide du Portail du Jugement). Seul : pour soi.
 
 **Meule** : la lame est maintenant posée sur la meule, le long de sa jante, et va et vient pendant qu'on appuie.
@@ -742,10 +722,10 @@ staff désigne :
 
 | Commande (opérateur) | Effet |
 |---|---|
-| `/void donner <joueurs>` | Le Vide leur répond désormais, même après leur mort. |
-| `/void retirer <joueurs>` | Il ne leur répond plus. |
-| `/void liste` | Ceux à qui il répond, parmi les joueurs connectés. |
-| `/void peur <joueurs> <secondes>` | Ils ont peur (voir plus bas), sans que personne lance rien ; `0` pour arrêter. |
+| `/arcanes void donner <joueurs>` | Le Vide leur répond désormais, même après leur mort. |
+| `/arcanes void retirer <joueurs>` | Il ne leur répond plus. |
+| `/arcanes void liste` | Ceux à qui il répond, parmi les joueurs connectés. |
+| `/arcanes void peur <joueurs> <secondes>` | Ils ont peur (voir plus bas), sans que personne lance rien ; `0` pour arrêter. |
 
 **La peur.** Près de quelqu'un qui use du Vide, tous les autres joueurs ont peur : **la lumière baisse** depuis les bords, les
 couleurs partent, ils entendent **leur cœur**, plus vite à mesure qu'il approche, et de temps en temps **une ombre floue passe
@@ -832,7 +812,7 @@ INSPIRÉ des deux images données par l'utilisateur. **Clic droit main vide** (d
 lumière** se déplient au-dessus du bras et se cliquent directement ; les autres joueurs les voient aussi. Volets : outils du staff, joueurs (aller, amener,
 fouiller, soigner, geler, écrire), soi-même, monde (heure, météo). Chaque bouton passe par une commande : le serveur vérifie les droits.
 
-### Hologrammes (`/hologramme`)
+### Hologrammes (`/arcanes hologramme`)
 
 Pour les maîtres du jeu : des hologrammes flottants, gardés avec le monde et réglés dans un **menu avec aperçu en direct**. Aucune
 entité n'est ajoutée au monde : chaque client dessine ceux de sa dimension.
@@ -842,7 +822,7 @@ entité n'est ajoutée au monde : chaque client dessine ceux de sa dimension.
 - **Projection** : lumière d'une seule couleur, lignes de balayage, scintillement, et un **faisceau** qui part du sol.
 - **Animations** du texte : machine à écrire, arc-en-ciel, pulsation. Codes `&a`, `&l`, `&#FF8800` ; variables `{joueur}`, `{joueurs}`, `{heure}`, `{jour}`, `{reel}`.
 - **Commande au clic droit**, exécutée avec les droits d'un bloc de commande.
-- Commandes : `/hologramme` (menu), `creer <nom> [texte|ligne 2]`, `modifier`, `texte`, `deplacer`, `copier`, `afficher`, `tp`, `supprimer`, `liste`.
+- Commandes : `/arcanes hologramme` (menu), `creer <nom> [texte|ligne 2]`, `modifier`, `texte`, `deplacer`, `copier`, `afficher`, `tp`, `supprimer`, `liste`.
 
 ### École Téléportation (Teleportation)
 
@@ -975,13 +955,13 @@ joueurs en créatif (pour poser et tester tranquillement, passer en survie).
 | **Powder Keg Trap** (poudrière) | Un tonnelet de poudre sous une planche : la planche s'enfonce, la mèche s'allume, et ça saute 1 s plus tard (sans casser les blocs) + 4. |
 | **Dart Trap** (gargouille) | Une gargouille de pierre crache des fléchettes sur qui passe devant elle, jusqu'à 10 blocs (4). |
 
-**`/piege`** (ou `/piège`, staff) en tenant un piège : un écran pour régler **ses dégâts** (vide = ceux du piège) et
+**`/arcanes piege`** (ou `/arcanes piège`, staff) en tenant un piège : un écran pour régler **ses dégâts** (vide = ceux du piège) et
 **jusqu'à 8 effets**, chacun avec sa **chance (%)**, son **niveau** et sa **durée** : tous les effets néfastes du jeu et des
 mods (poison, wither, lenteur, faiblesse, cécité, nausée, faim…), plus enflammer, geler, foudre et repousser ; le bouton
 « Tous les effets » montre aussi les effets positifs. Aucun effet = le piège ne fait que ses dégâts. Le réglage reste sur
 le piège une fois posé et revient avec lui quand on le casse ; il s'affiche sous son nom. En commandes :
-`/piege info`, `/piege degats <n>`, `/piege defaut`, `/piege effet <effet> [chance] [niveau] [secondes]`,
-`/piege special <feu|gel|foudre|recul> [chance] [puissance] [secondes]`, `/piege vider`. Les fléchettes de la gargouille
+`/arcanes piege info`, `/arcanes piege degats <n>`, `/arcanes piege defaut`, `/arcanes piege effet <effet> [chance] [niveau] [secondes]`,
+`/arcanes piege special <feu|gel|foudre|recul> [chance] [puissance] [secondes]`, `/arcanes piege vider`. Les fléchettes de la gargouille
 portent les effets réglés dessus ; l'évent à gaz les met dans son nuage.
 
 ### Créature : le Gobelin
@@ -1051,7 +1031,7 @@ partent sur le côté quand il esquive, se soulèvent quand il tombe, et sont pr
 
 Deux créatures d'ombre violette, dessins originaux inspirés des images de référence fournies (rien n'est copié). Elles
 **n'apparaissent pas dans le monde** : seulement avec leur œuf (onglet créatif du mod). Elles attaquent les joueurs à
-vue (réglable dans `/creature`, comme tout le reste). Les deux sont **lentes**, **solides** et **esquivent souvent** : un coup qui les vise
+vue (réglable dans `/arcanes creature`, comme tout le reste). Les deux sont **lentes**, **solides** et **esquivent souvent** : un coup qui les vise
 ne trouve souvent qu'une traînée d'ombre, car elles glissent d'un ou deux pas sur le côté. Leur armure encaisse les
 coups pendant leurs préparations (un coup reçu ne les interrompt pas). Les Umbrelins se battent ensemble : leurs coups
 ne se touchent pas entre eux.
@@ -1083,14 +1063,14 @@ flamme violette en croissant le long de chaque avant-bras, des mains à griffes,
 
 Animations (images clés) : garde, posture au calme hors combat, marche lourde (le Combattant) ou glissade penchée (le
 Protecteur), marche arrière, pas de côté, course, pose en l'air, une préparation et un coup pour chaque attaque, une
-pose d'incantation (s'ils lancent des sorts réglés dans `/creature`), l'esquive, un sursaut, et la mort (le Combattant
+pose d'incantation (s'ils lancent des sorts réglés dans `/arcanes creature`), l'esquive, un sursaut, et la mort (le Combattant
 tombe à genoux puis face contre terre ; le Protecteur s'effondre dans sa robe), puis le corps s'affaisse et
 se dissout en fumée d'ombre. Cape, tabards et robe suivent leurs
 mouvements ; leurs flammes, runes et lames brillent dans le noir.
 
-### /creature : l'éditeur des créatures (staff)
+### /arcanes creature : l'éditeur des créatures (staff)
 
-`/creature` (ou `/créature`, réservé aux opérateurs) ouvre un éditeur pour **toutes les créatures** : celles du mod
+`/arcanes creature` (ou `/arcanes créature`, réservé aux opérateurs) ouvre un éditeur pour **toutes les créatures** : celles du mod
 (**Gobelin, Ozmek, Umbrelin Combattant, Umbrelin Protecteur**, en tête de liste) et **toutes celles du jeu et des mods
 installés** (zombie, vache, villageois, les créatures d'autres mods…). Les réglages valent pour **toutes les créatures
 de l'espèce, tout de suite** (et celles qui apparaîtront ensuite) ; ils sont enregistrés dans
@@ -1244,18 +1224,21 @@ Dans le dossier `mods` (client et serveur), à côté de :
 
 ## Jeu de rôle et outils des maîtres du jeu (venus d'Époque RP)
 
+**Toutes les commandes du staff commencent par `/arcanes`** (`/arcanes horreur …`, `/arcanes ecran …`). Celles des joueurs (`/me`,
+`/chuchoter`, `/fiche`…) ne changent pas. Les hologrammes et déclencheurs réglés avant avec les anciens noms marchent toujours.
+
 Ces commandes étaient dans Époque RP ; elles sont maintenant ici (et plus là-bas). Les mondes déjà joués gardent les
 noms des personnages, les tailles, PV et vitesses et les déclencheurs. Simple Voice Chat est
-facultatif (il sert à `/voix` et à la voix de `/voir`). Avec Époque RP installé aussi, les déclencheurs de zone
+facultatif (il sert à `/arcanes voix` et à la voix de `/arcanes voir`). Avec Époque RP installé aussi, les déclencheurs de zone
 peuvent couper le courant (`panne`, `clignote`), casser une lampe torche (`lampe`) et envoyer un SMS (`sms`) ; sans
 lui, ces actions ne font rien.
 
 **Qui peut quoi** : les commandes de jeu de rôle (`/me`, `/try`, `/roll`, `/chuchoter`, `/crier`, `/hrp`, `/local`,
 `/global`, `/setname`, `/rp`, `/taille` seul pour voir sa taille, `/porter lacher`) sont
-à tout le monde. Toutes les autres (narrations, `/horreur`, `/peur`, `/ecrire`, `/declencheur`, `/voix`, `/ecran`,
-`/arme`, `/taille <joueurs>`, `/vitesse`, `/hp`, `/porter <porteur> <porté>`, `/voir`, `/pseudos`, `/warp`, `/warplist`,
-`/warpgrp`, `/setwarp`, `/delwarp`, `/back`, `/invsee`, `/ec`, `/vitessefly`, `/repair`, `/meule`, `/piege`, `/marchesurleau`, `/pardonrunes`, `/arcanes sorts`,
-`/arcanes metiers`, `/rp qui`, `/rp nom`) et le lecteur de musique sont au staff : il faut être **opérateur** (`/op`,
+à tout le monde. Toutes les autres (narrations, `/arcanes horreur`, `/arcanes peur`, `/arcanes ecrire`, `/arcanes declencheur`, `/arcanes voix`, `/arcanes ecran`,
+`/arcanes arme`, `/arcanes taille <joueurs>`, `/arcanes vitesse`, `/arcanes hp`, `/arcanes porter <porteur> <porté>`, `/arcanes voir`, `/arcanes pseudos`, `/arcanes warp`, `/arcanes warplist`,
+`/arcanes warpgrp`, `/arcanes setwarp`, `/arcanes delwarp`, `/arcanes back`, `/arcanes invsee`, `/arcanes ec`, `/arcanes vitessefly`, `/arcanes repair`, `/arcanes meule`, `/arcanes piege`, `/arcanes marchesurleau`, `/arcanes pardonrunes`, `/arcanes sorts`,
+`/arcanes metiers`, `/arcanes qui`, `/arcanes nom`) et le lecteur de musique sont au staff : il faut être **opérateur** (`/op`,
 niveau 2). Dans `serverconfig/arcanes_oublies-roleplay-server.toml` (partie `roleplay`), les réglages `voirPermission`,
 `horreurPermission`, `warpPermission`, `setwarpPermission`, `backPermission`, `invseePermission`, `repairPermission`,
 `voixPermission`, `ecranPermission` et `musiquePermission` vont de 2 à 4 : on peut réserver un outil aux opérateurs de
@@ -1265,10 +1248,10 @@ niveau 3 ou 4, pas l'ouvrir aux joueurs (une valeur plus basse est remise à 2 a
 
 | Commande | Effet |
 | --- | --- |
-| `/narration [portée] <texte>` | Narration sur l'écran seulement (bandes noires de cinéma, texte qui s'écrit), rien dans le chat. Sans portée : tout le serveur ; avec une portée (`/narration 30 La pluie redouble.`) : les joueurs à 30 blocs ou moins. Le maître du jeu qui ne la voit pas sur son propre écran lit combien de joueurs l'ont reçue au-dessus de sa barre d'objets. |
-| `/narrationalone <joueurs> <texte>` | La même chose (à l'écran seulement) pour un seul joueur (ou ceux choisis). |
-| `/narrationchat [portée] <texte>` | Narration seulement dans le chat (rien à l'écran), sous la forme **`✦ [NARRATION] : texte`** (doré et parchemin), à tous ou dans la portée. |
-| `/narrationchatalone <joueurs> <texte>` | Pareil, pour un ou quelques joueurs. |
+| `/arcanes narration [portée] <texte>` | Narration sur l'écran seulement (bandes noires de cinéma, texte qui s'écrit), rien dans le chat. Sans portée : tout le serveur ; avec une portée (`/arcanes narration 30 La pluie redouble.`) : les joueurs à 30 blocs ou moins. Le maître du jeu qui ne la voit pas sur son propre écran lit combien de joueurs l'ont reçue au-dessus de sa barre d'objets. |
+| `/arcanes narrationalone <joueurs> <texte>` | La même chose (à l'écran seulement) pour un seul joueur (ou ceux choisis). |
+| `/arcanes narrationchat [portée] <texte>` | Narration seulement dans le chat (rien à l'écran), sous la forme **`✦ [NARRATION] : texte`** (doré et parchemin), à tous ou dans la portée. |
+| `/arcanes narrationchatalone <joueurs> <texte>` | Pareil, pour un ou quelques joueurs. |
 
 ### Outils d'événement
 
@@ -1278,13 +1261,13 @@ Des outils faits pour un grand événement d'horreur en ville, pensés pour un m
 |---|---|
 | `/me ferme les yeux` | Dans un `/me`, « ferme les yeux » (ou « ferme ses yeux », « closes his eyes »…) ferme les yeux du joueur sur son écran : les paupières descendent, tout est noir pendant 6 s, puis elles se rouvrent avec un clignement. Les maîtres du jeu reçoivent « X ferme les yeux » dans le chat. |
 
-### Déclencheurs de zone : `/declencheur`
+### Déclencheurs de zone : `/arcanes declencheur`
 
 Une zone invisible ; quand un joueur y entre, ce qui a été prévu lui arrive tout seul. Les joueurs en créatif ou en spectateur ne déclenchent rien (le maître du jeu peut construire tranquille). Gardé avec le monde.
 
-1. `/declencheur pos1` puis `/declencheur pos2` : les deux coins (là où tu es, ou `pos1 x y z`).
-2. `/declencheur creer <nom>` : la zone (affichée en poussière rouge pendant 10 s).
-3. `/declencheur action <nom> ...`, autant de fois que voulu, dans l'ordre :
+1. `/arcanes declencheur pos1` puis `/arcanes declencheur pos2` : les deux coins (là où tu es, ou `pos1 x y z`).
+2. `/arcanes declencheur creer <nom>` : la zone (affichée en poussière rouge pendant 10 s).
+3. `/arcanes declencheur action <nom> ...`, autant de fois que voulu, dans l'ordre :
    - `son <son>` (derrière le joueur), `yeux` (ses yeux se ferment un instant), `lampe` (sa lampe torche casse) ;
    - `brouillard | coupure | sang | peur | tremblement | flotter [secondes]` ;
    - `murmure <texte>`, `narration <texte>` ;
@@ -1292,19 +1275,19 @@ Une zone invisible ; quand un joueur y entre, ce qui a été prévu lui arrive t
    - `sms <numéro|inconnu> <texte>` (sur le téléphone qu'il porte) ;
    - `commande <commande>` (n'importe quelle commande ; `{joueur}` = son pseudo, `@s` = lui) ;
    - `attendre <secondes>` : une pause avant la suite.
-4. `/declencheur mode <nom> une_fois | chaque_joueur | toujours [secondes entre deux]` (par défaut : une seule fois).
-5. `/declencheur tester <nom> [joueur]`, `liste`, `info <nom>`, `montrer [secondes]` (voir les zones : leurs contours en lignes, rouges si actives, jaunes sinon, à 96 blocs ; `montrer 0` les cache), `actif <nom> true|false`, `reset <nom>` (pour qu'il se relance), `vider <nom>`, `supprimer <nom>`.
+4. `/arcanes declencheur mode <nom> une_fois | chaque_joueur | toujours [secondes entre deux]` (par défaut : une seule fois).
+5. `/arcanes declencheur tester <nom> [joueur]`, `liste`, `info <nom>`, `montrer [secondes]` (voir les zones : leurs contours en lignes, rouges si actives, jaunes sinon, à 96 blocs ; `montrer 0` les cache), `actif <nom> true|false`, `reset <nom>` (pour qu'il se relance), `vider <nom>`, `supprimer <nom>`.
 
-Exemple : `/declencheur action ruelle son rire`, `/declencheur action ruelle attendre 3`, `/declencheur action ruelle peur 10`.
+Exemple : `/arcanes declencheur action ruelle son rire`, `/arcanes declencheur action ruelle attendre 3`, `/arcanes declencheur action ruelle peur 10`.
 
-**Important :** les joueurs en **créatif** ou spectateur ne déclenchent rien (pour que le staff puisse circuler). Pour essayer une zone toi-même : `/declencheur moi` (tu la déclenches même en créatif ; à nouveau pour arrêter), ou `/declencheur tester <nom>`, ou passe en survie. En mode `une_fois`, la zone ne part qu'une fois : `reset <nom>` pour la réarmer. Quand une zone part, le staff le voit au-dessus de sa barre (« Déclencheur X lancé par Y »).
+**Important :** les joueurs en **créatif** ou spectateur ne déclenchent rien (pour que le staff puisse circuler). Pour essayer une zone toi-même : `/arcanes declencheur moi` (tu la déclenches même en créatif ; à nouveau pour arrêter), ou `/arcanes declencheur tester <nom>`, ou passe en survie. En mode `une_fois`, la zone ne part qu'une fois : `reset <nom>` pour la réarmer. Quand une zone part, le staff le voit au-dessus de sa barre (« Déclencheur X lancé par Y »).
 
 Touche **N** (à changer dans les contrôles) : le volume de la musique des déclencheurs pour ce joueur, 100 %, 75 %,
 50 %, 25 % ou coupée, gardé sur son ordinateur.
 
 ### Taille des joueurs : `/taille`
 
-`/taille <joueurs> <cm>` (de 50 à 400 cm, 180 = normal), `/taille <joueurs> normale`, `/taille` (sa propre taille, pour tout le monde). Tout suit la taille : le corps dessiné, la hitbox, la hauteur des yeux (donc ce qu'on voit), la caméra à la 3e personne, la portée des mains, la marche qu'on peut monter, un peu la vitesse et le saut, la chute sans se blesser. Gardé même après la mort et la déconnexion. Permission : comme `/horreur`.
+`/arcanes taille <joueurs> <cm>` (de 50 à 400 cm, 180 = normal), `/arcanes taille <joueurs> normale`, `/taille` (sa propre taille, pour tout le monde). Tout suit la taille : le corps dessiné, la hitbox, la hauteur des yeux (donc ce qu'on voit), la caméra à la 3e personne, la portée des mains, la marche qu'on peut monter, un peu la vitesse et le saut, la chute sans se blesser. Gardé même après la mort et la déconnexion. Permission : comme `/arcanes horreur`.
 
 Avec **Epic Fight** : le corps qu'il dessine suit la taille (1.16.3), ses coups aussi, et depuis la 1.16.4 le corps qu'il
 dessine **en première personne** aussi (avant, un joueur rapetissé avait la caméra au niveau du torse d'un corps de
@@ -1312,8 +1295,8 @@ taille normale).
 
 ### Outils du staff
 
-### Atelier d'armes : `/arme`
-Tiens un objet (épée, hache, armure, n'importe quoi) et tape `/arme`. L'atelier s'ouvre : l'objet en haut, six onglets, et à droite l'**aperçu** de l'objet tel qu'il sera (nom, lore, enchantements, stats, effets), mis à jour pendant que tu écris. Il ne modifie **que l'objet que tu tiens en main**.
+### Atelier d'armes : `/arcanes arme`
+Tiens un objet (épée, hache, armure, n'importe quoi) et tape `/arcanes arme`. L'atelier s'ouvre : l'objet en haut, six onglets, et à droite l'**aperçu** de l'objet tel qu'il sera (nom, lore, enchantements, stats, effets), mis à jour pendant que tu écris. Il ne modifie **que l'objet que tu tiens en main**.
 - **Général** : son nom, incassable, brillance. Pastilles de couleur : un clic ajoute le code (`&c` rouge, `&6` or…), plus `&l` gras, `&o` italique, `&n` souligné, `&r` normal. **Durabilité** : restante et maximum (le bouton *Max* la remplit) ; un objet sans durabilité en reçoit une si on lui met un maximum (il ne s'empile plus). Cases vides : on n'y touche pas.
 - **Lore** : une grande zone de texte, jusqu'à **16 lignes** (Entrée pour changer de ligne), avec les mêmes pastilles de couleur.
 - **Stats** : plus de cases fixes : une liste de lignes, **n'importe quelle statistique du jeu ou d'un mod** (clic sur son nom : la liste de toutes, avec recherche), sa **valeur**, son **calcul** (`+` ajoute la valeur, `×B` multiplie la base, `×T` le total : 0,1 = +10 %) et **où l'objet la donne** (main, main gauche, tête, torse, jambes, pieds, armure, partout…). Les stats déjà sur l'objet sont reprises.
@@ -1330,13 +1313,13 @@ Tiens un objet (épée, hache, armure, n'importe quoi) et tape `/arme`. L'atelie
 
 | Commande | Effet |
 | --- | --- |
-| `/warp <nom>` | Aller au warp (les majuscules ne comptent pas : `Taverne`, `taverne`, `TAVERNE`). Maîtres du jeu (`warpPermission`, 2). |
-| `/warp <nom> <joueurs>` | Envoie ces joueurs au warp (un pseudo ou un sélecteur : `@a`, `@a[distance=..10]`…). Maîtres du jeu (`setwarpPermission`). |
-| `/warplist` | La liste des warps ; un clic sur un nom y emmène. Maîtres du jeu (`warpPermission`). |
-| `/warpgrp <portée> <nom>` | Envoie au warp **tous les joueurs** à moins de *portée* blocs de toi (toi compris) : `/warpgrp 15 taverne`. Maîtres du jeu. |
-| `/back [joueurs]` | Ramène le joueur là où il était **avant sa dernière téléportation** (`/tp`, warp, `/warpgrp`, `/back` : deux `/back` font l'aller-retour). Gardé même après une mort ou une déconnexion. Maîtres du jeu (`backPermission`, 2). |
-| `/setwarp <nom>` | Crée le warp là où tu es (même direction du regard), ou le déplace. Maîtres du jeu (`setwarpPermission`, 2). |
-| `/delwarp <nom>` | Supprime le warp. Maîtres du jeu. |
+| `/arcanes warp <nom>` | Aller au warp (les majuscules ne comptent pas : `Taverne`, `taverne`, `TAVERNE`). Maîtres du jeu (`warpPermission`, 2). |
+| `/arcanes warp <nom> <joueurs>` | Envoie ces joueurs au warp (un pseudo ou un sélecteur : `@a`, `@a[distance=..10]`…). Maîtres du jeu (`setwarpPermission`). |
+| `/arcanes warplist` | La liste des warps ; un clic sur un nom y emmène. Maîtres du jeu (`warpPermission`). |
+| `/arcanes warpgrp <portée> <nom>` | Envoie au warp **tous les joueurs** à moins de *portée* blocs de toi (toi compris) : `/arcanes warpgrp 15 taverne`. Maîtres du jeu. |
+| `/arcanes back [joueurs]` | Ramène le joueur là où il était **avant sa dernière téléportation** (`/tp`, warp, `/arcanes warpgrp`, `/arcanes back` : deux `/arcanes back` font l'aller-retour). Gardé même après une mort ou une déconnexion. Maîtres du jeu (`backPermission`, 2). |
+| `/arcanes setwarp <nom>` | Crée le warp là où tu es (même direction du regard), ou le déplace. Maîtres du jeu (`setwarpPermission`, 2). |
+| `/arcanes delwarp <nom>` | Supprime le warp. Maîtres du jeu. |
 
 Les warps sont gardés avec le monde, dans toutes les dimensions.
 
@@ -1355,9 +1338,9 @@ meule** (1.16.3) : difficulté (bande de pression plus étroite et plus rapide),
 durabilité rendue (critique, réussite), durabilité perdue (échec), attente avant de revenir (en heures, 0 : aussitôt), et
 un bouton **▶ Essayer** qui lance le mini-jeu tel qu'il est réglé (rien n'est réparé). Enregistré dans `metiers.json`.
 
-Maîtres du jeu (`repairPermission`) : `/meule interdire` (tous les objets du type tenu en main),
-`/meule interdire objet` (cet objet tel qu'il est fait : mêmes stats, voir plus bas), `/meule autoriser [objet]`,
-`/meule liste`, `/meule reset` (l'objet tenu peut repasser tout de suite). Une arme interdite affiche « *Cette arme ne semble pas réparable.* ».
+Maîtres du jeu (`repairPermission`) : `/arcanes meule interdire` (tous les objets du type tenu en main),
+`/arcanes meule interdire objet` (cet objet tel qu'il est fait : mêmes stats, voir plus bas), `/arcanes meule autoriser [objet]`,
+`/arcanes meule liste`, `/arcanes meule reset` (l'objet tenu peut repasser tout de suite). Une arme interdite affiche « *Cette arme ne semble pas réparable.* ».
 
 Minage sans pioche : « *Il semble qu'une pioche soit nécessaire pour récupérer ce minerai…* ».
 
@@ -1366,7 +1349,7 @@ Minage sans pioche : « *Il semble qu'une pioche soit nécessaire pour récupér
 Les stations (table de craft, forge, alambic…) n'ont plus de bouton « Utilisation classique » : on ne s'en sert que par
 les recettes du métier. Les cartes de recettes sont plus compactes (jusqu'à six visibles d'un coup).
 
-### Métiers : qui peut les exercer (`/metier`)
+### Métiers : qui peut les exercer (`/arcanes metier`)
 
 Un métier **réservé** ne s'exerce que par les joueurs à qui on l'a donné ; les autres voient « Tu n'as pas accès au métier
 … ». Par défaut, **les stations sont réservées** (artisanat, forge, alchimie, menuiserie, médecine, cuisine) et **les
@@ -1375,8 +1358,8 @@ gisements ouverts à tous** (minage, cueillette, récolte de terre) ; chaque mé
 
 | Commande | Qui | Effet |
 |---|---|---|
-| `/metier <métier> <joueurs> <true\|false>` | Staff (op 2) | Donne (`true`) ou retire (`false`) un métier : son identifiant, proposé par Tab (`forge`, `alchimie`, `medecine`, `cuisine`, `artisanat`, `menuiserie`…), ou son nom entre guillemets (`"Médecine"`), ou `tous`. Marche aussi pour un joueur hors ligne déjà venu. Le joueur est prévenu s'il est connecté. Gardé avec le monde. |
-| `/metier list` | Staff (op 2) | La liste des joueurs avec leurs métiers, et les métiers réservés que personne n'a encore. |
+| `/arcanes metier <métier> <joueurs> <true\|false>` | Staff (op 2) | Donne (`true`) ou retire (`false`) un métier : son identifiant, proposé par Tab (`forge`, `alchimie`, `medecine`, `cuisine`, `artisanat`, `menuiserie`…), ou son nom entre guillemets (`"Médecine"`), ou `tous`. Marche aussi pour un joueur hors ligne déjà venu. Le joueur est prévenu s'il est connecté. Gardé avec le monde. |
+| `/arcanes metier list` | Staff (op 2) | La liste des joueurs avec leurs métiers, et les métiers réservés que personne n'a encore. |
 
 ### Métiers : dossiers de recettes
 
@@ -1389,6 +1372,27 @@ ferme. Sur une station de six recettes ou moins, les dossiers sont ouverts au d�
 
 Chaque recette peut aussi avoir **son propre mini-jeu** (« Mini-jeu : … » sur sa fiche), pour qu'il colle à ce qui est
 fabriqué : par exemple une potion distillée à la table de soins. Par défaut, c'est celui de la station.
+
+**Ingrédients modifiés** : un ingrédient ajouté depuis l'objet tenu en main garde son nom, sa description et ses stats : la
+recette ne prend alors **que cet objet-là**, pas n'importe lequel du même type (le bouton « N'importe » revient au type
+simple). Dans l'éditeur comme dans la liste des recettes du joueur, il est montré tel qu'il est, marqué d'une étoile
+violette, et sa description complète s'affiche au survol. Son usure ne compte pas.
+
+### La Pierre à Polir
+
+`whetstone`, 20 utilisations. Pierre en **main secondaire**, arme, outil ou armure usé en **main principale**, clic droit :
+le mini-jeu de la meule se lance, n'importe où. Elle rend moins que la meule (100 en réussite critique, 50 en réussite, un
+échec retire 25) ; l'attente de 12 heures et les objets refusés sont les mêmes que pour la meule. Tout se règle dans
+`/arcanes metiers`, entrée **Pierre à polir** (difficulté, seuils, durabilité rendue et perdue, attente, usure de la pierre).
+
+### Les feux de camp
+
+Poser un feu de camp en **survie** lance un mini-jeu : **frotter le bois** (souris de gauche à droite, ou ← → l'une après
+l'autre) à la bonne allure jusqu'à la braise, puis **souffler dessus** trois fois (maintenir, lâcher dans le vert). Réussi, le
+feu est posé, allumé ; raté, il reste dans le sac. En créatif, il se pose directement.
+
+À **moins de 5 blocs** d'un feu de camp allumé, un joueur blessé récupère **1 cœur toutes les 12 secondes**. Mini-jeu,
+difficulté, cœurs, temps et distance se règlent dans `/arcanes metiers`, entrée **Feu de camp**.
 
 ### Métiers : la meule dans l'éditeur
 
@@ -1404,8 +1408,8 @@ lance dessus. La liste des objets que la meule refuse se gère dans `/arcanes me
   les enchantements, la teinte et l'ornement n'y changent rien : la dague bloquée le reste même renommée ou enchantée. La
   carte affiche le nom et les stats de chaque objet ; un clic le retire.
 
-Un clic sur un objet le retire. Les commandes restent : `/meule interdire` (le type d'objet tenu), `/meule interdire <id>`,
-`/meule interdire objet` (l'objet tenu, tel qu'il est fait), `/meule autoriser …`, `/meule liste`. Le joueur lit « Cette
+Un clic sur un objet le retire. Les commandes restent : `/arcanes meule interdire` (le type d'objet tenu), `/arcanes meule interdire <id>`,
+`/arcanes meule interdire objet` (l'objet tenu, tel qu'il est fait), `/arcanes meule autoriser …`, `/arcanes meule liste`. Le joueur lit « Cette
 arme ne semble pas réparable. »
 
 ### Métiers : les mini-jeux
@@ -1482,16 +1486,16 @@ Après un combat ou un accident, le staff donne au personnage des **conséquence
 
 | Commande | Qui | Ce qu'elle fait |
 | --- | --- | --- |
-| `/setconséquence <joueur>` | Staff (op 2) | Ouvre le tableau des conséquences du personnage (même hors ligne) : chaque ligne sa conséquence en couleur, sa note, la date et qui l'a donnée ; ✎ change la note, ✕ la retire. En bas, les conséquences : on en choisit une, on écrit une note si besoin (où, comment, à quel point…), puis **Ajouter**. Le joueur reçoit un message. |
-| `/setitemconséquence` | Staff (op 2) | Ouvre la liste des objets de soin : les conséquences à gauche (avec combien d'objets soignent chacune), à droite les objets de celle choisie. **+ Ajouter l'objet en main** ajoute l'objet tenu **tel qu'il est fait** : son nom, sa description et ses stats comptent (objets faits avec `/arme` ou ItemEdit), pas sa quantité ni son usure. Un clic sur un objet le retire. |
-| `/seteffetconséquence` | Staff (op 2) | Ouvre la liste des **effets des conséquences** : les conséquences à gauche (avec combien d'effets chacune donne), à droite les effets de celle choisie (son niveau, sa durée ; ✕ le retire). En bas : **Choisir un effet…** (tous les effets du jeu et des mods, avec une recherche), son **niveau** (I à X, boutons - et +), sa **durée en secondes**, puis **+ Ajouter**. Voir plus bas comment ils s'appliquent. |
+| `/arcanes setconséquence <joueur>` | Staff (op 2) | Ouvre le tableau des conséquences du personnage (même hors ligne) : chaque ligne sa conséquence en couleur, sa note, la date et qui l'a donnée ; ✎ change la note, ✕ la retire. En bas, les conséquences : on en choisit une, on écrit une note si besoin (où, comment, à quel point…), puis **Ajouter**. Le joueur reçoit un message. |
+| `/arcanes setitemconséquence` | Staff (op 2) | Ouvre la liste des objets de soin : les conséquences à gauche (avec combien d'objets soignent chacune), à droite les objets de celle choisie. **+ Ajouter l'objet en main** ajoute l'objet tenu **tel qu'il est fait** : son nom, sa description et ses stats comptent (objets faits avec `/arcanes arme` ou ItemEdit), pas sa quantité ni son usure. Un clic sur un objet le retire. |
+| `/arcanes seteffetconséquence` | Staff (op 2) | Ouvre la liste des **effets des conséquences** : les conséquences à gauche (avec combien d'effets chacune donne), à droite les effets de celle choisie (son niveau, sa durée ; ✕ le retire). En bas : **Choisir un effet…** (tous les effets du jeu et des mods, avec une recherche), son **niveau** (I à X, boutons - et +), sa **durée en secondes**, puis **+ Ajouter**. Voir plus bas comment ils s'appliquent. |
 | `/conséquence` | Tout le monde | Montre au joueur **ses propres** conséquences, et seulement les siennes. |
 
 Les conséquences : Brûlure, Fracture, Dommages internes, Hémorragie, Organe touché, Membre coupé, Intoxication,
-Plaies superficielles, Infection, Paralysie, Hémorragie grave. Les commandes marchent aussi sans accent (`/setconsequence`,
-`/setitemconsequence`, `/seteffetconsequence`, `/consequence`).
+Plaies superficielles, Infection, Paralysie, Hémorragie grave. Les commandes marchent aussi sans accent (`/arcanes setconsequence`,
+`/arcanes setitemconsequence`, `/arcanes seteffetconsequence`, `/consequence`).
 
-**Effets des conséquences** (`/seteffetconséquence`) : quand un joueur reçoit une conséquence, il reçoit ses effets.
+**Effets des conséquences** (`/arcanes seteffetconséquence`) : quand un joueur reçoit une conséquence, il reçoit ses effets.
 Ceux de départ (à changer comme on veut) :
 
 | Conséquence | Effets |
@@ -1511,7 +1515,7 @@ Un monde qui avait déjà ses propres effets les voit remplacés **une fois** pa
 journal du serveur). La case **Au bout de** retarde un effet : il commence quand le joueur porte la conséquence depuis ce
 nombre de secondes. Ce temps ne compte que quand il est connecté, et repart de zéro après une mort.
 
-**Effets d'écran** (à choisir dans `/seteffetconséquence`, ou avec `/effect`) : ils ne font rien d'autre que se voir sur
+**Effets d'écran** (à choisir dans `/arcanes seteffetconséquence`, ou avec `/effect`) : ils ne font rien d'autre que se voir sur
 l'écran du joueur qui les a, plus forts à chaque niveau (I, II, III), et arrivent et partent en douceur. **Spotted Vision**
 (des taches sombres irrégulières, bord plus pâle, qui dérivent et palpitent devant les yeux) ; **Purple Veins**, **Red
 Veins** et **Green Veins** (des veines qui gagnent l'écran depuis ses bords, une ombre le long, qui battent) ; **Blurred
@@ -1525,8 +1529,8 @@ l'addon (`tools/screen_fx_assets.py`).
   connecte.
 - **Durée de plus de 0** : l'effet est donné **une fois**, pour ce nombre de secondes, au moment où la conséquence est
   donnée (à un joueur en ligne).
-- Aucun effet donné depuis un écran (conséquences, armes de `/arme`, pièges de `/piege`, déclencheurs, créatures de
-  `/creature`) ne fait de particules : seulement son icône.
+- Aucun effet donné depuis un écran (conséquences, armes de `/arcanes arme`, pièges de `/arcanes piege`, déclencheurs, créatures de
+  `/arcanes creature`) ne fait de particules : seulement son icône.
 - Ajouter un effet déjà présent (même effet, même façon : durable ou à la durée) change son niveau et sa durée au lieu
   de l'ajouter deux fois. 12 effets au plus par conséquence. Un effet que le joueur a d'ailleurs (une potion), plus fort
   ou aussi fort et plus long, n'est pas touché.
@@ -1541,32 +1545,43 @@ l'addon (`tools/screen_fx_assets.py`).
 soigne les **plaies superficielles**, le Bandage l'**hémorragie** (et l'hémorragie grave, avec un second bandage). Ils ne
 soignent pas d'un simple clic, il faut réussir leur mini-jeu : **clic gauche** en main pour se soigner soi-même, **clic
 droit sur une personne** pour la soigner, elle. Réussi, la conséquence est soignée et l'objet s'use ; raté, rien n'est
-soigné et l'objet reste. Le **Scalpel**, la **Béquille** et la **Seringue** (`scalpel`, `crutch`, `syringe`) sont des objets
-du même ensemble, sans effet par eux-mêmes : le staff choisit ce qu'ils soignent dans `/setitemconséquence`.
+soigné et le bandage reste. L'Aiguille sert **5 fois** (chaque couture l'use, réussie ou non).
+
+Le **Scalpel** (`scalpel`, **15 utilisations**) soigne les **dommages internes** : clic droit pour soi, clic droit sur une
+personne pour elle. Mais il faut ouvrir pour soigner : la personne soignée reçoit aussitôt une **plaie superficielle**
+(« Ouverture au scalpel »), à **recoudre avec l'Aiguille**. La **Béquille** et la **Seringue** (`crutch`, `syringe`) sont des
+objets du même ensemble, sans effet par eux-mêmes : le staff choisit ce qu'ils soignent dans `/arcanes setitemconséquence`.
 
 Le joueur soigné (et celui qui soigne) reçoit un message. Les conséquences n'ont pas d'effet en jeu par elles-mêmes :
 elles servent au jeu de rôle, comme une fiche de blessures. Tout est gardé dans la sauvegarde du monde.
 
-### `/invsee` et `/repair`
+### `/arcanes attributs <joueur>`
 
-- `/invsee <joueur>` : ouvre l'inventaire du joueur (en ligne) dans un coffre. Lignes 1 à 3 : son sac ; ligne 4 : sa
+Ouvre la liste de **tous les attributs** du joueur (ceux du jeu, d'Iron's Spells, la puissance et la résistance de chaque école,
+ceux des autres mods), avec une recherche : on tape la nouvelle valeur (Entrée ou ✔), la flèche remet la valeur normale. Les
+attributs changés sont en doré, en haut de la liste. Gardé après la mort. Sans écran : `/arcanes attributs <joueur> <attribut>
+<valeur>` ou `defaut`.
+
+### `/arcanes invsee` et `/arcanes repair`
+
+- `/arcanes invsee <joueur>` : ouvre l'inventaire du joueur (en ligne) dans un coffre. Lignes 1 à 3 : son sac ; ligne 4 : sa
   barre d'objets ; ligne 5 : casque, plastron, jambières, bottes, main gauche. On peut prendre et mettre des objets :
   son inventaire change tout de suite. `invseePermission` (2).
-- `/repair full` : la durabilité de l'objet en main remise au maximum ; `/repair <n>` : remise à *n* (de 1 au maximum de
+- `/arcanes repair full` : la durabilité de l'objet en main remise au maximum ; `/arcanes repair <n>` : remise à *n* (de 1 au maximum de
   l'objet). `repairPermission` (2).
-- `/ec` : ouvre **ton coffre de l'Ender**, où que tu sois ; `/ec <joueur>` : celui d'un autre joueur (en ligne), à
-  regarder et modifier. `ecPermission` (2 par défaut ; 0 pour que tout le monde ait `/ec`) et `ecOthersPermission` (2).
-- `/vitessefly <fois>` : ta **vitesse de vol** (1 = normale, de 0 à 10 ; `/vitessefly normale`) ;
-  `/vitessefly <joueurs> <fois>` pour d'autres. Elle ne donne pas le vol, seulement sa vitesse (créatif, spectateur ou
+- `/arcanes ec` : ouvre **ton coffre de l'Ender**, où que tu sois ; `/arcanes ec <joueur>` : celui d'un autre joueur (en ligne), à
+  regarder et modifier. `ecPermission` (2 par défaut ; 0 pour que tout le monde ait `/arcanes ec`) et `ecOthersPermission` (2).
+- `/arcanes vitessefly <fois>` : ta **vitesse de vol** (1 = normale, de 0 à 10 ; `/arcanes vitessefly normale`) ;
+  `/arcanes vitessefly <joueurs> <fois>` pour d'autres. Elle ne donne pas le vol, seulement sa vitesse (créatif, spectateur ou
   autre). `vitesseflyPermission` (2).
 
 ### Porter quelqu'un
-Accroupi + clic droit main vide sur un joueur : il est tout de suite porté dans les bras (sans demande), allongé, devant le porteur, qui marche plus lentement. Pour le **lâcher** : accroupi + clic droit, n'importe où (dans le vide, sur un bloc ou sur une créature) et quoi qu'on tienne en main (le clic n'ouvre rien et ne pose rien), ou `/porter lacher`. Le porté descend en s'accroupissant. Staff : `/porter <porteur> <porté>`.
+Accroupi + clic droit main vide sur un joueur : il est tout de suite porté dans les bras (sans demande), allongé, devant le porteur, qui marche plus lentement. Pour le **lâcher** : accroupi + clic droit, n'importe où (dans le vide, sur un bloc ou sur une créature) et quoi qu'on tienne en main (le clic n'ouvre rien et ne pose rien), ou `/porter lacher`. Le porté descend en s'accroupissant. Staff : `/arcanes porter <porteur> <porté>`.
 
-### `/vitesse` et `/hp`
-`/vitesse <joueurs> <fois>` (1 = normal, 0.5 = moitié, 2 = double) ou `normale`. `/hp <joueurs> <points>` (20 = normal = 10 cœurs) ou `normal`. Gardés après la mort et la déconnexion. Les **effets** qu'un joueur a quand il meurt (donnés par `/effect` ou autrement) lui sont rendus quand il réapparaît, avec le temps qui leur restait.
+### `/arcanes vitesse` et `/arcanes hp`
+`/arcanes vitesse <joueurs> <fois>` (1 = normal, 0.5 = moitié, 2 = double) ou `normale`. `/arcanes hp <joueurs> <points>` (20 = normal = 10 cœurs) ou `normal`. Gardés après la mort et la déconnexion. Les **effets** qu'un joueur a quand il meurt (donnés par `/effect` ou autrement) lui sont rendus quand il réapparaît, avec le temps qui leur restait.
 
-### `/peur <joueurs> [secondes]`
+### `/arcanes peur <joueurs> [secondes]`
 La peur, pour ces joueurs seuls (30 s par défaut, 600 au plus) : la vue se brouille, les bords de l'écran s'assombrissent
 au rythme d'un cœur qui bat, de plus en plus vite. (La jauge de peur, qui montait toute seule dans le noir, a été retirée
 en 1.16.7.)
@@ -1590,66 +1605,66 @@ en 1.16.7.)
 
 La **portée** est un nombre de blocs mis avant le texte : `/me 40 lève la main` est vu à 40 blocs (200 au plus,
 `maxRange`). Un texte qui commence par un nombre est donc lu comme une portée (`/me 3 pommes…` : écrire `/me trois pommes…`).
-| `/voir joueur` · `/voir tous` · `/voir personne` | N'être **vu et entendu que** par ce(s) joueur(s) : pour les autres le personnage n'existe plus (ni dessiné, ni entendu, ni touchable), ses paroles ne leur parviennent pas, et avec Simple Voice Chat sa voix non plus. Réservé aux maîtres du jeu par défaut (`voirPermission`). |
-| `/pseudos cacher` · `/pseudos afficher` | Les pseudos au-dessus des têtes sont **cachés par défaut** ; `/pseudos afficher` les réaffiche (et `/pseudos cacher` les recache), pour tout le monde : passe par une équipe du tableau des scores (« nom jamais visible »), que le jeu de base respecte sur chaque client, avec ou sans le mod (Essential compris, qui s'accroche au nom du jeu). Les joueurs sont alors dans l'équipe `eraphones_rp` (un joueur ne peut être que dans une équipe). Maîtres du jeu. |
-| `/rp` · `/rp qui` · `/rp nom joueur Prénom Nom` | Aide ; pour les maîtres du jeu : qui joue qui, nommer un personnage. |
+| `/arcanes voir joueur` · `/arcanes voir tous` · `/arcanes voir personne` | N'être **vu et entendu que** par ce(s) joueur(s) : pour les autres le personnage n'existe plus (ni dessiné, ni entendu, ni touchable), ses paroles ne leur parviennent pas, et avec Simple Voice Chat sa voix non plus. Réservé aux maîtres du jeu par défaut (`voirPermission`). |
+| `/arcanes pseudos cacher` · `/arcanes pseudos afficher` | Les pseudos au-dessus des têtes sont **cachés par défaut** ; `/arcanes pseudos afficher` les réaffiche (et `/arcanes pseudos cacher` les recache), pour tout le monde : passe par une équipe du tableau des scores (« nom jamais visible »), que le jeu de base respecte sur chaque client, avec ou sans le mod (Essential compris, qui s'accroche au nom du jeu). Les joueurs sont alors dans l'équipe `eraphones_rp` (un joueur ne peut être que dans une équipe). Maîtres du jeu. |
+| `/rp` · `/arcanes qui` · `/arcanes nom joueur Prénom Nom` | Aide ; pour les maîtres du jeu : qui joue qui, nommer un personnage. |
 
 Réglages serveur (`serverconfig/arcanes_oublies-roleplay-server.toml`) : chat normal en parole RP (`chatIsSpeech`, comme
 avant la 1.16.4 ; non par défaut), portée de `/local` (`localRange`), portées (chat normal en parole RP, `/me`, `/roll` et `/try`,
 chuchotement, cri, portée maximale choisie par un joueur), permissions des outils du staff (de 2 à 4, voir « Qui peut
 quoi »), noms au-dessus des têtes, bulles au-dessus des têtes (désactivées par défaut).
 
-### `/horreur` : ce que seules les victimes voient et entendent
+### `/arcanes horreur` : ce que seules les victimes voient et entendent
 
 `joueurs` accepte un pseudo ou un sélecteur (`@a`, `@a[distance=..15]`…). Rien n'apparaît dans le chat des victimes.
 
 | Commande | Effet |
 | --- | --- |
-| `/horreur son <joueurs> <son> [ici]` | Un son qu'eux seuls entendent, placé autour d'eux (ou là où se tient le maître du jeu avec `ici`) : `pas` (des pas qui approchent dans leur dos), `toc` (on frappe), `porte` (une porte qui grince), `rire`, `enfants` (des rires d'enfants), `murmures`, `souffle` (une respiration dans la nuque), `coeur` (un cœur qui s'accélère), `cri`, `manege` (une boîte à musique qui se dérègle), `glas` (une cloche au loin), `gouttes`. |
-| `/horreur murmure <joueurs> <texte>` | Des mots chuchotés dans leur tête : ils s'écrivent lettre par lettre au milieu de l'écran, en rouge, en tremblant. |
-| `/horreur brouillard <joueurs> [secondes]` | Un brouillard épais se referme autour d'eux (60 s par défaut). |
-| `/horreur coupure <joueurs> [secondes]` | La lumière vacille puis s'éteint ; un éclair de lumière de temps en temps ; elle revient en clignotant. |
-| `/horreur sang <joueurs> [secondes]` | Un peu de sang au bord de la vue : un voile rouge qui bat comme un cœur, quelques coulures lentes, une éclaboussure dans un coin. |
-| `/horreur flotter <joueurs> [secondes]` | Ils s'élèvent lentement et flottent (6 s par défaut), puis redescendent doucement, sans dégâts. |
-| `/horreur vertige <joueurs> [secondes]` | Le monde tangue autour d'eux. |
-| `/horreur tremblement <joueurs> [secondes]` | Le sol tremble et gronde. |
-| `/horreur stop <joueurs>` | Arrête tout pour eux (sons à venir, visions, vertige ; ceux qui flottent redescendent doucement). |
+| `/arcanes horreur son <joueurs> <son> [ici]` | Un son qu'eux seuls entendent, placé autour d'eux (ou là où se tient le maître du jeu avec `ici`) : `pas` (des pas qui approchent dans leur dos), `toc` (on frappe), `porte` (une porte qui grince), `rire`, `enfants` (des rires d'enfants), `murmures`, `souffle` (une respiration dans la nuque), `coeur` (un cœur qui s'accélère), `cri`, `manege` (une boîte à musique qui se dérègle), `glas` (une cloche au loin), `gouttes`. |
+| `/arcanes horreur murmure <joueurs> <texte>` | Des mots chuchotés dans leur tête : ils s'écrivent lettre par lettre au milieu de l'écran, en rouge, en tremblant. |
+| `/arcanes horreur brouillard <joueurs> [secondes]` | Un brouillard épais se referme autour d'eux (60 s par défaut). |
+| `/arcanes horreur coupure <joueurs> [secondes]` | La lumière vacille puis s'éteint ; un éclair de lumière de temps en temps ; elle revient en clignotant. |
+| `/arcanes horreur sang <joueurs> [secondes]` | Un peu de sang au bord de la vue : un voile rouge qui bat comme un cœur, quelques coulures lentes, une éclaboussure dans un coin. |
+| `/arcanes horreur flotter <joueurs> [secondes]` | Ils s'élèvent lentement et flottent (6 s par défaut), puis redescendent doucement, sans dégâts. |
+| `/arcanes horreur vertige <joueurs> [secondes]` | Le monde tangue autour d'eux. |
+| `/arcanes horreur tremblement <joueurs> [secondes]` | Le sol tremble et gronde. |
+| `/arcanes horreur stop <joueurs>` | Arrête tout pour eux (sons à venir, visions, vertige ; ceux qui flottent redescendent doucement). |
 
-### `/ecran` : la couleur de l'écran
+### `/arcanes ecran` : la couleur de l'écran
 
 Un filtre de couleur sur l'écran des joueurs choisis : eux seuls le voient, et la barre d'action, le chat et les menus
 restent normaux. Il apparaît et disparaît en fondu (environ une seconde), et passe en fondu d'un filtre à l'autre.
 
 | Commande | Effet |
 | --- | --- |
-| `/ecran <joueurs> <filtre> [force] [secondes]` | Filtres : `noir_et_blanc`, `sepia` (vieux souvenir), `rouge` (rage, sang), `bleu`, `vert`, `violet`, `or` (lumière dorée), `nuit` (sombre et bleuté, bords assombris), `negatif`, `sombre`, `delave` (couleurs fanées), `sature` (couleurs vives). Force de 1 à 100 (100 par défaut). Sans durée, le filtre reste jusqu'à `/ecran <joueurs> aucun`, même après une reconnexion ou une mort ; avec une durée en secondes, il s'en va tout seul. |
-| `/ecran <joueurs> couleur <RRGGBB> [force] [secondes]` | Une teinte au choix, en hexadécimal : `FF8800` (orange), `3366FF` (bleu), `00FFAA` (vert d'eau)… |
-| `/ecran <joueurs> aveugle [force] [secondes]` | **Écran aveugle** : le monde devient tout noir. Chaque son (pas, coups, cris, portes, un bloc qui tombe…) envoie une **onde** qui part de l'endroit du son ; là où elle passe, les **contours** s'allument un instant en traits bleu pâle (les arêtes des blocs, la silhouette des créatures et des joueurs), puis retombent dans le noir. Ses propres pas éclairent un peu autour de ses pieds, un mob qui grogne se trahit, ce qui ne fait pas de bruit reste invisible. La **Canne blanche** (un objet : onglet créatif, ou `/give <joueur> arcanes_oublies:cane`) : **clic droit** = un **coup de canne** au sol, entendu par ceux autour, qui envoie une onde bien plus loin (une fois par seconde). La main n'est plus dessinée ; la barre d'action et le chat restent visibles, et F1 n'enlève pas l'effet. La musique, la pluie, l'ambiance et les sons des menus n'envoient pas d'onde. |
-| `/ecran <joueurs> chaleur [force] [secondes]` | **Chaleur corporelle** (vision thermique) : le monde passe en bleus sombres et froids, et chaque être vivant à moins de 48 blocs brille de sa chaleur, en couleurs de caméra thermique (violet, rouge, orange, jaune, blanc) : le torse plus chaud que les pieds et la tête, une petite respiration. Les morts-vivants sont froids (à peine une ombre violette), les créatures de feu ou en flammes presque blanches, les joueurs un peu plus chauds que les animaux. Plus une créature est loin, plus elle est sombre. Les murs cachent la chaleur ; l'ombre et le nom des créatures ne sont pas dessinés, la main non plus. |
-| `/ecran <joueurs> chaleur_aveugle [force] [secondes]` | **Aveugle + chaleur** : l'écran aveugle ci-dessus (noir, les sons dessinent les contours en bleu froid, la canne marche), et la chaleur des êtres vivants se voit dans le noir. |
-| `/ecran <joueurs> stop` (ou `aucun`) | Rend l'écran normal (filtre de couleur, écran aveugle ou chaleur). |
-| `/ecran stop` | Rend son propre écran normal. |
-| `/ecran` | Rappel de la commande et la liste des filtres. |
+| `/arcanes ecran <joueurs> <filtre> [force] [secondes]` | Filtres : `noir_et_blanc`, `sepia` (vieux souvenir), `rouge` (rage, sang), `bleu`, `vert`, `violet`, `or` (lumière dorée), `nuit` (sombre et bleuté, bords assombris), `negatif`, `sombre`, `delave` (couleurs fanées), `sature` (couleurs vives). Force de 1 à 100 (100 par défaut). Sans durée, le filtre reste jusqu'à `/arcanes ecran <joueurs> aucun`, même après une reconnexion ou une mort ; avec une durée en secondes, il s'en va tout seul. |
+| `/arcanes ecran <joueurs> couleur <RRGGBB> [force] [secondes]` | Une teinte au choix, en hexadécimal : `FF8800` (orange), `3366FF` (bleu), `00FFAA` (vert d'eau)… |
+| `/arcanes ecran <joueurs> aveugle [force] [secondes]` | **Écran aveugle** : le monde devient tout noir. Chaque son (pas, coups, cris, portes, un bloc qui tombe…) envoie une **onde** qui part de l'endroit du son ; là où elle passe, les **contours** s'allument un instant en traits bleu pâle (les arêtes des blocs, la silhouette des créatures et des joueurs), puis retombent dans le noir. Ses propres pas éclairent un peu autour de ses pieds, un mob qui grogne se trahit, ce qui ne fait pas de bruit reste invisible. La **Canne blanche** (un objet : onglet créatif, ou `/give <joueur> arcanes_oublies:cane`) : **clic droit** = un **coup de canne** au sol, entendu par ceux autour, qui envoie une onde bien plus loin (une fois par seconde). La main n'est plus dessinée ; la barre d'action et le chat restent visibles, et F1 n'enlève pas l'effet. La musique, la pluie, l'ambiance et les sons des menus n'envoient pas d'onde. |
+| `/arcanes ecran <joueurs> chaleur [force] [secondes]` | **Chaleur corporelle** (vision thermique) : le monde passe en bleus sombres et froids, et chaque être vivant à moins de 48 blocs brille de sa chaleur, en couleurs de caméra thermique (violet, rouge, orange, jaune, blanc) : le torse plus chaud que les pieds et la tête, une petite respiration. Les morts-vivants sont froids (à peine une ombre violette), les créatures de feu ou en flammes presque blanches, les joueurs un peu plus chauds que les animaux. Plus une créature est loin, plus elle est sombre. Les murs cachent la chaleur ; l'ombre et le nom des créatures ne sont pas dessinés, la main non plus. |
+| `/arcanes ecran <joueurs> chaleur_aveugle [force] [secondes]` | **Aveugle + chaleur** : l'écran aveugle ci-dessus (noir, les sons dessinent les contours en bleu froid, la canne marche), et la chaleur des êtres vivants se voit dans le noir. |
+| `/arcanes ecran <joueurs> stop` (ou `aucun`) | Rend l'écran normal (filtre de couleur, écran aveugle ou chaleur). |
+| `/arcanes ecran stop` | Rend son propre écran normal. |
+| `/arcanes ecran` | Rappel de la commande et la liste des filtres. |
 
-Exemples : `/ecran @a noir_et_blanc` (un souvenir en noir et blanc pour tout le monde), `/ecran Thomas rouge 60 10`
-(un voile rouge à 60 % pendant 10 s), `/ecran Thomas aveugle` (Thomas devient aveugle et se guide aux sons, jusqu'à
-`/ecran Thomas stop`), `/ecran Thomas aveugle 70` (le monde à peine visible, les ondes par-dessus). Avec un shader pack
+Exemples : `/arcanes ecran @a noir_et_blanc` (un souvenir en noir et blanc pour tout le monde), `/arcanes ecran Thomas rouge 60 10`
+(un voile rouge à 60 % pendant 10 s), `/arcanes ecran Thomas aveugle` (Thomas devient aveugle et se guide aux sons, jusqu'à
+`/arcanes ecran Thomas stop`), `/arcanes ecran Thomas aveugle 70` (le monde à peine visible, les ondes par-dessus). Avec un shader pack
 (Iris…) actif, ces effets d'écran peuvent ne pas s'afficher. Permission : `ecranPermission` dans la config du serveur (2, les maîtres du jeu, par
 défaut).
 
-### `/voix` : changer de voix (Simple Voice Chat)
+### `/arcanes voix` : changer de voix (Simple Voice Chat)
 
 Avec Simple Voice Chat sur le serveur (version 2.5.27 ou plus récente, de décembre 2024), la voix du micro est
 transformée **sur le serveur**, avant que quiconque l'entende : les joueurs n'ont rien à installer de plus, et la voix
-changée passe aussi par `/voir` et par le téléphone. Avec une version plus ancienne, la voix reste normale.
+changée passe aussi par `/arcanes voir` et par le téléphone. Avec une version plus ancienne, la voix reste normale.
 
 | Commande | Effet |
 | --- | --- |
-| `/voix` | La liste des voix et la tienne. |
-| `/voix <voix> [joueurs]` | Prendre une voix (ou la donner à des joueurs : un personnage possédé…). La hauteur et le timbre (la forme de la bouche et de la gorge) sont changés séparément : une voix grave garde une vraie bouche au lieu de sonner « ralentie ». `masque` (voix d'homme beaucoup trop grave, rauque, métallique, façon appel masqué), `demon` (deux gorges énormes, salle de pierre), `clown` (aiguë et chantante, un grognement caché dessous), `possede` (tes mots chantés par un accord sombre, vocodeur), `legion` (plusieurs voix à la fois), `robot` (une note bourdonnante qui parle), `geant`, `grave`, `enfant`, `spectre` (un souffle sans gorge), `egouts` (tunnel de béton), `radio`, `glitch` (voix qui se dérègle : saute, bégaie, se désagrège). |
-| `/voix dose <10-100> [joueurs]` | Dose de l'effet en pourcentage (le reste est la vraie voix). 100 par défaut. |
-| `/voix normale [joueurs]` | Retrouver sa voix. |
-| `/voix ecoute` | S'entendre soi-même avec la voix changée, pour l'essayer (encore une fois pour arrêter). |
+| `/arcanes voix` | La liste des voix et la tienne. |
+| `/arcanes voix <voix> [joueurs]` | Prendre une voix (ou la donner à des joueurs : un personnage possédé…). La hauteur et le timbre (la forme de la bouche et de la gorge) sont changés séparément : une voix grave garde une vraie bouche au lieu de sonner « ralentie ». `masque` (voix d'homme beaucoup trop grave, rauque, métallique, façon appel masqué), `demon` (deux gorges énormes, salle de pierre), `clown` (aiguë et chantante, un grognement caché dessous), `possede` (tes mots chantés par un accord sombre, vocodeur), `legion` (plusieurs voix à la fois), `robot` (une note bourdonnante qui parle), `geant`, `grave`, `enfant`, `spectre` (un souffle sans gorge), `egouts` (tunnel de béton), `radio`, `glitch` (voix qui se dérègle : saute, bégaie, se désagrège). |
+| `/arcanes voix dose <10-100> [joueurs]` | Dose de l'effet en pourcentage (le reste est la vraie voix). 100 par défaut. |
+| `/arcanes voix normale [joueurs]` | Retrouver sa voix. |
+| `/arcanes voix ecoute` | S'entendre soi-même avec la voix changée, pour l'essayer (encore une fois pour arrêter). |
 
 Les voix durent jusqu'au redémarrage du serveur. Permissions : `horreurPermission` et `voixPermission` (2 par défaut)
 dans `serverconfig/arcanes_oublies-roleplay-server.toml`.

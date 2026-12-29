@@ -607,18 +607,6 @@ def black_hole_icon():
     return _icon(draw, .5, .5, (70, 30, 30))
 
 
-def reset_charge_icon():
-    def draw(d, img, S):
-        d.ellipse((.04 * S, .04 * S, .96 * S, .96 * S), outline=_c(ORANGE, 90), width=S // 16)
-        d.rounded_rectangle((.36 * S, .2 * S, .64 * S, .86 * S), radius=S * .05, fill=_c((60, 50, 50)))
-        for y in (.32, .48, .64):
-            d.rectangle((.36 * S, y * S, .64 * S, (y + .05) * S), fill=_c(ORANGE))
-        d.ellipse((.42 * S, .1 * S, .58 * S, .26 * S), fill=_c(CREAM))
-        d.arc((.12 * S, .12 * S, .88 * S, .88 * S), 200, 340, fill=_c(AMBER), width=S // 16)
-        d.polygon([(.12 * S, .4 * S), (.2 * S, .3 * S), (.24 * S, .44 * S)], fill=_c(AMBER))
-    return _icon(draw, .5, .5, (110, 50, 10))
-
-
 def weightless_effect_icon():
     def draw(d, img, S):
         _silhouette(d, S, .5, .78, .62, (150, 170, 255))
@@ -647,7 +635,6 @@ ICONS = [
     ("asteroid_belt", asteroid_belt_icon),
     ("zero_gravity", zero_gravity_icon),
     ("black_hole", black_hole_icon),
-    ("reset_charge", reset_charge_icon),
 ]
 
 

@@ -117,9 +117,14 @@ public class GrindGame extends MinigameScreen {
         return AY0 + 10;
     }
 
+    /** With the whetstone held in the hand, not at a grindstone. */
+    private boolean stone() {
+        return !tool.isEmpty();
+    }
+
     @Override
     protected int game() {
-        return 5;
+        return stone() ? 6 : 5;
     }
 
     @Override
@@ -142,6 +147,22 @@ public class GrindGame extends MinigameScreen {
         bar(g, px0, 136, px1, 144, heat, heat > .6f ? BAD : 0xFFFFA040);
         // The blade laid on the grindstone's wheel, its point on the stone and its hilt up, sparks flying off the stone
         // while it is pressed
+        if (stone()) {
+            // The blade laid on a log, and the whetstone going up and down it, as far as it is pressed
+            float bx = AX0 + 46, by = AY0 + 108;
+            McArt.tiles(g, "block/stripped_spruce_log", bx - 38, by + 4, bx + 38, by + 28, 19, .9f);
+            Draw.itemRotated(g, subject, bx, by - 6, 2.6f, 45);
+            float stroke = pressing ? Mth.sin(time * 9) * 16 : -14;
+            Draw.itemAt(g, tool, bx + stroke, by - 9 - (pressing ? 0 : 7), 18);
+            if (pressing) {
+                for (int i = 0; i < 5; i++) {
+                    float a = (time * 6 + i * 1.7f) % 1;
+                    float dx = bx + stroke + (i - 2) * 5 * a, dy = by - 4 - a * (10 + i * 2) + a * a * 18;
+                    Draw.rect(g, dx, dy, dx + 1.5f, dy + 1.5f, in ? 0xFFFFE070 : 0xFFFF8040);
+                }
+            }
+            return;
+        }
         float sx = AX0 + 2.5f * 18, sy = AY0 + 8 * 18 - 26;
         Draw.itemRotated(g, subject, sx + 6, sy - 2, 1f, 180);
         if (pressing) {

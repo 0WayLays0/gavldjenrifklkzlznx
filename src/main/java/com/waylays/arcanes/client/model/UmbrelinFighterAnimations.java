@@ -3863,7 +3863,7 @@ public final class UmbrelinFighterAnimations {
             .build();
     }
 
-    /** Every clip by name, in order (the model plays them by name; the /creature viewer lists them). */
+    /** Every clip by name, in order (the model plays them by name; the /arcanes creature viewer lists them). */
     public static final Map<String, AnimationDefinition> ALL = all();
 
     private static Map<String, AnimationDefinition> all() {

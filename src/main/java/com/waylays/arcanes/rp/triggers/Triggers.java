@@ -1,5 +1,6 @@
 package com.waylays.arcanes.rp.triggers;
 
+import com.waylays.arcanes.rp.OpCommands;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -87,15 +88,15 @@ import java.util.UUID;
  * once only, once for each player, or every time; for whom, by day or by night, only when they are alone, by chance.
  *
  * <p>Most of it is set on a screen (the zones' list, a zone's page, a form for each step: see client/TriggerScreens),
- * opened with /declencheur or its key; the server checks everything the screen sends ({@link TriggerActions#sanitize},
- * {@link #saveZone}). The commands of the first version still work: /declencheur pos1|pos2 [x y z], creer &lt;nom&gt;,
+ * opened with /arcanes declencheur or its key; the server checks everything the screen sends ({@link TriggerActions#sanitize},
+ * {@link #saveZone}). The commands of the first version still work: /arcanes declencheur pos1|pos2 [x y z], creer &lt;nom&gt;,
  * action &lt;nom&gt; &lt;what&gt; ..., mode, actif, tester, reset, vider, supprimer, info, liste, moi, montrer, editer,
  * aide. Kept with the world; a world saved by the first version loads as it was ({@link TriggerZone#load}).
  */
 @EventBusSubscriber(modid = ArcanesOublies.MODID)
 public final class Triggers extends SavedData {
     public static final List<String> MODES = TriggerZone.MODES;
-    /** The kinds of the first version's "/declencheur action" with a number of seconds after them. */
+    /** The kinds of the first version's "/arcanes declencheur action" with a number of seconds after them. */
     private static final String[] TIMED = {"brouillard", "coupure", "sang", "peur", "tremblement", "flotter"};
     private static final String[] TEXTS = {"murmure", "narration", "commande"};
     /** The most zones there may be. */
@@ -237,7 +238,7 @@ public final class Triggers extends SavedData {
 
     /**
      * Whether {@code p} is one of those who set {@code z} off: never a spectator; "joueurs" (as in the first version)
-     * nobody in creative, unless they asked to (/declencheur moi); "tous" anyone; "joueur" the one player named;
+     * nobody in creative, unless they asked to (/arcanes declencheur moi); "tous" anyone; "joueur" the one player named;
      * "staff" the game masters only (to try a zone without the players setting it off).
      */
     static boolean counts(TriggerZone z, ServerPlayer p) {
@@ -586,7 +587,7 @@ public final class Triggers extends SavedData {
                 for (ServerPlayer o : who(z, p, a)) {
                     CommandSourceStack src = server.createCommandSourceStack().withEntity(o).withPosition(o.position())
                             .withRotation(o.getRotationVector()).withLevel(o.serverLevel()).withPermission(2).withSuppressedOutput();
-                    server.getCommands().performPrefixedCommand(src, command.replace("{joueur}", o.getGameProfile().getName()));
+                    server.getCommands().performPrefixedCommand(src, OpCommands.current(server, command).replace("{joueur}", o.getGameProfile().getName()));
                 }
             }
             default -> {
@@ -759,7 +760,7 @@ public final class Triggers extends SavedData {
 
     // ---------------------------------------------------------------- the screen's requests
 
-    /** Whether {@code p} may set the triggers: the permission of /declencheur (that of /horreur). */
+    /** Whether {@code p} may set the triggers: the permission of /arcanes declencheur (that of /arcanes horreur). */
     public static boolean allowed(ServerPlayer p) {
         return p.hasPermissions(RpConfig.get(RpConfig.HORROR_PERMISSION, 2));
     }
@@ -1119,7 +1120,7 @@ public final class Triggers extends SavedData {
         PENDING.removeIf(p -> p.player.equals(id));
     }
 
-    // ---------------------------------------------------------------- /declencheur
+    // ---------------------------------------------------------------- /arcanes declencheur
 
     @SubscribeEvent
     public static void onCommands(RegisterCommandsEvent event) {
@@ -1202,7 +1203,7 @@ public final class Triggers extends SavedData {
         }));
         root.then(Commands.literal("montrer").executes(c -> showZones(c, 60))
                 .then(Commands.argument("secondes", IntegerArgumentType.integer(0, 3600)).executes(c -> showZones(c, IntegerArgumentType.getInteger(c, "secondes")))));
-        d.register(root);
+        OpCommands.op(d, root);
     }
 
     private static ArgumentBuilder<CommandSourceStack, ?> corner(String which, Map<UUID, BlockPos> into) {
@@ -1280,7 +1281,7 @@ public final class Triggers extends SavedData {
         });
     }
 
-    /** /declencheur action &lt;nom&gt; ... : each kind of action of the first version, with what it needs. */
+    /** /arcanes declencheur action &lt;nom&gt; ... : each kind of action of the first version, with what it needs. */
     private static ArgumentBuilder<CommandSourceStack, ?> actions(ArgumentBuilder<CommandSourceStack, ?> zone) {
         zone.then(Commands.literal("son").then(Commands.argument("son", StringArgumentType.word())
                 .suggests((c, b) -> SharedSuggestionProvider.suggest(HorrorService.sounds(), b))

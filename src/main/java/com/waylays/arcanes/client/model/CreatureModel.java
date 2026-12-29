@@ -15,7 +15,7 @@ import java.util.Map;
  * The model of one of the addon's creatures ({@link CreatureMob}), played from its keyframe clips by name: its idle
  * (its guard while it fights, "CALM" at ease, mixed by how far its guard is up), its steps chosen by the way it moves
  * ("WALK", "WALK_BACK", "STRAFE_LEFT", "STRAFE_RIGHT", "RUN", "AIR"), the clip of its move's phase (stretched to the
- * phase's length when a game master changed it), "DODGE", "HURT", "DEATH"; and, in the /creature viewer, any one clip
+ * phase's length when a game master changed it), "DODGE", "HURT", "DEATH"; and, in the /arcanes creature viewer, any one clip
  * looping on its own. A creature without one of the clips simply does without it. Subclasses add what hangs and flaps
  * ({@link #follow}).
  */
@@ -133,6 +133,6 @@ public abstract class CreatureModel<T extends CreatureMob> extends HierarchicalM
     /** What hangs and flaps follows how it moves (ahead, aside, up: smoothed, per tick times 4). Small. */
     protected void follow(T mob, float ahead, float aside, float rise, float age) {}
 
-    /** Which parts show now (a knife drawn for a throw...), every frame, in the /creature viewer too. */
+    /** Which parts show now (a knife drawn for a throw...), every frame, in the /arcanes creature viewer too. */
     protected void shown(T mob) {}
 }

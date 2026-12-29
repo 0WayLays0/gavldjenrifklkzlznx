@@ -50,7 +50,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The base of the addon's own fighting creatures, and what a game master can change about them with /creature (see
+ * The base of the addon's own fighting creatures, and what a game master can change about them with /arcanes creature (see
  * {@link CreatureProfile}). A creature has its moves ({@link MoveDef}): each goes through a wind-up (it shows what is
  * coming), its blow and a recovery, then waits its cooldown; a blow landing during a wind-up breaks it off. The
  * subclass says what each blow does ({@link #onExecuteStart}, {@link #onExecuteTick}); this class runs them, server
@@ -860,7 +860,7 @@ public abstract class CreatureMob extends Monster {
         return Mth.lerp(partial, oGuard, guard);
     }
 
-    /** The clip the /creature viewer plays on this (a copy never added to the world), or null. */
+    /** The clip the /arcanes creature viewer plays on this (a copy never added to the world), or null. */
     @Nullable
     public String previewClip() {
         return previewClip;

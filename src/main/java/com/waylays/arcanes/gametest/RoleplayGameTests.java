@@ -10,9 +10,9 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Server-side checks of the role play and the game masters' tools (once part of Époque RP): a zone trigger goes off
- * for a player in survival, not in creative; every sound /horreur plays exists; every voice of /voix stays a clean,
+ * for a player in survival, not in creative; every sound /arcanes horreur plays exists; every voice of /arcanes voix stays a clean,
  * audible voice (and the deep one is lower); a character's name is kept and shown; a colour filter put on a screen
- * (/ecran) is kept, read and taken off; a character's sheet (/ficheedit) keeps its points.
+ * (/arcanes ecran) is kept, read and taken off; a character's sheet (/arcanes ficheedit) keeps its points.
  */
 @GameTestHolder(ArcanesOublies.MODID)
 @PrefixGameTestTemplate(false)
@@ -20,7 +20,7 @@ public final class RoleplayGameTests {
     private RoleplayGameTests() {}
 
     /**
-     * A character's sheet (/ficheedit, /fiche): points added and taken off line by line, kept within its bounds, saved
+     * A character's sheet (/arcanes ficheedit, /fiche): points added and taken off line by line, kept within its bounds, saved
      * and read back the same; a sheet back to nothing is no longer kept.
      */
     @GameTest(template = "platform")
@@ -100,7 +100,7 @@ public final class RoleplayGameTests {
     }
 
     /**
-     * /declencheur montrer: the zones near a game master go to their game as boxes to draw (one small packet a second,
+     * /arcanes declencheur montrer: the zones near a game master go to their game as boxes to draw (one small packet a second,
      * no longer a flood of dust), with whether each is on; a zone far away is left out.
      */
     @GameTest(template = "platform", skyAccess = true)
@@ -191,8 +191,8 @@ public final class RoleplayGameTests {
 
     /**
      * The new staff and role-play tools: a warp found whatever its capitals and taken; a range read before a text
-     * ("/me 40 ..."); the narration's chat line, which /narration does not write (on the screens only) and /narrationchat
-     * does; /repair to full and to a value; the workshop's durability.
+     * ("/me 40 ..."); the narration's chat line, which /arcanes narration does not write (on the screens only) and /arcanes narrationchat
+     * does; /arcanes repair to full and to a value; the workshop's durability.
      */
     @GameTest(template = "platform", skyAccess = true)
     public static void warpsRangesNarrationAndRepair(GameTestHelper helper) {
@@ -217,7 +217,7 @@ public final class RoleplayGameTests {
         String line = com.waylays.arcanes.rp.horror.HorrorCommands.narrationLine("La pluie tombe.").getString();
         helper.assertTrue(line.contains("[NARRATION] : La pluie tombe."), "the narration reads [NARRATION] : text, not " + line);
 
-        // /narration (and ...alone) is on the screens only; /narrationchat (and ...alone) writes it in the chat
+        // /arcanes narration (and ...alone) is on the screens only; /arcanes narrationchat (and ...alone) writes it in the chat
         java.util.List<net.minecraft.network.chat.Component> chat = new java.util.ArrayList<>();
         net.minecraft.server.level.ServerPlayer reader = new net.neoforged.neoforge.common.util.FakePlayer(helper.getLevel(),
                 new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "narration_reader")) {
@@ -239,27 +239,27 @@ public final class RoleplayGameTests {
         }
         java.util.List<net.minecraft.server.level.ServerPlayer> readers = java.util.List.of(reader);
         com.waylays.arcanes.rp.horror.HorrorCommands.narrateOnScreens(gm, readers, "La pluie tombe.");
-        helper.assertTrue(chat.stream().noneMatch(l -> l.getString().contains("[NARRATION]")), "/narration wrote in the chat: " + chat);
+        helper.assertTrue(chat.stream().noneMatch(l -> l.getString().contains("[NARRATION]")), "/arcanes narration wrote in the chat: " + chat);
         com.waylays.arcanes.rp.horror.HorrorCommands.narrateInChat(gm, readers, "La pluie redouble.");
         helper.assertTrue(chat.stream().anyMatch(l -> l.getString().contains("[NARRATION] : La pluie redouble.")),
-                "/narrationchat did not write in the chat: " + chat);
+                "/arcanes narrationchat did not write in the chat: " + chat);
 
         net.minecraft.world.item.ItemStack sword = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD);
         int max = sword.getMaxDamage();
         sword.setDamageValue(max - 3);
         p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, sword);
         net.minecraft.commands.CommandSourceStack source = p.createCommandSourceStack().withPermission(4).withSuppressedOutput();
-        server.getCommands().performPrefixedCommand(source, "repair 100");
-        helper.assertTrue(p.getMainHandItem().getMaxDamage() - p.getMainHandItem().getDamageValue() == 100, "/repair 100 leaves 100");
-        server.getCommands().performPrefixedCommand(source, "repair full");
-        helper.assertTrue(p.getMainHandItem().getDamageValue() == 0, "/repair full repairs it all");
+        server.getCommands().performPrefixedCommand(source, "arcanes repair 100");
+        helper.assertTrue(p.getMainHandItem().getMaxDamage() - p.getMainHandItem().getDamageValue() == 100, "/arcanes repair 100 leaves 100");
+        server.getCommands().performPrefixedCommand(source, "arcanes repair full");
+        helper.assertTrue(p.getMainHandItem().getDamageValue() == 0, "/arcanes repair full repairs it all");
         helper.succeed();
     }
 
     /**
-     * /ecran: a look put on a player's screen is kept with them for its time, a colour of one's own is read, a wrong
+     * /arcanes ecran: a look put on a player's screen is kept with them for its time, a colour of one's own is read, a wrong
      * colour changes nothing, "aucun" takes it off; black and white leaves no colour; blind is kept too, the white cane
-     * taps and then waits a second, "stop" (and "/ecran stop" for oneself) gives the sight back.
+     * taps and then waits a second, "stop" (and "/arcanes ecran stop" for oneself) gives the sight back.
      */
     @GameTest(template = "platform", skyAccess = true)
     public static void theScreenFilterIsKeptAndTakenOff(GameTestHelper helper) {
@@ -267,21 +267,21 @@ public final class RoleplayGameTests {
         net.minecraft.server.level.ServerPlayer p = net.neoforged.neoforge.common.util.FakePlayerFactory.get(helper.getLevel(),
                 new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "screen_tester"));
         net.minecraft.commands.CommandSourceStack source = p.createCommandSourceStack().withPermission(4).withSuppressedOutput();
-        server.getCommands().performPrefixedCommand(source, "ecran @s sepia 60 30");
+        server.getCommands().performPrefixedCommand(source, "arcanes ecran @s sepia 60 30");
         com.waylays.arcanes.rp.screen.ScreenFilter.Setting s = com.waylays.arcanes.rp.screen.ScreenFilter.current(p);
         helper.assertTrue(s != null && s.look() == com.waylays.arcanes.rp.screen.ScreenFilter.Look.SEPIA && s.force() == 60,
-                "/ecran @s sepia 60 30 is not kept with the player: " + s);
+                "/arcanes ecran @s sepia 60 30 is not kept with the player: " + s);
         long left = s.until() - server.overworld().getGameTime();
-        helper.assertTrue(left > 580 && left <= 600, "/ecran for 30 s leaves " + left + " ticks");
-        server.getCommands().performPrefixedCommand(source, "ecran @s couleur 3366ff");
+        helper.assertTrue(left > 580 && left <= 600, "/arcanes ecran for 30 s leaves " + left + " ticks");
+        server.getCommands().performPrefixedCommand(source, "arcanes ecran @s couleur 3366ff");
         s = com.waylays.arcanes.rp.screen.ScreenFilter.current(p);
         helper.assertTrue(s != null && s.look() == com.waylays.arcanes.rp.screen.ScreenFilter.Look.COULEUR && s.rgb() == 0x3366FF && s.force() == 100
-                && s.until() < 0, "/ecran @s couleur 3366ff gave " + s);
-        server.getCommands().performPrefixedCommand(source, "ecran @s couleur zzzzzz");
+                && s.until() < 0, "/arcanes ecran @s couleur 3366ff gave " + s);
+        server.getCommands().performPrefixedCommand(source, "arcanes ecran @s couleur zzzzzz");
         s = com.waylays.arcanes.rp.screen.ScreenFilter.current(p);
         helper.assertTrue(s != null && s.rgb() == 0x3366FF, "a wrong colour changed the filter: " + s);
-        server.getCommands().performPrefixedCommand(source, "ecran @s aucun");
-        helper.assertTrue(com.waylays.arcanes.rp.screen.ScreenFilter.current(p) == null, "/ecran @s aucun did not take the filter off");
+        server.getCommands().performPrefixedCommand(source, "arcanes ecran @s aucun");
+        helper.assertTrue(com.waylays.arcanes.rp.screen.ScreenFilter.current(p) == null, "/arcanes ecran @s aucun did not take the filter off");
         helper.assertTrue(com.waylays.arcanes.rp.screen.ScreenFilter.parseRgb("#FF8800") == 0xFF8800
                 && com.waylays.arcanes.rp.screen.ScreenFilter.parseRgb("0x00ff00") == 0x00FF00
                 && com.waylays.arcanes.rp.screen.ScreenFilter.parseRgb("12345") == -1, "colours are not read as RRGGBB");
@@ -291,10 +291,10 @@ public final class RoleplayGameTests {
         com.waylays.arcanes.rp.screen.ScreenFilter.Look.COULEUR.settings(0xFF0000, look);
         helper.assertTrue(look[2] == 1 && look[3] == 0 && look[4] == 0, "a colour of one's own is not the one given");
         // Blind: kept like the others; the white cane taps (right click), then waits a second; "stop" gives the sight back
-        server.getCommands().performPrefixedCommand(source, "ecran @s aveugle 70");
+        server.getCommands().performPrefixedCommand(source, "arcanes ecran @s aveugle 70");
         s = com.waylays.arcanes.rp.screen.ScreenFilter.current(p);
         helper.assertTrue(s != null && s.look() == com.waylays.arcanes.rp.screen.ScreenFilter.Look.AVEUGLE && s.force() == 70,
-                "/ecran @s aveugle 70 gave " + s);
+                "/arcanes ecran @s aveugle 70 gave " + s);
         net.minecraft.world.item.ItemStack cane = new net.minecraft.world.item.ItemStack(com.waylays.arcanes.registry.ModItems.CANE.get());
         p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, cane);
         net.minecraft.world.InteractionResult tap = p.gameMode.useItem(p, helper.getLevel(), cane, net.minecraft.world.InteractionHand.MAIN_HAND);
@@ -302,11 +302,11 @@ public final class RoleplayGameTests {
         helper.assertTrue(p.getCooldowns().isOnCooldown(cane.getItem()), "the white cane does not wait after a tap");
         tap = p.gameMode.useItem(p, helper.getLevel(), cane, net.minecraft.world.InteractionHand.MAIN_HAND);
         helper.assertTrue(!tap.consumesAction(), "the white cane tapped twice at once: " + tap);
-        server.getCommands().performPrefixedCommand(source, "ecran @s stop");
-        helper.assertTrue(com.waylays.arcanes.rp.screen.ScreenFilter.current(p) == null, "/ecran @s stop did not give the sight back");
-        server.getCommands().performPrefixedCommand(source, "ecran @s rouge");
-        server.getCommands().performPrefixedCommand(source, "ecran stop");
-        helper.assertTrue(com.waylays.arcanes.rp.screen.ScreenFilter.current(p) == null, "/ecran stop did not clear one's own screen");
+        server.getCommands().performPrefixedCommand(source, "arcanes ecran @s stop");
+        helper.assertTrue(com.waylays.arcanes.rp.screen.ScreenFilter.current(p) == null, "/arcanes ecran @s stop did not give the sight back");
+        server.getCommands().performPrefixedCommand(source, "arcanes ecran @s rouge");
+        server.getCommands().performPrefixedCommand(source, "arcanes ecran stop");
+        helper.assertTrue(com.waylays.arcanes.rp.screen.ScreenFilter.current(p) == null, "/arcanes ecran stop did not clear one's own screen");
         helper.succeed();
     }
 
@@ -362,7 +362,7 @@ public final class RoleplayGameTests {
     }
 
     /**
-     * The effects of the consequences (/seteffetconséquence): a lasting one is on the player as long as they carry the
+     * The effects of the consequences (/arcanes seteffetconséquence): a lasting one is on the player as long as they carry the
      * consequence, at the highest level two of them give, comes back when it is taken away, and goes when the last one
      * is healed; one with seconds is given once, when the consequence is given; a stronger effect from elsewhere is
      * left as it is; none shows particles.
@@ -524,17 +524,31 @@ public final class RoleplayGameTests {
         var bleeding = com.waylays.arcanes.rp.medical.Consequences.Kind.HEMORRAGIE;
         var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
         try {
-            healer.setItemInHand(hand, new net.minecraft.world.item.ItemStack(com.waylays.arcanes.registry.ModItems.NEEDLE.get(), 3));
+            healer.setItemInHand(hand, new net.minecraft.world.item.ItemStack(com.waylays.arcanes.registry.ModItems.NEEDLE.get()));
             helper.assertTrue(!com.waylays.arcanes.rp.medical.Care.start(healer, healer), "the needle was worked with and there was no wound");
             data.add(healer.getUUID(), wounds, "", "tester");
             helper.assertTrue(com.waylays.arcanes.rp.medical.Care.start(healer, healer), "the needle did not open its minigame");
             helper.assertTrue(!com.waylays.arcanes.rp.medical.Care.start(healer, healer), "a second one opened over the first");
             com.waylays.arcanes.metier.MetierService.finishForTest(healer, .1f, false);
-            helper.assertTrue(data.carries(healer.getUUID(), wounds) && healer.getMainHandItem().getCount() == 3, "a failed stitching healed, or used the needle");
+            helper.assertTrue(data.carries(healer.getUUID(), wounds) && healer.getMainHandItem().getDamageValue() == 1, "a failed stitching healed, or did not wear the needle");
             helper.assertTrue(com.waylays.arcanes.rp.medical.Care.start(healer, healer), "the needle did not open its minigame again");
             com.waylays.arcanes.metier.MetierService.finishForTest(healer, .9f, false);
             helper.assertTrue(!data.carries(healer.getUUID(), wounds), "the wound sewn is still open");
-            helper.assertTrue(healer.getMainHandItem().getCount() == 2, "the needle was not used up once: " + healer.getMainHandItem().getCount() + " left");
+            helper.assertTrue(healer.getMainHandItem().getDamageValue() == 2 && healer.getMainHandItem().getMaxDamage() == 5,
+                    "the needle was not worn once more: " + healer.getMainHandItem().getDamageValue() + " of " + healer.getMainHandItem().getMaxDamage());
+            for (int i = 0; i < 3; i++) {
+                data.add(healer.getUUID(), wounds, "", "tester");
+                helper.assertTrue(com.waylays.arcanes.rp.medical.Care.start(healer, healer), "the needle did not serve five times");
+                com.waylays.arcanes.metier.MetierService.finishForTest(healer, .9f, false);
+            }
+            helper.assertTrue(healer.getMainHandItem().isEmpty(), "the needle served more than five times");
+            // The scalpel: internal damage healed, a cut to sew in its place
+            var internal = com.waylays.arcanes.rp.medical.Consequences.Kind.DOMMAGES_INTERNES;
+            net.minecraft.world.item.ItemStack scalpel = new net.minecraft.world.item.ItemStack(com.waylays.arcanes.registry.ModItems.SCALPEL.get());
+            helper.assertTrue(scalpel.getMaxDamage() == 15, "the scalpel serves " + scalpel.getMaxDamage() + " times");
+            data.add(healer.getUUID(), internal, "", "tester");
+            helper.assertTrue(com.waylays.arcanes.rp.medical.Consequences.heal(healer, healer, scalpel), "the scalpel did not heal internal damage");
+            helper.assertTrue(!data.carries(healer.getUUID(), internal) && data.carries(healer.getUUID(), wounds), "the scalpel left no cut to sew");
             // The bandage on someone else: only the bleeding, and only near them
             data.add(hurt.getUUID(), wounds, "", "tester");
             data.add(hurt.getUUID(), bleeding, "", "tester");
@@ -558,6 +572,27 @@ public final class RoleplayGameTests {
         helper.succeed();
     }
 
+    /** /arcanes attributs: a base value set, kept through death, put back; one that does not exist refused. */
+    @GameTest(template = "platform", skyAccess = true)
+    public static void attributesAreSetAndKept(GameTestHelper helper) {
+        var p = net.neoforged.neoforge.common.util.FakePlayerFactory.get(helper.getLevel(),
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "attributes_tester"));
+        var again = net.neoforged.neoforge.common.util.FakePlayerFactory.get(helper.getLevel(),
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "attributes_again"));
+        var armor = net.minecraft.world.entity.ai.attributes.Attributes.ARMOR;
+        var id = armor.unwrapKey().orElseThrow().location();
+        double usual = p.getAttribute(armor).getBaseValue();
+        helper.assertTrue(com.waylays.arcanes.rp.attributes.PlayerAttributes.lines(p).size() > 60, "only "
+                + com.waylays.arcanes.rp.attributes.PlayerAttributes.lines(p).size() + " attributes are listed");
+        helper.assertTrue(com.waylays.arcanes.rp.attributes.PlayerAttributes.set(p, id, 12.0) && p.getAttribute(armor).getBaseValue() == 12, "the armour was not set");
+        helper.assertTrue(!com.waylays.arcanes.rp.attributes.PlayerAttributes.set(p, com.waylays.arcanes.ArcanesOublies.id("nothing"), 1.0), "an attribute that does not exist was set");
+        com.waylays.arcanes.rp.attributes.PlayerAttributes.onClone(new net.neoforged.neoforge.event.entity.player.PlayerEvent.Clone(again, p, true));
+        helper.assertTrue(again.getAttribute(armor).getBaseValue() == 12, "the armour set was lost with death");
+        com.waylays.arcanes.rp.attributes.PlayerAttributes.set(p, id, null);
+        helper.assertTrue(p.getAttribute(armor).getBaseValue() == usual, "the armour was not put back");
+        helper.succeed();
+    }
+
     @GameTest(template = "platform", skyAccess = true)
     public static void staffCommandsNeedAnOperator(GameTestHelper helper) {
         net.minecraft.server.MinecraftServer server = helper.getLevel().getServer();
@@ -574,25 +609,25 @@ public final class RoleplayGameTests {
         for (String gone : new String[] {"dire", "do", "desc", "examiner"}) {
             helper.assertTrue(root.getChild(gone) == null, "/" + gone + " should be gone");
         }
-        helper.assertTrue(root.getChild("horreur").getChild("ballon") == null, "/horreur ballon should be gone");
-        helper.assertTrue(root.getChild("peur").getChild("jauge") == null, "/peur jauge should be gone");
+        helper.assertTrue(root.getChild("arcanes").getChild("horreur").getChild("ballon") == null, "/arcanes horreur ballon should be gone");
+        helper.assertTrue(root.getChild("arcanes").getChild("peur").getChild("jauge") == null, "/arcanes peur jauge should be gone");
         for (String gm : new String[] {"narration", "narrationalone", "narrationchat", "narrationchatalone", "horreur", "peur", "ecrire",
                 "declencheur", "voix", "ecran", "arme", "vitesse", "hp", "voir", "pseudos", "invsee", "repair", "back", "warp", "warplist", "warpgrp",
-                "setwarp", "delwarp", "meule", "piege", "marchesurleau", "creature",
+                "setwarp", "delwarp", "meule", "piege", "piège", "marchesurleau", "creature", "sorts", "metiers", "metier", "attributs", "hologramme", "void", "ec", "vitessefly",
+                "ficheedit", "pardonrunes", "taille", "porter", "qui", "nom",
                 "setconsequence", "setconséquence", "setitemconsequence", "setitemconséquence", "seteffetconsequence", "seteffetconséquence"}) {
-            com.mojang.brigadier.tree.CommandNode<net.minecraft.commands.CommandSourceStack> n = root.getChild(gm);
-            helper.assertTrue(n != null, "/" + gm + " is missing");
-            helper.assertTrue(!n.canUse(player), "/" + gm + " is open to a player who is not an operator");
-            helper.assertTrue(n.canUse(staff), "/" + gm + " is refused to an operator");
+            com.mojang.brigadier.tree.CommandNode<net.minecraft.commands.CommandSourceStack> n = root.getChild("arcanes").getChild(gm);
+            helper.assertTrue(n != null, "/arcanes " + gm + " is missing");
+            helper.assertTrue(root.getChild(gm) == null || gm.equals("taille") || gm.equals("porter"), "/" + gm + " is still there without /arcanes");
+            helper.assertTrue(!n.canUse(player), "/arcanes " + gm + " is open to a player who is not an operator");
+            helper.assertTrue(n.canUse(staff), "/arcanes " + gm + " is refused to an operator");
         }
-        // Open roots with the staff's parts below them
-        for (String[] part : new String[][] {{"arcanes", "sorts"}, {"arcanes", "metiers"}, {"rp", "qui"}, {"rp", "nom"}}) {
-            com.mojang.brigadier.tree.CommandNode<net.minecraft.commands.CommandSourceStack> n = root.getChild(part[0]).getChild(part[1]);
-            helper.assertTrue(n != null && !n.canUse(player) && n.canUse(staff), "/" + part[0] + " " + part[1] + " is not for the staff only");
-        }
+        // What a hologram or a trigger kept from before the commands moved still works
+        helper.assertTrue(com.waylays.arcanes.rp.OpCommands.current(server, "/ecran @s stop").equals("arcanes ecran @s stop"), "an old command is not brought up to date");
+        helper.assertTrue(com.waylays.arcanes.rp.OpCommands.current(server, "give @s stone").equals("give @s stone"), "a command of the game was changed");
         helper.assertTrue(root.getChild("porter").getChild("lacher").canUse(player), "/porter lacher is for every player");
         // /taille alone shows one's own size; changing one is the staff's
-        server.getCommands().performPrefixedCommand(player, "taille @s 60");
+        server.getCommands().performPrefixedCommand(player, "arcanes taille @s 60");
         helper.assertTrue(com.waylays.arcanes.rp.size.Sizes.of(p) != 60, "a player who is not an operator changed a size");
 
         // The music player

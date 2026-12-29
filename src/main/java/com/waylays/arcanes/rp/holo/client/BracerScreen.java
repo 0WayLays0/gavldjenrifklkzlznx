@@ -310,7 +310,7 @@ final class BracerScreen extends Screen {
                 switch (i) {
                     case 0 -> run("tp " + who);
                     case 1 -> run("tp " + who + " " + own);
-                    case 2 -> leaveFor("invsee " + who);
+                    case 2 -> leaveFor("arcanes invsee " + who);
                     case 3 -> {
                         run("effect give " + who + " minecraft:instant_health 1 20 true");
                         run("effect give " + who + " minecraft:saturation 1 20 true");
@@ -326,14 +326,14 @@ final class BracerScreen extends Screen {
         switch (tab) {
             case 0 -> grid(new String[]{"t.holo", "t.creature", "t.trigger", "t.arm", "t.effects", "t.speak", "t.screen", "t.warp"}, i -> {
                 switch (i) {
-                    case 0 -> leaveFor("hologramme");
-                    case 1 -> leaveFor("creature");
-                    case 2 -> leaveFor("declencheur");
-                    case 3 -> leaveFor("arme");
-                    case 4 -> leaveFor("seteffetconsequence");
-                    case 5 -> write("/narration ");
-                    case 6 -> write("/ecran ");
-                    default -> write("/warp ");
+                    case 0 -> leaveFor("arcanes hologramme");
+                    case 1 -> leaveFor("arcanes creature");
+                    case 2 -> leaveFor("arcanes declencheur");
+                    case 3 -> leaveFor("arcanes arme");
+                    case 4 -> leaveFor("arcanes seteffetconsequence");
+                    case 5 -> write("/arcanes narration ");
+                    case 6 -> write("/arcanes ecran ");
+                    default -> write("/arcanes warp ");
                 }
             });
             case 1 -> players(me);
@@ -344,8 +344,8 @@ final class BracerScreen extends Screen {
                 case 3 -> "effect give @s minecraft:instant_health 1 20 true";
                 case 4 -> "effect give @s minecraft:night_vision infinite 0 true";
                 case 5 -> "effect clear @s";
-                case 6 -> "vitessefly 3";
-                default -> "vitessefly normale";
+                case 6 -> "arcanes vitessefly 3";
+                default -> "arcanes vitessefly normale";
             }));
             default -> grid(new String[]{"w.day", "w.night", "w.clear", "w.rain", "w.storm", "w.items", "w.dusk", "w.dawn"}, i -> run(switch (i) {
                 case 0 -> "time set day";

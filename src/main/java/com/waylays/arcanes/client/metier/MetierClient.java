@@ -38,6 +38,7 @@ public final class MetierClient {
             case BANDAGE -> new BandageGame(start, difficulty, seed, subject, tool, inputs, heading, sub, perfectAt, criticalBelow);
             case MORTAR -> new MortarGame(start, difficulty, seed, subject, tool, inputs, heading, sub, perfectAt, criticalBelow);
             case DOSE -> new DoseGame(start, difficulty, seed, subject, tool, inputs, heading, sub, perfectAt, criticalBelow);
+            case FIRE -> new FireGame(start, difficulty, seed, subject, tool, inputs, heading, sub, perfectAt, criticalBelow);
         };
     }
 

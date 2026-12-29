@@ -28,7 +28,7 @@ import java.util.regex.Pattern;
  * against it everything a screen sends ({@link #sanitize}: unknown settings dropped, numbers kept within their bounds,
  * ids that do not exist replaced by the default), so that nothing a client sends can go past what a form allows.
  *
- * <p>The kinds of the first version (typed as "son rire", "attendre 3"... after /declencheur action) are read into
+ * <p>The kinds of the first version (typed as "son rire", "attendre 3"... after /arcanes declencheur action) are read into
  * this by {@link #fromLegacy}, so that old worlds and the old commands keep working.
  */
 public final class TriggerActions {
@@ -173,7 +173,7 @@ public final class TriggerActions {
         add("ecran", "ecran", List.of("filtre", "force", "duree_ecran", "?cible", "rayon"), choice("filtre", ScreenFilter.Look.NOIR_ET_BLANC.id, looks),
                 text(Type.TEXT, "rgb", "FF2222", 7).when("filtre", ScreenFilter.Look.COULEUR.id), slider("force", 100, 1, 100, 1, "pct"),
                 num("duree_ecran", 30, 0, 86400, 5, "s"), target(), radius());
-        // Fear (the game masters' tools of /horreur)
+        // Fear (the game masters' tools of /arcanes horreur)
         for (String timed : new String[] {"brouillard", "coupure", "sang", "peur", "tremblement"}) {
             add(timed, "peur", List.of("duree", "?cible", "rayon"), num("duree", 8, 1, 600, 1, "s"), target(), radius());
         }

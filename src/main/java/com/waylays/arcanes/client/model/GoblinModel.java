@@ -8,7 +8,7 @@ import net.minecraft.client.model.geom.ModelPart;
  * (weighted by its speed), the idle laid over everything, the wind-up and the blow of whichever move it is making, a
  * flinch when hurt, and its fall when it dies (nothing else then, and its head no longer follows what it looks at). The
  * mesh (GoblinMesh) carries the throwing knives in the left fist: one for a throw or a pin, three fanned for a fan,
- * shown only while they are in hand (in the /creature viewer, while the clip of a throw, a pin or a fan plays).
+ * shown only while they are in hand (in the /arcanes creature viewer, while the clip of a throw, a pin or a fan plays).
  */
 public class GoblinModel extends CreatureModel<Goblin> {
     private final ModelPart leftKnife;

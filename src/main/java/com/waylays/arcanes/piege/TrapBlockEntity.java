@@ -39,7 +39,7 @@ import java.util.Optional;
 import java.util.Random;
 
 /**
- * A trap at work: what /piege set on it, where it is in its round (sprung {@code phase} ticks ago, or at rest), how
+ * A trap at work: what /arcanes piege set on it, where it is in its round (sprung {@code phase} ticks ago, or at rest), how
  * long before it can be sprung again, and when it last struck each one standing in it.
  */
 public class TrapBlockEntity extends BlockEntity {

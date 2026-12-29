@@ -1,10 +1,9 @@
-package com.waylays.arcanes.spells.cosmos;
+package com.waylays.arcanes.spells.chronomancy;
 
 import com.waylays.arcanes.entity.cosmos.TimeLoop;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.spells.AutoSpellConfig;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
-import io.redspace.ironsspellbooks.api.spells.CastType;
 import io.redspace.ironsspellbooks.api.spells.SpellAnimations;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.Utils;
@@ -22,11 +21,11 @@ import java.util.List;
  * to where it stood when the loop closed, and the blows it took meanwhile strike it again.
  */
 @AutoSpellConfig
-public class TimeLoopSpell extends CosmosSpell {
+public class TimeLoopSpell extends ChronomancySpell {
     public static final int RANGE = 24;
 
     public TimeLoopSpell() {
-        super("time_loop", SpellRarity.RARE, 5, 30, CastType.INSTANT, SpellAnimations.CHARGE_RAISED_HAND);
+        super("time_loop", SpellRarity.RARE, 5, 30, SpellAnimations.CHARGE_RAISED_HAND);
         this.manaCostPerLevel = 5;
         this.baseSpellPower = 3;
         this.spellPowerPerLevel = 1;
@@ -39,7 +38,7 @@ public class TimeLoopSpell extends CosmosSpell {
     }
 
     @Override
-    public List<MutableComponent> getUniqueInfo(int spellLevel, LivingEntity caster) {
+    protected List<MutableComponent> info(int spellLevel, LivingEntity caster) {
         return List.of(
                 Component.translatable("ui.arcanes_oublies.loops", loops(spellLevel), Utils.timeFromTicks(TimeLoop.PERIOD, 1)),
                 Component.translatable("ui.arcanes_oublies.loop_sting", Utils.stringTruncation(getPower(spellLevel, caster), 1)),

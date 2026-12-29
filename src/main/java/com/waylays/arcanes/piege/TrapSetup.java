@@ -10,7 +10,7 @@ import net.minecraft.network.codec.StreamCodec;
 import java.util.List;
 
 /**
- * What a game master set on a trap with /piege: its damage (health points, 2 is a heart; -1: the trap's own), and the
+ * What a game master set on a trap with /arcanes piege: its damage (health points, 2 is a heart; -1: the trap's own), and the
  * effects it may give whoever it catches, each with its chance (a {@link Proc}: an effect of the game or of a mod, or
  * one of the workshop's own: "*feu" sets alight, "*gel" freezes, "*foudre" calls lightning, "*recul" throws back;
  * {@code power} its level, {@code seconds} how long it lasts).

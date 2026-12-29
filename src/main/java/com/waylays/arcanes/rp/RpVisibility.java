@@ -14,7 +14,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Seen by one only (/voir): a character can choose who sees them; for everyone else they are not in the world at all
+ * Seen by one only (/arcanes voir): a character can choose who sees them; for everyone else they are not in the world at all
  * (taken out of their game, so neither drawn nor heard, nor can they be struck), and what they say reaches only those
  * who see them. Shown again, they are put back in everyone's world.
  */

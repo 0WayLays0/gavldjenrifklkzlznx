@@ -70,7 +70,7 @@ public final class ChronomancyGameTests {
                 count++;
             }
         }
-        helper.assertTrue(count == 4, "expected 4 Chronomancy spells, found " + count);
+        helper.assertTrue(count == 5, "expected 5 Chronomancy spells, found " + count);
         helper.succeed();
     }
 

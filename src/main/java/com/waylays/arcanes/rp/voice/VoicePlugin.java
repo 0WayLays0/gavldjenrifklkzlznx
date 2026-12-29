@@ -12,9 +12,9 @@ import de.maxhenkel.voicechat.api.events.MicrophonePacketEvent;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * With Simple Voice Chat (only loaded if it is installed): a voice put on with /voix (the masked caller, a demon, a
+ * With Simple Voice Chat (only loaded if it is installed): a voice put on with /arcanes voix (the masked caller, a demon, a
  * clown...) replaces the speaker's own before anyone hears it, Époque RP's phones and radios included (it is done
- * first); and the voice of someone seen by a few players only (/voir) reaches only them (that is done last, once the
+ * first); and the voice of someone seen by a few players only (/arcanes voir) reaches only them (that is done last, once the
  * others have taken the voice where they send it).
  */
 @ForgeVoicechatPlugin

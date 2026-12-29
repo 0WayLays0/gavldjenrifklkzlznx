@@ -1,5 +1,6 @@
 package com.waylays.arcanes.umbra;
 
+import com.waylays.arcanes.rp.OpCommands;
 import net.minecraft.world.effect.MobEffectInstance;
 import com.waylays.arcanes.registry.ModEffects;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -26,8 +27,8 @@ import java.util.List;
  * Whom the void answers to: the staff, and those they name (for an event, for a character there is only one of). It is far too
  * strong for anyone else, who can neither make its scrolls, nor find them, nor cast from one they were handed.
  * <p>
- * {@code /void donner <joueurs>}, {@code /void retirer <joueurs>}, {@code /void liste}: what is given stays through death.
- * {@code /void peur <joueurs> <secondes>}: they are afraid, with no one there.
+ * {@code /arcanes void donner <joueurs>}, {@code /arcanes void retirer <joueurs>}, {@code /arcanes void liste}: what is given stays through death.
+ * {@code /arcanes void peur <joueurs> <secondes>}: they are afraid, with no one there.
  */
 @EventBusSubscriber(modid = ArcanesOublies.MODID)
 public final class VoidBearers {
@@ -64,7 +65,7 @@ public final class VoidBearers {
 
     @SubscribeEvent
     public static void onCommands(RegisterCommandsEvent event) {
-        event.getDispatcher().register(Commands.literal("void").requires(s -> s.hasPermission(2))
+        OpCommands.op(event.getDispatcher(), Commands.literal("void").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("donner").then(Commands.argument("joueurs", EntityArgument.players()).executes(c -> name(c.getSource(), EntityArgument.getPlayers(c, "joueurs"), true))))
                 .then(Commands.literal("retirer").then(Commands.argument("joueurs", EntityArgument.players()).executes(c -> name(c.getSource(), EntityArgument.getPlayers(c, "joueurs"), false))))
                 .then(Commands.literal("peur").then(Commands.argument("joueurs", EntityArgument.players()).then(Commands.argument("secondes", IntegerArgumentType.integer(0, 3600))

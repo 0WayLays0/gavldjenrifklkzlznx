@@ -1,5 +1,6 @@
 package com.waylays.arcanes.rp.arms;
 
+import com.waylays.arcanes.rp.OpCommands;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.rp.RpConfig;
 import net.minecraft.ChatFormatting;
@@ -59,7 +60,7 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * The weapons' workshop, for game masters: /arme opens it on the item in hand (its name, its lore, any stats of the game
+ * The weapons' workshop, for game masters: /arcanes arme opens it on the item in hand (its name, its lore, any stats of the game
  * or of a mod, its enchantments at any level, whether it is unbreakable and shines, its chance effects, and its raw
  * data, NBT, to edit as text). Only ever the item in hand. The chance effects themselves: on a weapon, rolled when it
  * strikes; on armour (or anything held), when its bearer is struck.
@@ -89,7 +90,7 @@ public final class Arms {
 
     @SubscribeEvent
     public static void onCommands(RegisterCommandsEvent event) {
-        event.getDispatcher().register(Commands.literal("arme").requires(s -> s.hasPermission(RpConfig.get(RpConfig.HORROR_PERMISSION, 2)))
+        OpCommands.op(event.getDispatcher(), Commands.literal("arme").requires(s -> s.hasPermission(RpConfig.get(RpConfig.HORROR_PERMISSION, 2)))
                 .executes(c -> {
                     ServerPlayer p = c.getSource().getPlayerOrException();
                     if (p.getMainHandItem().isEmpty()) {

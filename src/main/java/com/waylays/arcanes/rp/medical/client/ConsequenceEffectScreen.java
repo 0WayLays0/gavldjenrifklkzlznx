@@ -19,7 +19,7 @@ import java.util.Locale;
 
 /**
  * The effects each kind of consequence puts on the player who carries it, for the game masters
- * ({@code /seteffetconséquence}): the kinds down the left (with how many effects each gives), the chosen kind's
+ * ({@code /arcanes seteffetconséquence}): the kinds down the left (with how many effects each gives), the chosen kind's
  * effects on the right (each with its level, its seconds and when it starts; its ✕ takes it away), and under them what
  * adds one: the effect (picked from every effect of the game and of the mods, searched by name), its level, its seconds
  * (0: as long as the consequence is carried; more: once), and how long the consequence is carried before it starts.

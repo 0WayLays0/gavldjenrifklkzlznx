@@ -1,6 +1,8 @@
 package com.waylays.arcanes.metier;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.waylays.arcanes.ArcanesOublies;
 import com.waylays.arcanes.metier.MetierDefs.Def;
 import com.waylays.arcanes.metier.MetierDefs.Game;
@@ -11,6 +13,7 @@ import com.waylays.arcanes.metier.MetierDefs.Reward;
 import com.waylays.arcanes.metier.MetierDefs.Tool;
 import com.waylays.arcanes.rp.medical.Care;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -109,7 +112,7 @@ public final class MetierService {
             if (Grindstone.wants(player, state) && !(player.isCreative() && player.isShiftKeyDown())) {
                 cancel(event);
                 if (event.getHand() == InteractionHand.MAIN_HAND && !SESSIONS.containsKey(player.getUUID())) {
-                    Grindstone.start(player, level, pos, state);
+                    Grindstone.start(player, level, pos, state, false);
                 }
             }
             return;
@@ -122,7 +125,7 @@ public final class MetierService {
         if (event.getHand() != InteractionHand.MAIN_HAND) {
             return;
         }
-        // A reserved trade, for the players given it only (/metier)
+        // A reserved trade, for the players given it only (/arcanes metier)
         if (!MetierAccess.allowed(player, def)) {
             player.displayClientMessage(Component.translatable("metier.arcanes_oublies.access.denied", def.name).withStyle(ChatFormatting.RED), true);
             return;
@@ -246,11 +249,10 @@ public final class MetierService {
         for (int i = 0; i < def.recipes.size(); i++) {
             Recipe r = def.recipes.get(i);
             List<ItemStack> inputs = new ArrayList<>();
-            List<Boolean> have = new ArrayList<>();
             for (Ingredient in : r.inputs) {
-                inputs.add(new ItemStack(MetierDefs.item(in.item), in.count));
-                have.add(count(player.getInventory(), MetierDefs.item(in.item)) >= in.count);
+                inputs.add(MetierDefs.stack(in, level.registryAccess()));
             }
+            List<Boolean> have = Purse.of(player, r).have;
             ItemStack partial = r.partial.isEmpty() ? ItemStack.EMPTY : MetierDefs.stack(r.partial.get(0), Math.max(1, r.partial.get(0).max),
                     level.registryAccess());
             ItemStack perfect = r.perfect.isEmpty() ? partial : MetierDefs.stack(r.perfect.get(0), Math.max(1, r.perfect.get(0).max),
@@ -281,11 +283,9 @@ public final class MetierService {
             return;
         }
         Recipe r = def.recipes.get(pick.recipe());
-        for (Ingredient in : r.inputs) {
-            if (count(player.getInventory(), MetierDefs.item(in.item)) < in.count) {
-                player.displayClientMessage(Component.translatable("metier.arcanes_oublies.missing").withStyle(ChatFormatting.RED), true);
-                return;
-            }
+        if (!Purse.of(player, r).all()) {
+            player.displayClientMessage(Component.translatable("metier.arcanes_oublies.missing").withStyle(ChatFormatting.RED), true);
+            return;
         }
         long wait = Math.max(cooldownLeft(player, def.id, level), cooldownLeft(player, def.id + "#" + pick.recipe(), level));
         if (wait > 0) {
@@ -300,7 +300,7 @@ public final class MetierService {
         }
         List<ItemStack> inputs = new ArrayList<>();
         for (Ingredient in : r.inputs) {
-            inputs.add(new ItemStack(MetierDefs.item(in.item), in.count));
+            inputs.add(MetierDefs.stack(in, level.registryAccess()));
         }
         ItemStack subject = r.perfect.isEmpty() ? (r.partial.isEmpty() ? new ItemStack(state.getBlock().asItem())
                 : MetierDefs.stack(r.partial.get(0), 1, level.registryAccess())) : MetierDefs.stack(r.perfect.get(0), 1, level.registryAccess());
@@ -310,27 +310,64 @@ public final class MetierService {
                 subject, tool == null ? ItemStack.EMPTY : held.copyWithCount(1), inputs, r.name, def.name, (float) def.perfectAt, (float) def.criticalBelow);
     }
 
-    private static int count(Inventory inv, Item item) {
-        int n = 0;
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            ItemStack s = inv.getItem(i);
-            if (s.is(item)) {
-                n += s.getCount();
-            }
-        }
-        return n;
-    }
+    /**
+     * What a player has of a recipe's ingredients: which are there in full, and what would be taken from each slot. The
+     * ones asked for as they are made are counted first, and a plain one is taken from plain items before made ones.
+     */
+    private static final class Purse {
+        final List<Boolean> have = new ArrayList<>();
+        private final int[] taken;
+        private final Inventory inv;
 
-    private static void take(Inventory inv, Item item, int count) {
-        for (int i = 0; i < inv.getContainerSize() && count > 0; i++) {
-            ItemStack s = inv.getItem(i);
-            if (s.is(item)) {
-                int n = Math.min(count, s.getCount());
-                s.shrink(n);
-                count -= n;
-            }
+        private Purse(Inventory inv) {
+            this.inv = inv;
+            this.taken = new int[inv.getContainerSize()];
         }
-        inv.setChanged();
+
+        static Purse of(ServerPlayer player, Recipe r) {
+            Purse p = new Purse(player.getInventory());
+            Boolean[] found = new Boolean[r.inputs.size()];
+            for (int pass = 0; pass < 2; pass++) {
+                for (int i = 0; i < found.length; i++) {
+                    Ingredient in = r.inputs.get(i);
+                    boolean made = in.components != null && !in.components.isEmpty();
+                    if (made == (pass == 0)) {
+                        found[i] = p.reserve(in, MetierDefs.stack(in, player.registryAccess()), made);
+                    }
+                }
+            }
+            p.have.addAll(List.of(found));
+            return p;
+        }
+
+        private boolean reserve(Ingredient in, ItemStack asked, boolean made) {
+            if (asked.isEmpty()) {
+                return false;
+            }
+            int left = in.count;
+            for (int pass = made ? 1 : 0; pass < 2 && left > 0; pass++) {
+                for (int i = 0; i < taken.length && left > 0; i++) {
+                    ItemStack s = inv.getItem(i);
+                    if (MetierDefs.serves(s, in, asked) && (pass == 1 || s.getComponentsPatch().isEmpty())) {
+                        int n = Math.min(left, s.getCount() - taken[i]);
+                        taken[i] += n;
+                        left -= n;
+                    }
+                }
+            }
+            return left <= 0;
+        }
+
+        boolean all() {
+            return !have.contains(false);
+        }
+
+        void take() {
+            for (int i = 0; i < taken.length; i++) {
+                inv.getItem(i).shrink(taken[i]);
+            }
+            inv.setChanged();
+        }
     }
 
     // ---------------------------------------------------------------- the result
@@ -341,8 +378,13 @@ public final class MetierService {
             return;
         }
         SESSIONS.remove(player.getUUID());
-        if (Grindstone.ID.equals(s.def())) {
+        if (Grindstone.ID.equals(s.def()) || Grindstone.STONE_ID.equals(s.def())) {
             Grindstone.settle(player, s.id(), s.level(), s.pos(), s.state(), s.tool(), result.score(), result.critical(),
+                    System.currentTimeMillis() - s.started() < MIN_MILLIS, Grindstone.STONE_ID.equals(s.def()));
+            return;
+        }
+        if (Campfires.ID.equals(s.def())) {
+            Campfires.settle(player, s.id(), s.level(), s.pos(), s.state(), result.score(), result.critical(),
                     System.currentTimeMillis() - s.started() < MIN_MILLIS);
             return;
         }
@@ -422,15 +464,12 @@ public final class MetierService {
             return null;
         }
         Recipe r = def.recipes.get(index);
-        for (Ingredient in : r.inputs) {
-            if (count(player.getInventory(), MetierDefs.item(in.item)) < in.count) {
-                return null;
-            }
+        Purse purse = Purse.of(player, r);
+        if (!purse.all()) {
+            return null;
         }
         if (outcome != Outcome.CRITICAL || r.loseInputsOnFail) {
-            for (Ingredient in : r.inputs) {
-                take(player.getInventory(), MetierDefs.item(in.item), in.count);
-            }
+            purse.take();
         }
         List<Reward> rewards = switch (outcome) {
             case PERFECT -> r.perfect;
@@ -531,11 +570,7 @@ public final class MetierService {
     public static void onCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("arcanes").then(Commands.literal("metiers")
                 .requires(s -> s.hasPermission(PERMISSION))
-                .executes(ctx -> {
-                    ServerPlayer p = ctx.getSource().getPlayerOrException();
-                    PacketDistributor.sendToPlayer(p, new MetierNet.Editor(MetierDefs.toJson(MetierDefs.get())));
-                    return 1;
-                })
+                .executes(MetierService::openEditor)
                 .then(Commands.literal("recharger").executes(ctx -> {
                     MetierDefs.load();
                     ctx.getSource().sendSuccess(() -> Component.translatable("metier.arcanes_oublies.reloaded", MetierDefs.all().size()), true);
@@ -546,6 +581,12 @@ public final class MetierService {
                             ServerPlayer p = ctx.getSource().getPlayerOrException();
                             return regenerate(ctx.getSource().getServer(), p, IntegerArgumentType.getInteger(ctx, "rayon"), ctx.getSource());
                         })))));
+    }
+
+    /** /arcanes metiers, or /arcanes metier alone: the trades' editor. */
+    static int openEditor(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        PacketDistributor.sendToPlayer(ctx.getSource().getPlayerOrException(), new MetierNet.Editor(MetierDefs.toJson(MetierDefs.get())));
+        return 1;
     }
 
     /** Every worked-out deposit given back (or those within {@code radius} of {@code around}). */
@@ -638,8 +679,13 @@ public final class MetierService {
         if (!Grindstone.wants(player, state)) {
             return false;
         }
-        Grindstone.start(player, level, pos, state);
+        Grindstone.start(player, level, pos, state, false);
         return SESSIONS.containsKey(player.getUUID());
+    }
+
+    /** Uses what the player holds with the whetstone in their other hand (tests); true if its minigame started. */
+    public static boolean whetForTest(ServerPlayer player) {
+        return Grindstone.whet(player) && SESSIONS.containsKey(player.getUUID());
     }
 
     public static int sessionOf(ServerPlayer player) {

@@ -2935,7 +2935,7 @@ public final class GoblinAnimations {
             .build();
     }
 
-    /** Every clip by name, in order (the model plays them by name; the /creature viewer lists them). The plain strike's blow is "STRIKE". */
+    /** Every clip by name, in order (the model plays them by name; the /arcanes creature viewer lists them). The plain strike's blow is "STRIKE". */
     public static final Map<String, AnimationDefinition> ALL = all();
 
     private static Map<String, AnimationDefinition> all() {

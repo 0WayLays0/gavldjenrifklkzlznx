@@ -32,17 +32,17 @@ import java.util.function.Consumer;
 /**
  * The client test's part for the role play and the game masters' tools (once part of Époque RP): a character's name,
  * an action and a roll in the chat; the tools of fear on oneself (a whisper, blood, fog, fear, a narration);
- * words written on a wall; a colour filter on the screen (/ecran: black and white, sepia, off), then blind (an anvil
- * and the cane light the outlines up), then /ecran stop; body heat (/ecran chaleur, then chaleur_aveugle, four creatures in
- * front: warm, cold, burning), then /ecran stop; a size of 100 cm (the hitbox with it); the weapons' workshop on a sword with chance effects; health set by /hp;
- * the character's sheet (/ficheedit: its +1 and -1 kept and shown; /fiche: shown as kept); the medical system (/setconséquence,
- * /setitemconséquence, /seteffetconséquence and a fracture's slowness on its carrier, a bandage healing with a right click,
+ * words written on a wall; a colour filter on the screen (/arcanes ecran: black and white, sepia, off), then blind (an anvil
+ * and the cane light the outlines up), then /arcanes ecran stop; body heat (/arcanes ecran chaleur, then chaleur_aveugle, four creatures in
+ * front: warm, cold, burning), then /arcanes ecran stop; a size of 100 cm (the hitbox with it); the weapons' workshop on a sword with chance effects; health set by /arcanes hp;
+ * the character's sheet (/arcanes ficheedit: its +1 and -1 kept and shown; /fiche: shown as kept); the medical system (/arcanes setconséquence,
+ * /arcanes setitemconséquence, /arcanes seteffetconséquence and a fracture's slowness on its carrier, a bandage healing with a right click,
  * /conséquence).
  * One step every few ticks.
  */
 final class RoleplaySmoke {
     private static final int TICKS_PER_STEP = 12;
-    /** The creatures summoned to be seen by their heat (/ecran chaleur), sent away after. */
+    /** The creatures summoned to be seen by their heat (/arcanes ecran chaleur), sent away after. */
     private static final String HEAT_TAG = "arcanes_heat_smoke";
     private static final List<Consumer<Minecraft>> STEPS = new ArrayList<>();
     private static int step = -1;
@@ -114,16 +114,16 @@ final class RoleplaySmoke {
             if (team == null || team.getNameTagVisibility() != net.minecraft.world.scores.Team.Visibility.NEVER) {
                 fail.accept("the names over the heads are not hidden by default");
             }
-            command(mc, "voix masque");
-            command(mc, "voix normale");
-            command(mc, "horreur son @s rire");
-            command(mc, "horreur murmure @s Tu flotteras aussi...");
+            command(mc, "arcanes voix masque");
+            command(mc, "arcanes voix normale");
+            command(mc, "arcanes horreur son @s rire");
+            command(mc, "arcanes horreur murmure @s Tu flotteras aussi...");
         });
-        STEPS.add(mc -> command(mc, "horreur sang @s 12"));
-        STEPS.add(mc -> command(mc, "horreur brouillard @s 30"));
-        STEPS.add(mc -> command(mc, "horreur peur @s 6"));
+        STEPS.add(mc -> command(mc, "arcanes horreur sang @s 12"));
+        STEPS.add(mc -> command(mc, "arcanes horreur brouillard @s 30"));
+        STEPS.add(mc -> command(mc, "arcanes horreur peur @s 6"));
         STEPS.add(mc -> {
-            command(mc, "horreur stop @s");
+            command(mc, "arcanes horreur stop @s");
             HorrorClient.effect(new HorrorNet.Effect("narration", 200, "La pluie tombait sur la ville depuis trois jours.", 0, 0, 0));
         });
         STEPS.add(mc -> {
@@ -137,30 +137,30 @@ final class RoleplaySmoke {
                 p.level().addFreshEntity(w);
             });
         });
-        // The game masters' colour filter on one's own screen (/ecran): it shows through the screen's shader, then goes
-        STEPS.add(mc -> command(mc, "ecran @s noir_et_blanc"));
+        // The game masters' colour filter on one's own screen (/arcanes ecran): it shows through the screen's shader, then goes
+        STEPS.add(mc -> command(mc, "arcanes ecran @s noir_et_blanc"));
         STEPS.add(mc -> {
             if (ScreenFilterClient.shown() < .5f || !ScreenFilterClient.working()) {
-                fail.accept("/ecran noir_et_blanc does not show (" + ScreenFilterClient.shown() + ", shader working: " + ScreenFilterClient.working() + ")");
+                fail.accept("/arcanes ecran noir_et_blanc does not show (" + ScreenFilterClient.shown() + ", shader working: " + ScreenFilterClient.working() + ")");
             }
             ClientSmokeTest.shot(mc, "ecran", "ecran_noir_et_blanc");
-            command(mc, "ecran @s sepia 80 30");
+            command(mc, "arcanes ecran @s sepia 80 30");
         });
         STEPS.add(mc -> {
             ClientSmokeTest.shot(mc, "ecran", "ecran_sepia");
-            command(mc, "ecran @s aucun");
+            command(mc, "arcanes ecran @s aucun");
         });
         STEPS.add(mc -> {
             if (ScreenFilterClient.shown() > .4f) {
-                fail.accept("/ecran aucun did not take the filter off (" + ScreenFilterClient.shown() + ")");
+                fail.accept("/arcanes ecran aucun did not take the filter off (" + ScreenFilterClient.shown() + ")");
             }
-            command(mc, "ecran @s aveugle");
+            command(mc, "arcanes ecran @s aveugle");
             command(mc, "item replace entity @s weapon.mainhand with arcanes_oublies:cane");
         });
         // Blind: all black, sounds light up the outlines round where they rang (an anvil falling, the white cane's tap)
         STEPS.add(mc -> {
             if (BlindScreen.shown() < .5f) {
-                fail.accept("/ecran aveugle does not darken the screen (" + BlindScreen.shown() + ")");
+                fail.accept("/arcanes ecran aveugle does not darken the screen (" + BlindScreen.shown() + ")");
             }
             // Played by the world (as the player's own sounds are), so taken even where there is no sound device (CI)
             mc.level.playSound(mc.player, mc.player.getX() + 3, mc.player.getY(), mc.player.getZ() + 1, net.minecraft.sounds.SoundEvents.ANVIL_LAND,
@@ -179,11 +179,11 @@ final class RoleplaySmoke {
         });
         STEPS.add(mc -> {
             ClientSmokeTest.shot(mc, "ecran", "ecran_aveugle_2");
-            command(mc, "ecran stop");
+            command(mc, "arcanes ecran stop");
         });
         STEPS.add(mc -> {
             if (BlindScreen.shown() > .4f) {
-                fail.accept("/ecran stop did not give the sight back (" + BlindScreen.shown() + ")");
+                fail.accept("/arcanes ecran stop did not give the sight back (" + BlindScreen.shown() + ")");
             }
             // Body heat: four creatures standing still in front (warm-blooded, a villager and a pig; cold, a husk; burning, a strider)
             server(mc, p -> {
@@ -203,19 +203,19 @@ final class RoleplaySmoke {
                     }
                 }
             });
-            command(mc, "ecran @s chaleur");
+            command(mc, "arcanes ecran @s chaleur");
         });
         STEPS.add(mc -> {
             if (ThermalScreen.shown() < .5f || !ThermalScreen.working() || ThermalScreen.bodies() < 3) {
-                fail.accept("/ecran chaleur does not show the warm bodies (" + ThermalScreen.shown() + ", working: " + ThermalScreen.working()
+                fail.accept("/arcanes ecran chaleur does not show the warm bodies (" + ThermalScreen.shown() + ", working: " + ThermalScreen.working()
                         + ", bodies: " + ThermalScreen.bodies() + ")");
             }
             ClientSmokeTest.shot(mc, "ecran", "ecran_chaleur");
-            command(mc, "ecran @s chaleur_aveugle");
+            command(mc, "arcanes ecran @s chaleur_aveugle");
         });
         STEPS.add(mc -> {
             if (BlindScreen.shown() < .5f || ThermalScreen.shown() < .5f || ThermalScreen.bodies() < 3) {
-                fail.accept("/ecran chaleur_aveugle is not blind with the warm bodies (blind " + BlindScreen.shown() + ", heat " + ThermalScreen.shown()
+                fail.accept("/arcanes ecran chaleur_aveugle is not blind with the warm bodies (blind " + BlindScreen.shown() + ", heat " + ThermalScreen.shown()
                         + ", bodies: " + ThermalScreen.bodies() + ")");
             }
             mc.level.playSound(mc.player, mc.player.getX() + 3, mc.player.getY(), mc.player.getZ() + 1, net.minecraft.sounds.SoundEvents.ANVIL_LAND,
@@ -223,11 +223,11 @@ final class RoleplaySmoke {
         });
         STEPS.add(mc -> {
             ClientSmokeTest.shot(mc, "ecran", "ecran_chaleur_aveugle");
-            command(mc, "ecran stop");
+            command(mc, "arcanes ecran stop");
         });
         STEPS.add(mc -> {
             if (BlindScreen.shown() > .4f || ThermalScreen.shown() > .4f) {
-                fail.accept("/ecran stop did not take the heat off (blind " + BlindScreen.shown() + ", heat " + ThermalScreen.shown() + ")");
+                fail.accept("/arcanes ecran stop did not take the heat off (blind " + BlindScreen.shown() + ", heat " + ThermalScreen.shown() + ")");
             }
             server(mc, p -> p.serverLevel().getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(net.minecraft.world.entity.Mob.class),
                     m -> m.getTags().contains(HEAT_TAG)).forEach(net.minecraft.world.entity.Entity::discard));
@@ -236,13 +236,13 @@ final class RoleplaySmoke {
             if (!RpService.closesEyes("/me ferme lentement... non: Il ferme les yeux") || RpService.closesEyes("ferme la porte")) {
                 fail.accept("closed eyes are not told apart in /me");
             }
-            command(mc, "taille @s 100");
+            command(mc, "arcanes taille @s 100");
         });
         STEPS.add(mc -> {
             if (Math.abs(mc.player.getBbHeight() - 1.0f) > .05f) {
                 fail.accept("at 100 cm the player is " + mc.player.getBbHeight() + " blocks tall");
             }
-            command(mc, "taille @s normale");
+            command(mc, "arcanes taille @s normale");
             server(mc, p -> {
                 ItemStack sword = new ItemStack(Items.IRON_SWORD);
                 sword.set(Arms.PROCS.get(), List.of(new Proc("*feu", 5, 1, 4, false, false), new Proc("minecraft:poison", 10, 2, 5, false, false)));
@@ -266,7 +266,7 @@ final class RoleplaySmoke {
             server(mc, p -> {
                 Body.setHealth(p, 40);
                 if (Math.abs(p.getMaxHealth() - 40) > .01f) {
-                    fail.accept("/hp 40 gave " + p.getMaxHealth() + " health");
+                    fail.accept("/arcanes hp 40 gave " + p.getMaxHealth() + " health");
                 }
                 Body.setHealth(p, 20);
                 p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
@@ -290,12 +290,12 @@ final class RoleplaySmoke {
                 p.removeEffect(net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getHolder(com.waylays.arcanes.ArcanesOublies.id(other)).orElseThrow());
             }
         }));
-        // The character's sheet: /ficheedit opens it with its buttons, each press is kept and shown; /fiche shows it as kept
+        // The character's sheet: /arcanes ficheedit opens it with its buttons, each press is kept and shown; /fiche shows it as kept
         int forge = Fiches.index("forge"), purete = Fiches.index("purete");
-        STEPS.add(mc -> command(mc, "ficheedit " + mc.player.getGameProfile().getName()));
+        STEPS.add(mc -> command(mc, "arcanes ficheedit " + mc.player.getGameProfile().getName()));
         STEPS.add(mc -> {
             if (!(mc.screen instanceof FicheScreen sheet) || !sheet.editing()) {
-                fail.accept("/ficheedit did not open the sheet with its buttons (" + mc.screen + ")");
+                fail.accept("/arcanes ficheedit did not open the sheet with its buttons (" + mc.screen + ")");
                 return;
             }
             sheet.press(forge, 1);
@@ -317,7 +317,7 @@ final class RoleplaySmoke {
             ClientSmokeTest.shot(mc, "fiche", "fiche");
             mc.setScreen(null);
         });
-        // The medical system: /setconséquence gives a bleeding with its note, /setitemconséquence shows a named paper that
+        // The medical system: /arcanes setconséquence gives a bleeding with its note, /arcanes setitemconséquence shows a named paper that
         // heals it, a right click with that paper heals it (one used), /conséquence shows the player's own (none left)
         var bleeding = com.waylays.arcanes.rp.medical.Consequences.Kind.HEMORRAGIE;
         ItemStack bandage = new ItemStack(Items.PAPER, 3);
@@ -330,11 +330,11 @@ final class RoleplaySmoke {
                         new com.waylays.arcanes.rp.medical.Consequences.Effect("minecraft:slowness", 2, 0));
                 p.setItemInHand(InteractionHand.MAIN_HAND, bandage.copy());
             });
-            command(mc, "setconséquence " + mc.player.getGameProfile().getName());
+            command(mc, "arcanes setconséquence " + mc.player.getGameProfile().getName());
         });
         STEPS.add(mc -> {
             if (!(mc.screen instanceof com.waylays.arcanes.rp.medical.client.ConsequenceScreen screen) || !screen.editing()) {
-                fail.accept("/setconséquence did not open the consequences with the game masters' tools (" + mc.screen + ")");
+                fail.accept("/arcanes setconséquence did not open the consequences with the game masters' tools (" + mc.screen + ")");
                 return;
             }
             net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.waylays.arcanes.rp.medical.Consequences.Edit(mc.player.getUUID(),
@@ -347,19 +347,19 @@ final class RoleplaySmoke {
                 fail.accept("the consequences given were not shown (" + mc.screen + ")");
             }
             ClientSmokeTest.shot(mc, "consequences", "setconsequence");
-            command(mc, "setitemconséquence");
+            command(mc, "arcanes setitemconséquence");
         });
         STEPS.add(mc -> {
             if (!(mc.screen instanceof com.waylays.arcanes.rp.medical.client.CureScreen screen) || screen.count(bleeding.ordinal()) < 1) {
-                fail.accept("/setitemconséquence did not show the bandage healing the bleeding (" + mc.screen + ")");
+                fail.accept("/arcanes setitemconséquence did not show the bandage healing the bleeding (" + mc.screen + ")");
             }
             ClientSmokeTest.shot(mc, "consequences", "setitemconsequence");
-            command(mc, "seteffetconséquence");
+            command(mc, "arcanes seteffetconséquence");
         });
         STEPS.add(mc -> {
             if (!(mc.screen instanceof com.waylays.arcanes.rp.medical.client.ConsequenceEffectScreen screen)
                     || screen.count(com.waylays.arcanes.rp.medical.Consequences.Kind.FRACTURE.ordinal()) < 1) {
-                fail.accept("/seteffetconséquence did not show the fracture's slowness (" + mc.screen + ")");
+                fail.accept("/arcanes seteffetconséquence did not show the fracture's slowness (" + mc.screen + ")");
             }
             ClientSmokeTest.shot(mc, "consequences", "seteffetconsequence");
             mc.setScreen(null);

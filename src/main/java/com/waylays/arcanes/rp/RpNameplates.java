@@ -8,7 +8,7 @@ import net.minecraft.world.scores.Team;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * The names over the heads hidden for everyone (/pseudos cacher): every player is put in a team whose names are never
+ * The names over the heads hidden for everyone (/arcanes pseudos cacher): every player is put in a team whose names are never
  * shown, which the game itself honours on every client (with or without this mod, and for what other mods hang on the
  * name, such as Essential's); the clients with this mod are told as well.
  */

@@ -5,7 +5,6 @@ import com.waylays.arcanes.entity.cosmos.AsteroidBelt;
 import com.waylays.arcanes.entity.cosmos.BlackHole;
 import com.waylays.arcanes.entity.cosmos.CaptivePlanet;
 import com.waylays.arcanes.entity.cosmos.PocketMoon;
-import com.waylays.arcanes.entity.cosmos.ResetCharge;
 import com.waylays.arcanes.entity.cosmos.RiddenComet;
 import com.waylays.arcanes.entity.cosmos.StarLion;
 import com.waylays.arcanes.entity.cosmos.TimeLoop;
@@ -85,7 +84,7 @@ public final class CosmosGameTests {
                 count++;
             }
         }
-        helper.assertTrue(count == 9, "expected 9 Cosmos spells, found " + count);
+        helper.assertTrue(count == 7, "expected 7 Cosmos spells, found " + count);
         helper.assertTrue(new ItemStack(ModItems.CODEX_OUT_OF_TIME.get()).getItem() instanceof SpellBook, "the Codex Out of Time is not a spellbook");
         helper.assertTrue(new ItemStack(Items.CLOCK).is(ModSchools.COSMOS_FOCUS), "clocks are not the school's focus");
         helper.succeed();
@@ -231,27 +230,6 @@ public final class CosmosGameTests {
         helper.runAfterDelay(25 + BlackHole.COLLAPSE_TICKS + 4, () -> {
             helper.assertTrue(hurt(foe), "the black hole did not strike");
             helper.assertTrue(!hurt(caster), "the black hole hurt its caster");
-            GameTestSetup.clearLeftovers(helper);
-            helper.succeed();
-        });
-    }
-
-    /** At zero the charge restores the caster's health and sends the foe back where it stood, hurt. */
-    @GameTest(template = "platform", setupTicks = GameTestSetup.TICKS, skyAccess = true, batch = "cosmos_reset", timeoutTicks = ResetCharge.COUNTDOWN + 60)
-    public static void resetChargeRestoresAndSendsBack(GameTestHelper helper) {
-        Villager caster = caster(helper, 1.5, 1.5);
-        Vindicator foe = foe(helper, 4.5, 4.5);
-        Vec3 start = foe.position();
-        ResetCharge.set(helper.getLevel(), caster, ModSpells.RESET_CHARGE.get(), 1, helper.absoluteVec(new Vec3(3.5, 2, 3.5)), 10, 4);
-        helper.runAfterDelay(10, () -> caster.hurt(helper.getLevel().damageSources().generic(), 6));
-        helper.runAfterDelay(20, () -> {
-            Vec3 away = helper.absoluteVec(new Vec3(7.5, 2, 7.5));
-            foe.teleportTo(helper.getLevel(), away.x, away.y, away.z, Set.of(), 0, 0);
-        });
-        helper.runAfterDelay(ResetCharge.COUNTDOWN + 5, () -> {
-            helper.assertTrue(caster.getHealth() >= caster.getMaxHealth() - .01f, "the caster's health was not restored (" + caster.getHealth() + ")");
-            helper.assertTrue(hurt(foe), "the reset did not strike the vindicator");
-            helper.assertTrue(!foe.isAlive() || foe.position().distanceTo(start) < 1.5, "the vindicator was not sent back where it stood");
             GameTestSetup.clearLeftovers(helper);
             helper.succeed();
         });

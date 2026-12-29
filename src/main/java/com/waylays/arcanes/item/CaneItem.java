@@ -15,7 +15,7 @@ import net.minecraft.world.level.Level;
 import java.util.List;
 
 /**
- * A white cane: used (right click), it taps the ground at one's feet. Those around hear it, and a blind player (/ecran
+ * A white cane: used (right click), it taps the ground at one's feet. Those around hear it, and a blind player (/arcanes ecran
  * ... aveugle) sees its wave draw the outlines of what is around, farther than other sounds (rp/screen/client/BlindScreen).
  * Then it has to wait {@link #COOLDOWN} ticks, as the game shows on the item.
  */

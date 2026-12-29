@@ -32,7 +32,7 @@ public final class ArcanesConfig {
                 .defineInRange("arcaneDomeMarks", 6, 3, 12);
         DOME_LOCK_MINUTES = builder
                 .comment("The Arcane Dome's price: for how long, in real minutes (it runs on while the player is away), its caster can use no",
-                        "magic at all once it rises (fighting moves stay). Never in creative; /pardonrunes lifts it. 0 turns it off.")
+                        "magic at all once it rises (fighting moves stay). Never in creative; /arcanes pardonrunes lifts it. 0 turns it off.")
                 .defineInRange("arcaneDomeLockMinutes", 10.0, 0, 1440);
         builder.pop();
         SPEC = builder.build();

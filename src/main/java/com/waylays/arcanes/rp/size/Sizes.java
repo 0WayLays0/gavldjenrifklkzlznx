@@ -1,5 +1,6 @@
 package com.waylays.arcanes.rp.size;
 
+import com.waylays.arcanes.rp.OpCommands;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -102,8 +103,9 @@ public final class Sizes {
     @SubscribeEvent
     public static void onCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("taille")
-                .executes(Sizes::own)
-                .then(Commands.argument("joueurs", EntityArgument.players()).requires(s -> s.hasPermission(RpConfig.get(RpConfig.HORROR_PERMISSION, 2)))
+                .executes(Sizes::own));
+        OpCommands.op(event.getDispatcher(), Commands.literal("taille").requires(s -> s.hasPermission(RpConfig.get(RpConfig.HORROR_PERMISSION, 2)))
+                .then(Commands.argument("joueurs", EntityArgument.players())
                         .then(Commands.literal("normale").executes(c -> apply(c, NORMAL)))
                         .then(Commands.argument("cm", IntegerArgumentType.integer(MIN, MAX)).executes(c -> apply(c, IntegerArgumentType.getInteger(c, "cm"))))));
     }
