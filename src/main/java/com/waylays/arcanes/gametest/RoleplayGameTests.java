@@ -697,45 +697,48 @@ public final class RoleplayGameTests {
                 new com.waylays.arcanes.rp.lootbox.LootBoxes.Up(op, dim, at, (int) v[0], v[1], ""));
         java.util.function.Supplier<com.waylays.arcanes.rp.lootbox.LootBoxes.Info> info = () -> com.waylays.arcanes.rp.lootbox.LootBoxes.get(level.getServer()).all().stream()
                 .filter(i -> i.pos().equals(at)).findFirst().orElse(null);
-        helper.assertTrue(info.get() != null, "the list does not know it");
-        act.accept("add", new double[] {0, 0});
-        helper.assertTrue(info.get().entries() == 0, "a mere player edited it");
-        level.getServer().getPlayerList().op(gm.getGameProfile());
-        try {
+        // Known once its place has ticked
+        helper.runAfterDelay(3, () -> {
+            helper.assertTrue(info.get() != null, "the list does not know it");
             act.accept("add", new double[] {0, 0});
-            act.accept("add", new double[] {1, 0});
-            act.accept("chance", new double[] {1, 0});
-            act.accept("every", new double[] {0, 600});
-            helper.assertTrue(info.get().entries() == 2 && info.get().every() == 600, "the list is not up to date: " + info.get());
-            helper.assertTrue(level.getBlockState(at).getValue(com.waylays.arcanes.rp.lootbox.LootBoxBlock.FULL), "it does not show that it is full");
-            // Twice round: taken, empty, then new again
-            for (int round = 0; round < 2; round++) {
-                net.minecraft.world.inventory.AbstractContainerMenu menu = com.waylays.arcanes.rp.lootbox.LootBoxes.menu(gm, at);
-                helper.assertTrue(menu != null, "it does not open (round " + round + ")");
-                int found = -1, things = 0;
-                for (int i = 0; i < 27; i++) {
-                    if (menu.getSlot(i).hasItem()) {
-                        found = i;
-                        things++;
+            helper.assertTrue(info.get().entries() == 0, "a mere player edited it");
+            level.getServer().getPlayerList().op(gm.getGameProfile());
+            try {
+                act.accept("add", new double[] {0, 0});
+                act.accept("add", new double[] {1, 0});
+                act.accept("chance", new double[] {1, 0});
+                act.accept("every", new double[] {0, 600});
+                helper.assertTrue(info.get().entries() == 2 && info.get().every() == 600, "the list is not up to date: " + info.get());
+                helper.assertTrue(level.getBlockState(at).getValue(com.waylays.arcanes.rp.lootbox.LootBoxBlock.FULL), "it does not show that it is full");
+                // Twice round: taken, empty, then new again
+                for (int round = 0; round < 2; round++) {
+                    net.minecraft.world.inventory.AbstractContainerMenu menu = com.waylays.arcanes.rp.lootbox.LootBoxes.menu(gm, at);
+                    helper.assertTrue(menu != null, "it does not open (round " + round + ")");
+                    int found = -1, things = 0;
+                    for (int i = 0; i < 27; i++) {
+                        if (menu.getSlot(i).hasItem()) {
+                            found = i;
+                            things++;
+                        }
                     }
+                    helper.assertTrue(things == 1, "one thing is sure and one never there, and it holds " + things);
+                    helper.assertTrue(menu.getSlot(found).getItem().getHoverName().getString().equals("Relique"), "it is not the very thing that was put in it");
+                    helper.assertTrue(!menu.getSlot((found + 1) % 27).mayPlace(blade), "things can be put in it");
+                    menu.quickMoveStack(gm, found);
+                    helper.assertTrue(!menu.getSlot(found).hasItem(), "it cannot be taken");
+                    menu.removed(gm);
+                    helper.assertTrue(com.waylays.arcanes.rp.lootbox.LootBoxes.menu(gm, at) == null, "it opens though it is empty");
+                    helper.assertTrue(!level.getBlockState(at).getValue(com.waylays.arcanes.rp.lootbox.LootBoxBlock.FULL), "it still shows as full");
+                    com.waylays.arcanes.rp.lootbox.LootBoxes.pass(601);
+                    ((com.waylays.arcanes.rp.lootbox.LootBoxBlockEntity) level.getBlockEntity(at)).due();
+                    helper.assertTrue(level.getBlockState(at).getValue(com.waylays.arcanes.rp.lootbox.LootBoxBlock.FULL), "it did not fill again");
                 }
-                helper.assertTrue(things == 1, "one thing is sure and one never there, and it holds " + things);
-                helper.assertTrue(menu.getSlot(found).getItem().getHoverName().getString().equals("Relique"), "it is not the very thing that was put in it");
-                helper.assertTrue(!menu.getSlot((found + 1) % 27).mayPlace(blade), "things can be put in it");
-                menu.quickMoveStack(gm, found);
-                helper.assertTrue(!menu.getSlot(found).hasItem(), "it cannot be taken");
-                menu.removed(gm);
-                helper.assertTrue(com.waylays.arcanes.rp.lootbox.LootBoxes.menu(gm, at) == null, "it opens though it is empty");
-                helper.assertTrue(!level.getBlockState(at).getValue(com.waylays.arcanes.rp.lootbox.LootBoxBlock.FULL), "it still shows as full");
-                com.waylays.arcanes.rp.lootbox.LootBoxes.pass(601);
-                ((com.waylays.arcanes.rp.lootbox.LootBoxBlockEntity) level.getBlockEntity(at)).due();
-                helper.assertTrue(level.getBlockState(at).getValue(com.waylays.arcanes.rp.lootbox.LootBoxBlock.FULL), "it did not fill again");
+                level.removeBlock(at, false);
+                helper.assertTrue(info.get() == null, "it is still in the list once gone");
+            } finally {
+                level.getServer().getPlayerList().deop(gm.getGameProfile());
             }
-            level.removeBlock(at, false);
-            helper.assertTrue(info.get() == null, "it is still in the list once gone");
-        } finally {
-            level.getServer().getPlayerList().deop(gm.getGameProfile());
-        }
-        helper.succeed();
+            helper.succeed();
+        });
     }
 }

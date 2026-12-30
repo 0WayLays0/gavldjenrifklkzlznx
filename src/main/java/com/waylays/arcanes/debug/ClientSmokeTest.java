@@ -1213,10 +1213,10 @@ public final class ClientSmokeTest {
                     }
                 });
                 com.waylays.arcanes.compat.epicfight.EfBody.mostFollowed();
-                mc.player.connection.sendCommand("cast @s irons_spellbooks:fireball 1");
+                mc.player.connection.sendCommand("front".equals(moveTurn[1]) ? "cast @s irons_spellbooks:fireball 1" : "cast @s irons_spellbooks:fire_breath 1");
             } else if (since == 36) {
                 float followed = com.waylays.arcanes.compat.epicfight.EfBody.mostFollowed();
-                log("cast: Epic Fight's arms followed the caster's pose up to {}", followed);
+                log("cast: Epic Fight's arms followed the caster's pose up to {}, the game's body drawn {} times so far", followed, com.waylays.arcanes.compat.epicfight.EfBody.left());
                 if (followed < .9f) {
                     failures.incrementAndGet();
                     ArcanesOublies.LOGGER.error("[SmokeTest] FAIL the arms Epic Fight draws do not cast ({})", followed);

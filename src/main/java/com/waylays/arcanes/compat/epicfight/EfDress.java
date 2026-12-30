@@ -45,7 +45,7 @@ public final class EfDress {
             return mesh;
         }
         if (SEEN.add(mesh)) {
-            com.waylays.arcanes.ArcanesOublies.LOGGER.info("Armour of Epic Fight's worn over a machine, its parts: {}", mesh.getPartEntry());
+            com.waylays.arcanes.ArcanesOublies.LOGGER.info("[SmokeTest] Armour of Epic Fight's worn over a machine, its parts: {}", mesh.getPartEntry());
         }
         for (Object entry : mesh.getPartEntry()) {
             if (entry instanceof Map.Entry<?, ?> part && part.getValue() instanceof MeshPart p && !p.isHidden() && gone(String.valueOf(part.getKey()).toLowerCase(Locale.ROOT).replace("_", ""))) {

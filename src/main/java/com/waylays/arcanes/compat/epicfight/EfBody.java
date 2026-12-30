@@ -53,6 +53,8 @@ public final class EfBody {
     private static final Map<Integer, Eased> EASED = new HashMap<>();
     /** The most either arm has followed a caster's animation since last asked (for the client test). */
     private static float most;
+    /** How many times the body was left to the game's own model for an animation. */
+    private static int left;
 
     private EfBody() {}
 
@@ -111,7 +113,16 @@ public final class EfBody {
 
     /** Whether a caster's animation moves more than the arms can tell: the legs, or the whole of them. */
     private static boolean whole(AbstractClientPlayer player) {
-        return moved(player, "rightLeg") || moved(player, "leftLeg") || moved(player, "body");
+        return far(player, "rightLeg", TransformType.ROTATION, .45f) || far(player, "leftLeg", TransformType.ROTATION, .45f) || far(player, "body", TransformType.ROTATION, .3f)
+                || far(player, "body", TransformType.POSITION, .2f);
+    }
+
+    private static boolean far(AbstractClientPlayer player, String part, TransformType what, float than) {
+        if (!(player instanceof IAnimatedPlayer animated)) {
+            return false;
+        }
+        Vec3f got = animated.playerAnimator_getAnimation().get3DTransform(part, what, Vec3f.ZERO);
+        return Math.abs(got.getX()) > than || Math.abs(got.getY()) > than || Math.abs(got.getZ()) > than;
     }
 
     /**
@@ -123,6 +134,7 @@ public final class EfBody {
         boolean kept = !(player == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson()) && !whole(player);
         if (!kept) {
             most = Math.max(most, 1);
+            left++;
         }
         return kept;
     }
@@ -188,6 +200,10 @@ public final class EfBody {
             Quaternionf turn = from.getNormalizedRotation(new Quaternionf()).slerp(to.getNormalizedRotation(new Quaternionf()), w);
             poses[id].load(OpenMatrix4f.importFromMojangMatrix(new Matrix4f().translation(place).rotate(turn)));
         }
+    }
+
+    public static int left() {
+        return left;
     }
 
     /** How far an arm has followed a caster's animation at most (0 to 1) since last asked: for the client test. */
