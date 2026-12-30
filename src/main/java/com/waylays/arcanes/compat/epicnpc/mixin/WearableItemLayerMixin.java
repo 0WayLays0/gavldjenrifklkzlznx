@@ -26,7 +26,7 @@ public abstract class WearableItemLayerMixin {
     @Inject(method = LAYER, at = @At("HEAD"), remap = false, require = 0)
     private void arcanes$whoseArmour(LivingEntityPatch<?> patch, LivingEntity entity, HumanoidArmorLayer<?, ?, ?> layer, PoseStack ps, MultiBufferSource buffer, int light, OpenMatrix4f[] poses,
                                      float bob, float yRot, float xRot, float partialTicks, CallbackInfo ci) {
-        EfDress.begins(entity);
+        EfDress.begins(patch, entity);
     }
 
     @Inject(method = LAYER, at = @At("RETURN"), remap = false, require = 0)
@@ -38,5 +38,10 @@ public abstract class WearableItemLayerMixin {
     @ModifyVariable(method = {"renderArmor", "renderGlint", "renderTrim"}, at = @At("HEAD"), argsOnly = true, remap = false, require = 0)
     private SkinnedMesh arcanes$openArmour(SkinnedMesh mesh) {
         return EfDress.opened(mesh);
+    }
+
+    @ModifyVariable(method = {"renderArmor", "renderGlint", "renderTrim"}, at = @At("HEAD"), argsOnly = true, remap = false, require = 0)
+    private OpenMatrix4f[] arcanes$foldedArmour(OpenMatrix4f[] poses) {
+        return EfDress.folded(poses);
     }
 }
