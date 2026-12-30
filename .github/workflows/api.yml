@@ -1,0 +1,51 @@
+name: Epic Fight's API
+
+# Lists the methods of the Epic Fight and Player Animator classes the bridge (compat/epicfight) hooks into, from the jars the
+# build depends on, for the version named in gradle.properties: they move between its versions. Only by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      signatures:
+        description: Classes to list (simple names)
+        default: ""
+      code:
+        description: Classes to list with their code
+        default: ""
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle121-api-${{ runner.os }}
+          restore-keys: |
+            gradle121-efclient-${{ runner.os }}-
+            gradle121-${{ runner.os }}-
+      - name: List
+        env:
+          SIGNATURES: ${{ inputs.signatures }}
+          CODE: ${{ inputs.code }}
+        run: |
+          chmod +x gradlew
+          ./gradlew dependencies --configuration compileClasspath -Parcanes.epicnpc=true --console=plain > deps.txt 2>&1 || tail -20 deps.txt
+          for jar in $(find ~/.gradle/caches -name "*.jar" \( -iname "*epic-fight*" -o -iname "*player-animation*" -o -iname "*playeranimat*" -o -iname "irons_spellbooks*" \) ! -name "*sources*" | sort -u); do
+            unzip -Z1 "$jar" > names.txt
+            for mode in SIGNATURES CODE; do
+              for c in ${!mode}; do
+                for f in $(grep -E "(^|/)$c\.class$" names.txt); do
+                  echo "=== $mode $(basename "$jar") $f"
+                  if [ $mode = CODE ]; then javap -p -c -cp "$jar" "$(echo "${f%.class}" | tr / .)"; else javap -p -cp "$jar" "$(echo "${f%.class}" | tr / .)"; fi
+                done
+              done
+            done
+          done
