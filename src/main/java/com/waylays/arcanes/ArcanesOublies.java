@@ -40,6 +40,8 @@ public class ArcanesOublies {
         ModEntities.ENTITIES.register(modBus);
         ModEffects.EFFECTS.register(modBus);
         ModSounds.SOUNDS.register(modBus);
+        // The addon that was a mod of its own; its schools and things are in the creative pages that follow
+        com.waylays.arcanes.merge.MergedAddon.start(modBus, container);
         ModCreativeTabs.TABS.register(modBus);
         // The traps (/arcanes piege)
         com.waylays.arcanes.piege.Pieges.register(modBus);

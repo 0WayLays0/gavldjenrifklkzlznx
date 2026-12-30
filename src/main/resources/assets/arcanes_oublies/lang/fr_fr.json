@@ -4479,5 +4479,7 @@
   "rp.arcanes_oublies.lootbox.time.s": "%s s",
   "rp.arcanes_oublies.lootbox.time.m": "%s min",
   "rp.arcanes_oublies.lootbox.time.h": "%s h %s",
-  "rp.arcanes_oublies.lootbox.time.d": "%s j %s h"
+  "rp.arcanes_oublies.lootbox.time.d": "%s j %s h",
+  "itemGroup.arcanes_oublies.objets": "Eclipse : objets et artefacts",
+  "itemGroup.arcanes_oublies.creatures": "Eclipse : créatures"
 }

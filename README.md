@@ -1692,6 +1692,21 @@ changée passe aussi par `/arcanes voir` et par le téléphone. Avec une version
 Les voix durent jusqu'au redémarrage du serveur. Permissions : `horreurPermission` et `voixPermission` (2 par défaut)
 dans `serverconfig/arcanes_oublies-roleplay-server.toml`.
 
+## L'addon « Eclipse : Addon », fusionné dans le mod
+
+Les magies et les créatures de l'addon du serveur (version 4.0.0) font maintenant partie du mod, avec l'accord de son créateur. **Retirez l'ancien
+fichier de l'addon du dossier `mods`** : le jeu refuse de démarrer avec les deux.
+
+- `/eveil`, ses menus, ses touches et ses autres commandes marchent comme avant. Les mondes et les réglages faits avec l'addon continuent
+  (les objets, les blocs et les créatures gardent leurs noms `eclipse_magies:` et `eclipse_creatures:`).
+- **Page des sorts** : ses 11 écoles (Pollux, Phantasma, Causalité, Transfiguration, Foudre noire, Lune d'argent, Magma, Encre, Amour, Objets
+  éveillés, Mycélius) suivent celles du mod, avec leurs grimoires **refaits dans le même style que les autres**.
+- **Page « objets et artefacts »** : stations, soin, outils du staff, armes, artefacts, anneaux, sacoches, pièges et blocs, ceux des deux mods ensemble.
+- **Page « créatures »** : le spawneur et les œufs de toutes les créatures.
+
+Le build prend l'addon tel quel dans `addon/` (voir `mergedAddon` dans `build.gradle`) ; `merge/MergedAddon` le démarre.
+Les prises de voix qu'il utilise sont citées dans `CREDITS_eclipse_creatures.txt`, dans le jar.
+
 ## Incanter avec Epic Fight
 
 En mode combat d'Epic Fight, les **incantations d'Iron's Spells** (et tous les gestes de ce mod) se voient : les bras du corps qu'il dessine

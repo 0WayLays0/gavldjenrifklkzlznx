@@ -186,8 +186,7 @@ public final class CreativeTabFilter {
     /** How many spells the school has (every school: all of the addon's). */
     private static int spells(@Nullable ModCreativeTabs.Section section) {
         int count = 0;
-        for (var entry : ModSpells.SPELLS.getEntries()) {
-            AbstractSpell spell = entry.get();
+        for (AbstractSpell spell : ModCreativeTabs.spells()) {
             if (spell.isEnabled() && (section == null || ModCreativeTabs.covers(section, spell))) {
                 count++;
             }

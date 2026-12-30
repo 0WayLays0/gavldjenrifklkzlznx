@@ -21,6 +21,13 @@ config="arcanes_oublies.epicfight.mixins.json"
 [[mixins]]
 config="arcanes_oublies.irons.mixins.json"
 
+# The merged addon's (see merge/MergedAddon)
+[[mixins]]
+config="eclipse.mixins.json"
+
+[[mixins]]
+config="eclipse_magies.mixins.json"
+
 [[dependencies.${mod_id}]]
     modId="neoforge"
     type="required"
@@ -46,5 +53,36 @@ config="arcanes_oublies.irons.mixins.json"
     modId="voicechat"
     type="optional"
     versionRange="*"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="geckolib"
+    type="required"
+    versionRange="[4.7,5)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="eclipse"
+    type="incompatible"
+    reason="Ce mod fait maintenant partie d'Eclipse : retirez l'ancien fichier du dossier mods."
+    versionRange="[0,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="eclipse_magies"
+    type="incompatible"
+    reason="Ce mod fait maintenant partie d'Eclipse : retirez l'ancien fichier du dossier mods."
+    versionRange="[0,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="eclipse_creatures"
+    type="incompatible"
+    reason="Ce mod fait maintenant partie d'Eclipse : retirez l'ancien fichier du dossier mods."
+    versionRange="[0,)"
     ordering="NONE"
     side="BOTH"

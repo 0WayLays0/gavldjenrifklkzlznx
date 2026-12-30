@@ -287,6 +287,9 @@ public final class ClientSmokeTest {
         }
     }
 
+    /** The merged addon's spells are cast, and its pages gone through, instead of the mod's own. */
+    private static final boolean MERGED = Boolean.getBoolean("arcanes.merged");
+
     /** Whether the casts of {@code spell} are photographed. */
     private static boolean pictured(AbstractSpell spell) {
         String name = spell.getSpellId().substring(spell.getSpellId().indexOf(':') + 1), school = "school:" + spell.getSchoolType().getId().getPath();
@@ -295,10 +298,10 @@ public final class ClientSmokeTest {
 
     private static void cast(Minecraft mc) {
         // Stellar Fire's spells come in seven colours sharing their code: its first (red) and its last (green) are cast
-        List<DeferredHolder<AbstractSpell, ? extends AbstractSpell>> spells = ModSpells.SPELLS.getEntries().stream()
-                .filter(e -> !(e.get() instanceof com.waylays.arcanes.spells.fire.StarfireSpell fire) || fire.tier() == 0
+        List<AbstractSpell> spells = MERGED ? com.waylays.arcanes.merge.MergedAddon.spells() : ModSpells.SPELLS.getEntries().stream().<AbstractSpell>map(DeferredHolder::get)
+                .filter(e -> !(e instanceof com.waylays.arcanes.spells.fire.StarfireSpell fire) || fire.tier() == 0
                         || fire.tier() == com.waylays.arcanes.spells.fire.HeatColors.TIERS - 1)
-                .filter(e -> !ONLY || pictured(e.get()))
+                .filter(e -> !ONLY || pictured(e))
                 .toList();
         IntegratedServer server = mc.getSingleplayerServer();
         if (server == null || mc.player == null) {
@@ -308,7 +311,7 @@ public final class ClientSmokeTest {
             return;
         }
         if (spellIndex < spells.size() && ticks % TICKS_PER_SPELL == 1) {
-            AbstractSpell spell = spells.get(spellIndex++).get();
+            AbstractSpell spell = spells.get(spellIndex++);
             String name = spell.getSpellId().substring(spell.getSpellId().indexOf(':') + 1);
             JerkMeter.spell(name);
             shotName = pictured(spell) ? name : null;
@@ -1583,8 +1586,9 @@ public final class ClientSmokeTest {
      * drawn). Returns whether it is done.
      */
     private static boolean creativeTab(Minecraft mc) {
-        if (creativeStep > 7 || ticks < 20 || ticks - creativeTick < 5 || frames - creativeFrame < 2) {
-            return creativeStep > 7;
+        int last = MERGED ? 17 : 7;
+        if (creativeStep > last || ticks < 20 || ticks - creativeTick < 5 || frames - creativeFrame < 2) {
+            return creativeStep > last;
         }
         boolean shots = SHOTS.contains("creative");
         try {
@@ -1629,6 +1633,36 @@ public final class ClientSmokeTest {
                 }
                 case 7 -> {
                     CreativeTabFilter.press(0);
+                    if (!MERGED) {
+                        mc.setScreen(null);
+                    }
+                }
+                // The merged addon's: two more of its schools, the two other pages, its own old ones gone, then the screen of /eveil
+                case 8, 10 -> CreativeTabFilter.press(ModCreativeTabs.SECTIONS.size() - (creativeStep == 8 ? 10 : 4));
+                case 9 -> screenshot(mc, "merged_school_1");
+                case 11 -> screenshot(mc, "merged_school_2");
+                case 12, 14 -> {
+                    var tab = creativeStep == 12 ? ModCreativeTabs.THINGS.get() : ModCreativeTabs.CREATURES.get();
+                    ((CreativeModeInventoryScreen) mc.screen).selectTab(tab);
+                    log("creative tab {}: {} items", tab.getDisplayName().getString(), tab.getDisplayItems().size());
+                    for (var other : net.minecraft.world.item.CreativeModeTabs.tabs()) {
+                        var key = net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB.getKey(other);
+                        if (key != null && key.getNamespace().startsWith("eclipse_")) {
+                            failures.incrementAndGet();
+                            ArcanesOublies.LOGGER.error("[SmokeTest] FAIL the merged addon's old creative page {} is still shown", key);
+                        }
+                    }
+                }
+                case 13 -> screenshot(mc, "merged_things");
+                case 15 -> screenshot(mc, "merged_creatures");
+                case 16 -> {
+                    Class<?> page = Class.forName("fr.eclipse.magies.client.EveilPage");
+                    var make = Class.forName("fr.eclipse.magies.client.EveilScreen").getDeclaredConstructor(page);
+                    make.setAccessible(true);
+                    mc.setScreen((net.minecraft.client.gui.screens.Screen) make.newInstance(page.getEnumConstants()[0]));
+                }
+                case 17 -> {
+                    screenshot(mc, "merged_eveil");
                     mc.setScreen(null);
                 }
                 default -> {
@@ -1639,11 +1673,11 @@ public final class ClientSmokeTest {
             failures.incrementAndGet();
             ArcanesOublies.LOGGER.error("[SmokeTest] FAIL going through the creative tab", t);
             mc.setScreen(null);
-            creativeStep = 8;
+            creativeStep = last + 1;
         }
         creativeTick = ticks;
         creativeFrame = frames;
-        return creativeStep > 7;
+        return creativeStep > last;
     }
 
     private static int musicStep;

@@ -1,6 +1,9 @@
 package com.waylays.arcanes.registry;
 
 import com.waylays.arcanes.ArcanesOublies;
+import fr.eclipse.creatures.artefact.Artefacts;
+import fr.eclipse.creatures.registry.CreatureRegistry;
+import fr.eclipse.magies.registry.GeminiItems;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.api.spells.ISpellContainer;
 import io.redspace.ironsspellbooks.api.spells.SchoolType;
@@ -22,7 +25,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 
 /**
- * One creative tab for the whole addon, laid out school by school (its spellbook first, then a scroll of each of its
+ * Three creative tabs: the spells, then all other things ({@link #THINGS}), then the creatures ({@link #CREATURES}). The first is laid out school by school (its spellbook first, then a scroll of each of its
  * spells at every level, in the order they were added). Stellar Fire is laid out by colour: a part for each of its
  * seven colours (red to violet, then green), each with every spell of that colour at every level. The bar of schools
  * beside the tab (client/CreativeTabFilter) shows one school (or one heat) at a time.
@@ -71,7 +74,8 @@ public final class ModCreativeTabs {
                 ArcanesOublies.id("textures/gui/spell_icons/" + c.iconSpell + ".png"));
     }
 
-    public static final List<Section> SECTIONS = List.of(
+    /** The mod's own; those of the merged addon come after them. */
+    private static final List<Section> OWN = List.of(
             new Section(ModSchools.GOLD, () -> new ItemStack(ModItems.GOLDEN_GRIMOIRE.get()), List.of(ModItems.GOLDEN_GRIMOIRE)),
             new Section(ModSchools.EXPLOSION, () -> new ItemStack(ModItems.DETONATION_CODEX.get()), List.of(ModItems.DETONATION_CODEX)),
             new Section(ModSchools.BOOK, () -> new ItemStack(ModItems.LIVING_GRIMOIRE.get()), List.of(ModItems.LIVING_GRIMOIRE)),
@@ -111,34 +115,29 @@ public final class ModCreativeTabs {
             new Section(ModSchools.FROST, () -> new ItemStack(ModItems.FROST_CODEX.get()), List.of(ModItems.FROST_CODEX)),
             new Section(ModSchools.TERRA, () -> new ItemStack(ModItems.TERRA_CODEX.get()), List.of(ModItems.TERRA_CODEX)));
 
+    /** One of the merged addon's schools: its spellbook, then what else goes with it, as the addon had them together. */
+    private static Section merged(fr.eclipse.magies.registry.MagiesTab.Power power) {
+        return new Section(power.school(), () -> new ItemStack(power.items().get(0).get()), power.items());
+    }
+
+    public static final List<Section> SECTIONS = java.util.stream.Stream.concat(OWN.stream(), fr.eclipse.magies.registry.MagiesTab.POWERS.stream().map(ModCreativeTabs::merged)).toList();
+
+    /** Every spell of the mod: its own, then the merged addon's. */
+    public static List<AbstractSpell> spells() {
+        List<AbstractSpell> all = new java.util.ArrayList<>();
+        ModSpells.SPELLS.getEntries().forEach(e -> all.add(e.get()));
+        all.addAll(com.waylays.arcanes.merge.MergedAddon.spells());
+        return all;
+    }
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup." + ArcanesOublies.MODID))
             .icon(() -> new ItemStack(ModItems.ECLIPSE_CODEX.get()))
             // Minecraft's own creative background: only the bar of schools beside it is the addon's
             .displayItems((parameters, output) -> {
-                // The rituals are not a school: their chalk comes first
-                output.accept(ModItems.RITUAL_CHALK.get());
-                output.accept(ModItems.ALTAR_OF_RITES.get());
-                output.accept(ModItems.ALEMBIC.get());
-                output.accept(ModItems.MEDICAL_TABLE.get());
-                output.accept(ModItems.LOOT_BOX.get());
-                output.accept(ModItems.NEEDLE.get());
-                output.accept(ModItems.BANDAGE.get());
-                output.accept(ModItems.SCALPEL.get());
-                output.accept(ModItems.SYRINGE.get());
-                output.accept(ModItems.CRUTCH.get());
-                output.accept(ModItems.WHETSTONE.get());
-                output.accept(ModItems.CANE.get());
-                output.accept(ModItems.OVERSEER_BRACER.get());
-                output.accept(ModItems.GOBLIN_SPAWN_EGG.get());
-                output.accept(ModItems.OZMEK_SPAWN_EGG.get());
-                output.accept(ModItems.UMBRELIN_FIGHTER_SPAWN_EGG.get());
-                output.accept(ModItems.UMBRELIN_PROTECTOR_SPAWN_EGG.get());
-                com.waylays.arcanes.piege.Pieges.TRAP_ITEMS.values().forEach(trap -> output.accept(trap.get()));
                 for (Section section : SECTIONS) {
                     section.books().forEach(book -> output.accept(book.get()));
-                    for (var entry : ModSpells.SPELLS.getEntries()) {
-                        AbstractSpell spell = entry.get();
+                    for (AbstractSpell spell : spells()) {
                         if (!spell.isEnabled() || !section.takes().test(spell)) {
                             continue;
                         }
@@ -149,6 +148,59 @@ public final class ModCreativeTabs {
                 }
             })
             .build());
+
+    /** All that is not a spell nor a creature, on one page: blocks, tools, weapons, artefacts, traps, then the blocks to build with. */
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> THINGS = TABS.register("objets", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup." + ArcanesOublies.MODID + ".objets"))
+            .icon(() -> new ItemStack(ModItems.ABYSSAL_BLADE.get()))
+            .withTabsBefore(MAIN.getId())
+            .displayItems((parameters, output) -> things().forEach(output::accept))
+            .build());
+
+    /** Every creature's egg, and what makes them come. */
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> CREATURES = TABS.register("creatures", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup." + ArcanesOublies.MODID + ".creatures"))
+            .icon(() -> new ItemStack(ModItems.UMBRELIN_FIGHTER_SPAWN_EGG.get()))
+            .withTabsBefore(THINGS.getId())
+            .displayItems((parameters, output) -> {
+                output.accept(CreatureRegistry.SPAWNER_ITEM.get());
+                net.minecraft.core.registries.BuiltInRegistries.ITEM.stream().filter(i -> i instanceof net.minecraft.world.item.SpawnEggItem && ours(i)).forEach(output::accept);
+            })
+            .build());
+
+    private static boolean ours(Item item) {
+        String of = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getNamespace();
+        return of.equals(ArcanesOublies.MODID) || of.equals(com.waylays.arcanes.merge.MergedAddon.MAGIC) || of.equals(com.waylays.arcanes.merge.MergedAddon.CREATURES);
+    }
+
+    private static List<ItemStack> things() {
+        List<ItemStack> out = new java.util.ArrayList<>();
+        java.util.function.Consumer<Supplier<? extends Item>> add = i -> out.add(new ItemStack(i.get()));
+        // Stations, chests, rituals
+        List.<Supplier<? extends Item>>of(ModItems.RITUAL_CHALK, ModItems.ALTAR_OF_RITES, ModItems.ALEMBIC, ModItems.MEDICAL_TABLE, ModItems.LOOT_BOX, CreatureRegistry.SPAWNER_ITEM,
+                // Care, and the staff's
+                ModItems.NEEDLE, ModItems.BANDAGE, ModItems.SCALPEL, ModItems.SYRINGE, ModItems.CRUTCH, ModItems.CANE, ModItems.WHETSTONE, ModItems.OVERSEER_BRACER,
+                // Weapons
+                ModItems.ABYSSAL_BLADE, CreatureRegistry.DRAGONNE, CreatureRegistry.GLAIVE, CreatureRegistry.SPECTRAL_SPEAR, GeminiItems.BRISE_CIEL, GeminiItems.ECLAT_BRISE_CIEL,
+                GeminiItems.SELENE,
+                // Artefacts
+                GeminiItems.ASTROLABE, GeminiItems.ECLAT_ASTROLABE, GeminiItems.COEUR_DE_LION, GeminiItems.MONOCLE, GeminiItems.CISEAU, GeminiItems.COEUR_D_ORAGE,
+                GeminiItems.ECLAT_DE_LUNE, Artefacts.BALISE_ITEM, Artefacts.CLE, Artefacts.OEIL_ITEM, Artefacts.MASQUE).forEach(add);
+        // The mask again, its breath whole
+        ItemStack mask = new ItemStack(Artefacts.MASQUE.get());
+        mask.set(Artefacts.SOUFFLE.get(), 100);
+        out.add(mask);
+        List.<Supplier<? extends Item>>of(Artefacts.SILLAGE, Artefacts.OBOLE, Artefacts.REGISTRE).forEach(add);
+        Artefacts.ANNEAUX.values().forEach(add);
+        fr.eclipse.magies.objets.Relics.ALL.values().forEach(add);
+        fr.eclipse.creatures.pouch.Pouches.ALL.forEach(add);
+        // What creatures leave, and the arena's plans
+        List.<Supplier<? extends Item>>of(CreatureRegistry.DRAK_SCALE, CreatureRegistry.DRAK_STING, CreatureRegistry.WATCH_TORCH, CreatureRegistry.BALLISTA_PLAN, CreatureRegistry.ARENA_PLAN,
+                CreatureRegistry.ARENA_REMOVER).forEach(add);
+        com.waylays.arcanes.piege.Pieges.TRAP_ITEMS.values().forEach(t -> out.add(new ItemStack(t.get())));
+        fr.eclipse.magies.registry.MyceliusBlocks.BLOCK_ITEMS.forEach(add);
+        return out;
+    }
 
     private ModCreativeTabs() {}
 

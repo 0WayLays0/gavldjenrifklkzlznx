@@ -44,6 +44,10 @@ neoForge {
                 systemProperty 'arcanes.only', 'true'
                 programArguments.addAll '--width', '640', '--height', '360'
             }
+            // The merged addon's spells and pages gone through instead of the mod's own (merge/MergedAddon)
+            if (project.hasProperty('arcanes.merged')) {
+                systemProperty 'arcanes.merged', 'true'
+            }
             // What the addon does with Epic Fight shown and photographed instead of the spells (with -Parcanes.epicnpc=true for Epic Fight)
             if (project.hasProperty('arcanes.epicfight')) {
                 systemProperty 'arcanes.epicfight', 'true'
@@ -125,6 +129,8 @@ dependencies {
     implementation "top.theillusivec4.curios:curios-neoforge:${curios_version}"
     implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
     implementation "dev.kosmx.player-anim:player-animation-lib-forge:${player_animator_version}"
+    // The addon merged into the mod, taken in whole by mergedAddon below
+    compileOnly files('addon/eclipse-addon-4.0.0.jar')
     // Simple Voice Chat's API: /voix and /voir with voice (only used when that mod is installed)
     compileOnly "de.maxhenkel.voicechat:voicechat-api:${voicechat_api_version}"
     // Epic Fight: Custom NPCs' NPCs walk and fight with its animations (compat/epicnpc, only used when both mods are there)
@@ -144,6 +150,40 @@ dependencies {
     }
     // Not a mod, so the game does not see it in dev unless it is put on the runs' classpath (in the built jar it is carried inside)
     additionalRuntimeClasspath "javazoom:jlayer:1.0.1"
+}
+
+// The addon merged into the mod (merge/MergedAddon): its classes and its resources go in the mod's jar as they are; only what made a mod of it is left out.
+// The tags both have are put together.
+var mergedAddon = tasks.register('mergedAddon') {
+    var jar = file('addon/eclipse-addon-4.0.0.jar'), own = file('src/main/resources'), to = layout.buildDirectory.dir('mergedAddon')
+    inputs.file jar
+    inputs.files fileTree(own) { include 'data/*/tags/**' }
+    outputs.dir to
+    doLast {
+        delete to
+        copy {
+            from(zipTree(jar)) {
+                exclude 'META-INF/**', 'fr/eclipse/Eclipse.class'
+            }
+            into to
+        }
+        fileTree(to.get().asFile).matching { include 'assets/**', 'data/**' }.each { theirs ->
+            var path = to.get().asFile.toPath().relativize(theirs.toPath()).toString()
+            var ours = new File(own, path)
+            if (ours.exists()) {
+                if (!path.contains('/tags/')) {
+                    throw new GradleException("Both the mod and the merged addon have ${path}")
+                }
+                var a = new groovy.json.JsonSlurper().parse(ours), b = new groovy.json.JsonSlurper().parse(theirs)
+                theirs.text = groovy.json.JsonOutput.toJson([replace: false, values: (a.values + b.values).unique()])
+            }
+        }
+    }
+}
+sourceSets.main.resources.srcDir mergedAddon
+tasks.named('processResources') {
+    // The addon's come last: of the tags both have, those put together stay
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
 }
 
 tasks.withType(JavaCompile).configureEach {
