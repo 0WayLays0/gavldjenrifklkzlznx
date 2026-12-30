@@ -418,10 +418,11 @@ def boreal(s):
 DYES = ((214, 34, 46), (240, 150, 26), (62, 186, 74), (34, 150, 226), (124, 64, 216), (238, 96, 170))
 
 
-def make(name):
+def make(name, books=None, first=1000):
     """The book, and its texture."""
-    spec, dress = BOOKS[name]
-    seed = 1000 + 37 * sorted(BOOKS).index(name)
+    books = books or BOOKS
+    spec, dress = books[name]
+    seed = first + 37 * sorted(books).index(name)
     s = Tome(dense(rounded(COVER)), seed)
     for i in range(6):
         f.CELL["d%d" % i] = (f.DYES[0] + 14 * (i % 3), f.DYES[1] + 14 * (i // 3))

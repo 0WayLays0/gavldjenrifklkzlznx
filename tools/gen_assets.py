@@ -560,6 +560,8 @@ def main():
     umbra_assets.main()
     import divine_assets
     divine_assets.main()
+    import addon_tomes
+    addon_tomes.main()
     import loot_box_assets
     loot_box_assets.main()
     import steam_assets
