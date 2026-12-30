@@ -1407,7 +1407,7 @@ public final class ClientSmokeTest {
             var school = spell.getSchoolType().getId();
             boolean fighting = school.equals(ModSchools.PHYSICAL_RESOURCE);
             // Fighting moves are done sword in hand (its damage counts), close to the dummy
-            var book = fighting ? Items.IRON_SWORD : school.equals(ModSchools.EXPLOSION_RESOURCE) ? ModItems.DETONATION_CODEX.get()
+            net.minecraft.world.item.Item book = fighting ? Items.IRON_SWORD : school.equals(ModSchools.EXPLOSION_RESOURCE) ? ModItems.DETONATION_CODEX.get()
                     : school.equals(ModSchools.BOOK_RESOURCE) ? ModItems.LIVING_GRIMOIRE.get()
                     : school.equals(ModSchools.RUNE_RESOURCE) ? ModItems.ELDER_RUNE_CODEX.get()
                     : school.equals(ModSchools.GLYPH_RESOURCE) ? ModItems.SIX_INKS_CODEX.get()
@@ -1441,6 +1441,10 @@ public final class ClientSmokeTest {
                     : school.equals(ModSchools.MAGNET_RESOURCE) ? ModItems.MAGNET_CODEX.get()
                     : school.equals(ModSchools.NIGHTMARE_RESOURCE) ? ModItems.NIGHTMARE_CODEX.get()
                     : school.equals(ModSchools.TERRA_RESOURCE) ? ModItems.TERRA_CODEX.get() : ModItems.GOLDEN_GRIMOIRE.get();
+            if (MERGED) {
+                // Its own school's spellbook
+                book = ModCreativeTabs.SECTIONS.stream().filter(s -> s.takes().test(spell) && !s.books().isEmpty()).findFirst().<net.minecraft.world.item.Item>map(s -> s.books().get(0).get()).orElse(book);
+            }
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(book));
             // A sturdy target dummy 6 blocks in front of the player, at eye level of the raycast
             Vec3 forward = Vec3.directionFromRotation(0, player.getYRot());

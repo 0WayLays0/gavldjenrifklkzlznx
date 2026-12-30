@@ -190,7 +190,7 @@ jobs:
           echo "::endgroup::"
           { grep -h '\[GoblinPace\]' "$LOG" || true; } | sed 's/.*\[GoblinPace\]/[GoblinPace]/' | head -n 30
           echo "::group::Exceptions through mod code"
-          { grep -nE -B8 -A12 '^[[:space:]]+at com\.waylays\.' "$LOG" || true; } | cut -c1-300 | head -n 200
+          { grep -nE -B8 -A12 '^[[:space:]]+at (com\.waylays|fr\.eclipse)\.' "$LOG" || true; } | cut -c1-300 | head -n 200
           echo "::endgroup::"
           for f in run/crash-reports/*.txt run/hs_err_pid*.log; do
             [ -f "$f" ] || continue
@@ -286,7 +286,7 @@ jobs:
           { grep -h '\[SmokeTest\]' "$LOG" || true; } | cut -c1-400 | head -n 80
           echo "::endgroup::"
           echo "::group::Exceptions through mod code"
-          { grep -nE -B8 -A12 '^[[:space:]]+at com\.waylays\.' "$LOG" || true; } | cut -c1-300 | head -n 200
+          { grep -nE -B8 -A12 '^[[:space:]]+at (com\.waylays|fr\.eclipse)\.' "$LOG" || true; } | cut -c1-300 | head -n 200
           echo "::endgroup::"
           for f in run/crash-reports/*.txt run/hs_err_pid*.log; do
             [ -f "$f" ] || continue
@@ -379,7 +379,7 @@ jobs:
           { grep -h '\[SmokeTest\]' "$LOG" || true; } | cut -c1-400 | head -n 80
           echo "::endgroup::"
           echo "::group::Exceptions through mod code"
-          { grep -nE -B8 -A12 '^[[:space:]]+at com\.waylays\.' "$LOG" || true; } | cut -c1-300 | head -n 200
+          { grep -nE -B8 -A12 '^[[:space:]]+at (com\.waylays|fr\.eclipse)\.' "$LOG" || true; } | cut -c1-300 | head -n 200
           echo "::endgroup::"
           for f in run/crash-reports/*.txt run/hs_err_pid*.log; do
             [ -f "$f" ] || continue

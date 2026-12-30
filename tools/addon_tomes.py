@@ -150,10 +150,10 @@ def forge(name):
     s, tex = t.make(name, BOOKS, 7000)
     f.write(s, name, tex)
     g.save(f.icon(s, tex), f"textures/item/{name}.png")
-    g.write_json(f"models/item/{name}.json", {"parent": "minecraft:item/handheld", "loader": "neoforge:separate_transforms", "base": {"parent": f"arcanes_oublies:item/{name}_3d"},
-                                              "perspectives": {"gui": {"parent": f"arcanes_oublies:item/{name}_gui"}}})
+    # The addon's item, whole: what a model of this kind is made of does not come down from its parent
+    g.write_json(f"../eclipse_magies/models/item/{name}.json", {"parent": "minecraft:item/handheld", "loader": "neoforge:separate_transforms", "base": {"parent": f"arcanes_oublies:item/{name}_3d"},
+                                                                 "perspectives": {"gui": {"parent": f"arcanes_oublies:item/{name}_gui"}}})
     g.write_json(f"models/item/{name}_gui.json", {"parent": "item/generated", "textures": {"layer0": f"arcanes_oublies:item/{name}"}})
-    g.write_json(f"../eclipse_magies/models/item/{name}.json", {"parent": f"arcanes_oublies:item/{name}"})
 
 
 def main(names=()):
