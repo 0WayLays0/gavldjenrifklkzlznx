@@ -11,8 +11,8 @@ import gen_assets as g
 import pixel_kit as pk
 from tile_noise import _tile_noise
 
-CEILING = pk.ramp("0d0b11", "15131b", "1f1c27", "2b2733", "3a3542", "4d4755", "655e6b")
-WISP = pk.ramp("26222d", "3b3643", "57505e", "7a727e", "9c939c")
+CEILING = pk.ramp("120e19", "1f1a2a", "322c40", "4b4459", "6a6177", "8e8497", "b9aebb")
+WISP = pk.ramp("2d2736", "4a4354", "6e6576", "978c9a", "c4b9c0")
 
 
 def _billow(n, cells, seed):
@@ -25,7 +25,7 @@ def _billow(n, cells, seed):
 
 
 def ceiling():
-    n = 128
+    n = 256
     v = _billow(n, 4, 7401)
     # Lit a little from one side, so that they have a belly
     lit = np.roll(v, (2, 2), (0, 1)) - v
@@ -38,7 +38,7 @@ def ceiling():
 
 
 def wisps():
-    n = 128
+    n = 256
     v = _billow(n, 3, 7433)
     edge = np.quantile(v, .62)
     img = Image.new("RGBA", (n, n), (0, 0, 0, 0))

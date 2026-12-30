@@ -149,8 +149,8 @@ public final class DivineSky {
                     float[] d = way(i + (q == 1 || q == 2 ? 1 : 0), s + (q > 1 ? 1 : 0));
                     float h = Math.max(.02f, d[1] + .13f), x = d[0] / h, z = d[2] / h, r = Mth.sqrt(x * x + z * z), a = time * turn + wind / (.45f + r);
                     float cos = Mth.cos(a), sin = Mth.sin(a), u = (x * cos - z * sin) * scale * 1.6f, v = (x * sin + z * cos) * scale * 1.6f;
-                    float there = Mth.clamp((d[1] - .015f) / .22f, 0, 1), eye = 1 - .72f * (float) Math.exp(-r * r * 3.2f);
-                    float lit = eye + glow(d, time) * eye;
+                    float there = Mth.clamp((d[1] - .015f) / .22f, 0, 1), eye = 1 - .80f * (float) Math.exp(-r * r * 3.2f);
+                    float lit = eye * .70f + glow(d, time) * eye;
                     c.addVertex(m, d[0] * far, d[1] * far, d[2] * far).setUv(u, v).setColor(Math.min(1, lit * .98f), Math.min(1, lit * .94f), Math.min(1, lit), k * there * strength);
                 }
             }
@@ -228,8 +228,8 @@ public final class DivineSky {
             return;
         }
         int w = g.guiWidth(), h = g.guiHeight();
-        g.fill(0, 0, w, h, (int) (86 * k) << 24 | 0x08070E);
-        Cinema.vignette(g, w, h, 0x050409, (.62f + .10f * Mth.sin((age % 100000) * .045f)) * k);
+        g.fill(0, 0, w, h, (int) (38 * k) << 24 | 0x08070E);
+        Cinema.vignette(g, w, h, 0x050409, (.52f + .10f * Mth.sin((age % 100000) * .045f)) * k);
         Cinema.bars(g, w, h, k * 1.02f);
     }
 }

@@ -132,7 +132,7 @@ final class RoleplaySmoke {
             command(mc, "arcanes créaturedivine 30 60 40");
         });
         STEPS.add(mc -> {});
-        STEPS.add(mc -> {});
+        STEPS.add(mc -> mc.gui.getChat().clearMessages(false));
         STEPS.add(mc -> {
             if (com.waylays.arcanes.rp.horror.client.DivineSky.shown(1) < .9f) {
                 fail.accept("/arcanes créaturedivine does not shut the sky (" + com.waylays.arcanes.rp.horror.client.DivineSky.shown(1) + ")");
