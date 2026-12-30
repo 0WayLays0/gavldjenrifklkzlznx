@@ -558,6 +558,8 @@ def main():
     chronomancy_assets.main()
     import umbra_assets
     umbra_assets.main()
+    import divine_assets
+    divine_assets.main()
     import steam_assets
     steam_assets.main()
     import leg_assets

@@ -12,6 +12,9 @@
   ],
   "client": [
     "AbstractClientPlayerPatchMixin",
-    "FirstPersonRendererMixin"
+    "FirstPersonRendererMixin",
+    "PatchedEntityRendererMixin",
+    "PatchedLivingEntityRendererMixin",
+    "WearableItemLayerMixin"
   ]
 }

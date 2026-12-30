@@ -191,6 +191,8 @@ public final class EfRingBracers extends PatchedLayer<LivingEntity, LivingEntity
             call(add, renderer, IronArmorLayer.class, new EfIronArmor());
             // Arcane Steampunk's leg
             call(add, renderer, com.waylays.arcanes.client.render.steam.LegLayer.class, new EfLeg());
+            // Its arm
+            call(add, renderer, com.waylays.arcanes.client.render.steam.SteamArmLayer.class, new EfArm());
             // And Nightmare's blades of blood
             call(add, renderer, com.waylays.arcanes.client.render.nightmare.FangLayer.class, new EfFangs());
             // The staff's bracer

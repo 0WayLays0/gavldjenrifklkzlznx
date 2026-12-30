@@ -67,6 +67,20 @@ public final class HorrorCommands {
                     return t.size();
                 })))));
 
+        // Something divine is near: the sky shut, for so many seconds, for all within so many blocks of here (and how far one still sees)
+        for (String name : new String[] {"créaturedivine", "creaturedivine"}) {
+            OpCommands.op(d, Commands.literal(name).requires(s -> s.hasPermission(RpConfig.get(RpConfig.HORROR_PERMISSION, 2)))
+                    .executes(c -> divine(c, DivineOmen.SECONDS, DivineOmen.DISTANCE, DivineOmen.SIGHT))
+                    .then(Commands.literal("stop").executes(HorrorCommands::divineEnds))
+                    .then(Commands.argument("secondes", IntegerArgumentType.integer(3, 7200))
+                            .executes(c -> divine(c, IntegerArgumentType.getInteger(c, "secondes"), DivineOmen.DISTANCE, DivineOmen.SIGHT))
+                            .then(Commands.argument("distance", IntegerArgumentType.integer(5, 5000))
+                                    .executes(c -> divine(c, IntegerArgumentType.getInteger(c, "secondes"), IntegerArgumentType.getInteger(c, "distance"), DivineOmen.SIGHT))
+                                    .then(Commands.argument("visibilite", IntegerArgumentType.integer(4, 256))
+                                            .executes(c -> divine(c, IntegerArgumentType.getInteger(c, "secondes"), IntegerArgumentType.getInteger(c, "distance"),
+                                                    IntegerArgumentType.getInteger(c, "visibilite")))))));
+        }
+
         // The narrator: words over everyone's screen, not in the chat ("/arcanes narration 30 text": only within 30 blocks), or one player's alone
         OpCommands.op(d, Commands.literal("narration").requires(s -> s.hasPermission(RpConfig.get(RpConfig.HORROR_PERMISSION, 2)))
                 .then(Commands.argument("texte", StringArgumentType.greedyString())
@@ -121,6 +135,22 @@ public final class HorrorCommands {
                         })
                         .executes(c -> voice(c, List.of(c.getSource().getPlayerOrException())))
                         .then(Commands.argument("joueurs", EntityArgument.players()).executes(c -> voice(c, EntityArgument.getPlayers(c, "joueurs"))))));
+    }
+
+    private static int divine(CommandContext<CommandSourceStack> c, int seconds, int distance, int sight) {
+        int n = DivineOmen.begin(c.getSource().getLevel(), c.getSource().getPosition(), seconds, distance, sight);
+        c.getSource().sendSuccess(() -> Component.translatable("rp.arcanes_oublies.divine.begun", seconds, distance, n).withStyle(ChatFormatting.GRAY), true);
+        return Math.max(1, n);
+    }
+
+    private static int divineEnds(CommandContext<CommandSourceStack> c) {
+        int n = DivineOmen.end(c.getSource().getServer(), c.getSource().getLevel(), c.getSource().getPosition());
+        if (n == 0) {
+            c.getSource().sendFailure(Component.translatable("rp.arcanes_oublies.divine.none"));
+        } else {
+            c.getSource().sendSuccess(() -> Component.translatable("rp.arcanes_oublies.divine.ended").withStyle(ChatFormatting.GRAY), true);
+        }
+        return n;
     }
 
     /** A narration in the chat: "[NARRATION] : the text", gold and parchment, so that it reads as the narrator's. */

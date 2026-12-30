@@ -17,8 +17,8 @@ import yesman.epicfight.world.capabilities.item.CapabilityItem;
  * punches, both arms swinging out (to see the Rings' rings go with the forearms).
  */
 public final class EfShowcase {
-    /** What the player does: stand still, or punch. */
-    public static final String STAND = "stand", PUNCH = "punch";
+    /** What the player does: stand still, or punch; with the prosthesis and the mechanical leg on, bare, punching, in iron. */
+    public static final String STAND = "stand", PUNCH = "punch", LIMBS = "limbs", LIMBS_PUNCH = "limbs_punch", LIMBS_IRON = "limbs_iron";
 
     private EfShowcase() {}
 
@@ -49,7 +49,23 @@ public final class EfShowcase {
             return "the Abyssal Longsword is fought with as a " + held;
         }
         patch.toEpicFightMode(true);
-        if (PUNCH.equals(what)) {
+        boolean limbs = what.startsWith(LIMBS), iron = LIMBS_IRON.equals(what);
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, iron ? new ItemStack(net.minecraft.world.item.Items.IRON_CHESTPLATE) : ItemStack.EMPTY);
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, iron ? new ItemStack(net.minecraft.world.item.Items.IRON_LEGGINGS) : ItemStack.EMPTY);
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, iron ? new ItemStack(net.minecraft.world.item.Items.IRON_BOOTS) : ItemStack.EMPTY);
+        var arm = com.waylays.arcanes.entity.steam.SteamScene.armOf(player);
+        var leg = com.waylays.arcanes.entity.steam.LegScene.worn(player);
+        if (limbs && arm == null) {
+            com.waylays.arcanes.spells.steam.ArcaneProsthesisSpell.attach(player.level(), player, com.waylays.arcanes.registry.ModSpells.ARCANE_PROSTHESIS.get(), 1, 5);
+        } else if (!limbs && arm != null) {
+            arm.discard();
+        }
+        if (limbs && leg == null) {
+            com.waylays.arcanes.entity.steam.LegScene.attach(player.level(), player, com.waylays.arcanes.registry.ModSpells.GALVANIC_LEG.get(), 5);
+        } else if (!limbs && leg != null) {
+            leg.discard();
+        }
+        if (PUNCH.equals(what) || LIMBS_PUNCH.equals(what)) {
             patch.playAnimationSynchronized(Animations.FIST_AUTO2, 0.0F);
         }
         return null;

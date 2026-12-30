@@ -63,6 +63,18 @@ public abstract class SpellRenderTypes extends RenderType {
                 .createCompositeState(false)));
     }
 
+    /** A picture on the sky, behind everything: neither lit nor fogged, its colour and its picture (none if null) alone. */
+    public static RenderType sky(String name, @javax.annotation.Nullable ResourceLocation texture) {
+        var state = CompositeState.builder().setTransparencyState(TRANSLUCENT_TRANSPARENCY).setCullState(NO_CULL).setWriteMaskState(COLOR_WRITE);
+        if (texture == null) {
+            return create(ArcanesOublies.MODID + "_" + name, DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 65536, false, false,
+                    state.setShaderState(POSITION_COLOR_SHADER).createCompositeState(false));
+        }
+        return create(ArcanesOublies.MODID + "_" + name, DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 65536, false, false,
+                state.setShaderState(new ShaderStateShard(net.minecraft.client.renderer.GameRenderer::getPositionTexColorShader)).setTextureState(new TextureStateShard(texture, false, false))
+                        .createCompositeState(false));
+    }
+
     /** See-through from the side its faces turn to only (things lying on the ground, a shell seen from outside), hiding nothing behind it. */
     public static RenderType veilCull(ResourceLocation texture) {
         return FLOOR_VEILS.computeIfAbsent(texture, t -> make(ArcanesOublies.MODID + "_veil_cull", t, CULL, true, false));

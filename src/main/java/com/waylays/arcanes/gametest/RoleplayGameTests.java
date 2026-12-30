@@ -125,6 +125,27 @@ public final class RoleplayGameTests {
         helper.succeed();
     }
 
+    /** /arcanes créaturedivine: over those within the distance given, for the time given, until it is stopped. */
+    @GameTest(template = "platform", skyAccess = true, batch = "divine", timeoutTicks = 140)
+    public static void theDivineOmenIsOverThoseNear(GameTestHelper helper) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var at = helper.absoluteVec(new net.minecraft.world.phys.Vec3(4.5, 2, 4.5));
+        var staff = server.createCommandSourceStack().withLevel(level).withPosition(at).withPermission(4).withSuppressedOutput();
+        var commands = server.getCommands().getDispatcher();
+        commands.execute("arcanes créaturedivine 60 12", staff);
+        helper.assertTrue(com.waylays.arcanes.rp.horror.DivineOmen.over(level, at.add(11, 0, 0)), "it is not over what is near");
+        helper.assertTrue(!com.waylays.arcanes.rp.horror.DivineOmen.over(level, at.add(13, 0, 0)), "it reaches further than told");
+        commands.execute("arcanes créaturedivine stop", staff);
+        helper.assertTrue(!com.waylays.arcanes.rp.horror.DivineOmen.over(level, at), "it did not stop");
+        commands.execute("arcanes creaturedivine 3 12 20", staff);
+        helper.assertTrue(com.waylays.arcanes.rp.horror.DivineOmen.over(level, at), "without its accent it is unknown");
+        helper.runAfterDelay(66, () -> {
+            helper.assertTrue(!com.waylays.arcanes.rp.horror.DivineOmen.over(level, at), "it outlasts its time");
+            helper.succeed();
+        });
+    }
+
     @GameTest(template = "platform", skyAccess = true)
     public static void horrorSoundsExist(GameTestHelper helper) {
         java.util.Set<String> ids = new java.util.TreeSet<>(com.waylays.arcanes.rp.horror.HorrorService.soundIds());

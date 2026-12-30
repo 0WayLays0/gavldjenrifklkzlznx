@@ -209,6 +209,12 @@ public final class LegClient {
         }
     }
 
+    /** Whether the leg is in the place of {@code e}'s own. */
+    public static boolean worn(LivingEntity e) {
+        LegScene s = LegScene.worn(e);
+        return s != null && s.there(1) > .12f;
+    }
+
     /** As much for whoever draws {@code player} (Epic Fight): the game shows it all again before each time. */
     public static void covered(PlayerModel<?> model, LivingEntity player) {
         LegScene s = LegScene.worn(player);

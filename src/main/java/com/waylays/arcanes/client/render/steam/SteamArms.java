@@ -151,6 +151,57 @@ public final class SteamArms {
         }
     }
 
+    /** As much for whoever draws {@code e} (Epic Fight): the game shows it all again before each time. */
+    public static void covered(HumanoidModel<?> model, LivingEntity e) {
+        if (SteamForms.arm(e) != null) {
+            show(model, e.getMainArm(), false);
+        }
+    }
+
+    // ---------------------------------------------------------------- on a body another mod draws
+
+    /** Whether {@code e} has the prosthesis. */
+    public static boolean worn(LivingEntity e) {
+        return SteamForms.arm(e) != null;
+    }
+
+    /** The prosthesis hung from the shoulder the pose is at (Y down it, its front -Z), its elbow bent {@code bend}. */
+    public static void draw(com.mojang.blaze3d.vertex.PoseStack ps, net.minecraft.client.renderer.MultiBufferSource b, LivingEntity e, float bend, float pt, int light) {
+        SteamScene s = SteamForms.arm(e);
+        if (s != null) {
+            SteamArm.draw(ps, b, stance(e, s, bend, pt), light);
+        }
+    }
+
+    /**
+     * How the prosthesis has this arm held ({how much, x, y, z as a part of the model is turned, how far the elbow is bent}), or null: at what they look at as it
+     * is used, both hands on the cannon, the lamp held up. {@code model} is in its pose; {@code yaw}, {@code pitch}: where they look, from their body (degrees).
+     */
+    @Nullable
+    public static float[] aimed(LivingEntity e, HumanoidModel<?> model, boolean right, float yaw, float pitch, float pt) {
+        SteamScene s = SteamForms.arm(e);
+        if (s == null || s.ending()) {
+            return null;
+        }
+        ArmForm form = form(e, s);
+        boolean own = right == (e.getMainArm() == HumanoidArm.RIGHT);
+        ModelPart arm = right ? model.rightArm : model.leftArm;
+        if (form == ArmForm.CANNON) {
+            float w = SteamPose.braced(s.sinceCharge(pt), s.sinceFired(pt));
+            if (w > 0) {
+                return new float[] {w, arm.xRot, arm.yRot, arm.zRot, own ? SteamPose.cannonBend(s.sinceCharge(pt), s.sinceFired(pt), .1f) : .35f};
+            }
+        }
+        if (!own) {
+            return null;
+        }
+        if (form == ArmForm.LAMP) {
+            return new float[] {BossMesh.ramp(s.sinceChange(pt), 1, 8), arm.xRot, arm.yRot, arm.zRot, bend(e, s, .38f, pt)};
+        }
+        float up = raised(e, s, pt);
+        return new float[] {up * up * (3 - 2 * up), -Mth.HALF_PI + pitch * Mth.DEG_TO_RAD, yaw * Mth.DEG_TO_RAD, 0, .08f};
+    }
+
     /** The armour drawn over the one being drawn: no sleeve where the prosthesis is. */
     public static void noSleeve(HumanoidModel<?> armour) {
         if (gone != null) {

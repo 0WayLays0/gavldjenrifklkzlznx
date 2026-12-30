@@ -792,7 +792,8 @@ originaux. Laiton, cuivre, or et émail violet, rouages qui tournent vraiment, r
 | **Cogwalk** (utilitaire) | Des **roues dentées** se lèvent sous les pieds : on marche dans les airs. Sauter pour monter, s'accroupir pour descendre, relancer pour arrêter (on redescend en douceur). |
 | **The Great Machine** (ultime) | Le sol s'ouvre sur une **machine immense** (9 blocs) autour d'un cristal : ses roues entraînent et broient, ses six pistons projettent en l'air ; à la fin son cœur s'emballe et elle **explose**. |
 
-Sous Epic Fight, en mode combat, la prothèse n'est pas encore posée sur ses os à lui : elle suit la pose de Minecraft.
+Sous **Epic Fight**, en mode combat, la prothèse et la jambe galvanique **remplacent le vrai membre** sur le corps qu'il anime : elles suivent
+son épaule, son coude et son genou, coups compris, et l'armure ne recouvre plus le membre absent.
 Textures et sons : `tools/steam_assets.py` ; matière : `shaders/core/steam_metal`. La prothèse, la jambe et les bras du harnais sont faits de blocs droits, leurs pixels sur une seule petite planche (`textures/entity/steam/blocks.png`, `client/render/steam/Skin`).
 
 ### Les grimoires (modèles 3D)
@@ -1628,6 +1629,15 @@ quoi »), noms au-dessus des têtes, bulles au-dessus des têtes (désactivées 
 | `/arcanes horreur tremblement <joueurs> [secondes]` | Le sol tremble et gronde. |
 | `/arcanes horreur stop <joueurs>` | Arrête tout pour eux (sons à venir, visions, vertige ; ceux qui flottent redescendent doucement). |
 
+### `/arcanes créaturedivine` : quelque chose de divin approche
+
+| Commande | Effet |
+| --- | --- |
+| `/arcanes créaturedivine [secondes] [distance] [visibilite]` | Autour de l'endroit où elle est lancée, le ciel se ferme **d'un coup** sous un plafond de nuages sombres qui tourne lentement autour d'un œil noir (le soleil disparaît), la lumière tombe, un **brouillard** se referme, des **bandes noires** montent en haut et en bas de l'écran (sous la barre d'action), et le **Requiem of the Departed** retentit, encore et encore, de plus en plus grave. Par défaut 60 s, 100 blocs autour, 40 blocs de visibilité. Qui entre dans la zone le subit pour le temps qui reste, qui en sort le quitte. |
+| `/arcanes créaturedivine stop` | Le ciel se rouvre (à lancer dans la zone). |
+
+S'écrit aussi sans accent (`/arcanes creaturedivine`). Permission : `horreurPermission`.
+
 ### `/arcanes ecran` : la couleur de l'écran
 
 Un filtre de couleur sur l'écran des joueurs choisis : eux seuls le voient, et la barre d'action, le chat et les menus
@@ -1666,6 +1676,11 @@ changée passe aussi par `/arcanes voir` et par le téléphone. Avec une version
 
 Les voix durent jusqu'au redémarrage du serveur. Permissions : `horreurPermission` et `voixPermission` (2 par défaut)
 dans `serverconfig/arcanes_oublies-roleplay-server.toml`.
+
+## Incanter avec Epic Fight
+
+En mode combat d'Epic Fight, les **incantations d'Iron's Spells** (et tous les gestes de ce mod) se voient : les bras du corps qu'il dessine
+prennent la pose du lanceur, pendant que ses jambes et son buste continuent de bouger comme en combat. Rien à régler.
 
 ## Custom NPCs avec Epic Fight
 

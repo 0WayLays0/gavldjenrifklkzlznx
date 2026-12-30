@@ -148,6 +148,8 @@ public final class ClientSmokeTest {
     private static final String SIZE_TURN = "size";
     /** The turns photographing the Rings' rings on the forearms, while Epic Fight's punch swings the arms out. */
     private static final String RINGS_TURN = "rings";
+    /** The player casting one of Iron's spells in Epic Fight's mode: Epic Fight's arms must cast. */
+    private static final String CAST_TURN = "cast";
     private static final int SIZE_CM = 360;
     /** The turn after them: the player made {@link #SMALL_CM} cm tall, seen in the first person (Epic Fight's body round the camera). */
     private static final String SMALL_TURN = "small";
@@ -1114,6 +1116,13 @@ public final class ClientSmokeTest {
             // The Rings' rings worn while the arms strike: on Epic Fight's forearms, they must go with them
             movePlan.add(new String[] {RINGS_TURN, "front"});
             movePlan.add(new String[] {RINGS_TURN, "back"});
+            // One of Iron's spells charged: the arms Epic Fight draws must hold the caster's pose
+            movePlan.add(new String[] {CAST_TURN, "front"});
+            // The prosthesis and the mechanical leg in the place of their own, still, striking, in armour
+            movePlan.add(new String[] {com.waylays.arcanes.compat.epicfight.EfShowcase.LIMBS, "front"});
+            movePlan.add(new String[] {com.waylays.arcanes.compat.epicfight.EfShowcase.LIMBS_PUNCH, "front"});
+            movePlan.add(new String[] {com.waylays.arcanes.compat.epicfight.EfShowcase.LIMBS, "back"});
+            movePlan.add(new String[] {com.waylays.arcanes.compat.epicfight.EfShowcase.LIMBS_IRON, "front"});
             // Last, the player made twice as tall (/taille 360): Epic Fight's body must grow with them
             movePlan.add(new String[] {SIZE_TURN, "front"});
             movePlan.add(new String[] {SIZE_TURN, "back"});
@@ -1136,13 +1145,14 @@ public final class ClientSmokeTest {
             boolean sizing = SIZE_TURN.equals(moveTurn[0]) || SMALL_TURN.equals(moveTurn[0]);
             boolean npcTurn = NPC_TURN.equals(moveTurn[0]);
             int cm = SMALL_TURN.equals(moveTurn[0]) ? SMALL_CM : SIZE_CM;
-            boolean living = !RINGS_TURN.equals(moveTurn[0]);
+            boolean living = !RINGS_TURN.equals(moveTurn[0]) && !com.waylays.arcanes.compat.epicfight.EfShowcase.LIMBS_PUNCH.equals(moveTurn[0]);
             moveEnd = ticks + (living ? LIVING_TICKS : MOVE_TICKS);
             // The camera is moved at once: frames are few under the CI's software drawing, the first picture is ticks off
             mc.options.setCameraType("first".equals(moveTurn[1]) ? CameraType.FIRST_PERSON
                     : "back".equals(moveTurn[1]) ? CameraType.THIRD_PERSON_BACK : CameraType.THIRD_PERSON_FRONT);
             aim(mc, 180, "first".equals(moveTurn[1]) ? 55 : 8);
-            showOnServer(mc, server, living ? stand : com.waylays.arcanes.compat.epicfight.EfShowcase.PUNCH);
+            showOnServer(mc, server, moveTurn[0].startsWith(com.waylays.arcanes.compat.epicfight.EfShowcase.LIMBS) ? moveTurn[0]
+                    : living ? stand : com.waylays.arcanes.compat.epicfight.EfShowcase.PUNCH);
             if (npcTurn) {
                 npcBeside(mc, server);
             } else if (npcId != null) {
@@ -1191,6 +1201,30 @@ public final class ClientSmokeTest {
                 }
             }
         }
+        if (CAST_TURN.equals(moveTurn[0])) {
+            if (since == 4) {
+                java.util.UUID id = mc.player.getUUID();
+                server.execute(() -> {
+                    ServerPlayer player = server.getPlayerList().getPlayer(id);
+                    if (player != null) {
+                        MagicData.getPlayerMagicData(player).setMana(1000);
+                    }
+                });
+                com.waylays.arcanes.compat.epicfight.EfBody.mostFollowed();
+                mc.player.connection.sendCommand("cast @s irons_spellbooks:fireball 1");
+            } else if (since == 36) {
+                float followed = com.waylays.arcanes.compat.epicfight.EfBody.mostFollowed();
+                log("cast: Epic Fight's arms followed the caster's pose up to {}", followed);
+                if (followed < .9f) {
+                    failures.incrementAndGet();
+                    ArcanesOublies.LOGGER.error("[SmokeTest] FAIL the arms Epic Fight draws do not cast ({})", followed);
+                }
+            }
+        }
+        if (com.waylays.arcanes.compat.epicfight.EfShowcase.LIMBS.equals(moveTurn[0]) && since == 36 && com.waylays.arcanes.compat.epicfight.EfArm.drawn() <= 0) {
+            failures.incrementAndGet();
+            ArcanesOublies.LOGGER.error("[SmokeTest] FAIL Epic Fight's body has no prosthesis");
+        }
         boolean small = SMALL_TURN.equals(moveTurn[0]);
         if ((SIZE_TURN.equals(moveTurn[0]) || small) && since == 20) {
             // The size Epic Fight draws the player's body at, against 15/16 of the player's own
@@ -1227,7 +1261,7 @@ public final class ClientSmokeTest {
                         drawn, layers);
             }
         }
-        boolean livingShots = !RINGS_TURN.equals(moveTurn[0]);
+        boolean livingShots = !RINGS_TURN.equals(moveTurn[0]) && !com.waylays.arcanes.compat.epicfight.EfShowcase.LIMBS_PUNCH.equals(moveTurn[0]);
         int[] shots = livingShots ? LIVING_SHOTS : MOVE_SHOTS;
         for (int k = 0; k < shots.length; k++) {
             if (since == shots[k]) {

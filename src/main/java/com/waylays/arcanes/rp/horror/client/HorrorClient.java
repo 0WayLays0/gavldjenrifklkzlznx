@@ -93,6 +93,21 @@ public final class HorrorClient {
         long now = System.currentTimeMillis();
         if (e.kind().equals("stop")) {
             ACTIVE.clear();
+            DivineSky.lift();
+            return;
+        }
+        if (e.kind().equals(com.waylays.arcanes.rp.horror.DivineOmen.KIND)) {
+            int sight;
+            try {
+                sight = Integer.parseInt(e.text());
+            } catch (NumberFormatException none) {
+                sight = com.waylays.arcanes.rp.horror.DivineOmen.SIGHT;
+            }
+            DivineSky.begin(e.ticks(), sight);
+            return;
+        }
+        if (e.kind().equals(com.waylays.arcanes.rp.horror.DivineOmen.END)) {
+            DivineSky.lift();
             return;
         }
         ACTIVE.removeIf(a -> a.kind.equals(e.kind()));

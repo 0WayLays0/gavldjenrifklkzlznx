@@ -13,5 +13,6 @@ public abstract class PlayerRendererMixin {
     @Inject(method = "setModelProperties", at = @At("TAIL"))
     private void arcanes$legless(AbstractClientPlayer player, CallbackInfo ci) {
         com.waylays.arcanes.client.render.steam.LegClient.covered(((PlayerRenderer) (Object) this).getModel(), player);
+        com.waylays.arcanes.client.render.steam.SteamArms.covered(((PlayerRenderer) (Object) this).getModel(), player);
     }
 }

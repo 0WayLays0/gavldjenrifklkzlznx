@@ -126,6 +126,32 @@ final class RoleplaySmoke {
             command(mc, "arcanes horreur stop @s");
             HorrorClient.effect(new HorrorNet.Effect("narration", 200, "La pluie tombait sur la ville depuis trois jours.", 0, 0, 0));
         });
+        // Something divine is near: the sky shuts over whoever stands there, looked at from the ground up
+        STEPS.add(mc -> {
+            HorrorClient.effect(new HorrorNet.Effect("stop", 0, "", 0, 0, 0));
+            command(mc, "arcanes créaturedivine 30 60 40");
+        });
+        STEPS.add(mc -> {});
+        STEPS.add(mc -> {});
+        STEPS.add(mc -> {
+            if (com.waylays.arcanes.rp.horror.client.DivineSky.shown(1) < .9f) {
+                fail.accept("/arcanes créaturedivine does not shut the sky (" + com.waylays.arcanes.rp.horror.client.DivineSky.shown(1) + ")");
+            }
+            ClientSmokeTest.shot(mc, "divine", "divine_1");
+            mc.player.setXRot(-38);
+            mc.player.xRotO = -38;
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "divine", "divine_2");
+            mc.player.setXRot(-88);
+            mc.player.xRotO = -88;
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "divine", "divine_3");
+            mc.player.setXRot(0);
+            mc.player.xRotO = 0;
+            command(mc, "arcanes créaturedivine stop");
+        });
         STEPS.add(mc -> {
             HorrorClient.effect(new HorrorNet.Effect("stop", 0, "", 0, 0, 0));
             server(mc, p -> {
