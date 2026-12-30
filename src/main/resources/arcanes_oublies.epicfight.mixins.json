@@ -15,6 +15,8 @@
     "FirstPersonRendererMixin",
     "PatchedEntityRendererMixin",
     "PatchedLivingEntityRendererMixin",
+    "PlayerAnimatorCompatMixin",
+    "RenderEngineMixin",
     "WearableItemLayerMixin"
   ]
 }

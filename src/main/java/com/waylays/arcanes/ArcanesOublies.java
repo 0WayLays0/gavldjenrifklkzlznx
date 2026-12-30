@@ -34,6 +34,7 @@ public class ArcanesOublies {
         ModSchools.SCHOOLS.register(modBus);
         ModSpells.SPELLS.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
+        com.waylays.arcanes.rp.lootbox.LootBoxes.touch();
         ModBlocks.BLOCK_ENTITIES.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModEntities.ENTITIES.register(modBus);

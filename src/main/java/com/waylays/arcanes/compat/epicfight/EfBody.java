@@ -109,6 +109,30 @@ public final class EfBody {
         return got.getX() != 77f || got.getY() != 77f || got.getZ() != 77f;
     }
 
+    /** Whether a caster's animation moves more than the arms can tell: the legs, or the whole of them. */
+    private static boolean whole(AbstractClientPlayer player) {
+        return moved(player, "rightLeg") || moved(player, "leftLeg") || moved(player, "body");
+    }
+
+    /**
+     * Whether Epic Fight is to keep drawing its own body for {@code player}, though an animation of the game's model plays (it would leave the body to the game then):
+     * yes if only the arms and the chest are in it, seen from outside; its arms are given the pose.
+     */
+    public static boolean keeps(AbstractClientPlayer player) {
+        Minecraft mc = Minecraft.getInstance();
+        boolean kept = !(player == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson()) && !whole(player);
+        if (!kept) {
+            most = Math.max(most, 1);
+        }
+        return kept;
+    }
+
+    /** Whether the player's own arms are shown casting in their own eyes: Epic Fight's are not drawn over them then. */
+    public static boolean castsInFirstPerson() {
+        return Minecraft.getInstance().player instanceof IAnimatedPlayer me && me.playerAnimator_getAnimation().isActive()
+                && me.playerAnimator_getAnimation().getFirstPersonMode() == dev.kosmx.playerAnim.api.firstPerson.FirstPersonMode.THIRD_PERSON_MODEL;
+    }
+
     /** How far to the side they look, from where Epic Fight has their body turned (degrees). */
     private static float turned(LivingEntityPatch<?> patch, LivingEntity e, float pt) {
         Vector3f way = new Matrix4f().rotationY(Mth.PI).mul(OpenMatrix4f.exportToMojangMatrix(patch.getModelMatrix(pt))).transformDirection(new Vector3f(0, 0, -1));

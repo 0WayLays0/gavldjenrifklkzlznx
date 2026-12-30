@@ -18,6 +18,7 @@ import java.util.Map;
  */
 public final class EfDress {
     private static final List<MeshPart> HIDDEN = new ArrayList<>();
+    private static final java.util.Set<SkinnedMesh> SEEN = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
     private static boolean rightArm, leftArm, rightLeg;
 
     private EfDress() {}
@@ -42,6 +43,9 @@ public final class EfDress {
     public static SkinnedMesh opened(SkinnedMesh mesh) {
         if (mesh == null || !rightArm && !leftArm && !rightLeg) {
             return mesh;
+        }
+        if (SEEN.add(mesh)) {
+            com.waylays.arcanes.ArcanesOublies.LOGGER.info("Armour of Epic Fight's worn over a machine, its parts: {}", mesh.getPartEntry());
         }
         for (Object entry : mesh.getPartEntry()) {
             if (entry instanceof Map.Entry<?, ?> part && part.getValue() instanceof MeshPart p && !p.isHidden() && gone(String.valueOf(part.getKey()).toLowerCase(Locale.ROOT).replace("_", ""))) {

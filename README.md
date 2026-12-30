@@ -1638,6 +1638,21 @@ quoi »), noms au-dessus des têtes, bulles au-dessus des têtes (désactivées 
 
 S'écrit aussi sans accent (`/arcanes creaturedivine`). Permission : `horreurPermission`.
 
+### `/arcanes lootbox` : des coffres qui se remplissent tout seuls
+
+La **Loot Box** (onglet créatif d'Eclipse) est un coffre Minecraft normal que le staff pose où il veut. Les joueurs l'ouvrent et prennent ce qu'il y a dedans ;
+ils ne peuvent ni la casser, ni y ranger quoi que ce soit. Un petit point rouge flotte au-dessus tant qu'il y a quelque chose à prendre.
+
+| Commande | Effet |
+| --- | --- |
+| `/arcanes lootbox edit` | Ouvre le réglage de la loot box regardée (ou de la plus proche à moins de 4 blocs). S'accroupir et faire un clic droit dessus fait pareil. |
+| `/arcanes lootbox list` | Toutes les loot box du monde, les plus proches d'abord : nom, position, état, et deux boutons, **Aller** (téléportation) et **Modifier**. |
+
+Dans le réglage : un clic sur un objet de ton inventaire l'ajoute **tel quel** (nom, enchantements, NBT) ; pour chacun, un **nombre** et une **chance**
+de 0 à 100 % (chaque objet est tiré séparément). La **recharge** se règle en secondes, minutes, heures ou jours (0 : jamais) et se compte
+à partir de la première ouverture, même serveur éteint ; ce qui restait dedans est alors remplacé. **Copier** et **Coller** reprennent une liste d'une loot box à l'autre.
+Tout est enregistré au fur et à mesure.
+
 ### `/arcanes ecran` : la couleur de l'écran
 
 Un filtre de couleur sur l'écran des joueurs choisis : eux seuls le voient, et la barre d'action, le chat et les menus

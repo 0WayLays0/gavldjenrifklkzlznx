@@ -1118,6 +1118,8 @@ public final class ClientSmokeTest {
             movePlan.add(new String[] {RINGS_TURN, "back"});
             // One of Iron's spells charged: the arms Epic Fight draws must hold the caster's pose
             movePlan.add(new String[] {CAST_TURN, "front"});
+            movePlan.add(new String[] {CAST_TURN, "back"});
+            movePlan.add(new String[] {CAST_TURN, "first"});
             // The prosthesis and the mechanical leg in the place of their own, still, striking, in armour
             movePlan.add(new String[] {com.waylays.arcanes.compat.epicfight.EfShowcase.LIMBS, "front"});
             movePlan.add(new String[] {com.waylays.arcanes.compat.epicfight.EfShowcase.LIMBS_PUNCH, "front"});
@@ -1150,7 +1152,7 @@ public final class ClientSmokeTest {
             // The camera is moved at once: frames are few under the CI's software drawing, the first picture is ticks off
             mc.options.setCameraType("first".equals(moveTurn[1]) ? CameraType.FIRST_PERSON
                     : "back".equals(moveTurn[1]) ? CameraType.THIRD_PERSON_BACK : CameraType.THIRD_PERSON_FRONT);
-            aim(mc, 180, "first".equals(moveTurn[1]) ? 55 : 8);
+            aim(mc, 180, "first".equals(moveTurn[1]) && !CAST_TURN.equals(moveTurn[0]) ? 55 : 8);
             showOnServer(mc, server, moveTurn[0].startsWith(com.waylays.arcanes.compat.epicfight.EfShowcase.LIMBS) ? moveTurn[0]
                     : living ? stand : com.waylays.arcanes.compat.epicfight.EfShowcase.PUNCH);
             if (npcTurn) {

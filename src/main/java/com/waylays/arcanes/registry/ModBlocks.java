@@ -30,6 +30,11 @@ public final class ModBlocks {
             () -> new com.waylays.arcanes.metier.MedicalTableBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2f, 3)
                     .sound(SoundType.WOOD).lightLevel(state -> 9).noOcclusion().ignitedByLava()));
 
+    /** The loot box: a chest game masters put down and fill (see rp/lootbox). */
+    public static final DeferredHolder<Block, Block> LOOT_BOX = BLOCKS.register("loot_box",
+            () -> new com.waylays.arcanes.rp.lootbox.LootBoxBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(-1, 3600000).sound(SoundType.WOOD).noOcclusion().noLootTable()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+
     /** What the Iron Wall is made of: there for a time only (see MagnetScene), and worth nothing. */
     public static final DeferredHolder<Block, Block> IRON_PLATING = BLOCKS.register("iron_plating",
             () -> new com.waylays.arcanes.entity.magnet.PlatingBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(4, 30).sound(SoundType.NETHERITE_BLOCK)

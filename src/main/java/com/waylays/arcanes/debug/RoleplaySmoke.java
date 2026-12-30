@@ -431,5 +431,79 @@ final class RoleplaySmoke {
                 p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             });
         });
+        loot(fail);
+    }
+
+    /** A loot box: put down, filled from what is carried, listed, opened. */
+    private static void loot(Consumer<String> fail) {
+        java.util.function.Function<net.minecraft.world.entity.player.Player, net.minecraft.core.BlockPos> before = p -> p.blockPosition().relative(p.getDirection(), 2);
+        STEPS.add(mc -> {
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            mc.player.setXRot(28);
+            mc.player.xRotO = 28;
+            server(mc, p -> {
+                var box = com.waylays.arcanes.registry.ModBlocks.LOOT_BOX.get().defaultBlockState()
+                        .setValue(com.waylays.arcanes.rp.lootbox.LootBoxBlock.FACING, p.getDirection().getOpposite());
+                p.level().setBlockAndUpdate(before.apply(p), box);
+                p.level().setBlockAndUpdate(before.apply(p).relative(p.getDirection().getClockWise(), 2), box);
+                ItemStack blade = new ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD);
+                blade.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Lame du Veilleur").withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE));
+                blade.set(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+                p.getInventory().setItem(1, blade);
+                p.getInventory().setItem(2, new ItemStack(net.minecraft.world.item.Items.GOLD_INGOT, 5));
+                p.getInventory().setItem(3, new ItemStack(com.waylays.arcanes.registry.ModItems.LOOT_BOX.get()));
+            });
+        });
+        STEPS.add(mc -> command(mc, "arcanes lootbox edit"));
+        STEPS.add(mc -> {
+            if (!(mc.screen instanceof com.waylays.arcanes.rp.triggers.client.TriggerUi)) {
+                fail.accept("/arcanes lootbox edit opened nothing (" + mc.screen + ")");
+            }
+            String dim = mc.level.dimension().location().toString();
+            var at = before.apply(mc.player);
+            for (Object[] act : new Object[][] {{"name", 0, 0.0, "Coffre du Veilleur"}, {"every", 0, 7200.0, ""}, {"add", 1, 0.0, ""}, {"add", 2, 0.0, ""}, {"chance", 1, 35.5, ""}, {"add", 3, 0.0, ""}}) {
+                net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.waylays.arcanes.rp.lootbox.LootBoxes.Up((String) act[0], dim, at, (int) act[1], (double) act[2], (String) act[3]));
+            }
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "lootbox", "lootbox_edit");
+            mc.setScreen(null);
+            server(mc, p -> {
+                if (!(p.level().getBlockEntity(before.apply(p)) instanceof com.waylays.arcanes.rp.lootbox.LootBoxBlockEntity)
+                        || com.waylays.arcanes.rp.lootbox.LootBoxes.get(p.server).all().stream().noneMatch(i -> i.pos().equals(before.apply(p)) && i.entries() == 3 && i.every() == 7200)) {
+                    fail.accept("the loot box did not take what was put in it");
+                }
+            });
+        });
+        STEPS.add(mc -> {
+            ClientSmokeTest.shot(mc, "lootbox", "lootbox_full");
+            command(mc, "arcanes lootbox list");
+        });
+        STEPS.add(mc -> {
+            if (!(mc.screen instanceof com.waylays.arcanes.rp.triggers.client.TriggerUi)) {
+                fail.accept("/arcanes lootbox list opened nothing (" + mc.screen + ")");
+            }
+            ClientSmokeTest.shot(mc, "lootbox", "lootbox_list");
+            mc.setScreen(null);
+            server(mc, p -> {
+                var at = before.apply(p);
+                p.level().getBlockState(at).useWithoutItem(p.level(), p, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false));
+            });
+        });
+        STEPS.add(mc -> {
+            if (!(mc.screen instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen)) {
+                fail.accept("the loot box does not open (" + mc.screen + ")");
+            }
+            ClientSmokeTest.shot(mc, "lootbox", "lootbox_open");
+            mc.player.closeContainer();
+            server(mc, p -> {
+                p.level().removeBlock(before.apply(p), false);
+                p.level().removeBlock(before.apply(p).relative(p.getDirection().getClockWise(), 2), false);
+                for (int i = 1; i < 4; i++) {
+                    p.getInventory().setItem(i, ItemStack.EMPTY);
+                }
+            });
+            mc.player.setXRot(0);
+        });
     }
 }
