@@ -6,10 +6,13 @@ import fr.eclipse.creatures.EclipseCreatures;
 import fr.eclipse.magies.EclipseMagies;
 import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
+import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.IModBusEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -18,6 +21,12 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforgespi.language.ModFileScanData;
 
 import java.lang.annotation.ElementType;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -54,10 +63,9 @@ public final class MergedAddon {
                 continue;
             }
             try {
-                (String.valueOf(said.get("bus")).contains("MOD") ? modBus : NeoForge.EVENT_BUS)
-                        .register(Class.forName(a.clazz().getClassName(), true, MergedAddon.class.getClassLoader()));
+                listen(Class.forName(a.clazz().getClassName(), true, MergedAddon.class.getClassLoader()), modBus);
                 found++;
-            } catch (ClassNotFoundException e) {
+            } catch (ClassNotFoundException | IllegalAccessException e) {
                 throw new IllegalStateException("The merged addon is not whole", e);
             }
         }
@@ -65,6 +73,40 @@ public final class MergedAddon {
         if (found == 0) {
             throw new IllegalStateException("None of the merged addon's listeners were found");
         }
+    }
+
+    /** Each of a class's listeners goes by what it listens to, whatever bus the class says: some have both kinds. */
+    private static void listen(Class<?> of, IEventBus modBus) throws IllegalAccessException {
+        List<Method> all = Arrays.stream(of.getDeclaredMethods()).filter(m -> Modifier.isStatic(m.getModifiers()) && m.isAnnotationPresent(SubscribeEvent.class)).toList();
+        long mods = all.stream().filter(MergedAddon::ofTheModBus).count();
+        if (mods == 0 || mods == all.size()) {
+            if (!all.isEmpty()) {
+                (mods == 0 ? NeoForge.EVENT_BUS : modBus).register(of);
+            }
+            return;
+        }
+        for (Method m : all) {
+            m.setAccessible(true);
+            listen(m, MethodHandles.lookup().unreflect(m).asType(MethodType.methodType(void.class, Event.class)), ofTheModBus(m) ? modBus : NeoForge.EVENT_BUS);
+        }
+    }
+
+    private static boolean ofTheModBus(Method m) {
+        return IModBusEvent.class.isAssignableFrom(m.getParameterTypes()[0]);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void listen(Method m, MethodHandle call, IEventBus bus) {
+        SubscribeEvent how = m.getAnnotation(SubscribeEvent.class);
+        bus.addListener(how.priority(), how.receiveCanceled(), (Class<Event>) m.getParameterTypes()[0], event -> {
+            try {
+                call.invokeExact(event);
+            } catch (RuntimeException | Error e) {
+                throw e;
+            } catch (Throwable e) {
+                throw new IllegalStateException("In " + m, e);
+            }
+        });
     }
 
     /** Its own creative pages are left empty, so that the game does not show them: all of it is in the mod's. */
