@@ -21,6 +21,9 @@ config="arcanes_oublies.epicfight.mixins.json"
 [[mixins]]
 config="arcanes_oublies.irons.mixins.json"
 
+[[mixins]]
+config="arcanes_oublies.merged.mixins.json"
+
 # The merged addon's (see merge/MergedAddon)
 [[mixins]]
 config="eclipse.mixins.json"

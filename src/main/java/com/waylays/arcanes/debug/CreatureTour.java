@@ -101,6 +101,9 @@ final class CreatureTour {
         if (WANTED.contains("creatures")) {
             creatures(fail);
         }
+        if (WANTED.contains("crowd") || WANTED.contains("creatures")) {
+            crowd();
+        }
         if (WANTED.contains("mycelians")) {
             mycelians();
         }
@@ -167,6 +170,32 @@ final class CreatureTour {
         }
     }
 
+    /** Thirty of them at once: what they cost. */
+    private static void crowd() {
+        step(1, mc -> server(mc, p -> {
+            clear(p);
+            ClientSmokeTest.toPhotoFloor(p.serverLevel(), p);
+            String[] kinds = {"ecarlate_bastion", "raclemort_epee", "acranis_epee", "mycelien_garde", "demorphe", "icarion_augure", "vivroc_cuivre", "sarcochelys", "nebuleenne_capitaine", "skaldrim_cogneur"};
+            for (int i = 0; i < 30; i++) {
+                Entity e = BuiltInRegistries.ENTITY_TYPE.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(MergedAddon.CREATURES, kinds[i % kinds.length])).create(p.serverLevel());
+                e.moveTo(p.getX() - 9 + i % 7 * 3, p.getY(), p.getZ() + 5 + i / 7 * 2.4, 180, 0);
+                e.setYHeadRot(180);
+                ((Mob) e).setNoAi(true);
+                p.serverLevel().addFreshEntity(e);
+            }
+        }));
+        step(40, mc -> {
+            ClientSmokeTest.look(mc, 0, 8);
+            frameFrom = System.nanoTime();
+            framesFrom = ClientSmokeTest.frames();
+        });
+        step(60, mc -> {
+            ArcanesOublies.LOGGER.info("[SmokeTest] creature crowd of thirty: {} ms a frame",
+                    Math.round((System.nanoTime() - frameFrom) / 1e5 / Math.max(1, ClientSmokeTest.frames() - framesFrom)) / 10f);
+            shot(mc, "mob_crowd");
+        });
+    }
+
     // ---------------------------------------------------------------- the Mycelians at work
 
     private static void mycelians() {
@@ -223,6 +252,18 @@ final class CreatureTour {
             EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(MergedAddon.CREATURES, "phalyndre"));
             subject = type.spawn(p.serverLevel(), p.blockPosition().offset(0, 0, 6), MobSpawnType.SPAWN_EGG);
             ArcanesOublies.LOGGER.info("[SmokeTest] phalyndre: {}", subject);
+        }));
+        // Woken as the lamp of her arena wakes her
+        step(40, mc -> server(mc, p -> {
+            try {
+                var brain = subject.getClass().getDeclaredField("brain");
+                brain.setAccessible(true);
+                Method wakes = brain.getType().getDeclaredMethod("wakes");
+                wakes.setAccessible(true);
+                wakes.invoke(brain.get(subject));
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
         }));
         scene("COMES", false, fail, 50, 150, 220, 272, 325, 400, 480);
         scene("ECLIPSE", true, fail, 40, 100, 180);
