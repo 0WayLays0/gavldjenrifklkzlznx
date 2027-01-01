@@ -1703,8 +1703,16 @@ fichier de l'addon du dossier `mods`** : le jeu refuse de démarrer avec les deu
   (les objets, les blocs et les créatures gardent leurs noms `eclipse_magies:` et `eclipse_creatures:`).
 - **Page des sorts** : ses 11 écoles (Pollux, Phantasma, Causalité, Transfiguration, Foudre noire, Lune d'argent, Magma, Encre, Amour, Objets
   éveillés, Mycélius) suivent celles du mod, avec leurs grimoires **refaits dans le même style que les autres**.
+- Ces grimoires sont **vides, à remplir soi-même** à la table d'inscription (12 emplacements). Ceux qu'on avait déjà gardent leurs sorts et gagnent
+  des places libres.
 - **Page « objets et artefacts »** : stations, soin, outils du staff, armes, artefacts, anneaux, sacoches, pièges et blocs, ceux des deux mods ensemble.
 - **Page « créatures »** : le spawneur et les œufs de toutes les créatures.
+
+- **Mycéliens** : spores, bouffées et tapis de mycélium redessinés en pixels nets (`tools/mycelian_assets.py`, ORIGINAL) ; une bouffée gonfle, se déchire
+  et relâche ses spores.
+- **Phalyndre** : ses scènes se voient en entier, même quand le serveur a une petite distance de vue. Qui est trop loin de son arène garde ses propres yeux.
+- **Brise-Ciel et Séléné** ont leurs coups à elles dans Epic Fight. Essayé en jeu avec Epic Fight 21.18.0, Dawn Day 21.17.1.3.2 (qui demande NeoForge
+  21.1.265 ou plus), ParCool 4.0.2.0 et Epic X ParCool 21.1.0. Les créatures sont vérifiées avec Embeddium 1.0.15.
 
 Le build prend l'addon tel quel dans `addon/` (voir `mergedAddon` dans `build.gradle`) ; `merge/MergedAddon` le démarre.
 Les prises de voix qu'il utilise sont citées dans `CREDITS_eclipse_creatures.txt`, dans le jar.
@@ -1754,3 +1762,9 @@ Limites connues : avec l'option **« Basic Limited Renderer »** de Custom NPCs,
 sans les animations d'Epic Fight, et il se bat comme dans Custom NPCs (son arme s'affiche) ; laisse-la désactivée pour
 avoir les animations. Les parties
 ajoutées dans Custom NPCs (oreilles, queue, ailes, tailles de membres) ne s'affichent pas sur le corps Epic Fight.
+
+## Les gestes, pour tous les sorts
+
+Les gestes de lancement du mod servent aussi aux **sorts de base d'Iron's Spells** et à ceux de **ses autres addons** : ceux d'Iron's ont chacun le leur ;
+pour un autre mod, le geste vient du nom du sort, puis de l'animation qu'il demande, puis de sa façon d'être lancé (`spells/OtherGestures`). Gardent
+leur animation : les sorts tirés à l'arc et ceux pour lesquels leur mod en a fait une exprès.
