@@ -170,6 +170,44 @@ final class CreatureTour {
         }
     }
 
+    private static volatile boolean sampling;
+
+    /** Looks at what {@code thread} is doing every few milliseconds, and says at the end where it was most often. */
+    private static void whereTimeGoes(Thread thread) {
+        sampling = true;
+        Thread t = new Thread(() -> {
+            java.util.Map<String, Integer> own = new java.util.HashMap<>(), top = new java.util.HashMap<>();
+            int n = 0;
+            while (sampling) {
+                StackTraceElement[] at = thread.getStackTrace();
+                if (at.length > 0) {
+                    n++;
+                    top.merge(at[0].getClassName() + "." + at[0].getMethodName(), 1, Integer::sum);
+                    java.util.Set<String> seen = new java.util.HashSet<>();
+                    for (StackTraceElement e : at) {
+                        if (seen.add(e.getClassName() + "." + e.getMethodName())) {
+                            own.merge(e.getClassName() + "." + e.getMethodName(), 1, Integer::sum);
+                        }
+                    }
+                }
+                try {
+                    Thread.sleep(3);
+                } catch (InterruptedException e) {
+                    return;
+                }
+            }
+            tell("in", own, n, 45);
+            tell("at", top, n, 25);
+        }, "where time goes");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private static void tell(String what, java.util.Map<String, Integer> count, int all, int most) {
+        count.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(most)
+                .forEach(e -> ArcanesOublies.LOGGER.info("[SmokeTest] time {} {}% {}", what, Math.round(e.getValue() * 1000f / Math.max(1, all)) / 10f, e.getKey()));
+    }
+
     /** Thirty of them at once: what they cost. */
     private static void crowd() {
         step(1, mc -> server(mc, p -> {
@@ -188,8 +226,10 @@ final class CreatureTour {
             ClientSmokeTest.look(mc, 0, 8);
             frameFrom = System.nanoTime();
             framesFrom = ClientSmokeTest.frames();
+            whereTimeGoes(Thread.currentThread());
         });
         step(60, mc -> {
+            sampling = false;
             ArcanesOublies.LOGGER.info("[SmokeTest] creature crowd of thirty: {} ms a frame",
                     Math.round((System.nanoTime() - frameFrom) / 1e5 / Math.max(1, ClientSmokeTest.frames() - framesFrom)) / 10f);
             shot(mc, "mob_crowd");

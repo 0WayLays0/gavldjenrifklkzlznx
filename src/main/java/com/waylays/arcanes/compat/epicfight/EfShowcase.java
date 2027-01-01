@@ -37,6 +37,8 @@ public final class EfShowcase {
      */
     public static String play(ServerPlayer player, String what) {
         player.level().getEntitiesOfClass(RingScene.class, player.getBoundingBox().inflate(24)).forEach(Entity::discard);
+        // Nor does the spell of the turn before go on: its gesture moves the whole body, which is the game's own then
+        io.redspace.ironsspellbooks.api.util.Utils.serverSideCancelCast(player);
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
         PlayerPatch<?> patch = EpicFightCapabilities.getEntityPatch(player, PlayerPatch.class);
