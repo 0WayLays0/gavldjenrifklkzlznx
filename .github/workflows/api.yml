@@ -14,6 +14,9 @@ on:
       mods:
         description: Mods whose versions for NeoForge 1.21.1 to list (Modrinth's names), or a word to look for after a ?
         default: ""
+      link:
+        description: A version of Epic Fight to check the merged addon and the mixins against
+        default: ""
 
 jobs:
   api:
@@ -32,6 +35,22 @@ jobs:
             esac
           done
       - uses: actions/checkout@v4
+      - name: Against another Epic Fight
+        if: ${{ inputs.link != '' }}
+        env:
+          V: ${{ inputs.link }}
+        run: |
+          OLD=$(grep '^epicfight_version=' gradle.properties | cut -d= -f2)
+          for v in $OLD $V; do curl -sSfL -o ef-$v.jar "https://api.modrinth.com/maven/maven/modrinth/epic-fight/$v/epic-fight-$v.jar"; done
+          for v in $OLD $V; do echo "=== LINK addon with $v"; python3 tools/link_check.py yesman/epicfight addon/eclipse-addon-4.0.0.jar ef-$v.jar; done
+          mkdir a b; (cd a && unzip -q ../ef-$OLD.jar 'yesman/*'); (cd b && unzip -q ../ef-$V.jar 'yesman/*')
+          echo "=== CLASSES that came and went"; diff <(cd a && find . -name '*.class' ! -name '*$*' | sort) <(cd b && find . -name '*.class' ! -name '*$*' | sort) | grep '^[<>]' | head -300 || true
+          for c in $(grep -rhoE 'yesman[./]epicfight[A-Za-z0-9_./$]+' --include=*.java src/main/java | tr . / | sort -u); do
+            [ -f "a/$c.class" ] || continue
+            [ -f "b/$c.class" ] || { echo "=== GONE $c"; continue; }
+            javap -p -cp a "$c" > x1 2>/dev/null; javap -p -cp b "$c" > x2 2>/dev/null
+            diff x1 x2 > x3 || { echo "=== CHANGED $c"; cat x3; }
+          done
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
