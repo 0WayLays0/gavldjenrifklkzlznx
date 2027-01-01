@@ -48,6 +48,10 @@ neoForge {
             if (project.hasProperty('arcanes.merged')) {
                 systemProperty 'arcanes.merged', 'true'
             }
+            // The merged addon's creatures, scenes and weapons gone through instead (debug/CreatureTour), e.g. -Parcanes.tour=creatures,phalyndre
+            if (project.hasProperty('arcanes.tour')) {
+                systemProperty 'arcanes.tour', project.property('arcanes.tour').toString()
+            }
             // What the addon does with Epic Fight shown and photographed instead of the spells (with -Parcanes.epicnpc=true for Epic Fight)
             if (project.hasProperty('arcanes.epicfight')) {
                 systemProperty 'arcanes.epicfight', 'true'
@@ -140,6 +144,10 @@ dependencies {
         runtimeOnly "maven.modrinth:epic-fight:${epicfight_version}"
         runtimeOnly "maven.modrinth:customnpcs-unofficial:${customnpcs_version}"
     }
+    // Other mods to run with, by their names and versions on Modrinth: -Parcanes.with=embeddium:1.0.15+mc1.21.1,parcool:...
+    if (project.hasProperty('arcanes.with')) {
+        project.property('arcanes.with').toString().split(',').findAll { it }.each { runtimeOnly "maven.modrinth:${it}" }
+    }
     // MP3 decoding for the music player (JLayer, LGPL), carried inside the mod's jar
     jarJar(implementation("javazoom:jlayer")) {
         version {
@@ -157,6 +165,7 @@ dependencies {
 var mergedAddon = tasks.register('mergedAddon') {
     var jar = file('addon/eclipse-addon-4.0.0.jar'), own = file('src/main/resources'), to = layout.buildDirectory.dir('mergedAddon')
     inputs.file jar
+    inputs.files fileTree('src/main/java/fr')
     inputs.files fileTree(own) { include 'data/*/tags/**' }
     outputs.dir to
     doLast {
@@ -164,6 +173,13 @@ var mergedAddon = tasks.register('mergedAddon') {
         copy {
             from(zipTree(jar)) {
                 exclude 'META-INF/**', 'fr/eclipse/Eclipse.class'
+                // Those of its classes that were changed are in the mod's own sources
+                fileTree('src/main/java') { include 'fr/eclipse/**/*.java' }.visit { f ->
+                    if (!f.directory) {
+                        var name = f.path.replaceAll(/\.java$/, '')
+                        exclude "${name}.class", "${name}\$*.class"
+                    }
+                }
             }
             into to
         }

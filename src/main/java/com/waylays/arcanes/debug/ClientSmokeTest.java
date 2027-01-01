@@ -268,7 +268,14 @@ public final class ClientSmokeTest {
                 }
             }
             case SETTLING -> {
-                if (EPIC_FIGHT && ticks >= SETTLE_TICKS) {
+                if (CreatureTour.wanted()) {
+                    if (ticks >= SETTLE_TICKS && CreatureTour.tick(mc, why -> {
+                        failures.incrementAndGet();
+                        ArcanesOublies.LOGGER.error("[SmokeTest] FAIL {}", why);
+                    })) {
+                        finish(mc);
+                    }
+                } else if (EPIC_FIGHT && ticks >= SETTLE_TICKS) {
                     mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
                     stage = Stage.EPIC_FIGHT;
                     ticks = 0;
@@ -1365,7 +1372,7 @@ public final class ClientSmokeTest {
      * Photographed spells are cast on a floor of stone high in the open air, at noon, the caster back in its middle each
      * time: no tree, pool or hill of the test world hides them, and they are seen against the sky.
      */
-    private static void toPhotoFloor(ServerLevel level, ServerPlayer player) {
+    static void toPhotoFloor(ServerLevel level, ServerPlayer player) {
         if (photoFloor == null) {
             BlockPos center = BlockPos.containing(player.getX(), Math.min(level.getMaxBuildHeight() - 40, player.getY() + 60), player.getZ());
             for (BlockPos pos : BlockPos.betweenClosed(center.offset(-14, -1, -14), center.offset(14, -1, 14))) {
@@ -2292,6 +2299,19 @@ public final class ClientSmokeTest {
     }
 
     /** For the other parts of the client test: the last frame photographed if {@code what} is in {@code arcanes.shots}. */
+    /** For the creatures' tour. */
+    static void picture(Minecraft mc, String name) {
+        screenshot(mc, name);
+    }
+
+    static void look(Minecraft mc, float yaw, float pitch) {
+        aim(mc, yaw, pitch);
+    }
+
+    static int frames() {
+        return frames;
+    }
+
     static void shot(Minecraft mc, String what, String name) {
         if (SHOTS.contains(what)) {
             screenshot(mc, name);
