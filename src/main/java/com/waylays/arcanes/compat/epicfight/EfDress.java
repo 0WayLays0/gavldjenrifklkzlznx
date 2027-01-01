@@ -26,6 +26,8 @@ import java.util.Map;
 public final class EfDress {
     private static final List<MeshPart> HIDDEN = new ArrayList<>();
     private static boolean rightArm, leftArm, rightLeg;
+    /** How many pieces were drawn without what covers a limb that is gone (for the client test). */
+    private static int folded;
 
     @Nullable
     private static Armature armature;
@@ -70,6 +72,7 @@ public final class EfDress {
             return poses;
         }
         OpenMatrix4f[] out = poses.clone();
+        folded++;
         if (rightArm || leftArm) {
             fold(out, rightArm ? "Arm_R" : "Arm_L");
         }
@@ -77,6 +80,10 @@ public final class EfDress {
             fold(out, "Thigh_R");
         }
         return out;
+    }
+
+    public static int foldedPieces() {
+        return folded;
     }
 
     private static void fold(OpenMatrix4f[] poses, String root) {

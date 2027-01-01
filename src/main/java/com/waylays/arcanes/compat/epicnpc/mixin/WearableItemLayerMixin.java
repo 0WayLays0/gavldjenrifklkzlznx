@@ -44,4 +44,10 @@ public abstract class WearableItemLayerMixin {
     private OpenMatrix4f[] arcanes$foldedArmour(OpenMatrix4f[] poses) {
         return EfDress.folded(poses);
     }
+
+    /** From its 21.18 on, Epic Fight draws most armour as the game's own model drew it, pass by pass. */
+    @ModifyVariable(method = "renderRecordedPasses", at = @At("HEAD"), argsOnly = true, remap = false, require = 0)
+    private static OpenMatrix4f[] arcanes$foldedPasses(OpenMatrix4f[] poses) {
+        return EfDress.folded(poses);
+    }
 }

@@ -1236,6 +1236,10 @@ public final class ClientSmokeTest {
                 }
             }
         }
+        if (com.waylays.arcanes.compat.epicfight.EfShowcase.LIMBS_IRON.equals(moveTurn[0]) && since == 36 && com.waylays.arcanes.compat.epicfight.EfDress.foldedPieces() <= 0) {
+            failures.incrementAndGet();
+            ArcanesOublies.LOGGER.error("[SmokeTest] FAIL Epic Fight's armour covers the prosthesis and the mechanical leg");
+        }
         if (com.waylays.arcanes.compat.epicfight.EfShowcase.LIMBS.equals(moveTurn[0]) && since == 36 && com.waylays.arcanes.compat.epicfight.EfArm.drawn() <= 0) {
             failures.incrementAndGet();
             ArcanesOublies.LOGGER.error("[SmokeTest] FAIL Epic Fight's body has no prosthesis");
