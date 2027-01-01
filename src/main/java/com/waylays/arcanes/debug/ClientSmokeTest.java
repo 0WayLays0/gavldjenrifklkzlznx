@@ -124,7 +124,10 @@ public final class ClientSmokeTest {
     private static final int GESTURES_AFTER = 260, GESTURE_TICKS = 64;
     private record Shown(String spell, int charge, int release) {}
     private static final List<Shown> GESTURES = List.of(new Shown("air_slash", 17, 25), new Shown("bone_lance", 17, 24), new Shown("implosion", 17, 25), new Shown("severed_step", 17, 24),
-            new Shown("bone_spikes", 17, 27), new Shown("brick_rain", 17, 27), new Shown("bone_ward", 17, 27), new Shown("ring_saw", 17, 25));
+            new Shown("bone_spikes", 17, 27), new Shown("brick_rain", 17, 27), new Shown("bone_ward", 17, 27), new Shown("ring_saw", 17, 25),
+            // Iron's own, and one of the merged addon's: the same gestures
+            new Shown("irons_spellbooks:fireball", 22, 48), new Shown("irons_spellbooks:magic_missile", 8, 16), new Shown("irons_spellbooks:heal", 8, 16),
+            new Shown("irons_spellbooks:teleport", 8, 16), new Shown("eclipse_magies:gerbe", 10, 20));
     private static final int SHOT_WIDTH = 640;
     private static final int SHOT_CHUNK = 8000;
 
@@ -888,11 +891,11 @@ public final class ClientSmokeTest {
         } else if (t == 6) {
             mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
             aim(mc, 38, 6);
-            mc.player.connection.sendCommand("cast @s arcanes_oublies:" + shown.spell + " 1");
+            mc.player.connection.sendCommand("cast @s " + (shown.spell.indexOf(':') < 0 ? "arcanes_oublies:" : "") + shown.spell + " 1");
         } else if (t == 6 + shown.charge) {
-            screenshot(mc, "gesture_" + shown.spell + "_1");
+            screenshot(mc, "gesture_" + shown.spell.replace(':', '_') + "_1");
         } else if (t == 6 + shown.release) {
-            screenshot(mc, "gesture_" + shown.spell + "_2");
+            screenshot(mc, "gesture_" + shown.spell.replace(':', '_') + "_2");
         }
     }
 

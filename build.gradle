@@ -166,7 +166,7 @@ var mergedAddon = tasks.register('mergedAddon') {
     var jar = file('addon/eclipse-addon-4.0.0.jar'), own = file('src/main/resources'), to = layout.buildDirectory.dir('mergedAddon')
     inputs.file jar
     inputs.files fileTree('src/main/java/fr')
-    inputs.files fileTree(own) { include 'data/*/tags/**' }
+    inputs.files fileTree(own) { include 'data/*/tags/**', 'assets/eclipse_*/**' }
     outputs.dir to
     doLast {
         delete to
@@ -187,6 +187,11 @@ var mergedAddon = tasks.register('mergedAddon') {
             var path = to.get().asFile.toPath().relativize(theirs.toPath()).toString()
             var ours = new File(own, path)
             if (ours.exists()) {
+                if (path.startsWith('assets/')) {
+                    // Drawn again in the mod
+                    theirs.delete()
+                    return
+                }
                 if (!path.contains('/tags/')) {
                     throw new GradleException("Both the mod and the merged addon have ${path}")
                 }

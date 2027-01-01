@@ -5,7 +5,8 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "AbstractSpellMixin",
-    "EntityPushMixin"
+    "EntityPushMixin",
+    "UniqueSpellBookMixin"
   ],
   "client": [
     "CastBarOverlayMixin",

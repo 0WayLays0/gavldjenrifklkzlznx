@@ -46,7 +46,42 @@ public final class MergedAddonGameTests {
         TagKey<net.minecraft.world.item.Item> books = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("curios", "spellbook"));
         helper.assertTrue(new ItemStack(GeminiItems.GRIMOIRE.get()).is(books), "the grimoire of Pollux cannot be worn");
         helper.assertTrue(new ItemStack(ModItems.RIFT_CODEX.get()).is(books), "the mod's own codices cannot be worn any more");
-        helper.assertTrue(ISpellContainer.isSpellContainer(new ItemStack(GeminiItems.GRIMOIRE_LUNE.get())), "the grimoire of the Moon holds no spell");
+        // Books to fill, not with their spells set for good
+        ItemStack moon = new ItemStack(GeminiItems.GRIMOIRE_LUNE.get());
+        helper.assertTrue(ISpellContainer.isSpellContainer(moon) && ISpellContainer.get(moon).isEmpty() && ISpellContainer.get(moon).getMaxSpellCount() == 12,
+                "the grimoire of the Moon is not twelve empty places");
+        var filled = ISpellContainer.get(moon).mutableCopy();
+        helper.assertTrue(filled.addSpell(spells.get(0), 1, false) && filled.toImmutable().getSpellAtIndex(0).canRemove(), "a spell cannot be put in it and taken out");
+        // One from before: its spells kept, room made
+        ItemStack old = new ItemStack(GeminiItems.GRIMOIRE.get());
+        var set = ISpellContainer.create(1, true, true).mutableCopy();
+        set.addSpell(spells.get(0), 5, true);
+        ISpellContainer.set(old, set.toImmutable());
+        ((io.redspace.ironsspellbooks.item.UniqueSpellBook) old.getItem()).initializeSpellContainer(old);
+        helper.assertTrue(ISpellContainer.get(old).getActiveSpellCount() == 1 && ISpellContainer.get(old).getMaxSpellCount() == 12, "an old grimoire lost its spell, or has no room");
+        helper.succeed();
+    }
+
+    /** The mod's casting gestures are everybody's: Iron's spells and those of any addon, but for what is drawn as a bow or has a movement made for it. */
+    @GameTest(template = "platform")
+    public static void everySpellHasItsGesture(GameTestHelper helper) {
+        int without = 0, all = 0;
+        StringBuilder which = new StringBuilder();
+        for (AbstractSpell spell : io.redspace.ironsspellbooks.api.registry.SpellRegistry.REGISTRY) {
+            String of = spell.getSpellResource().getNamespace();
+            if (of.equals(ArcanesOublies.MODID) || spell.getSpellId().equals("irons_spellbooks:none")) {
+                continue;
+            }
+            all++;
+            if (com.waylays.arcanes.spells.Gesture.of(spell) == null) {
+                without++;
+                which.append(spell.getSpellId()).append(' ');
+            }
+        }
+        ArcanesOublies.LOGGER.info("Gestures: {} spells of others, {} keep their own movement: {}", all, without, which);
+        helper.assertTrue(all > 150 && without < 12, without + " of " + all + " spells have no gesture: " + which);
+        helper.assertTrue(com.waylays.arcanes.spells.Gesture.of(io.redspace.ironsspellbooks.api.registry.SpellRegistry.FIREBALL_SPELL.get()) == com.waylays.arcanes.spells.Gesture.GREAT,
+                "a fireball is not a great spell");
         helper.succeed();
     }
 

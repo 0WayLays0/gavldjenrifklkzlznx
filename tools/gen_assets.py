@@ -562,6 +562,8 @@ def main():
     divine_assets.main()
     import addon_tomes
     addon_tomes.main()
+    import mycelian_assets
+    mycelian_assets.main()
     import loot_box_assets
     loot_box_assets.main()
     import steam_assets

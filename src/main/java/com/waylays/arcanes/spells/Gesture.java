@@ -91,11 +91,14 @@ public enum Gesture {
         this.release = name().equals("BEAM") ? AnimationHolder.pass() : new AnimationHolder(name, true, true);
     }
 
-    /** The gesture of {@code spell}, or null: it keeps the animations it names itself. */
+    /** The gesture of {@code spell} (for one of Iron's or of another mod: {@link OtherGestures}), or null: it keeps the animations it names itself. */
     @Nullable
     public static Gesture of(@Nullable AbstractSpell spell) {
-        if (spell == null || !spell.getSpellResource().getNamespace().equals(ArcanesOublies.MODID)) {
+        if (spell == null) {
             return null;
+        }
+        if (!spell.getSpellResource().getNamespace().equals(ArcanesOublies.MODID)) {
+            return OtherGestures.of(spell);
         }
         String path = spell.getSpellResource().getPath();
         Gesture g = BY_SPELL.get(path);
