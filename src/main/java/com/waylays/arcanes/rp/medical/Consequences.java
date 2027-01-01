@@ -51,19 +51,19 @@ import java.util.UUID;
  * The medical system: the consequences a character carries after a fight or an accident (a burn, a fracture, a
  * bleeding...), each with a note, and the items that heal each kind.
  * <ul>
- * <li>{@code /arcanes setconséquence <joueur>} (game masters): a screen of the character's consequences, to add one (its kind,
+ * <li>{@code /setconséquence <joueur>} (game masters): a screen of the character's consequences, to add one (its kind,
  * then a note) or take one away, or change a note.</li>
- * <li>{@code /arcanes setitemconséquence} (game masters): a screen of the items that heal each kind of consequence; the item
+ * <li>{@code /setitemconséquence} (game masters): a screen of the items that heal each kind of consequence; the item
  * held is added exactly as it is made (its name, lore and stats too, from /arcanes arme or ItemEdit), its count and wear left
  * aside.</li>
- * <li>{@code /arcanes seteffetconséquence} (game masters): a screen of the effects each kind of consequence puts on the player
+ * <li>{@code /seteffetconséquence} (game masters): a screen of the effects each kind of consequence puts on the player
  * who carries it (see {@link ConsequenceEffects}): an effect, its level, and its seconds (0: as long as it is carried).</li>
  * <li>{@code /conséquence} (everyone): one's own consequences, and no one else's.</li>
  * </ul>
  * A healing item heals one consequence of its kind: drunk or eaten (a potion, a food), used with a right click (any
  * other item), or used with a right click on another player (healing them). It is used up (one of the stack). The
  * needle and the bandage are worked with first, in a minigame (see {@link Care}).
- * Each command also answers without its accent ({@code /arcanes setconsequence}...).
+ * Each command also answers without its accent ({@code /setconsequence}...).
  */
 @EventBusSubscriber(modid = ArcanesOublies.MODID)
 public final class Consequences {
@@ -455,7 +455,7 @@ public final class Consequences {
     /** The version of the settings the mod brings to a world ({@link Data#bringSettings}). */
     static final int SETTINGS = 2;
 
-    /** The effects each kind puts on its carrier, as the mod brings them (changed with {@code /arcanes seteffetconséquence}). */
+    /** The effects each kind puts on its carrier, as the mod brings them (changed with {@code /seteffetconséquence}). */
     static List<Effect> ownEffects(Kind kind) {
         return switch (kind) {
             case BRULURE -> List.of(new Effect("minecraft:weakness", 1, 0));

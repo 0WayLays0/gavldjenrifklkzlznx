@@ -1223,8 +1223,10 @@ Dans le dossier `mods` (client et serveur), à côté de :
 
 ## Jeu de rôle et outils des maîtres du jeu (venus d'Époque RP)
 
-**Toutes les commandes du staff commencent par `/arcanes`** (`/arcanes horreur …`, `/arcanes ecran …`). Celles des joueurs (`/me`,
-`/chuchoter`, `/fiche`…) ne changent pas. Les hologrammes et déclencheurs réglés avant avec les anciens noms marchent toujours.
+**Les commandes du staff commencent par `/arcanes`** (`/arcanes horreur …`, `/arcanes ecran …`), sauf celles dont on se sert tout le temps, qui
+se tapent seules : `/warp`, `/warplist`, `/setwarp`, `/vitesse`, `/hp`, `/ec`, `/invsee`, `/ficheedit`, `/narration`, `/narrationalone`, `/narrationchat`,
+`/narrationchatalone`, `/setconséquence`, `/setitemconséquence`, `/seteffetconséquence`. Celles des joueurs (`/me`, `/chuchoter`, `/fiche`…) ne changent pas.
+Les hologrammes et déclencheurs réglés avec les anciens noms marchent toujours.
 
 Ces commandes étaient dans Époque RP ; elles sont maintenant ici (et plus là-bas). Les mondes déjà joués gardent les
 noms des personnages, les tailles, PV et vitesses et les déclencheurs. Simple Voice Chat est
@@ -1235,8 +1237,8 @@ lui, ces actions ne font rien.
 **Qui peut quoi** : les commandes de jeu de rôle (`/me`, `/try`, `/roll`, `/chuchoter`, `/crier`, `/hrp`, `/local`,
 `/global`, `/setname`, `/rp`, `/taille` seul pour voir sa taille, `/porter lacher`) sont
 à tout le monde. Toutes les autres (narrations, `/arcanes horreur`, `/arcanes peur`, `/arcanes ecrire`, `/arcanes declencheur`, `/arcanes voix`, `/arcanes ecran`,
-`/arcanes arme`, `/arcanes taille <joueurs>`, `/arcanes vitesse`, `/arcanes hp`, `/arcanes porter <porteur> <porté>`, `/arcanes voir`, `/arcanes pseudos`, `/arcanes warp`, `/arcanes warplist`,
-`/arcanes warpgrp`, `/arcanes setwarp`, `/arcanes delwarp`, `/arcanes back`, `/arcanes invsee`, `/arcanes ec`, `/arcanes vitessefly`, `/arcanes repair`, `/arcanes meule`, `/arcanes piege`, `/arcanes marchesurleau`, `/arcanes pardonrunes`, `/arcanes sorts`,
+`/arcanes arme`, `/arcanes taille <joueurs>`, `/vitesse`, `/hp`, `/arcanes porter <porteur> <porté>`, `/arcanes voir`, `/arcanes pseudos`, `/warp`, `/warplist`,
+`/arcanes warpgrp`, `/setwarp`, `/arcanes delwarp`, `/arcanes back`, `/invsee`, `/ec`, `/arcanes vitessefly`, `/arcanes repair`, `/arcanes meule`, `/arcanes piege`, `/arcanes marchesurleau`, `/arcanes pardonrunes`, `/arcanes sorts`,
 `/arcanes metiers`, `/arcanes qui`, `/arcanes nom`) et le lecteur de musique sont au staff : il faut être **opérateur** (`/op`,
 niveau 2). Dans `serverconfig/arcanes_oublies-roleplay-server.toml` (partie `roleplay`), les réglages `voirPermission`,
 `horreurPermission`, `warpPermission`, `setwarpPermission`, `backPermission`, `invseePermission`, `repairPermission`,
@@ -1247,10 +1249,10 @@ niveau 3 ou 4, pas l'ouvrir aux joueurs (une valeur plus basse est remise à 2 a
 
 | Commande | Effet |
 | --- | --- |
-| `/arcanes narration [portée] <texte>` | Narration sur l'écran seulement (bandes noires de cinéma, texte qui s'écrit), rien dans le chat. Sans portée : tout le serveur ; avec une portée (`/arcanes narration 30 La pluie redouble.`) : les joueurs à 30 blocs ou moins. Le maître du jeu qui ne la voit pas sur son propre écran lit combien de joueurs l'ont reçue au-dessus de sa barre d'objets. |
-| `/arcanes narrationalone <joueurs> <texte>` | La même chose (à l'écran seulement) pour un seul joueur (ou ceux choisis). |
-| `/arcanes narrationchat [portée] <texte>` | Narration seulement dans le chat (rien à l'écran), sous la forme **`✦ [NARRATION] : texte`** (doré et parchemin), à tous ou dans la portée. |
-| `/arcanes narrationchatalone <joueurs> <texte>` | Pareil, pour un ou quelques joueurs. |
+| `/narration [portée] <texte>` | Narration sur l'écran seulement (bandes noires de cinéma, texte qui s'écrit), rien dans le chat. Sans portée : tout le serveur ; avec une portée (`/narration 30 La pluie redouble.`) : les joueurs à 30 blocs ou moins. Le maître du jeu qui ne la voit pas sur son propre écran lit combien de joueurs l'ont reçue au-dessus de sa barre d'objets. |
+| `/narrationalone <joueurs> <texte>` | La même chose (à l'écran seulement) pour un seul joueur (ou ceux choisis). |
+| `/narrationchat [portée] <texte>` | Narration seulement dans le chat (rien à l'écran), sous la forme **`✦ [NARRATION] : texte`** (doré et parchemin), à tous ou dans la portée. |
+| `/narrationchatalone <joueurs> <texte>` | Pareil, pour un ou quelques joueurs. |
 
 ### Outils d'événement
 
@@ -1312,12 +1314,12 @@ Tiens un objet (épée, hache, armure, n'importe quoi) et tape `/arcanes arme`. 
 
 | Commande | Effet |
 | --- | --- |
-| `/arcanes warp <nom>` | Aller au warp (les majuscules ne comptent pas : `Taverne`, `taverne`, `TAVERNE`). Maîtres du jeu (`warpPermission`, 2). |
-| `/arcanes warp <nom> <joueurs>` | Envoie ces joueurs au warp (un pseudo ou un sélecteur : `@a`, `@a[distance=..10]`…). Maîtres du jeu (`setwarpPermission`). |
-| `/arcanes warplist` | La liste des warps ; un clic sur un nom y emmène. Maîtres du jeu (`warpPermission`). |
+| `/warp <nom>` | Aller au warp (les majuscules ne comptent pas : `Taverne`, `taverne`, `TAVERNE`). Maîtres du jeu (`warpPermission`, 2). |
+| `/warp <nom> <joueurs>` | Envoie ces joueurs au warp (un pseudo ou un sélecteur : `@a`, `@a[distance=..10]`…). Maîtres du jeu (`setwarpPermission`). |
+| `/warplist` | La liste des warps ; un clic sur un nom y emmène. Maîtres du jeu (`warpPermission`). |
 | `/arcanes warpgrp <portée> <nom>` | Envoie au warp **tous les joueurs** à moins de *portée* blocs de toi (toi compris) : `/arcanes warpgrp 15 taverne`. Maîtres du jeu. |
 | `/arcanes back [joueurs]` | Ramène le joueur là où il était **avant sa dernière téléportation** (`/tp`, warp, `/arcanes warpgrp`, `/arcanes back` : deux `/arcanes back` font l'aller-retour). Gardé même après une mort ou une déconnexion. Maîtres du jeu (`backPermission`, 2). |
-| `/arcanes setwarp <nom>` | Crée le warp là où tu es (même direction du regard), ou le déplace. Maîtres du jeu (`setwarpPermission`, 2). |
+| `/setwarp <nom>` | Crée le warp là où tu es (même direction du regard), ou le déplace. Maîtres du jeu (`setwarpPermission`, 2). |
 | `/arcanes delwarp <nom>` | Supprime le warp. Maîtres du jeu. |
 
 Les warps sont gardés avec le monde, dans toutes les dimensions.
@@ -1485,16 +1487,16 @@ Après un combat ou un accident, le staff donne au personnage des **conséquence
 
 | Commande | Qui | Ce qu'elle fait |
 | --- | --- | --- |
-| `/arcanes setconséquence <joueur>` | Staff (op 2) | Ouvre le tableau des conséquences du personnage (même hors ligne) : chaque ligne sa conséquence en couleur, sa note, la date et qui l'a donnée ; ✎ change la note, ✕ la retire. En bas, les conséquences : on en choisit une, on écrit une note si besoin (où, comment, à quel point…), puis **Ajouter**. Le joueur reçoit un message. |
-| `/arcanes setitemconséquence` | Staff (op 2) | Ouvre la liste des objets de soin : les conséquences à gauche (avec combien d'objets soignent chacune), à droite les objets de celle choisie. **+ Ajouter l'objet en main** ajoute l'objet tenu **tel qu'il est fait** : son nom, sa description et ses stats comptent (objets faits avec `/arcanes arme` ou ItemEdit), pas sa quantité ni son usure. Un clic sur un objet le retire. |
-| `/arcanes seteffetconséquence` | Staff (op 2) | Ouvre la liste des **effets des conséquences** : les conséquences à gauche (avec combien d'effets chacune donne), à droite les effets de celle choisie (son niveau, sa durée ; ✕ le retire). En bas : **Choisir un effet…** (tous les effets du jeu et des mods, avec une recherche), son **niveau** (I à X, boutons - et +), sa **durée en secondes**, puis **+ Ajouter**. Voir plus bas comment ils s'appliquent. |
+| `/setconséquence <joueur>` | Staff (op 2) | Ouvre le tableau des conséquences du personnage (même hors ligne) : chaque ligne sa conséquence en couleur, sa note, la date et qui l'a donnée ; ✎ change la note, ✕ la retire. En bas, les conséquences : on en choisit une, on écrit une note si besoin (où, comment, à quel point…), puis **Ajouter**. Le joueur reçoit un message. |
+| `/setitemconséquence` | Staff (op 2) | Ouvre la liste des objets de soin : les conséquences à gauche (avec combien d'objets soignent chacune), à droite les objets de celle choisie. **+ Ajouter l'objet en main** ajoute l'objet tenu **tel qu'il est fait** : son nom, sa description et ses stats comptent (objets faits avec `/arcanes arme` ou ItemEdit), pas sa quantité ni son usure. Un clic sur un objet le retire. |
+| `/seteffetconséquence` | Staff (op 2) | Ouvre la liste des **effets des conséquences** : les conséquences à gauche (avec combien d'effets chacune donne), à droite les effets de celle choisie (son niveau, sa durée ; ✕ le retire). En bas : **Choisir un effet…** (tous les effets du jeu et des mods, avec une recherche), son **niveau** (I à X, boutons - et +), sa **durée en secondes**, puis **+ Ajouter**. Voir plus bas comment ils s'appliquent. |
 | `/conséquence` | Tout le monde | Montre au joueur **ses propres** conséquences, et seulement les siennes. |
 
 Les conséquences : Brûlure, Fracture, Dommages internes, Hémorragie, Organe touché, Membre coupé, Intoxication,
-Plaies superficielles, Infection, Paralysie, Hémorragie grave. Les commandes marchent aussi sans accent (`/arcanes setconsequence`,
-`/arcanes setitemconsequence`, `/arcanes seteffetconsequence`, `/consequence`).
+Plaies superficielles, Infection, Paralysie, Hémorragie grave. Les commandes marchent aussi sans accent (`/setconsequence`,
+`/setitemconsequence`, `/seteffetconsequence`, `/consequence`).
 
-**Effets des conséquences** (`/arcanes seteffetconséquence`) : quand un joueur reçoit une conséquence, il reçoit ses effets.
+**Effets des conséquences** (`/seteffetconséquence`) : quand un joueur reçoit une conséquence, il reçoit ses effets.
 Ceux de départ (à changer comme on veut) :
 
 | Conséquence | Effets |
@@ -1514,7 +1516,7 @@ Un monde qui avait déjà ses propres effets les voit remplacés **une fois** pa
 journal du serveur). La case **Au bout de** retarde un effet : il commence quand le joueur porte la conséquence depuis ce
 nombre de secondes. Ce temps ne compte que quand il est connecté, et repart de zéro après une mort.
 
-**Effets d'écran** (à choisir dans `/arcanes seteffetconséquence`, ou avec `/effect`) : ils ne font rien d'autre que se voir sur
+**Effets d'écran** (à choisir dans `/seteffetconséquence`, ou avec `/effect`) : ils ne font rien d'autre que se voir sur
 l'écran du joueur qui les a, plus forts à chaque niveau (I, II, III), et arrivent et partent en douceur. **Spotted Vision**
 (des taches sombres irrégulières, bord plus pâle, qui dérivent et palpitent devant les yeux) ; **Purple Veins**, **Red
 Veins** et **Green Veins** (des veines qui gagnent l'écran depuis ses bords, une ombre le long, qui battent) ; **Blurred
@@ -1549,7 +1551,7 @@ soigné et le bandage reste. L'Aiguille sert **5 fois** (chaque couture l'use, r
 Le **Scalpel** (`scalpel`, **15 utilisations**) soigne les **dommages internes** : clic droit pour soi, clic droit sur une
 personne pour elle. Mais il faut ouvrir pour soigner : la personne soignée reçoit aussitôt une **plaie superficielle**
 (« Ouverture au scalpel »), à **recoudre avec l'Aiguille**. La **Béquille** et la **Seringue** (`crutch`, `syringe`) sont des
-objets du même ensemble, sans effet par eux-mêmes : le staff choisit ce qu'ils soignent dans `/arcanes setitemconséquence`.
+objets du même ensemble, sans effet par eux-mêmes : le staff choisit ce qu'ils soignent dans `/setitemconséquence`.
 
 Le joueur soigné (et celui qui soigne) reçoit un message. Les conséquences n'ont pas d'effet en jeu par elles-mêmes :
 elles servent au jeu de rôle, comme une fiche de blessures. Tout est gardé dans la sauvegarde du monde.
@@ -1561,15 +1563,15 @@ ceux des autres mods), avec une recherche : on tape la nouvelle valeur (Entrée 
 attributs changés sont en doré, en haut de la liste. Gardé après la mort. Sans écran : `/arcanes attributs <joueur> <attribut>
 <valeur>` ou `defaut`.
 
-### `/arcanes invsee` et `/arcanes repair`
+### `/invsee` et `/arcanes repair`
 
-- `/arcanes invsee <joueur>` : ouvre l'inventaire du joueur (en ligne) dans un coffre. Lignes 1 à 3 : son sac ; ligne 4 : sa
+- `/invsee <joueur>` : ouvre l'inventaire du joueur (en ligne) dans un coffre. Lignes 1 à 3 : son sac ; ligne 4 : sa
   barre d'objets ; ligne 5 : casque, plastron, jambières, bottes, main gauche. On peut prendre et mettre des objets :
   son inventaire change tout de suite. `invseePermission` (2).
 - `/arcanes repair full` : la durabilité de l'objet en main remise au maximum ; `/arcanes repair <n>` : remise à *n* (de 1 au maximum de
   l'objet). `repairPermission` (2).
-- `/arcanes ec` : ouvre **ton coffre de l'Ender**, où que tu sois ; `/arcanes ec <joueur>` : celui d'un autre joueur (en ligne), à
-  regarder et modifier. `ecPermission` (2 par défaut ; 0 pour que tout le monde ait `/arcanes ec`) et `ecOthersPermission` (2).
+- `/ec` : ouvre **ton coffre de l'Ender**, où que tu sois ; `/ec <joueur>` : celui d'un autre joueur (en ligne), à
+  regarder et modifier. `ecPermission` (2 par défaut ; 0 pour que tout le monde ait `/ec`) et `ecOthersPermission` (2).
 - `/arcanes vitessefly <fois>` : ta **vitesse de vol** (1 = normale, de 0 à 10 ; `/arcanes vitessefly normale`) ;
   `/arcanes vitessefly <joueurs> <fois>` pour d'autres. Elle ne donne pas le vol, seulement sa vitesse (créatif, spectateur ou
   autre). `vitesseflyPermission` (2).
@@ -1577,8 +1579,8 @@ attributs changés sont en doré, en haut de la liste. Gardé après la mort. Sa
 ### Porter quelqu'un
 Accroupi + clic droit main vide sur un joueur : il est tout de suite porté dans les bras (sans demande), allongé, devant le porteur, qui marche plus lentement. Pour le **lâcher** : accroupi + clic droit, n'importe où (dans le vide, sur un bloc ou sur une créature) et quoi qu'on tienne en main (le clic n'ouvre rien et ne pose rien), ou `/porter lacher`. Le porté descend en s'accroupissant. Staff : `/arcanes porter <porteur> <porté>`.
 
-### `/arcanes vitesse` et `/arcanes hp`
-`/arcanes vitesse <joueurs> <fois>` (1 = normal, 0.5 = moitié, 2 = double) ou `normale`. `/arcanes hp <joueurs> <points>` (20 = normal = 10 cœurs) ou `normal`. Gardés après la mort et la déconnexion. Les **effets** qu'un joueur a quand il meurt (donnés par `/effect` ou autrement) lui sont rendus quand il réapparaît, avec le temps qui leur restait.
+### `/vitesse` et `/hp`
+`/vitesse <joueurs> <fois>` (1 = normal, 0.5 = moitié, 2 = double) ou `normale`. `/hp <joueurs> <points>` (20 = normal = 10 cœurs) ou `normal`. Gardés après la mort et la déconnexion. Les **effets** qu'un joueur a quand il meurt (donnés par `/effect` ou autrement) lui sont rendus quand il réapparaît, avec le temps qui leur restait.
 
 ### `/arcanes peur <joueurs> [secondes]`
 La peur, pour ces joueurs seuls (30 s par défaut, 600 au plus) : la vue se brouille, les bords de l'écran s'assombrissent

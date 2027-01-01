@@ -12,7 +12,7 @@ import java.util.List;
  * A plain thing whose tooltip says what it is for: the healers' needle, bandage, scalpel, crutch and syringe, and the
  * whetstone ({@code metier/Grindstone}). The scalpel heals internal damage, and leaves a cut to sew. The needle and the bandage are worked
  * with in their minigame ({@code rp/medical/Care}); the others do nothing by themselves (the game masters choose what
- * they heal, {@code /arcanes setitemconséquence}). Its tooltip says what it is for.
+ * they heal, {@code /setitemconséquence}). Its tooltip says what it is for.
  */
 public class MedicalItem extends Item {
     private final String description;

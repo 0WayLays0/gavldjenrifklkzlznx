@@ -33,14 +33,14 @@ public final class RpConfig {
         NAMEPLATES = b.comment("Whether the character's name shows over their head").define("nameplates", true);
         BUBBLES = b.comment("Whether what is said and done also shows in a bubble over the head (off: in the chat only)").define("bubbles", false);
         HORROR_PERMISSION = b.comment("The permission level needed for /arcanes horreur (sounds, visions, fog, fear...)").defineInRange("horreurPermission", 2, 2, 4);
-        WARP_PERMISSION = b.comment("The permission level needed for /arcanes warp and /arcanes warplist").defineInRange("warpPermission", 2, 2, 4);
-        SETWARP_PERMISSION = b.comment("The permission level needed for /arcanes setwarp and /arcanes delwarp").defineInRange("setwarpPermission", 2, 2, 4);
+        WARP_PERMISSION = b.comment("The permission level needed for /warp and /warplist").defineInRange("warpPermission", 2, 2, 4);
+        SETWARP_PERMISSION = b.comment("The permission level needed for /setwarp and /arcanes delwarp").defineInRange("setwarpPermission", 2, 2, 4);
         BACK_PERMISSION = b.comment("The permission level needed for /arcanes back").defineInRange("backPermission", 2, 2, 4);
-        INVSEE_PERMISSION = b.comment("The permission level needed for /arcanes invsee").defineInRange("invseePermission", 2, 2, 4);
+        INVSEE_PERMISSION = b.comment("The permission level needed for /invsee").defineInRange("invseePermission", 2, 2, 4);
         REPAIR_PERMISSION = b.comment("The permission level needed for /arcanes repair").defineInRange("repairPermission", 2, 2, 4);
-        EC_PERMISSION = b.comment("The permission level needed for /arcanes ec (one's own ender chest, anywhere); 0 lets every player use it")
+        EC_PERMISSION = b.comment("The permission level needed for /ec (one's own ender chest, anywhere); 0 lets every player use it")
                 .defineInRange("ecPermission", 2, 0, 4);
-        EC_OTHERS_PERMISSION = b.comment("The permission level needed for /arcanes ec <player> (another player's ender chest)")
+        EC_OTHERS_PERMISSION = b.comment("The permission level needed for /ec <player> (another player's ender chest)")
                 .defineInRange("ecOthersPermission", 2, 2, 4);
         FLY_SPEED_PERMISSION = b.comment("The permission level needed for /arcanes vitessefly (how fast one flies)").defineInRange("vitesseflyPermission", 2, 0, 4);
         VOICE_PERMISSION = b.comment("The permission level needed for /arcanes voix (with Simple Voice Chat: a changed voice)").defineInRange("voixPermission", 2, 2, 4);

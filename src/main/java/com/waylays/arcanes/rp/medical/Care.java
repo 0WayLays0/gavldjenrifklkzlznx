@@ -26,7 +26,7 @@ import java.util.UUID;
  * Care given with the needle and the bandage: a left click with it in hand for one's own wound, a right click on a player
  * for theirs. It opens a minigame (sewing the wound shut, winding the bandage) on the healer's side, run by the trades'
  * sessions ({@link MetierService}); done well enough, it heals one consequence the item heals ({@code
- * /arcanes setitemconséquence}) and uses the item up; failed, nothing is healed and the item is kept.
+ * /setitemconséquence}) and uses the item up; failed, nothing is healed and the item is kept.
  */
 public final class Care {
     /** The sessions' trade id: no trade of the game masters' file can have it. */

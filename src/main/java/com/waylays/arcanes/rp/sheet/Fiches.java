@@ -31,7 +31,7 @@ import java.util.UUID;
 
 /**
  * The characters' sheets: the points each character has in their rolls ("Avantages des Rolls"): one in common, seven
- * crafts, seven skills and three of magic. The game masters set them by hand (/arcanes ficheedit pseudo, a screen of +1 and -1);
+ * crafts, seven skills and three of magic. The game masters set them by hand (/ficheedit pseudo, a screen of +1 and -1);
  * /fiche shows them. They are only written down: no roll (/roll included) adds them by itself.
  */
 public final class Fiches {
@@ -125,7 +125,7 @@ public final class Fiches {
         return server.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(Data::new, Data::load, null), ArcanesOublies.MODID + "_fiches");
     }
 
-    // ---------------------------------------------------------------- /fiche and /arcanes ficheedit
+    // ---------------------------------------------------------------- /fiche and /ficheedit
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
         OpCommands.op(d, Commands.literal("ficheedit").requires(s -> s.hasPermission(2))
@@ -141,7 +141,7 @@ public final class Fiches {
         return 1;
     }
 
-    /** /fiche pseudo (one's own, or anyone's for a game master) and /arcanes ficheedit pseudo. */
+    /** /fiche pseudo (one's own, or anyone's for a game master) and /ficheedit pseudo. */
     private static int open(CommandContext<CommandSourceStack> c, boolean edit) throws CommandSyntaxException {
         ServerPlayer p = c.getSource().getPlayerOrException();
         Collection<GameProfile> profiles = GameProfileArgument.getGameProfiles(c, "pseudo");

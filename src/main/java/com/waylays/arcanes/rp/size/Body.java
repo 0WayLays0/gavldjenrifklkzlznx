@@ -33,8 +33,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import java.util.Collection;
 
 /**
- * What a game master sets on a player's body and that stays through death: their speed (/arcanes vitesse &lt;players&gt;
- * &lt;times&gt;, 1 the usual, or normale), their health (/arcanes hp &lt;players&gt; &lt;points&gt;, 20 the usual, or normal), and
+ * What a game master sets on a player's body and that stays through death: their speed (/vitesse &lt;players&gt;
+ * &lt;times&gt;, 1 the usual, or normale), their health (/hp &lt;players&gt; &lt;points&gt;, 20 the usual, or normal), and
  * the effects they carry (given by /effect or otherwise) when they die, given back when they come back with what
  * was left of them.
  */
@@ -141,7 +141,7 @@ public final class Body {
         }
     }
 
-    // ---------------------------------------------------------------- /arcanes vitesse, /arcanes hp
+    // ---------------------------------------------------------------- /vitesse, /hp
 
     @SubscribeEvent
     public static void onCommands(RegisterCommandsEvent event) {

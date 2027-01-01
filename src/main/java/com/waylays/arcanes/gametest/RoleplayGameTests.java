@@ -12,7 +12,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  * Server-side checks of the role play and the game masters' tools (once part of Époque RP): a zone trigger goes off
  * for a player in survival, not in creative; every sound /arcanes horreur plays exists; every voice of /arcanes voix stays a clean,
  * audible voice (and the deep one is lower); a character's name is kept and shown; a colour filter put on a screen
- * (/arcanes ecran) is kept, read and taken off; a character's sheet (/arcanes ficheedit) keeps its points.
+ * (/arcanes ecran) is kept, read and taken off; a character's sheet (/ficheedit) keeps its points.
  */
 @GameTestHolder(ArcanesOublies.MODID)
 @PrefixGameTestTemplate(false)
@@ -20,7 +20,7 @@ public final class RoleplayGameTests {
     private RoleplayGameTests() {}
 
     /**
-     * A character's sheet (/arcanes ficheedit, /fiche): points added and taken off line by line, kept within its bounds, saved
+     * A character's sheet (/ficheedit, /fiche): points added and taken off line by line, kept within its bounds, saved
      * and read back the same; a sheet back to nothing is no longer kept.
      */
     @GameTest(template = "platform")
@@ -212,7 +212,7 @@ public final class RoleplayGameTests {
 
     /**
      * The new staff and role-play tools: a warp found whatever its capitals and taken; a range read before a text
-     * ("/me 40 ..."); the narration's chat line, which /arcanes narration does not write (on the screens only) and /arcanes narrationchat
+     * ("/me 40 ..."); the narration's chat line, which /narration does not write (on the screens only) and /narrationchat
      * does; /arcanes repair to full and to a value; the workshop's durability.
      */
     @GameTest(template = "platform", skyAccess = true)
@@ -238,7 +238,7 @@ public final class RoleplayGameTests {
         String line = com.waylays.arcanes.rp.horror.HorrorCommands.narrationLine("La pluie tombe.").getString();
         helper.assertTrue(line.contains("[NARRATION] : La pluie tombe."), "the narration reads [NARRATION] : text, not " + line);
 
-        // /arcanes narration (and ...alone) is on the screens only; /arcanes narrationchat (and ...alone) writes it in the chat
+        // /narration (and ...alone) is on the screens only; /narrationchat (and ...alone) writes it in the chat
         java.util.List<net.minecraft.network.chat.Component> chat = new java.util.ArrayList<>();
         net.minecraft.server.level.ServerPlayer reader = new net.neoforged.neoforge.common.util.FakePlayer(helper.getLevel(),
                 new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "narration_reader")) {
@@ -256,14 +256,14 @@ public final class RoleplayGameTests {
         // A test's fake player is not among the players on line (and that list cannot be changed): the commands' work is
         // done here for this reader alone, once the commands have picked their readers
         for (String command : new String[] {"narration", "narrationalone", "narrationchat", "narrationchatalone"}) {
-            helper.assertTrue(server.getCommands().getDispatcher().getRoot().getChild("arcanes").getChild(command) != null, "/arcanes " + command + " is missing");
+            helper.assertTrue(server.getCommands().getDispatcher().getRoot().getChild(command) != null, "/" + command + " is missing");
         }
         java.util.List<net.minecraft.server.level.ServerPlayer> readers = java.util.List.of(reader);
         com.waylays.arcanes.rp.horror.HorrorCommands.narrateOnScreens(gm, readers, "La pluie tombe.");
-        helper.assertTrue(chat.stream().noneMatch(l -> l.getString().contains("[NARRATION]")), "/arcanes narration wrote in the chat: " + chat);
+        helper.assertTrue(chat.stream().noneMatch(l -> l.getString().contains("[NARRATION]")), "/narration wrote in the chat: " + chat);
         com.waylays.arcanes.rp.horror.HorrorCommands.narrateInChat(gm, readers, "La pluie redouble.");
         helper.assertTrue(chat.stream().anyMatch(l -> l.getString().contains("[NARRATION] : La pluie redouble.")),
-                "/arcanes narrationchat did not write in the chat: " + chat);
+                "/narrationchat did not write in the chat: " + chat);
 
         net.minecraft.world.item.ItemStack sword = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD);
         int max = sword.getMaxDamage();
@@ -383,7 +383,7 @@ public final class RoleplayGameTests {
     }
 
     /**
-     * The effects of the consequences (/arcanes seteffetconséquence): a lasting one is on the player as long as they carry the
+     * The effects of the consequences (/seteffetconséquence): a lasting one is on the player as long as they carry the
      * consequence, at the highest level two of them give, comes back when it is taken away, and goes when the last one
      * is healed; one with seconds is given once, when the consequence is given; a stronger effect from elsewhere is
      * left as it is; none shows particles.
@@ -637,14 +637,16 @@ public final class RoleplayGameTests {
                 "setwarp", "delwarp", "meule", "piege", "piège", "marchesurleau", "creature", "sorts", "metiers", "metier", "attributs", "hologramme", "void", "ec", "vitessefly",
                 "ficheedit", "pardonrunes", "taille", "porter", "qui", "nom",
                 "setconsequence", "setconséquence", "setitemconsequence", "setitemconséquence", "seteffetconsequence", "seteffetconséquence"}) {
-            com.mojang.brigadier.tree.CommandNode<net.minecraft.commands.CommandSourceStack> n = root.getChild("arcanes").getChild(gm);
-            helper.assertTrue(n != null, "/arcanes " + gm + " is missing");
-            helper.assertTrue(root.getChild(gm) == null || gm.equals("taille") || gm.equals("porter"), "/" + gm + " is still there without /arcanes");
+            boolean alone = com.waylays.arcanes.rp.OpCommands.alone(gm);
+            com.mojang.brigadier.tree.CommandNode<net.minecraft.commands.CommandSourceStack> n = (alone ? root : root.getChild("arcanes")).getChild(gm);
+            helper.assertTrue(n != null, (alone ? "/" : "/arcanes ") + gm + " is missing");
+            helper.assertTrue((alone ? root.getChild("arcanes") : root).getChild(gm) == null || gm.equals("taille") || gm.equals("porter"), gm + " is there both with and without /arcanes");
             helper.assertTrue(!n.canUse(player), "/arcanes " + gm + " is open to a player who is not an operator");
             helper.assertTrue(n.canUse(staff), "/arcanes " + gm + " is refused to an operator");
         }
         // What a hologram or a trigger kept from before the commands moved still works
         helper.assertTrue(com.waylays.arcanes.rp.OpCommands.current(server, "/ecran @s stop").equals("arcanes ecran @s stop"), "an old command is not brought up to date");
+        helper.assertTrue(com.waylays.arcanes.rp.OpCommands.current(server, "/arcanes warp Taverne").equals("warp Taverne"), "a command that came out of /arcanes is not brought up to date");
         helper.assertTrue(com.waylays.arcanes.rp.OpCommands.current(server, "give @s stone").equals("give @s stone"), "a command of the game was changed");
         helper.assertTrue(root.getChild("porter").getChild("lacher").canUse(player), "/porter lacher is for every player");
         // /taille alone shows one's own size; changing one is the staff's

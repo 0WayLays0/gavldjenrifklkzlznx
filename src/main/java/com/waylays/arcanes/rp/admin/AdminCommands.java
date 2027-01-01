@@ -21,8 +21,8 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * Game masters' tools: /arcanes invsee (a player's inventory, to look into, take from and put into), /arcanes repair (the item in
- * hand's durability, back to full or to a given value), /arcanes ec (one's ender chest anywhere, or another player's) and
+ * Game masters' tools: /invsee (a player's inventory, to look into, take from and put into), /arcanes repair (the item in
+ * hand's durability, back to full or to a given value), /ec (one's ender chest anywhere, or another player's) and
  * /arcanes vitessefly (how fast one flies, oneself or other players).
  */
 public final class AdminCommands {

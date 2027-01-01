@@ -310,7 +310,7 @@ final class BracerScreen extends Screen {
                 switch (i) {
                     case 0 -> run("tp " + who);
                     case 1 -> run("tp " + who + " " + own);
-                    case 2 -> leaveFor("arcanes invsee " + who);
+                    case 2 -> leaveFor("invsee " + who);
                     case 3 -> {
                         run("effect give " + who + " minecraft:instant_health 1 20 true");
                         run("effect give " + who + " minecraft:saturation 1 20 true");
@@ -330,10 +330,10 @@ final class BracerScreen extends Screen {
                     case 1 -> leaveFor("arcanes creature");
                     case 2 -> leaveFor("arcanes declencheur");
                     case 3 -> leaveFor("arcanes arme");
-                    case 4 -> leaveFor("arcanes seteffetconsequence");
-                    case 5 -> write("/arcanes narration ");
+                    case 4 -> leaveFor("seteffetconsequence");
+                    case 5 -> write("/narration ");
                     case 6 -> write("/arcanes ecran ");
-                    default -> write("/arcanes warp ");
+                    default -> write("/warp ");
                 }
             });
             case 1 -> players(me);

@@ -81,7 +81,7 @@ public final class HorrorCommands {
                                                     IntegerArgumentType.getInteger(c, "visibilite")))))));
         }
 
-        // The narrator: words over everyone's screen, not in the chat ("/arcanes narration 30 text": only within 30 blocks), or one player's alone
+        // The narrator: words over everyone's screen, not in the chat ("/narration 30 text": only within 30 blocks), or one player's alone
         OpCommands.op(d, Commands.literal("narration").requires(s -> s.hasPermission(RpConfig.get(RpConfig.HORROR_PERMISSION, 2)))
                 .then(Commands.argument("texte", StringArgumentType.greedyString())
                         .executes(c -> narrate(c, null))));
@@ -193,7 +193,7 @@ public final class HorrorCommands {
 
     /**
      * The narration on the screens only (black bands, the words written out), nothing in the chat: that is
-     * /arcanes narrationchat's. A game master who reads it on their own screen is told nothing more; one who does not (it went
+     * /narrationchat's. A game master who reads it on their own screen is told nothing more; one who does not (it went
      * to others alone, or to nobody) is told how many saw it above the hotbar, not in the chat.
      */
     private static int narrate(CommandContext<CommandSourceStack> c, Collection<ServerPlayer> given) {
@@ -201,7 +201,7 @@ public final class HorrorCommands {
         return narrateOnScreens(c.getSource(), n.targets(), n.text());
     }
 
-    /** /arcanes narration's work, once its readers are known: {@code text} over the screens of {@code targets}. */
+    /** /narration's work, once its readers are known: {@code text} over the screens of {@code targets}. */
     public static int narrateOnScreens(CommandSourceStack source, Collection<ServerPlayer> targets, String text) {
         HorrorService.show(targets, "narration", 80 + Math.min(500, text.length() * 4), text, null);
         int count = targets.size();
@@ -221,7 +221,7 @@ public final class HorrorCommands {
         return narrateInChat(c.getSource(), n.targets(), n.text());
     }
 
-    /** /arcanes narrationchat's work, once its readers are known: "[NARRATION] : text" in the chat of {@code targets}. */
+    /** /narrationchat's work, once its readers are known: "[NARRATION] : text" in the chat of {@code targets}. */
     public static int narrateInChat(CommandSourceStack source, Collection<ServerPlayer> targets, String text) {
         Component line = narrationLine(text);
         for (ServerPlayer p : targets) {

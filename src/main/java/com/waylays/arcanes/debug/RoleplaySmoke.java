@@ -34,9 +34,9 @@ import java.util.function.Consumer;
  * an action and a roll in the chat; the tools of fear on oneself (a whisper, blood, fog, fear, a narration);
  * words written on a wall; a colour filter on the screen (/arcanes ecran: black and white, sepia, off), then blind (an anvil
  * and the cane light the outlines up), then /arcanes ecran stop; body heat (/arcanes ecran chaleur, then chaleur_aveugle, four creatures in
- * front: warm, cold, burning), then /arcanes ecran stop; a size of 100 cm (the hitbox with it); the weapons' workshop on a sword with chance effects; health set by /arcanes hp;
- * the character's sheet (/arcanes ficheedit: its +1 and -1 kept and shown; /fiche: shown as kept); the medical system (/arcanes setconséquence,
- * /arcanes setitemconséquence, /arcanes seteffetconséquence and a fracture's slowness on its carrier, a bandage healing with a right click,
+ * front: warm, cold, burning), then /arcanes ecran stop; a size of 100 cm (the hitbox with it); the weapons' workshop on a sword with chance effects; health set by /hp;
+ * the character's sheet (/ficheedit: its +1 and -1 kept and shown; /fiche: shown as kept); the medical system (/setconséquence,
+ * /setitemconséquence, /seteffetconséquence and a fracture's slowness on its carrier, a bandage healing with a right click,
  * /conséquence).
  * One step every few ticks.
  */
@@ -292,7 +292,7 @@ final class RoleplaySmoke {
             server(mc, p -> {
                 Body.setHealth(p, 40);
                 if (Math.abs(p.getMaxHealth() - 40) > .01f) {
-                    fail.accept("/arcanes hp 40 gave " + p.getMaxHealth() + " health");
+                    fail.accept("/hp 40 gave " + p.getMaxHealth() + " health");
                 }
                 Body.setHealth(p, 20);
                 p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
@@ -316,12 +316,12 @@ final class RoleplaySmoke {
                 p.removeEffect(net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getHolder(com.waylays.arcanes.ArcanesOublies.id(other)).orElseThrow());
             }
         }));
-        // The character's sheet: /arcanes ficheedit opens it with its buttons, each press is kept and shown; /fiche shows it as kept
+        // The character's sheet: /ficheedit opens it with its buttons, each press is kept and shown; /fiche shows it as kept
         int forge = Fiches.index("forge"), purete = Fiches.index("purete");
-        STEPS.add(mc -> command(mc, "arcanes ficheedit " + mc.player.getGameProfile().getName()));
+        STEPS.add(mc -> command(mc, "ficheedit " + mc.player.getGameProfile().getName()));
         STEPS.add(mc -> {
             if (!(mc.screen instanceof FicheScreen sheet) || !sheet.editing()) {
-                fail.accept("/arcanes ficheedit did not open the sheet with its buttons (" + mc.screen + ")");
+                fail.accept("/ficheedit did not open the sheet with its buttons (" + mc.screen + ")");
                 return;
             }
             sheet.press(forge, 1);
@@ -343,7 +343,7 @@ final class RoleplaySmoke {
             ClientSmokeTest.shot(mc, "fiche", "fiche");
             mc.setScreen(null);
         });
-        // The medical system: /arcanes setconséquence gives a bleeding with its note, /arcanes setitemconséquence shows a named paper that
+        // The medical system: /setconséquence gives a bleeding with its note, /setitemconséquence shows a named paper that
         // heals it, a right click with that paper heals it (one used), /conséquence shows the player's own (none left)
         var bleeding = com.waylays.arcanes.rp.medical.Consequences.Kind.HEMORRAGIE;
         ItemStack bandage = new ItemStack(Items.PAPER, 3);
@@ -356,11 +356,11 @@ final class RoleplaySmoke {
                         new com.waylays.arcanes.rp.medical.Consequences.Effect("minecraft:slowness", 2, 0));
                 p.setItemInHand(InteractionHand.MAIN_HAND, bandage.copy());
             });
-            command(mc, "arcanes setconséquence " + mc.player.getGameProfile().getName());
+            command(mc, "setconséquence " + mc.player.getGameProfile().getName());
         });
         STEPS.add(mc -> {
             if (!(mc.screen instanceof com.waylays.arcanes.rp.medical.client.ConsequenceScreen screen) || !screen.editing()) {
-                fail.accept("/arcanes setconséquence did not open the consequences with the game masters' tools (" + mc.screen + ")");
+                fail.accept("/setconséquence did not open the consequences with the game masters' tools (" + mc.screen + ")");
                 return;
             }
             net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.waylays.arcanes.rp.medical.Consequences.Edit(mc.player.getUUID(),
@@ -373,19 +373,19 @@ final class RoleplaySmoke {
                 fail.accept("the consequences given were not shown (" + mc.screen + ")");
             }
             ClientSmokeTest.shot(mc, "consequences", "setconsequence");
-            command(mc, "arcanes setitemconséquence");
+            command(mc, "setitemconséquence");
         });
         STEPS.add(mc -> {
             if (!(mc.screen instanceof com.waylays.arcanes.rp.medical.client.CureScreen screen) || screen.count(bleeding.ordinal()) < 1) {
-                fail.accept("/arcanes setitemconséquence did not show the bandage healing the bleeding (" + mc.screen + ")");
+                fail.accept("/setitemconséquence did not show the bandage healing the bleeding (" + mc.screen + ")");
             }
             ClientSmokeTest.shot(mc, "consequences", "setitemconsequence");
-            command(mc, "arcanes seteffetconséquence");
+            command(mc, "seteffetconséquence");
         });
         STEPS.add(mc -> {
             if (!(mc.screen instanceof com.waylays.arcanes.rp.medical.client.ConsequenceEffectScreen screen)
                     || screen.count(com.waylays.arcanes.rp.medical.Consequences.Kind.FRACTURE.ordinal()) < 1) {
-                fail.accept("/arcanes seteffetconséquence did not show the fracture's slowness (" + mc.screen + ")");
+                fail.accept("/seteffetconséquence did not show the fracture's slowness (" + mc.screen + ")");
             }
             ClientSmokeTest.shot(mc, "consequences", "seteffetconsequence");
             mc.setScreen(null);
